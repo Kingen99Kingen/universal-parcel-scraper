@@ -448,10 +448,10 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // with the parcel kept at the point ("快件已由…快递员…送达菜鸟驿站暂存，取件地址：…", "已暂存至【…驿站】"). A collection
   // from the sender (揽) is none, though China Post names its delivery office (揽投部) after the parcel left at a point.
   [new RegExp(String.raw`^(?!.*(?:揽(?!投)|攬(?!投)|寄件人|下单|下單|预约|預約|上门|上門|预计|預計|出库|出庫|[凭憑](?:取件|提[货貨])[码碼][签簽]收|已[签簽]收[！!]?[（(][凭憑](?:取件|提[货貨])[码碼])).*(?:(?:取件|提[货貨])[码碼](?![^，,。；;]{0,6}?(?:失效|过期|過期|作废|作廢|无效|無效))|[请請]您?(?:及时|及時|尽快|儘快)?(?:前往|到|凭|憑)?[^，,。；;]{0,20}?(?:取件|[领領]取|自取|取[货貨])|(?:待|等待)(?:客户|客戶|收件人|您)(?:到?(?:网点|網點|自提点|自提點))?(?:取件|[领領]取|自提)|到达待取|到達待取|(?:投[递遞]|放入|存入|存放|放置|投放|送达|送達|到达|到達|投入|暂存|暫存)(?:至|到|在|于|於|进|進)?[^，,。；;]{0,40}${ZH_PICKUP_PLACE}|${ZH_PICKUP_PLACE}[^，,。；;]{0,10}(?:代收|代[签簽]收?|[签簽]收)|已投柜|已投櫃)`), 'ready_for_pickup'],
-  // Delivered ("已妥投", "邮件已妥投", "【…】已妥投"), signed for ("已签收", "本人签收", "他人代收"), or
+  // Delivered ("已妥投", "邮件已妥投", "【…】已妥投", STO's "您的快件已投递"), signed for ("已签收", "本人签收", "他人代收"), or
   // handed over ("已送达"). "未妥投", "请签收" and "签收后" are not deliveries, nor is an arrival at the
   // place in brackets ("已送达【…转运中心】").
-  [new RegExp(String.raw`${ZH_LEAD}${ZH_SIGNED}${ZH_END}|${ZH_LEAD}已[经經]?送[达達](?! ?【)${ZH_END}|${ZH_LEAD}(?:投[递遞]|派送|配送)成功${ZH_END}`), 'delivered'],
+  [new RegExp(String.raw`${ZH_LEAD}${ZH_SIGNED}${ZH_END}|${ZH_LEAD}已[经經]?送[达達](?! ?【)${ZH_END}|${ZH_LEAD}(?:投[递遞]|派送|配送)成功${ZH_END}|${ZH_LEAD}已[经經]?投[递遞]${ZH_END}`), 'delivered'],
   // Receipt confirmed on the order, by the buyer or by the shop's system after the delivery, as ParcelsApp relays
   // JD's "已确认收货". Receipt still to confirm ("待确认收货") is not one.
   [new RegExp(String.raw`${ZH_LEAD}(?:买家|買家|客户|客戶|收件人|系[统統])?已[经經]?(?:自[动動])?(?:确认|確認)收[货貨]${ZH_END}`), 'delivered'],
@@ -917,12 +917,13 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^已到[达達][^，,。；;（(]{1,40}(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
   if (/^(?:送[货貨]|派送|派件)途中(?:$|[，,。（(:：])/.test(text)) return 'out_for_delivery';
   // The plainest forms of the same scans, as providers relay them with no carrier: the collection, by the courier too
-  // ("已揽收", "…营业部 已揽收", "快递员已揽件", "揽收成功"), the round ("派送中", "…的派件员正在为您派件"), an arrival
+  // ("已揽收", "…营业部 已揽收", "快递员已揽件", "揽收成功"), the round ("派送中", "…的派件员正在为您派件", STO's
+  // "【…】…公司 快递员 正在为您派送"), an arrival
   // ("包裹已到达…仓库"), a departure ("快件已从…发出") and the way between ("运输中"). A collection still to come ("待揽收")
   // or that failed, a delivery centre ("派送中心") and a pickup point, read above, are not these. Some trackers put "正在派送"
   // as a label before every last-mile update ("正在派送 Processing at UPS Facility"), so the round's words end the scan or a clause.
   if (/^(?:【[^【】]{1,80}】 ?|[^，,。；;（(【】\s]{2,40} )?(?:[您你]的)?(?:快件|包裹|快[递遞]|[邮郵]件)?(?:在【[^【】]{1,80}】)?(?:(?:快[递遞]|[业業][务務]|揽收|攬收|揽件|攬件)[员員][^，,。；;（(]{0,20}?)?已被?(?:揽收|攬收|揽件|攬件)(?:成功)?(?:$|[ ，,。；;（(!！])|^(?:揽收|攬收|揽件|攬件)成功(?:$|[ ，,。；;（(!！])/.test(text)) return 'accepted';
-  if (/^(?:【[^【】]{1,80}】 ?|[^，,。；;（(【】\s]{2,40} ?的(?=[^，,。；;（(]{0,4}[员員]))?(?:[您你]的)?(?:快件|包裹|快[递遞]|[邮郵]件)?(?:(?:派件|派送|配送|快[递遞])[员員][^，,。；;（(]{0,12}?)?(?:正在(?:为[您你])?(?:派送|派件|配送)(?:途?中)?|(?:派送|派件|配送)中)(?:$|[，,。；;（(:：!！])/.test(text)) return 'out_for_delivery';
+  if (/^(?:【[^【】]{1,80}】 ?)?(?:[^，,。；;（(【】\s]{2,40} ?的(?=[^，,。；;（(]{0,4}[员員])|[^，,。；;（(【】\s]{2,40} (?=(?:派件|派送|配送|快[递遞])[员員]))?(?:[您你]的)?(?:快件|包裹|快[递遞]|[邮郵]件)?(?:(?:派件|派送|配送|快[递遞])[员員][^，,。；;（(]{0,12}?)?(?:正在(?:为[您你])?(?:派送|派件|配送)(?:途?中)?|(?:派送|派件|配送)中)(?:$|[，,。；;（(:：!！])/.test(text)) return 'out_for_delivery';
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)已?(?:到[达達]|抵[达達])[^，,。；;（(]{1,40}(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)?已?从[^，,。；;（(]{1,40}?[发發]出(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)?(?:正在)?运[输輸]途?中(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';

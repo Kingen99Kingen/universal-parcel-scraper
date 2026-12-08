@@ -52,6 +52,11 @@ describe('360 Zebra replies', () => {
     expect(zebraWording('快件交给示例甲（电话:00000000000），今日将为您派送')).toBe('今日将为您派送');
     expect(zebraWording('车辆正在长途运输中，车辆临近【荆州市】，距离下一站约【838】KM，请您放心')).toBe('车辆正在长途运输中，车辆临近【荆州市】，距离下一站约【838】KM');
     expect(zebraWording('我们正在为您的快件分配最合适的快递员，请您稍等。')).toBe('我们正在为您的快件分配最合适的快递员');
+    expect(zebraWording('您的快件已妥收【本人签收，示例甲】，如有疑问请电联快递员【示例乙】')).toBe('您的快件已妥收');
+    expect(zebraWording('您的快件已由示例甲签收')).toBe('您的快件已签收');
+    expect(zebraWording('您的快件已由本人签收')).toBe('您的快件已由本人签收');
+    expect(zebraWording('您的快件已由示例丰巢柜签收')).toBe('您的快件已由示例丰巢柜签收');
+    expect(zebraWording('正在办理清关手续.具体问题请聯繫示例甲')).toBe('正在办理清关手续');
     expect(zebraStage(undefined, '快件到达【示例店】')).toMatchObject({ stage: 'in_transit' });
     expect(zebraStage('包裹已送达', '包裹已送达')).toEqual({ stage: 'delivered', source: 'carrier_map' });
   });

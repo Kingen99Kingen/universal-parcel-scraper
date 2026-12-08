@@ -20,17 +20,19 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 - The tracking page posts the number to the server's JSON form (`?EmsApiTrack` with `ntype=10000`), which gives
   the same `-102` for an unknown number. The adapter asks the platform's record instead and reads it only when its
   waybill is the whole number asked.
-- No Shianda Express parcel has been seen. The server answers an unknown number with the platform's own reply,
-  and a found record is read in the layout the platform's other servers give. Its own wordings have not been seen,
-  so the status map holds none: the shared wording rules stage the rows they read, and the rest keep no stage.
-- The server's pages are GB, so its replies are read as GB.
+- Its own rows are short Chinese sentences, from the order to customs. After customs the record relays the Chinese
+  courier's rows whole, with the courier's name and phone, the recipient and the depot's numbers: these are left out
+  as for Stone New Zealand, whose rows are the same couriers'. The status map holds no wording: the shared wording
+  rules stage the rows they read, and the rest keep no stage.
+- The record names the Chinese courier by kuaidi100's code in `TRANSKIND` and its waybill in `TRANS_NBR`. Yunda,
+  `KD100-yunda`, is named as the delivery carrier when its rules take that waybill; no other code has been seen.
+- The server's pages are GB and its replies UTF-8, so a reply is read as UTF-8 when its bytes are, else as GB.
 - Rows keep their wall clocks with no instant: the record names no zone, and a parcel's rows run from New
   Zealand to China.
 
 ## Limitations
 
-- No number shape is known, so any waybill of seven to thirty letters and digits with a digit is asked, and no
-  delivery carrier is named.
+- No number shape is known, so any waybill of seven to thirty letters and digits with a digit is asked.
 - No delivery estimate.
 
 ## Numbers

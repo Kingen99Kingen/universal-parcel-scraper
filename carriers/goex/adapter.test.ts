@@ -8,6 +8,7 @@ import { adapter, GOEX, GOEX_API, GOEX_SITE, goexLookupUrl, normalizeGoexNumber 
 // Made-up numbers: the synthetic record's waybill, and one the tracker answers as unknown.
 const NUMBER = 'GX99000017NZ';
 const UNKNOWN = 'GX99000025NZ';
+const RELAYED = 'GX99000033NZ';
 const bytes = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
 const response = (body: BodyInit, init: ResponseInit = {}) => new Response(body, { status: 200, headers: { 'content-type': 'text/html' }, ...init });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
@@ -50,6 +51,21 @@ describe('Shianda Express', () => {
     // Only the record of the whole number asked is read: the shared client reads another as a changed reply.
     const other = vi.fn<typeof fetch>().mockResolvedValue(response(bytes('found.txt')));
     await expect(adapter(environment(other)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'schema' });
+  });
+
+  it('leaves out the people and phones in the Chinese courier’s relayed rows and names that courier', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(bytes('relayed.txt')));
+    const result = await adapter(environment(fetcher)).track({ number: RELAYED });
+    expect(result.events!.map(({ local_time: local, description, stage }) => [local, description, stage])).toEqual([
+      ['2026-09-27T12:48', '【示例市】您的快件已投递', 'delivered'],
+      ['2026-09-27T07:40', '【示例市】示例区东部公司 快递员 正在为您派送', 'out_for_delivery'],
+      ['2026-09-27T07:39', '【示例市】已到达 示例区东部公司', undefined],
+      ['2026-09-26T10:39', '【示例市】示例区示例公司 已揽收', undefined],
+      ['2026-09-24', '货物到达目的地海关，包裹进入清关流程', 'in_transit'],
+      ['2026-09-20', '已接收到订单', undefined],
+    ]);
+    expect(JSON.stringify(result.events)).not.toMatch(/\d{5,}|收件人|电联|-示例/);
+    expect(result).toMatchObject({ status: 'delivered', delivery_carrier: 'yunda', delivery_tracking_number: '432000000000017' });
   });
 
   it('reads anything else as a failure, never as not found', async () => {

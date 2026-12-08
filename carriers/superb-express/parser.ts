@@ -12,6 +12,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { zebraWording } from '../360zebra/parser.js';
 import { statusMap } from './status.js';
 
 export const PROVIDER = 'Superb Express';
@@ -20,8 +21,6 @@ const MAX_EVENTS = 300;
 const NOT_FOUND = /未查询到/;
 const CHALLENGE = /captcha|cloudflare|access denied|request rejected|验证码/i;
 const CLOCK = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/;
-// The courier's or the recipient's name and telephone, which postal scans in China add after their wording.
-const CONTACT = /[，,；;]?\s*(?:投递员|投遞員|派件员|派件員|快递员|快遞員|签收人|簽收人|联系电话|聯繫電話|电话|電話)[：:]/u;
 // The countries the tracker names in Chinese: Superb Express carries parcels from Germany to China.
 const CHINESE_COUNTRIES = new Map([['中国', 'CN'], ['中國', 'CN'], ['中国大陆', 'CN'], ['德国', 'DE'], ['德國', 'DE']]);
 
@@ -60,7 +59,7 @@ function wallClock(value: unknown): string | null {
 
 function scan(row: unknown): CarrierEvent | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
-  const description = textFromHtml(row.context, 300).split(CONTACT, 1)[0]!.trim();
+  const description = zebraWording(textFromHtml(row.context, 300));
   if (!description) return null;
   const local = wallClock(row.time);
   if (!local) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);

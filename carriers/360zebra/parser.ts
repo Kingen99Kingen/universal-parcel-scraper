@@ -41,7 +41,13 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(\.\d
 const PLACE = /^\[([^[\]]{0,60})\]\s*/u;
 const CJK = /[一-鿿]/u;
 // A clause that names or reaches a person or a phone, or the last leg's number.
-const CONTACT = /电话|电联|手机|热线|投诉|联系|交给|签收人|代收人|收件人|取件码|末段单号|(?:快递员|小哥|派件员|派送员|配送员|业务员|司机)\s*[【:：]|(?<!\d)\d{5,}|\d{3}\*{2,}\d{2,}/u;
+const CONTACT = /电话|電話|电联|電聯|手机|手機|热线|熱線|投诉|投訴|联系|聯繫|聯系|交给|交給|签收人|簽收人|代收人|收件人|取件码|取件碼|末段单号|(?:快递员|快遞員|小哥|派件员|派件員|派送员|派送員|配送员|配送員|投递员|投遞員|业务员|業務員|司机|司機)\s*[【:：]|(?<!\d)\d{5,}|\d{3}\*{2,}\d{2,}/u;
+// A bracket that says who signed: "已妥收【本人签收，<name>】".
+const SIGNER = /【[^【】]{0,60}(?:签收|簽收|代收)[^【】]{0,60}】/gu;
+// A signer named between 由 and 签收, other than the addressee or a locker, a shop or a desk: "已由<name>签收".
+const SIGNED_BY = /由(?!本人)(?![^，,。；;]{0,12}?(?:柜|櫃|站|点|點|店|台|卫|衛|物业|物業|驿|驛))[\p{Script=Han}·]{1,6}(?=签收|簽收)/gu;
+// A full stop between Chinese words ends a sentence: "正在办理清关手续.具体问题请联系…".
+const HAN_STOP = /(?<=\p{Script=Han})\.(?=\p{Script=Han})/gu;
 // A clause that only courts the recipient or advertises a site.
 const COURTESY = /体验|倾听|改进|信任|支持|放心|稍等|期待|守护|不负|光伏|低碳|零碳|绿色|动力|感谢|满意|评价/u;
 const ONWARD = /末段单号\s*[:：]\s*([A-Z0-9]{8,30})/u;
@@ -58,14 +64,15 @@ export function normalizeZebraNumber(raw: string): string {
 }
 
 /**
- * A row's sentence without asides in parentheses, a parcel point's address, and the clauses that name
- * a courier or a phone, begin with advice or court the recipient.
+ * A row's sentence without asides in parentheses, a parcel point's address, who signed, and the clauses
+ * that name a courier or a phone, begin with advice or court the recipient. Other carriers that relay
+ * Chinese couriers' rows clean them with it too.
  */
 export function zebraWording(value: string): string {
-  let text = value;
+  let text = value.replace(HAN_STOP, '。');
   for (let pass = 0; pass < 4; pass += 1) text = text.replace(/[(（][^()（）]{0,300}[)）]/gu, '');
   // A parcel point is named 【name，地址：address】.
-  text = text.replace(/(【[^【】]{0,60}?)[，,]\s*地址[:：][^【】]{0,200}】/gu, '$1】');
+  text = text.replace(/(【[^【】]{0,60}?)[，,]\s*地址[:：][^【】]{0,200}】/gu, '$1】').replace(SIGNER, '').replace(SIGNED_BY, '');
   const kept: string[] = [];
   // A comma inside brackets ends no clause.
   for (const clause of text.split(/(?<=[，,；;。！!])(?![^【】]*】)/u)) {

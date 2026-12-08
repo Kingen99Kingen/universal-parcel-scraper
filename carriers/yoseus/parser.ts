@@ -14,6 +14,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { zebraWording } from '../360zebra/parser.js';
 
 export const PROVIDER = 'Yousheng International Express';
 export const YOSEUS_MAX_BYTES = 512 * 1024;
@@ -22,6 +23,8 @@ const MAX_EVENTS = 300;
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 // "2026-03-14 10:32:05" or an ISO time, with or without seconds, fractions and an offset.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
+// The Chinese courier's rows, relayed after customs, open with their city in brackets: "[<city>]快件到达…".
+const PLACE = /^\[([^[\]]{0,40})\]\s*/u;
 // The service's words for a number it does not hold.
 const NOT_FOUND = /没有此单号|查无|不存在|not\s+found|no\s+such/i;
 
@@ -52,7 +55,11 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
   return { local_time: wall };
 }
 
-/** The scans for one number, newest first, staged by their wording. */
+/**
+ * The scans for one number, newest first, staged by their wording. A scan keeps its sentences without the
+ * clauses that name or reach a person: Yousheng's own rows give its staff's phones, and the Chinese courier's
+ * rows it relays name the courier and the signer. A row left with nothing else is skipped.
+ */
 export function parseYoseusReply(body: string, raw: string): CarrierResult {
   normalizeYoseusNumber(raw);
   let reply: unknown;
@@ -77,7 +84,9 @@ export function parseYoseusReply(body: string, raw: string): CarrierResult {
   const events: CarrierEvent[] = [];
   for (const scan of scans) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
-    const description = text(scan.status, 300);
+    const status = text(scan.status, 300);
+    const placed = PLACE.exec(status);
+    const description = zebraWording(placed ? status.slice(placed[0].length) : status);
     if (!description) continue;
     const when = readClock(scan.time);
     if (!when) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);
@@ -85,7 +94,7 @@ export function parseYoseusReply(body: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const worded = classifyWording(description, 'in_transit');
-    events.push({ ...when, description, ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
+    events.push({ ...when, ...(placed?.[1]?.trim() ? { location: placed[1].trim() } : {}), description, ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 

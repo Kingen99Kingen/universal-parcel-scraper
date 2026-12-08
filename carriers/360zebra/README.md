@@ -34,8 +34,9 @@ The rows run on three clocks, and the page sorts them by the instants they stand
 ## Privacy and wording
 
 The Chinese courier's rows name couriers with their phones, a parcel point's address and courtesies. The adapter
-keeps each row's place and sentence without asides in parentheses, the address, and the clauses that name a
-courier or a phone, give advice or court the recipient. The clearance row gives the number the parcel gets for
+keeps each row's place and sentence without asides in parentheses, the address, who signed, and the clauses
+that name a courier or a phone, give advice or court the recipient. Yousheng and Superb Express clean the
+courier rows they relay the same way. The clearance row gives the number the parcel gets for
 its last leg; it is left out of the wording and read as the delivery partner when detection names its courier
 with high confidence.
 

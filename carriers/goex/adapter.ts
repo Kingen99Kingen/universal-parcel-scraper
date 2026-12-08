@@ -2,6 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { ginfoAdapter, ginfoLookupUrl, type GinfoTenant } from '../hgd/ginfo.js';
 import { ginfoStatus } from '../hgd/ginfoStatus.js';
+import { stonewzealandPlace, stonewzealandRow } from '../stonewzealand/parser.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 export const PROVIDER = 'Shianda Express';
@@ -19,13 +20,18 @@ export function normalizeGoexNumber(raw: string): string {
   return number;
 }
 
-/** No Shianda Express row has been seen: the map is the wordings in `statuses.json`, then the shared wording rules. */
+/** The map is the wordings in `statuses.json`, then the shared wording rules. */
 export const { stage: goexStage, statusMap: GOEX_MAP } = ginfoStatus(statuses.entries);
 
-/** Shianda Express's tenant of the GInfo server, which answers in GB like the pages it serves. */
+/**
+ * Shianda Express's tenant of the GInfo server, which answers in GB like the pages it serves. After customs a record
+ * relays the Chinese courier's rows whole, with the courier, the recipient and their phones, which are left out as
+ * Stone New Zealand's are; it names that courier by kuaidi100's code in TRANSKIND and its waybill in TRANS_NBR.
+ */
 export const GOEX: GinfoTenant = {
   carrier: 'goex', provider: PROVIDER, api: GOEX_API, site: GOEX_SITE, normalize: normalizeGoexNumber,
-  stage: goexStage, statusMap: GOEX_MAP, encoding: 'gb18030',
+  stage: goexStage, statusMap: GOEX_MAP, row: stonewzealandRow, place: stonewzealandPlace, encoding: 'gb18030',
+  transfers: { 'KD100-yunda': 'yunda' },
 };
 
 /** The record the tracking server gives for one number. */
