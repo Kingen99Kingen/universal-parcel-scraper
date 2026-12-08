@@ -1,5 +1,25 @@
 {
   "carrier": "sol-express",
-  "gap": "No public page shows a Sol Express tracking number.",
-  "records": []
+  "records": [
+    {
+      "number": "ECSE00012345",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.sol-track.com/",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "the first example in the tracker's bulk-tracking box",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The tracker's bulk box prints ECSE00012345 to ECSE00012347 as examples. It holds the first: a package created on 20 October 2025, packed in China, shipped and arrived at the destination hub on 27 October. An invented ECSE number gets No statuses."
+    }
+  ]
 }

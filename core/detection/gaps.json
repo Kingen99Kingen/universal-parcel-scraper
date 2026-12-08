@@ -8557,5 +8557,11 @@
     "pattern": "^SW\\d{10}IN$",
     "kind": "by_design",
     "reason": "SW, ten digits and IN is the only ShipWays tracking number known, the one its tracker gives for the page's example order ID, and an S10-like ending with one sample does not show the layout, so no rule offers ShipWays."
+  },
+  {
+    "carrier": "sol-express",
+    "pattern": "^ECSE\\d{8}$",
+    "kind": "by_design",
+    "reason": "ECSE and eight digits is the layout Sol Express's shipping policy gives, but the only public number is the tracker's own example, and e-Cargo, its Israeli last-mile partner, also gives EC numbers, so no rule offers Sol Express."
   }
 ]

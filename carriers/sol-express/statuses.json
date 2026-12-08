@@ -1,4 +1,12 @@
 {
   "carrier": "sol-express",
-  "entries": []
+  "entries": [
+    {"wording": "Package created (not sent yet)", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The first status of every package, before the sender has handed it over."},
+    {"wording": "Packing in Progress", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The goods are at Sol Express's warehouse in China, being packed."},
+    {"wording": "Preparing for shipment", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Still at the origin warehouse; seen twice, minutes apart, in two capitalizations."},
+    {"wording": "Preparing for Shipment", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "In Transit to Destination", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Shipment is on its way to the destination", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Shipment has arrived at the destination hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Arrived in Israel, before the last-mile courier has it."}
+  ]
 }

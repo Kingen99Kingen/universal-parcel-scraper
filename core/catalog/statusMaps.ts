@@ -502,6 +502,7 @@ import { statusMap as zebra360 } from '../../carriers/360zebra/status.js';
 import { statusMap as yfhex } from '../../carriers/yfhex/status.js';
 import { statusMap as sgxpress } from '../../carriers/sgxpress/status.js';
 import { statusMap as skynetFr } from '../../carriers/skynet-fr/status.js';
+import { statusMap as solExpress } from '../../carriers/sol-express/status.js';
 import { statusMap as suningLogistics } from '../../carriers/suning-logistics/status.js';
 import { statusMap as pickupMtaani } from '../../carriers/pickup-mtaani/status.js';
 import { statusMap as globalDeliveryNetwork } from '../../carriers/global-delivery-network/status.js';
@@ -2733,6 +2734,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   yoseus,
   yunant,
   zipasgo,
+  'sol-express': solExpress,
 };
 
 /** The carrier the app files the universal providers' scans under. */
