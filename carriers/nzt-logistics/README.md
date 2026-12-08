@@ -28,9 +28,9 @@ texts and the hand-off to a courier in China are the system's, in [`flowlink.ts`
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name. The adapter takes 6 to 30
-letters and digits.
+kuaidi100's page for the carrier gives a number as the example to type, which NZT's tracker answers. One
+number does not show a layout, so there is no rule and detection never offers the carrier: parcels reach it
+by an explicit carrier or a universal provider's carrier name. The adapter takes 6 to 30 letters and digits.
 
 ## Links
 
@@ -38,5 +38,5 @@ The tracking page opens the number from its `num` parameter.
 
 ## Testing
 
-Set `NZT_LOGISTICS_TRACKING_NUMBER` (and `NZT_LOGISTICS_UNKNOWN_NUMBER` for the not-found answer) outside the repository and run
-`npm run test:carriers:live -- carriers/nzt-logistics`.
+Run `npm run test:carriers:live -- carriers/nzt-logistics`. The history check reads the public sample unless
+`NZT_LOGISTICS_TRACKING_NUMBER` names another number; the not-found check runs when `NZT_LOGISTICS_UNKNOWN_NUMBER` is set.

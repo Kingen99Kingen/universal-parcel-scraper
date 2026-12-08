@@ -1,5 +1,30 @@
 {
   "carrier": "goex",
-  "gap": "No public page shows a Shianda Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "10599491",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/goex.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "The number kuaidi100's Shianda Express page gives as the example to type. Shianda's tracker answers it with a parcel Yunda delivered in China."
+    }
+  ]
 }

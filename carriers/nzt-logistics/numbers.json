@@ -1,5 +1,36 @@
 {
   "carrier": "nzt-logistics",
-  "gap": "No public page shows a NZT Logistics number.",
-  "records": []
+  "records": [
+    {
+      "number": "2211141307",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/newsway.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "The number kuaidi100's NZT Logistics page gives as the example to type. NZT's tracker answers it with a parcel in transit."
+    }
+  ]
 }

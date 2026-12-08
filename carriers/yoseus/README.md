@@ -7,8 +7,8 @@ online shoppers' parcels from the United States to China. Its site is yoseus.com
 
 ## Numbers
 
-Its site gives no number layout. No public page shows a Yousheng International Express number, so there is no
-rule.
+Its site gives no number layout. kuaidi100's page for the carrier gives a number as the example to type, which
+Yousheng's tracker answers. One number does not show a layout, so there is no rule.
 
 ## How it works
 
@@ -32,8 +32,7 @@ fails to reach the tracker or hangs gets one more try.
 - The service answers a PHP error page instead of JSON when asked with `Accept-Language: *`, which fetch sends
   by default, so the adapter sends a browser's language list.
 - The reply does not repeat the number, so the adapter cannot check that it answers for the number asked.
-- No public number is known, so the found reply is synthetic, in the layout the dialog's script reads, and no
-  rule offers Yousheng.
+- The found reply in the tests is synthetic, in the layout the dialog's script reads.
 
 ## Links
 
@@ -41,6 +40,6 @@ Its tracker has no address for a single number, so no link names it.
 
 ## Testing
 
-Set `YOSEUS_TRACKING_NUMBER` outside the repository for a found parcel and run
-`npm run test:carriers:live -- carriers/yoseus`. The not-found check asks an invented number, or
+Run `npm run test:carriers:live -- carriers/yoseus`. The history check reads the public sample unless
+`YOSEUS_TRACKING_NUMBER` names another number. The not-found check asks an invented number, or
 `YOSEUS_UNKNOWN_NUMBER` when set.

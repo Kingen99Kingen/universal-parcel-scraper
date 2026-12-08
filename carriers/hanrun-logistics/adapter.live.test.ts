@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
+import numbers from './numbers.json' with { type: 'json' };
 
 const direct = () => adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+// The public sample, unless another number is given.
+const NUMBER = process.env.HANRUN_LOGISTICS_TRACKING_NUMBER ?? numbers.records[0]!.number;
 
 describe('Hanrun Logistics live retrieval', () => {
-  it.skipIf(!process.env.HANRUN_LOGISTICS_TRACKING_NUMBER)('retrieves the history of the requested parcel with providers disabled', async () => {
-    const answer = await createTracker({ providers: [] }).track({ number: process.env.HANRUN_LOGISTICS_TRACKING_NUMBER!, carrier: 'hanrun-logistics' });
+  it('retrieves the history of the requested parcel with providers disabled', async () => {
+    const answer = await createTracker({ providers: [] }).track({ number: NUMBER, carrier: 'hanrun-logistics' });
     expect(answer).toMatchObject({ carrier: 'hanrun-logistics', source: 'hanrun-logistics' });
     expect(answer.attempts[0]).toMatchObject({ source: 'hanrun-logistics', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);

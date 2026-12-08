@@ -31,11 +31,11 @@ posts to the platform's query page under the firm's company id.
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so there is no rule and the corpus
-holds no sample. Detection never offers the carrier: parcels reach it by an explicit carrier, a
-portal link or a universal provider's carrier name.
+kuaidi100's page for the carrier gives a waybill number as the example to type, which Benli's tracker
+answers. One number does not show a layout, so there is no rule and detection never offers the carrier:
+parcels reach it by an explicit carrier, a portal link or a universal provider's carrier name.
 
 ## Testing
 
-Set `BLEX56_TRACKING_NUMBER` (and `BLEX56_UNKNOWN_NUMBER` for another not-found answer) outside the
-repository and run `npm run test:carriers:live -- carriers/blex56`.
+Run `npm run test:carriers:live -- carriers/blex56`. The history check reads the public sample unless
+`BLEX56_TRACKING_NUMBER` names another number, and `BLEX56_UNKNOWN_NUMBER` gives another not-found answer.

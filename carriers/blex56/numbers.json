@@ -1,5 +1,39 @@
 {
   "carrier": "blex56",
-  "gap": "No public page shows a Benli Supply Chain waybill number.",
-  "records": []
+  "records": [
+    {
+      "number": "755000810672",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/blex56.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "The number kuaidi100's Benli Supply Chain page gives as the example to type. Benli's tracker answers it with a delivered waybill."
+    }
+  ]
 }

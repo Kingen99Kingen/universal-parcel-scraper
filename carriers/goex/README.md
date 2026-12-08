@@ -37,8 +37,9 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and the corpus holds no sample. Detection never
-offers the carrier: parcels reach it by an explicit carrier or a universal provider's carrier name.
+kuaidi100's page for the carrier gives a number as the example to type, which Shianda's tracker answers. One
+number does not show a layout, so there is no rule and detection never offers the carrier: parcels reach it by
+an explicit carrier or a universal provider's carrier name.
 
 ## Links
 
@@ -46,5 +47,5 @@ The server's `EmmisTrack` page with the number in `cno` opens one waybill and re
 
 ## Testing
 
-Set `GOEX_TRACKING_NUMBER` (and optionally `GOEX_UNKNOWN_NUMBER`) outside the repository and run
-`npm run test:carriers:live -- carriers/goex`.
+Run `npm run test:carriers:live -- carriers/goex`. The history check reads the public sample unless
+`GOEX_TRACKING_NUMBER` names another number, and `GOEX_UNKNOWN_NUMBER` replaces the made-up not-found number.

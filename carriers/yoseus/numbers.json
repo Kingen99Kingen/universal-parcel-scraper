@@ -1,5 +1,25 @@
 {
   "carrier": "yoseus",
-  "gap": "No public page shows a Yousheng International Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "YSF4062642271",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/yoseus.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The number kuaidi100's Yousheng International Express page gives as the example to type. Yousheng's tracker answers it with a parcel SF Express delivered in China."
+    }
+  ]
 }

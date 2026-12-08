@@ -8497,5 +8497,47 @@
     "carrier": "tote-maritime",
     "kind": "open",
     "reason": "TOTE's tracker confirms its STRU containers, and detection has no rule for them. Select TOTE Maritime explicitly."
+  },
+  {
+    "carrier": "blex56",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "Benli's waybill is twelve bare digits, a shape many carriers print, and one sample is all that shows it, so nothing in the number points to Benli."
+  },
+  {
+    "carrier": "goex",
+    "pattern": "^\\d{8}$",
+    "kind": "by_design",
+    "reason": "Shianda's number is eight bare digits, a shape many carriers print, and one sample is all that shows it, so nothing in the number points to Shianda."
+  },
+  {
+    "carrier": "hanrun-logistics",
+    "pattern": "^HR\\d{8}$",
+    "kind": "by_design",
+    "reason": "HR and eight digits is a short shape other carriers' references share, and one sample is all that shows it, so it cannot name Hanrun."
+  },
+  {
+    "carrier": "mc-express",
+    "pattern": "^\\d{10}$",
+    "kind": "by_design",
+    "reason": "MC Express's number is ten bare digits, a shape many carriers print, and one sample is all that shows it, so nothing in the number points to MC Express."
+  },
+  {
+    "carrier": "nzt-logistics",
+    "pattern": "^\\d{10}$",
+    "kind": "by_design",
+    "reason": "NZT's number is ten bare digits, a shape many carriers print, and one sample is all that shows it, so nothing in the number points to NZT."
+  },
+  {
+    "carrier": "superb-express",
+    "pattern": "^S\\d{10}DE$",
+    "kind": "by_design",
+    "reason": "S, ten digits and DE is the only Superb Express number a public page shows, and one sample does not show the layout, so no rule offers Superb Express."
+  },
+  {
+    "carrier": "yoseus",
+    "pattern": "^YSF\\d{10}$",
+    "kind": "by_design",
+    "reason": "YSF and ten digits is the only Yousheng International Express number a public page shows, and one sample does not show the layout, so no rule offers the carrier."
   }
 ]

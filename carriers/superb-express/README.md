@@ -21,8 +21,9 @@ China. It also sells DHL labels within Germany and to the rest of the EU. Its si
 ## Numbers
 
 Its own waybill numbers are S numbers (S单号) of no published length. Parcels are handed to EMS, China Post or
-DHL, which carry them under their own numbers, and those numbers stay with those carriers' rules. No public
-page shows a Superb Express number, so there is no rule.
+DHL, which carry them under their own numbers, and those numbers stay with those carriers' rules. kuaidi100's page
+for the carrier gives one S number as the example to type, which Superb's tracker answers. One number does not
+show a layout, so there is no rule.
 
 ## Notes
 
@@ -31,8 +32,7 @@ page shows a Superb Express number, so there is no rule.
   person are left out as for [360 Zebra](../360zebra/README.md).
 - Scan times carry no zone and are kept as wall clocks in `local_time`: the scans come from Germany and China.
 - The destination is read in English or Chinese; one the library cannot place stays as its name.
-- No public number is known, so the parcel reply is checked against a synthetic reply in the shape the page's
-  script reads.
+- The parcel reply in the tests is synthetic, in the shape the page's script reads.
 
 ## Links
 
@@ -41,6 +41,6 @@ by commas; the library reads the first.
 
 ## Testing
 
-Set `SUPERB_EXPRESS_TRACKING_NUMBER` outside the repository and run
-`npm run test:carriers:live -- carriers/superb-express`. The not-found check asks for a public China Post sample
+Run `npm run test:carriers:live -- carriers/superb-express`. The history check reads the public sample unless
+`SUPERB_EXPRESS_TRACKING_NUMBER` names another number. The not-found check asks for a public China Post sample
 unless `SUPERB_EXPRESS_UNKNOWN_NUMBER` names another number.

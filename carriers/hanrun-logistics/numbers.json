@@ -1,5 +1,29 @@
 {
   "carrier": "hanrun-logistics",
-  "gap": "No public page shows a Hanrun Logistics number.",
-  "records": []
+  "records": [
+    {
+      "number": "HR16047626",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/hanrun.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it",
+          "tnt-it"
+        ]
+      },
+      "note": "The number kuaidi100's Hanrun Logistics page gives as the example to type. Hanrun's tracker answers it with a parcel in transit."
+    }
+  ]
 }

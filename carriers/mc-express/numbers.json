@@ -1,5 +1,37 @@
 {
   "carrier": "mc-express",
-  "gap": "No public page shows a MC Express tracking number.",
-  "records": []
+  "records": [
+    {
+      "number": "3001249180",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/mchy.shtml",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "example number to type",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "gls-hu"
+        ]
+      },
+      "note": "The number kuaidi100's MC Express page gives as the example to type. MC Express's tracker answers it with a delivered parcel."
+    }
+  ]
 }

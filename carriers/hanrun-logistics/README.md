@@ -29,8 +29,9 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name.
+kuaidi100's page for the carrier gives a number as the example to type, which Hanrun's tracker answers.
+One number does not show a layout, so there is no rule and detection never offers the carrier: parcels
+reach it by an explicit carrier or a universal provider's carrier name.
 
 ## Links
 
@@ -38,5 +39,5 @@ The tracking page reads the numbers from its `bills` parameter and looks them up
 
 ## Testing
 
-Set `HANRUN_LOGISTICS_TRACKING_NUMBER` (and `HANRUN_LOGISTICS_UNKNOWN_NUMBER` for the not-found answer) outside the
-repository and run `npm run test:carriers:live -- carriers/hanrun-logistics`.
+Run `npm run test:carriers:live -- carriers/hanrun-logistics`. The history check reads the public sample unless
+`HANRUN_LOGISTICS_TRACKING_NUMBER` names another number; the not-found check runs when `HANRUN_LOGISTICS_UNKNOWN_NUMBER` is set.
