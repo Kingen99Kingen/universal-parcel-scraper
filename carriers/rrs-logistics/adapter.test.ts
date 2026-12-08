@@ -28,6 +28,15 @@ describe('RRS Logistics replies', () => {
     expect(JSON.stringify(result)).not.toMatch(/EXAMPLE/);
   });
 
+  it('leaves out the courier\'s name and mobile and a branch\'s phone', () => {
+    const rows = [row('【示例市】日日顺小哥：【示例甲】【13800000000】正在为您派件，感谢您的耐心等待', '2026-03-04 08:05:30'),
+      row('货物已到达网点,服务电话:13800000000', '2026-03-03 18:40:12')];
+    const result = parseRrsReply(reply({ gdstatus: '派送中', ddlist: rows }), NUMBER);
+    expect(result.events!.map(({ description, stage }) => [description, stage])).toEqual([
+      ['【示例市】日日顺小哥正在为您派件', 'out_for_delivery'], ['货物已到达网点', 'in_transit']]);
+    expect(JSON.stringify(result)).not.toMatch(/示例甲|\d{5,}|电话/);
+  });
+
   it('reads a B2C order\'s headings, the map of several orders and a time without seconds', () => {
     const rows = [row('', '2026/3/5 9:05', { oneNodemes: '已签收' }), row('订单已出库', '2026-03-04 10:00:00', { oneNodemes: '已出库' })];
     expect(parseRrsReply(reply({ b2cflag: '1', gdstatus: '已签收', ddlist: rows }), NUMBER).events!.map((event) => [event.local_time, event.description]))

@@ -122,6 +122,9 @@ export function flowlinkHeaders(site: FlowLinkSite, userAgent?: string): Record<
     ...(page ? { Origin: page.origin, Referer: `${page.origin}/` } : {}) };
 }
 
+// The courier a parcel was handed to for the round, named or taken out already: "快件交给<name>，正在派送途中".
+const HANDED = /(?:快件)?交[给給][^，,。；;【】（()）]{0,20}[，,]\s*(?=正在派送)/gu;
+
 /** Whether a text gives a phone, apart from the waybills it labels. */
 function givesPhone(value: string): boolean {
   return PHONE.test(value.replace(LABELLED_NUMBER, ''));
@@ -129,8 +132,9 @@ function givesPhone(value: string): boolean {
 
 /**
  * A row's text without the people and phones it names: a courier named with a phone, a bracket or parenthesis
- * that holds a phone or a contact, a person after their role, then the row from its first clause that gives a
- * phone, asks the reader to call or follows the news with a courtesy. A waybill after 单号 is no phone and stays.
+ * that holds a phone or a contact, a person after their role or handed the parcel for the round, then the row
+ * from its first clause that gives a phone, asks the reader to call or follows the news with a courtesy. A
+ * waybill after 单号 is no phone and stays.
  */
 export function flowlinkText(raw: string): string {
   let text = clean(raw, 2000).replace(NAMED, '');
@@ -140,7 +144,7 @@ export function flowlinkText(raw: string): string {
     if (next === text) break;
     text = next;
   }
-  text = text.replace(ROLE_COLON, '').replace(ROLE_BRACKET, '$1');
+  text = text.replace(ROLE_COLON, '').replace(ROLE_BRACKET, '$1').replace(HANDED, '');
   const kept: string[] = [];
   for (const clause of text.split(/(?<=[，,。；;！!？?])(?![^【】]*】)(?![^[\]]*\])/u)) {
     const words = clause.trim();

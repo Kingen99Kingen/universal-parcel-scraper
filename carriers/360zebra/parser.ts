@@ -42,6 +42,8 @@ const PLACE = /^\[([^[\]]{0,60})\]\s*/u;
 const CJK = /[一-鿿]/u;
 // A clause that names or reaches a person or a phone, or the last leg's number.
 const CONTACT = /电话|電話|电联|電聯|手机|手機|热线|熱線|投诉|投訴|联系|聯繫|聯系|交给|交給|签收人|簽收人|代收人|收件人|取件码|取件碼|末段单号|(?:快递员|快遞員|小哥|派件员|派件員|派送员|派送員|配送员|配送員|投递员|投遞員|业务员|業務員|司机|司機)\s*[【:：]|(?<!\d)\d{5,}|\d{3}\*{2,}\d{2,}/u;
+// A courier's role and the name and phone in brackets after it: "日日顺小哥：【<name>】【<mobile>】正在为您派件".
+const ROLE_NAMED = /(快递员|快遞員|小哥|派件员|派件員|派送员|派送員|配送员|配送員|投递员|投遞員|业务员|業務員|司机|司機)\s*[:：]?\s*【[^【】]{1,40}】(?:\s*【[\d\s*+-]{5,20}】)?/gu;
 // A bracket that says who signed: "已妥收【本人签收，<name>】".
 const SIGNER = /【[^【】]{0,60}(?:签收|簽收|代收)[^【】]{0,60}】/gu;
 // A signer named between 由 and 签收, other than the addressee or a locker, a shop or a desk: "已由<name>签收".
@@ -69,7 +71,7 @@ export function normalizeZebraNumber(raw: string): string {
  * Chinese couriers' rows clean them with it too.
  */
 export function zebraWording(value: string): string {
-  let text = value.replace(HAN_STOP, '。');
+  let text = value.replace(HAN_STOP, '。').replace(ROLE_NAMED, '$1');
   for (let pass = 0; pass < 4; pass += 1) text = text.replace(/[(（][^()（）]{0,300}[)）]/gu, '');
   // A parcel point is named 【name，地址：address】.
   text = text.replace(/(【[^【】]{0,60}?)[，,]\s*地址[:：][^【】]{0,200}】/gu, '$1】').replace(SIGNER, '').replace(SIGNED_BY, '');

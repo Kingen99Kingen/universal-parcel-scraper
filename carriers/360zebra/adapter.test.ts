@@ -54,6 +54,8 @@ describe('360 Zebra replies', () => {
     expect(zebraWording('我们正在为您的快件分配最合适的快递员，请您稍等。')).toBe('我们正在为您的快件分配最合适的快递员');
     expect(zebraWording('您的快件已妥收【本人签收，示例甲】，如有疑问请电联快递员【示例乙】')).toBe('您的快件已妥收');
     expect(zebraWording('您的快件已由示例甲签收')).toBe('您的快件已签收');
+    expect(zebraWording('【示例市】日日顺小哥：【示例甲】【13800000000】正在为您派件，感谢您的耐心等待')).toBe('【示例市】日日顺小哥正在为您派件');
+    expect(zebraWording('货物已到达网点,服务电话:13800000000')).toBe('货物已到达网点');
     expect(zebraWording('您的快件已由本人签收')).toBe('您的快件已由本人签收');
     expect(zebraWording('您的快件已由示例丰巢柜签收')).toBe('您的快件已由示例丰巢柜签收');
     expect(zebraWording('正在办理清关手续.具体问题请聯繫示例甲')).toBe('正在办理清关手续');

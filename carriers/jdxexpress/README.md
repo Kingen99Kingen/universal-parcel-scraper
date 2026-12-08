@@ -35,8 +35,9 @@ Tracked through the Changyunda FlowLink system its tracking page asks.
 - `OtherName` and `OtherNum` name the courier in China and its number. They become the delivery carrier and the
   delivery tracking number when `OtherName` names one courier and that courier's rules offer the number.
 - The relayed rows name couriers with their phones, and the branches' and hotlines' numbers. A courier named with a
-  phone, a bracket that holds a phone or a contact, a person after their role, and each row from its first clause
-  that gives a phone, asks the reader to call or follows the news with a courtesy are left out.
+  phone, a bracket that holds a phone or a contact, a person after their role or handed the parcel for the round
+  ("快件交给<name>，正在派送途中"), and each row from its first clause that gives a phone, asks the reader to call or
+  follows the news with a courtesy are left out.
 - The reply also carries the recipient's masked name and address and the last four digits of their phone
   (`OrderRecipientName`, `OrderRecipientAddress`, `phone4`). They are never read.
 

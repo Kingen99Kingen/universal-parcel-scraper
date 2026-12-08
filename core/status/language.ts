@@ -918,12 +918,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^(?:送[货貨]|派送|派件)途中(?:$|[，,。（(:：])/.test(text)) return 'out_for_delivery';
   // The plainest forms of the same scans, as providers relay them with no carrier: the collection, by the courier too
   // ("已揽收", "…营业部 已揽收", "快递员已揽件", "揽收成功"), the round ("派送中", "…的派件员正在为您派件", STO's
-  // "【…】…公司 快递员 正在为您派送"), an arrival
+  // "【…】…公司 快递员 正在为您派送", a network's "…快递员正在为您派送" or "…小哥正在为您派件"), an arrival
   // ("包裹已到达…仓库"), a departure ("快件已从…发出") and the way between ("运输中"). A collection still to come ("待揽收")
   // or that failed, a delivery centre ("派送中心") and a pickup point, read above, are not these. Some trackers put "正在派送"
   // as a label before every last-mile update ("正在派送 Processing at UPS Facility"), so the round's words end the scan or a clause.
   if (/^(?:【[^【】]{1,80}】 ?|[^，,。；;（(【】\s]{2,40} )?(?:[您你]的)?(?:快件|包裹|快[递遞]|[邮郵]件)?(?:在【[^【】]{1,80}】)?(?:(?:快[递遞]|[业業][务務]|揽收|攬收|揽件|攬件)[员員][^，,。；;（(]{0,20}?)?已被?(?:揽收|攬收|揽件|攬件)(?:成功)?(?:$|[ ，,。；;（(!！])|^(?:揽收|攬收|揽件|攬件)成功(?:$|[ ，,。；;（(!！])/.test(text)) return 'accepted';
-  if (/^(?:【[^【】]{1,80}】 ?)?(?:[^，,。；;（(【】\s]{2,40} ?的(?=[^，,。；;（(]{0,4}[员員])|[^，,。；;（(【】\s]{2,40} (?=(?:派件|派送|配送|快[递遞])[员員]))?(?:[您你]的)?(?:快件|包裹|快[递遞]|[邮郵]件)?(?:(?:派件|派送|配送|快[递遞])[员員][^，,。；;（(]{0,12}?)?(?:正在(?:为[您你])?(?:派送|派件|配送)(?:途?中)?|(?:派送|派件|配送)中)(?:$|[，,。；;（(:：!！])/.test(text)) return 'out_for_delivery';
+  if (/^(?:【[^【】]{1,80}】 ?)?(?:[^，,。；;（(【】\s]{2,40} ?的(?=[^，,。；;（(]{0,4}[员員])|[^，,。；;（(【】\s]{2,40}? ?(?=(?:派件|派送|配送|快[递遞])[员員]|小哥))?(?:[您你]的)?(?:快件|包裹|快[递遞]|[邮郵]件)?(?:(?:(?:派件|派送|配送|快[递遞])[员員]|小哥)[^，,。；;（(]{0,12}?)?(?:正在(?:为[您你])?(?:派送|派件|配送)(?:途?中)?|(?:派送|派件|配送)中)(?:$|[，,。；;（(:：!！])/.test(text)) return 'out_for_delivery';
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)已?(?:到[达達]|抵[达達])[^，,。；;（(]{1,40}(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)?已?从[^，,。；;（(]{1,40}?[发發]出(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)?(?:正在)?运[输輸]途?中(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';

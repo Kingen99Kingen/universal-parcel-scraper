@@ -1440,6 +1440,7 @@ describe('classifyWording', () => {
       ['您的快件在【示例市】已揽收，揽收人: 示例（***********）', 'accepted'], ['快递员已揽件', 'accepted'], ['快递员示例已揽件', 'accepted'], ['示例营业部 已揽收', 'accepted'],
       ['派送中', 'out_for_delivery'], ['正在派送', 'out_for_delivery'], ['包裹正在派件', 'out_for_delivery'], ['【示例市】正在为您派件', 'out_for_delivery'], ['示例营业部 的派件员正在为您派件', 'out_for_delivery'], ['快递员示例正在派送', 'out_for_delivery'],
       ['【示例市】示例区东部公司 快递员 正在为您派送', 'out_for_delivery'], ['示例区东部公司 快递员 正在为您派送', 'out_for_delivery'],
+      ['示例直递快递员正在为您派送，物流问题无需找商家或平台', 'out_for_delivery'], ['【示例市】示例小哥正在为您派件', 'out_for_delivery'],
       ['【示例转运中心】派送中', 'out_for_delivery'], ['派送中，请保持电话畅通', 'out_for_delivery'], ['正在派送途中', 'out_for_delivery'],
       ['包裹已到达示例仓库', 'in_transit'], ['包裹已到达【示例驿站】', 'ready_for_pickup'],
       ['快件已从示例发出', 'in_transit'], ['快件已从【示例转运中心】发出，准备发往【样例】', 'in_transit'], ['快件已从示例驿站取出', 'delivered'],

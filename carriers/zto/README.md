@@ -48,7 +48,8 @@ Forwarders that hand parcels to ZTO, such as [ESOWAY](../esoway/README.md) and
 [Global Express](../globalexp/README.md), copy ZTO's
 sentences into their own trackers, with the courier's name and mobile, the branch's
 phones and the pickup point. [`relayed.ts`](relayed.ts) keeps such a sentence without
-them, and the city its brackets open with as the place.
+them or the courier the parcel was handed to for the round, and the city its brackets
+open with as the place.
 
 ## Testing
 

@@ -16,6 +16,8 @@ export interface RelayedZtoText {
 const PHONE = /(?<![\d-])(?:1[3-9]\d{9}|0\d{2,3}-?\d{7,8}|95\d{3,4}|400-?\d{3}-?\d{4})(?![\d-])/u;
 // Words that give a contact, an address or a person.
 const CONTACT = new RegExp(`电话|手机|致电|联系|电联|热线|投诉|呼叫|姓名|地址|签收人|代收人|收件人|收货人|${PHONE.source}`, 'u');
+// The courier a parcel was handed to for the round, named or taken out already: "快件交给<name>，正在派送途中".
+const HANDED = /(?:快件)?交[给給][^，,。；;【】（()）]{0,20}[，,]\s*(?=正在派送)/gu;
 // The courtesy a row ends on: nothing after it is the parcel's.
 const AFTERWORD = /^(?:如有|如遇|如需|若有|关注|感谢|猜您|可更直接|无需找|获取实时)/u;
 // Who collected the parcel, with a phone: "由<branch><name>（<mobile>）".
@@ -44,7 +46,7 @@ export function relayedZtoText(raw: string): RelayedZtoText {
   if (city) text = text.slice(city[0].length);
   text = text.replace(COLLECTED_BY, '').replace(NAMED, '').replace(ROLE_BRACKET, '$1').replace(PICKUP_POINT, '')
     .replace(BRACKETED, (part) => (CONTACT.test(part) ? '' : part))
-    .replace(PARENTHESIZED, (part) => (CONTACT.test(part) || AFTERWORD.test(part.slice(1)) ? '' : part));
+    .replace(PARENTHESIZED, (part) => (CONTACT.test(part) || AFTERWORD.test(part.slice(1)) ? '' : part)).replace(HANDED, '');
   const kept: string[] = [];
   for (const clause of text.split(CLAUSE_END)) {
     const words = clause.trim();

@@ -113,6 +113,8 @@ describe('JDX Express tracking lookup', () => {
     expect(flowlinkText('【某站】派件中,派送人：张三,电话:13800000000')).toBe('【某站】派件中');
     expect(flowlinkText('【某站】的派件员【张三】正在为您派件')).toBe('【某站】的派件员正在为您派件');
     expect(flowlinkText('已签收，签收人：张三。')).toBe('已签收');
+    expect(flowlinkText('快件交给张三，正在派送途中（联系电话：13800000000）')).toBe('正在派送途中');
+    expect(flowlinkText('[深圳市]快件交给【张三，联系电话：13800000000】，正在派送途中')).toBe('[深圳市]正在派送途中');
     expect(flowlinkText('【某站】的 张三（138****0000） 正在第1次派件')).toBe('【某站】 正在第1次派件');
     expect(flowlinkText('[深圳市]已转单，转单号：773424442583645')).toBe('[深圳市]已转单，转单号：773424442583645');
     expect(flowlinkText('厦门分拣中心已收箱，箱号BC1002261007241483523429')).toBe('厦门分拣中心已收箱，箱号BC1002261007241483523429');
