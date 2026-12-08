@@ -8,7 +8,10 @@ import { adapter, QUANNA, QUANNA_API, QUANNA_SITE, quannaLookupUrl, normalizeQua
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'QUANNA99000025';
 const notFound = () => readFileSync(new URL('./fixtures/not-found.txt', import.meta.url), 'utf8');
-const response = (body: string, init: ResponseInit = {}) => new Response(body, { status: 200, headers: { 'content-type': 'text/html' }, ...init });
+// The worked example of the tracking API page, as the server answers it, in GB.
+const EXAMPLE = 'US777888999';
+const example = () => readFileSync(new URL('./fixtures/documented-example.txt', import.meta.url));
+const response = (body: BodyInit, init: ResponseInit = {}) => new Response(body, { status: 200, headers: { 'content-type': 'text/html' }, ...init });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Shanghai Quanna', () => {
@@ -34,6 +37,14 @@ describe('Shanghai Quanna', () => {
     await expect(adapter(environment(unknown)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
+  it("reads the API page's worked example: one GB row, its pickup from the seller at the Shanghai warehouse", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(example()));
+    const result = await adapter(environment(fetcher)).track({ number: EXAMPLE });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', current_stage_source: 'carrier_map' });
+    expect(result.events).toEqual([expect.objectContaining({ local_time: '2019-09-24', location: '上海集运仓', stage: 'accepted',
+      description: '货物已从发件人处提取CN pick up successfully from the seller' })]);
+  });
+
   it('reads anything else as a failure, never as not found', async () => {
     const lookup = (body: string, init?: ResponseInit) => adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body, init))))
       .track({ number: UNKNOWN });
@@ -41,7 +52,7 @@ describe('Shanghai Quanna', () => {
     await expect(lookup(notFound(), { status: 302, headers: { location: '/' } })).rejects.toMatchObject({ kind: 'transport' });
   });
 
-  it('decodes the server’s GB replies, holds no wording of its own and sends nothing for a number it cannot be asked for', async () => {
+  it('decodes the server’s GB replies, leaves no wording unmapped on purpose and sends nothing for a number it cannot be asked for', async () => {
     expect(QUANNA.encoding).toBe('gb18030');
     expect(QUANNA.statusMap.gaps).toEqual([]);
     expect(normalizeQuannaNumber('quan-NA99000025')).toBe(UNKNOWN);

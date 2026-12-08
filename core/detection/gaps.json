@@ -8539,5 +8539,11 @@
     "pattern": "^YSF\\d{10}$",
     "kind": "by_design",
     "reason": "YSF and ten digits is the only Yousheng International Express number a public page shows, and one sample does not show the layout, so no rule offers the carrier."
+  },
+  {
+    "carrier": "shanghai-quanna",
+    "pattern": "^US\\d{9}$",
+    "kind": "by_design",
+    "reason": "US and nine digits is the only Shanghai Quanna waybill a public page shows, its tracking API page's worked example, and one sample does not show the layout, so no rule offers the carrier."
   }
 ]

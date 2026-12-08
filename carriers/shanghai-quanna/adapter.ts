@@ -9,7 +9,7 @@ export const PROVIDER = 'Shanghai Quanna';
 export const QUANNA_API = 'http://www.shqnex.com/cgi-bin/GInfo.dll';
 /** The site whose tracking form opens the server's page. */
 export const QUANNA_SITE = 'http://www.shqnex.com/';
-// No Shanghai Quanna number has been seen: letters and digits, with a digit, as the site's form takes them.
+// One number is known, its API page's worked example: letters and digits, with a digit, as the site's form takes them.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{7,30}$/;
 
 /** A waybill on Shanghai Quanna's tracker, without spaces or hyphens. */
@@ -19,7 +19,7 @@ export function normalizeQuannaNumber(raw: string): string {
   return number;
 }
 
-/** No Shanghai Quanna row has been seen: the map is the wordings in `statuses.json`, then the shared wording rules. */
+/** The wordings in `statuses.json`, then the shared wording rules. */
 export const { stage: quannaStage, statusMap: QUANNA_MAP } = ginfoStatus(statuses.entries);
 
 /** Shanghai Quanna's tenant of the GInfo server, which answers in GB like the pages it serves. */

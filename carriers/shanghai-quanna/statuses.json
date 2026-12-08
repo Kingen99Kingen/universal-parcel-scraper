@@ -1,4 +1,12 @@
 {
   "carrier": "shanghai-quanna",
-  "entries": []
+  "entries": [
+    {
+      "wording": "货物已从发件人处提取CN pick up successfully from the seller",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The pickup from the seller, at the Shanghai consolidation warehouse, on the record of the tracking API page's worked example."
+    }
+  ]
 }

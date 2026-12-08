@@ -16,10 +16,9 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 
 ## Notes
 
-- No Shanghai Quanna parcel has been seen. The server answers an unknown number with the platform's own
-  reply, and a found record is read in the layout the platform's other servers give. Its own
-  wordings have not been seen, so the status map holds none: the shared wording rules stage the
-  rows they read, and the rest keep no stage.
+- The only record seen is the worked example of its tracking API page: a shipment by Hong Kong DHL with one row,
+  its pickup from the seller, which the status map holds. Other wordings fall to the shared wording rules, and
+  the rest keep no stage.
 - The server's pages are GB2312, so its replies are read as GB.
 - Rows keep their wall clocks with no instant, as the record names no zone.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
@@ -33,9 +32,9 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and the corpus holds no sample.
-Detection never offers the carrier: parcels reach it by an explicit carrier or a universal
-provider's carrier name.
+The waybill on its tracking API page's worked example is two letters and nine digits, the only number
+known, so there is no rule. Detection never offers the carrier: parcels reach it by an explicit carrier
+or a universal provider's carrier name.
 
 ## Links
 
@@ -43,5 +42,5 @@ The server's `EmmisTrack` page with the number in `cno` opens one waybill.
 
 ## Testing
 
-Set `SHANGHAI_QUANNA_TRACKING_NUMBER` (and `SHANGHAI_QUANNA_UNKNOWN_NUMBER` for the not-found answer) outside the
-repository and run `npm run test:carriers:live -- carriers/shanghai-quanna`.
+`npm run test:carriers:live -- carriers/shanghai-quanna` looks up the public sample, or
+`SHANGHAI_QUANNA_TRACKING_NUMBER` when set; `SHANGHAI_QUANNA_UNKNOWN_NUMBER` adds the not-found check.

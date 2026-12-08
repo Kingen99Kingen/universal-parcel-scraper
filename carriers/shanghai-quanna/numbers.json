@@ -1,5 +1,29 @@
 {
   "carrier": "shanghai-quanna",
-  "gap": "No public page shows a Shanghai Quanna tracking number.",
-  "records": []
+  "records": [
+    {
+      "number": "US777888999",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "http://www.shqnex.com/shquanna56c/16/d.htm",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Export by DHL through Hong Kong",
+        "reportedRole": "the internal waybill number in the worked example of its tracking API page",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "The worked example of Shanghai Quanna's tracking API page. Its tracking server holds it: a shipment from Shanghai to the United States by Hong Kong DHL, with one row, picked up from the seller at the Shanghai consolidation warehouse."
+    }
+  ]
 }
