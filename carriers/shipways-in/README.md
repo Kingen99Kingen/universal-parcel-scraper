@@ -6,9 +6,10 @@ businesses and online sellers with partner carriers and tracks them on its own p
 
 ## Numbers
 
-Its tracker takes a ShipWays tracking number or order ID, up to 100 characters. No public page shows
-one, so there is no detection rule; the adapter takes 4 to 60 letters, digits, dashes and
-underscores with at least one digit.
+Its tracker takes a ShipWays tracking number or order ID, up to 100 characters. The only public one
+is the order ID its tracking page suggests trying, SWORD and eight digits, whose shipment's tracking
+number is SW, ten digits and IN. One sample does not show the layout, so there is no detection rule;
+the adapter takes 4 to 60 letters, digits, dashes and underscores with at least one digit.
 
 ## How it works
 
@@ -28,8 +29,8 @@ adapter keeps it as the scan's time.
 
 ## Limitations
 
-No public number is known, so the found fixture is synthetic, built from the layout the page's
-script reads; the not-found fixture is the tracker's reply.
+The public sample's shipment has only its booking scans, so later scans are read in the layout the
+page's script reads, as a synthetic fixture holds them.
 
 ## Links
 
@@ -39,8 +40,6 @@ reads the number from those parameters.
 
 ## Testing
 
-```sh
-SHIPWAYS_TRACKING_NUMBER=<number> npx vitest run --config vitest.carriers-live.config.ts carriers/shipways-in
-```
-
-`SHIPWAYS_UNKNOWN_NUMBER` replaces the unknown number the not-found test asks.
+`npx vitest run --config vitest.carriers-live.config.ts carriers/shipways-in` looks up the public
+sample, or `SHIPWAYS_TRACKING_NUMBER` when set. `SHIPWAYS_UNKNOWN_NUMBER` replaces the unknown number
+the not-found test asks.

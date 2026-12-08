@@ -1,0 +1,32 @@
+{
+  "trackingNumber": "SW9339008253IN",
+  "serviceName": "SW USPS",
+  "currentStatus": "SHIPPING INFORMATION RECEIVED",
+  "currentStage": "order_booked",
+  "standardStatus": "pre_transit",
+  "furthestStageIndex": 0,
+  "isTerminalException": false,
+  "isOnHold": false,
+  "deliveredAt": null,
+  "deliveryLocation": null,
+  "events": [
+    {
+      "status": "SHIPPING INFORMATION RECEIVED",
+      "stage": "order_booked",
+      "stageLabel": "Order booked",
+      "standardStatus": "pre_transit",
+      "location": "Najafgarh, Delhi",
+      "date": "2026-10-02T02:50:00.000Z",
+      "dateSource": "EVENT"
+    },
+    {
+      "status": "Pickup Scheduled",
+      "stage": "order_booked",
+      "stageLabel": "Order booked",
+      "standardStatus": "pre_transit",
+      "location": "Najafgarh, Delhi",
+      "date": "2026-09-24T18:30:57.671Z",
+      "dateSource": "RECEIVED"
+    }
+  ]
+}

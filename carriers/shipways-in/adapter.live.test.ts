@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ShipwaysTracker } from './adapter.js';
+import numbers from './numbers.json' with { type: 'json' };
 
 const tracker = new ShipwaysTracker();
 
 describe('ShipWays live retrieval', () => {
-  it.skipIf(!process.env.SHIPWAYS_TRACKING_NUMBER)('reads the shipment\'s scans', async () => {
-    const result = await tracker.fetch(process.env.SHIPWAYS_TRACKING_NUMBER!, { budgetMs: 20_000 });
+  it('reads the shipment\'s scans', async () => {
+    const result = await tracker.fetch(process.env.SHIPWAYS_TRACKING_NUMBER ?? numbers.records[0]!.number, { budgetMs: 20_000 });
     expect(result.events!.length).toBeGreaterThan(0);
     expect(result.events!.every((event) => event.description && (event.time || event.local_time))).toBe(true);
   }, 30_000);

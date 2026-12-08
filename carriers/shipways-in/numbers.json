@@ -1,5 +1,47 @@
 {
   "carrier": "shipways-in",
-  "gap": "No public page shows a ShipWays number.",
-  "records": []
+  "records": [
+    {
+      "number": "SWORD00008275",
+      "role": "order_reference",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://app.shipways.in/track",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "SW USPS",
+        "reportedRole": "the order ID the tracking page's search hint suggests trying",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The tracking page's script suggests trying this order ID. The tracker holds it: a SW USPS shipment booked at Najafgarh, Delhi, whose tracking number it names as SW9339008253IN."
+    },
+    {
+      "number": "SW9339008253IN",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://app.shipways.in/track?awb=SWORD00008275",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "SW USPS",
+        "reportedRole": "the tracking number the tracker gives for the page's example order ID",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The tracking number of the order ID the tracking page suggests. Booked, with pickup scheduled, and not yet moved when looked up."
+    }
+  ]
 }

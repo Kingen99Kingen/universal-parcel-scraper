@@ -29,6 +29,17 @@ describe('ShipWays replies', () => {
     expect(wall.events).toEqual([{ local_time: '2026-03-09T19:02:00', description: 'Delivered', stage: 'delivered', stage_source: expect.any(String) }]);
   });
 
+  it("reads the page's example order ID as the tracker answers it, under its shipment's tracking number", () => {
+    const result = parseShipwaysReply(fixture('documented-example.json'), 'SWORD00008275');
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', canonical_tracking_number: 'SW9339008253IN',
+      service_name: 'SW USPS', last_status_text: 'SHIPPING INFORMATION RECEIVED', last_update: '2026-10-02T02:50:00Z' });
+    // The update ShipWays received keeps the time it received it.
+    expect(result.events!.map(({ time, description, location }) => [time, description, location])).toEqual([
+      ['2026-10-02T02:50:00Z', 'SHIPPING INFORMATION RECEIVED', 'Najafgarh, Delhi'],
+      ['2026-09-24T18:30:57.671Z', 'Pickup Scheduled', 'Najafgarh, Delhi'],
+    ]);
+  });
+
   it('reads a shipment without scans as listed without history, and other replies as unreadable', () => {
     expect(() => parseShipwaysReply(JSON.stringify({ trackingNumber: 'SW2603010001', events: [] }), ORDER))
       .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));

@@ -8545,5 +8545,17 @@
     "pattern": "^US\\d{9}$",
     "kind": "by_design",
     "reason": "US and nine digits is the only Shanghai Quanna waybill a public page shows, its tracking API page's worked example, and one sample does not show the layout, so no rule offers the carrier."
+  },
+  {
+    "carrier": "shipways-in",
+    "pattern": "^SWORD\\d{8}$",
+    "kind": "by_design",
+    "reason": "SWORD and eight digits is the only ShipWays order ID a public page shows, the tracking page's own example, and one sample does not show the layout, so no rule offers ShipWays."
+  },
+  {
+    "carrier": "shipways-in",
+    "pattern": "^SW\\d{10}IN$",
+    "kind": "by_design",
+    "reason": "SW, ten digits and IN is the only ShipWays tracking number known, the one its tracker gives for the page's example order ID, and an S10-like ending with one sample does not show the layout, so no rule offers ShipWays."
   }
 ]

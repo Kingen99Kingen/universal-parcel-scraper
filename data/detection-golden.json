@@ -127868,6 +127868,12 @@
     ]
   },
   {
+    "input": "SW9339008253IN",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
     "input": "SW9D47892EB0",
     "carrier": "unknown",
     "confidence": "low",
@@ -127914,6 +127920,12 @@
     "candidates": [
       "shouwu"
     ]
+  },
+  {
+    "input": "SWORD00008275",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "SWQ1CS26536351",
