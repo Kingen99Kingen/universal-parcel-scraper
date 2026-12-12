@@ -652,6 +652,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads ATMS, nine digits and FS as a Meiteshun waybill typed with its M and T swapped', () => {
+    for (const [typed, waybill] of [['ATMS999999999FS', 'AMTS999999999FS'], ['atms 9999 9999o fs', 'AMTS999999990FS']] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'mtscn', confidence: 'high' });
+    }
+    // Only the letters swap back: anything off Meiteshun's length or ending stays as typed.
+    for (const typed of ['ATMS99999999FS', 'ATMS9999999999FS', 'ATMS999999999FX', 'ATMX999999999FS', 'ATMS999999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a letter O among a TopYou waybill\'s digits as a zero, and one O before eight digits as its two zeros', () => {
     for (const [typed, waybill] of [['TYZRBO099999999YQ', 'TYZRB0099999999YQ'], ['tyzrb oo99 9999 99 yq', 'TYZRB0099999999YQ'],
       ['TYZRBO99999999YQ', 'TYZRB0099999999YQ'], ['tyzrb o9999 9999 yq', 'TYZRB0099999999YQ']] as const) {

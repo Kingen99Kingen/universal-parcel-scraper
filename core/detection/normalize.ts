@@ -83,7 +83,8 @@ function hasCheckedShape(number: string): boolean {
  * two letters, which Meiteshun's tracker needs to find it. Nor does any carrier issue MTS,
  * nine digits and FS: it is a Meiteshun waybill typed without its A, and Meiteshun's tracker
  * knows it only with the A, nor AMT, nine digits and FS: one typed without its S, which the
- * tracker knows only with the S. TopYou's TYZR waybills, a fifth letter, ten digits and YQ, open
+ * tracker knows only with the S, nor ATMS, nine digits and FS: one typed with its M and T swapped,
+ * which the tracker knows only as AMTS. TopYou's TYZR waybills, a fifth letter, ten digits and YQ, open
  * their digits with two zeros, so a letter O among the digits is a zero typed as a letter, and a
  * letter O before eight digits stands for those two zeros: no carrier issues TYZR, two letters and
  * nine or eight digits before YQ, and TopYou's tracker knows the number with the zeros. Nor does any carrier
@@ -163,6 +164,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (meiteshunWithoutA) return `AMTS${meiteshunWithoutA[1]!.replace(/O/g, '0')}FS`;
   const meiteshunWithoutS = /^AMT([\dO]{9})FS$/.exec(value);
   if (meiteshunWithoutS) return `AMTS${meiteshunWithoutS[1]!.replace(/O/g, '0')}FS`;
+  const meiteshunSwapped = /^ATMS([\dO]{9})FS$/.exec(value);
+  if (meiteshunSwapped) return `AMTS${meiteshunSwapped[1]!.replace(/O/g, '0')}FS`;
   const topYou = /^(TYZR[A-Z])([\dO]{10})YQ$/.exec(value);
   if (topYou?.[2]!.includes('O')) return `${topYou[1]}${topYou[2]!.replace(/O/g, '0')}YQ`;
   const topYouZeros = /^(TYZR[A-Z])O(\d{8})YQ$/.exec(value);
