@@ -120,6 +120,11 @@
       "confidence": "low"
     },
     {
+      "id": "dhlink-zz",
+      "pattern": "^ZZ\\d{10}CN$",
+      "confidence": "low"
+    },
+    {
       "id": "dhlink-ktdwe",
       "pattern": "^KTDWE\\d{10}$",
       "confidence": "low"
