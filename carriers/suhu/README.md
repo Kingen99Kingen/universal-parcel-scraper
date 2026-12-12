@@ -59,10 +59,11 @@ it.
 
 ## Numbers
 
-A parcel the app tracked was numbered TGE, thirteen digits and SH. 17TRACK reported it from
-suhu supply chain and Suhu's tracker answered it. That shape suggests Suhu (`suhu-1`), so
-recognition asks its tracker; other numbers of three letters, thirteen digits and two letters are
-not offered. The adapter takes any number of eight or more letters and digits: other numbers
+Parcels the app tracked were numbered TGE, thirteen digits and SH, the first four of them the
+year. Universal providers reported each from suhu supply chain and Suhu's tracker answered it,
+and no other carrier's parcel has that shape, so `suhu-1` claims it. The tracking action takes
+longer than recognition's few seconds, so a low rule could not be confirmed before the providers
+named Suhu. Other numbers of three letters, thirteen digits and two letters are not offered. The adapter takes any number of eight or more letters and digits: other numbers
 reach it when they are filed under Suhu.
 
 ## Testing

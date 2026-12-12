@@ -79,7 +79,7 @@
     {
       "id": "suhu-1",
       "pattern": "^TGE\\d{13}SH$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }
