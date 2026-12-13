@@ -459,20 +459,26 @@ export function groupShipment(result: CarrierResult): CarrierResult {
  * DPD's scans that its own map leaves without a stage (carriers/dpd): there an origin depot's
  * intake can follow an import's customs. In the leg that brought a parcel to BRT, all of it
  * before BRT's hand-over, the hand-over to DPD and its depot's intake are the acceptance, unless
- * DPD had already staged the parcel past it. The scans worded as moving it on are transit once
- * DPD has it; SPL, worded so, also comes before the origin depot, and stays unstaged there.
+ * DPD had already staged the parcel past it. The same hand-over or intake again days later moves
+ * the parcel on. The scans worded as moving it on are transit once DPD has it; SPL, worded so,
+ * also comes before the origin depot, and stays unstaged there.
  */
 export function stagedDpdLeg(result: CarrierResult): CarrierResult {
   if (!result.events?.length) return result;
   let taken = false;
   let moved = false;
   let attempted = false;
+  const intakes = new Map<string, number>();
   const events = [...result.events].reverse().map((event) => {
     const code = event.provider_code ?? '';
     // Back at the delivery center after a missed delivery, the parcel waits there for the next round.
     if (attempted && !event.stage && code === 'AT_DELIVERY_CENTER') return { ...event, stage: 'failed_attempt', stage_source: 'none' };
+    const at = event.time ? Date.parse(event.time) : NaN;
+    const first = intakes.get(code);
+    const again = first !== undefined && at > first;
+    if (DPD_INTAKE.has(code) && first === undefined && Number.isFinite(at)) intakes.set(code, at);
     const stage = event.stage
-      ?? (DPD_INTAKE.has(code) ? (moved ? 'in_transit' : 'accepted') : DPD_TRANSIT.has(code) && taken ? 'in_transit' : undefined);
+      ?? (DPD_INTAKE.has(code) ? (moved || again ? 'in_transit' : 'accepted') : DPD_TRANSIT.has(code) && taken ? 'in_transit' : undefined);
     if (stage && stage !== 'registered') taken = true;
     if (event.stage && event.stage !== 'registered' && event.stage !== 'accepted') moved = true;
     if (stage) attempted = stage === 'failed_attempt';

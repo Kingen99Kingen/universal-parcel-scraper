@@ -742,6 +742,7 @@ describe('BRT origin legs', () => {
   });
 
   it('stages the DPD scans DPD\'s own map leaves without one, in the leg before BRT', () => {
+    const unstagedSummary = (result: CarrierResult) => { const copy = { ...result }; delete copy.current_stage; return copy; };
     const coded = (code: string, description: string, clock: string, stage?: string) => ({ ...scan(description, clock, stage), provider_code: code });
     const leg = stagedDpdLeg(partner(coded('OTHER', 'Sample update', '2026-01-17T09:00:00+01:00'),
       coded('SPL', 'Your parcel is on its way', '2026-01-17T00:53:00+01:00'), coded('ORI', 'Your parcel arrived at our depot', '2026-01-12T15:50:00Z'),
@@ -763,6 +764,18 @@ describe('BRT origin legs', () => {
       coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T15:50:00Z')));
     expect(missed.events!.map(event => [event.stage, event.stage_source])).toEqual([
       ['failed_attempt', 'none'], ['failed_attempt', undefined], ['in_transit', undefined], ['accepted', undefined]]);
+    // The same hand-over again days later, after BRT has the shipping data, moves the parcel on: it does not take the
+    // stage back to the acceptance.
+    const repeated = unstagedSummary(partner(coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-15T01:44:00+01:00'),
+      coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T10:23:00+01:00')));
+    expect(stagedDpdLeg(repeated)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Parcel handed to DPD' });
+    expect(stagedDpdLeg(repeated).events!.map(event => event.stage)).toEqual(['in_transit', 'accepted']);
+    const sent = withOriginLeg(brt([preAdvice('2026-01-12T13:59:00+01:00')], 'pending'), stagedDpdLeg(repeated));
+    expect(sent).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Parcel handed to DPD' });
+    // A copy of one scan at the same minute is not a second hand-over.
+    const copied = stagedDpdLeg(partner(coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T10:23:00+01:00'),
+      coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T10:23:00+01:00')));
+    expect(copied.events!.map(event => event.stage)).toEqual(['accepted', 'accepted']);
   });
 
   it('gives the DPD leg the stage of the summary scan it staged, when DPD gave the parcel none', () => {
