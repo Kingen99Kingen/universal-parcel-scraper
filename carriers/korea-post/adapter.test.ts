@@ -7,6 +7,7 @@ import { recognitionAskedCarriers, recognitionCandidates } from '../../core/cata
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, KoreaPostTracker, parse } from './adapter.js';
 
 const NUMBER = 'EE000000005KR';
@@ -137,6 +138,12 @@ describe('Korea Post international history', () => {
       [ahead, 'Expected arrival time to the port', '']]);
     expect(adapter({ fetcher: vi.fn<typeof fetch>(), trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER }).plannedScans).toBe(true);
     expect(finishAdapterAnswer('korea-post', due, true).events?.map((event) => event.description)).toEqual(['Ready for dispatch', 'Posting/Collection']);
+    // The inward office of exchange names the destination, whose clock its scan keeps: USJECS's is New York's.
+    const landed = history([['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['10:15 02-Mar-2026', 'Ready for dispatch', 'SAMPLE I.P.O'],
+      ['08:06 20-Apr-2026', 'Arrival at inward office of exchange', 'USJECS']]);
+    expect(landed.destination_country).toBe('US');
+    expect(dateLocalClocks('korea-post', landed).events?.[0]).toMatchObject({ time: '2026-04-20T08:06:00-04:00', time_zone: 'America/New_York' });
+    expect(sailing.destination_country).toBeUndefined();
   });
 
   it('does not confuse delivery to a destination operator with final delivery', () => {

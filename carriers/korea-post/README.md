@@ -19,6 +19,9 @@ scan of the post that delivers it, and those scans are dated in Korean time. The
 adapter dates them rather than their places because some Korean offices share a
 name with a town abroad. `last_update` is the newest scan's instant when it is
 one of those, and otherwise stays empty so providers can supply dated history.
+The page names no destination, so the result takes it from the inward office of
+exchange's UPU code, such as US for USJECS, and the scans there keep that
+country's clock rather than borrowing Korea's.
 Sea mail lists the ship's planned departure and arrival among the scans at their
 dates. They are notices: each keeps the stage of the scan before it, and one
 dated after the lookup is held back until it is due.

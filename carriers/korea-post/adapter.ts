@@ -7,7 +7,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, Tran
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isKoreaPostNotice, koreaPostStatus } from './status.js';
 
@@ -61,6 +61,21 @@ function dateKoreanLeg(events: CarrierEvent[], number: string): void {
     // Korea's own offset, as the facade would date the wall clock, so a scan it dated before keeps its time as written.
     Object.assign(event, { time: clock.toISO({ suppressMilliseconds: true })!, time_zone: 'Asia/Seoul', time_zone_basis: 'carrier' });
   }
+}
+
+// The inward office of exchange is the destination post's, named by its UPU code ("USJECS"), whose first two letters
+// are its country.
+const INWARD = new Set(['Arrival at inward office of exchange', 'Departure from inward office of exchange']);
+const OFFICE_CODE = /^([A-Z]{2})[A-Z]{3}[A-Z0-9]$/;
+
+/**
+ * The destination country an inward office of exchange names, for the clock of the scans there: the page states no
+ * destination, and its scans abroad carry the office's wall clock (USJECS keeps New York's, not Seoul's).
+ */
+function inwardCountry(events: readonly CarrierEvent[]): string | undefined {
+  const codes = events.flatMap((event) => INWARD.has(event.description!) ? [OFFICE_CODE.exec(event.location ?? '')?.[1]] : [])
+    .map((code) => (code ? countryCode(code) : null));
+  return codes.find((code): code is string => Boolean(code));
 }
 
 /** A basic-information cell's first line: the name, above the date the page puts under it. */
@@ -122,11 +137,12 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (before) Object.assign(event, { stage: before, stage_source: 'none' });
   });
   const latest = events[0]!;
+  const destination = inwardCountry(events);
   const current = events.find((event) => !isKoreaPostNotice(event.description!)) ?? latest;
   const classified = koreaPostStatus(current.description!);
   const signedBy = classified?.stage === 'delivered' ? recipients.get(current) : undefined;
   return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
-    last_status_text: latest.description, last_update: latest.time ?? null,
+    last_status_text: latest.description, last_update: latest.time ?? null, ...(destination ? { destination_country: destination } : {}),
     ...(addressee ? { receiver_name: addressee } : {}), ...(signedBy ? { signed_by: signedBy } : {}), events: events.slice(0, 100) };
 }
 
