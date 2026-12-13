@@ -211,6 +211,15 @@
       "note": "Under the DEVUELTO group: the parcel's return to the sender is scheduled."
     },
     {
+      "code": "LL300",
+      "wording": "ENVÍO DEVUELTO",
+      "language": "es",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Under the DEVUELTO group, hours after LJ300: the return made. A recipient's collection at the shop after it (LJ100, then LL010) stays a delivery."
+    },
+    {
       "code": "LI300",
       "wording": "EL ENVÍO HA SUFRIDO UN RETRASO Y ES POSIBLE QUE SE DEMORE LA ENTREGA. DISCULPA LAS MOLESTIAS.",
       "language": "es",

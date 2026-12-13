@@ -63,6 +63,9 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   // The return to the sender scheduled, under the DEVUELTO group, days after the address turned out not to be the
   // recipient's and the agreed day passed.
   LJ300: { group: 'DEVUELTO', wording: 'SE HA PROGRAMADO LA DEVOLUCIÓN DEL ENVÍO A ORIGEN.', mapped: { status: 'exception', stage: 'returned' } },
+  // Then the return made, hours later. A recipient can still collect the parcel from the shop before it leaves: SEUR
+  // then sets an agreed day again (LJ100) and records the collection (LL010), which stays a delivery.
+  LL300: { group: 'DEVUELTO', wording: 'ENVÍO DEVUELTO', mapped: { status: 'exception', stage: 'returned' } },
   LJ105: { group: 'EN TRÁNSITO', wording: 'LOS DATOS DEL ENVÍO HAN SIDO MODIFICADOS Y SE ENTREGARÁ EN UN PUNTO SEUR PICKUP.', mapped: inTransit },
   LD221: { group: 'EN ADUANAS', wording: 'EL ENVÍO HA LLEGADO A LA ADUANA DE DESTINO. INICIAMOS LOS TRÁMITES DE DESPACHO ADUANERO.', mapped: { status: 'in_transit', stage: 'customs' } },
   LI580: { group: 'EN ADUANAS', wording: 'EL ENVÍO ESTÁ EN GESTIÓN POR LA ADUANA. TRAMITANDO DESPACHO ADUANERO.', mapped: { status: 'in_transit', stage: 'customs' } },
