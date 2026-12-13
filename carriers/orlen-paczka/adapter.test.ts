@@ -163,6 +163,15 @@ describe('ORLEN Paczka HTTP adapter', () => {
     expect(detectCarrierMatch('2109999000004').candidates ?? []).not.toContain('orlen-paczka');
   });
 
+  it('is asked about a 23 number only when its check digit passes', () => {
+    expect(detectCarrierMatch('2399990000007').candidates).toContain('orlen-paczka');
+    for (const countryHint of [undefined, 'PL']) expect(recognitionAskedCarriers('2399990000007', { countryHint })).toContain('orlen-paczka');
+    for (const number of ['2399990000008', '2299990000000', '239999000000']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('orlen-paczka');
+      expect(recognitionAskedCarriers(number), number).not.toContain('orlen-paczka');
+    }
+  });
+
   it('recognizes dated history, explicit absence and a withheld number it holds, and leaves other errors inconclusive', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(fixture('delivered')))
       .mockResolvedValueOnce(reply(fixture('not-found'))).mockResolvedValueOnce(reply('callback({"err":1004});'))

@@ -38109,6 +38109,28 @@
     ]
   },
   {
+    "input": "2399990000007",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "ukrposhta",
+      "correos-chile",
+      "yunda",
+      "korea-post",
+      "direct-freight-express",
+      "econt",
+      "fan-courier",
+      "orlen-paczka",
+      "ozon-logistics",
+      "paquetexpress",
+      "ptt"
+    ],
+    "asked": [
+      "orlen-paczka",
+      "ukrposhta"
+    ]
+  },
+  {
     "input": "23A010828414",
     "carrier": "unknown",
     "confidence": "low",
