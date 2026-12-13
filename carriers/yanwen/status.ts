@@ -17,6 +17,12 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Received.', { status: 'in_transit', stage: 'in_transit' }],
   ['Batch delivery to carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Pick up by local carrier at destination port', { status: 'in_transit', stage: 'in_transit' }],
+  // A forwarder's leg after that hand-over, in its own words: its origin warehouse receives the parcel already on its
+  // way, dispatches it, trucks it to the airport and flies it, under Yanwen's LH20 milestone.
+  ['Received at Origin Warehouse', { status: 'in_transit', stage: 'in_transit' }],
+  ['Dispatched', { status: 'in_transit', stage: 'in_transit' }],
+  ['In transit to the airport', { status: 'in_transit', stage: 'in_transit' }],
+  ['Flight', { status: 'in_transit', stage: 'in_transit' }],
   // The UK last mile's intake after that pickup, an hour before its depot's own acceptance: on the way, not Yanwen's.
   ['Item Received', { status: 'in_transit', stage: 'in_transit' }],
   // The Norwegian last mile's receipt and loading after the batch's hand-over to it: on the way, not Yanwen's acceptance.

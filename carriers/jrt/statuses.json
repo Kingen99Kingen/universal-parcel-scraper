@@ -1980,6 +1980,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-12",
       "note": "Canada Post collecting the parcel from the line in Canada, its last mile: a hand-over after the flight, not the first acceptance."
+    },
+    {
+      "wording": "货物过港中",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The goods on the road into Hong Kong, as 过港中 with 货物 (goods) before it."
+    },
+    {
+      "wording": "中港查验，已退场",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The inspection at the mainland and Hong Kong border, after which the truck left the crossing; the goods crossed again that evening."
+    },
+    {
+      "wording": "重新过港",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The goods crossing into Hong Kong again, after the border inspection turned the truck back."
     }
   ]
 }
