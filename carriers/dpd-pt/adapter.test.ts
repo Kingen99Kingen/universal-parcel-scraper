@@ -19,6 +19,7 @@ const DELIVERED = '09990000000101';
 const AT_POINT = '09990000000202';
 const IN_TRANSIT = '09990000000303';
 const UNKNOWN = '09990000000404';
+const REDIRECTED = '09990000000505';
 const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const delivered = page('delivered');
 const edit = (change: (document: ReturnType<typeof load>) => void, body = delivered) => { const $ = load(body); change($); return $.html(); };
@@ -124,6 +125,24 @@ describe('DPD Portugal tracking adapter', () => {
       ['INB', 'ENTRADA EM ARMAZÉM', 'in_transit', 'carrier_map'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/FALTA NR PORTA|SAC|"NL"/);
+  });
+
+  it("reads the recipient's request for another address during the round as a notice, and the pickup point after it", () => {
+    const result = parseDpdPt(page('redirected'), REDIRECTED);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-10-17T12:05:00' });
+    expect(result.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['POD', 'delivered', 'carrier_map'],
+      ['002', 'ready_for_pickup', 'carrier_map'],
+      ['001', 'ready_for_pickup', 'carrier_map'],
+      ['733', 'out_for_delivery', 'none'],
+      ['OFD', 'out_for_delivery', 'carrier_map'],
+      ['PEC', 'in_transit', 'carrier_map'],
+      ['HUB', 'in_transit', 'carrier_map'],
+    ]);
+    expect(isDpdPtNotice('733')).toBe(true);
+    // The request is the newest scan for a while: the parcel stays out for delivery.
+    expect(parseDpdPt(edit($ => $('tbody tr').slice(0, 3).remove(), page('redirected')), REDIRECTED))
+      .toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
   });
 
   it('stages collections by the scans before them and a delivery after an ordered return as returned', () => {

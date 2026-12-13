@@ -65,6 +65,7 @@ const NOTICES: ReadonlyMap<string, string> = new Map([
   ['714', 'DPD set an expected delivery day, which the row does not name; the history leaves it out and it moves nothing.'],
   ['741', 'A request for a new delivery; the scans after it show what happened.'],
   ['743', 'A request to change the address; the scans after it show what happened.'],
+  ['733', 'The recipient asked for another address, which can come while the parcel is out for delivery; the scans after it show what happened.'],
 ]);
 
 /** The stage DPD Portugal's code gives a scan, if any, read without the scans before it. */
