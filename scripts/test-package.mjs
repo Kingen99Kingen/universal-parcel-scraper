@@ -1,21 +1,40 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const scratch = mkdtempSync(path.join(tmpdir(), 'parcel-scraper-package-'));
+// Off CI the install folder is one per checkout, kept between runs: macOS's fseventsd keeps every path it has seen, and a
+// fresh install writes some 40,000 new ones each run. Each run replaces the packed scraper and lets npm keep or prune the
+// rest. The folder sits outside the checkout, so no node_modules above it can answer for a missing dependency.
+const reuse = !process.env.CI;
+const scratch = reuse
+  ? path.join(tmpdir(), `parcel-scraper-package-${createHash('sha256').update(root).digest('hex').slice(0, 8)}`)
+  : mkdtempSync(path.join(tmpdir(), 'parcel-scraper-package-'));
+if (reuse) {
+  mkdirSync(scratch, { recursive: true });
+  for (const entry of readdirSync(scratch)) if (entry !== 'node_modules') rmSync(path.join(scratch, entry), { recursive: true, force: true });
+  rmSync(path.join(scratch, 'node_modules/universal-parcel-scraper'), { recursive: true, force: true });
+}
 // A dependency published a minute ago can be listed before the registry serves its tarball.
 const REGISTRY_LAG = /\bE404\b|\bETARGET\b|\bECONNRESET\b|\bETIMEDOUT\b|\bEAI_AGAIN\b/;
 const INSTALL_ATTEMPTS = 3;
 const INSTALL_RETRY_MS = 60_000;
 
 function installPacked(file) {
+  // Given a tarball, npm first unpacks all of it into a new folder of its cache to read its package.json. Off CI the
+  // tarball is unpacked into a fixed folder instead, which npm installs as a copy and reads in place.
+  const source = reuse ? './packed' : file;
+  if (reuse) {
+    mkdirSync(path.join(scratch, 'packed'));
+    execFileSync('tar', ['-xzf', file, '-C', path.join(scratch, 'packed'), '--strip-components=1']);
+  }
   for (let attempt = 1; ; attempt += 1) {
     try {
-      execFileSync('npm', ['install','--ignore-scripts','--omit=optional','--no-audit','--no-fund',file], { cwd: scratch, stdio: 'pipe' });
+      execFileSync('npm', ['install','--ignore-scripts','--omit=optional','--no-audit','--no-fund',...reuse ? ['--install-links'] : [],source], { cwd: scratch, stdio: 'pipe' });
       return;
     } catch (error) {
       const output = `${error.stdout ?? ''}${error.stderr ?? ''}`;
@@ -298,4 +317,7 @@ try {
   const forbidden = /"(?:next|react|@supabase|@sentry)/;
   assert(!forbidden.test(readFileSync(path.join(scratch,'node_modules/universal-parcel-scraper/package.json'),'utf8')));
   console.log(`Packed package verified: ${packed.files.length} files; all entry points load through import and require; CLI and assets work without optional dependencies.`);
-} finally { rmSync(scratch, { recursive: true, force: true }); }
+} finally {
+  if (!reuse) rmSync(scratch, { recursive: true, force: true });
+  else if (tarball) rmSync(tarball, { force: true });
+}
