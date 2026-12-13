@@ -109,8 +109,10 @@ describe('CJ Packet HTTP adapter', () => {
     expect(stage(4)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
     expect(stage(7)).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
     // Dispatched stays accepted under the forwarder's notice of the order.
-    expect(stage(1, (shipment) => { shipment.trackEvent = shipment.trackEvent.slice(-2); }))
-      .toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
+    // It says so in the summary's words, or the map's, not in the newest scan's earlier step.
+    expect(stage(1, (shipment) => { shipment.trackEvent = shipment.trackEvent.slice(-2); shipment.statusDescription = 'Dispatched'; }))
+      .toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map', last_status_text: 'Dispatched' });
+    expect(stage(4, (shipment) => { shipment.statusDescription = ''; })).toMatchObject({ last_status_text: 'Out for Delivery' });
     expect(stage(2)).toMatchObject({ current_stage: 'customs' });
     // A summary it does not know, or none, leaves the stage to the scans.
     expect(stage(9)).toMatchObject({ current_stage: 'customs' });

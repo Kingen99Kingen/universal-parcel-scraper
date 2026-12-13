@@ -189,10 +189,13 @@ export function parseCjPacket(payload: unknown, raw: string): CarrierResult {
   // A delivery's moment is its delivered scan's, when that scan has an offset;
   // the summary alone, or a wall clock, gives none.
   const deliveredAt = stage === 'delivered' && scanned?.stage === 'delivered' ? scanned.time : undefined;
+  // A summary ahead of the scans says the status in its own words: the newest scan's would name an earlier step at
+  // the summary's stage ("Order information has been received" as Dispatched).
+  const said = summary && stage !== scanned?.stage ? text(shipment, 'statusDescription', 80) || summary.wording : newest.description!;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
-    last_status_text: newest.description!,
+    last_status_text: said,
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
