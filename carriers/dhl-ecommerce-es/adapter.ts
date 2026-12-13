@@ -69,6 +69,10 @@ export class DhlEcommerceEsTracker {
         throw new NotFoundError(PROVIDER);
       }
       const { response, bytes } = reply;
+      // A 503 while the banner fails too is the gateway down, in maintenance or an outage.
+      if (response.status === 503 && await this.#down(signal, deadline)) {
+        throw new MaintenanceError(PROVIDER, "DHL eCommerce Iberia's tracker is down");
+      }
       if (response.status !== 200) throw new IndeterminateError(PROVIDER, 'DHL eCommerce Iberia returned an inconclusive tracking response');
       // The firewall rejects a request with an HTML page under HTTP 200.
       if (!/json/i.test(response.headers.get('content-type') ?? '')) {
@@ -82,7 +86,7 @@ export class DhlEcommerceEsTracker {
     } }]);
   }
 
-  /** Whether the banner fails as the gateway does under maintenance; without the time to ask, the 204 stands. */
+  /** Whether the banner fails as the gateway does under maintenance; without the time to ask, the reply stands. */
   async #down(signal: AbortSignal, deadline: number): Promise<boolean> {
     const timeoutMs = Math.min(BANNER_MAX_MS, Math.floor(deadline - performance.now()));
     if (timeoutMs < BANNER_MIN_MS) return false;

@@ -18,7 +18,9 @@ the gateway behind its customer tracking page. German DHL Paket is
    During maintenance the gateway gives every number that empty 204 while its
    other endpoints fail, so after one the adapter asks the number-free
    `api/banner` endpoint the page shows notices from: a 5xx there makes the
-   lookup a maintenance error instead.
+   lookup a maintenance error instead. A 503 for the shipment is checked the
+   same way, as the gateway's outage when the banner fails too, and stays
+   inconclusive otherwise.
 
 ## Notes
 

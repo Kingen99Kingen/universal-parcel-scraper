@@ -308,7 +308,7 @@ describe('DHL eCommerce Iberia adapter', () => {
     await expect(failing.track({ number: NUMBER })).rejects.toMatchObject({ status: 500 });
   });
 
-  it('reads the empty 204 as maintenance only while the banner fails as the gateway does', async () => {
+  it('reads the empty 204 or a 503 as maintenance only while the banner fails as the gateway does', async () => {
     const OUTAGE = '{"Messages":["An error occur.Try it again."]}';
     const gateway = (banner: () => Promise<Response>, asked: string[] = []): typeof fetch => async (url) => {
       const request = new URL(String(url));
@@ -329,6 +329,14 @@ describe('DHL eCommerce Iberia adapter', () => {
       const unknown = adapter(environment(gateway(banner)));
       await expect(unknown.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'not_found' });
     }
+    // An outage answers the shipment with a 503 problem, and the banner with a 503 too.
+    const UNAVAILABLE = '{"title":"Service Unavailable","status":503}';
+    const unavailable = () => new Response(UNAVAILABLE, { status: 503, headers: { 'content-type': 'application/problem+json' } });
+    const outage: string[] = [];
+    const out = adapter(environment(async (url) => { outage.push(new URL(String(url)).pathname); return unavailable(); }));
+    await expect(out.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(out.recognize?.(NUMBER)).rejects.toMatchObject({ kind: 'maintenance' });
+    expect(outage.slice(0, 2)).toEqual(['/LiveTracking.GTW/api/shipment-detail', '/LiveTracking.GTW/api/banner']);
     const late: string[] = [];
     const hurried = adapter(environment(gateway(async () => new Response(OUTAGE, { status: 500 }), late)));
     await expect(hurried.track({ number: NUMBER }, { budgetMs: 500 })).rejects.toMatchObject({ kind: 'not_found' });
@@ -340,8 +348,10 @@ describe('DHL eCommerce Iberia adapter', () => {
     await expect(known.recognize?.(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-12T10:15:00', finished: true });
     const other = adapter(environment(async () => Response.json(structuredClone(delivered))));
     await expect(other.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'schema' });
+    // A 503 is inconclusive while the banner still answers.
     for (const status of [409, 503]) {
-      const inconclusive = adapter(environment(async () => new Response('', { status })));
+      const inconclusive = adapter(environment(async (url) => new URL(String(url)).pathname.endsWith('/api/banner')
+        ? Response.json('Aviso') : new Response('', { status })));
       await expect(inconclusive.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'indeterminate' });
       await expect(inconclusive.recognize?.(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
     }
