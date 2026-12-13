@@ -454,6 +454,7 @@
       "wording": "Colis non connecté",
       "language": "fr"
     },
+    {"code": "S", "wording": "Retard probable", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "A depot expects the parcel to be late, between transit scans: it moves on by itself, as the transit scans after it show."},
     {
       "code": "R",
       "stage": "exception",

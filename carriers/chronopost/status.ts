@@ -99,6 +99,8 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['S', 'Colis bloqué : colis endommagé ou emballage insuffisant', 'exception'],
   // The parcel missed its connection at a hub and goes on with a later transport.
   ['S', 'Colis non connecté', 'in_transit'],
+  // A depot expects the parcel to be late, between transit scans: it moves on by itself.
+  ['S', 'Retard probable', 'in_transit'],
   // The parcel starts back to the sender. Like other returns under way it stays nonterminal:
   // the return's own scans follow, and its delivery is the return's (see the parser).
   [RETURN_CODE, RETURN_LABEL, 'exception'],
