@@ -554,6 +554,7 @@ import { adapter as corridaDoTempo } from '../carriers/corrida-do-tempo/adapter.
 import { adapter as coscoShippingLines } from '../carriers/cosco-shipping-lines/adapter.js';
 import { adapter as coship } from '../carriers/coship/adapter.js';
 import { adapter as cosmartCargo } from '../carriers/cosmart-cargo/adapter.js';
+import { adapter as cosmoxx } from '../carriers/cosmoxx/adapter.js';
 import { adapter as costaCourier } from '../carriers/costa-courier/adapter.js';
 import { adapter as costcoLogistics } from '../carriers/costco-logistics/adapter.js';
 import { adapter as cotUy } from '../carriers/cot-uy/adapter.js';
@@ -1142,6 +1143,7 @@ import { adapter as hadelandBud } from '../carriers/hadeland-bud/adapter.js';
 import { adapter as haibeitong } from '../carriers/haibeitong/adapter.js';
 import { adapter as haichengda } from '../carriers/haichengda/adapter.js';
 import { adapter as haichuanSupplyChain } from '../carriers/haichuan-supply-chain/adapter.js';
+import { adapter as haijinInternational } from '../carriers/haijin-international/adapter.js';
 import { adapter as hainanAirlinesCargo } from '../carriers/hainan-airlines-cargo/adapter.js';
 import { adapter as haitaoke } from '../carriers/haitaoke/adapter.js';
 import { adapter as haiwaitong } from '../carriers/haiwaitong/adapter.js';
@@ -1599,6 +1601,7 @@ import { adapter as kuaiyan } from '../carriers/kuaiyan/adapter.js';
 import { adapter as kuaiyitong } from '../carriers/kuaiyitong/adapter.js';
 import { adapter as kuajingExpress } from '../carriers/kuajing-express/adapter.js';
 import { adapter as kuashisu } from '../carriers/kuashisu/adapter.js';
+import { adapter as kuayanghang } from '../carriers/kuayanghang/adapter.js';
 import { adapter as kuayida } from '../carriers/kuayida/adapter.js';
 import { adapter as kuayuanExpress } from '../carriers/kuayuan-express/adapter.js';
 import { adapter as kuayunbang } from '../carriers/kuayunbang/adapter.js';
@@ -2843,6 +2846,7 @@ import { adapter as urvaam } from '../carriers/urvaam/adapter.js';
 import { adapter as usasd } from '../carriers/usasd/adapter.js';
 import { adapter as useaExpress } from '../carriers/usea-express/adapter.js';
 import { adapter as usendChile } from '../carriers/usend-chile/adapter.js';
+import { adapter as uskyExpress } from '../carriers/usky-express/adapter.js';
 import { adapter as uspack } from '../carriers/uspack/adapter.js';
 import { adapter as usps } from '../carriers/usps/adapter.js';
 import { adapter as uvan } from '../carriers/uvan/adapter.js';
@@ -3842,6 +3846,7 @@ export const REGISTRY: RegistryDefinition = {
     "cosco-shipping-lines": coscoShippingLines,
     "coship": coship,
     "cosmart-cargo": cosmartCargo,
+    "cosmoxx": cosmoxx,
     "costa-courier": costaCourier,
     "costco-logistics": costcoLogistics,
     "cot-uy": cotUy,
@@ -4430,6 +4435,7 @@ export const REGISTRY: RegistryDefinition = {
     "haibeitong": haibeitong,
     "haichengda": haichengda,
     "haichuan-supply-chain": haichuanSupplyChain,
+    "haijin-international": haijinInternational,
     "hainan-airlines-cargo": hainanAirlinesCargo,
     "haitaoke": haitaoke,
     "haiwaitong": haiwaitong,
@@ -4887,6 +4893,7 @@ export const REGISTRY: RegistryDefinition = {
     "kuaiyitong": kuaiyitong,
     "kuajing-express": kuajingExpress,
     "kuashisu": kuashisu,
+    "kuayanghang": kuayanghang,
     "kuayida": kuayida,
     "kuayuan-express": kuayuanExpress,
     "kuayunbang": kuayunbang,
@@ -6131,6 +6138,7 @@ export const REGISTRY: RegistryDefinition = {
     "usasd": usasd,
     "usea-express": useaExpress,
     "usend-chile": usendChile,
+    "usky-express": uskyExpress,
     "uspack": uspack,
     "usps": usps,
     "uvan": uvan,
@@ -7539,7 +7547,7 @@ export const REGISTRY: RegistryDefinition = {
     "cosco-shipping-lines": "cosco-shipping-lines",
     "coship": "coship",
     "cosmart-cargo": "cosmart-cargo",
-    "cosmoxx": "universal",
+    "cosmoxx": "cosmoxx",
     "costa-courier": "costa-courier",
     "costco-logistics": "costco-logistics",
     "cot-uy": "cot-uy",
@@ -8508,7 +8516,7 @@ export const REGISTRY: RegistryDefinition = {
     "haichengda": "haichengda",
     "haichuan-supply-chain": "haichuan-supply-chain",
     "haigui-cargo": "universal",
-    "haijin-international": "universal",
+    "haijin-international": "haijin-international",
     "hailify": "universal",
     "hainan-airlines-cargo": "hainan-airlines-cargo",
     "haitaoke": "haitaoke",
@@ -9251,7 +9259,7 @@ export const REGISTRY: RegistryDefinition = {
     "kuaiyueda": "universal",
     "kuajing-express": "kuajing-express",
     "kuashisu": "kuashisu",
-    "kuayanghang": "universal",
+    "kuayanghang": "kuayanghang",
     "kuayida": "kuayida",
     "kuayuan-express": "kuayuan-express",
     "kuayue-express": "universal",
@@ -11370,7 +11378,7 @@ export const REGISTRY: RegistryDefinition = {
     "usasd": "usasd",
     "usea-express": "usea-express",
     "usend-chile": "usend-chile",
-    "usky-express": "universal",
+    "usky-express": "usky-express",
     "usniuku": "universal",
     "uspack": "uspack",
     "usps": "usps",

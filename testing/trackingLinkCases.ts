@@ -4385,6 +4385,12 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'anbeiqi', number: 'TEST0000000199',
     route: /^http:\/\/43\.139\.222\.125:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
+  { carrier: 'usky-express', number: 'TEST0000000199',
+    route: /^http:\/\/www\.uskyexpress\.com\/sz56t\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'haijin-international', number: 'TEST0000000199',
+    route: /^https:\/\/hjgjwl\.com\/api\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
   { carrier: 'gexin-international', number: 'TEST0000000199',
     route: /^http:\/\/www\.gzgx56\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
@@ -6967,6 +6973,7 @@ const laterCases: TrackingLinkCase[] = [
  * tracking comes from shared providers, not the page the link opens.
  */
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
+  kuayanghang: 'The tracking page reads the number from its number parameter and draws the rows in the browser from the reply the adapter reads, and no public number is known to check the page against.',
   aiwenqi: "Aiwenqi's tracking page reads no number from its address: it looks up what is typed in its box, so the link opens the empty search page.",
   wrea: "WREA's search box reads no number from its address: it looks up what is typed in it, so the link opens the site's home page.",
   'skyworld-air-cargo': "SkyWorld Air Cargo's tracking boxes read no number from the address: they post what is typed in them, so the link opens the home page with the boxes.",

@@ -33087,7 +33087,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cosmoxx",
+      "localClocks": true
     },
     "canaryUrl": "https://www.cosmoxx.cn/",
     "trackingSearchUrl": "https://www.cosmoxx.cn/track/",
@@ -61211,11 +61212,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "haijin-international",
+      "localClocks": true
     },
     "canaryUrl": "https://hjgjwl.com/",
+    "trackingUrlTemplate": "https://hjgjwl.com/api/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "https://hjgjwl.com/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "hjgjwl.com"
+        ],
+        "pathPattern": "^/api/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "hailify": {
@@ -81977,11 +81990,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kuayanghang",
+      "localClocks": true
     },
     "canaryUrl": "https://kuayanghang.cn/",
+    "trackingUrlTemplate": "https://kuayanghang.cn/track?number={trackingNumber}",
     "trackingSearchUrl": "https://kuayanghang.cn/track",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "kuayanghang.cn"
+        ],
+        "pathPattern": "^/track$",
+        "params": [
+          "number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "kuayida": {
@@ -141847,10 +141872,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "usky-express",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://www.uskyexpress.com/sz56t/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.uskyexpress.com/en/track",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.uskyexpress.com"
+        ],
+        "pathPattern": "^/sz56t/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "usniuku": {

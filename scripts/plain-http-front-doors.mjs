@@ -692,7 +692,7 @@ export const plainHttpFrontDoors = {
   szbmm: 'its site on bmmgyl.cn is served over plain HTTP only; its HTTPS gets no answer',
   'tfs-tianfusheng': 'its site on www.tfs906.com is served over plain HTTP only; its HTTPS does not answer',
   timisc: 'its site on www.timisc.com is served over plain HTTP only; its HTTPS refuses connections',
-  'usky-express': 'its site on www.uskyexpress.com is served over plain HTTP only; its HTTPS port refuses connections',
+  'usky-express': 'its site on www.uskyexpress.com and the Hualei tracker it relays under /sz56t/ are served over plain HTTP only; its HTTPS port refuses connections',
   weaship: 'its site on www.weaship.com.cn is served over plain HTTP only; its HTTPS answers with a certificate for another name',
   'westward-logistics': 'its site on www.westwardlogistics.com is served over plain HTTP only; its HTTPS times out',
   'xiangbei-cross-border': 'its site on www.elxiangbei.com is served over plain HTTP only; its HTTPS refuses connections',
