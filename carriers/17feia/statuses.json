@@ -4,7 +4,7 @@
     {"wording": "Item information received.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The order data, the one row without a label."},
     {"code": "包裹在去设施路上", "wording": "The package is on the way to the facility.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Written twelve hours after the order data, before 17FEIA's warehouse receives the parcel; the shared rules would read it as transit."},
     {"code": "仓库收货", "wording": "Warehouse receipt.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "17FEIA's warehouse in Shanghai or Shenzhen received the parcel; the first box of the tracking page's progress rail."},
-    {"code": "订单待客户确认", "wording": "The order has information pending customer confirmation.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The warehouse has the parcel and waits for the customer to confirm the order."},
+    {"code": "订单待客户确认", "wording": "The order has information pending customer confirmation.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The warehouse has the parcel and waits for the customer who booked the shipment to confirm the order: a routine step that Order Confirmed follows by itself, usually overnight, so it asks the reader nothing."},
     {"code": "订单已确认", "wording": "Order Confirmed.", "stage": "accepted", "language": "en", "confirmedBy": "live"},
     {"code": "订单已出库", "wording": "Order dispatched from warehouse.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "出口报关中", "wording": "Export declaration in progress.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export declaration in China, a routine step before the flight, not a hold."},
@@ -49,6 +49,7 @@
     {"code": "运输途中", "wording": "On the Way, Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Relayed from UPS in Europe, its milestone for a facility's arrival after the first."},
     {"code": "运输途中", "wording": "On the Way, Departed from Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Relayed from UPS, its milestone for a facility's departure."},
     {"code": "成功签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The last box of the tracking page's progress rail."},
-    {"code": "国内退回", "wording": "包裹已做国内退回处理", "stage": "returned", "language": "zh", "confirmedBy": "live", "note": "A domestic return: after the warehouse confirmed the order, the parcel goes back to the sender in China instead of leaving the country."}
+    {"code": "国内退回", "wording": "包裹已做国内退回处理", "stage": "returned", "language": "zh", "confirmedBy": "live", "note": "A domestic return: after the warehouse confirmed the order, the parcel goes back to the sender in China instead of leaving the country."},
+    {"code": "查验已放行", "wording": "Inspection completed and released.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs inspection done and the shipment released, before the export release and the truck leaving the country."}
   ]
 }

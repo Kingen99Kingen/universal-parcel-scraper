@@ -18,7 +18,8 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   // warehouse, which does not have it yet.
   ['包裹在去设施路上', 'registered'],
   ['仓库收货', 'accepted'],
-  // The warehouse has the parcel and the customer confirms the order.
+  // The warehouse has the parcel and waits for 17FEIA's customer, who booked the shipment, to confirm the order:
+  // a routine step that "Order Confirmed." (订单已确认) follows by itself, usually overnight, so it asks the reader nothing.
   ['订单待客户确认', 'accepted'],
   ['订单已确认', 'accepted'],
   ['订单已出库', 'in_transit'],
@@ -56,6 +57,8 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   // Customs inspect the shipment and have not released it, or have not given the inspection's result yet.
   ['海关查验，暂未放行', 'customs'],
   ['海关查验中，等待海关通知查验结果', 'customs'],
+  // That inspection done and the shipment released, on the road line before the export release and the border.
+  ['查验已放行', 'in_transit'],
   [CLEARED_LABEL, 'in_transit'],
   // Handed in at the partner's depot, before the partner's own first scan.
   ['已交仓，等待上网', 'in_transit'],

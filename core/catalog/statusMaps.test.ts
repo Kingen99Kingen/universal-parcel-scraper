@@ -2086,6 +2086,7 @@ describe("universal providers' answers", () => {
       ['Created. Parcel created by Example Shop at EXA', 'registered'], ['create. Shipment order created', 'registered'],
       ['Pre-Shipment Info Sent To Spain', 'registered'],
       ['The order has information pending customer confirmation.', 'registered'],
+      ['The order has information pending customer confirmation., OTHER', 'registered'],
       // Ship24's copies carry the feed's category or original wording after the sentence.
       ['Order confirmed., OTHER', 'registered'], ['Warehouse receipt., 仓库收货', 'accepted'], ['仓库收货', 'accepted'],
       ['Export declaration in progress., OTHER', 'in_transit'], ['Flight delayed., OTHER', 'in_transit'],
