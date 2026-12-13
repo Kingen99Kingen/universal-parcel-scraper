@@ -28,8 +28,9 @@ JavaScript redirect and a cookie check, and the adapter never visits it. The old
   after it was written in the same second as the rest, is held back with them. The tracking
   page shows no creation times, so a delivery row it shows is held back too. An order whose
   rows are all held back has no history yet, and the rows written ahead are named so that a
-  universal provider's copies of them are set aside. The record's own summary status is not
-  read.
+  universal provider's copies of them are set aside. A row written ahead stays so once its clock
+  has passed: the tracker never rewrites a row's creation time or adds scans to the script, and
+  the script's delivery is signed `1`. The record's own summary status is not read.
 - Scan times are wall clocks without an offset, on the tracker's Beijing clock at the destination
   too, as [GZYL's](../gzyl/README.md) are, and are read on it.
 - A row's place is inside its text, before a comma (`ShenZhen`, `Hong Kong`, the destination's
