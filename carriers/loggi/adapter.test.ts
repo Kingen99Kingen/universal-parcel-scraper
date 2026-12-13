@@ -150,6 +150,18 @@ describe('Loggi routing and transport', () => {
     expect(() => parseLoggi(html(data, { number: code }), 'NE000000000000FELG')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('offers Loggi for Amazon labels of AM, nine digits and LO, and no other letters around them', () => {
+    const code = 'AM000000000LO';
+    expect(normalizeLoggiNumber(' am000 000000 lo ')).toBe(code);
+    expect(detectCarrierMatch(code)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['loggi'] });
+    expect(recognitionCandidates(code, { phase: 'browser', countryHint: 'BR' })).toMatchObject([{ carrier: 'loggi' }]);
+    for (const label of ['AM00000000LO', 'AM0000000000LO', 'AN000000000LO', 'AM000000000LG', 'AM000000000BR', 'XAM000000000LO']) {
+      expect(detectCarrierMatch(label).candidates ?? [], label).not.toContain('loggi');
+    }
+    const data = { ...shipment(), trackingCode: { loggi: code, correios: '$undefined' } };
+    expect(parseLoggi(html(data, { number: code }), code)).toMatchObject({ status: 'delivered' });
+  });
+
   it('accepts and binds the thirteen-character code of four letters, a digit, seven letters and a digit', () => {
     const code = 'TEST9EXAMPLE9';
     expect(normalizeLoggiNumber(' test9 example9 ')).toBe(code);

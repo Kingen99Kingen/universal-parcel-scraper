@@ -1018,6 +1018,14 @@
     "reason": "MailAmericas numbers its parcels to Latin America with S10 numbers under the Marshall Islands code, which its tracker and its partner ProShips' answer, and the catalog has no Marshall Islands post, so the number is not international mail. Chronopost's low-confidence rule accepts any S10 code with a passing check digit. The MailAmericas rule is preferred, so MailAmericas is asked first; the number stays a suggestion."
   },
   {
+    "shape": "AM9{9}LO with a valid S10 check digit",
+    "carriers": [
+      "chronopost",
+      "loggi"
+    ],
+    "reason": "LO names no country, but Amazon numbers the parcels Loggi carries in Brazil with AM and LO, and Chronopost's low-confidence rule accepts any S10 code with a passing check digit. Both rules are low-confidence suggestions; recognition decides."
+  },
+  {
     "shape": "AA9{9}US with a valid S10 check digit",
     "carriers": [
       "chronopost",

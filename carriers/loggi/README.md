@@ -18,13 +18,14 @@ so scans keep dates without invented times or offsets and retain the page's orde
 The tracker takes eight-character codes and the label codes shippers print, which it keeps as
 the parcel's own code. Loggi's [integration guide](https://ajuda.loggi.com/hc/pt-br/article_attachments/24666937586957)
 asks shippers for 13 to 23 letters and digits, mixed, and the adapter takes that range. Each
-shipper picks its own label scheme, so detection offers Loggi for two layouts only: four letters,
-a digit, seven letters and a digit, and NE, fourteen hexadecimal characters and LG. Other label
-codes are tracked when Loggi is chosen. Numeric sorter codes, invoice keys, older merchant
-references and internal package ids are not supported.
+shipper picks its own label scheme, so detection offers Loggi for three layouts only: four letters,
+a digit, seven letters and a digit; NE, fourteen hexadecimal characters and LG; and Amazon's AM,
+nine digits and LO, which [shipping guides](https://melhorenvio.com.br/blog/frete-e-logistica/codigo-de-rastreio/) send
+to Loggi's tracker. Other label codes are tracked when Loggi is chosen. Numeric sorter codes,
+invoice keys, older merchant references and internal package ids are not supported.
 
 The eight-character code overlaps other carriers, and each label layout is one shipper's scheme,
-so all three rules are low-confidence suggestions. No cheap HTTP recognition is available; browser
+so all four rules are low-confidence suggestions. No cheap HTTP recognition is available; browser
 recognition makes the same lookup. GLS's TrackIDs take the eight characters too, so outside
 Brazil that rule offers Loggi only once the others have missed the code. Loggi's eight
 characters mix letters and digits throughout; a code with a run of five digits or more, as in a

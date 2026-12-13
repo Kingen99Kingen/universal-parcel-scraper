@@ -170,6 +170,161 @@
       "note": "A shipper's label code looked up on Loggi's own tracker, as an archived address shows; the capture renders the history in the browser, and the tracker no longer finds the code."
     },
     {
+      "number": "AM024173759LO",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20220129184339/https://www.loggi.com/rastreador/a67ae3df63/AM024173759LO",
+        "date": "2022-01-29",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "loggi"
+        ]
+      },
+      "note": "An Amazon label code, AM, nine digits and LO, looked up on Loggi's own tracker under one shipper's path, as an archived address shows; the tracker no longer finds codes this old."
+    },
+    {
+      "number": "AM040870426LO",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20221126004742/https://www.loggi.com/rastreador/a67ae3df63/AM040870426LO?pdcbr_uuid=12b1b5d0-e0a9-4a38-9623-8c50061624c2",
+        "date": "2022-11-26",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "loggi"
+        ]
+      },
+      "note": "An Amazon label code, AM, nine digits and LO, looked up on Loggi's own tracker under one shipper's path, as an archived address shows; the tracker no longer finds codes this old."
+    },
+    {
+      "number": "AM046448393LO",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230218130806/https://www.loggi.com/rastreador/a67ae3df63/AM046448393LO",
+        "date": "2023-02-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "loggi"
+        ]
+      },
+      "note": "An Amazon label code, AM, nine digits and LO, looked up on Loggi's own tracker under one shipper's path, as an archived address shows; the tracker no longer finds codes this old."
+    },
+    {
+      "number": "AM046422760LO",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230218130854/https://www.loggi.com/rastreador/a67ae3df63/AM046422760LO",
+        "date": "2023-02-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chronopost",
+          "loggi"
+        ]
+      },
+      "note": "An Amazon label code, AM, nine digits and LO, looked up on Loggi's own tracker under one shipper's path, as an archived address shows; the tracker no longer finds codes this old."
+    },
+    {
+      "number": "AM059300294LO",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230928124647/https://www.loggi.com/rastreador/a67ae3df63/AM059300294LO",
+        "date": "2023-09-28",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "loggi"
+        ]
+      },
+      "note": "An Amazon label code, AM, nine digits and LO, looked up on Loggi's own tracker under one shipper's path, as an archived address shows; the tracker no longer finds codes this old."
+    },
+    {
+      "number": "AM075402052LO",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20241009030923/https://www.loggi.com/rastreador/a67ae3df63/AM075402052LO",
+        "date": "2024-10-09",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "loggi"
+        ]
+      },
+      "note": "An Amazon label code, AM, nine digits and LO, looked up on Loggi's own tracker under one shipper's path, as an archived address shows; the tracker no longer finds codes this old."
+    },
+    {
+      "number": "AM078697212LO",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250312221540/https://www.loggi.com/rastreador/a67ae3df63/AM078697212LO",
+        "date": "2025-03-12",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "loggi"
+        ]
+      },
+      "note": "An Amazon label code, AM, nine digits and LO, looked up on Loggi's own tracker under one shipper's path, as an archived address shows; the tracker no longer finds codes this old."
+    },
+    {
       "number": "TEST9EXAMPLE9",
       "role": "shipment",
       "evidence": "synthetic",

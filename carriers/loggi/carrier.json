@@ -45,6 +45,7 @@
   "detection": [
     { "id": "loggi-1", "pattern": "^(?=[A-Z0-9]*[A-Z])(?![A-Z0-9]*\\d{5})[A-Z0-9]{8}$", "confidence": "low", "servedCountriesOnly": true },
     { "id": "loggi-2", "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$", "confidence": "low" },
-    { "id": "loggi-3", "pattern": "^NE[0-9A-F]{14}LG$", "confidence": "low" }
+    { "id": "loggi-3", "pattern": "^NE[0-9A-F]{14}LG$", "confidence": "low" },
+    { "id": "loggi-4", "pattern": "^AM\\d{9}LO$", "confidence": "low" }
   ]
 }
