@@ -884,6 +884,8 @@ describe('PostNL domestic tracker', () => {
       expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: 'A27', description: `Notifications: reminder ${hours} in parcel locker` }))
         .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     }
+    expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: 'A24', description: 'Notifications: reminder 24 hours in parcel machine' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: '1/transit', description: 'Notifications: reminder 5 hours in parcel locker' }).kind).not.toBe('intentional_gap');
   });
 

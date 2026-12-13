@@ -156,9 +156,9 @@ export function postNLDomesticNotice(description: string): boolean {
  */
 const PIOS_NOTE = "PostNL's PIOS notice (observation code A04), in the second of its receipt of the parcel: it names no step, so it keeps the stage of the scan before it.";
 
-// The domestic tracker's reminder (observation code A27) that the parcel still waits in a parcel locker, hours after it was put there.
-const LOCKER_REMINDER = /^notifications: reminder \d{1,3} hours? in parcel locker$/;
-const LOCKER_REMINDER_NOTE = "PostNL's reminder to the recipient (observation code A27) that the parcel still waits in a parcel locker: not a scan, so it keeps the stage of the scan before it.";
+// The domestic tracker's reminder (observation codes A27, A24) that the parcel still waits in a parcel locker or machine, hours after it was put there.
+const LOCKER_REMINDER = /^notifications: reminder \d{1,3} hours? in parcel (?:locker|machine)$/;
+const LOCKER_REMINDER_NOTE = "PostNL's reminder to the recipient (observation codes A27, A24) that the parcel still waits in a parcel locker or machine: not a scan, so it keeps the stage of the scan before it.";
 
 /** Whether a domestic tracker observation is the reminder of a parcel waiting in a locker, which the summary passes over. */
 export function postNLLockerReminder(description: string): boolean {

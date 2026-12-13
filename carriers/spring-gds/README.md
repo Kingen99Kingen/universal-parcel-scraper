@@ -27,7 +27,7 @@ it; everything user-facing says PostNL.
      the analytics list has another shape, and leaves out the notes on whether the delivery
      can still be changed and on a new estimate. The check of the postage paid, in the
      receipt's second, reads as the acceptance; the PIOS notice there names no step and has no
-     stage. Neither has a parcel locker's reminder to collect the parcel, and the summary keeps
+     stage. Neither has a parcel locker's or machine's reminder to collect the parcel, and the summary keeps
      the stage of the scan before it. `isDelivered` says the delivery happened and
      `deliveryDate`, when present, dates it: the observation at that instant reports it, or
      the adapter adds one. The status phase alone is not read as delivered, because it
