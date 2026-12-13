@@ -149,6 +149,13 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['邮件离开…，正在发往航站准备安检', "Departed for the airport's security check"],
   ['邮件已在…完成分拣，准备发出', 'Sorted and ready to leave'],
   ['邮件已完成分拣，准备发出', 'Sorted and ready to leave'],
+  ['邮件已在…完成分拣', 'Sorted'],
+  // The same scans for an express item (快件), as China Post words them for its express parcels.
+  ['快件到达…', 'Arrival'],
+  ['快件离开…', 'Departure'],
+  ['快件离开…，正在发往下一站', 'Departed for the next stop'],
+  ['快件离开…，正在发往…', 'Departed for the next office'],
+  ['中国邮政已收取快件', 'China Post has received the item'],
   ['邮件到达…，准备发往…', 'Arrived, to leave for the next office'],
   ['邮件到达投递点…', 'Arrived at the delivery point'],
   ['邮件已乘机由…飞往…', 'Left on a flight'],
