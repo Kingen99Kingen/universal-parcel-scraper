@@ -1189,6 +1189,42 @@ describe('ParcelsApp result parsing', () => {
     expect(rows).toEqual([['2026-12-09T19:21:08.000Z', undefined]]);
   });
 
+  it("reads the rest of Turkish Cargo's feed as UTC instants, and leaves its bookings out once the freight moved", () => {
+    const fra = 'Frankfurt Main (FRA), Frankfurt, Germany', ist = 'Ataturk (IST), Istanbul, Turkey';
+    const leg = (flight: string, route: string) => `1 Pieces/10 kg. Flight ${flight} ${route}. ETD 12-Dec-2026 04:10:00. ETA 12-Dec-2026 09:40:00`;
+    const reply = {
+      carriers: ['Turkish Cargo'], originCode: 'DE', destinationCode: 'IN',
+      states: [
+        { date: '2026-12-12T01:10:00Z', carrier: 0, location: ist, status: `Shipment Departed. ${leg('TK9998', 'IST → DEL')}` },
+        // A booking written again after the freight left its first airport.
+        { date: '2026-12-11T16:58:53Z', carrier: 0, location: ist, status: `Shipment Booked. ${leg('TK9998', 'IST → DEL')}` },
+        { date: '2026-12-10T17:17:00Z', carrier: 0, location: fra, status: 'Shipment Accepted. 1 Pieces/10 kg' },
+        { date: '2026-12-09T10:21:08Z', carrier: 0, location: fra, status: `Shipment Booked. ${leg('TK9997', 'FRA → IST')}` },
+      ],
+    };
+    const rows = (payload: typeof reply) => parseParcelsAppResponse(payload, number, identity()).events
+      ?.map((scan) => [scan.description?.slice(0, 17), scan.time, scan.time_zone]);
+    // Turkish Cargo's own tracker dates the same acceptance and departure at these minutes on the airports' clocks;
+    // read on Istanbul's clock, each came three hours early.
+    expect(rows(reply)).toEqual([
+      ['Shipment Departed', '2026-12-12T01:10:00.000Z', undefined],
+      ['Shipment Accepted', '2026-12-10T17:17:00.000Z', undefined],
+    ]);
+    // Before the freight moves, the bookings are the waybill's start.
+    expect(rows({ ...reply, states: reply.states.filter(({ status }) => status.startsWith('Shipment Booked')) })).toEqual([
+      ['Shipment Booked. ', '2026-12-11T16:58:53.000Z', undefined],
+      ['Shipment Booked. ', '2026-12-09T10:21:08.000Z', undefined],
+    ]);
+    // The rendered page gives the same rows.
+    const page = rendered(reply.states.map(({ date, status }) =>
+      carrierRow(DateTime.fromISO(date, { zone: 'utc' }).toFormat('dd LLL yyyy'), date.slice(11, 16), status, 'Turkish Cargo')).join(''));
+    expect(parseParcelsAppHtml(page, number).events?.map((scan) => [scan.description?.slice(0, 17), scan.time]))
+      .toEqual([['Shipment Departed', '2026-12-12T01:10:00.000Z'], ['Shipment Accepted', '2026-12-10T17:17:00.000Z']]);
+    // A wording without the feed's pieces and weight keeps Turkish Cargo's clock.
+    expect(rows({ ...reply, states: [{ date: '2026-12-10T17:17:00Z', carrier: 0, location: fra, status: 'Shipment Accepted' }] }))
+      .toEqual([['Shipment Accepted', '2026-12-10T14:17:00.000Z', 'Europe/Istanbul']]);
+  });
+
   it("reads an airline's air waybill feed as UTC instants and its cargo delivery as an air leg", () => {
     const icn = 'Incheon Intl (ICN), Seoul, South Korea', hkg = 'Hong Kong Intl (HKG), Hong Kong';
     const rows = parseParcelsAppResponse({

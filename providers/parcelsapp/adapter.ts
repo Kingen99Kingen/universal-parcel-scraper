@@ -1692,6 +1692,28 @@ const AIRLINE_FEED_STATUS = /^(?:Booked|Freight on Hand|Received|Departed|Arrive
 /** An airport as that feed names it: its name, its code and its city, with the country abroad. */
 const AIRPORT_PLACE = /^[^,()]+ \([A-Z]{3}\)(?:, [^,()]+){1,2}$/;
 
+/**
+ * Turkish Cargo's feed as ParcelsApp words it, its bookings included: "Shipment Accepted. 1 Pieces/10 kg", and with the
+ * leg after it, "Shipment Departed. 1 Pieces/10 kg. Flight XX0000 AAA → BBB. ETD 01-Jan-2030 01:00:00. ETA …".
+ */
+const TURKISH_CARGO_FEED = /^Shipment [A-Z][a-z]+(?: [A-Za-z]+){0,4}\. \d{1,4} Pieces?\/\d{1,6}(?:[.,]\d{1,3})? ?kgs?(?:\. Flight [A-Z0-9]{2}\d{1,5}[A-Z]? [A-Z]{3} (?:→|->) [A-Z]{3}\. ETD [\w :-]+\. ETA [\w :-]+\.?)?$/;
+
+/** Whether a state is a row of Turkish Cargo's own feed: filed under Turkish Cargo and worded so. */
+function turkishCargoFeedRow(name: unknown, status: string): boolean {
+  return typeof name === 'string' && carrierIdFromName(name) === 'turkish-cargo' && TURKISH_CARGO_FEED.test(status.trim());
+}
+
+/**
+ * Turkish Cargo's booking of a leg is dated when the booking was last written, which a later rebooking moves: once
+ * its feed has a row of the freight's own, the booking says no more and goes, as Turkish Cargo's own adapter
+ * leaves it out (carriers/turkish-cargo). Before then it is the waybill's start.
+ */
+function staleTurkishCargoBookings<T>(rows: T[], name: (row: T) => unknown, status: (row: T) => string): Set<T> {
+  const feed = rows.filter((row) => turkishCargoFeedRow(name(row), status(row)));
+  const booking = (row: T) => TURKISH_CARGO_BOOKING.test(status(row).trim());
+  return new Set(feed.some((row) => !booking(row)) ? feed.filter(booking) : []);
+}
+
 /** Whether a state is a row of an airline's air waybill feed: at an airport, in a reply whose feed names its flight. */
 function airlineFeedRow(payload: Record<string, unknown>, state: Record<string, unknown>, status: string): boolean {
   if (!AIRLINE_FEED_STATUS.test(status.trim()) || typeof state.location !== 'string' || !AIRPORT_PLACE.test(state.location.trim())) return false;
@@ -1749,6 +1771,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // Turkish Cargo's booking record has its UTC instant: its own tracker dates the same booking on its clock in Istanbul
   // at the same second (carriers/turkish-cargo). Read on Istanbul's clock, the copy came three hours before the booking.
   if (carrier === 'turkish-cargo' && TURKISH_CARGO_BOOKING.test(status.trim())) return null;
+  // So do the rest of its feed's rows: its own tracker dates the same acceptance and departure at the same minutes on
+  // their airports' clocks. Read on Istanbul's clock, each copy came three hours before Turkish Cargo's own row.
+  if (turkishCargoFeedRow(name, status)) return null;
   // PostNL's scans in Britain have their UTC instants, as its customs stamps do (`postnlStampCopy`): FIC shows the same
   // scans on Dutch time. Its scans in another country are that country's wall clock, as in PostNL's own feed. In
   // countries with several clocks the city or region dates the scan.
@@ -3029,6 +3054,8 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
     entries.push({ ...state, raw, scan, wording: scan?.wording ?? status });
   }
   if (destination === 'US') dropDhlinkCopies(entries);
+  const bookings = staleTurkishCargoBookings(entries, ({ name }) => name, ({ raw }) => relayedLabel(raw.status));
+  if (bookings.size) entries.splice(0, entries.length, ...entries.filter((entry) => !bookings.has(entry)));
   dropStepNotices(entries, eventStage);
   // Another carrier's copy of a scan placed in its state or province (Cainiao
   // relaying UniUni's delivery at the same minute in its own words, with no
@@ -3266,7 +3293,8 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
   const placeholders = placeholderDates(rows.map(({ state }) => state.date));
   const placeholder = ({ state }: typeof rows[number]) => placeholders.has(mislabeledWallTime(state.date) ?? '');
   undated += rows.filter(placeholder).length;
-  rows.splice(0, rows.length, ...rows.filter((row) => !placeholder(row)));
+  const bookings = staleTurkishCargoBookings(rows, ({ name }) => name, ({ description }) => description);
+  rows.splice(0, rows.length, ...rows.filter((row) => !placeholder(row) && !bookings.has(row)));
   // The page prints no location, so no DHL Express scan has a facility to
   // read its clock in, and no other wall clock a place, a copy to take or a
   // placed scan of its network to borrow from: routing's zone, its known
