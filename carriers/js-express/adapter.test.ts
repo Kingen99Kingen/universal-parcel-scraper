@@ -591,6 +591,38 @@ describe('JS Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: '快件离开【示例集散中心】' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it("shows China Post's English for its domestic scans the tracker relays, and takes over the rows stored in Chinese", () => {
+    const { events } = parseJsExpress(withList([
+      row('2026-01-03 09:00:00', '', '航空公司启运'),
+      row('2026-01-02 20:00:05', '示例市 00000001', '邮件到达【示例集散中心】'),
+      row('2026-01-02 20:00:00', '示例市', '快件到达【示例集散中心】，该处理中心已实现光伏绿色能源供电，绿色邮政，绿动未来！'),
+      row('2026-01-02 10:00:00', '示例市', '邮件离开【示例中心】，正在发往下一站'),
+      row('2026-01-02 09:00:00', '示例市', '送交出口海关'),
+      row('2026-01-01 09:00:00', '', '货物电子信息已经收到'),
+    ]), DELIVERED);
+    expect(events!.map((event) => [event.description, event.location, event.stage])).toEqual([
+      ['Airline departure', undefined, 'in_transit'],
+      ['Arrival', '示例市 00000001', 'in_transit'],
+      ['Arrival', '示例市', 'in_transit'],
+      ['Departed for the next stop', '示例市', 'in_transit'],
+      ['Presented to export customs', '示例市', 'customs'],
+      ['货物电子信息已经收到', undefined, undefined],
+    ]);
+    const policy = sameInstantIdentityPolicy('js-express', { supportsScanMatching: true });
+    const departure = { stage: 'in_transit', description: 'Departed for the next stop', location: '示例市', providerCode: 'OIT' };
+    expect(policy?.matches?.(departure, { ...departure, description: '邮件离开【示例中心】，正在发往下一站' })).toBe(true);
+    expect(policy?.matches?.(departure, { ...departure, description: '邮件离开【示例中心】，正在发往下一站', location: '别的市' })).toBe(false);
+    expect(policy?.matches?.(departure, { ...departure, description: '邮件到达【示例中心】' })).toBe(false);
+    // Across the two feeds, a row stored in Chinese from one is taken over by the other's English, and the English
+    // rows take over each other.
+    const arrival = { ...departure, description: 'Arrival', location: '示例市 00000001' };
+    for (const description of ['快件到达【示例集散中心】，示例口号！', '邮件到达【示例集散中心】', 'Arrival']) {
+      expect(policy?.matches?.(arrival, { ...arrival, description, location: '示例市' }), description).toBe(true);
+      expect(policy?.matches?.({ ...arrival, location: '示例市' }, { ...arrival, description }), description).toBe(true);
+    }
+    expect(policy?.matches?.(arrival, { ...arrival, description: '邮件离开【示例集散中心】', location: '示例市' })).toBe(false);
+  });
+
   it("reads China Post's flight landing between the airline's departures as the journey", () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: '飞机进港' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(jsExpressStage('飞机进港', 'OIT')).toEqual({ stage: 'in_transit', source: 'carrier_map' });

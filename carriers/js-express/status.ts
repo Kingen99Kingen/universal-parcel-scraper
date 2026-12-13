@@ -1,7 +1,7 @@
 import { statusWordings } from '../../core/status/english.js';
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
-import { chinaPostDestinationStage, chinaPostRelayedStage } from '../china-post/status.js';
+import { chinaPostDestinationStage, chinaPostEnglish, chinaPostRelayedStage } from '../china-post/status.js';
 import { imileRelayedStage } from '../imile/status.js';
 import { phlpostRelayedStage } from '../phlpost/status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -129,6 +129,23 @@ export const isJsExpressGap = (wording: string): boolean => isGap(normalizeStatu
 
 /** The English shown for a row's wording in Chinese, or undefined. */
 export const jsExpressEnglish = (wording: string): string | undefined => WORDINGS.english(normalizeStatusWording(wording));
+
+// The feed that words China Post's arrival for the customer calls the parcel a 快件 and adds the centre's slogan,
+// where the other has 邮件 and the centre alone.
+const CUSTOMER_WORDING = /^快件(到达|离开)(【[^【】]{1,80}】)(?:，.*)?$/u;
+
+/**
+ * The English the adapter shows for a row in Chinese: its entry's in the map, or, for one of China Post's domestic
+ * scans the tracker relays, the English China Post's adapter shows, which leaves out the office an arrival or a
+ * departure names. Other wording gives undefined.
+ */
+export function jsExpressShownEnglish(wording: string): string | undefined {
+  const english = jsExpressEnglish(wording);
+  const text = wording.trim().replace(CUSTOMER_WORDING, '邮件$1$2');
+  if (english || !/\p{Script=Han}/u.test(text)) return english;
+  const normalized = normalizeStatusWording(text);
+  return chinaPostRelayedStage(normalized) || chinaPostDestinationStage(normalized) ? chinaPostEnglish(text) : undefined;
+}
 
 /**
  * One of its rows as a universal provider relays it under JS Express's name: the stage the map gives, `pending` for

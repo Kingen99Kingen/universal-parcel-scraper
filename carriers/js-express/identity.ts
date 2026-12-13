@@ -1,7 +1,7 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesDroppedLocation } from '../../core/catalog/locationIdentity.js';
 import { translatedScanPolicy } from '../../core/status/english.js';
-import { jsExpressEnglish } from './status.js';
+import { jsExpressShownEnglish } from './status.js';
 
 /** Who took a parcel iMile delivered, in 【】 after its delivery: ", Receiver Type:【Family】". Rows are staged without it. */
 export const IMILE_RECEIVER = /\s*[,，;；]?\s*\bReceiver Type\s*[:：]?\s*【[^】]*】/gi;
@@ -24,9 +24,9 @@ export const LIST_PLACE = 'Array';
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
 const sameWording = (incoming: string, stored: string) => Boolean(normalized(incoming)) && normalized(incoming) === normalized(stored);
 
-// Rows stored in the carrier's Chinese before the adapter showed their English
-// are taken over by the English row at the same instant and place.
-const translated = translatedScanPolicy('js-express', jsExpressEnglish);
+// Rows stored in the carrier's or China Post's Chinese before the adapter showed
+// their English are taken over by the English row at the same instant and place.
+const translated = translatedScanPolicy('js-express', jsExpressShownEnglish);
 
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   ...translated,
@@ -44,17 +44,22 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
 // China Post's domestic scans, as the tracker relays them, come from two feeds: one dates them to the
 // minute and places them in the town ("郑州市"), the other to the second, with the office's code after
 // the town ("郑州市 45004400"). The first can word an arrival for the customer, the parcel a 快件 and the
-// centre's slogan after it, where the other has 邮件 and the centre alone.
+// centre's slogan after it, where the other has 邮件 and the centre alone. Both show China Post's English,
+// and a row stored in Chinese from one is taken over by the other's English; two rows in Chinese still need
+// the same office.
 const OFFICE_CODE = /^(\S.*?)\s+\d{6,10}$/;
 const POST_SCAN = /^(?:快件|邮件)(到达|离开)(【[^】]{1,80}】)/;
 const postScan = (wording: string) => POST_SCAN.exec(normalized(wording))?.slice(1).join('');
+const shown = (wording: string) => jsExpressShownEnglish(wording) ?? wording;
+const chinese = (wording: string) => /\p{Script=Han}/u.test(wording);
 
 function officeCoded(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const [place, saved] = [incoming.location.trim(), stored.location.trim()];
   const [coded, savedCoded] = [OFFICE_CODE.exec(place), OFFICE_CODE.exec(saved)];
   if (!coded === !savedCoded || (coded?.[1] ?? place) !== (savedCoded?.[1] ?? saved)) return false;
   const scan = postScan(incoming.description);
-  return (sameWording(incoming.description, stored.description) || (scan !== undefined && scan === postScan(stored.description)))
+  return (sameWording(incoming.description, stored.description) || (scan !== undefined && scan === postScan(stored.description))
+    || (!(chinese(incoming.description) && chinese(stored.description)) && sameWording(shown(incoming.description), shown(stored.description))))
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 

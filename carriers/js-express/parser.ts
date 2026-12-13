@@ -19,7 +19,7 @@ import { jsExpressChinaClock, jsExpressEmileClock, jsExpressJapanClock, relaysEm
 import { imileReceiver } from '../imile/parser.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { IMILE_RECEIVER, LIST_PLACE, RECEIVER } from './identity.js';
-import { isJsExpressDepotReceipt, isJsExpressGap, jsExpressEnglish, jsExpressStage } from './status.js';
+import { isJsExpressDepotReceipt, isJsExpressGap, jsExpressShownEnglish, jsExpressStage } from './status.js';
 import { uspsScanZone } from '../usps/clock.js';
 import { isUspsRedeliveryReminder } from '../usps/status.js';
 
@@ -393,7 +393,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     const event: CarrierEvent = {
       ...(time ? { time } : { local_time: local }),
       ...(placeless ? {} : { location }),
-      description: whole !== description ? whole : jsExpressEnglish(description) ?? description,
+      description: whole !== description ? whole : jsExpressShownEnglish(description) ?? description,
       ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };

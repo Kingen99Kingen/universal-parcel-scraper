@@ -128,7 +128,9 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   A place without a letter, such as "1", names no place and is left out, as is the tracker's
   "Array" for a partner's place it holds as a list.
   JS Express's own status in Chinese shows the English its entry in
-  [statuses.json](statuses.json) gives, and takes over the row stored in Chinese.
+  [statuses.json](statuses.json) gives, and takes over the row stored in Chinese. China Post's
+  domestic scans show the English China Post's adapter gives them, without the office an arrival
+  or a departure names, and take over their rows stored in Chinese the same way.
 - The tracker relays China Post's domestic scans from two feeds: one dates them to the minute
   and places them in the town, the other to the second with the office's code after the town,
   and can word an arrival differently. A scan from one takes over the row stored from the other
