@@ -28,6 +28,14 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "portal"
+    },
+    {
+      "code": "Information Recieved",
+      "wording": "Data Received",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The shipment data, before the pickup: the summary then gives this wording rather than the code."
     }
   ]
 }

@@ -17,6 +17,15 @@ describe('ShipGlobal US history', () => {
     expect(result).not.toHaveProperty('delivery_carrier'); expect(result).not.toHaveProperty('timezone');
   });
 
+  it('reads the shipment data before the pickup, whose summary gives the wording instead of the code', () => {
+    const data = { response: 'success', data: [{ 0: { date: '2026-07-01 21:28:02', description: 'Data Received', location: null, status: 'Information Recieved' },
+      CurrentStatus: 'Data Received', waybill: NUMBER, 'Shipment Date': '0000-00-00', Destination: 'LONDON United Kingdom', pod: '' }] };
+    expect(parseShipglobalUs(data, NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered', provider_code: 'Information Recieved',
+      last_status_text: 'Data Received', last_update_local: '2026-07-01T21:28:02', events: [{ local_time: '2026-07-01T21:28:02', description: 'Data Received', stage: 'registered' }] });
+    data.data[0]!.CurrentStatus = 'In Transit';
+    expect(() => parseShipglobalUs(data, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('keeps the exact ambiguous 400 reply inconclusive, separately from malformed or success replies', () => {
     expect(() => parseShipglobalUs({ message: 'Invalid tracking number' }, NUMBER, 400)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     expect(() => parseShipglobalUs({ message: 'Invalid tracking number' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));

@@ -56,12 +56,12 @@ export function parseShipglobalUs(payload: unknown, raw: string, httpStatus = 20
   if (keys.length > 500 || keys.some((key, index) => key !== String(index))) throw new SchemaError(PROVIDER, 'ShipGlobal US changed its checkpoint list');
   if (!keys.length) throw new NoHistoryError(PROVIDER, 'ShipGlobal US returned no dated checkpoints');
   const events: CarrierEvent[] = [], seen = new Set<string>();
-  let firstCode = '';
+  let firstCode = '', firstWording = '';
   for (const [index, key] of keys.entries()) {
     const row = record[key];
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'ShipGlobal US returned an invalid checkpoint');
     const code = field(row, 'status'), wording = field(row, 'description');
-    if (index === 0) firstCode = code;
+    if (index === 0) { firstCode = code; firstWording = wording; }
     const location = field(row, 'location', true);
     const description = wording.split(/https?:\/\/|(?:recipient|phone)\s*:/i, 1)[0]!.trim() || code;
     const stage = shipglobalUsStage(code);
@@ -70,10 +70,12 @@ export function parseShipglobalUs(payload: unknown, raw: string, httpStatus = 20
     const dedupKey = JSON.stringify(event);
     if (!seen.has(dedupKey)) { seen.add(dedupKey); events.push(event); }
   }
-  if (normalizeStatusWording(summary) !== normalizeStatusWording(firstCode)) throw new SchemaError(PROVIDER, 'ShipGlobal US returned a contradictory current status');
-  const newest = events[0]!, stage = shipglobalUsStage(summary);
+  // The summary names the newest checkpoint by its code, or by its wording before the pickup ("Data Received").
+  const current = normalizeStatusWording(summary);
+  if (current !== normalizeStatusWording(firstCode) && current !== normalizeStatusWording(firstWording)) throw new SchemaError(PROVIDER, 'ShipGlobal US returned a contradictory current status');
+  const newest = events[0]!, stage = shipglobalUsStage(firstCode);
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    provider_code: summary, last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    provider_code: firstCode, last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

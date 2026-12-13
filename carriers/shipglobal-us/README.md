@@ -6,7 +6,8 @@ the native adapter for a whole, identity-bound dated history.
 
 The public page posts a form-encoded `waybill` to `api.shipglobal.us/api/tracking` without a
 session or token. The response combines numbered checkpoints with shipment metadata. The
-adapter binds `waybill`, checks `CurrentStatus` against the newest checkpoint and preserves
+adapter binds `waybill`, checks `CurrentStatus` against the newest checkpoint's code, or its
+wording before the pickup ("Data Received"), and preserves
 all distinct carrier entries. The source can repeat Delivered at older in-transit clocks;
 these remain visible rather than becoming inferred extra delivery legs.
 
