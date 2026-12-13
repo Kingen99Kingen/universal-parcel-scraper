@@ -27,9 +27,14 @@
     "refresh": {
       "minMinutes": 60,
       "afterFailureMinutes": 240
-    }
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://gls-group.com/HU/hu/csomagkovetes/?match={trackingNumber}",
     "searchUrl": "https://gls-group.com/HU/hu/csomagkovetes/",
@@ -43,7 +48,9 @@
       "pickup_point"
     ],
     "scraped": [
-      "status"
+      "status",
+      "history",
+      "location"
     ],
     "discarded": [],
     "unavailable": []

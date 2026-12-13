@@ -19,7 +19,9 @@ describe('GLS Czech Republic', () => {
       status: 'delivered', current_stage: 'delivered', canonical_tracking_number: NUMBER,
       summary_only: true, timezone: 'Europe/Prague', events: [], last_status_text: 'The parcel has been delivered.',
     });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    // GLS Online answers the second request; this mock's JSON is no page of it, so the overview's summary stands.
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(String(fetcher.mock.calls[1]![0])).toBe(`https://online.gls-czech.com/tt_page.php?tt_value=${NUMBER}`);
     expect(String(fetcher.mock.calls[0]![0])).toMatch(/^https:\/\/gls-group\.eu\/app\/service\/open\/rest\/CZ\/en\/rstt029\?match=\d+&/);
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('Referer')).toBe('https://gls-group.com/CZ/cs/sledovani-zasilek/');
   });

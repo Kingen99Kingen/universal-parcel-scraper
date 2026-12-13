@@ -23,9 +23,14 @@
     "refresh": {
       "minMinutes": 60,
       "afterFailureMinutes": 240
-    }
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://gls-group.com/CZ/cs/sledovani-zasilek/?match={trackingNumber}",
     "searchUrl": "https://gls-group.com/CZ/cs/sledovani-zasilek/",
@@ -39,7 +44,9 @@
       "pickup_point"
     ],
     "scraped": [
-      "status"
+      "status",
+      "history",
+      "location"
     ],
     "discarded": [],
     "unavailable": []

@@ -1,12 +1,13 @@
-import { accepted, lookupBudget, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, lookupBudget, recognizeFromLookup, type AdapterFactory, type LookupBudget, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
-import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
+import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { GLS_OVERVIEW_NOT_FOUND, glsLastError, parseGLSParcel } from '../gls-ch/adapter.js';
+import { glsOnlineUrl, parseGLSOnlinePage, withGLSOnlineScans } from './online.js';
 
 /**
  * A GLS national network whose own parcel numbers exist only under its country's path of the
@@ -23,6 +24,8 @@ export interface GLSNationalNetwork {
   readonly timezone: string;
   /** The network's tracking page, which makes the overview request. */
   readonly page: string;
+  /** The host of the network's own tracker, GLS Online, which lists the scans. */
+  readonly online: string;
 }
 
 const TIMEOUT_MS = 15_000;
@@ -44,8 +47,8 @@ export function glsNationalOverviewUrl(network: GLSNationalNetwork, raw: string,
 
 /**
  * The overview's row for the requested parcel, read as GLS's other networks read theirs. It holds
- * the progress bar and no scans: the page shows the scans only with the delivery postcode, so the
- * status is the answer, marked `summary_only`.
+ * the progress bar and no scans: the group's page shows the scans only with the delivery postcode,
+ * so the status alone is marked `summary_only`, until GLS Online's scans join it.
  */
 export function parseGLSNationalOverview(network: GLSNationalNetwork, payload: unknown, raw: string): CarrierResult {
   const { provider } = network;
@@ -83,9 +86,21 @@ export class GLSNationalTracker {
     private readonly options: { fetcher?: typeof fetch; userAgent?: string; now?: () => number } = {},
   ) {}
 
+  /**
+   * The overview, which binds the parcel and gives its status, then GLS Online's scans within the
+   * same budget. A scan page that fails to come leaves the overview's summary as the answer.
+   */
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeGLSNationalNumber(this.network, raw);
-    return parseGLSNationalOverview(this.network, await this.overview(number, context), number);
+    const budget = lookupBudget(context, 2 * TIMEOUT_MS);
+    const summary = parseGLSNationalOverview(this.network, await this.overview(number, budget), number);
+    let scans: CarrierEvent[] | null = null;
+    try {
+      scans = await this.scans(number, budget);
+    } catch (error) {
+      if (context.signal?.aborted) throw error;
+    }
+    return withGLSOnlineScans(summary, scans);
   }
 
   /**
@@ -97,7 +112,7 @@ export class GLSNationalTracker {
     const seen: { day?: string | null } = {};
     const answer = await recognizeFromLookup(async () => {
       const number = normalizeGLSNationalNumber(this.network, raw);
-      const payload = await this.overview(number, context);
+      const payload = await this.overview(number, lookupBudget(context, TIMEOUT_MS));
       seen.day = glsNationalParcelDay(this.network, payload, number);
       return parseGLSNationalOverview(this.network, payload, number);
     }, () => accepted(() => normalizeGLSNationalNumber(this.network, raw)));
@@ -105,9 +120,8 @@ export class GLSNationalTracker {
       ? { ...answer, lastActivityLocal: `${seen.day}T00:00:00` } : answer;
   }
 
-  private async overview(number: string, context: TrackingContext): Promise<unknown> {
+  private async overview(number: string, budget: LookupBudget): Promise<unknown> {
     const { provider } = this.network;
-    const budget = lookupBudget(context, TIMEOUT_MS);
     // A request that fails to reach GLS, or hangs, is sent once more within the budget.
     const { response, bytes } = await withNetworkRetry(budget, (timeoutMs) => fetchBounded(
       glsNationalOverviewUrl(this.network, number, (this.options.now ?? Date.now)()), {
@@ -128,9 +142,28 @@ export class GLSNationalTracker {
     if (!response.ok) throw new UpstreamHttpError(provider, response.status);
     return parseJsonBytes(bytes, provider);
   }
+
+  /** GLS Online's scans of the parcel, or null when it does not know the number or the budget has no time left for it. */
+  private async scans(number: string, budget: LookupBudget): Promise<CarrierEvent[] | null> {
+    const { provider } = this.network;
+    const timeoutMs = Math.min(TIMEOUT_MS, budget.remainingMs());
+    if (timeoutMs < 1_000) return null;
+    const { response, bytes } = await fetchBounded(glsOnlineUrl(this.network.online, number), {
+      signal: budget.signal,
+      headers: { Accept: 'text/html', 'User-Agent': userAgentOf(this.options.userAgent) },
+    }, {
+      provider,
+      timeoutMs,
+      maxBytes: 1_000_000,
+      allowHttpError: true,
+      ...(this.options.fetcher ? { fetcher: this.options.fetcher } : {}),
+    });
+    if (!response.ok) throw new UpstreamHttpError(provider, response.status);
+    return parseGLSOnlinePage(provider, decodeText(bytes), number);
+  }
 }
 
-/** The network's adapter: one direct overview lookup, and recognition through the same request. */
+/** The network's adapter: the overview and GLS Online's scans, and recognition through the overview alone. */
 export function glsNationalAdapter(network: GLSNationalNetwork): AdapterFactory {
   return (environment) => {
     const tracker = new GLSNationalTracker(network, { fetcher: environment.fetcher, userAgent: environment.userAgent });

@@ -8,6 +8,7 @@ export const SLOVENIA: GLSNationalNetwork = {
   country: 'SI',
   timezone: 'Europe/Ljubljana',
   page: 'https://gls-group.com/SI/sl/sledenje-posiljki/',
+  online: 'online.gls-slovenia.com',
 };
 
 export const adapter = glsNationalAdapter(SLOVENIA);

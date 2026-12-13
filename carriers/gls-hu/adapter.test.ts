@@ -1,7 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { settleRecognition } from '../../core/recognition/index.js';
 import { adapter, GLSHungaryTracker, glsHungaryOverviewUrl, glsHungaryParcelDay, normalizeGLSHungaryNumber, parseGLSHungaryOverview } from './adapter.js';
+import { glsOnlineUrl, parseGLSOnlinePage } from './online.js';
+import { statusMap } from './status.js';
+
+// GLS Online's replies for public samples in numbers.json: a parcel delivered in the Czech Republic, and a number the
+// Hungarian tracker does not know (GLS Romania's sample).
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+const DELIVERED = fixture('online-delivered.html');
+const UNKNOWN = fixture('online-unknown.html');
+const html = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
 
 // Synthetic overview rows in the shape of GLS Hungary's archived public replies (see numbers.json).
 const row = (tuNo: string, statusInfo: string, extra: Record<string, unknown> = {}) => ({
@@ -64,12 +74,24 @@ describe('GLS Hungary overview', () => {
 });
 
 describe('GLS Hungary retrieval', () => {
-  it('asks the Hungarian path once and returns the parcel', async () => {
-    const fetcher = vi.fn().mockResolvedValue(json({ tuStatus: [row('1000000001', 'DELIVERED')] }));
-    const result = await new GLSHungaryTracker({ fetcher, now: () => 1 }).fetch('1000000001');
-    expect(result.status).toBe('delivered');
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(String(fetcher.mock.calls[0]![0])).toBe(glsHungaryOverviewUrl('1000000001', 1));
+  it('asks the Hungarian path, then GLS Online for the scans', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(json({ tuStatus: [row('90482101783', 'DELIVERED')] })).mockResolvedValueOnce(html(DELIVERED));
+    const result = await new GLSHungaryTracker({ fetcher, now: () => 1 }).fetch('90482101783');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(String(fetcher.mock.calls[0]![0])).toBe(glsHungaryOverviewUrl('90482101783', 1));
+    expect(String(fetcher.mock.calls[1]![0])).toBe('https://online.gls-hungary.com/tt_page.php?tt_value=90482101783');
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2025-07-30T14:27:48', timezone: 'Europe/Budapest' });
+    expect(result.summary_only).toBeUndefined();
+    expect(result.events).toHaveLength(7);
+  });
+
+  it("keeps the overview's summary when GLS Online fails or does not know the number", async () => {
+    for (const second of [html('<html>busy</html>', 503), html(UNKNOWN), json({ unexpected: true })]) {
+      const fetcher = vi.fn().mockResolvedValueOnce(json({ tuStatus: [row('1000000001', 'DELIVERED')] })).mockResolvedValueOnce(second);
+      await expect(new GLSHungaryTracker({ fetcher }).fetch('1000000001')).resolves.toMatchObject({ status: 'delivered', summary_only: true, events: [] });
+    }
+    const hanging = vi.fn().mockResolvedValueOnce(json({ tuStatus: [row('1000000001', 'DELIVERED')] })).mockRejectedValueOnce(new TypeError('fetch failed'));
+    await expect(new GLSHungaryTracker({ fetcher: hanging }).fetch('1000000001')).resolves.toMatchObject({ summary_only: true });
   });
 
   it('reads only GLS\'s own not-found codes as a missing parcel', async () => {
@@ -113,5 +135,72 @@ describe('GLS Hungary retrieval', () => {
     expect(glsHungaryParcelDay({ tuStatus: [row('3400000002', 'DELIVERED', { date: '2026-07-02' })] }, '3400000001')).toBeNull();
     expect(glsHungaryParcelDay({ tuStatus: [row('3400000001', 'DELIVERED', { date: '2026-13-45' })] }, '3400000001')).toBeNull();
     expect(glsHungaryParcelDay({ lastError: 'E000' }, '3400000001')).toBeNull();
+  });
+});
+
+describe('GLS Online', () => {
+  it('reads every scan with its wall clock, code, wording and depot, newest first', () => {
+    const scans = parseGLSOnlinePage('GLS Hungary', DELIVERED, '90482101783')!;
+    expect(scans.map((scan) => [scan.local_time, scan.provider_code, scan.stage, scan.location])).toEqual([
+      ['2025-07-30T14:27:48', '05', 'delivered', 'Svitavy'],
+      ['2025-07-30T07:53:38', '04', 'out_for_delivery', 'Svitavy'],
+      ['2025-07-30T07:12:22', '03', 'in_transit', 'Svitavy'],
+      ['2025-07-29T19:23:09', '01', 'in_transit', 'Czech Republic'],
+      ['2025-07-28T19:09:59', '01', 'in_transit', 'Croatia'],
+      ['2025-07-25T21:00:48', '01', 'in_transit', 'Hungary'],
+      ['2025-07-25T15:08:57', '51', 'registered', 'Hungary'],
+    ]);
+    expect(scans[0]).toMatchObject({ description: 'Kiszállítva', stage_source: 'carrier_map' });
+    expect(scans[0]!.time).toBeUndefined();
+    // The info column, the sender's MyGLS account among it, is left out.
+    expect(JSON.stringify(scans)).not.toMatch(/MyGLS|ASFS/);
+  });
+
+  it('binds the page to the whole requested number', () => {
+    expect(() => parseGLSOnlinePage('GLS Hungary', DELIVERED, '90482101784')).toThrow(expect.objectContaining({ kind: 'schema' }));
+    // An 11-digit number is headed by its 10 digits after the leading zero.
+    expect(parseGLSOnlinePage('GLS Hungary', DELIVERED.replace('90482101783;', '9048210178;'), '09048210178')).toHaveLength(7);
+    expect(() => parseGLSOnlinePage('GLS Hungary', DELIVERED.replace('90482101783;', '9048210178;'), '19048210178'))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it("reads a sender's locker drop as the acceptance, a locker or ParcelShop for the recipient as ready, and notices as no move", () => {
+    // GLS Slovenia's public sample, handed over in a GLS locker and collected from it.
+    const locker = parseGLSOnlinePage('GLS Slovenia', fixture('../../gls-si/fixtures/online-locker-pickup.html'), '7014649674')!;
+    expect(locker.map((scan) => [scan.provider_code, scan.stage, scan.stage_source]).reverse()).toEqual([
+      ['51', 'registered', 'carrier_map'], ['97', 'accepted', 'carrier_map'], ['84', 'accepted', 'none'], ['85', 'accepted', 'none'],
+      ['86', 'accepted', 'carrier_map'], ['01', 'in_transit', 'carrier_map'], ['04', 'out_for_delivery', 'carrier_map'], ['05', 'delivered', 'carrier_map'],
+    ]);
+    // The rows GLS Czech Republic lists for a parcel the driver left at a ParcelShop, and for one GLS put in a locker.
+    const page = (...rows: [string, string][]) => `<html><body><table class="cbst-2"><tr><th colspan="4">Parcel Nr.: 1000000001; Client reference: -</th></tr>${
+      rows.map(([time, status], index) => `<tr class="colored_${index % 2}"><td>${time}</td><td>${status}</td><td>0 Czech Republic</td><td>-</td></tr>`).join('')
+    }</table></body></html>`;
+    const shop = parseGLSOnlinePage('GLS Czech Republic', page(
+      ['2026-11-06 15:44:56', '05-Doručený'], ['2026-11-06 15:03:12', '55-Doručení do ParcelShopu'], ['2026-11-06 15:03:11', '58-Alternativní doručení'],
+      ['2026-11-06 08:15:31', '04-Na doručení'], ['2026-11-05 07:41:51', '51-data received'],
+    ), '1000000001')!;
+    expect(shop.map((scan) => [scan.provider_code, scan.stage])).toEqual([
+      ['05', 'delivered'], ['55', 'ready_for_pickup'], ['58', 'out_for_delivery'], ['04', 'out_for_delivery'], ['51', 'registered'],
+    ]);
+    const box = parseGLSOnlinePage('GLS Czech Republic', page(['2026-11-06 10:00:00', '97-Uloženo do Parcel Boxu'], ['2026-11-06 06:14:48', '03-depo vstup']), '1000000001')!;
+    expect(box[0]).toMatchObject({ provider_code: '97', stage: 'ready_for_pickup' });
+  });
+
+  it("reads the search form as a number it does not know, and another page as no answer", () => {
+    expect(parseGLSOnlinePage('GLS Hungary', UNKNOWN, '6238006415')).toBeNull();
+    expect(() => parseGLSOnlinePage('GLS Hungary', '<html><body>Service unavailable</body></html>', '1000000001'))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('builds the page address and stages codes, not wording', () => {
+    expect(glsOnlineUrl('online.gls-czech.com', '05044347584')).toBe('https://online.gls-czech.com/tt_page.php?tt_value=05044347584');
+    expect(statusMap.stage('05', 'Doručený')).toBe('delivered');
+    expect(statusMap.stage('04', 'Rollkarte-pozícia')).toBe('out_for_delivery');
+    expect(statusMap.stage('55', 'Delivery to ParcelShop')).toBe('ready_for_pickup');
+    // A locker drop's stage depends on whether GLS had moved the parcel, and a notice keeps the stage before it.
+    expect(statusMap.stage('97', 'Placed in GLS Locker')).toBeUndefined();
+    expect(statusMap.gapNote?.('97', 'Placed in GLS Locker')).toMatch(/locker/);
+    expect(statusMap.gaps.map((gap) => gap.code)).toEqual(['84', '85', '58']);
+    expect(statusMap.stage(null, 'Delivered')).toBeUndefined();
   });
 });

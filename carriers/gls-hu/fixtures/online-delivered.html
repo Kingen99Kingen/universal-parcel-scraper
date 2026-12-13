@@ -1,0 +1,120 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml2/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" class="ie8">
+    <head>
+	    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+	    <title>GLS Online</title>
+            <!--[if IE 8]>
+                <html class="ie8">
+            <![endif]-->
+        <link rel="stylesheet" href="css/main.css?rand=1500137937" type="text/css" />
+        <link rel="stylesheet" href="css/trackAndTrace.css?rand=677007450" type="text/css" />
+
+        <script type="text/javascript" src="js/globals.js"></script>
+        <script type="text/javascript" src="js/jquery-1.9.1.min.js"></script>
+        <script type="text/javascript" src="js/tt_searchbox.js"></script>
+        <script type="text/javascript">
+            function getUrlVars() {
+                var vars = {};
+                var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
+                    vars[key] = value.replace('#', '');
+                });
+
+                return vars;
+            }
+
+            var defTTText = "Csomagszám, ügyfélhivatkozás";
+
+            function onload_start() {
+                if (top == self) {
+                    var element;
+                    element = self.document.getElementById("pleaseie7_div");
+                    if (element !== undefined && element != null) {
+                        element.parentNode.removeChild(element);
+                    }
+                    element = self.document.getElementById("insight_div");
+                    if (element !== undefined && element != null) {
+                        element.parentNode.removeChild(element);
+                    }
+                }
+
+                if (typeof self.document.frmTT != "undefined" && typeof self.document.frmTT.tt_value != "undefined") {
+                    resetOnLeave(self.document.frmTT.tt_value, defTTText, true);
+                    self.document.frmTT.tt_value.focus();
+                }
+            }
+
+            function downloadPODasPDF() {
+                var url = window.location.href;
+                var link = self.document.createElement("a");
+                link.href = url;
+
+                var urlVariables = getUrlVars();
+
+                // complete url for generate PDF
+                if (typeof self.document.getElementById("pclid") != 'undefined' &&
+                    typeof urlVariables['uid']                   == 'undefined' &&
+                    typeof urlVariables['senderName'] == 'undefined' &&
+                    typeof urlVariables['senderid'] == 'undefined'
+                )
+                {
+                    url = link.protocol + "//" + link.host + "/generateFiles.php?function=tt_getPodAsPdf&pclid=" + self.document.getElementById("pclid").value + "&senderid=" + self.document.getElementById("senderid").value;
+                }
+                else {
+                    
+                    url = link.protocol + "//" + link.host + "/generateFiles.php?function=tt_getPodAsPdf&pclid=" + urlVariables['tt_value'] + "&uid=" + urlVariables['uid'] + "&userName=" + urlVariables['userName'] + "&lng=" + urlVariables['lng'] + "&senderid=" + self.document.getElementById("senderid").value;
+                }
+
+                window.location.href = url;
+            }
+
+            function downloadPsPODasImage() {
+                var url = window.location.href;
+                var link = self.document.createElement("a");
+                link.href = url;
+
+                // complete url for generate png
+                url = link.protocol + "//" + link.host + "/generateFiles.php?function=tt_getPsPOD&path=" + self.document.getElementById("psPODpath").value + "&pclid=" + self.document.getElementById("pclid").value + "&senderid=" + self.document.getElementById("senderid").value;
+                window.location.href = url;
+            }
+	    </script>
+    </head>
+
+    <body class="subpage" onLoad="onload_start();">
+        <div class="h-center" style=" ">
+<table class="cbst-2" style="width: 860px;">
+<tr style=" color: #0D006A;">
+<th colspan=4 class="center" align=center>Csomagszám: 90482101783;&emsp;Ügyfél hivatkozás: -</th>
+</tr>
+<tr style="background-color: #0D006A; color: white;" >
+<th class="center" style="color: white;" >Dátum</th>
+<th class="left" style="color: white;">Státusz</th>
+<th class="left" style="color: white;">Depó</th>
+<th class="left" style="color: white;">Info</th>
+</tr>
+<tr class="colored_0"><td align=center>2025-07-30 14:27:48</td><td align=left>05-Kiszállítva</td><td align=left>51 Svitavy</td>
+<td align=left>-</td>
+</tr>
+<tr class="colored_1"><td align=center>2025-07-30 07:53:38</td><td align=left>04-Kézbesítésre átvéve</td><td align=left>51 Svitavy</td>
+<td align=left>14:30-16:30</td>
+</tr>
+<tr class="colored_0"><td align=center>2025-07-30 07:12:22</td><td align=left>03-Depó beérkezés</td><td align=left>51 Svitavy</td>
+<td align=left></td>
+</tr>
+<tr class="colored_1"><td align=center>2025-07-29 19:23:09</td><td align=left>01-Irányítás és súly rögzítése, beérkezés</td><td align=left>0 Czech Republic</td>
+<td align=left>114</td>
+</tr>
+<tr class="colored_0"><td align=center>2025-07-28 19:09:59</td><td align=left>01-Irányítás és súly rögzítése, beérkezés</td><td align=left>0 Croatia</td>
+<td align=left>ASFS1</td>
+</tr>
+<tr class="colored_1"><td align=center>2025-07-25 21:00:48</td><td align=left>01-Irányítás és súly rögzítése, beérkezés</td><td align=left>0 Hungary</td>
+<td align=left>26</td>
+</tr>
+<tr class="colored_0"><td align=center>2025-07-25 15:08:57</td><td align=left>51-Ügyfeles adat fogadva</td><td align=left>0 Hungary</td>
+<td align=left>MyGLS-375200158</td>
+</tr>
+<tr style="background-color:#0D006A; color: white;"><td colspan=2 class="center" style="color: white;">Súly:</td><td colspan=2 class="center" style="color: white;">1.9 Kg</td></tr></table><!-- a:7:{i:0;O:9:"tt_stData":6:{s:6:"stDate";s:19:"2025-07-30 14:27:48";s:6:"stCode";s:2:"05";s:6:"stText";s:13:"Kiszállítva";s:6:"stInfo";s:1:"-";s:7:"depotID";s:2:"51";s:9:"depotCity";s:7:"Svitavy";}i:1;O:9:"tt_stData":6:{s:6:"stDate";s:19:"2025-07-30 07:53:38";s:6:"stCode";s:2:"04";s:6:"stText";s:24:"Kézbesítésre átvéve";s:6:"stInfo";s:11:"14:30-16:30";s:7:"depotID";s:2:"51";s:9:"depotCity";s:7:"Svitavy";}i:2;O:9:"tt_stData":6:{s:6:"stDate";s:19:"2025-07-30 07:12:22";s:6:"stCode";s:2:"03";s:6:"stText";s:17:"Depó beérkezés";s:6:"stInfo";s:0:"";s:7:"depotID";s:2:"51";s:9:"depotCity";s:7:"Svitavy";}i:3;O:9:"tt_stData":6:{s:6:"stDate";s:19:"2025-07-29 19:23:09";s:6:"stCode";s:2:"01";s:6:"stText";s:48:"Irányítás és súly rögzítése, beérkezés";s:6:"stInfo";s:3:"114";s:7:"depotID";s:1:"0";s:9:"depotCity";s:14:"Czech Republic";}i:4;O:9:"tt_stData":6:{s:6:"stDate";s:19:"2025-07-28 19:09:59";s:6:"stCode";s:2:"01";s:6:"stText";s:48:"Irányítás és súly rögzítése, beérkezés";s:6:"stInfo";s:5:"ASFS1";s:7:"depotID";s:1:"0";s:9:"depotCity";s:7:"Croatia";}i:5;O:9:"tt_stData":6:{s:6:"stDate";s:19:"2025-07-25 21:00:48";s:6:"stCode";s:2:"01";s:6:"stText";s:48:"Irányítás és súly rögzítése, beérkezés";s:6:"stInfo";s:2:"26";s:7:"depotID";s:1:"0";s:9:"depotCity";s:7:"Hungary";}i:6;O:9:"tt_stData":6:{s:6:"stDate";s:19:"2025-07-25 15:08:57";s:6:"stCode";s:2:"51";s:6:"stText";s:22:"Ügyfeles adat fogadva";s:6:"stInfo";s:15:"MyGLS-375200158";s:7:"depotID";s:1:"0";s:9:"depotCity";s:7:"Hungary";}} --><div/>
+<div class="h-center" style="width: 400px; margin-top: 30px; margin-bottom: 30px;"><button class="buttonDark" id="newsearch" onclick="window.location='tt_page.php'" >Új keresés</button><button class="buttonDark" onclick="window.print(); return false;" >Nyomtatás</button><script>self.document.getElementById("newsearch").focus();</script><div/>    </body>
+</html>
+

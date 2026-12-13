@@ -11,6 +11,7 @@ const HUNGARY: GLSNationalNetwork = {
   country: 'HU',
   timezone: 'Europe/Budapest',
   page: 'https://gls-group.com/HU/hu/csomagkovetes/',
+  online: 'online.gls-hungary.com',
 };
 
 /** A GLS Hungary parcel number as its tracker takes it. */

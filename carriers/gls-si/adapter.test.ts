@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { GLSNationalTracker, glsNationalOverviewUrl } from '../gls-hu/national.js';
@@ -19,9 +20,23 @@ describe('GLS Slovenia', () => {
       status: 'delivered', current_stage: 'delivered', canonical_tracking_number: NUMBER,
       summary_only: true, timezone: 'Europe/Ljubljana', events: [], last_status_text: 'The parcel has been delivered.',
     });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    // GLS Online answers the second request; this mock's JSON is no page of it, so the overview's summary stands.
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(String(fetcher.mock.calls[1]![0])).toBe(`https://online.gls-slovenia.com/tt_page.php?tt_value=${NUMBER}`);
     expect(String(fetcher.mock.calls[0]![0])).toMatch(/^https:\/\/gls-group\.eu\/app\/service\/open\/rest\/SI\/en\/rstt029\?match=\d+&/);
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('Referer')).toBe('https://gls-group.com/SI/sl/sledenje-posiljki/');
+  });
+
+  it("adds GLS Online's scans of the same public parcel", async () => {
+    const page = readFileSync(new URL('./fixtures/online-locker-pickup.html', import.meta.url), 'utf8');
+    const fetcher = vi.fn().mockResolvedValueOnce(json(delivered)).mockResolvedValueOnce(new Response(page, { headers: { 'Content-Type': 'text/html' } }));
+    const instance = adapter({ fetcher, env: {}, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null });
+    const result = await instance.track({ number: NUMBER });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', timezone: 'Europe/Ljubljana' });
+    expect(result.summary_only).toBeUndefined();
+    expect(result.events?.map((scan) => scan.provider_code)).toEqual(['05', '04', '01', '86', '85', '84', '97', '51']);
+    expect(result.events?.[0]).toMatchObject({ stage: 'delivered', description: 'Delivered' });
+    expect(result.last_update_local).toBe(result.events?.[0]?.local_time);
   });
 
   it('reads GLS\'s own not-found reply as not found, and only that', async () => {

@@ -57683,7 +57683,8 @@
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
-      }
+      },
+      "localClocks": true
     },
     "canaryUrl": "https://gls-group.com/CZ/cs/sledovani-zasilek/",
     "trackingUrlTemplate": "https://gls-group.com/CZ/cs/sledovani-zasilek/?match={trackingNumber}",
@@ -57810,7 +57811,8 @@
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
-      }
+      },
+      "localClocks": true
     },
     "canaryUrl": "https://gls-group.com/HU/hu/csomagkovetes/",
     "trackingUrlTemplate": "https://gls-group.com/HU/hu/csomagkovetes/?match={trackingNumber}",
@@ -58044,7 +58046,8 @@
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
-      }
+      },
+      "localClocks": true
     },
     "canaryUrl": "https://gls-group.com/RO/ro/urmarire-colet/",
     "trackingUrlTemplate": "https://gls-group.com/RO/ro/urmarire-colet/?match={trackingNumber}",
@@ -58083,7 +58086,8 @@
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
-      }
+      },
+      "localClocks": true
     },
     "canaryUrl": "https://gls-group.com/SI/sl/sledenje-posiljki/",
     "trackingUrlTemplate": "https://gls-group.com/SI/sl/sledenje-posiljki/?match={trackingNumber}",
@@ -58122,7 +58126,8 @@
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
-      }
+      },
+      "localClocks": true
     },
     "canaryUrl": "https://gls-group.com/SK/sk/sledovanie-zasielok/",
     "trackingUrlTemplate": "https://gls-group.com/SK/sk/sledovanie-zasielok/?match={trackingNumber}",

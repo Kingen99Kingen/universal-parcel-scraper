@@ -8,6 +8,7 @@ export const ROMANIA: GLSNationalNetwork = {
   country: 'RO',
   timezone: 'Europe/Bucharest',
   page: 'https://gls-group.com/RO/ro/urmarire-colet/',
+  online: 'online.gls-romania.ro',
 };
 
 export const adapter = glsNationalAdapter(ROMANIA);

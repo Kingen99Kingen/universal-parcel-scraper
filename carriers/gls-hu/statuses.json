@@ -1,10 +1,15 @@
 {
   "carrier": "gls-hu",
   "entries": [
-    { "code": "PREADVICE", "stage": "registered", "confirmedBy": "live", "note": "Parcel data entered; the parcel is not yet with GLS." },
-    { "code": "INPICKUP", "stage": "accepted", "confirmedBy": "portal", "note": "GLS collected the parcel." },
-    { "code": "INTRANSIT", "stage": "in_transit", "confirmedBy": "portal", "note": "" },
-    { "code": "DELIVERED", "stage": "delivered", "confirmedBy": "live", "note": "" },
-    { "code": "CANCELED", "stage": "exception", "confirmedBy": "live", "note": "The collection was cancelled: the parcel will not be delivered, as across GLS." }
+    {"code": "PREADVICE", "stage": "registered", "confirmedBy": "live", "note": "Parcel data entered; the parcel is not yet with GLS."},
+    {"code": "INPICKUP", "stage": "accepted", "confirmedBy": "portal", "note": "GLS collected the parcel."},
+    {"code": "INTRANSIT", "stage": "in_transit", "confirmedBy": "portal", "note": ""},
+    {"code": "DELIVERED", "stage": "delivered", "confirmedBy": "live", "note": ""},
+    {"code": "CANCELED", "stage": "exception", "confirmedBy": "live", "note": "The collection was cancelled: the parcel will not be delivered, as across GLS."},
+    {"code": "51", "stage": "registered", "confirmedBy": "live", "note": "GLS Online: the sender's parcel data received."},
+    {"code": "01", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at a hub, routed and weighed."},
+    {"code": "03", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at the delivering depot."},
+    {"code": "04", "stage": "out_for_delivery", "confirmedBy": "live", "note": "GLS Online: on the delivery list, with the round's window."},
+    {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."}
   ]
 }

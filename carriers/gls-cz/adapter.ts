@@ -8,6 +8,7 @@ export const CZECH_REPUBLIC: GLSNationalNetwork = {
   country: 'CZ',
   timezone: 'Europe/Prague',
   page: 'https://gls-group.com/CZ/cs/sledovani-zasilek/',
+  online: 'online.gls-czech.com',
 };
 
 export const adapter = glsNationalAdapter(CZECH_REPUBLIC);

@@ -8,6 +8,7 @@ export const SLOVAKIA: GLSNationalNetwork = {
   country: 'SK',
   timezone: 'Europe/Bratislava',
   page: 'https://gls-group.com/SK/sk/sledovanie-zasielok/',
+  online: 'online.gls-slovakia.sk',
 };
 
 export const adapter = glsNationalAdapter(SLOVAKIA);

@@ -8,23 +8,36 @@ Hungary, through the group's tracking service under Hungary's own path.
 
 1. `direct`: the anonymous `rstt029` overview at
    `https://gls-group.eu/app/service/open/rest/HU/en/rstt029`, the request GLS Hungary's
-   tracking page makes. A request that fails to reach GLS, or hangs, is sent once more within
-   the lookup budget.
+   tracking page makes, then the scans GLS Online, GLS Hungary's own tracker, lists at
+   `https://online.gls-hungary.com/tt_page.php?tt_value=<number>`. An overview request that fails
+   to reach GLS, or hangs, is sent once more within the lookup budget.
 
 - GLS Hungary's national numbers exist only under the Hungarian path: the group path that
   [gls-de](../gls-de/README.md) and [gls-ch](../gls-ch/README.md) ask answers them with `E000`.
   That is why Hungary has an adapter of its own while Austria's numbers go through gls-de.
 - The reply must hold exactly one row whose `tuNo` is the whole requested number. Its progress
   bar is read by gls-ch's parser, so the status codes and their stages are the group's.
-- The overview has no scans: GLS shows them only with the delivery postcode. The answer is the
-  status, marked `summary_only`, which a fuller history from an enabled universal provider
-  replaces. The status leaves out the page's pointer to the scans it lists below it. A status code the parser does not know is indeterminate, not a missing parcel.
+- The overview has no scans: the group's page shows them only with the delivery postcode. GLS
+  Online lists them for the bare number, each with its wall clock, read in the network's zone,
+  GLS's two-digit status code and the depot's town or the hub's country. The codes are the same
+  in every national network and stage the scans; the parcel's status stays the overview's. The
+  page's heading must name the whole requested number, which it gives an 11-digit number as its
+  10 digits after the zero. Its info column is left out: beside the delivery window it holds the
+  sender's MyGLS account and ParcelShop ids.
+- A locker drop (`97`) before GLS moved the parcel is the sender handing it over, read as the
+  acceptance; after, it is GLS's locker for the recipient, ready for pickup. A collection label
+  (`84`, `85`) and the driver choosing another delivery (`58`) keep the stage before them.
+- When GLS Online fails, shows its search form for a number it does not know, as for a parcel
+  only the group's service tracks, or returns another page, the answer is the overview's status
+  alone, marked `summary_only`, which a fuller history from an enabled universal provider
+  replaces. The status leaves out the page's pointer to the scans it lists below it. A status
+  code the parser does not know is indeterminate, not a missing parcel.
 - Only GLS's own `E000` and `E206` on an HTTP 404 are not found. Any other 404, and a 200 with no
   row, leave the answer open.
-- The lookup lives in `national.ts`, set to Hungary here: [GLS Czech Republic](../gls-cz/README.md),
-  [GLS Slovakia](../gls-sk/README.md), [GLS Slovenia](../gls-si/README.md) and
-  [GLS Romania](../gls-ro/README.md), whose national numbers also exist only under their own
-  paths, run the same one.
+- The lookup lives in `national.ts` and GLS Online's reader in `online.ts`, set to Hungary here:
+  [GLS Czech Republic](../gls-cz/README.md), [GLS Slovakia](../gls-sk/README.md),
+  [GLS Slovenia](../gls-si/README.md) and [GLS Romania](../gls-ro/README.md), whose national
+  numbers also exist only under their own paths and on their own GLS Online, run the same one.
 - Links to `gls-group.com/HU/` or `gls-group.eu/HU/` name this carrier, whatever the number,
   since that page tracks the same parcels as the adapter.
 
@@ -43,8 +56,10 @@ under it. A pre-advised parcel, not yet handed to GLS, is not known.
 
 ## Limitations
 
-- No scans, location, pickup point or delivery estimate: the detail request needs the
-  recipient's postcode, which this carrier does not ask for.
+- No pickup point or delivery estimate: the group's detail request needs the recipient's
+  postcode, which this carrier does not ask for, and GLS Online's info column is left out.
+- GLS Online answers only the network's own numbers: an international parcel that passes
+  through Hungary gets the overview's status alone.
 - Ten digits outside 30, 33 and 34, and eleven digits, offer no rule: they overlap other
   carriers' numeric formats and nothing in them points to GLS Hungary, so such a parcel is
   reached by link, name or the carrier picker.

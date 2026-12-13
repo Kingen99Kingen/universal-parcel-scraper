@@ -5,6 +5,11 @@
     {"code": "INTRANSIT", "stage": "in_transit", "confirmedBy": "portal", "note": ""},
     {"code": "INWAREHOUSE", "stage": "in_transit", "confirmedBy": "portal", "note": "Final parcel center."},
     {"code": "INDELIVERY", "stage": "out_for_delivery", "confirmedBy": "portal", "note": ""},
-    {"code": "DELIVERED", "stage": "delivered", "confirmedBy": "live", "note": ""}
+    {"code": "DELIVERED", "stage": "delivered", "confirmedBy": "live", "note": ""},
+    {"code": "51", "stage": "registered", "confirmedBy": "live", "note": "GLS Online: the sender's parcel data received."},
+    {"code": "01", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at a hub, routed and weighed."},
+    {"code": "03", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at the delivering depot."},
+    {"code": "04", "stage": "out_for_delivery", "confirmedBy": "live", "note": "GLS Online: on the delivery list, with the round's window."},
+    {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."}
   ]
 }
