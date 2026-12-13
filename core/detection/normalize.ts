@@ -22,6 +22,22 @@ import { tiuiFolio } from './tiui.js';
  * a typed letter O from a zero in an S10 serial or a UPS number and a whole barcode from a number pasted twice.
  */
 
+/**
+ * The number once, when `typed` is a number of ten to forty capitals and digits pasted twice:
+ * in a row, or into itself, its start before the whole number and its end after it. Not one
+ * character repeated, nor what a checked shape takes whole.
+ */
+function pastedTwice(typed: string): string | undefined {
+  const half = typed.length / 2;
+  if (!Number.isInteger(half) || half < 10 || half > 40 || !/^[A-Z0-9]+$/.test(typed)) return undefined;
+  for (let at = 0; at < half; at += 1) {
+    const once = typed.slice(at, at + half);
+    if (typed.slice(0, at) + typed.slice(at + half) !== once) continue;
+    return /^(.)\1*$/.test(once) || hasCheckedShape(typed) ? undefined : once;
+  }
+  return undefined;
+}
+
 // A repeated block may itself be a whole barcode, as a USPS one whose halves repeat. A shape with
 // its own prefix and a check digit that holds tells it from a number pasted twice; a length or a check
 // digit alone does not, nor a shape whose check digit fails.
@@ -126,12 +142,12 @@ function hasCheckedShape(number: string): boolean {
  * which are dropped. MRW's receipts print a slash after the office's five
  * digits, 01234/A567890, and its tracker knows the twelve characters without it.
  * A number of ten characters or more pasted twice in a row reads once, unless it
- * repeats one character, which is no number.
+ * repeats one character, which is no number. So does one pasted into itself, as
+ * with the cursor before its last letters: EN, nine digits, the number again and JP.
  */
 export function normalizeTrackingNumber(raw: string): string {
   const typed = raw.toUpperCase().replace(/[\s.-]/g, '');
-  const twice = /^([A-Z0-9]{10,40})\1$/.exec(typed)?.[1];
-  const read = twice && !/^(.)\1*$/.test(twice) && !hasCheckedShape(typed) ? twice : typed;
+  const read = pastedTwice(typed) ?? typed;
   const misread = /^([A-Z]{5}[\dO]{10})(?:QY|YO)$/.exec(read);
   const value = misread ? `${misread[1]}YQ` : read;
   if (/^\(00\)\d{18}$/.test(value)) return `00${value.slice(4)}`;
