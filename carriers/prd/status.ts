@@ -13,13 +13,16 @@ const ENTRIES: readonly Entry[] = statuses.entries;
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
-// J&T Express Germany's scans, which the tracker copies in German, open with the district in 【】 and name its sites
-// in 【】, so each place makes a new wording: emptied of those names, they take their entry.
+// J&T Express Germany's scans, which the tracker copies in German, name its district and sites in 【】, so each place
+// makes a new wording: emptied of those names, they take their entry. Its round ends with its hotline's phone, an
+// ellipsis in the entry: "Die Sendung von 【…】 in 【…】 ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen
+// Sie bitte unsere Hotline an …".
 const BRACKETED = /【[^】]*】/g;
+const HOTLINE = /(rufen sie bitte unsere hotline an) ?\S.*$/;
 
 function mappedStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
-  return WORDINGS.get(normalized) ?? (normalized.startsWith('【') ? WORDINGS.get(normalized.replace(BRACKETED, '【】')) : undefined);
+  return WORDINGS.get(normalized) ?? (normalized.includes('【') ? WORDINGS.get(normalized.replace(BRACKETED, '【】').replace(HOTLINE, '$1 …')) : undefined);
 }
 
 /** A scan's stage: the map, else the shared wording rules, else nothing. */

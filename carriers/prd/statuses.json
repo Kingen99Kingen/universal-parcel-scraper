@@ -213,6 +213,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
       "note": "J&T Express Germany's arrival at a hub or at the depot that delivers, before its round, copied in German."
+    },
+    {
+      "wording": "Die Sendung von 【】 in 【】 ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an …",
+      "language": "de",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "J&T Express Germany's round from the depot named in 【】, then its hotline's phone, copied in German at the same clock as the tracker's \"Your package has been loaded and is on its way to you\"."
     }
   ]
 }

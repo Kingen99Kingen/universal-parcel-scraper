@@ -181,4 +181,10 @@ describe('Prime Express status vocabulary', () => {
     expect(statusMap.stage(null, 'Sample Status Note')).toBeUndefined();
     expect(prdStage('Sample Status Note')).toBeNull();
   });
+
+  it("reads J&T Express Germany's round whatever its depot, district and hotline phone", () => {
+    const round = 'Die Sendung von 【C.Beispiel001】 in 【Beispielstadt, Stadt】 ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an 0000 0000000';
+    expect(prdStage(round)).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'prd', providerCode: null, description: round })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+  });
 });
