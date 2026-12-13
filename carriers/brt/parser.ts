@@ -455,6 +455,9 @@ export function groupShipment(result: CarrierResult): CarrierResult {
       ? { ...event, description: handed(event.description) } : event)) };
 }
 
+// A hand-over or intake DPD records again within hours is the same step recorded twice, not a move on.
+const INTAKE_AGAIN_MS = 12 * 3_600_000;
+
 /**
  * DPD's scans that its own map leaves without a stage (carriers/dpd): there an origin depot's
  * intake can follow an import's customs. In the leg that brought a parcel to BRT, all of it
@@ -475,7 +478,7 @@ export function stagedDpdLeg(result: CarrierResult): CarrierResult {
     if (attempted && !event.stage && code === 'AT_DELIVERY_CENTER') return { ...event, stage: 'failed_attempt', stage_source: 'none' };
     const at = event.time ? Date.parse(event.time) : NaN;
     const first = intakes.get(code);
-    const again = first !== undefined && at > first;
+    const again = first !== undefined && at - first >= INTAKE_AGAIN_MS;
     if (DPD_INTAKE.has(code) && first === undefined && Number.isFinite(at)) intakes.set(code, at);
     const stage = event.stage
       ?? (DPD_INTAKE.has(code) ? (moved || again ? 'in_transit' : 'accepted') : DPD_TRANSIT.has(code) && taken ? 'in_transit' : undefined);

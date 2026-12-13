@@ -776,6 +776,10 @@ describe('BRT origin legs', () => {
     const copied = stagedDpdLeg(partner(coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T10:23:00+01:00'),
       coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T10:23:00+01:00')));
     expect(copied.events!.map(event => event.stage)).toEqual(['accepted', 'accepted']);
+    // Nor is the same hand-over again within hours.
+    const twice = stagedDpdLeg(partner(coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T10:31:00+01:00'),
+      coded('PARCEL_HANDED', 'Parcel handed to DPD', '2026-01-12T10:23:00+01:00')));
+    expect(twice.events!.map(event => event.stage)).toEqual(['accepted', 'accepted']);
   });
 
   it('gives the DPD leg the stage of the summary scan it staged, when DPD gave the parcel none', () => {
