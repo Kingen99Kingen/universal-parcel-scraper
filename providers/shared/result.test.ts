@@ -142,6 +142,10 @@ describe('shared provider result', () => {
     // Australia Post's INT-2185, as Ship24 relays it without its code, days after the item left Australia.
     expect(classifyEvent('Item handed over to the local postal authority')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
     expect(classifyEvent('Handed over to local carrier').stage).toBe('in_transit');
+    // A line's bare form, as ParcelsApp relays it.
+    for (const wording of ['Hand over to local carrier', 'Handover to local carrier']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
     // The sender's hand-over is still the acceptance.
     expect(classifyEvent('Item handed over').stage).toBe('accepted');
   });
@@ -975,6 +979,32 @@ describe('shared provider result', () => {
     // A courier's pickup at a station and the recipient's collection with the code keep the declared stage.
     expect(classifyEvent('快件已在【示例驿站】揽收', 'accepted')).toEqual({ stage: 'accepted', stage_source: 'carrier_map' });
     expect(classifyEvent('您的快件已签收，签收人凭取件码签收', 'delivered')).toEqual({ stage: 'delivered', stage_source: 'carrier_map' });
+  });
+
+  it("reads a line's flight taken off and its warehouse release in Chinese as transit, as ParcelsApp relays them", () => {
+    for (const wording of ['航班已起飞', '航班已起飞，实际航班号XX0000，实际起飞时间2030-01-01，预计到达时间2030-01-02', '包裹已出库，国际快递单号 ZZ000000000000']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
+    // Without the international number, a warehouse's release says nothing here.
+    expect(classifyEvent('包裹已出库，等待揽收').stage_source).toBe('none');
+  });
+
+  it('reads a refusal in Chinese as a problem, as in English, whatever stage a provider declares', () => {
+    const refused = '收件人拒收，投递失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系当地，当地电话：…';
+    // A courier's own English for the same refusal at the door.
+    for (const wording of [refused, 'refuse to accept']) {
+      for (const declared of ['failed_attempt', undefined] as const) {
+        expect(classifyEvent(wording, declared), wording).toEqual({ stage: 'exception', stage_source: 'wording:provider' });
+      }
+    }
+  });
+
+  it("reads Asendia's customs data sent ahead and SkyPostal's transfer hub, relayed whole, as transit", () => {
+    for (const wording of ['Customs data sent', 'PACKAGE RECEIVED AT TRANSFER HUB']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
+    // Customs still at work keeps its stage.
+    expect(classifyEvent('Customs data sent, held by customs').stage).not.toBe('in_transit');
   });
 
   it('keeps a pickup code in traditional or simplified characters where the privacy check finds it', () => {

@@ -317,7 +317,8 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/delivery attempt/i.test(description) && [undefined, 'failed_attempt'].includes(trackingLanguageStage(description))) return 'failed_attempt';
   // Carrier-reported problems that are neither a missed attempt nor a return.
   // A new delivery date someone asked for moves on, even filed as an exception.
-  if (/damaged|broken in transit|lost in transit|(?:package|parcel|shipment) (?:is )?lost|refused(?: by)?|rejected by (?:the )?recipient|(?:incorrect|incomplete|insufficient|unknown|invalid) address|address (?:incorrect|incomplete|insufficient|unknown|invalid)|addressee (?:unknown|cannot be located)|delivery exception|shipment exception|carrier exception|action required|awaiting instructions/i.test(description)
+  // A refusal in Chinese (拒收) is one, as in English, and so is a courier's "refuse to accept".
+  if (/damaged|broken in transit|lost in transit|(?:package|parcel|shipment) (?:is )?lost|refused(?: by)?|refuse to accept|拒收|rejected by (?:the )?recipient|(?:incorrect|incomplete|insufficient|unknown|invalid) address|address (?:incorrect|incomplete|insufficient|unknown|invalid)|addressee (?:unknown|cannot be located)|delivery exception|shipment exception|carrier exception|action required|awaiting instructions/i.test(description)
     && trackingLanguageStage(description) !== 'in_transit') return 'exception';
   // The shared rules tell a hold the recipient asked for, and a customs problem
   // already resolved, from a problem.
@@ -335,7 +336,8 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // An airline handing an air waybill's freight to the forwarder at the destination airport ("Cargo Delivered. Flight
   // KE0313"), hours before the forwarder's own arrival scan there: an air leg, not the parcel's delivery.
   if (/^cargo delivered\. flight [a-z0-9]{2}\d{1,4}[a-z]?\.?$/i.test(description)) return 'in_transit';
-  if (/\bhanded over to (?:the )?local (?:postal (?:authority|operator|service)|carrier|delivery (?:agent|partner))\b/i.test(description)) return 'in_transit';
+  // Also in a line's bare form, "Hand over to local carrier", as ParcelsApp relays Rincos's.
+  if (/\b(?:handed over|hand ?over) to (?:the )?local (?:postal (?:authority|operator|service)|carrier|delivery (?:agent|partner))\b/i.test(description)) return 'in_transit';
   // DHL's "Available for pickup shortly", its German "In Kürze in Filiale abholbereit" and "Ready for pickup next business
   // day" are the way to the outlet, as DHL's own map reads them. So is "Forwarding to outlet", its English of
   // "Weiterleitung an Filiale" as Ship24 relays it.
@@ -438,6 +440,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // ParcelsApp's "Custom Receive" on a China Post parcel, minutes after its "presented to import customs": the
   // destination's customs taking the item in.
   if (/^custom receive[.!]?$/i.test(description)) return 'customs';
+  // Asendia's customs data sent ahead (CUSTDATASENT), as ParcelsApp relays it whole after the departure from origin:
+  // electronic data filed before customs has the parcel, as Asendia's own map reads the code, not a clearance.
+  if (/^customs data sent[.!]?$/i.test(description)) return 'in_transit';
   // Customs wording outranks a provider's own stage. The shared rules tell a
   // release or a completed clearance, and a refusal, from customs still at work.
   if (/customs|clearance/i.test(description)) {
@@ -471,6 +476,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/^a car was sent for pickup\.?$/i.test(description)) return 'registered';
   // A hub's receipt of the parcel, relayed whole: on the way.
   if (/^received at hub\.?$/i.test(description)) return 'in_transit';
+  // SkyPostal's transfer hub taking the parcel in (PRH), as ParcelsApp relays it whole: on the way, as SkyPostal's own map
+  // reads the code.
+  if (/^package received at (?:the )?transfer hub\.?$/i.test(description)) return 'in_transit';
   // USPS's notice that local weather delays the delivery, relayed whole: the parcel is still on its way.
   if (/^delivery delay, local weather issue\.?$/i.test(description)) return 'in_transit';
   // Asendia's manifest for a La Poste parcel, as ParcelsApp relays it whole: the shipment's data, before any scan.
@@ -528,6 +536,8 @@ function providerWordingStage(description: string): Stage | undefined {
   // and flown. The warehouse has the parcel from its first step, as a "Warehouse receipt" reads.
   if (/^package signed by warehouse[.!]?$|^warehouse inbound complete[.!]?$|^package has been [a-z]{3,14} and confirmed, waiting (?:for )?payment[.!]?$|^payment success(?:ful)?, pending outbound release[.!]?$/i.test(value)) return 'accepted';
   if (/^package has been released from warehouse, international tracking number: [a-z0-9-]{6,40},?$|^cargo is on scheduled flight[.!]?$/i.test(value)) return 'in_transit';
+  // The same release in Chinese, as ParcelsApp relays it on an Alibaba.com Logistics parcel: "包裹已出库，国际快递单号 …".
+  if (/^包裹已出库[，,]\s*国际快递单号[:：]?\s*[a-z0-9-]{6,40}[。.]?$/iu.test(value)) return 'in_transit';
   // MRW's own wording for a parcel left at one of its pickup points, relayed by a provider,
   // and for its pickup from the sender still to come, as MRW's own map reads them.
   if (/^depositado en punto mrw[.!]?$/i.test(value)) return 'ready_for_pickup';
@@ -647,6 +657,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // A forwarder's parcel waiting at the airport for its flight, and that flight taking off, as aggregators relay
   // its English ("Wait for a flight", "The airline has taken off."): on the way, as Lion Parcel's map reads the wait.
   if (/^wait(?:ing)? for (?:a |the )?flight[.!]?$|^the airline has taken off[.!]?$/i.test(value)) return 'in_transit';
+  // Its flight taken off in Chinese, alone or with the flight and its times after it ("航班已起飞，实际航班号…，实际起飞时间…，
+  // 预计到达时间…"), as ParcelsApp relays an Alibaba.com Logistics parcel's.
+  if (/^航班已起飞(?:$|[，,。])/u.test(value)) return 'in_transit';
   // A line's truck taking the parcel from its hub towards the airport, and the hand-over to the airlines after the
   // truck arrived, in the forwarder's English as ParcelsApp relays it naming no carrier: "On truck", "Handovered to airlines".
   if (/^on (?:the )?truck[.!]?$|^handovered to (?:the )?airlines?[.!]?$/i.test(value)) return 'in_transit';
