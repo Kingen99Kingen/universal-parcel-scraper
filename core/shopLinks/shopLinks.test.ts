@@ -239,6 +239,12 @@ describe('shop tracking-page links', () => {
     await expect(resolve(`https://www.example-shop.com/apps/parcelpanel?nums=${UPS}`)).resolves.toEqual({
       platform: 'parcelpanel', shop: 'example-shop.com', status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }],
     });
+    // A shop that sells abroad puts the reader's language first.
+    for (const language of ['en-us', 'fr', 'zh-hant', 'de-ch']) {
+      await expect(resolve(`https://example-shop.com/${language}/apps/parcelpanel?nums=${UPS}`), language).resolves.toMatchObject({
+        platform: 'parcelpanel', shop: 'example-shop.com', status: 'resolved', parcels: [{ trackingNumber: UPS }],
+      });
+    }
     expect(urls).toEqual([]);
     // Pasted alone, the same links give their number to the paste parser, its carrier left to the number.
     for (const link of [
@@ -285,6 +291,7 @@ describe('shop tracking-page links', () => {
         platform, ...(platform === 'sendcloud' ? {} : { shop: 'acme' }), status: 'unresolved', reason: 'unsupported' });
     }
     for (const other of ['https://narvar.com.example.org/acme/tracking/ups?tracking_numbers=1', 'https://example.org/apps/parcelpanelx?nums=1',
+      'https://example.org/collections/apps/parcelpanel?nums=1', 'https://example.org/en-us/x/apps/parcelpanel?nums=1',
       'https://www.sendcloud.sc/forward?code=1', 'https://shipping-portal.com.example.org/tracking/?tracking_number=1']) {
       expect(shopTrackingLink(other), other).toBeUndefined();
     }

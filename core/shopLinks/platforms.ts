@@ -137,8 +137,9 @@ const SENDCLOUD_PLATFORM: Platform = {
 
 const PARCELPANEL_PLATFORM: Platform = {
   platform: 'parcelpanel',
-  // A Shopify shop's own address: `<shop>/apps/parcelpanel?nums=…`.
-  shop: (url) => /^\/apps\/parcelpanel\/?$/i.test(url.pathname)
+  // A Shopify shop's own address: `<shop>/apps/parcelpanel?nums=…`, under the language a shop selling abroad puts first
+  // (`<shop>/en-us/apps/parcelpanel?nums=…`).
+  shop: (url) => /^(?:\/[a-z]{2,3}(?:-[a-z\d]{2,4})?)?\/apps\/parcelpanel\/?$/i.test(url.pathname)
     ? url.hostname.toLowerCase().replace(/^www\./, '').replace(/\.myshopify\.com$/, '')
     : undefined,
   read(url) {
