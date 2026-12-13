@@ -47,9 +47,19 @@ export function flashExpressMappedStage(code: string): Stage | undefined {
   return ACTIONS.get(code);
 }
 
+// The tracker's rows without a code from the pickup before Flash has the parcel: the courier on the way to the
+// sender ("Out For Pickup") and a pickup put off because the parcel was not ready to send
+// ("บริษัทขนส่งทำการเข้ารับพัสดุไม่สำเร็จเนื่องจาก พัสดุไม่พร้อมจัดส่ง…"), before the courier's RECEIVED.
+const PICKUP = /^(?:out for pickup\.?$|บริษัทขนส่งทำการเข้ารับพัสดุไม่สำเร็จ)/iu;
+
+/** The stage of a row without a code, or undefined. */
+function codelessStage(wording: string): Stage | undefined {
+  return PICKUP.test(wording.trim()) ? 'registered' : undefined;
+}
+
 /** A scan's stage: its code, else the shared wording rules, else nothing. */
 export function flashExpressStage(code: string, wording: string): ClassifiedWording | null {
-  const mapped = flashExpressMappedStage(code);
+  const mapped = code ? flashExpressMappedStage(code) : codelessStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (GAPS.has(code)) return null;
   const worded = classifyWording(wording, 'in_transit');
@@ -57,6 +67,6 @@ export function flashExpressStage(code: string, wording: string): ClassifiedWord
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? flashExpressMappedStage(code) : undefined),
+  stage: (code, wording) => (code ? flashExpressMappedStage(code) : codelessStage(wording)),
   gaps: GAP_NOTES,
 };

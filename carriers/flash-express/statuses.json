@@ -34,6 +34,8 @@
     { "code": "HURRY_PARCEL", "wording": "The order has been reminded, and the relevant staff are processing it urgently.", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "Logged in transit, after a closure and after a delivery." },
     { "code": "CHANGE_PARCEL_INFO", "wording": "Your parcel information has been modified", "language": "en", "unmapped": true, "confirmedBy": "documentation", "note": "Flash's open platform documentation. Its Thai examples add the old and new values, which the adapter removes. Not seen in a reply." },
     { "code": "CUSTOMER_CHANGE_PARCEL_INFO", "wording": "You have modified parcel information.", "language": "en", "unmapped": true, "confirmedBy": "documentation", "note": "Flash's open platform documentation. Not seen in a reply." },
-    { "code": "REVISION_TIME", "wording": "You have changed delivery time：<date> (please do not operate frequently)", "language": "en", "unmapped": true, "confirmedBy": "documentation", "note": "Flash's open platform documentation. Not seen in a reply." }
+    { "code": "REVISION_TIME", "wording": "You have changed delivery time：<date> (please do not operate frequently)", "language": "en", "unmapped": true, "confirmedBy": "documentation", "note": "Flash's open platform documentation. Not seen in a reply." },
+    {"wording": "Out For Pickup", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A row without a code: the courier on the way to collect the parcel from the sender, before the courier's pickup (RECEIVED)."},
+    {"wording": "บริษัทขนส่งทำการเข้ารับพัสดุไม่สำเร็จเนื่องจาก พัสดุไม่พร้อมจัดส่ง จึงขอเลื่อนการรับ", "stage": "registered", "language": "th", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A row without a code: the pickup put off because the parcel was not ready to send, before the courier's pickup (RECEIVED)."}
   ]
 }
