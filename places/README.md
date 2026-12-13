@@ -337,6 +337,12 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   hub such as Doha between China and Europe). A town of 100,000 people keeps its letters
   ("POA" is Poá). Otherwise the code is no town nothing else confirms ("CAN" is no Çan in
   Turkey).
+- An air cargo tracker, an airline's or its sales agent's, names each station by its airport
+  code, and its scans are the legs of the waybill's flights. Where every scan of such a carrier
+  that names a place is a bare code, a code whose leg arrives at or leaves an airport in a
+  country the parcel is known to be in, such as the airline's hub, is its airport: Turkish
+  Cargo's "YYZ" before "IST" on a parcel to India is Toronto's. Other carriers' codes can be
+  their depots', so the rule keeps to the carriers the module lists.
 - A country's three-letter code alone ("ITA") is that country, when the parcel is there.
   Elsewhere it is no town nothing else confirms: "ITA" is not Itá in Paraguay.
 - A UPU office of exchange ("DEFRAA": a country's two letters, an airport's code, an office

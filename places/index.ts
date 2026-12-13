@@ -1476,6 +1476,20 @@ function countyIn(
   return null;
 }
 
+/**
+ * Carriers that track an air waybill on an airline's or its agent's tracker, which names each station by its airport
+ * code alone: an airline's cargo arm, such as Turkish Cargo, or a sales agent's tracker of the airlines it books.
+ */
+const AIR_CARGO_CARRIERS: ReadonlySet<string> = new Set([
+  'aerolineas-argentinas-cargo', 'air-arabia-cargo', 'air-europa-cargo', 'air-india-cargo', 'airasia-cargo',
+  'alaska-air-cargo', 'aloha-air-cargo', 'asiana-cargo', 'astral-aviation', 'atlas-air-cargo', 'cargolux',
+  'china-airlines-cargo', 'citilink-cargo', 'copa-airlines-cargo', 'emirates-skycargo', 'ethiopian-cargo', 'fits-cargo',
+  'garuda-indonesia-cargo', 'hainan-airlines-cargo', 'iag-cargo', 'icasa-cargo', 'kalitta-air', 'kenya-airways-cargo',
+  'korean-air-cargo', 'latam-cargo', 'lot-cargo', 'lufthansa-cargo', 'northern-air-cargo', 'qatar-airways-cargo',
+  'silk-way-west', 'skyworld-air-cargo', 'southwest-cargo', 'srilankan-cargo', 'swiss-worldcargo', 'tap-cargo',
+  'thai-airways-cargo', 'turkish-cargo', 'westjet-cargo',
+]);
+
 /** The airport of an IATA code as carriers write one: three capitals that are no facility word ("HUB"). */
 function airportCode(data: Gazetteer, code: string): Airport | undefined {
   return /^[A-Z]{3}$/.test(code) && !FACILITY_WORDS.has(code.toLowerCase()) ? data.airports.get(code) : undefined;
@@ -1744,9 +1758,29 @@ export function placesForEvents(
   const holds = (found: Located | null, at: number) => found !== null && !airportCode(data, locations[at]?.trim() ?? '')
     && (found.text || found.place.precision === 'city');
   const airports = new Map<number, Located | null>();
+  // An air cargo tracker's scans are the legs of the waybill's flights. Where every scan that names a place names an
+  // airport by its code, a code whose leg arrives at or leaves an airport in a country the parcel is known to be in,
+  // such as the airline's hub, is that airport: Turkish Cargo's YYZ before IST on a parcel to India is Toronto's.
+  const flown = carriers.some((carrier) => AIR_CARGO_CARRIERS.has(carrier)) && locations.some((location) => location?.trim())
+    && locations.every((location) => !location?.trim() || airportCode(data, location.trim()));
+  // The nearest airport before (`step` -1) or after a scan's that is not its own.
+  const leg = (index: number, step: number, airport: Airport): Airport | undefined => {
+    for (let at = index + step; at >= 0 && at < locations.length; at += step) {
+      const other = airportCode(data, locations[at]?.trim() ?? '');
+      if (other && other.code !== airport.code) return other;
+    }
+    return undefined;
+  };
   locations.forEach((location, index) => {
     const airport = airportCode(data, location?.trim() ?? '');
     const town = looked[index];
+    if (airport && flown && [leg(index, -1, airport), leg(index, 1, airport)].some((other) => other && base.includes(other.country))) {
+      const found = atAirport(airport, carriers);
+      if (found) {
+        airports.set(index, found);
+        return;
+      }
+    }
     if (!airport || (town?.place.precision === 'city' && (town.thousands ?? 0) >= NAMESAKE_THOUSANDS)) return;
     const before = nearest(looked, index, -1, holds)?.place;
     const after = nearest(looked, index, 1, holds)?.place;

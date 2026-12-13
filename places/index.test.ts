@@ -405,6 +405,28 @@ describe('locatePlace', () => {
     expect(at(['São Paulo', 'POA'], { destinationCountry: 'BR' })[1]).toBe('Poá, BR');
   });
 
+  it("puts an air cargo tracker's station at its airport where a leg ties it to a country the parcel is in", () => {
+    const at = (locations: string[], options?: Parameters<typeof placesForEvents>[1]) =>
+      placesForEvents(locations, options).map((found) => found && `${found.site ?? found.name}, ${found.country}`);
+    // Turkish Cargo flies the waybill from Toronto to its Istanbul hub, then to India.
+    expect(at(['YYZ', 'YYZ', 'IST', 'DEL'], { carriers: ['turkish-cargo'], destinationCountry: 'IN' })).toEqual([
+      'Toronto Pearson International Airport, CA', 'Toronto Pearson International Airport, CA', 'İstanbul Airport, TR',
+      'Indira Gandhi International Airport, IN',
+    ]);
+    // A leg from the hub, with no destination known; an airline's stations are airports, not Poá or Canada.
+    expect(at(['PEK', 'SEA'], { carriers: ['hainan-airlines-cargo'] })[1]).toBe('Seattle–Tacoma International Airport, US');
+    expect(at(['CAN', 'YVR'], { carriers: ['hainan-airlines-cargo'], destinationCountry: 'CA' })[0]).toBe('Guangzhou Baiyun International Airport, CN');
+    expect(at(['GRU', 'POA'], { carriers: ['latam-cargo'], destinationCountry: 'BR' })[1]).toBe('Porto Alegre-Salgado Filho International Airport, BR');
+    // Another carrier's codes can be its depots': the same route, or a code beside Sydney, is not flown.
+    expect(at(['YYZ', 'YYZ', 'IST', 'DEL'], { carriers: ['four-px'], destinationCountry: 'IN' })).toEqual([
+      null, null, null, 'Indira Gandhi International Airport, IN',
+    ]);
+    expect(at(['SYD', 'BER'], { carriers: ['couriersplease'], destinationCountry: 'AU' })[1]).toBeNull();
+    // Nor a code no leg ties to such a country, or one among scans that name towns.
+    expect(at(['YQB', 'YYZ', 'IST'], { carriers: ['turkish-cargo'], destinationCountry: 'IN' })[0]).toBeNull();
+    expect(at(['YYZ', 'Istanbul'], { carriers: ['turkish-cargo'], destinationCountry: 'IN' })[0]).toBeNull();
+  });
+
   it("knows a carrier's own hub by the name the carrier gives it", () => {
     // DPD's Swiss depot is in Buchs in the canton of Zurich; any other Buchs still has to say so.
     expect(locatePlace('Buchs, CH', { carriers: ['dpd'] })).toMatchObject({ country: 'CH', name: 'Buchs', latitude: 47.452, longitude: 8.43 });
