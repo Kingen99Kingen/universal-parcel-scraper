@@ -56452,9 +56452,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "gexin-international",
+      "localClocks": true
     },
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.gzgx56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.gzgx56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.gzgx56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "gf-logistikk": {
@@ -63216,10 +63229,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hengyun-supply-chain",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://www.hengyun8.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.hengyun8.com:8082/trackIndex.htm",
     "helpUrl": "http://www.hengyun8.com/contact.html",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.hengyun8.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "hepsijet": {
@@ -64964,10 +64990,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hongshengda",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://www.hsd-ex.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.hsd-ex.com:8082/trackIndex.htm",
     "helpUrl": "http://www.hsd-ex.com/contact.html",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.hsd-ex.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "hongshi-international": {
@@ -65310,10 +65349,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hongyue-supply-chain",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://www.hongyue66.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.hongyue66.com:8082/trackIndex.htm",
     "helpUrl": "http://www.hongyue66.com/contact.html",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.hongyue66.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "honold": {
@@ -68788,9 +68840,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hyw-logistics",
+      "localClocks": true
     },
-    "linkRules": [],
+    "trackingUrlTemplate": "http://123.207.13.150:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://123.207.13.150:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "123.207.13.150"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "hywl": {
@@ -76102,11 +76167,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jingyao-international",
+      "localClocks": true
     },
     "canaryUrl": "https://www.jywlexpress.com/",
     "helpUrl": "https://www.jywlexpress.com/index/contact.html",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "193.112.202.247"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jingyao-logistics": {
@@ -78130,11 +78206,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jujialong",
+      "localClocks": true
     },
     "canaryUrl": "https://jjlwlexpress.com/index/contact.html",
     "helpUrl": "https://jjlwlexpress.com/index/contact.html",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "43.139.175.14"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jumppoint": {
@@ -86666,11 +86753,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "litotrans",
+      "localClocks": true
     },
     "canaryUrl": "https://litotrans.cn/",
     "helpUrl": "https://litotrans.cn/contact-us/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "119.29.181.168"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "liubei-logistics": {
@@ -126824,10 +126922,21 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "spl-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.spl-express.com/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "114.132.226.136"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "spourgitis": {
@@ -139350,10 +139459,21 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tuozhouda",
+      "localClocks": true
     },
     "canaryUrl": "https://tuozhouda.com/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "162.14.207.11"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "tupaq": {
@@ -153103,10 +153223,21 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yihong-technology",
+      "localClocks": true
     },
     "canaryUrl": "https://www.yihuawl.com/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "193.112.101.197"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "yihua-logistics": {
@@ -155243,10 +155374,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "youpin-lianda",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://106.52.72.44:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.52.72.44:8082/trackIndex.htm",
     "helpUrl": "http://www.ypld56.cn/zh/about.aspx?classid=0107",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "106.52.72.44"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "youpin-logistics": {
