@@ -2484,6 +2484,7 @@ import { adapter as smartDeliveryService } from '../carriers/smart-delivery-serv
 import { adapter as smartpostGenova } from '../carriers/smartpost-genova/adapter.js';
 import { adapter as smsaExpress } from '../carriers/smsa-express/adapter.js';
 import { adapter as smurfsExpress } from '../carriers/smurfs-express/adapter.js';
+import { adapter as solExpress } from '../carriers/sol-express/adapter.js';
 import { adapter as solitair } from '../carriers/solitair/adapter.js';
 import { adapter as somaliPost } from '../carriers/somali-post/adapter.js';
 import { adapter as soonstar } from '../carriers/soonstar/adapter.js';
@@ -5743,6 +5744,7 @@ export const REGISTRY: RegistryDefinition = {
     "smartpost-genova": smartpostGenova,
     "smsa-express": smsaExpress,
     "smurfs-express": smurfsExpress,
+    "sol-express": solExpress,
     "solitair": solitair,
     "somali-post": somaliPost,
     "soonstar": soonstar,
@@ -10734,7 +10736,7 @@ export const REGISTRY: RegistryDefinition = {
     "soarmall": "universal",
     "socapost": "universal",
     "sofex-post": "universal",
-    "sol-express": "universal",
+    "sol-express": "sol-express",
     "sol-us": "universal",
     "solitair": "solitair",
     "solomon-airlines-cargo": "universal",

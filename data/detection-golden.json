@@ -36067,7 +36067,8 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "dpd-uk"
     ],
     "asked": [
       "packeta"
@@ -44361,6 +44362,7 @@
       "dhl-ecommerce-es",
       "dhl-freight",
       "dpd-ie",
+      "dpd-uk",
       "gls-hu"
     ],
     "asked": [
