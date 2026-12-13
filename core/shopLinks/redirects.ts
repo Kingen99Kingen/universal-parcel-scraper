@@ -10,8 +10,10 @@
  * mailing tool's: that page is never loaded. A redirect to an address that reads like unsubscribing or managing mail,
  * as Salesforce's subscription centre, ends there without requesting it. Amazon SES, the `/lnk/` links and parcelLab's counter write the address
  * into the link, which is read with no request; a shop platform's page so written is that platform's link, words or not.
+ * A carrier's short link that writes its parcel's code, as Airmee's `airm.ee`, is read the same way (shortLinks.ts).
  */
 import { parcelLabClickDestination } from './parcellab.js';
+import { shortLinkDestination } from './shortLinks.js';
 import type { ShopLinkFailure, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 /** The requests one link's redirects take: a branded address may hand over to the tool's own, which redirects. */
@@ -39,12 +41,13 @@ const BASE64_CARRIED = /^\/lnk\/[\w-]+\/\d+\/[\w-]+\/(aHR0[\w-]+)=*\/?$/;
 
 /**
  * The address a link writes into itself: Amazon SES' `…awstrack.me/L0/<the address, escaped>/1/…`, a `/lnk/`
- * link's, in base64 as its last segment, and parcelLab's counter's, in its `to`.
+ * link's, in base64 as its last segment, parcelLab's counter's, in its `to`, and the parcel page of a carrier's short
+ * link, as Airmee's.
  */
 export function carriedDestination(url: URL): URL | undefined {
   const escaped = under(url.hostname.toLowerCase(), 'awstrack.me') ? /^\/L0\/([^/]+)\//.exec(url.pathname)?.[1] : undefined;
   const encoded = escaped ? undefined : BASE64_CARRIED.exec(url.pathname)?.[1];
-  if (!escaped && !encoded) return parcelLabClickDestination(url);
+  if (!escaped && !encoded) return parcelLabClickDestination(url) ?? shortLinkDestination(url);
   try {
     const address = escaped
       ? decodeURIComponent(escaped)

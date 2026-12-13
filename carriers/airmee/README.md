@@ -74,7 +74,14 @@ retailer booked, which goes back to it.
 ## Links
 
 The shipment page takes the id and the date range in its fragment. A shop's email can link the shorter
-`#/track/<id>` instead; both read as Airmee.
+`#/track/<id>` instead; both read as Airmee, as does the delivery page's `#/track/<id>/<hash>` or one of its parts.
+
+Airmee's delivery emails link `airm.ee/<eight characters>`, which opens `#/track/` with the same eight. The
+tracker's script reads eight characters there as a short link, never as an id: the first four are the id in
+URL-safe base64, the last four a hash of the recipient's phone number that opens the delivery without asking for it.
+The scraper's `carriedLink` reads an `airm.ee` link the same way, with no request, and gives `#/track/<id>` without
+the hash; an id with no digit is no Airmee id and gives nothing. The link rule leaves eight characters after `track/`
+unread.
 
 ## Testing
 

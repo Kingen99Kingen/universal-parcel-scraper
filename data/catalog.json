@@ -10856,7 +10856,7 @@
         "domains": [
           "tracking.airmee.com"
         ],
-        "fragment": "^/(?:shipment-)?track/([A-Za-z0-9]{4,40})(?:\\?.*)?$"
+        "fragment": "^/(?:shipment-track/|track/(?![\\w-]{8}(?:[/?]|$)))([A-Za-z0-9]{4,40})(?:/[\\w-]+)*(?:\\?.*)?$"
       }
     ],
     "detectionRules": [

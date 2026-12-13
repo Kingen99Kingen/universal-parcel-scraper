@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
+import { parseTrackingInput } from '../detection/parse.js';
 import { carriedLink, resolveShopTrackingLink, shopTrackingLink } from './index.js';
 
 // Made-up addresses in each mailing tool's documented shape; the numbers are the shop link tests' synthetic ones.
@@ -159,6 +161,34 @@ describe('mailing tools\' click redirects', () => {
     // A link that carries nothing, a redirect read only by following it, or no link at all, gives nothing.
     for (const link of [dhl, page, EMARSYS, SENDGRID, 'https://secure.dhlecommerce.nl/lnk/AUkAAAbcDEF/1/ox7LabcDEF/abcDEF', `https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent('mailto:a@shop.example')}/1/x`, 'not a link']) {
       expect(carriedLink(link), link).toBeUndefined();
+    }
+  });
+
+  it('reads the parcel code an Airmee short link writes, with no request, and nothing from a code that is not one', async () => {
+    // Made-up codes in the tracker's own encoding: four URL-safe base64 characters for the code in hexadecimal, four
+    // for the recipient's phone hash, which is dropped. `Chss` is 0A1B2C, `AAEv` 00012F, `q83v` ABCDEF, `____` FFFFFF.
+    const named = new RegExp(CARRIER_DEFINITIONS.airmee.namedOnlyRules?.[0]?.pattern ?? '^$');
+    for (const [link, code] of [['https://airm.ee/ChssPU5f', '0A1B2C'], ['http://AIRM.EE/AAEvn459/', '00012F'], ['https://airm.ee/Chss-_00?utm_source=sms', '0A1B2C']] as const) {
+      const page = `https://tracking.airmee.com/#/track/${code}`;
+      expect(carriedLink(link), link).toBe(page);
+      expect(named.test(code), code).toBe(true);
+      expect(parseTrackingInput(page)).toMatchObject({ trackingNumber: code, carrier: 'airmee', source: 'link' });
+      expect(carriedLink(`https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent(link)}/1/0102018c-0a1b/0a1b2c=345`)).toBe(page);
+      // Worded like tracking, it is a link that carries its page: resolved with no request.
+      const fetcher = recording({});
+      await expect(resolveShopTrackingLink(shopTrackingLink(link, 'Track your delivery')!, { fetcher: fetcher.fetcher }))
+        .resolves.toEqual({ platform: 'redirect', status: 'resolved', parcels: [{ trackingNumber: code, carrier: 'airmee', confidence: 'high' }] });
+      expect(fetcher.urls()).toEqual([]);
+      expect(shopTrackingLink(link)).toBeUndefined();
+    }
+    // A code with no digit, a code of another length or alphabet, another host or a longer path is no short link of
+    // Airmee's: it gives nothing, is no redirect worded or not, and is never requested.
+    for (const link of ['https://airm.ee/q83vPU5f', 'https://airm.ee/____PU5f', 'https://airm.ee/ChssPU5', 'https://airm.ee/ChssPU5f0',
+      'https://airm.ee/Chss+U5f', 'https://airm.ee/Chss%2FU5f', 'https://airm.ee/ChssPU5f/more', 'https://airm.ee/', 'https://www.airm.ee/ChssPU5f',
+      'https://airm.ee.example/ChssPU5f', 'https://xairm.ee/ChssPU5f', 'https://shop.example/airm.ee/ChssPU5f']) {
+      expect(carriedLink(link), link).toBeUndefined();
+      expect(shopTrackingLink(link, 'Track your delivery'), link).toBeUndefined();
+      await expect(resolveShopTrackingLink(link, { fetcher: recording({}).fetcher }), link).resolves.toEqual({ status: 'unresolved', reason: 'unsupported' });
     }
   });
 

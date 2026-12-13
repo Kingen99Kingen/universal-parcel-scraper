@@ -39,6 +39,18 @@ describe('Airmee numbers', () => {
     }
     expect(parseTrackingInput('https://tracking.airmee.com/#/shipment-search')).toMatchObject({ carrier: 'unknown', source: 'none' });
   });
+
+  it('reads the code of the delivery page a short link opens, and never a short link\'s eight characters as one', () => {
+    // Made-up codes. The page a short link opens adds the recipient's phone hash, or opens a part of the delivery.
+    for (const fragment of ['track/0A1B2C/3D4E5F', 'track/0A1B2C/map', 'track/0A1B2C/3D4E5F?x=1']) {
+      expect(parseTrackingInput(`https://tracking.airmee.com/#/${fragment}`), fragment)
+        .toMatchObject({ trackingNumber: '0A1B2C', carrier: 'airmee', source: 'link' });
+    }
+    // The tracker reads eight characters after `track/` as a short link's, never as a code: the scraper's carriedLink
+    // decodes `airm.ee` links. A shipment page's eight characters are a code.
+    expect(parseTrackingInput('https://tracking.airmee.com/#/track/ChssPU5f')).not.toMatchObject({ carrier: 'airmee' });
+    expect(parseTrackingInput('https://tracking.airmee.com/#/shipment-track/AB12CD34')).toMatchObject({ trackingNumber: 'AB12CD34', carrier: 'airmee' });
+  });
 });
 
 describe('Airmee tracking adapter', () => {

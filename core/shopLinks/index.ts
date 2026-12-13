@@ -42,9 +42,10 @@ function webAddress(raw: string): URL | undefined {
 
 /**
  * The address a link writes into itself, read with no request and whatever its words: Amazon SES' `awstrack.me`,
- * a `/lnk/` link's base64, as DHL eCommerce's notifications write it, and parcelLab's click counter's, up to two
- * levels in, as an SES link that carries a `/lnk/` link. It is the address the link opens, to be read in its place
- * like any link the email holds; a link that writes no address into itself gives none.
+ * a `/lnk/` link's base64, as DHL eCommerce's notifications write it, parcelLab's click counter's, and the parcel page
+ * of Airmee's `airm.ee` short links, up to two levels in, as an SES link that carries a `/lnk/` link. It is the address
+ * the link opens, to be read in its place like any link the email holds; a link that writes no address into itself
+ * gives none, and neither does a short link whose code is not a parcel's.
  */
 export function carriedLink(raw: string): string | undefined {
   let carried = webAddress(raw);
