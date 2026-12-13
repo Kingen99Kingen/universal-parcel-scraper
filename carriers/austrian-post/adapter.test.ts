@@ -144,6 +144,19 @@ describe('Austrian Post public tracking', () => {
     expect(parseAustrianPostResponse(plate(), '1000000000000000000005')).toMatchObject({ canonical_tracking_number: PLATE });
   });
 
+  it("reads a parcel for Germany asked by its second plate, which the reply names by the first", () => {
+    const second = 'JJATA9999999999999983';
+    const result = parseAustrianPostResponse(plate(), second);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    // The plate asked stays the parcel's number.
+    expect(result).not.toHaveProperty('canonical_tracking_number');
+    // Another kind of number still has to be one the reply names.
+    expect(() => parseAustrianPostResponse(plate(), '1000000000000000000013')).toThrow('Austrian Post returned a different shipment');
+    const ownOnly = plate();
+    ownOnly.data.einzelsendung.originalIdentityCode = null;
+    expect(() => parseAustrianPostResponse(ownOnly, second)).toThrow('Austrian Post returned a different shipment');
+  });
+
   it('follows an item another post sends to Austria from its posting abroad to the letterbox', () => {
     const result = parseAustrianPostResponse(inbound(), INBOUND);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'eingeworfen',

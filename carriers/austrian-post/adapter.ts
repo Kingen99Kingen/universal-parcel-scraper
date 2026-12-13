@@ -70,6 +70,9 @@ function estimateOf(range: unknown): Estimate | null {
  * and those other posts send to Austria, and the 14-digit numbers of the
  * Hermes Austria parcels it delivers.
  */
+/** The plate from DHL's range on a parcel Austrian Post sends to Germany. */
+const JJATA_PLATE = /^JJATA\d{16}$/;
+
 export function normalizeAustrianPostNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   if (!/^(?:\d{14}|\d{22}|\d{24}|JJATA\d{16})$/.test(number) && !isValidS10TrackingNumber(number)) {
@@ -91,7 +94,11 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
   // Once a partner abroad takes the parcel over, the reply names it by the partner's
   // number (sendungsnummer, activeIdentityCode: a EURODIS barcode, or an S10 number for
   // Germany) and keeps Austrian Post's own as originalIdentityCode.
-  if (![own, parcel.activeIdentityCode, parcel.originalIdentityCode].some((code) => clean(code, 64) === number)) {
+  // A parcel for Germany can carry a second plate from DHL's range: asked for one, the reply can name the parcel by the
+  // other, beside Austrian Post's own 22-digit number. Its scans are the ones ParcelsApp gives for the plate asked, to the
+  // second, so the plate binds the reply and stays the parcel's number.
+  const secondPlate = JJATA_PLATE.test(number) && JJATA_PLATE.test(own) && /^\d{22}$/.test(clean(parcel.originalIdentityCode, 64));
+  if (!secondPlate && ![own, parcel.activeIdentityCode, parcel.originalIdentityCode].some((code) => clean(code, 64) === number)) {
     throw new SchemaError(PROVIDER, 'Austrian Post returned a different shipment');
   }
   if (!Array.isArray(parcel.sendungsEvents) || parcel.sendungsEvents.length > 500) throw new SchemaError(PROVIDER, 'Austrian Post returned invalid tracking history');
@@ -151,7 +158,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     ...(weight === null ? {} : { weight_kg: weight }),
     ...(measured ? { dimensions_text: `${sides.join(' × ')} cm` } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
-    ...(own && own !== number ? { canonical_tracking_number: own } : {}),
+    ...(own && own !== number && !secondPlate ? { canonical_tracking_number: own } : {}),
     ...(inRomania && EURODIS_BARCODE.test(own) ? { delivery_carrier: 'fan-courier', delivery_tracking_number: own } : {}),
     events,
   };

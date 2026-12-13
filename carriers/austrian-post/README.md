@@ -16,7 +16,10 @@ which its tracker follows beside its own 22-digit number.
 to match. Once a partner abroad takes a parcel over, the reply names it by the
 partner's number, a EURODIS barcode or an S10 number, and keeps Austrian Post's
 own as the original one, so either binds the reply; the adapter then reports the
-partner's number as the canonical tracking number. When a scan places a
+partner's number as the canonical tracking number. A parcel for Germany can carry two
+`JJATA` plates: asked for one, the reply can name it by the other beside Austrian
+Post's own number, with the scans ParcelsApp gives for the plate asked, so that
+plate binds the reply and stays the parcel's number. When a scan places a
 EURODIS parcel in Romania, the result also names FAN Courier, the member
 EURODIS's tracker names there, with the barcode, which FAN's tracker answers
 with the scans that follow. The optional Post account flow is unnecessary for
