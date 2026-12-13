@@ -187,12 +187,13 @@ export const isJrtDhlGermanRow = (wording: string): boolean => DHL_GERMAN_ROW.te
 
 /**
  * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: a flight booked,
- * expected or delayed, before it flies. A forecast, not a movement, so it keeps the stage of the scan before it.
+ * expected or delayed, before it flies, or a new delivery date. A forecast, not a movement, so it keeps the stage of
+ * the scan before it.
  */
 export const isJrtFlightNotice = (wording: string): boolean => WORDINGS.unstaged(jrtScanKey(wording))
   || (WORDINGS.stage(jrtScanKey(wording)) === undefined && HALVES.get(halfKey(wording)) === null);
 
-const FLIGHT_NOTE = 'A flight booked, expected or delayed, before it flies: a forecast, so the parcel keeps the stage of the scan before it.';
+const FLIGHT_NOTE = 'A flight booked, expected or delayed, before it flies, or a new delivery date: a forecast, so the parcel keeps the stage of the scan before it.';
 
 export const statusMap: CarrierStatusMap = { stage: jrtStage, gaps: [],
   gapNote: (_code, wording) => (isJrtFlightNotice(wording) ? FLIGHT_NOTE : undefined) };

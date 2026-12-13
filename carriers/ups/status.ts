@@ -101,8 +101,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['002', 'accepted'], ['005', 'in_transit'], ['009', 'in_transit'], ['007', 'in_transit'],
   // A notice that the package is on its way, without a facility, UPS planning the delivery or forwarding the
   // parcel to its facility in the destination city (I8, and 77 in the same words after an arrival scan), the package
-  // in transit while UPS schedules its delivery (SX), and its delivery to be rescheduled (02).
-  ['DA', 'in_transit'], ['I8', 'in_transit'], ['77', 'in_transit'], ['SX', 'in_transit'], ['02', 'in_transit'],
+  // in transit while UPS schedules its delivery (SX), its delivery to be rescheduled (02), and a package held at the
+  // facility until the shipment's other packages arrive (72, hours after its arrival scan).
+  ['DA', 'in_transit'], ['I8', 'in_transit'], ['77', 'in_transit'], ['SX', 'in_transit'], ['02', 'in_transit'], ['72', 'in_transit'],
   // Delays and new delivery plans: a late flight, a possible delay, a new
   // plan, a delivery a day early, a Saturday delivery requested, a day's delay for weather
   // or for a labor dispute outside UPS, a delivery a business day later than expected, and

@@ -583,6 +583,16 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^handed off to a local delivery partner[.!]?$/i.test(value)) return 'in_transit';
   // A Spanish network's notice that the shipment has yet to reach the destination depot, with news to follow.
   if (/^el envio esta pendiente de llegar a destino\. en cuanto se reciba, actualizaremos la situacion[.!]?$/i.test(value)) return 'in_transit';
+  // A parcel the sender is still preparing, as 17TRACK relays Packeta's first row; USPS awaiting an item another
+  // carrier brings it, as ParcelsApp relays it between that carrier's scans.
+  if (/^parcel is being prepared[.!]?$|^pre-shipment, usps awaiting item[.!]?$/i.test(value)) return 'registered';
+  // The sender's drop at a parcel locker, as Postal Ninja relays Royal Mail's.
+  if (/^sender dropped off an item at (?:a |the )?parcel locker[.!]?$/i.test(value)) return 'accepted';
+  // Colissimo's import formalities under way, in the English a provider relays beside its customs clearance.
+  if (/^the import formalities are in progress for your shipment[.!]?$/i.test(value)) return 'customs';
+  // A Chinese line's note, days after its hand-over to the local carrier, that it found a missing item and is pressing
+  // that carrier to process it: the parcel is on its way again.
+  if (/^missing item found\s*[—–-]{1,2}\s*urging the carrier to process the goods[.!]?$/i.test(value)) return 'in_transit';
   // The origin country a parcel left, as 17TRACK words the export.
   if (/^shipped from \p{L}[\p{L} .'-]{1,39}[.!]?$/iu.test(value)) return 'in_transit';
   // A delivery the addressee missed, in the words ParcelsApp relays for a Romanian round: Poșta Română's notice

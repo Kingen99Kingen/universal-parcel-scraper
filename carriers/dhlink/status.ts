@@ -71,6 +71,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['customs clearance completed', 'in_transit'],
   ['customs import clearance completed, awaiting pickup by local carrier', 'in_transit'],
   ['customs import clearance completed，awaiting pickup by local carrier', 'in_transit'],
+  // Clearance under way, here days after the last-mile partner's pickup and before the destination's inspection.
+  ['customs clearance in progress', 'customs'],
   // The line's own rows in Chinese, or in Chinese and English after a slash: its receipt and departure scans after the
   // domestic warehouse, the hand-over to the airline, the take-off and the landing.
   ['收货扫描', 'in_transit'],

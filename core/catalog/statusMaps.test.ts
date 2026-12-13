@@ -2058,6 +2058,14 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Booked. Flight XX1234 to Example')).toEqual(unknown);
   });
 
+  it("read a sender still preparing, USPS awaiting an item, a locker drop, Colissimo's import formalities and a line's found item as providers relay them", () => {
+    for (const [wording, stage] of [
+      ['Parcel is being prepared', 'registered'], ['Pre-Shipment, USPS Awaiting Item', 'registered'],
+      ['Sender dropped off an item at Parcel Locker', 'accepted'], ['The import formalities are in progress for your shipment.', 'customs'],
+      ['Missing item found——Urging the carrier to process the goods', 'in_transit'],
+    ] as const) expect(answer('unknown', null, wording), wording).toEqual(mapped(stage));
+  });
+
   it("close the aggregators' whole scans no shared rule reads, and nothing like them", () => {
     for (const [wording, stage] of [
       // Latvijas Pasts' export steps, ECMS's pre-alert and InPost's refusal at the door, as ParcelsApp and Ship24 relay them.
@@ -3094,6 +3102,25 @@ describe('declared status maps', () => {
   // Maps declared in a module that loads parser packages, Playwright or Node's own modules, which the app's browser
   // entry cannot load: each waits for its map to move into a status module.
   const UNLOADABLE = ['esbjerg-gods', 'express-one-me', 'fast-est', 'feihu-logistics', 'highlight-express', 'janco-express', 'jinlian-international', 'movicarga', 'posta-panduri', 'wpx'];
+
+  it("answers the rows Peek found unmapped on JRT's Canada Post leg, JS Express's bonded warehouse and Australia Post leg, Lingdong's destination clearance, DHLink's, Correos', SEUR's, SF Express's, UPS's and YunExpress's by their own maps", () => {
+    expect(answer('jrt', null, 'EXPECTED DELIVERY DATE UPDATED')).toEqual(gap);
+    expect(answer('jrt', null, 'SHIPPING INFORMATION RECEIVED')).toEqual(mapped('registered'));
+    expect(answer('jrt', null, 'Electronic information submitted by shipper')).toEqual(mapped('registered'));
+    expect(answer('jrt', null, 'Shipment picked up by Canada Post')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', 'Warehousing in the Customs supervision warehouse')).toEqual(mapped('customs'));
+    expect(answer('js-express', 'OIT', 'TRANSFERRED')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', 'PROCESSED THROUGH AUSTRALIA POST FACILITY')).toEqual(mapped('in_transit'));
+    expect(answer('lingdong', null, 'XYZ, Customs clearance agent received the shipment in destnation country.')).toEqual(mapped('customs'));
+    expect(answer('lingdong', null, 'Released from customs: customs cleared.')).toEqual(mapped('in_transit'));
+    expect(answer('lingdong', null, 'In transit，Cargo is loaded and shipped to the carrier.')).toEqual(mapped('in_transit'));
+    expect(answer('dhlink', null, 'Customs clearance in progress')).toEqual(mapped('customs'));
+    expect(answer('correos-spain', 'B220000V', 'En tramitación aduanera')).toEqual(mapped('customs'));
+    expect(answer('seur', 'LI876', 'EL ENVÍO CONTINÚA EN TRÁNSITO TRAS UN RETRASO PROVOCANDO UNA POSIBLE DEMORA EN LA ENTREGA.')).toEqual(mapped('in_transit'));
+    expect(answer('sf-express', '33', "The receiver could not be reached. We're trying to contact the receiver for delivery again.")).toEqual(mapped('failed_attempt'));
+    expect(answer('ups', '72', 'The package will be held until all packages associated with this shipment have arrived.')).toEqual(mapped('in_transit'));
+    expect(answer('yunexpress', null, 'International connecting flight departure delay')).toEqual(mapped('in_transit'));
+  });
 
   it('registers every carrier that declares one, in its status module or another', async () => {
     const found: string[] = [];

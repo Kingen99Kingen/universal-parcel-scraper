@@ -168,6 +168,7 @@
     {"wording": "Shipment in transit to DHL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A US partner on its way to DHL, which delivers."},
     {"wording": "Arrived at USPS Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's facility on a US line it delivers."},
     {"wording": "已预报", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The line's record that the parcel was pre-advised to it, written after the warehouse's receipt: it moves nothing, so the parcel keeps the stage it had."},
-    {"wording": "交本地服务商/Contact local service providers", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the destination's local provider after the import clearance, in Chinese with a loose English translation; the provider's pickup follows."}
+    {"wording": "交本地服务商/Contact local service providers", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the destination's local provider after the import clearance, in Chinese with a loose English translation; the provider's pickup follows."},
+    {"wording": "Customs clearance in progress", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Clearance under way, days after the last-mile partner's pickup and a day before the destination's customs inspected the parcel."}
   ]
 }

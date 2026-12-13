@@ -97,8 +97,10 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'E040990V': { status: 'in_transit', stage: 'customs' },
   // Arrived at customs, days after leaving the exchange office.
   'E05F000V': { status: 'in_transit', stage: 'customs' },
-  // In the origin country's customs; then the processing completed, which puts the parcel back in transit.
+  // In the origin country's customs, its processing under way minutes later; then the processing completed, which
+  // puts the parcel back in transit.
   'B170000V': { status: 'in_transit', stage: 'customs' },
+  'B220000V': { status: 'in_transit', stage: 'customs' },
   'B180000V': { status: 'in_transit', stage: 'in_transit' },
   'E510000V': { status: 'in_transit', stage: 'in_transit' },
   'E500000V': { status: 'in_transit', stage: 'customs' },

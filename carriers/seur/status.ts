@@ -53,6 +53,9 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   // Pending arrival at the destination's facility: in the delay group, but it says where the parcel is.
   LI511: { group: 'EN DEMORA', wording: 'EL ENVÍO ESTÁ PENDIENTE DE LLEGAR A DESTINO. EN CUANTO SE RECIBA, ACTUALIZAREMOS LA SITUACIÓN.', mapped: inTransit },
   LI567: { group: 'EN TRÁNSITO', wording: 'EL ENVÍO ESTÁ EN TRÁNSITO. PRÓXIMAMENTE LLEGARÁ A LAS INSTALACIONES DE DESTINO.', mapped: inTransit },
+  // Still in transit after a delay, under the EN TRÁNSITO group: it says where the parcel is, after the delivering
+  // facility took it in.
+  LI876: { group: 'EN TRÁNSITO', wording: 'EL ENVÍO CONTINÚA EN TRÁNSITO TRAS UN RETRASO PROVOCANDO UNA POSIBLE DEMORA EN LA ENTREGA.', mapped: inTransit },
   LO001: { group: 'EN TRÁNSITO', wording: 'EL ENVÍO ESTÁ EN TRÁNSITO. PRÓXIMAMENTE LLEGARÁ A LAS INSTALACIONES DE DESTINO.', mapped: inTransit },
   SW189: { group: 'EN TRÁNSITO', wording: 'EL ENVÍO ESTÁ EN TRÁNSITO. PRÓXIMAMENTE LLEGARÁ A LAS INSTALACIONES DE DESTINO.', mapped: inTransit },
   LT859: { group: 'EN TRÁNSITO', wording: 'EL ENVÍO ESTÁ EN TRÁNSITO INTERNACIONAL. PRÓXIMAMENTE LLEGARÁ A LAS INSTALACIONES DE DESTINO.', mapped: inTransit },

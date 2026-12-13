@@ -81,6 +81,7 @@
     { "code": "L031070R", "wording": "En proceso de devolución", "language": "es", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-05", "note": "Returned for missing customs documents." },
     { "code": "L03D240R", "wording": "Recipient unknown", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-10-05", "note": "Recipient unknown at the address; the item goes back to the sender." },
     { "code": "A1234568", "wording": "A1234568", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A row whose only text is its placeholder-like code, on an item from abroad: at the minute of a sorting scan the sending post shows, and again days later just before \"En reparto\". No scan wording and no step, so the parcel keeps the stage of the scan before it." },
-    { "code": "Q020180V", "wording": "Reencaminado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Sent on to another office, a minute after the admission, days before the delivery office takes the parcel in." }
+    { "code": "Q020180V", "wording": "Reencaminado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Sent on to another office, a minute after the admission, days before the delivery office takes the parcel in." },
+    { "code": "B220000V", "wording": "En tramitación aduanera", "language": "es", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-26", "note": "Customs processing in the origin country, minutes after \"En aduana de origen\" and hours before \"Finalizada tramitación aduanera\"." }
   ]
 }

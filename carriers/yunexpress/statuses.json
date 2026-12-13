@@ -1425,6 +1425,7 @@
     {"wording": "Collected by Evri", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri collecting the parcel in the United Kingdom after YunExpress's hand-over: not the parcel's acceptance."},
     {"wording": "Parcel processed at the depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri's depot."},
     {"wording": "This parcel is on its way to the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri sending the parcel to the courier that delivers it, before the round."},
-    {"wording": "In Transit, Arriving On Time", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status between its facilities."}
+    {"wording": "In Transit, Arriving On Time", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status between its facilities."},
+    {"wording": "International connecting flight departure delay", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The connecting flight's departure delayed, days after the international flight left the origin: the parcel is still on its way."}
   ]
 }

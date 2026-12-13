@@ -1948,6 +1948,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "The same delivery after the town and the site."
+    },
+    {
+      "wording": "EXPECTED DELIVERY DATE UPDATED",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "Canada Post's notice on the line into Canada, at the minute it has the shipper's data: a new delivery date moves nothing, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "wording": "SHIPPING INFORMATION RECEIVED",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Canada Post's row on the line into Canada: it has the shipment's data, after the line's flight was booked. Dated after a movement, it reads as one."
+    },
+    {
+      "wording": "Electronic information submitted by shipper",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "Canada Post's receipt of the shipper's data on the line into Canada, as its own map reads it. Dated after a movement, it reads as one."
+    },
+    {
+      "wording": "Shipment picked up by Canada Post",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "Canada Post collecting the parcel from the line in Canada, its last mile: a hand-over after the flight, not the first acceptance."
     }
   ]
 }

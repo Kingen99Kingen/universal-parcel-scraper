@@ -644,6 +644,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
       "note": "Official routes opCode 77 with this remark, between two distribution centres before the flight: the parcel is on its way, slower over public holidays."
+    },
+    {
+      "code": "33",
+      "wording": "The receiver could not be reached. We're trying to contact the receiver for delivery again.",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "Half a day after a round that found the receiver's number unreachable: SF keeps trying to arrange the delivery. A failed attempt, not yet a return."
     }
   ]
 }

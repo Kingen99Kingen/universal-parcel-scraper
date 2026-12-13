@@ -471,6 +471,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
       "note": "The recipient refused the parcel; the delivery can still be rescheduled, and a refusal reads as an exception."
+    },
+    {
+      "code": "LI876",
+      "wording": "EL ENVÍO CONTINÚA EN TRÁNSITO TRAS UN RETRASO PROVOCANDO UNA POSIBLE DEMORA EN LA ENTREGA.",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "Under the EN TRÁNSITO group, hours after the delivering facility took the parcel in: still on its way after a delay. Unlike the EN DEMORA notices, it says where the parcel is."
     }
   ]
 }

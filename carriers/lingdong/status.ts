@@ -49,6 +49,9 @@ const FLIGHT_DEPARTED = new RegExp(`^(the flight has departed )${LINE_DAY}\\.?$`
 const AIRPORT_ARRIVAL = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
 // A last mile's arrival at a town, in Chinese alone: "抵达<town>".
 const TOWN_ARRIVAL = /^(抵达)\p{Script=Han}{2,12}$/u;
+// The destination airport's code before the clearance agent's receipt: "<code>, Customs clearance agent received the
+// shipment in destnation country.", misspelt as it comes.
+const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received\b)/;
 
 /** Whether a row, whole or by its English half, is the flight booked for the parcel before it flies: a forecast. */
 export function isLingdongFlightBooked(wording: string): boolean {
@@ -64,11 +67,12 @@ export function isLingdongArrivalForecast(wording: string): boolean {
     .some((value) => ARRIVAL_FORECASTS.some((pattern) => pattern.test(normalizeStatusWording(value))));
 }
 
-// A wording the map lists whole, such as UPS's arrival at a facility, before the town an arrival names as an ellipsis.
+// A wording the map lists whole, such as UPS's arrival at a facility, before the town an arrival names, and the airport
+// before the clearance agent's receipt, as an ellipsis.
 function mapped(wording: string): Stage | undefined {
   return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(FLIGHT_DAY, '$1…$2…').replace(FLIGHT_DATE, '$1…$2…$3')
     .replace(ENGLISH_FLIGHT_DAY, '$1…').replace(ENGLISH_FLIGHT_DATE, '$1…$2').replace(AIRPORT_ARRIVAL, '$1…$2')
-    .replace(TOWN_ARRIVAL, '$1…').replace(FLIGHT_DEPARTED, '$1…'));
+    .replace(TOWN_ARRIVAL, '$1…').replace(FLIGHT_DEPARTED, '$1…').replace(AGENT_AIRPORT, '…$1'));
 }
 
 // USPS's status followed by its sentence, which names the facility, the day and the time: "Arrived at USPS Facility -> Your
