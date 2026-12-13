@@ -24,15 +24,16 @@ import { tiuiFolio } from './tiui.js';
 
 /**
  * The number once, when `typed` is a number of ten to forty capitals and digits pasted twice:
- * in a row, or into itself, its start before the whole number and its end after it. Not one
- * character repeated, nor what a checked shape takes whole.
+ * in a row, or into itself, its start before the whole number and its end after it, when the
+ * number once has three different characters or more and is a checked shape whose check digit
+ * holds. Not one character repeated, nor what a checked shape takes whole.
  */
 function pastedTwice(typed: string): string | undefined {
   const half = typed.length / 2;
   if (!Number.isInteger(half) || half < 10 || half > 40 || !/^[A-Z0-9]+$/.test(typed)) return undefined;
   for (let at = 0; at < half; at += 1) {
     const once = typed.slice(at, at + half);
-    if (typed.slice(0, at) + typed.slice(at + half) !== once) continue;
+    if (typed.slice(0, at) + typed.slice(at + half) !== once || (at > 0 && (new Set(once).size < 3 || !hasCheckedShape(once)))) continue;
     return /^(.)\1*$/.test(once) || hasCheckedShape(typed) ? undefined : once;
   }
   return undefined;
@@ -143,7 +144,8 @@ function hasCheckedShape(number: string): boolean {
  * digits, 01234/A567890, and its tracker knows the twelve characters without it.
  * A number of ten characters or more pasted twice in a row reads once, unless it
  * repeats one character, which is no number. So does one pasted into itself, as
- * with the cursor before its last letters: EN, nine digits, the number again and JP.
+ * with the cursor before its last letters (EN, nine digits, the number again and
+ * JP), when its own shape's check digit holds.
  */
 export function normalizeTrackingNumber(raw: string): string {
   const typed = raw.toUpperCase().replace(/[\s.-]/g, '');

@@ -600,9 +600,10 @@ describe('normalization', () => {
     expect(detectCarrierMatch('EN123456785EN123456785JPJP')).toMatchObject({ carrier: 'japan-post' });
     expect(normalizeTrackingNumber('en123456785 en123456785jp jp')).toBe('EN123456785JP');
     expect(normalizeTrackingNumber('RRR123456785CNR123456785CN')).toBe('RR123456785CN');
-    expect(normalizeTrackingNumber('FR582046193FR58204619377')).toBe('FR5820461937');
-    // Halves that differ by one character, or a block too short to be a number, stay as typed.
-    for (const typed of ['EN123456785EN123456784JPJP', 'EN123456785EN123456785JPJX', 'ABCABCAB', 'EN1234EN1234JPJP']) {
+    // Halves that differ by one character, a check digit that fails, a shape without one, a block too
+    // short to be a number, or one of two characters stay as typed.
+    for (const typed of ['EN123456785EN123456784JPJP', 'EN123456785EN123456785JPJX', 'EN123456784EN123456784JPJP',
+      'FR582046193FR58204619377', 'ABCABCAB', 'EN1234EN1234JPJP', `ZZ${'0'.repeat(40)}`]) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });
