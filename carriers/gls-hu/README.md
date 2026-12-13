@@ -25,7 +25,8 @@ Hungary, through the group's tracking service under Hungary's own path.
   10 digits after the zero. Its info column is left out: beside the delivery window it holds the
   sender's MyGLS account and ParcelShop ids.
 - A locker drop (`97`) before GLS moved the parcel is the sender handing it over, read as the
-  acceptance; after, it is GLS's locker for the recipient, ready for pickup. A collection label
+  acceptance; after, it is GLS's locker for the recipient, ready for pickup, as is the driver's
+  delivery to a parcel locker (`54`) after the round began. A collection label
   (`84`, `85`) and the driver choosing another delivery (`58`) keep the stage before them.
 - When GLS Online fails, shows its search form for a number it does not know, as for a parcel
   only the group's service tracks, or returns another page, the answer is the overview's status

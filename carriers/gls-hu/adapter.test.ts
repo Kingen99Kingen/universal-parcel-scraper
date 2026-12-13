@@ -205,6 +205,7 @@ describe('GLS Online', () => {
     expect(statusMap.stage('05', 'Doručený')).toBe('delivered');
     expect(statusMap.stage('04', 'Rollkarte-pozícia')).toBe('out_for_delivery');
     expect(statusMap.stage('55', 'Delivery to ParcelShop')).toBe('ready_for_pickup');
+    expect(statusMap.stage('54', 'CsomagAutomatában elhelyezve')).toBe('ready_for_pickup');
     // A locker drop's stage depends on whether GLS had moved the parcel, and a notice keeps the stage before it.
     expect(statusMap.stage('97', 'Placed in GLS Locker')).toBeUndefined();
     expect(statusMap.gapNote?.('97', 'Placed in GLS Locker')).toMatch(/locker/);

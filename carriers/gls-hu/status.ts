@@ -20,8 +20,10 @@ export const STAGES: ReadonlyMap<string, Stage> = new Map([
   // The parcel on the delivery list, with the round's window ("Delivery list").
   ['04', 'out_for_delivery'],
   ['05', 'delivered'],
-  // The parcel left at a ParcelShop for its recipient ("Delivery to ParcelShop"), before its collection reads 05.
+  // The parcel left at a ParcelShop for its recipient ("Delivery to ParcelShop"), or by the driver in a parcel locker
+  // ("CsomagAutomatában elhelyezve", "Balikomat doručenie") after the round began, before its collection reads 05.
   ['55', 'ready_for_pickup'],
+  ['54', 'ready_for_pickup'],
 ]);
 
 // Notices that are no movement, so the parcel keeps the stage it had: the label for a collection printed and handed to
