@@ -75,6 +75,7 @@ import { adapter as airAstanaCargo } from '../carriers/air-astana-cargo/adapter.
 import { adapter as airDart } from '../carriers/air-dart/adapter.js';
 import { adapter as airEuropaCargo } from '../carriers/air-europa-cargo/adapter.js';
 import { adapter as airGreenland } from '../carriers/air-greenland/adapter.js';
+import { adapter as airIndiaCargo } from '../carriers/air-india-cargo/adapter.js';
 import { adapter as airInuit } from '../carriers/air-inuit/adapter.js';
 import { adapter as airasiaCargo } from '../carriers/airasia-cargo/adapter.js';
 import { adapter as airmee } from '../carriers/airmee/adapter.js';
@@ -408,6 +409,7 @@ import { adapter as cdek } from '../carriers/cdek/adapter.js';
 import { adapter as cdl } from '../carriers/cdl/adapter.js';
 import { adapter as cdxinchen56 } from '../carriers/cdxinchen56/adapter.js';
 import { adapter as ceCouriers } from '../carriers/ce-couriers/adapter.js';
+import { adapter as cebuPacificCargo } from '../carriers/cebu-pacific-cargo/adapter.js';
 import { adapter as celChangda } from '../carriers/cel-changda/adapter.js';
 import { adapter as celeritas } from '../carriers/celeritas/adapter.js';
 import { adapter as celero } from '../carriers/celero/adapter.js';
@@ -2925,6 +2927,7 @@ import { adapter as whistl } from '../carriers/whistl/adapter.js';
 import { adapter as whiteDolphin } from '../carriers/white-dolphin/adapter.js';
 import { adapter as whizDelivery } from '../carriers/whiz-delivery/adapter.js';
 import { adapter as whwdt } from '../carriers/whwdt/adapter.js';
+import { adapter as wideroeCargo } from '../carriers/wideroe-cargo/adapter.js';
 import { adapter as wiio } from '../carriers/wiio/adapter.js';
 import { adapter as winit } from '../carriers/winit/adapter.js';
 import { adapter as wizmo } from '../carriers/wizmo/adapter.js';
@@ -3343,6 +3346,7 @@ export const REGISTRY: RegistryDefinition = {
     "air-dart": airDart,
     "air-europa-cargo": airEuropaCargo,
     "air-greenland": airGreenland,
+    "air-india-cargo": airIndiaCargo,
     "air-inuit": airInuit,
     "airasia-cargo": airasiaCargo,
     "airmee": airmee,
@@ -3676,6 +3680,7 @@ export const REGISTRY: RegistryDefinition = {
     "cdl": cdl,
     "cdxinchen56": cdxinchen56,
     "ce-couriers": ceCouriers,
+    "cebu-pacific-cargo": cebuPacificCargo,
     "cel-changda": celChangda,
     "celeritas": celeritas,
     "celero": celero,
@@ -6193,6 +6198,7 @@ export const REGISTRY: RegistryDefinition = {
     "white-dolphin": whiteDolphin,
     "whiz-delivery": whizDelivery,
     "whwdt": whwdt,
+    "wideroe-cargo": wideroeCargo,
     "wiio": wiio,
     "winit": winit,
     "wizmo": wizmo,
@@ -6685,7 +6691,7 @@ export const REGISTRY: RegistryDefinition = {
     "air-france-klm-cargo": "universal",
     "air-greenland": "air-greenland",
     "air-hong-kong": "universal",
-    "air-india-cargo": "universal",
+    "air-india-cargo": "air-india-cargo",
     "air-inuit": "air-inuit",
     "air-koryo-cargo": "universal",
     "air-macau-cargo": "universal",
@@ -7277,7 +7283,7 @@ export const REGISTRY: RegistryDefinition = {
     "cdxinchen56": "cdxinchen56",
     "cdyt": "universal",
     "ce-couriers": "ce-couriers",
-    "cebu-pacific-cargo": "universal",
+    "cebu-pacific-cargo": "cebu-pacific-cargo",
     "cel-changda": "cel-changda",
     "celeritas": "celeritas",
     "celero": "celero",
@@ -11507,7 +11513,7 @@ export const REGISTRY: RegistryDefinition = {
     "whizzar": "universal",
     "whwdt": "whwdt",
     "widect": "universal",
-    "wideroe-cargo": "universal",
+    "wideroe-cargo": "wideroe-cargo",
     "wiio": "wiio",
     "wineshipping": "universal",
     "wing": "universal",

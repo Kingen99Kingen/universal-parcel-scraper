@@ -20,17 +20,44 @@
   "timezone": "Asia/Manila",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "cebu-pacific-cargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight"
+  ],
   "portal": {
+    "url": "https://cebu.smartkargo.com/FrmAWBTracking.aspx",
     "searchUrl": "https://cebu.smartkargo.com/FrmAWBTracking.aspx",
     "helpUrl": "https://cebcargocare.freshdesk.com/support/home",
     "canaryUrl": "https://help.cebupacificair.com/article/shipping-with-our-ceb-cargo-service-123202",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "weight",
+      "origin",
+      "destination",
+      "parcel_count",
+      "flight_and_routing"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "flight_and_routing"
+    ],
     "unavailable": []
   },
   "links": [],

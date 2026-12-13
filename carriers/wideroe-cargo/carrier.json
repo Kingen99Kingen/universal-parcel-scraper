@@ -19,16 +19,43 @@
   "timezone": "Europe/Oslo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "wideroe-cargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight"
+  ],
   "portal": {
+    "url": "https://wf.smartkargo.com/FrmAWBTracking.aspx",
     "searchUrl": "https://wf.smartkargo.com/FrmAWBTracking.aspx",
     "canaryUrl": "https://wf.smartkargo.com/FrmAWBTracking.aspx",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "weight",
+      "origin",
+      "destination",
+      "parcel_count",
+      "flight_and_routing"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "flight_and_routing"
+    ],
     "unavailable": []
   },
   "links": [],

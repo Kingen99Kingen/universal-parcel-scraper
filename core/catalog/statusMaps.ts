@@ -1850,6 +1850,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   warp,
   'atc-logistical': atcLogistical,
   'china-airlines-cargo': chinaAirlinesCargo,
+  'air-india-cargo': chinaAirlinesCargo,
   'air-arabia-cargo': airArabiaCargo,
   airzeta,
   'asiana-cargo': asianaCargo,

@@ -10315,9 +10315,11 @@
     "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "air-india-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://aicargoportal.airindia.com/icargoneoportal/app/main/",
+    "trackingUrlTemplate": "https://cargo.airindia.com/in/en/track-shipment.html",
     "trackingSearchUrl": "https://cargo.airindia.com/in/en/track-shipment.html",
     "linkRules": [],
     "detectionRules": []
@@ -26975,9 +26977,11 @@
     "timezone": "Asia/Manila",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cebu-pacific-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://help.cebupacificair.com/article/shipping-with-our-ceb-cargo-service-123202",
+    "trackingUrlTemplate": "https://cebu.smartkargo.com/FrmAWBTracking.aspx",
     "trackingSearchUrl": "https://cebu.smartkargo.com/FrmAWBTracking.aspx",
     "helpUrl": "https://cebcargocare.freshdesk.com/support/home",
     "linkRules": [],
@@ -146554,9 +146558,11 @@
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "wideroe-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://wf.smartkargo.com/FrmAWBTracking.aspx",
+    "trackingUrlTemplate": "https://wf.smartkargo.com/FrmAWBTracking.aspx",
     "trackingSearchUrl": "https://wf.smartkargo.com/FrmAWBTracking.aspx",
     "linkRules": [],
     "detectionRules": []
