@@ -8,25 +8,38 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // the round ("准备派送"). FLIGHT_DEPARTURE is a cross-border parcel's flight taking off ("航班起飞"), with its
 // expected departure and landing in brackets. CLEAR is a hub's stock clearing that finds the parcel still there
 // ("…转运场清仓滞留中"), held until its next departure, and ADVANCE_NOTICE the courier on the round phoning the
-// recipient to settle the delivery ("快递员…已电话联系收货人确认派送事宜").
+// recipient to settle the delivery ("快递员…已电话联系收货人确认派送事宜"). MANAGER_ASSIGN hands the parcel to the courier who delivers it that day
+// ("快件交给…，今日将为您派送"), hours before the round's own SENT_SCAN.
 const CODES = new Map<string, Stage>([
   ['ORDER', 'registered'], ['HAS_BILLING', 'registered'], ['SHOUTCAR', 'registered'], ['GOT', 'accepted'], ['PU_PICKUP_SUCCESS', 'accepted'],
   ['LH_DEPART', 'in_transit'], ['LH_ARRIVE', 'in_transit'], ['ZH_ARRIVAL', 'in_transit'], ['ZH_DEPARTURE', 'in_transit'],
   ['DEPARTURE', 'in_transit'], ['ARRIVAL', 'in_transit'], ['LOAD_SCAN', 'in_transit'], ['TRANSPORT', 'in_transit'], ['CLEAR', 'in_transit'],
   ['COMPLETEEXPORTCLEAR', 'in_transit'], ['CC_IM_SUCCESS', 'in_transit'], ['FLIGHT_DEPARTURE', 'in_transit'],
   ['IMPORT_CLEARANCE', 'customs'], ['EXPORT_CLEARANCE', 'customs'], ['CUSTOMS_INSPECTION', 'customs'], ['ARRIVAL_CLEARANCE', 'customs'],
-  ['SENT_SCAN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['ADVANCE_NOTICE', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'],
+  ['SENT_SCAN', 'out_for_delivery'], ['MANAGER_ASSIGN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['ADVANCE_NOTICE', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'],
   ['SIGN', 'delivered'], ['SIGNED', 'delivered'], ['STA_SIGN', 'delivered'], ['ALREADY_SIGN', 'delivered'], ['CONFIRM_SIGNED', 'delivered'],
   ['ALREADY_CANCELLED', 'exception'],
 ]);
 
 // CROSSBORDERDELIVER is the cross-border line's row on a parcel Deppon carries to it: a state label, then the line's
-// own words in brackets. "运输中" and "国内运输中" (in transit, in transit in the country) say the parcel moves
-// whatever the brackets hold: the line's "Package Picked Up" there is its receipt of a parcel already on the way.
-const CROSS_BORDER_TRANSIT = /^(?:国内)?运输中[,，]/u;
+// own words in brackets. "运输中", "国内运输中" and "目的区域运输中" (in transit, in the country, in the destination area)
+// say the parcel moves whatever the brackets hold: the line's "Package Picked Up" there is its receipt of a parcel
+// already on the way, and its partner's pickup after the import release a hand-over on the way.
+const CROSS_BORDER_TRANSIT = /^(?:国内|目的区域)?运输中[,，]/u;
 
-const mapped = (code: string, wording: string): Stage | undefined => CODES.get(code)
-  ?? (code === 'CROSSBORDERDELIVER' && CROSS_BORDER_TRANSIT.test(wording.trim()) ? 'in_transit' : undefined);
+// IMPORT_CLEARANCE also carries the release ("进口清关放行", cleared and on to the sorting centre), which ends customs.
+const IMPORT_RELEASE = /^进口清关放行(?:[,，]|$)/u;
+
+// ERROR also carries the delivery put off to a time agreed with the recipient ("已与客户预约，更改收派时间：…"):
+// no attempt at the door, the parcel waits for the new round.
+const RESCHEDULED = /^已与客户预约[,，]更改收派时间/u;
+
+function mapped(code: string, wording: string): Stage | undefined {
+  const value = wording.trim();
+  if (code === 'IMPORT_CLEARANCE' && IMPORT_RELEASE.test(value)) return 'in_transit';
+  if (code === 'ERROR' && RESCHEDULED.test(value)) return 'in_transit';
+  return CODES.get(code) ?? (code === 'CROSSBORDERDELIVER' && CROSS_BORDER_TRANSIT.test(value) ? 'in_transit' : undefined);
+}
 
 export function depponStage(code: string, wording: string): ClassifiedWording | null {
   const stage = mapped(code, wording);

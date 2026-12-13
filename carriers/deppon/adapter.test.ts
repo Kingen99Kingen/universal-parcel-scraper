@@ -80,6 +80,15 @@ describe('Deppon history', () => {
     expect(statusMap.stage('CROSSBORDERDELIVER', '已签收,【Delivered】')).toBeUndefined();
   });
 
+  it('reads the hand-over to the day\'s courier as out for delivery, and the import release and a rescheduled round as on the way', () => {
+    expect(statusMap.stage('MANAGER_ASSIGN', '快件交给示例（电话:），今日将为您派送')).toBe('out_for_delivery');
+    expect(statusMap.stage('ERROR', '已与客户预约，更改收派时间：03月16日(周一) 【09:00~12:00】,快递员:示例')).toBe('in_transit');
+    expect(statusMap.stage('ERROR', '派送异常')).toBeUndefined();
+    expect(statusMap.stage('IMPORT_CLEARANCE', '进口清关放行,【Cleared , in transit to sorting centre 清关完成，转运中】')).toBe('in_transit');
+    expect(statusMap.stage('IMPORT_CLEARANCE', '进口清关中')).toBe('customs');
+    expect(statusMap.stage('CROSSBORDERDELIVER', '目的区域运输中,【Parcel has been picked up by our logistics partner】')).toBe('in_transit');
+  });
+
   it("reads the tracker's delivery forecast as the parcel's estimate, not a scan", () => {
     const estimate = { operateTime: '2026-03-14 18:00:00', opreateType: 'ESTIMATED_SIGNED', contentNoLinkLabel: '预计03月14日18:00前送达' };
     const value = shipment(); value.result.tracks = [estimate, { operateTime: '2026-03-11 18:00:00', opreateType: 'ARRIVAL', contentNoLinkLabel: '到达转运中心' }];
