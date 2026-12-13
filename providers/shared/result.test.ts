@@ -23,6 +23,12 @@ describe('shared provider result', () => {
     expect(classifyEvent('Handed over to the customs').stage).toBe('customs');
   });
 
+  it("reads a declaration's data sent ahead of the parcel as transit, not customs at work, as providers relay Asendia's and NZ Post's rows", () => {
+    for (const wording of ['Customs data sent', 'Customs Data received – shipment on route to destination country',
+      'Customs Data processed– shipment on route to destination country']) expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(classifyEvent('Customs data received').stage).toBe('customs');
+  });
+
   it('reads an import clearance stopped by an invalid tariff code as a problem, as ParcelsApp relays it', () => {
     for (const wording of ['Invalid HSCode', 'Invalid HS code.']) expect(classifyEvent(wording), wording).toEqual({ stage: 'exception', stage_source: 'wording:provider' });
     expect(classifyEvent('Invalid HSCode corrected').stage_source).toBe('none');

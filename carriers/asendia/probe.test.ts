@@ -99,6 +99,8 @@ describe('Asendia status vocabulary', () => {
     expect(classifyAsendiaStatus('Delivered')).toEqual({ status: 'delivered', stage: 'delivered' });
     expect(classifyAsendiaStatus('Held in customs')).toEqual({ status: 'in_transit', stage: 'customs' });
     expect(classifyAsendiaStatus('Cleared customs')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    // The declaration's data sent once the parcel is on its master air waybill, as Asendia's summary words it.
+    expect(classifyAsendiaStatus('Customs data sent')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(classifyAsendiaStatus('Brand new harmonized wording'))
       .toEqual({ status: 'unknown', stage: 'in_transit' });
   });
