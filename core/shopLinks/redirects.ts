@@ -5,8 +5,8 @@
  * Marketing Cloud's `?qs=` on its `click.` hosts and `exct.net`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
  * Attentive's `/e/c/` on its `attentivemail.com` hosts, the `/lnk/` links of DHL eCommerce's notification emails, on `secure.dhlecommerce.nl`, and parcelLab's click
  * counter, `parcel-api.versand-status.de/click/<id>/forward`.
- * Such a link is taken only with its words, and only when they read like tracking and nothing in it reads like
- * unsubscribing. Its redirects are followed with no cookie and no body read, up to the first address that is no
+ * Such a link is taken only with its words, and only when they read like tracking or like viewing the order and
+ * nothing in it reads like unsubscribing. Its redirects are followed with no cookie and no body read, up to the first address that is no
  * mailing tool's: that page is never loaded. A redirect to an address that reads like unsubscribing or managing mail,
  * as Salesforce's subscription centre, ends there without requesting it. Amazon SES, the `/lnk/` links and parcelLab's counter write the address
  * into the link, which is read with no request; a shop platform's page so written is that platform's link, words or not.
@@ -68,6 +68,20 @@ const TRACKING_WORDS = new RegExp([
   String.raw`colis|parcel|package|shipment|paket|pakke|sendung|pakket|zending|pacco|paquete|encomenda|przesyłk|z[aá]silk`,
 ].join('|'), 'iu');
 
+const VIEW = String.raw`view|see|check|open|voir|consulter|afficher|ansehen|anzeigen|einsehen|visuali[sz]z?\p{L}*|vedi|ver|consultar|bekijk\p{L}*|bekijken|zobacz|wyświetl|visa|se|vis|посмотреть|просмотреть|переглянути`;
+const ORDER = String.raw`order|commande|bestellung|ordine|pedido|encomenda|bestelling|zamówienie|beställning|ordre|bestilling|заказ|замовлення`;
+
+/**
+ * Words that say a link opens the order's page, which a Shopify shop's order emails link ("View your order",
+ * "Visualizza il tuo ordine", "Bestelling bekijken"): a verb of seeing and the order, two words apart at most, in
+ * either order. The page names the order's parcels once the shop ships it.
+ */
+const ORDER_WORDS = new RegExp([
+  String.raw`(?<!\p{L})(?:${VIEW})(?:\s+\p{L}+['’]?){0,2}\s*(?:${ORDER})(?!\p{L})`,
+  String.raw`(?<!\p{L})(?:${ORDER})(?:\s+\p{L}+){0,2}\s+(?:${VIEW})(?!\p{L})`,
+  String.raw`查看订单|查看訂單|注文(?:を|の)?(?:表示|確認)`,
+].join('|'), 'iu');
+
 /**
  * Words of unsubscribing or managing mail, in the link's words or in any address its redirects reach: such an address
  * is never requested. Salesforce names its pages `unsub_center.aspx`, `subscription_center.aspx` and `profile_center.aspx`.
@@ -85,10 +99,10 @@ function unsubscribing(url: URL): boolean {
   return UNSUBSCRIBE_WORDS.test(address);
 }
 
-/** A mailing tool's click redirect whose words read like tracking. */
+/** A mailing tool's click redirect whose words read like tracking or like viewing the order. */
 export function redirectLink(url: URL, words: string): ShopTrackingLink | undefined {
   const said = words.replace(/\s+/g, ' ').trim().slice(0, 200);
-  if (!TRACKING_WORDS.test(said) || UNSUBSCRIBE_WORDS.test(said) || !clickRedirect(url) || unsubscribing(url)) return undefined;
+  if (!(TRACKING_WORDS.test(said) || ORDER_WORDS.test(said)) || UNSUBSCRIBE_WORDS.test(said) || !clickRedirect(url) || unsubscribing(url)) return undefined;
   return { platform: 'redirect', url: url.href };
 }
 

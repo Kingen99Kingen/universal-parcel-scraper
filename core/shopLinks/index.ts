@@ -2,19 +2,22 @@
  * Shop tracking-page links.
  *
  * What it is: recognizes the links shops put in shipping emails to their own tracking page, run by a platform
- * such as parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active Omni, and a mailing tool's click redirect worded like
- * tracking, and resolves one to the carrier and tracking number of each parcel it names.
+ * such as parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active Omni, Shopify's order pages, and a
+ * mailing tool's click redirect worded like tracking or like viewing the order, and resolves one to the carrier and
+ * tracking number of each parcel it names.
  * What it is not: no tracking. Recognition reads only the string. A link that carries its numbers resolves with no
  * request; parcelLab's order links take up to four bounded, anonymous, read-only requests to the platform (the shop's
- * page, two of the page's own scripts at most, then the order), and a click redirect a few to the mailing tool, through
- * the caller's fetch. No address or name is kept.
- * Browser-safe: plain fetch, no Node APIs. A browser's fetch hides where a redirect leads, so click redirects stay
- * unresolved there.
+ * page, two of the page's own scripts at most, then the order), Shopify's order pages the redirects that open the
+ * order and two requests to the customer account API, and a click redirect a few to the mailing tool, through the
+ * caller's fetch. Nothing of the order but its parcels is read, and no address or name is kept.
+ * Browser-safe: plain fetch, no Node APIs. A browser's fetch hides where a redirect leads and keeps no cookie of its
+ * own answers, so click redirects and Shopify's order pages stay unresolved there.
  */
 import { carrierLinkParcel } from './parcel.js';
 import { parcelLabLink, resolveParcelLabLink } from './parcellab.js';
 import { platformLink, resolvePlatformLink } from './platforms.js';
 import { carriedDestination, followRedirectLink, redirectLink } from './redirects.js';
+import { resolveShopifyLink, shopifyLink } from './shopify.js';
 import type { ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 export type {
@@ -53,17 +56,23 @@ export function carriedLink(raw: string): string | undefined {
   return carried?.href;
 }
 
+/** The shop platform's page an address is. */
+function platformPage(url: URL): ShopTrackingLink | undefined {
+  return parcelLabLink(url) ?? shopifyLink(url) ?? platformLink(url);
+}
+
 /**
  * The shop tracking-page link a URL is, if it is one. A link that writes a shop platform's page into itself, as
  * parcelLab's click counter does, is that page's link. With the link's `words`, its text or the words written just
  * before it, a mailing tool's click redirect is one too when they read like tracking ("Track your parcel",
- * "Sendung verfolgen") and nothing reads like unsubscribing.
+ * "Sendung verfolgen") or like viewing the order ("View your order", "Bestellung ansehen") and nothing reads like
+ * unsubscribing.
  */
 export function shopTrackingLink(raw: string, words?: string): ShopTrackingLink | undefined {
   const url = webAddress(raw);
   if (!url) return undefined;
   const carried = carriedDestination(url);
-  const shop = carried ? parcelLabLink(carried) ?? platformLink(carried) : parcelLabLink(url) ?? platformLink(url);
+  const shop = platformPage(carried ?? url);
   return shop ?? (words === undefined ? undefined : redirectLink(url, words));
 }
 
@@ -83,20 +92,23 @@ export function shopTrackingLinks(text: string): ShopTrackingLink[] {
 /**
  * The parcels a shop tracking-page link names, or why it named none. A click redirect is followed to its destination,
  * which is never loaded: a carrier's link names its parcel, a shop platform's link is resolved as one, and any other
- * page stays unsupported.
+ * page stays unsupported. A platform's page that names no parcel yet comes back as the resolution's `link`, to be
+ * resolved again later in the redirect's place.
  */
 export async function resolveShopTrackingLink(link: ShopTrackingLink | string, options: ShopLinkResolveOptions = {}): Promise<ShopLinkResolution> {
   const known = typeof link === 'string' ? shopTrackingLink(link) : link;
   if (!known) return { status: 'unresolved', reason: 'unsupported' };
   if (known.platform === 'parcellab') return resolveParcelLabLink(known, options);
+  if (known.platform === 'shopify') return resolveShopifyLink(known, options);
   if (known.platform !== 'redirect') return resolvePlatformLink(known);
   const started = Date.now();
   const followed = await followRedirectLink(known, options);
   if ('reason' in followed) return { platform: 'redirect', status: 'unresolved', reason: followed.reason };
   const parcel = carrierLinkParcel(followed.destination);
   if (parcel) return { platform: 'redirect', status: 'resolved', parcels: [parcel] };
-  const shop = shopTrackingLink(followed.destination.href);
+  const shop = platformPage(followed.destination);
   if (!shop) return { platform: 'redirect', status: 'unresolved', reason: 'unsupported' };
   const timeoutMs = Math.max(1, (options.timeoutMs ?? 10_000) - (Date.now() - started));
-  return resolveShopTrackingLink(shop, { ...options, timeoutMs });
+  const resolved = await resolveShopTrackingLink(shop, { ...options, timeoutMs });
+  return resolved.status === 'unresolved' && resolved.reason !== 'unsupported' ? { ...resolved, link: shop } : resolved;
 }

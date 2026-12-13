@@ -543,9 +543,16 @@ courier's own tracking link names the carrier when the catalog reads the same nu
 then the platform's courier code unless the number is surely another carrier's, then the
 number. A link that names no parcel says why: not found or expired, no number yet, refused,
 rate-limited, unavailable or unsupported, as the other platforms' order links are: they need
-the buyer's e-mail or postcode. Shopify's order-status links are not read: their key allows
-only a few visits and Shopify's shipping email links the carrier anyway. The resolver keeps
-no name or address. Links that carry their number also go through `parseTrackingInput`, with
+the buyer's e-mail or postcode. A Shopify shop's order emails link the order's page,
+`<shop>/<shop id>/orders/<token>/authenticate?key=…`. Opening it signs the visitor in to that one
+order through Shopify's customer account: the resolver follows its redirects as a browser does,
+keeping each answer's cookies by domain and path, takes the account's hour-long token for the
+order and asks the customer account API for the order's shipments' tracking numbers, carriers
+and carrier links only. Shopify shows them to such a visitor for three weeks in one browser, or
+two weeks in at most five, so the resolution's `session` (the cookies and the account's
+address) is what a later resolution of the same link takes back to ask as the same browser; it
+visits the link again only when the session's token is refused. Past that window the API
+refuses the tracking, read as not found. The resolver keeps no name or address. Links that carry their number also go through `parseTrackingInput`, with
 the carrier left to the number.
 A shipping email's tracking button often opens a mailing tool's click redirect instead (Emarsys'
 `nrd.php`, SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com`, Klaviyo's
@@ -555,20 +562,24 @@ notifications do,
 and parcelLab's click counter on `versand-status.de`).
 Every link of such an email, unsubscribing included, goes through it, so `shopTrackingLink`
 takes one only with the link's words, its text or the words written before it, when they read
-like tracking and neither they nor the address read like unsubscribing; words that also follow
+like tracking or like viewing the order ("View your order", as Shopify's order emails word it)
+and neither they nor the address read like unsubscribing; words that also follow
 a shop on social networks or offer free shipping don't count. The resolver follows its
 redirects with no cookie, referrer or body read, for at most four requests. It stops, without
 requesting it, at an address on the way that reads like unsubscribing or managing mail, as
 Salesforce's subscription centre does, and at the first address that is no mailing tool's
 without loading it: a carrier's link names its parcel by
 the link rules, or, on a page of the carrier's own host no rule reads, by a number only that
-carrier issues; a shop platform's link is resolved as above, any other page is unsupported.
+carrier issues; a shop platform's link is resolved as above, and, when it names no parcel yet,
+comes back as the resolution's `link`, to resolve later in the redirect's place; any other page
+is unsupported.
 Amazon SES, the `/lnk/` links and parcelLab's counter write the address into the link, which is
 read with no request; a shop platform's page written so is that platform's link, words or not.
 `carriedLink` hands that address back, up to two levels in (an SES link that carries a `/lnk/`
 link), for an email's reader to read in the link's place like any link, words or not. Following a
 redirect counts as the reader's click in the shop's mailing statistics. A browser's fetch
-hides where a redirect leads, so these links stay unresolved there.
+hides where a redirect leads and keeps no cookie it is given, so these links and Shopify's order
+pages stay unresolved there.
 Consumers bound concurrency, cache answers and
 decide when another check is due. `recognizeAll` passes cancellation and its budget to each
 callback and discards late answers. A failed outcome that threw a carrier error carries its kind

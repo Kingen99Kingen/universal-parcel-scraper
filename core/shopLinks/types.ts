@@ -2,10 +2,10 @@ import type { CarrierId } from '../../generated/catalog.js';
 import type { DetectionConfidence } from '../detection/types.js';
 
 /**
- * The shop tracking-page platforms whose links name a parcel, and `redirect`, a mailing tool's click redirect to a
- * carrier's or such a platform's page.
+ * The shop tracking-page platforms whose links name a parcel, Shopify's order pages among them, and `redirect`, a
+ * mailing tool's click redirect to a carrier's or such a platform's page.
  */
-export type ShopTrackingPlatform = 'parcellab' | 'narvar' | 'aftership' | 'sendcloud' | 'parcelpanel' | 'manhattan' | 'redirect';
+export type ShopTrackingPlatform = 'parcellab' | 'narvar' | 'aftership' | 'sendcloud' | 'parcelpanel' | 'manhattan' | 'shopify' | 'redirect';
 
 /** A link to a shop's tracking page, which names a parcel without being a carrier's link. */
 export interface ShopTrackingLink {
@@ -31,10 +31,15 @@ export interface ShopLinkParcel {
  */
 export type ShopLinkFailure = 'not_found' | 'no_tracking_yet' | 'refused' | 'rate_limited' | 'unavailable' | 'unsupported';
 
+/**
+ * A resolution's `session` is what the next resolution of the same link takes back as `options.session`, so that it
+ * asks as the same browser: Shopify's order pages give a link's order to five browsers at most. `link` is the platform
+ * page a click redirect led to, to be resolved again in its place: the redirect counts a click each time.
+ */
 export type ShopLinkResolution =
-  | { platform: ShopTrackingPlatform; shop?: string; status: 'resolved'; parcels: ShopLinkParcel[] }
+  | { platform: ShopTrackingPlatform; shop?: string; status: 'resolved'; parcels: ShopLinkParcel[]; session?: string }
   /** `platform` is absent for a link no platform's resolver recognizes. */
-  | { platform?: ShopTrackingPlatform; shop?: string; status: 'unresolved'; reason: ShopLinkFailure };
+  | { platform?: ShopTrackingPlatform; shop?: string; status: 'unresolved'; reason: ShopLinkFailure; session?: string; link?: ShopTrackingLink };
 
 export interface ShopLinkResolveOptions {
   fetcher?: typeof fetch;
@@ -42,4 +47,6 @@ export interface ShopLinkResolveOptions {
   /** The whole resolution's time, all requests included. Defaults to ten seconds. */
   timeoutMs?: number;
   userAgent?: string;
+  /** The `session` an earlier resolution of the same link gave, kept as it came. */
+  session?: string;
 }

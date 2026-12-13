@@ -112,10 +112,13 @@ canary's page or the carriers' search and help pages. Read those two with
 `carrierPages(id)` from `universal-parcel-scraper/pages`, which a bundler puts in its own chunk.
 
 A shop's tracking-page link, from parcelLab's `delivery-status.com` or its plugin, Narvar, AfterShip,
-Sendcloud, ParcelPanel or Manhattan Active Omni, resolves to its carrier and number with `resolveShopTrackingLink(url)`,
-which makes at most four read-only requests. Given its words, `shopTrackingLink(url, words)` also
-takes a mailing tool's click redirect worded like tracking ("Track your parcel"), whose redirects
-the resolver follows to the carrier's or the platform's link without loading that page.
+Sendcloud, ParcelPanel or Manhattan Active Omni, or a Shopify shop's order page, resolves to its carrier and number
+with `resolveShopTrackingLink(url)`, which makes a few read-only requests. A resolution may carry a `session`: given
+back as `{ session }` when the same link is resolved again, it asks as the same browser, as Shopify's order pages
+open for five browsers at most. Given its words, `shopTrackingLink(url, words)` also
+takes a mailing tool's click redirect worded like tracking ("Track your parcel") or like viewing the order ("View
+your order"), whose redirects the resolver follows to the carrier's or the platform's link without loading that page;
+a platform's page that names no parcel yet comes back as the resolution's `link`, to resolve later in its place.
 `carriedLink(url)` hands back the address a link writes into itself, as Amazon SES's and DHL eCommerce's
 `/lnk/` links do, up to two levels in and with no request, for an email's reader to read in the link's place.
 
