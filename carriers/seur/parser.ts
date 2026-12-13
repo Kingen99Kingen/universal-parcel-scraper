@@ -54,14 +54,17 @@ function scanTime(value: unknown): { time?: string; local_time?: string; provide
   return raw ? { provider_time_text: raw } : {};
 }
 
+/** The lookup errors SEUR's page shows as "we have not located any shipment with this identifier". */
+const NOT_LOCATED: ReadonlySet<string> = new Set(['ERR_CNSPLI_000', 'ERR_CNSPLI_002', 'ERR_CNSPLI_003', 'ERR_CNSPLI_004']);
+
 export function parseSeur(value: unknown, raw: string): CarrierResult {
   const number = normalizeSeurNumber(raw);
   if (!isRecord(value) || !Object.hasOwn(value, 'codigo_error')) throw new SchemaError('SEUR', 'SEUR tracking response changed');
-  // The same lookup error covers absent, recent and out-of-range histories.
-  // It does not establish that the requested parcel never existed. The reason
-  // marks the known code as an answer about the number, not an outage.
+  // SEUR's page words four lookup errors alike, no shipment located under the identifier, which
+  // covers absent, recent and out-of-range histories. It does not establish that the requested parcel
+  // never existed. The reason marks them as an answer about the number, not an outage.
   if (value.codigo_error != null) throw new IndeterminateError('SEUR', 'SEUR did not locate usable shipment history',
-    value.codigo_error === 'ERR_CNSPLI_002' && value.situaciones == null ? { reason: 'portal_not_found' } : {});
+    typeof value.codigo_error === 'string' && NOT_LOCATED.has(value.codigo_error) && value.situaciones == null ? { reason: 'portal_not_found' } : {});
   if (value.identificador_busqueda !== number || typeof value.clave_envio !== 'string'
     || !value.clave_envio || value.clave_envio.length > 80) throw new SchemaError('SEUR', 'SEUR returned a different or incomplete shipment');
   if (!Array.isArray(value.situaciones)) throw new SchemaError('SEUR', 'SEUR tracking scans changed');

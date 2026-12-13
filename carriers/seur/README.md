@@ -74,9 +74,9 @@ other carrier prints `REC` and twelve digits, and a hit on SEUR's lookup is SEUR
 so `seur-5` suggests SEUR for that layout and recognition asks SEUR. The rule stays low, since
 a pickup reference may come before any parcel scan.
 
-The no-history error also covers recent or out-of-range identifiers and remains
-inconclusive, with the reason `portal_not_found` so a consumer can tell it from
-an outage. Empty replies, redirects and generic HTTP errors are inconclusive
+The page words four lookup errors alike, no shipment located under the identifier, which also
+covers recent or out-of-range identifiers. They remain inconclusive, with the reason
+`portal_not_found` so a consumer can tell them from an outage. Empty replies, redirects and generic HTTP errors are inconclusive
 without a reason. The firewall's script page is a challenge, never a missing
 parcel.
 

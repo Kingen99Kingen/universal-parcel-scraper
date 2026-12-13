@@ -273,9 +273,11 @@ describe('SEUR simplified anonymous tracking', () => {
     }
   });
 
-  it('names only the known lookup error as a number the portal does not know', () => {
-    expect(() => parseSeur(noHistory, NUMBER)).toThrowError(expect.objectContaining({ reason: 'portal_not_found' }));
-    for (const body of [{ ...noHistory, codigo_error: 'NEW_ERROR' }, { ...fixture, codigo_error: 'ERR_CNSPLI_002' }, { ...noHistory, codigo_error: '' }]) {
+  it('names only the lookup errors the page words as no shipment located as a number the portal does not know', () => {
+    for (const code of ['ERR_CNSPLI_000', 'ERR_CNSPLI_002', 'ERR_CNSPLI_003', 'ERR_CNSPLI_004']) {
+      expect(() => parseSeur({ ...noHistory, codigo_error: code }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
+    }
+    for (const body of [{ ...noHistory, codigo_error: 'NEW_ERROR' }, { ...noHistory, codigo_error: 'ERR_CNSPLI_005' }, { ...fixture, codigo_error: 'ERR_CNSPLI_002' }, { ...noHistory, codigo_error: '' }]) {
       expect(() => parseSeur(body, NUMBER)).not.toThrowError(expect.objectContaining({ reason: 'portal_not_found' }));
     }
   });
