@@ -16,8 +16,17 @@ the first gets half of the budget, so the second fits in the rest.
 The service includes international scans and the partner reference that
 [La Poste's unified feed](../la-poste/README.md) can omit. That feed has no
 reliable completeness flag, so it does not substitute for Chronopost history.
-The public page's `tracking-no-cms/suivi-colis` fragment and Shop2Shop's
-`tracking-ws-rest` endpoint can require a browser challenge.
+Shop2Shop's `tracking-ws-rest` endpoint can require a browser challenge.
+
+The service gives no delivery estimate, which the public page shows. While the
+parcel is on its way and no scan names a day, the tracker asks the page's
+`tracking-no-cms/suivi-colis` fragment, which answers plain HTTP when the request
+names the page as its referrer; Cloudflare refuses it otherwise. Its banner's
+"Date de livraison estimée", a day and its slot, becomes the expected delivery
+when it names the requested parcel, unless it falls before the newest scan's day.
+The estimate is optional: within at most four seconds of what is left of the
+budget, a refusal or any other reply leaves the history without one.
+Recognition does not ask for it.
 
 ## Routing and interpretation
 
@@ -129,8 +138,7 @@ identities remain separate.
 
 ## Limitations
 
-The tracking operation supplies no delivery estimate beyond appointment
-windows and chosen redelivery days. Recipient addresses, delivery-point contact
+Only the public page estimates delivery, and only while the parcel is on its way. Recipient addresses, delivery-point contact
 details and free-form supplementary comments are discarded; only the delivery
 country's code and a pickup point's name and address are read from the address
 fields.

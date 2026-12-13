@@ -5,16 +5,23 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { fetchChronopostEstimate } from './estimate.js';
 import { CHRONOPOST_MAX_BYTES, CHRONOPOST_NAMESPACE, normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
 
 // The official WSDL declares this read-only operation without account credentials.
 const ENDPOINT = 'https://ws.chronopost.fr/tracking-cxf/TrackingServiceWS';
+// A parcel still on its way to the recipient, which the public page can give a delivery day.
+const ON_ITS_WAY: ReadonlySet<string> = new Set(['registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery', 'failed_attempt']);
+// Time kept back from the estimate for returning the history.
+const RESERVE_MS = 500;
 
 export class ChronopostTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  async fetch(raw: string, context: TrackingContext = {}, estimate = true): Promise<CarrierResult> {
     const number = normalizeChronopostNumber(raw);
+    const budgetMs = context.budgetMs ?? 15_000;
+    const deadline = performance.now() + budgetMs;
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const { response, bytes } = await fetchBounded(ENDPOINT, {
         method: 'POST', signal,
@@ -31,11 +38,22 @@ export class ChronopostTracker {
     };
     // A request that fails to reach Chronopost, or hangs, gets one more try:
     // the first gets half of the budget, so the retry fits in the rest.
-    return runSteps({ carrier: 'chronopost', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    const result = await runSteps({ carrier: 'chronopost', budgetMs, signal: context.signal,
       recorder: this.options.recorder }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
     ]);
+    // The tracking service gives no delivery estimate but a chosen day or window; the public page
+    // gives one while the parcel is on its way. A day before the newest scan's has passed.
+    if (!estimate || result.expected_delivery || !ON_ITS_WAY.has(result.current_stage ?? '')) return result;
+    try {
+      const found = await fetchChronopostEstimate(number, { signal: context.signal, fetcher: this.options.fetcher,
+        userAgent: userAgentOf(this.options.userAgent), remainingMs: deadline - performance.now() - RESERVE_MS });
+      const latest = (result.last_update ?? result.events?.[0]?.local_time ?? '').slice(0, 10);
+      if (found?.expected_delivery && found.expected_delivery.slice(0, 10) >= latest) Object.assign(result, found);
+    } catch { /* The estimate is optional: the history stands without it. */ }
+    context.signal?.throwIfAborted();
+    return result;
   }
 }
 
@@ -44,7 +62,7 @@ export const adapter: AdapterFactory = environment => {
   return {
     id: 'chronopost', recordsSteps: true, steps: ['direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context, false),
       () => accepted(() => normalizeChronopostNumber(number))),
   };
 };
