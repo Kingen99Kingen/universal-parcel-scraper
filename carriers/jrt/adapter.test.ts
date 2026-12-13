@@ -482,6 +482,38 @@ describe('JRT tracking adapter', () => {
     expect(result.events?.[2]?.description).toBe('【Villa Dos】【CLC-Norte.pdv】?Recolección exitosa!. El mensajero de J&T asignado CLC-NORTE1 recolectó tu envío. Si requieres mayor información, contáctanos al: 5500000000');
   });
 
+  it('reads J&T Express Mexico’s departures whatever space the raw row carries, and its delivery, on J&T’s clock', () => {
+    const payload = fixture('track-dhl') as { data: Record<string, unknown>[] }[];
+    const record = payload[0]!.data[0]! as { trackDetails: Record<string, string>[] } & Record<string, unknown>;
+    const template = record.trackDetails.at(-1)!;
+    const row = (track_date: string, track_location: string, track_content: string) => ({ ...template, track_date, track_createdate: '2026-11-10 06:00:00',
+      track_location, track_content: track_location ? `${track_location}, ${track_content}` : track_content });
+    Object.assign(record, { trackingNumber: 'JMX000000000001', consigneeCountry: 'MX' });
+    record.trackDetails = [
+      row('2026-11-09 16:55:41', 'Centro, Villa Tres, México', '【Villa Tres】?Envío entregado! La persona que recibió el envío【】.?Si requieres mayor información, contáctanos al: 5500000000'),
+      row('2026-11-09 08:30:30', 'Centro, Villa Tres, México', '【Villa Tres】【SITE-Centro.pdv】El mensajero de J&T Express OTRO1-MLR.pcp está en camino a tu domicilio.'),
+      // A space the platform's GBK lost, and a space of another kind.
+      row('2026-11-08 18:26:32', 'Centro, Villa Uno, México', '【Villa Uno】Tu?envío ha salido de【MEXICO.sc】con destino a【SITE-Centro.pdv】'),
+      row('2026-11-08 13:36:06', 'Norte, Villa Dos, México', '【Villa Dos】Tu envío ha salido de【SITE.pdv】con destino a【MEXICO.sc】'),
+      row('2026-11-08 09:33:23', 'Norte, Villa Dos, México', '【Villa Dos】【SITE.pdv】?Recolección exitosa!. El mensajero de J&T asignado OTRO.pcp recolectó tu envío.'),
+      row('2026-11-07 00:00:00', '', 'Customs clearance in destination country completed'),
+    ];
+    const result = parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-11-10T08:00:00Z'))!;
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-11-09T16:55:41-06:00' });
+    expect(result.events?.map(({ time, time_zone, stage }) => [time, time_zone, stage])).toEqual([
+      ['2026-11-09T16:55:41-06:00', 'America/Mexico_City', 'delivered'],
+      ['2026-11-09T08:30:30-06:00', 'America/Mexico_City', 'out_for_delivery'],
+      ['2026-11-08T18:26:32-06:00', 'America/Mexico_City', 'in_transit'],
+      ['2026-11-08T13:36:06-06:00', 'America/Mexico_City', 'in_transit'],
+      ['2026-11-08T09:33:23-06:00', 'America/Mexico_City', 'in_transit'],
+      ['2026-11-07T00:00:00+08:00', undefined, 'in_transit'],
+    ]);
+    expect(result.events?.[2]?.description).toBe('【Villa Uno】Tu envío ha salido de【MEXICO.sc】con destino a【SITE-Centro.pdv】');
+    expect(result.events?.[3]?.description).toBe('【Villa Dos】Tu envío ha salido de【SITE.pdv】con destino a【MEXICO.sc】');
+    expect(isJrtJtMexicoRow('Centro, Villa Uno, México, 【Villa Uno】Tu?envío ha salido de【MEXICO.sc】con destino a【SITE.pdv】')).toBe(true);
+    expect(isJrtJtMexicoRow('?Envío entregado!')).toBe(false);
+  });
+
   it('reads DHL’s rows copied without a place on DHL’s wall clock, in Germany and then at the destination', async () => {
     const readAt = Date.parse('2026-03-15T00:00:00Z');
     const result = dateLocalClocks('jrt', parseJrtTrack(fixture('track-dhl-placeless'), 'UP0000000000000004', readAt)!);
@@ -843,6 +875,10 @@ describe('JRT tracking adapter', () => {
     for (const description of ['It has been handed over to the service provider.',
       'The cargo has been picked up and arrived at the warehouse，awaiting outbound shipment', 'Arrived at FedEx hub', 'Departed FedEx hub', 'On the way']) {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // FedEx's round, in English and in Chinese at the same clock.
+    for (const description of ['On FedEx vehicle for delivery', '已装上 FedEx 车辆等待递送']) {
+      expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     }
     for (const description of [
       '已交服务商',

@@ -169,6 +169,22 @@
       "note": "The Chinese row of FedEx's \"On the way\", at the same clock and place beside it."
     },
     {
+      "wording": "On FedEx vehicle for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "Copied from FedEx, which delivers the last leg: the parcel on the courier's vehicle for its round, minutes after the local facility's scan."
+    },
+    {
+      "wording": "已装上 FedEx 车辆等待递送",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The Chinese row of FedEx's \"On FedEx vehicle for delivery\", at the same clock beside it."
+    },
+    {
       "wording": "国际货物放行 - 进口",
       "language": "zh",
       "stage": "in_transit",
