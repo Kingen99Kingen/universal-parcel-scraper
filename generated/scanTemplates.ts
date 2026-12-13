@@ -161,6 +161,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物离开操作中心": ["departed_facility","zh"],
     },
   },
+  "far-international": {
+    wordings: {
+      "in transit": ["on_the_way","en"],
+      "in transit to destination": ["on_the_way","en"],
+    },
+  },
   "fedex": {
     codes: {
       "DL": ["delivered","en"],
@@ -245,6 +251,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "our delivery associate is out for delivery.": ["out_for_delivery","en"],
       "your order has assigned delivery drvier.": ["driver_assigned","en"],
       "your order has been delivered successfully.": ["delivered","en"],
+      "your order has been picked up.": ["picked_up","en"],
     },
   },
   "inpost": {
@@ -265,6 +272,20 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment is dispatched from the transit center to the next destination": ["departed_facility","en"],
       "your package has been loaded and is on its way to you": ["out_for_delivery","en"],
       "your package has been successfully delivered.": ["delivered","en"],
+    },
+  },
+  "j-and-t-uk": {
+    wordings: {
+      "the parcel arrives at the distribution center and is prepared for transport to the next destination": ["arrived_facility","en"],
+      "the parcel has been collected and is on its way": ["out_for_delivery","en"],
+      "the parcel is dispatched from the transit center to the next destination": ["to_next_facility","en"],
+    },
+  },
+  "japan-post": {
+    wordings: {
+      "arrival at outward office of exchange": ["arrived_facility","en"],
+      "dispatch from outward office of exchange": ["departed_origin_country","en"],
+      "posting/collection": ["received_by_carrier","en"],
     },
   },
   "jcex": {
@@ -320,6 +341,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "released from import customs": ["import_customs_cleared","en"],
       "the instruction data for this shipment have been provided by the sender to dhl electronically.": ["shipment_info_received","en"],
       "your package is being prepared by the sender and will be handed over to us soon": ["sender_preparing","en"],
+    },
+  },
+  "mailamericas": {
+    wordings: {
+      "arrived to destination country: delivered by airline": ["arrived_destination_country","en"],
+      "delivery office: in distribution with postman": ["out_for_delivery","en"],
+      "destination customs: received by destination customs": ["import_customs_started","en"],
+      "destination customs: released": ["import_customs_cleared","en"],
+      "in transit to destination country: flight": ["flight_departed","en"],
+      "order created: label generated": ["label_created","en"],
+      "wi – intermediate warehouse: package reception at intermediate warehouse": ["arrived_facility","en"],
     },
   },
   "mayiyinfu": {
@@ -409,6 +441,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "votre envoi a été distribué dans la boîte à lettres.": ["delivered_mailbox","fr"],
       "到达收货点": ["received_by_carrier","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "skypostal": {
+    wordings: {
+      "arrived in country": ["arrived_destination_country","en"],
+      "data received": ["shipment_info_received","en"],
+      "flight departed": ["flight_departed","en"],
+      "received": ["received_by_carrier","en"],
     },
   },
   "straightship": {

@@ -6,7 +6,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "received_by_carrier"
     },
     {
       "wording": "En route",
@@ -20,14 +21,16 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "arrived_facility"
     },
     {
       "wording": "Dispatch from outward office of exchange",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "departed_origin_country"
     },
     {
       "wording": "Arrival at inward office of exchange",
