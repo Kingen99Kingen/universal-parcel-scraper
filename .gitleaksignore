@@ -44,3 +44,6 @@ ba26a01082119110d4f43ca5f8bc02aca482675d:carriers/union-express/adapter.test.ts:
 21bb1f28e285f12cf8164d91bf1f3c5a0c2f79f4:carriers/certipostal/adapter.ts:generic-api-key:7
 # A synthetic Shopify order token in the Shopify order pages test.
 33ef82761e29b378713ab11285330f083a44a478:core/shopLinks/shopify.test.ts:generic-api-key:8
+# Amazon Share tracking tokens from public pages (a Wayback copy and a urlscan result), the amazon-order carrier's numbers.
+689afe8eb25c2849a13fb35ce790d36283a2a060:carriers/amazon-order/numbers.json:generic-api-key:159
+689afe8eb25c2849a13fb35ce790d36283a2a060:core/shopLinks/amazon.test.ts:generic-api-key:7
