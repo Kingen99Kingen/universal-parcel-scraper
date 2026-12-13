@@ -52963,6 +52963,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "freightways-global",
+      "recognitionRank": 668,
+      "recognitionPattern": "^PHC\\d{9}$",
       "localClocks": true
     },
     "canaryUrl": "https://freightwaysglobal.co.nz/",
@@ -52985,7 +52987,13 @@
         "path": "^/(?:\\d{6,7}-)?((?=[A-Z]*\\d)[A-Z0-9]{8,30})/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^PHC\\d{9}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "freightzy": {
     "displayName": "Freightzy",

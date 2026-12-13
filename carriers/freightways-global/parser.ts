@@ -17,7 +17,7 @@ export function normalizeFreightwaysGlobalNumber(raw: string): string {
 }
 export function freightwaysGlobalUrl(number: string): string {
   // The account is already in the caller's reference; restore only its separator.
-  const value = normalizeFreightwaysGlobalNumber(number).replace(/^(\d+)(NZC\d{9})$/, '$1-$2');
+  const value = normalizeFreightwaysGlobalNumber(number).replace(/^(\d+)((?:NZC|PHC)\d{9})$/, '$1-$2');
   return `https://track.fgmailconnect.co.nz/?${new URLSearchParams({ id: value })}`;
 }
 /** A scan's wording up to a link or phone number, and the part before who received or signed, which stages it. */
@@ -32,7 +32,9 @@ function place(value: string): string {
   return /[<>@]|https?:|\d{7,}|\bphone\b/i.test(text) ? '' : text;
 }
 export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult {
-  const number = normalizeFreightwaysGlobalNumber(raw), $ = load(html); $('script,style,template').remove();
+  const number = normalizeFreightwaysGlobalNumber(raw), $ = load(html);
+  // A scan's delivery photos sit in its activity cell as thumbnails; they are not kept.
+  $('script,style,template,.event-attachments').remove();
   const headings = $('h3').filter((_, el) => /^Tracking:/.test($(el).text().trim()));
   const allText = $.root().text();
   if (!headings.length && /No results found\b/.test(allText)) {
@@ -49,13 +51,15 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
   };
   const lines = fact('Tracking No').split(/<br\s*\/?\s*>/i).map(part => clean(load(part).text(), 200)).filter(Boolean);
   if (lines.length > 20) throw new SchemaError(PROVIDER, 'Freightways Global returned too many identities');
-  const labels = lines.filter(value => /^NZC\d{9}$/.test(value)), gss = lines.filter(value => /^GSS\d{6,20}$/.test(value));
-  const accounts = lines.filter(value => /^\d{1,12}-NZC\d{9}$/.test(value));
+  const labels = lines.filter(value => /^(?:NZC|PHC)\d{9}$/.test(value)), gss = lines.filter(value => /^GSS\d{6,20}$/.test(value));
+  const accounts = lines.filter(value => /^\d{1,12}-(?:NZC|PHC)\d{9}$/.test(value));
   if (labels.length !== 1 || gss.length !== 1 || accounts.length !== 1 || accounts[0]!.split('-')[1] !== labels[0]) throw new SchemaError(PROVIDER, 'Freightways Global returned ambiguous shipment identities');
   const identities = [labels[0]!, gss[0]!, accounts[0]!].map(normalizeTrackingNumber);
   const header = normalizeTrackingNumber(clean(headings.text().replace(/^\s*Tracking:\s*/, ''), 64));
   if (!identities.includes(number) || !identities.includes(header)) throw new SchemaError(PROVIDER, 'Freightways Global returned another shipment');
-  if (!lines.includes('IsFGInternational')) throw new NoHistoryError(PROVIDER, 'The portal did not identify its international forwarding service', { reason: 'unsupported_service' });
+  // A Post Haste label is the import's own from the day it is allocated, before customs, and its page has no forwarding marker.
+  const postHaste = labels[0]!.startsWith('PHC');
+  if (!postHaste && !lines.includes('IsFGInternational')) throw new NoHistoryError(PROVIDER, 'The portal did not identify its international forwarding service', { reason: 'unsupported_service' });
   const piecesText = clean(load(fact('Total Pieces')).text(), 20);
   if (!/^[1-9]\d{0,2}$/.test(piecesText)) throw new SchemaError(PROVIDER, 'Freightways Global returned an invalid parcel count');
   const pieces = Number(piecesText);
@@ -74,7 +78,7 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
     }
     if (cells.length !== 5) throw new SchemaError(PROVIDER, 'Freightways Global changed its history columns');
     if ($(row).hasClass('detaillines')) {
-      const detail = clean(cells.eq(1).text(), 100), match = /^(NZC\d{9})(\d{2}) \(Parcel# ([1-9]\d{0,2})\)$/.exec(detail);
+      const detail = clean(cells.eq(1).text(), 100), match = /^((?:NZC|PHC)\d{9})(\d{2}) \(Parcel# ([1-9]\d{0,2})\)$/.exec(detail);
       if (!match || match[1] !== labels[0] || Number(match[2]) !== Number(match[3]) || Number(match[3]) > pieces
         || [0, 2, 3, 4].some(index => clean(cells.eq(index).text()))) throw new SchemaError(PROVIDER, 'Freightways Global returned another parcel in its details');
       continue;
@@ -90,7 +94,7 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
     const key = JSON.stringify(event); if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'Freightways Global returned no dated history');
-  if (!clearance || !handover) throw new NoHistoryError(PROVIDER, 'The portal did not show its own inbound forwarding leg', { reason: 'unsupported_service' });
+  if (!postHaste && (!clearance || !handover)) throw new NoHistoryError(PROVIDER, 'The portal did not show its own inbound forwarding leg', { reason: 'unsupported_service' });
   const newest = events[0]!, stage = newest.stage as Stage | undefined;
   const service = clean(load(fact('Service')).text(), 80), mass = clean(load(fact('Total Weight')).text(), 40);
   if (!service || /[<>@]|https?:|\d{7,}/.test(service)) throw new SchemaError(PROVIDER, 'Freightways Global returned an invalid service');

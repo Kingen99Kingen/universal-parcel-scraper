@@ -1,5 +1,6 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { isFreightwaysGlobalReference } from '../../core/detection/freightwaysGlobal.js';
+import { ChallengeError, NoHistoryError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -39,5 +40,14 @@ export class FreightwaysGlobalTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new FreightwaysGlobalTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent, recorder: environment.recorder });
-  return { id: 'freightways-global', recordsSteps: true, steps: ['direct', 'retry'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'freightways-global', recordsSteps: true, steps: ['direct', 'retry'], track: (input, context) => tracker.fetch(input.number, context),
+    recognize: async (number, context) => {
+      try {
+        return await recognizeFromLookup(() => tracker.fetch(number, context), () => isFreightwaysGlobalReference(number));
+      } catch (error) {
+        // The search finds no shipment under the number: the page's own answer, though an expired history reads the same.
+        if (error instanceof NoHistoryError && error.reason === 'expired_or_unknown') return { known: false };
+        throw error;
+      }
+    } };
 };

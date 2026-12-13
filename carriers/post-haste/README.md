@@ -48,6 +48,7 @@ parser ([freightways.ts](../nz-couriers/freightways.ts)).
   finds only with the sender's account needs the tracking link that names it, as for New Zealand
   Couriers. Contract bags and manifest references are not read.
 - A consignment the tracker no longer holds reads as not found.
+- A PHC import label is unknown to the lookup until it reaches New Zealand; [Freightways Global](../freightways-global/README.md)'s page reads it from the day it is allocated.
 - No weight or service.
 
 ## Numbers

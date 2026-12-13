@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter } from './adapter.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
-import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { freightwaysGlobalUrl, parseFreightwaysGlobal } from './parser.js';
@@ -48,5 +50,46 @@ describe('Freightways Global inbound history', () => {
     const signed = parseFreightwaysGlobal(fixture().replace('Delivered', 'Delivered Signed by: SAMPLE PERSON'), NUMBER);
     expect(signed).toMatchObject({ status: 'delivered', last_status_text: 'Delivered Signed by: SAMPLE PERSON' });
     expect(parseFreightwaysGlobal(fixture().replace('Blenheim', '1 Sample Road, Blenheim'), NUMBER).events![0]!.location).toBe('1 Sample Road, Blenheim');
+  });
+  it('reads a Post Haste label from the day it is allocated, before customs, and through its delivery', () => {
+    const LABEL = 'PHC999000107', html = readFileSync(new URL('./fixtures/post-haste.html', import.meta.url), 'utf8');
+    const result = parseFreightwaysGlobal(html, LABEL);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Tracking number allocated & order ready',
+      last_update_local: '2026-12-09T00:20:00', service_name: '2 Day Inter Island', weight_kg: 2.4, destination_country: 'NZ' });
+    expect(result.events).toEqual([{ local_time: '2026-12-09T00:20:00', description: 'Tracking number allocated & order ready', location: 'SHAANXI', stage: 'registered', stage_source: 'carrier_map' }]);
+    for (const alias of ['GSS99900010700001', '0004321PHC999000107']) expect(parseFreightwaysGlobal(html, alias)).toMatchObject({ canonical_tracking_number: LABEL, events: result.events });
+    expect(freightwaysGlobalUrl('0004321PHC999000107')).toContain('id=0004321-PHC999000107');
+    const photo = '<div class="event-attachments"><div class="thumbnail"><a href="https://example.invalid/photo"><span class="thumbnail-view-icon">+</span></a><img src="https://example.invalid/photo" alt="Photo"></div></div>';
+    const scan = (time: string, activity: string, location: string, carrier = '') => `<tr><td>&nbsp;</td><td class="time">${time}</td><td> ${activity} </td><td>${location}</td><td>${carrier && `<a href="https://example.invalid/PRIVATE">${carrier}</a>`}</td></tr><tr class="detaillines"><td>&nbsp;</td><td>PHC99900010701 (Parcel# 1)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>`;
+    const delivered = html.replace('<tbody>', '<tbody><tr><td colspan="5">Tuesday, 15 December 2026</td></tr>' + scan('9:47 am', 'Delivered ' + photo, 'CHRISTCHURCH (CHC)', 'Post Haste')
+      + scan('8:21 am', 'On courier vehicle for delivery', 'CHRISTCHURCH (CHC)', 'Post Haste') + '<tr><td colspan="5">Monday, 14 December 2026</td></tr>'
+      + scan('3:23 pm', 'Handed over to final mile carrier.', 'NZ') + scan('3:22 pm', 'Customs cleared in NZ', 'NZ'));
+    const after = parseFreightwaysGlobal(delivered, LABEL);
+    expect(after).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-12-15T09:47:00' });
+    expect(after.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'registered']);
+    expect(JSON.stringify(after)).not.toContain('PRIVATE'); expect(JSON.stringify(after)).not.toContain('example.invalid');
+    expect(() => parseFreightwaysGlobal(html.replace('PHC99900010701', 'PHC99900010801'), LABEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseFreightwaysGlobal(html.replace('<br>0004321-PHC999000107', '<br>0004321-NZC999000107'), LABEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+  it('reads a delivery whose scan shows photos without the thumbnails', () => {
+    const photo = '<div class="event-attachments"><div class="thumbnail"><a href="https://example.invalid/photo"><span class="thumbnail-view-icon">+</span></a></div></div>';
+    expect(parseFreightwaysGlobal(fixture().replace('<td>Delivered</td>', `<td> Delivered ${photo}</td>`), NUMBER)).toMatchObject({ status: 'delivered', last_status_text: 'Delivered' });
+  });
+  it('asks about a PHC label after Post Haste, whose own lookup knows it only once it reaches New Zealand', () => {
+    const { candidates } = detectCarrierMatch('PHC999000107');
+    expect(candidates[0]).toBe('post-haste'); expect(candidates).toContain('freightways-global');
+    for (const countryHint of [undefined, 'NZ']) expect(recognitionAskedCarriers('PHC999000107', { countryHint }).slice(0, 2)).toEqual(['post-haste', 'freightways-global']);
+    expect(recognitionAskedCarriers('PHC999000107', { countryHint: 'CA' })[0]).toBe('purolator');
+    expect(recognitionAskedCarriers('GSS99900010700001')).not.toContain('freightways-global');
+  });
+  it('recognizes a PHC label its page shows, and not one its search does not find', async () => {
+    const html = readFileSync(new URL('./fixtures/post-haste.html', import.meta.url), 'utf8');
+    const environment = (body: string) => ({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null,
+      fetcher: vi.fn<typeof fetch>().mockResolvedValue(new Response(body, { status: 200, headers: { 'Content-Type': 'text/html' } })) }) as never;
+    await expect(adapter(environment(html)).recognize!('PHC999000107', {})).resolves.toMatchObject({ known: true });
+    await expect(adapter(environment('<h3>Search</h3><p>No results found</p>')).recognize!('PHC999000107', {})).resolves.toEqual({ known: false });
+    const unused = vi.fn<typeof fetch>();
+    await expect(adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null, fetcher: unused }).recognize!('PHC99900010', {})).resolves.toEqual({ known: false });
+    expect(unused).not.toHaveBeenCalled();
   });
 });

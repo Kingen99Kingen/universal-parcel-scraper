@@ -228,6 +228,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "forza-delivery": 633,
   "four-px": 570,
   "foxpost": 200,
+  "freightways-global": 668,
   "fsqh": 31,
   "fukuyama": 939,
   "gaash": 769,

@@ -10278,10 +10278,11 @@
     "shape": "PHC and nine digits",
     "carriers": [
       "post-haste",
+      "freightways-global",
       "purolator",
       "tnt-au"
     ],
-    "reason": "Post Haste's New Zealand parcels with PHC and nine digits fit the three letters and nine digits Purolator's and TNT Australia's low rules suggest. All three rules are low confidence; direct tracking must confirm the carrier."
+    "reason": "Post Haste's New Zealand parcels with PHC and nine digits fit the three letters and nine digits Purolator's and TNT Australia's low rules suggest. Freightways Global labels its imports for Post Haste with them and reads them before they reach New Zealand, where Post Haste's lookup does not. All four rules are low confidence; direct tracking must confirm the carrier."
   },
   {
     "shape": "VD and twelve digits",

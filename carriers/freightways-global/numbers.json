@@ -213,6 +213,24 @@
         ]
       },
       "note": "An archived lookup on First Global's tracker, now Freightways Global's, shows an export to Australia under this label, in a layout the tracker no longer knows."
+    },
+    {
+      "number": "PHC999000107",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-13",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "purolator",
+          "freightways-global",
+          "tnt-au"
+        ]
+      },
+      "note": "Made-up number in the layout of the imports this tracker follows for Post Haste from the day the label is allocated abroad: PHC and nine digits; no public page shows one."
     }
   ]
 }
