@@ -831,6 +831,14 @@
       "note": "Relayed from the last-mile carrier after YunExpress delivered the parcel to it: its intake, a hand-over like Package accepted at courier partner, not the parcel's acceptance."
     },
     {
+      "wording": "Accepted by Evri gateway",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "Relayed from Evri, the British last mile, taking the parcel in at its gateway long after it left China: a hand-over to the destination carrier, not the parcel's acceptance."
+    },
+    {
       "wording": "Parcel handed to DPD Pick-up (first scan)",
       "stage": "in_transit",
       "language": "en",

@@ -185,6 +185,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // brought the parcel to it: a hand-over, not the parcel's acceptance.
   ['Package accepted at courier partner', { status: 'in_transit', stage: 'in_transit' }],
   ['Item accepted', { status: 'in_transit', stage: 'in_transit' }],
+  // Evri, the British last mile, taking the parcel in at its gateway.
+  ['Accepted by Evri gateway', { status: 'in_transit', stage: 'in_transit' }],
   // DPD's first scan of the parcel YunExpress handed to it, at the second of DPD's own hand-over row.
   ['Parcel handed to DPD Pick-up (first scan)', { status: 'in_transit', stage: 'in_transit' }],
   // Its delivery depot, then its round, each at the second of DPD's own row.

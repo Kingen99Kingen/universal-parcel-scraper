@@ -225,6 +225,7 @@ describe('YunExpress captured response projection', () => {
     expect(yunExpressStatus('The order has been deleted')).toEqual({ status: 'exception', stage: 'exception' });
     // The last-mile carrier's intake after that hand-over, and the flight out before it.
     expect(yunExpressStatus('Item accepted')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    expect(yunExpressStatus('Accepted by Evri gateway')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('Parcel handed to DPD Pick-up (first scan)')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('At delivery centre Inbound = in Transit')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('Out of delivery Out for delivery')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
