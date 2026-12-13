@@ -6,6 +6,12 @@ reference, heading and separate tracking identities must agree, and the shipment
 FG International's customs and final-mile handover leg. A partner-only page is insufficient.
 DAI Post keeps detection of its labels; there is no new broad number rule or recognition probe.
 
+The same page answers imports labelled for Post Haste, `PHC` and nine digits, from the day the label is
+allocated, with the label, a GSS alias and the account's form of the label as identities. Post Haste's
+own lookup knows them only once they reach New Zealand. The adapter does not read them yet: before
+customs the page shows neither the international forwarding marker nor the handover leg its identity
+check needs.
+
 All history rows are read, including the hidden parcel-detail rows used for identity checks.
 Customs-data notices are administrative. A scan's wording and place are kept as the page shows them,
 up to a link or phone number; a scan is staged without the recipient or signatory its wording names. Scan clocks stay local in source order; service duration
