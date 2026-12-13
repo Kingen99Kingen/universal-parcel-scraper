@@ -55,6 +55,10 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['in transit', 'in_transit'],
   // Its customs declaration under way, numbered G34.
   ['customs declaration begins', 'customs'],
+  // Its delivery round, numbered 204, the destination country's code in brackets ("[GB] on Delivery"), and the
+  // recipient's signature, numbered 80, hours after a round: the delivery.
+  ['[…] on delivery', 'out_for_delivery'],
+  ['signed', 'delivered'],
   // A feed dated with a space and no offset: the warehouse's first scan of the parcel after the order data, then its
   // dispatch and the wait for a flight, before the airport's own rows.
   ['scanned in warehouse', 'accepted'],

@@ -357,6 +357,24 @@
       "note": "The feed numbered G26 and 950: the parcel's customs declaration under way."
     },
     {
+      "code": "204",
+      "wording": "[…] on Delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "The same feed: the delivery round, with the destination country's code in brackets."
+    },
+    {
+      "code": "80",
+      "wording": "Signed",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "The same feed: the recipient's signature, hours after a delivery round."
+    },
+    {
       "wording": "scanned in Warehouse",
       "language": "en",
       "stage": "accepted",

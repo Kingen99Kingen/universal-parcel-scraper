@@ -306,6 +306,20 @@ describe('WhatsShip public order-reference parser', () => {
     expect(statusMap.stage('105', 'flight departure')).toBeUndefined();
     expect(statusMap.stage('106', '[example airfreight team, gb] flight landing')).toBe('in_transit');
     expect(statusMap.stage('30', '[uk] the express has been loaded and ready to be sent to the next station.')).toBe('in_transit');
+    // The delivery round under the destination country's code, then the recipient's signature.
+    expect(statusMap.stage('204', '[gb] on delivery')).toBe('out_for_delivery');
+    expect(statusMap.stage('80', 'signed')).toBe('delivered');
+  });
+
+  it("reads the numbered feed's rounds as out for delivery and the signature after them as the delivery", () => {
+    const row = (date: string, code: string, content: string) => scan({ ProcessDate: date, ProcessTimezone: 'UTC+01:00', TrackNodeCode: code, ProcessContent: content });
+    const rounds = [row('2026-01-12T09:00:00', '649', '[GB] Express Transfer, Please Wait Patiently'), row('2026-01-13T08:30:00', '204', '[GB] on Delivery'),
+      row('2026-01-14T08:00:00', '204', '[GB] on Delivery')];
+    expect(parseWhatsShip(reply(rounds), NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
+    const signed = parseWhatsShip(reply([...rounds, row('2026-01-14T15:00:00', '80', 'Signed')]), NUMBER);
+    expect(signed).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', delivered_at: '2026-01-14T15:00:00+01:00' });
+    expect(signed.events!.map(event => [event.provider_code, event.stage])).toEqual([
+      ['80', 'delivered'], ['204', 'out_for_delivery'], ['204', 'out_for_delivery'], ['649', 'in_transit']]);
   });
 
   it('reads the export clearance done at origin as transit, not customs', () => {
