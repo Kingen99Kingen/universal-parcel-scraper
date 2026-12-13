@@ -212,4 +212,20 @@ describe('Azul Cargo Express tracking page', () => {
     fetcher.mockResolvedValueOnce(response(200, 'https://www.azullogistica.com.br/'));
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
   });
+
+  it('reads the browser blocked at its last tier as a challenge, or a rate limit when refused with 429', async () => {
+    const gaveUp = (last: Record<string, unknown>) => new Response(JSON.stringify({ error: 'Max tier reached without success',
+      timings: [{ tier: 2, status: 'blocked', statusCode: 403 }, last] }), { status: 500, headers: { 'content-type': 'application/json' } });
+    const fetcher = vi.fn<typeof fetch>();
+    const tracker = new AzulCargoTracker({ trawl: new TrawlClient('https://trawl.invalid', fetcher), now: () => NOW });
+    fetcher.mockResolvedValueOnce(gaveUp({ tier: 3, status: 'blocked', statusCode: 403 }));
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge', status: 403 });
+    fetcher.mockResolvedValueOnce(gaveUp({ tier: 3, status: 'blocked', statusCode: 429, responseHeaders: { 'retry-after': '60' } }));
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
+    // A tier that failed otherwise, or a 500 that is not the tiers giving up, keeps its own kind.
+    fetcher.mockResolvedValueOnce(gaveUp({ tier: 3, status: 'error' }));
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ name: 'UpstreamHttpError', status: 500 });
+    fetcher.mockResolvedValueOnce(new Response('{"error":"Internal error"}', { status: 500 }));
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ name: 'UpstreamHttpError', status: 500 });
+  });
 });

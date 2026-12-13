@@ -37,7 +37,8 @@ with the AWB type.
 
 ## Limitations
 
-Akamai can still refuse the browser; enabled universal providers remain the fallback. Order
+Akamai can still refuse the browser, which fails as a challenge, or as a rate limit when it
+answers 429; enabled universal providers remain the fallback. Order
 numbers and the account's CPF/CNPJ search are not supported.
 
 ## Testing
