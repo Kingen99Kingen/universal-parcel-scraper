@@ -354,6 +354,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
       "note": "The hand-over to the international gateway that carries the parcel abroad: on the way."
+    },
+    {
+      "wording": "Received at Local Delivery Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The delivery facility nearest the recipient receiving the parcel, hours before its round."
     }
   ]
 }

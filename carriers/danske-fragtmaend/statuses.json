@@ -19,6 +19,7 @@
     {"code": "LEV", "wording": "Consignment delivered to the recipient.", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"code": "LEV", "wording": "Forsendelsen er leveret hos modtager.", "stage": "delivered", "language": "da", "confirmedBy": "live"},
     {"wording": "Forsendelsen er annulleret", "stage": "exception", "language": "da", "confirmedBy": "official-doc", "note": "A notice in the tracker's Danish text file: the consignment was cancelled."},
-    {"wording": "Leveret i restanteboksen", "stage": "ready_for_pickup", "language": "da", "confirmedBy": "official-doc", "note": "Danske Fragtmænd's FAQ explains it: the consignment was left at the nearest freight terminal for the recipient to collect."}
+    {"wording": "Leveret i restanteboksen", "stage": "ready_for_pickup", "language": "da", "confirmedBy": "official-doc", "note": "Danske Fragtmænd's FAQ explains it: the consignment was left at the nearest freight terminal for the recipient to collect."},
+    {"code": "G02", "wording": "We're currently working on updating the status of your shipment and expect to share an update on this page soon.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The tracker's placeholder while its status is being updated, between the sender's data and a terminal's handling: left without a stage, the consignment keeps the stage of the scan before it."}
   ]
 }

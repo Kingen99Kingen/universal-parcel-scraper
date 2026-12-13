@@ -9,9 +9,15 @@ const UNIT_CODE = /\s*,\s*[a-z]{3,6}$/;
 // The tracker numbers its delivery attempts, "Tentativa de Entrega 3": the map holds the wording without the count.
 const ATTEMPT_COUNT = /^(tentativa de entrega) \d{1,2}$/;
 
-/** The stage the map gives a `normalizeStatusWording` wording, with or without a unit's code or an attempt's count after it. */
+// A row stored before the parser split the terminal off its title keeps it after the wording: "Saída do voo , Aeroporto …".
+const TERMINAL_AFTER = /\s*,\s*(?:terminal de cargas|aeroporto) .*$/;
+
+/**
+ * The stage the map gives a `normalizeStatusWording` wording, with or without a unit's code, a terminal or an attempt's
+ * count after it.
+ */
 const mappedStage = (wording: string): Stage | undefined => WORDINGS.get(wording.replace(ATTEMPT_COUNT, '$1'))
-  ?? WORDINGS.get(wording.replace(UNIT_CODE, ''));
+  ?? WORDINGS.get(wording.replace(UNIT_CODE, '')) ?? WORDINGS.get(wording.replace(TERMINAL_AFTER, ''));
 
 export function azulCargoStage(wording: string): ClassifiedWording | null {
   const stage = mappedStage(normalizeStatusWording(wording));

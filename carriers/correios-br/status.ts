@@ -26,6 +26,8 @@ const codes: Record<string, ClassifiedStatus> = {
   // Nobody collected the item before its pickup deadline ("prazo de retirada encerrado"): its return to the sender starts.
   'BDI/26': { status: 'exception', stage: 'exception' },
   'BDE/34': { status: 'exception', stage: 'exception' },
+  // The same address inconsistency recorded by a unit along the way (BDR/19), before a transfer goes on.
+  'BDR/19': { status: 'exception', stage: 'exception' },
   'BDE/47': { status: 'exception', stage: 'exception' },
   'BDI/40': { status: 'exception', stage: 'exception' },
   'BDR/83': { status: 'exception', stage: 'exception' },
@@ -93,6 +95,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'PAR/24': { status: 'exception', stage: 'returned' },
   // An item posted for abroad sent to Brazil's export customs inspection; a transfer follows its release.
   'PAR/04': { status: 'in_transit', stage: 'customs' },
+  // That item held by the destination country's customs, abroad after the transfers; its delivery there follows the release.
+  'PAR/03': { status: 'in_transit', stage: 'customs' },
   // An item received at a unit along its way, which the reply may leave without an address.
   'PAR/15': { status: 'in_transit', stage: 'in_transit' },
 };

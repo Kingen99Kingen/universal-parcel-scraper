@@ -1895,6 +1895,54 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
       "note": "On JRT's road line to Europe, after the Russian border and before the destination's customs release: the parcel entering the European Union, naming the country and town in Chinese."
+    },
+    {
+      "wording": "Shipment Announced",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The order announced, the record's first row, hours before the electronic cargo information."
+    },
+    {
+      "wording": "航班起飞，以实际抵达为准",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The flight taken off, its landing to be confirmed, after the export release."
+    },
+    {
+      "wording": "货物已经过港",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The goods through Hong Kong, after their dispatch there."
+    },
+    {
+      "wording": "已送达",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "FedEx's delivery in Chinese, at the second of its English one."
+    },
+    {
+      "wording": "【…】¡Envío entregado! La persona que recibió el envío【…】",
+      "language": "es",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "Copied from J&T Express Mexico: its delivery, after its courier's round. The town, the person who took the parcel and what follows are read as ellipses."
+    },
+    {
+      "wording": "【…】【…】¡Envío entregado! La persona que recibió el envío【…】",
+      "language": "es",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The same delivery after the town and the site."
     }
   ]
 }

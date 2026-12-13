@@ -288,6 +288,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
       "note": "Mail from abroad leaves the international depot for the national network."
+    },
+    {
+      "wording": "Item arrived at the sorting center - Item can't be sorted - missing / wrong information",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The sorting center cannot sort the item on the address it carries; a sort scan follows once the address is worked out."
     }
   ]
 }

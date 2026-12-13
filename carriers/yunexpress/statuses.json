@@ -1410,6 +1410,13 @@
     {"wording": "SORTED_AT_TERMINAL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Budbee's status token in Finland, relayed as it is: sorted at its terminal, as Budbee's webhook documentation reads it."},
     {"wording": "DELIVERED_TO_LOCKER", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Budbee's status token after its SORTED_AT_TERMINAL: the parcel put in a locker for the recipient to collect, as Budbee's webhook documentation reads it, not a delivery."},
     {"wording": "Item distributed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A destination post sorting the item on to its delivery base before the round, as Austrian Post's relayed rows show."},
-    {"wording": "Consignee not available at time of delivery - notified", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A destination post's round that found no one; the recipient is notified."}
+    {"wording": "Consignee not available at time of delivery - notified", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A destination post's round that found no one; the recipient is notified."},
+    {"wording": "【…】【…】El mensajero de J&T Express … está en camino a tu domicilio.", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "J&T Express Mexico's round, the courier's name and what follows read as ellipses, its sites in 【】."},
+    {"wording": "【…】¡Envío entregado! La persona que recibió el envío【…】", "stage": "delivered", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "J&T Express Mexico's delivery, the person who took the parcel read as an ellipsis."},
+    {"wording": "【…】【…】¡Envío entregado! La persona que recibió el envío【…】", "stage": "delivered", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The same delivery with two sites in 【】."},
+    {"wording": "Collected by Evri", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri collecting the parcel in the United Kingdom after YunExpress's hand-over: not the parcel's acceptance."},
+    {"wording": "Parcel processed at the depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri's depot."},
+    {"wording": "This parcel is on its way to the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri sending the parcel to the courier that delivers it, before the round."},
+    {"wording": "In Transit, Arriving On Time", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status between its facilities."}
   ]
 }

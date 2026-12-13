@@ -26,6 +26,13 @@
     {"wording": "Item received at delivery unit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "An Israel Post delivery unit receives the parcel."},
     {"wording": "יציאה", "language": "he", "stage": "in_transit", "confirmedBy": "live", "note": "'Departure', at an Israel Post postman unit, on the tracking page. In the sample the same unit receives the parcel again ten minutes later and another unit delivers it, so it reads as a move, not as out for delivery."},
     {"wording": "החזרה למ\"ר - ד.ד.ג", "language": "he", "stage": "in_transit", "confirmedBy": "live", "note": "'Return', at an Israel Post postman unit in the same second as its departure, on the tracking page. In the sample the same unit receives the parcel again ten minutes later and another unit delivers it, so the return stays inside Israel Post's network, not to the sender."},
-    {"wording": "Final delivery", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Israel Post's delivery."}
+    {"wording": "Final delivery", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Israel Post's delivery."},
+    {"wording": "The flight has taken off", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
+    {"wording": "Arrived at Destinated Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The destination airport taking the parcel in off its flight, in the tracker's spelling."},
+    {"wording": "Order information received. We're expecting your parcel to arrive with us.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The order's data, before the parcel reaches the line."},
+    {"wording": "Arrived at customs clearance warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs warehouse taking the parcel in for its import clearance, hours after the landing; the clearance's completion follows."},
+    {"wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
+    {"wording": "In transit to final service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "On its way to the courier that delivers, after the import clearance."},
+    {"wording": "Delivery to final service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the courier that delivers: a move, not out for delivery."}
   ]
 }

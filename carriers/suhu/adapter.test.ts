@@ -311,10 +311,10 @@ describe('Suhu Express site reads', () => {
 
 describe('Suhu Express status vocabulary', () => {
   it('records every code the map knows with the stage it gives', () => {
-    for (const entry of statuses.entries as { code: string; wording: string; stage: string }[]) {
-      expect(statusMapAnswer({ carrier: 'suhu', providerCode: entry.code, description: entry.wording }), entry.code)
+    for (const entry of statuses.entries as { code?: string; wording: string; stage: string }[]) {
+      expect(statusMapAnswer({ carrier: 'suhu', providerCode: entry.code ?? null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });
-      expect(suhuStage(entry.code, entry.wording), entry.code).toEqual({ stage: entry.stage, source: 'carrier_map' });
+      expect(suhuStage(entry.code ?? null, entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
   });
 

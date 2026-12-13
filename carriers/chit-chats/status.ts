@@ -18,6 +18,7 @@ const OWN: Readonly<Record<string, Stage>> = {
 // read them.
 const RELAYED: Readonly<Record<string, Stage>> = {
   'label created': 'registered',
+  'shipping label created': 'registered',
   'received at sort hub': 'in_transit',
   'arrived at sorting facility': 'in_transit',
   'received from chit chats': 'in_transit',

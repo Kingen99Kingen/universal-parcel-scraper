@@ -70,6 +70,17 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // Import clearance is done and the parcel moves on.
   ['customs clearance completed', 'in_transit'],
   ['customs import clearance completed, awaiting pickup by local carrier', 'in_transit'],
+  ['customs import clearance completed，awaiting pickup by local carrier', 'in_transit'],
+  // The line's own rows in Chinese, or in Chinese and English after a slash: its receipt and departure scans after the
+  // domestic warehouse, the hand-over to the airline, the take-off and the landing.
+  ['收货扫描', 'in_transit'],
+  ['离开扫描', 'in_transit'],
+  ['移交航司/transfer to airline', 'in_transit'],
+  ['航班已起飞/the flight has taken off', 'in_transit'],
+  ['航班已到达/the flight has arrived', 'in_transit'],
+  // The US partners after the hand-over: on the way to DHL, then USPS's facility.
+  ['shipment in transit to dhl', 'in_transit'],
+  ['arrived at usps facility', 'in_transit'],
   // The hand-over to the US partner, first announced, then made.
   ['ups/usps/fedex', 'in_transit'],
   // On its way to the last-mile partner after import clearance, on a US line SwiftX delivers.
@@ -123,6 +134,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // provider after its pickup, before the round.
   ['to be shipped by airline', 'in_transit'],
   ['hand it over to local service provider, waiting for pickup', 'in_transit'],
+  // The same hand-over in Chinese (交本地服务商, "hand over to the local provider"), its English a loose translation.
+  ['交本地服务商/contact local service providers', 'in_transit'],
   ['item presented to customs', 'customs'],
   // Export customs released the item (出口海关/放行).
   ['item returned from customs?', 'in_transit'],
@@ -325,6 +338,8 @@ export function dhlinkRound(older: readonly { stage?: string | null }[]): boolea
 
 // The destination warehouse's stocktaking holding the parcel up: no step.
 const STOCKTAKING = /^stocktaking delay\.?$/;
+// The line's record that the parcel was pre-advised to it, "已预报", written after the warehouse's receipt: no step.
+const PRE_ADVISED = /^已预报$/;
 // A clock alone in brackets, written after the hand-over to the airline: it names no step.
 const CLOCK_ONLY = /^\(\s*\d{1,2}[:：]\d{2}\s*\)$/;
 // A row with no wording, only the empty label for its Chinese: it names no step.
@@ -341,5 +356,6 @@ export const statusMap: CarrierStatusMap = {
       : CLOCK_ONLY.test(normalizeStatusWording(wording)) ? 'A clock alone in brackets, no wording: it names no step, so the parcel keeps the stage it had.'
       : EMPTY_CHINESE.test(normalizeStatusWording(wording)) ? 'A row with no wording, only the empty label for its Chinese: it names no step, so the parcel keeps the stage it had.'
       : STOCKTAKING.test(normalizeStatusWording(wording)) ? 'A delay while the warehouse counts its stock, not a movement: the parcel keeps the stage it had.'
+      : PRE_ADVISED.test(normalizeStatusWording(wording)) ? "The line's record that the parcel was pre-advised to it, written after the warehouse's receipt: it moves nothing, so the parcel keeps the stage it had."
       : dhlinkNotice(wording) ? "USPS's record of the label a US line made, relayed while the parcel is still in China: it moves nothing, so the parcel keeps the stage it had, and the label's town is no place the parcel has been." : undefined),
 };

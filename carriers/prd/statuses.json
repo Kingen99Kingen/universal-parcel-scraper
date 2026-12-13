@@ -221,6 +221,20 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "J&T Express Germany's round from the depot named in 【】, then its hotline's phone, copied in German at the same clock as the tracker's \"Your package has been loaded and is on its way to you\"."
+    },
+    {
+      "wording": "Shipment delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13"
+    },
+    {
+      "wording": "Arrive at transit center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13"
     }
   ]
 }

@@ -184,6 +184,7 @@ it('reads a last mile\'s sentences after its town, with its milestone or without
     ['Sampleville, Sorting Center Inbound, Your shipment has arrived at sorting center', 'in_transit'],
     ['Sampleville,Your shipment has been processed at sorting center and ready for shipping', 'in_transit'],
     ['Sampleville,Your shipment has been accepted by delivery carrier', 'in_transit'],
+    ['Sampleville,Your shipment has arrived at last mile station', 'in_transit'],
     ['Sampleville,Your shipment is out for delivery', 'out_for_delivery'],
     ['签收,Sampleville,Your shipment has been delivered successfully', 'delivered'],
   ] as const) {

@@ -12,6 +12,8 @@ const STAGES: Readonly<Record<string, Stage>> = {
   LinehaulArrival: 'in_transit', CustomsCleared: 'in_transit', SupplierAndLastMileReceive: 'in_transit',
   // The last-mile depot's departure before the local depot's receipt (LastMileWarehouseReceive) on a parcel to Germany.
   LastMileWarehouseDeparture: 'in_transit',
+  // The last-mile depot's handling, as CTT Express's destination branch ("Delegación destino") on a parcel to Spain.
+  LastMileWarehouseProcess: 'in_transit',
   LastMileWarehouseReceive: 'in_transit', LastMileInTransit: 'in_transit', LastMileOutForDelivery: 'out_for_delivery', LastMileDeliveryReady: 'out_for_delivery',
   LastMileDeliveryFailed: 'failed_attempt', LastMileDeliveryTried: 'failed_attempt', LastMileWaitForCollection: 'ready_for_pickup',
   LastMileDelivered: 'delivered',
@@ -138,6 +140,12 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // its incoming scan there (SupplierAndLastMileReceive): the journey goes on.
   ['outgoing scan at facility', 'in_transit'],
   ['grouped at landmark facility', 'in_transit'],
+  // A sorting centre's processing after the import clearance, in WanbExpress's English beside the partner's own row.
+  ['your shipment is in process at sorting center', 'in_transit'],
+  // CTT Express's rows in Spain, relayed without a code: its provisional receipt of the parcel after the import clearance,
+  // in the second of its pending receipt, then its transit branch, the journey going on.
+  ['recepción provisional', 'in_transit'],
+  ['delegación de tránsito,te entregaremos tu envío lo antes posible.', 'in_transit'],
 ]);
 
 // Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording:

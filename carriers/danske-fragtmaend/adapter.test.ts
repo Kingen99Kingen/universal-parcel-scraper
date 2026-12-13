@@ -268,6 +268,13 @@ describe('Danske Fragtmænd status vocabulary', () => {
   it('maps every code it recorded to the stage recorded for it', () => {
     for (const entry of statuses.entries as Entry[]) {
       if (!entry.code) continue;
+      if (!entry.stage) {
+        // A notice left out on purpose, such as the placeholder G02, has no stage of its own.
+        expect(statusMapAnswer({ carrier: 'danske-fragtmaend', providerCode: entry.code, description: entry.wording }).kind, entry.code)
+          .toBe('intentional_gap');
+        expect(danskeFragtmaendStage(entry.code, null, entry.wording), entry.code).toBeNull();
+        continue;
+      }
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.code).toBe(entry.stage);
       expect(danskeFragtmaendStage(entry.code, 2, entry.wording), entry.code).toEqual({ stage: entry.stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'danske-fragtmaend', providerCode: entry.code, description: entry.wording }), entry.code)

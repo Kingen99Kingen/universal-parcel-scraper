@@ -399,6 +399,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
       "note": "Colissimo's local sorting site handling the parcel, copied after its logistics platforms and before the round."
+    },
+    {
+      "wording": "In transit to final service provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "On its way to the courier that delivers."
+    },
+    {
+      "wording": "Delivery to final service provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The hand-over to the courier that delivers: a move, not out for delivery."
+    },
+    {
+      "wording": "Your parcel is transiting through our logistics platforms.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "Colissimo's logistics platforms, copied."
+    },
+    {
+      "wording": "Your parcel has been delivered in your letter box.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "Colissimo's delivery to the letter box, copied."
     }
   ]
 }

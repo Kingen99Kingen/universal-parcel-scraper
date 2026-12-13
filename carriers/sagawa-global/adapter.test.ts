@@ -250,7 +250,8 @@ describe('SGH Global Japan through SAGAWA OMS', () => {
 
   it('reads the rows newest first with their wall clocks, their codes and the places the codes name', () => {
     const result = parseSagawaOms(fixture('oms-in-transit'), ABROAD);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
+    // The US carrier's leg is in Sagawa's map, place and all.
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'EN ROUTE Example City CA US', last_update: null, last_update_local: '2026-05-12T10:41:07', expected_delivery: null });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       ['2026-05-12T10:41:07', '550', 'EN ROUTE Example City CA US', null, 'in_transit'],

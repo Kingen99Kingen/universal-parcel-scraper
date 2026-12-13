@@ -49,5 +49,6 @@ export function precisionStage(code: string, wording: string): ClassifiedWording
 
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? precisionMappedStage(code) : undefined),
-  gaps: [],
+  // A sort scan that names no sort ("NA"), written at the manifest's minute: no sign the parcel was scanned at all.
+  gaps: [{ code: 'SCANSORT_NA', note: 'A sort scan naming no sort, written with the manifest before any terminal scan: the parcel keeps the stage of the scan before it.' }],
 };

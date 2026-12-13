@@ -36,6 +36,11 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['160', 'in_transit'],
   ['74', 'in_transit'], // Missed its departure's cut-off; it leaves on the next.
   ['133', 'in_transit'], // LIBERADO DO POSTO FISCAL: released by a state tax checkpoint.
+  // A parcel from abroad, before its collection in Brazil: received at the destination airport, declared to customs on
+  // the import manifest, then cleared.
+  ['277', 'in_transit'], // CARGA RECEBIDA NO AEROPORTO DE DESTINO
+  ['328', 'customs'], // MANIFESTADA
+  ['462', 'in_transit'], // REMESSA DESEMBARAÇADA
   ['38', 'in_transit'], // REDESPACHADO CORREIO: handed to Correios, whose number the reply gives.
   ['127', 'in_transit'], // Transferência para ECT: on its way to Correios.
   ['106', 'in_transit'], // Handed to another carrier or a local partner for the delivery.

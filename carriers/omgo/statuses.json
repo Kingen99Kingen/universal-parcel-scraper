@@ -259,6 +259,20 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
       "note": "The last-mile carrier taking over a parcel the line has carried since China, after the hand-over to the delivery network, as Ecoscooting's map reads Cainiao's same wording: not the parcel's acceptance."
+    },
+    {
+      "wording": "Your shipment is out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13"
+    },
+    {
+      "wording": "Your shipment has arrived at sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13"
     }
   ]
 }

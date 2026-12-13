@@ -98,6 +98,10 @@
     {"wording": "Arrival to the destination airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The flight's landing at the destination's airport."},
     {"wording": "Votre colis est en cours de préparation par l'expéditeur. Il nous sera confié prochainement.", "language": "fr", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colis Privé's row, copied by the line, that the sender still prepares the parcel: Colis Privé holds its data only."},
     {"wording": "Votre colis est arrivé chez le partenaire d'expédition.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colis Privé's row, copied by the line, that the parcel reached its forwarding partner abroad."},
-    {"wording": "Votre colis est en transit vers Colis Privé", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colis Privé's row, copied by the line, that the parcel is on its way to Colis Privé."}
+    {"wording": "Votre colis est en transit vers Colis Privé", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colis Privé's row, copied by the line, that the parcel is on its way to Colis Privé."},
+    {"wording": "包裹清关中(中文:包裹清关中)", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel in the destination's customs, days after its flight took off, with the same Chinese in brackets."},
+    {"wording": "Parcel arrived at CTT warehouse in Spain. Warehouse backlog, sorting pending, please wait patiently for delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "CTT's warehouse in Spain taking the parcel in, its sorting held up by a backlog: on its way."},
+    {"wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's delivering post office, hours before its round."},
+    {"wording": "Delivered, Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's delivery into a parcel locker at the address, with its sentence after the arrow."}
   ]
 }

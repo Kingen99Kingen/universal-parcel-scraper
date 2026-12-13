@@ -4,9 +4,14 @@ import { subStatusStage } from '../../providers/seventeentrack/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const key = (code: string | null, wording: string) => JSON.stringify([code, wording]);
+const ENTRIES = statuses.entries as readonly { code?: string; wording: string; stage?: string; note?: string }[];
 // The rows seen, by their sub-status and `normalizeStatusWording` wording.
-const ROWS = new Map<string, Stage>((statuses.entries as readonly { code?: string; wording: string; stage: string }[])
+const ROWS = new Map<string, Stage>(ENTRIES.filter((entry) => entry.stage)
   .map((entry) => [key(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.stage as Stage]));
+// Rows recorded without a stage: notices that move nothing.
+const NOTICES = ENTRIES.filter((entry) => !entry.stage)
+  .map((entry) => ({ ...(entry.code ? { code: entry.code } : {}), wording: normalizeStatusWording(entry.wording), note: entry.note! }));
+const NOTICE_KEYS = new Set(NOTICES.map((notice) => key(notice.code ?? null, notice.wording)));
 
 /** 17TRACK's code: BestFulfill repeats "InfoReceived" after its underscore. */
 const subCode = (code: string): string => (code === 'InfoReceived_InfoReceived' ? 'InfoReceived' : code);
@@ -22,6 +27,7 @@ const subCode = (code: string): string => (code === 'InfoReceived_InfoReceived' 
 export function bestfulfillStage(code: string | null, wording: string): ClassifiedWording | null {
   const seen = ROWS.get(key(code, normalizeStatusWording(wording)));
   if (seen) return { stage: seen, source: 'carrier_map' };
+  if (NOTICE_KEYS.has(key(code, normalizeStatusWording(wording)))) return null;
   const worded = classifyWording(wording, 'pending');
   const coded = code ? subStatusStage(subCode(code), worded.source === 'none' ? 'pending' : worded.stage, wording) : undefined;
   // A customs code on a scan that says customs is done ("customs cleared") yields to the wording.
@@ -34,5 +40,5 @@ export const statusMap: CarrierStatusMap = {
     const staged = bestfulfillStage(code, wording);
     return staged?.source === 'carrier_map' ? staged.stage : undefined;
   },
-  gaps: [],
+  gaps: NOTICES,
 };

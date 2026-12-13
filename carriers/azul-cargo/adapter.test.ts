@@ -92,6 +92,9 @@ describe('Azul Cargo Express tracking page', () => {
     ]);
     expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Encomenda enviada , ABCDE' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Example note , ABCDE' })).toEqual({ kind: 'unknown' });
+    // A row stored with its terminal still in the wording.
+    expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Saída do voo , Aeroporto Exemplo/RN - XXX' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Example note , Aeroporto Exemplo/RN - XXX' })).toEqual({ kind: 'unknown' });
   });
 
   it('reads an airport after the wording as the terminal, so the scan is staged by its wording there', () => {

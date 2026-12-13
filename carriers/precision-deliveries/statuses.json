@@ -15,6 +15,7 @@
     {"code": "AMZ_DELIVERY_D1_SP", "wording": "Delivered - Safe location", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"code": "AMZ_DELIVERY_D1_SP", "wording": "Livré - emplacement sûr", "stage": "delivered", "language": "fr", "confirmedBy": "live", "note": "French wording of Delivered - Safe location."},
     {"code": "AMZ_DELIVERY_D1_LX", "wording": "Delivered - Mailroom/Mailbox", "stage": "delivered", "language": "en", "confirmedBy": "live"},
-    {"code": "AMZ_DELIVERY_D1_LX", "wording": "Livré – Salle de courrier/boîte aux", "stage": "delivered", "language": "fr", "confirmedBy": "live", "note": "French wording of Delivered - Mailroom/Mailbox, cut short by the service."}
+    {"code": "AMZ_DELIVERY_D1_LX", "wording": "Livré – Salle de courrier/boîte aux", "stage": "delivered", "language": "fr", "confirmedBy": "live", "note": "French wording of Delivered - Mailroom/Mailbox, cut short by the service."},
+    {"code": "SCANSORT_NA", "wording": "ScanSort - NA", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A sort scan naming no sort, written at the manifest scan's minute before any terminal scan: left without a stage, the parcel keeps the stage of the scan before it."}
   ]
 }

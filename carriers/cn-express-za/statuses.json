@@ -16,6 +16,8 @@
       "note": "Its detail says the parcel is on the courier's vehicle." },
     { "code": null, "wording": "Delivery Success", "stage": "delivered", "language": "en", "confirmedBy": "live" },
     {"code": null, "wording": "Your parcel is currently at our sorting hub in … and will depart to the delivery destination on the next available linehaul.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A detail-only row naming the hub: the parcel waits there for its linehaul to the delivery depot."},
-    {"code": null, "wording": "Your parcel is currently in transit between our … and … depots.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A detail-only row naming the two depots of the linehaul."}
+    {"code": null, "wording": "Your parcel is currently in transit between our … and … depots.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A detail-only row naming the two depots of the linehaul."},
+    {"code": null, "wording": "Arrive at Delivery Depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The status of a row whose detail names the delivery depot that received the parcel, read before the detail: the last leg, before the round."},
+    {"code": null, "wording": "Delivery Abnormal: The courier attempted delivery but was unable to locate the consignee.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A round that could not find the recipient, read with its detail, since the status alone covers other problems."}
   ]
 }

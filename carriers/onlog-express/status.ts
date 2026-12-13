@@ -21,7 +21,19 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['BIPE DE RECEBIMENTO', 'in_transit'],
   ['BIPE DE SAÍDA PARA ENTREGA', 'out_for_delivery'],
   ['ASSINATURA DE ENCOMENDA', 'delivered'],
+  // The logistics operator's own scans after the hand-over: the parcel measured and checked, each transfer between its
+  // bases started and finished, its collection from the last base for the delivery, then the delivery.
+  ['VOLUMETRIZADO', 'in_transit'],
+  ['CONFERIDO', 'in_transit'],
+  ['TRANSFERÊNCIA INICIADA', 'in_transit'],
+  ['TRANSFERÊNCIA FINALIZADA', 'in_transit'],
+  ['RETIRADO', 'in_transit'],
+  ['ENTREGUE', 'delivered'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
+
+// The parcel's data sent to the logistics operator at the hand-over, in the same minute: it moves nothing.
+const INTEGRATION_NOTE = "The parcel's data sent to the logistics operator at the hand-over: it moves nothing, so the parcel keeps the stage of the scan before it.";
+const GAPS = ['INTEGRAÇÃO INICIADA', 'ARQUIVO INTEGRADO'].map((wording) => ({ wording: normalizeStatusWording(wording), note: INTEGRATION_NOTE }));
 
 export function onlogExpressMappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(normalizeStatusWording(wording));
@@ -35,6 +47,6 @@ export function onlogExpressStage(wording: string): ClassifiedWording | null {
 
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => code ? undefined : onlogExpressMappedStage(wording),
-  gaps: [],
+  gaps: GAPS,
   wholeWording: true,
 };

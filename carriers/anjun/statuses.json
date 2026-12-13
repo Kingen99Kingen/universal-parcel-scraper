@@ -76,6 +76,7 @@
     {"code": "customs_fastener", "stage": "customs", "confirmedBy": "bundle", "note": "Held by customs. A code Anjun Express's tracking page's script names; not seen in a reply."},
     {"code": "signed", "stage": "delivered", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
     {"code": "return_completed", "stage": "returned", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
-    {"code": "problem", "stage": "exception", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."}
+    {"code": "problem", "stage": "exception", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
+    {"code": "security_anomaly", "wording": "Fiscalização Raio X", "language": "pt", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Brazil's X-ray screening at the courier's warehouse after the landing, before the bonded warehouse: a customs check filed under this code, not an anomaly found."}
   ]
 }

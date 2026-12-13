@@ -80,10 +80,17 @@ const MISROUTED = /:\s*pacote n[aã]o pertence [aà] base\b/i;
  */
 const ROUND = /\bsaiu para entrega\b/i;
 
+/**
+ * `security_anomaly` also files Brazil's X-ray screening at the courier's warehouse ("Fiscalização Raio X"), a customs
+ * check after the landing and before the bonded warehouse, not an anomaly found.
+ */
+const XRAY = /^fiscaliza[cç][aã]o raio[ -]?x$/i;
+
 /** The stage a scan's wording gives over its code's. */
 function wordingStage(code: string, wording: string): Stage | undefined {
   const key = anjunCodeKey(code);
   if (key === 'delivery_failed' && MISROUTED.test(wording)) return 'in_transit';
+  if (key === 'security_anomaly' && XRAY.test(wording.trim())) return 'customs';
   if (key === 'delivering' && ROUND.test(wording)) return 'out_for_delivery';
   return undefined;
 }

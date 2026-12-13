@@ -165,6 +165,15 @@
       "note": "GOFO's label, relayed under SRRF3P. Read by its wording: the code has been seen with this step alone."
     },
     {
+      "code": "DMLMEX",
+      "wording": "Delivery failed Note: The delivery could not be completed during this attempt.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "GOFO's failed round after its out-for-delivery, with its note after the first sentence. Read by its wording: the code may carry other exceptions."
+    },
+    {
       "wording": "Loaded on Vehicle",
       "language": "en",
       "stage": "in_transit",

@@ -691,8 +691,11 @@ describe('status map answers', () => {
     expect(answer('spring-gds', '9/undelivered', 'Undeliverable item, has been returned to shipper')).toEqual(mapped('returned'));
     // An international scan reads no domestic label, and an unknown category stays open.
     expect(answer('spring-gds', '9/future category', 'Driver is en route')).toEqual(unknown);
-    // A scan stored with its number alone keeps no category.
-    expect(answer('spring-gds', '37', 'Shipment delivered')).toEqual(unknown);
+    // A scan stored with its number alone keeps no category: it reads only as a domestic label, such as PostNL's delivery
+    // (observation code I01) and the parcel locker's notice after it (J23).
+    expect(answer('spring-gds', '1233', 'Synthetic wording')).toEqual(unknown);
+    expect(answer('spring-gds', '37', 'Shipment delivered')).toEqual(mapped('delivered'));
+    expect(answer('spring-gds', 'J23', 'Shipment can be collected at the parcel locker')).toEqual(mapped('ready_for_pickup'));
   });
 
   it("answers Spring GDS by the domestic labels PostNL keeps for its analytics: the pre-advice, the postage check, the weighing abroad and a round's sort", () => {
@@ -716,6 +719,8 @@ describe('status map answers', () => {
     expect(answer('amazon-shipping', 'Undeliverable', 'Undeliverable')).toEqual(mapped('exception'));
     expect(answer('amazon-shipping', 'Rejected', 'Shipment exception')).toEqual(unknown);
     expect(answer('amazon-shipping', null, 'Amazon Shipping update')).toEqual(unknown);
+    // A customer's change to the shipment moves nothing.
+    expect(answer('amazon-shipping', 'CustomerUpdate', 'Updated by the customer')).toEqual(gap);
   });
 
   it("answers Australia Post by its event code, and a delivery by the wording the adapter gives it", () => {
@@ -2447,7 +2452,7 @@ describe('declared status maps', () => {
     'sentral-cargo', 'shipgce', 'sway', 'tamex', 'tig-freight', 'tiui', 'uof-express', 'usea-express', 'velocity-express-in', 'wangjing-3cq',
     'x-trac', 'xindus', 'magnum-transportation', 'international-bridge', 'peru-box-air', 'postplus', 'tdv-group', 'oxperta-express',
     'go-rush',
-    'annto',
+    'annto', 'airmia',
     'max-express-ae', 'ddu-express',
     'aics', 'khubani-air-pack', 'horche-global', 'jingshengxin',
     'collicare', 'samus', 'pigeon-express', 'transpress', 'credifin', 'gle-colombia', 'dimex', 'nord-wheel', 'cargo-partner',

@@ -1,4 +1,20 @@
 {
   "carrier": "17post",
-  "entries": []
+  "entries": [
+    {"wording": "order information received by shipper", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The order's data, weeks before the warehouse has the parcel."},
+    {"wording": "Received in Shenzhen Warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "17Post's Shenzhen warehouse receiving the parcel: the first scan with the parcel in hand."},
+    {"wording": "Left Shenzhen Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11"},
+    {"wording": "Shipment Finalised", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The export shipment closed after the warehouse's departure, in the minute its documents are prepared."},
+    {"wording": "Documentation Prepared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11"},
+    {"wording": "Arrived in HKG", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel reaching Hong Kong for its flight."},
+    {"wording": "handover to the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11"},
+    {"wording": "Waiting for flight arrangements", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel waiting at the airport for a flight, after the hand-over to the airline."},
+    {"wording": "In Transit to Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11"},
+    {"wording": "Flight departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11"},
+    {"wording": "During flight transfer", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel changing flights on the way."},
+    {"wording": "Flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11"},
+    {"wording": "Customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The import clearance, days after the landing and before the destination's facility."},
+    {"wording": "Arrived at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11"},
+    {"wording": "Arrived Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11"}
+  ]
 }

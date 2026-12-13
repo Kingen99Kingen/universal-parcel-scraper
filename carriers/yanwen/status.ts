@@ -207,6 +207,27 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // A last-mile partner's sorting centre taking the parcel in on its way back, weeks after its "will be returned to its
   // origin": a return under way, not yet with the shipper.
   ['Your return shipment arrived at sorting center', { status: 'exception', stage: 'exception' }],
+  // That notice itself, after the partner's failed attempts: the return starts, the parcel is not back yet.
+  ['Your shipment will be returned to its origin', { status: 'exception', stage: 'exception' }],
+  // A line's intake row, written in the second of Yanwen's pickup scan: in Yanwen's hands, not moved yet.
+  ['Shipment Data Uploaded', { status: 'in_transit', stage: 'accepted' }],
+  // A line's own rows through a transit country to the last mile, after the release at the destination port.
+  ['Arrived in transit country/region.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Leaving transit country/regio.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Received by local delivery company.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at local delivery center.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Out for delivery.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Arrived at Destinated Airport', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at customs clearance warehouse', { status: 'in_transit', stage: 'customs' }],
+  // The last mile's intake after the batch delivery to it, Canada Post's arrival after its departure, DHL's parcel centre
+  // after the release, and the US hand-over to USPS.
+  ['Received at Local Delivery Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item arrived', { status: 'in_transit', stage: 'in_transit' }],
+  ['The shipment has been processed in the parcel center of origin', { status: 'in_transit', stage: 'in_transit' }],
+  ['Depature Scan: Enroute to USPS', { status: 'in_transit', stage: 'in_transit' }],
+  // A last mile's failed attempts, its reason written after its headline repeated, and with no access to the door.
+  ['Delivery attempt unsuccessful.Delivery attempt unsuccessful.Recipient not at home', { status: 'exception', stage: 'failed_attempt' }],
+  ['Attempted Delivery,Unable to access', { status: 'exception', stage: 'failed_attempt' }],
   // A leg into Canada. Yanwen's terminal tenders the parcel to the line-haul minutes after its
   // outbound scan, before the export release, so the tender is no delivery round. Then the
   // release from customs, the partner's arrival and the delivering carrier's intake, terminals and way between them,
@@ -267,6 +288,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Out for Delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // The same round naming the hour the courier expects to deliver by, listed as "…".
   ['Out for Delivery, Expected Delivery by …', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Out for Delivery, Expected Delivery Between …', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // A destination post's round, then the card it left after missing the recipient, saying where to collect the item.
+  ['Item out for delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Notice card left indicating where and when to pick up item', { status: 'exception', stage: 'failed_attempt' }],
   // A destination courier's transit hub, its delivery task and its sorting, after the import release and the pickup at
   // the destination port, and Poste Italiane's first scan after Yanwen's batch handover: the journey going on.
   ['ARRIVE TRANSITHUB', { status: 'in_transit', stage: 'in_transit' }],
@@ -387,10 +412,11 @@ function relayedStatus(description: string): ClassifiedStatus | undefined {
   return stage ? { status: languageStageStatus(stage), stage } : undefined;
 }
 
-// A courier's round can name the hour it expects to deliver by: "Out for Delivery, Expected Delivery by 9:00pm". The map
-// lists it as "…".
+// A courier's round can name the hour it expects to deliver by, or between: "Out for Delivery, Expected Delivery by 9:00pm",
+// "Out for Delivery, Expected Delivery Between 2:00pm and 6:00pm". The map lists each as "…".
 const DELIVERY_BY = /^(out for delivery, expected delivery by )(?:…|\d{1,2}:\d{2} ?[ap]m)$/;
-const keyed = (normalized: string): string => normalized.replace(DELIVERY_BY, '$1…');
+const DELIVERY_BETWEEN = /^(out for delivery, expected delivery between )(?:…|\d{1,2}:\d{2} ?[ap]m and \d{1,2}:\d{2} ?[ap]m)$/;
+const keyed = (normalized: string): string => normalized.replace(DELIVERY_BY, '$1…').replace(DELIVERY_BETWEEN, '$1…');
 
 // GOFO's European delivery scans say whether a PIN was used and give a door
 // number. The wording keeps both; the stage is read without them.
@@ -423,6 +449,8 @@ const NOTICES = new Map([
   ['Forsendelse er oprettet, afventer registrering', "DAO's order in Danish, written before the parcel leaves China, like Shipment created: not a scan, so it keeps the stage the parcel already had."],
   ['Initial item information received', "A delivering post's record of the item's data reaching it, relayed between Yanwen's export scans with \"In Transit\" as its place: not a scan, so it keeps the stage the parcel already had."],
   ['EXPECTED DELIVERY DATE UPDATED', "A delivering post's new delivery estimate, relayed with its hub as the place while Yanwen still has the parcel in China: not a scan, so it keeps the stage the parcel already had."],
+  ['We are aware of your parcel and are waiting for the sender to hand it over to us.', "A last mile's record of the parcel's data, relayed in the minute of Yanwen's data entry after its pickup: not a scan, so it keeps the stage the parcel already had."],
+  ['DELIVERY MAY BE DELAYED', "A delivering partner's warning that the delivery may be late, relayed between its scans: it moves nothing, so it keeps the stage the parcel already had."],
 ].map(([wording, note]) => [normalizeStatusWording(wording!), note!]));
 
 /** Whether a scan is its country's code alone ("UA."), without words: it names no stage. */

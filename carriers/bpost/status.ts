@@ -38,6 +38,9 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
   // The item stays at the distribution center, off every delivery round, until the information
   // it lacks is found: a hold the recipient should see, not a step in transit.
   "Item arrived at the distribution center - Item can't be assigned to a delivery round - missing information": { status: 'exception', stage: 'exception' },
+  // The sorting center's machines cannot sort the item on the address it carries: it waits for the address to be
+  // worked out by hand, a problem until a later sort scan.
+  "Item arrived at the sorting center - Item can't be sorted - missing / wrong information": { status: 'exception', stage: 'exception' },
   // The post abroad could not deliver to the address it was given, and sent the item back to
   // Landmark Global, bpost's cross-border network: the item is on its way back.
   'Irregularity item : problem address': { status: 'exception', stage: 'exception' },

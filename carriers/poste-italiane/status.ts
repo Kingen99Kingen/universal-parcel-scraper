@@ -77,6 +77,11 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
       ? { status: 'exception', stage: 'failed_attempt' }
       : { status: 'in_transit', stage: 'in_transit' };
   }
+  // The international processing centre's checks for the customs release, which "completata la fase di verifica per lo
+  // svincolo" ends.
+  if (value.startsWith('sono in corso verifiche presso il centro di lavorazione internazionale per lo svincolo')) {
+    return { status: 'in_transit', stage: 'customs' };
+  }
   // Held at customs: the papers for the clearance are incomplete, and the recipient is to be contacted for them.
   if (value.startsWith('da verifiche presso il centro di lavorazione internazionale la documentazione per lo svincolo risulta incompleta')) {
     return { status: 'exception', stage: 'customs' };

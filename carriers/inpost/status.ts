@@ -47,6 +47,8 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   'LMD.9015': { status: 'exception', stage: 'failed_attempt' },
   // "Delivery impossible", hours after the round left with the parcel.
   'LMD.9016': { status: 'exception', stage: 'failed_attempt' },
+  // "Failed delivery attempt" on the evening of a round; the next round delivers.
+  'LMD.9017': { status: 'exception', stage: 'failed_attempt' },
   'LMD.9014': { status: 'exception', stage: 'returned' },
   // A parcel whose locker is full waits in a nearby one for the same code
   // (LMD.9012). Once that storage expires (LMD.3009), InPost takes it back to

@@ -78,7 +78,7 @@ describe('Chit Chats tracking adapter', () => {
         { local_time: '2026-03-10T09:12:00', description: 'Accepted at USPS Facility', location: 'LAKESIDE, WA', provider_code: 'in_transit',
           stage: 'accepted', stage_source: 'wording:language' },
         { local_time: '2026-03-09T17:45:00', description: 'Shipping Label Created', location: 'LAKESIDE, WA', provider_code: 'pre_transit',
-          stage: 'registered', stage_source: 'wording:language' },
+          stage: 'registered', stage_source: 'carrier_map' },
         { time: '2026-03-09T16:29:51.551-07:00', description: 'In transit', provider_code: 'in_transit', stage: 'in_transit', stage_source: 'carrier_map' },
         { time: '2026-03-09T08:51:58.990-07:00', description: 'Departed from Chit Chats facility', provider_code: 'in_transit', stage: 'in_transit',
           stage_source: 'carrier_map' },

@@ -620,6 +620,15 @@
       "note": "Official routes opCode 70 with this remark, after the day's delivery round: a failed attempt whatever its reason's group."
     },
     {
+      "code": "70",
+      "wording": "The shipment cannot be delivered (due to vacant number of the customer), it is being dealt with and pending for second delivery",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "Official routes opCode 70 with this remark, after the hand-over to the round: the courier could not reach the recipient, whose phone number is vacant, and a second delivery follows."
+    },
+    {
       "code": "77",
       "wording": "The shipment is queuing up for flight resources，please wait patiently",
       "stage": "in_transit",

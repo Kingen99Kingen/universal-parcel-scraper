@@ -215,6 +215,12 @@ describe('Take Send status vocabulary', () => {
         continue;
       }
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+      if (!entry.stage) {
+        expect(takesendStage(entry.wording), entry.wording).toBeNull();
+        expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: entry.wording }), entry.wording)
+          .toMatchObject({ kind: 'intentional_gap' });
+        continue;
+      }
       expect(takesendStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
     expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
@@ -225,6 +231,11 @@ describe('Take Send status vocabulary', () => {
     for (const description of ['Arrive attransit country or district.', 'Arrived processing center', 'Parcel outbound from transit facility']) {
       expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // A sea-freight line's rows read the same on any day: the sailing is transit, a new sailing forecast a notice.
+    expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: '3/4已开船，预计4/15到港，具体以实际到港为准' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: '大船晚靠 预计3/4开船 4/15到港' }))
+      .toMatchObject({ kind: 'intentional_gap' });
   });
 });
 

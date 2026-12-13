@@ -48,6 +48,7 @@
     {"wording": "Arrived at origin facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The line's facility of origin taking the parcel in, after its pickup from the sender."},
     {"wording": "Departed from sort facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The sorting facility sending the parcel on."},
     {"wording": "Shipiment is in transit to next facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "On the way to the next facility, spelt as the line writes it."},
-    {"wording": "Release of goods for export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Export customs releasing the goods after the sorting facility's departure: the parcel goes on."}
+    {"wording": "Release of goods for export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Export customs releasing the goods after the sorting facility's departure: the parcel goes on."},
+    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The flight's departure after the export release."}
   ]
 }

@@ -20,6 +20,7 @@
     { "code": "Received", "wording": "swa_rex_arrived_at_final_hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Amazon's tracker reads it 'Package arrived at the final hub/delivery station'; the scan reads 'Arrived at delivery center', or 'Arrived at sorting center'. Right after the label it is the acceptance: a parcel its seller brought there has no pickup scan." },
     { "code": "TRACKING_ID_NOT_FOUND / INVALID_TRACKING_ID", "confirmedBy": "fixture", "firstSeen": "2026-09-10", "note": "Error code, not a stage: HTTP 200 body meaning the id is unknown. Reported as not found." },
     { "code": "SHIPMENT_OLDER_THAN_SUPPORTED_AGE", "confirmedBy": "fixture", "firstSeen": "2026-09-10", "note": "Error code, not a stage: the shipment exists but its history is past the retention limit. The accompanying IN_TRANSIT summary is a placeholder and is deliberately not mapped." },
-    { "code": "any other status", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "Left unmapped: the shipment falls back to the newest event that does classify, and is reported as unknown if none does." }
+    { "code": "any other status", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "Left unmapped: the shipment falls back to the newest event that does classify, and is reported as unknown if none does." },
+    { "code": "CustomerUpdate", "wording": "Updated by the customer", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A customer's change to the shipment (swa_rex_detail_updated_by_customer), not a movement: the adapter gives its row the stage of the scan before it." }
   ]
 }

@@ -14,6 +14,9 @@
     {"code": "2006", "wording": "The flight arrived at the destination port", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "2008", "wording": "Arrive at the destination and clear the customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "The destination's clearance starts; its release comes as 2003 a little later."},
     {"code": "3099", "wording": "Delivery to local courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed to the line that delivers in the destination country."},
-    {"code": "3001", "wording": "Accepted by last-mile carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The line's first scan; the line's own tracker follows the parcel from there."}
+    {"code": "3001", "wording": "Accepted by last-mile carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The line's first scan; the line's own tracker follows the parcel from there."},
+    {"code": "2007", "wording": "Import clearance start", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "The import clearance starting the day after the landing, before 2008."},
+    {"wording": "Electronic notification of order creation received.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A partner line's order data, without a scan code, days before Suhu has the parcel."},
+    {"wording": "Item has been collected", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A partner line collecting the parcel, without a scan code, hours after Suhu's sorting centre sent it out: not the parcel's acceptance."}
   ]
 }

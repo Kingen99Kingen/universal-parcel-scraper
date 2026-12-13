@@ -41,6 +41,7 @@ import { statusMap as estelarExpress } from '../../carriers/estelar-express/stat
 import { statusMap as paqueteriaVencedor } from '../../carriers/paqueteria-vencedor/status.js';
 import { statusMap as aHartrodt } from '../../carriers/a-hartrodt/status.js';
 import { statusMap as airEuropaCargo } from '../../carriers/air-europa-cargo/status.js';
+import { statusMap as airmia } from '../../carriers/airmia/status.js';
 import { statusMap as airzeta } from '../../carriers/airzeta/status.js';
 import { statusMap as asianaCargo } from '../../carriers/asiana-cargo/status.js';
 import { statusMap as navlungo } from '../../carriers/navlungo/status.js';
@@ -143,6 +144,7 @@ import { statusMap as longtengus } from '../../carriers/longtengus/status.js';
 import { statusMap as yijiangky } from '../../carriers/yijiangky/status.js';
 import { statusMap as sengiExpress } from '../../carriers/sengi-express/status.js';
 import { statusMap as seventeenFeia } from '../../carriers/17feia/status.js';
+import { statusMap as seventeenPost } from '../../carriers/17post/status.js';
 import { statusMap as twoGo } from '../../carriers/2go/status.js';
 import { statusMap as fourSeventyTwo } from '../../carriers/4-72/status.js';
 import { statusMap as fourAExpress } from '../../carriers/4a-express/status.js';
@@ -1853,6 +1855,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'china-airlines-cargo': chinaAirlinesCargo,
   'air-india-cargo': chinaAirlinesCargo,
   'air-arabia-cargo': airArabiaCargo,
+  airmia,
   airzeta,
   'asiana-cargo': asianaCargo,
   'srilankan-cargo': srilankanCargo,
@@ -1962,7 +1965,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
 
   'direct-freight-express': directFreightExpress, 'disu-logistics': disuLogistics,
   'qatar-post': qatarPost, qlgj, qqwy, qyun, 'nepal-post': nepalPost, 'wp-ground': wpGround, 'logistics-solution': logisticsSolution, 'quick-fort': quickFort, pasarex, 'russian-post': russianPost, 'surat-kargo': suratKargo,
-  '17feia': seventeenFeia, '2go': twoGo, '4-72': fourSeventyTwo, '4a-express': fourAExpress, '4sides': fourSides, '5post': fivePost, '7hours-express': sevenHoursExpress, '99minutos': ninetynineMinutos,
+  '17feia': seventeenFeia, '17post': seventeenPost, '2go': twoGo, '4-72': fourSeventyTwo, '4a-express': fourAExpress, '4sides': fourSides, '5post': fivePost, '7hours-express': sevenHoursExpress, '99minutos': ninetynineMinutos,
   'aaa-cooper': aaaCooper, 'a-duie-pyle': aDuiePyle, 'a-tu-hora-express': aTuHoraExpress, 'a1-post': a1Post, 'ab-courier': abCourier, 'abf-freight': abfFreight, accufrate, 'aci-express-kr': aciExpressKr,
   'acs-courier': acsCourier, 'aex-paraguay': aexParaguay, afimex, 'airpak-express': airpakExpress, airroad, 'latam-cargo': latamCargo, 'ait-worldwide': aitWorldwide, ajex,
   'algerie-poste': algeriePoste, aliexpress, 'allegro-one': allegroOne, alphastline, 'am-home-delivery': amHomeDelivery, 'amalgamated-distribution': amalgamatedDistribution, 'amazon-shipping': amazonShipping, 'american-west-express': americanWestExpress, 'custom-companies': customCompanies, amerijet, ampm, 'an-post': anPost, 'anc-delivers': ancDelivers,

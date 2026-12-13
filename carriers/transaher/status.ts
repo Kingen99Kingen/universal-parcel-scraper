@@ -18,6 +18,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
 
 // A note to agree a day and time to unload with the recipient: it moves nothing.
 const APPOINTMENT = 'pedir dia y hora descarga';
+// A note marking the delivery as a priority one, the morning after the registration: it moves nothing.
+const PRIORITY = 'entrega prioritaria';
 
 /** The stage Transaher's own wording gives a situation or summary status. */
 export function transaherMappedStage(wording: string): Stage | undefined {
@@ -28,7 +30,7 @@ export function transaherMappedStage(wording: string): Stage | undefined {
 export function transaherStage(wording: string): ClassifiedWording | null {
   const mapped = transaherMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (normalizeStatusWording(wording) === APPOINTMENT) return null;
+  if ([APPOINTMENT, PRIORITY].includes(normalizeStatusWording(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -38,5 +40,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : transaherMappedStage(wording)),
   gaps: [
     { wording: APPOINTMENT, note: 'A note to agree a day and time to unload with the recipient; it moves nothing.' },
+    { wording: PRIORITY, note: 'A note marking the delivery as a priority one, the morning after the registration; it moves nothing.' },
   ],
 };

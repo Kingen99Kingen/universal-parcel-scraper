@@ -10,14 +10,15 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // ("…转运场清仓滞留中"), held until its next departure, and ADVANCE_NOTICE the courier on the round phoning the
 // recipient to settle the delivery ("快递员…已电话联系收货人确认派送事宜"). MANAGER_ASSIGN hands the parcel to the courier who delivers it that day
 // ("快件交给…，今日将为您派送"), hours before the round's own SENT_SCAN. APPT_REDELIVER is a redelivery booked for the day
-// it names ("预计…为您派送，如有疑问可联系派送部门电话"): the parcel waits for that round.
+// it names ("预计…为您派送，如有疑问可联系派送部门电话"): the parcel waits for that round. LDP_TRACK_DELIVER is the cross-border
+// line's partner abroad on its round ("派送,【Parcel is out for delivery 外出派送】").
 const CODES = new Map<string, Stage>([
   ['ORDER', 'registered'], ['HAS_BILLING', 'registered'], ['SHOUTCAR', 'registered'], ['GOT', 'accepted'], ['PU_PICKUP_SUCCESS', 'accepted'],
   ['LH_DEPART', 'in_transit'], ['LH_ARRIVE', 'in_transit'], ['ZH_ARRIVAL', 'in_transit'], ['ZH_DEPARTURE', 'in_transit'],
   ['DEPARTURE', 'in_transit'], ['ARRIVAL', 'in_transit'], ['LOAD_SCAN', 'in_transit'], ['TRANSPORT', 'in_transit'], ['CLEAR', 'in_transit'],
   ['COMPLETEEXPORTCLEAR', 'in_transit'], ['CC_IM_SUCCESS', 'in_transit'], ['FLIGHT_DEPARTURE', 'in_transit'], ['APPT_REDELIVER', 'in_transit'],
   ['IMPORT_CLEARANCE', 'customs'], ['EXPORT_CLEARANCE', 'customs'], ['CUSTOMS_INSPECTION', 'customs'], ['ARRIVAL_CLEARANCE', 'customs'],
-  ['SENT_SCAN', 'out_for_delivery'], ['MANAGER_ASSIGN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['ADVANCE_NOTICE', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'],
+  ['SENT_SCAN', 'out_for_delivery'], ['MANAGER_ASSIGN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['ADVANCE_NOTICE', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'], ['LDP_TRACK_DELIVER', 'out_for_delivery'],
   ['SIGN', 'delivered'], ['SIGNED', 'delivered'], ['STA_SIGN', 'delivered'], ['ALREADY_SIGN', 'delivered'], ['CONFIRM_SIGNED', 'delivered'],
   ['ALREADY_CANCELLED', 'exception'],
 ]);
@@ -31,6 +32,10 @@ const CROSS_BORDER_TRANSIT = /^(?:国内|目的区域)?运输中[,，]/u;
 // IMPORT_CLEARANCE also carries the release ("进口清关放行", cleared and on to the sorting centre), which ends customs.
 const IMPORT_RELEASE = /^进口清关放行(?:[,，]|$)/u;
 
+// FLIGHT_ARRIVAL is a cross-border parcel's flight landing. Landing at the destination "pending clearance" (清关中) starts
+// the import clearance; another landing is a step on the way.
+const PENDING_CLEARANCE = /清关中|pending clearance/iu;
+
 // ERROR also carries the delivery put off to a time agreed with the recipient ("已与客户预约，更改收派时间：…"):
 // no attempt at the door, the parcel waits for the new round.
 const RESCHEDULED = /^已与客户预约[,，]更改收派时间/u;
@@ -39,6 +44,7 @@ function mapped(code: string, wording: string): Stage | undefined {
   const value = wording.trim();
   if (code === 'IMPORT_CLEARANCE' && IMPORT_RELEASE.test(value)) return 'in_transit';
   if (code === 'ERROR' && RESCHEDULED.test(value)) return 'in_transit';
+  if (code === 'FLIGHT_ARRIVAL') return PENDING_CLEARANCE.test(value) ? 'customs' : 'in_transit';
   return CODES.get(code) ?? (code === 'CROSSBORDERDELIVER' && CROSS_BORDER_TRANSIT.test(value) ? 'in_transit' : undefined);
 }
 

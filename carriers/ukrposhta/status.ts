@@ -16,11 +16,17 @@ const CODES: Record<string, ClassifiedStatus> = {
   '29300': { status: 'in_transit', stage: 'in_transit' }, // Out of a sorting centre in the destination country.
   '24100': { status: 'in_transit', stage: 'in_transit' }, // Held at the outward office of exchange after customs returned it.
   '29500': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  // Abroad, the item waiting for the recipient at a collection point.
+  '29700': { status: 'in_transit', stage: 'ready_for_pickup' },
   '31200': { status: 'exception', stage: 'exception' },
   // Sent on to another branch at the recipient's request, between logistics centres.
   '31300': { status: 'in_transit', stage: 'in_transit' },
   // The round found nobody in: the delivering post holds the item and notifies the addressee.
   '35300': { status: 'exception', stage: 'failed_attempt' },
+  // Abroad, the destination post sending an unclaimed item back: the return starts, as with 31200.
+  '35500': { status: 'exception', stage: 'exception' },
+  // The destination post receiving the container the item travels in, minutes before it accepts the item.
+  '4001': { status: 'in_transit', stage: 'in_transit' },
   '4006': { status: 'in_transit', stage: 'in_transit' },
   '4014': { status: 'in_transit', stage: 'in_transit' },
   '4021': { status: 'in_transit', stage: 'in_transit' },

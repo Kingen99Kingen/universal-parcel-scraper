@@ -67,7 +67,7 @@ describe('e-Cargo tracker', () => {
       expect(statusMapAnswer({ carrier: 'e-cargo', providerCode: entry.code, description: entry.wording.toLowerCase() }))
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }
-    expect(eCargoStage(null, 'Order details received')).toEqual({ stage: 'registered', source: 'wording:language' });
+    expect(eCargoStage(null, 'Shipment details received')).toEqual({ stage: 'registered', source: 'wording:language' });
     expect(eCargoStage(null, 'Synthetic note')).toBeNull();
   });
 });

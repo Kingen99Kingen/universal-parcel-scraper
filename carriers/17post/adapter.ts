@@ -2,25 +2,14 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { classifyWording, type ClassifiedWording } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { normalizeKingtransNumber, readKingtrans, type KingtransTenant } from '../yinghui/kingtrans.js';
+import { seventeenPostStage, statusMap } from './status.js';
 
 /** 17Post's tenant of the Kingtrans platform, over HTTPS. */
 export const ORIGIN = 'https://17post.kingtrans.cn';
 
-/**
- * No 17Post row has been seen, so the carrier has no wordings of its own: a row is staged by the
- * shared wording rules, and one they do not read has no stage.
- */
-const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
-function stage(description: string): ClassifiedWording | null {
-  const worded = classifyWording(description, 'in_transit');
-  return worded.source !== 'none' ? worded : null;
-}
-
-export const TENANT: KingtransTenant = { carrier: '17post', provider: '17Post', origin: ORIGIN, stage, statusMap };
+export const TENANT: KingtransTenant = { carrier: '17post', provider: '17Post', origin: ORIGIN, stage: seventeenPostStage, statusMap };
 
 const normalize = (raw: string): string => normalizeKingtransNumber(raw, TENANT.provider);
 

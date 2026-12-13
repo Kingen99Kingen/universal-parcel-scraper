@@ -16,6 +16,7 @@
     {"wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "SwiftX's delivery warehouse the rounds leave from, as SwiftX's own map reads it."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
-    {"wording": "Delivery failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "SwiftX's failed attempt. The row goes on with the driver's note and SwiftX's help line, so the map reads its opening words."}
+    {"wording": "Delivery failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "SwiftX's failed attempt. The row goes on with the driver's note and SwiftX's help line, so the map reads its opening words."},
+    {"wording": "The shipment is in transit to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The line taking the parcel to DHL, which delivers it, after the hand-over to the airline."}
   ]
 }

@@ -20,7 +20,8 @@ const UNDELIVERED = new Map<string, ClassifiedStatus>([
 // to be confirmed or paid in advance, the step before the delivery.
 // A remark that says the delivery failed is a failed attempt whatever group its reason is in: the courier
 // could not reach the recipient, and the delivery is to be rescheduled.
-const FAILED_REMARK = /^Delivery failed\b/i;
+// So is one that says the shipment cannot be delivered, its customer's phone number vacant, and waits for a second delivery.
+const FAILED_REMARK = /^(?:Delivery failed\b|The shipment cannot be delivered \(due to vacant number of the customer\))/i;
 const UNDELIVERED_REMARKS: readonly (readonly [RegExp, ClassifiedStatus])[] = [
   [/^The shipment has arrived at the warehouse and is waiting for inspection and acceptance\b/i, { stage: 'out_for_delivery', status: 'out_for_delivery' }],
   [/^The customer service representative confirms the inbound service expenses or pays the service expenses in advance\b/i,

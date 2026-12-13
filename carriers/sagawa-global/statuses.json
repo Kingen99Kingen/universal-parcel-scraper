@@ -32,6 +32,9 @@
     {"code": "200", "wording": "目的地到着", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: arrived in the destination country, which the row's detail names."},
     {"code": "400", "wording": "通関完了", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: cleared customs in the destination country."},
     {"code": "500", "wording": "配達中", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: the delivering carrier took the parcel; the row's detail is its scan and names it."},
-    {"code": "550", "wording": "配達中", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: a delivering carrier's scan. The row's detail words it, and a rule that reads that wording gives the stage."}
+    {"code": "550", "wording": "配達中", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "SAGAWA OMS: a delivering carrier's scan. The row's detail words it, and a rule that reads that wording gives the stage."},
+    {"code": "550", "wording": "ARRIVED SORT FACILITY Example City CA US", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "SAGAWA OMS: the delivering carrier's sort facility in the United States after the import clearance, its place after the scan's name; the map reads any place."},
+    {"code": "550", "wording": "EN ROUTE Example City CA US", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "SAGAWA OMS: the delivering carrier moving the parcel on from that facility."},
+    {"code": "550", "wording": "DEPARTED ORIGIN FACILITY Example City CA US", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "SAGAWA OMS: the delivering carrier's first facility sending the parcel on."}
   ]
 }

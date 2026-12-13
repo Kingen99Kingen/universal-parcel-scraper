@@ -76,6 +76,8 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'sendung wird an ihre neue adresse nachgesendet': SUMMARY.IV,
   // A notice (RU) that the parcel could not be delivered, its recipient unknown or moved, and goes back to its sender.
   'sendung konnte nicht zugestellt werden, weil empfänger∗in unbekannt/verzogen ist. sendung geht zurück an versender∗in': SUMMARY.RE,
+  // A notice (RU) of a delay from an unforeseen obstacle to the delivery, with no attempt at the door: the parcel goes on.
+  'verzögerung - unvorhersehbares zustellhindernis': SUMMARY.IV,
   // Customs cleared an item from abroad (CUS), which goes on to its delivery.
   'zollprozess ist abgeschlossen. in folge wird die sendung zugestellt': SUMMARY.IV,
 };

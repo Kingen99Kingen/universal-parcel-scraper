@@ -10,14 +10,18 @@ const WORDINGS = statusWordings(statuses.entries);
 const AIRPORT = /^(arrived at us )[a-z]{2} .{1,80}( airport)$/;
 const WAREHOUSE = /^(your item arrived at us )[a-z]{2} .{1,80}( warehouse)$/;
 const FLIGHT = /^(航班起飞，预计航班落地时间)(?:\((\d{1,2}\.\d{1,2})\)|（(\d{1,2}\.\d{1,2})）)$/;
-// The air agent's English flight rows name their day too: "Flight ETD Nov 24.", "The flight has departed Nov 24.".
-const FLIGHT_DAY = /^(flight et[ad]|the flight has departed) [a-z]{3,9}\.? \d{1,2}\.?$/;
+// The air agent's English flight rows name their day too: "Flight ETD Nov 24.", "The flight has departed Nov 24.", or with
+// a question mark after the month, as Lingdong's copies of them show ("Flight ETD Dec? 10.").
+const FLIGHT_DAY = /^(flight et[ad]|the flight has departed) [a-z]{3,9}[.?？]? ?\d{1,2}\.?$/;
 // The same agent's customs row opens with the destination airport's code, as ZXSY's does.
 const AIR_AGENT_CUSTOMS = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
 // The line through FedEx books the flight by its day of the month: "完成报关,预订4号航班飞往迪拜".
 const BOOKED = /^(完成报关[,，]预订)\d{1,2}(号航班飞往)/;
 // The postal line's sort centre in China, named after the row in capitals: "Departed Facility in SHENZHEN".
 const FACILITY = /^(arrived at sort facility|departed facility in) [a-z][a-z .-]{1,40}$/;
+// USPS's status followed by its sentence, which names the facility, the day and the time: "Arrived at USPS Facility -> Your
+// item arrived at our USPS facility in … on … at …". The status before the arrow is listed alone.
+const USPS_SENTENCE = /^([^>]{1,80}?) -> your (?:item|package)\b.*$/;
 
 // The bilingual rows of the line through Hong Kong name the days of its plan, "2026-11-29" or "12-2":
 // "已到港，安排航司提货中，预计配载航班：12-2；Arrived HK，flight schedule:12-2".
@@ -29,7 +33,7 @@ const listed = (key: string): boolean => WORDINGS.stage(key) !== undefined || WO
 export const fsqhKey = (wording: string): string => {
   const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2')
     .replace(FLIGHT, (_row, flight: string, halfWidth?: string) => (halfWidth ? `${flight}(…)` : `${flight}（…）`)).replace(FLIGHT_DAY, '$1 …')
-    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(FACILITY, '$1 …');
+    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(FACILITY, '$1 …').replace(USPS_SENTENCE, '$1');
   if (listed(key)) return key;
   const planned = key.replace(PLAN_DAY, '…');
   return planned !== key && listed(planned) ? planned : key;

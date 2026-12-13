@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HUAWEI_YINXIANG_ORIGIN, HuaweiYinxiangTracker } from './adapter.js';
 import { normalizeHuaweiYinxiangNumber, parseHuaweiYinxiang } from './parser.js';
+import statuses from './statuses.json' with { type: 'json' };
 import { huaweiYinxiangStage, statusMap } from './status.js';
 
 // Made-up numbers: no Huawei Yinxiang number is public.
@@ -103,7 +105,15 @@ describe('Huawei Yinxiang tracking lookup', () => {
     expect(adapter({ fetcher, recorder: NOOP_RECORDER } as never)).toMatchObject({ id: 'huawei-yinxiang', steps: ['direct', 'retry'], recordsSteps: true });
   });
 
-  it('maps no wording of its own and leaves a row the shared rules do not read without a stage', () => {
+  it('maps the wordings statuses.json records, on any flight day and airport, and leaves the rest to the shared rules', () => {
+    for (const entry of statuses.entries as { wording: string; stage?: string }[]) {
+      expect(statusMap.stage(null, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
+      if (entry.stage) expect(huaweiYinxiangStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
+      else expect(statusMapAnswer({ carrier: 'huawei-yinxiang', providerCode: null, description: entry.wording })).toMatchObject({ kind: 'intentional_gap' });
+    }
+    expect(huaweiYinxiangStage('货物已抵 XXA 中转，换乘二程，预计 3月4日 08:05 起飞，续飞 XXB；漏接自动改配 Arrived XXA transit, connecting, est. dep Mar.04 08:05 to XXB; auto-rebook if missed.'))
+      .toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(huaweiYinxiangStage('航班预计 3.4 起飞 Flight estimated departure on Mar.04')).toBeNull();
     expect(huaweiYinxiangStage('Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     expect(huaweiYinxiangStage('Received by Canada Post')).toBeNull();
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();

@@ -747,6 +747,39 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
       "note": "Colissimo's English for its transit between its platforms, relayed without a code at the second of its French line (ACHNAT/ET1), as under SupplierAndLastMileReceive."
+    },
+    {
+      "wording": "Your shipment is in process at sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "A sorting centre's processing after the import clearance, beside the partner's own row."
+    },
+    {
+      "code": "LastMileWarehouseProcess",
+      "wording": "Delegación destino",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "CTT Express's destination branch on a parcel to Spain."
+    },
+    {
+      "wording": "Recepción provisional",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "CTT Express's provisional receipt after the import clearance, in the second of its pending receipt."
+    },
+    {
+      "wording": "Delegación de tránsito,Te entregaremos tu envío lo antes posible.",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "CTT Express's transit branch, with its promise to deliver soon."
     }
   ]
 }

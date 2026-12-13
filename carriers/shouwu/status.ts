@@ -79,6 +79,8 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^[^,]{1,60},(?: sorting center inbound,)? ?your shipment has arrived at sorting center$/, 'in_transit'],
   [/^[^,]{1,60},(?: sorting center outbound,)? ?your shipment has been processed at sorting center\b.*$/, 'in_transit'],
   [/^[^,]{1,60},(?: delivery carrier accepted,)? ?your shipment has been accepted by delivery carrier$/, 'in_transit'],
+  // Its last mile's station in the town or state it names taking the parcel in, before the round.
+  [/^[^,]{1,60}, ?your shipment has arrived at last mile station$/, 'in_transit'],
   [/^[^,]{1,60},(?: out for delivery,)? ?your shipment is out for delivery$/, 'out_for_delivery'],
   [/^(?:签收,)?[^,]{1,60},(?: delivery successful,)? ?your shipment has been delivered successfully$/, 'delivered'],
   // The Italian last mile's return of a parcel it could not deliver, whatever the reason it names:

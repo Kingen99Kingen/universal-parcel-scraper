@@ -22,7 +22,7 @@ export function sxwStage(_code: string | null, wording: string): Stage | undefin
 // the reference: Packeta's depots and branches, PPL's depot, the delivering carrier's waybill, GOFO's delivery
 // with where it left the parcel and its support contact, which the platform can cut short, and the line's processing
 // centre before the flight, its place in brackets or after the step ("… (Hong Kong)", "… shipment Hong Kong"),
-// and InPost's driver's round with the hours it is due between.
+// InPost's driver's round with the hours it is due between, and the origin port's receipt with its flight's schedule.
 const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^your parcel is with one of our drivers for delivery \(due between \d{1,2}:\d{2} ?- ?\d{1,2}:\d{2}\)$/,
     'your parcel is with one of our drivers for delivery (due between … - …)'],
@@ -35,6 +35,10 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^waybill generated for (?=[a-z0-9-]*\d)[a-z0-9]{1,12}(?:-[a-z0-9]{1,12}){0,3}$/, 'waybill generated for'],
   [/^parcel received in processing centre \([a-z][a-z .'-]{1,40}\)$/, 'parcel received in processing centre (…)'],
   [/^the item is ready for shipment [a-z][a-z .'-]{1,40}$/, 'the item is ready for shipment …'],
+  // The origin port's warehouse taking the parcel in, with its flight's scheduled departure and arrival at the airports'
+  // codes: "Origin port warehouse receive，Flight Schedule ETD【HKG】2026-12-07 10:00:00, ETA【AMS】2026-12-07 17:00:00.".
+  [/^origin port warehouse receive，flight schedule etd【[a-z]{3}】\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}, eta【[a-z]{3}】\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.?$/,
+    'origin port warehouse receive，flight schedule etd【…】…, eta【…】….'],
 ];
 
 // A last-mile partner's site in brackets, as the platform copies iMile's "【iMile … DC Center】Received." or J&T

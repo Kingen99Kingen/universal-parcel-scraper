@@ -28,6 +28,7 @@ const QUIET: Readonly<Record<string, string>> = {
   46: 'The delivery was moved to another week: a delivery still to come.',
   44: 'The delivery appointment was cancelled, and a new one is scheduled after it; it moves nothing.',
   157: 'The order is ready for its delivery to be scheduled, at the hub that received it: a delivery still to come.',
+  39: 'The delivery address was changed while the order waited at the hub that delivers it: a delivery still to come.',
   143: 'The first delivery date offered to the recipient, in the minute the order became ready to schedule: a delivery still to come.',
   55: 'The proof of delivery, filed with the name of whoever signed for the order the minute after the delivery: paperwork, it moves nothing.',
 };

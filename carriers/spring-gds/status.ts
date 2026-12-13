@@ -111,6 +111,10 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // The sender's drop-off at a PostNL parcel machine, observation code C02, after the pre-advice: PostNL's first scan.
   ['scanned at postnl self-service point', 'accepted'],
   ['driver is en route', 'out_for_delivery'],
+  // Observation code I01: the delivery, to the door or into a parcel locker; a locker's own notice (J23) follows it
+  // minutes later, so a parcel put in a locker reads as ready for pickup.
+  ['shipment delivered', 'delivered'],
+  ['shipment can be collected at the parcel locker', 'ready_for_pickup'],
   ['shipment sorted in sorting centre', 'in_transit'],
   ['shipment has been sorted', 'in_transit'],
   ['shipment is ready for transport to the country of destination', 'in_transit'],

@@ -494,6 +494,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-30",
       "note": "Status 2024 in the Preparing category: Spring's hub readies the item to leave after processing it (3179), so it reads as in transit by its number, as a universal provider's copy of it does."
+    },
+    {
+      "code": "I01",
+      "wording": "Shipment delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "A label of PostNL's domestic tracker: the delivery, to the door or into a parcel locker, whose own notice follows it minutes later."
+    },
+    {
+      "code": "J23",
+      "wording": "Shipment can be collected at the parcel locker",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "A label of PostNL's domestic tracker, minutes after the delivery into a parcel locker: the parcel waits there for the recipient."
     }
   ]
 }

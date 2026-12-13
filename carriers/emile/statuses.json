@@ -209,6 +209,15 @@
       "confirmedBy": "bundle"
     },
     {
+      "wording": "DELIVERY EXCEPTION, WAIT FOR INFORMATION CONFIRMATION",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "A delivery exception held until the information it needs is confirmed, logged with the bare DELIVERY EXCEPTION.",
+      "code": "35"
+    },
+    {
       "wording": "EXCEPTION NOTIFIED TO SENDER",
       "language": "en",
       "stage": "exception",

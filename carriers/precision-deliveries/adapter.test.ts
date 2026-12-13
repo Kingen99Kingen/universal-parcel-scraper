@@ -327,6 +327,9 @@ describe('Precision Deliveries status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'precision-deliveries', providerCode: 'AMZ_DELIVERY_D1_FP', description: 'Delivered - Front Porch' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'precision-deliveries', providerCode: 'ROUTE_TRANSFER', description: 'Route Transfer' })).toEqual({ kind: 'unknown' });
+    // A sort scan naming no sort, at the manifest's minute, is left out on purpose and keeps no stage of its own.
+    expect(statusMapAnswer({ carrier: 'precision-deliveries', providerCode: 'SCANSORT_NA', description: 'ScanSort - NA' }).kind).toBe('intentional_gap');
+    expect(precisionStage('SCANSORT_NA', 'ScanSort - NA')).toBeNull();
     // A code the map does not know falls to the shared wording rules.
     expect(precisionStage('D1NS9', 'Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(precisionStage('ROUTE_TRANSFER', 'Route Transfer')).toBeNull();

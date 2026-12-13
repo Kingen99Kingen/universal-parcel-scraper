@@ -62,9 +62,16 @@ const OMS_CARRIER_SCANS = new Set(['500', '550']);
 const FORECASTS = new Set(['estimated arrival date at airport', 'フライト到着予定日']);
 const FORECAST_NOTE = 'The flight\'s expected arrival at the Japanese airport, listed among the scans; a forecast, not a scan, so the parser drops the row.';
 
+/**
+ * A delivering carrier's scans in the United States, as SAGAWA OMS relays them under 550 with the facility's place after
+ * the scan's name ("ARRIVED SORT FACILITY Example City CA US"): the parcel on its way.
+ */
+const US_CARRIER_LEG = /^(?:en route|arrived sort facility|departed origin facility)(?: [a-z][a-z .'-]{0,60} [a-z]{2} us)?$/;
+
 /** The stage the map gives a wording, if it knows it. */
 export function sagawaGlobalMappedStage(wording: string): Stage | undefined {
-  return WORDINGS.get(normalizeStatusWording(wording));
+  const key = normalizeStatusWording(wording);
+  return WORDINGS.get(key) ?? (US_CARRIER_LEG.test(key) ? 'in_transit' : undefined);
 }
 
 /** Whether a row is the flight's expected arrival rather than a scan. */

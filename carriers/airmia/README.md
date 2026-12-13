@@ -18,7 +18,8 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 - The tenant answers an unknown number with the platform's own no-row reply and bare echo page,
   which the shared reader reads unchanged; a found record comes in the layout the platform's other
-  tenants give. The shared wording rules stage the rows they read, and the rest keep no stage.
+  tenants give. Its map ([status.ts](status.ts)) stages the wordings [statuses.json](statuses.json)
+  lists, in Chinese and English; the shared wording rules stage the rest they read.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier

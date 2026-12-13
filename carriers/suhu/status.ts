@@ -1,5 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
  * Suhu's scan codes. The first digit is the leg: 1 in China, 2 the export and
@@ -19,27 +19,37 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['2004', 'in_transit'],
   ['2005', 'in_transit'],
   ['2006', 'in_transit'],
+  ['2007', 'customs'], // Import clearance start, after the landing.
   // Arrive at the destination and clear the customs: the clearance has started.
   ['2008', 'customs'],
   ['3099', 'in_transit'], // Delivery to local courier.
   ['3001', 'in_transit'], // Accepted by last-mile carrier.
 ]);
 
-/** The stage Suhu's map gives a scan's code. */
-export function suhuMappedStage(code: string | null): Stage | undefined {
-  return code ? CODES.get(code) : undefined;
+/**
+ * Rows without a scan code, by their `normalizeStatusWording` wording: a partner line's order data, then its
+ * collection of the parcel after Suhu's sorting centre sent it out.
+ */
+const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
+  ['Electronic notification of order creation received.', 'registered'],
+  ['Item has been collected', 'in_transit'],
+] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
+
+/** The stage Suhu's map gives a scan's code, or a row without one by its wording. */
+export function suhuMappedStage(code: string | null, wording = ''): Stage | undefined {
+  return code ? CODES.get(code) : WORDINGS.get(normalizeStatusWording(wording));
 }
 
 /** A scan's stage: its code, else the shared wording rules, else nothing. */
 export function suhuStage(code: string | null, wording: string): ClassifiedWording | null {
-  const mapped = suhuMappedStage(code);
+  const mapped = suhuMappedStage(code, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 
-/** Every code seen is mapped. */
+/** Every code seen is mapped, and the rows seen without one. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => suhuMappedStage(code),
+  stage: (code, wording) => suhuMappedStage(code, wording),
   gaps: [],
 };

@@ -25,7 +25,8 @@ followed to the waybill, which the result gives as the canonical number.
   number, the customer's reference, the weight and the piece count are not kept.
 - Rows keep their wall clocks with no instant, as the platform gives no zone; a consumer dates them
   by their place. Clauses that name a person or give a phone are dropped.
-- Rows are staged by the shared wording rules. A row they do not read has no stage.
+- Rows are staged by the wordings `statuses.json` records, with a flight's days and airports read as ellipses, then by the
+  shared wording rules. A row neither reads has no stage; a flight's estimated departure is a notice.
 
 ## Limitations
 

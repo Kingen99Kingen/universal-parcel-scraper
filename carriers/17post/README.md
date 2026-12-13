@@ -17,7 +17,7 @@ A track without the partner's number is the tracker's answer for a waybill it do
 ## Notes
 
 - Rows keep their wall clocks with no instant, as the platform gives no zone. Rows are staged by the
-  shared wording rules; a row they do not read has no stage.
+  wordings `statuses.json` records, then by the shared wording rules; a row neither reads has no stage.
 - The weekly canary probes the tracker page.
 
 ## Limitations

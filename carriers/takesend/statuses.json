@@ -300,6 +300,17 @@
     {"wording": "Shipment received at delivery branch", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivery branch taking the parcel in a minute after its customs release: the last leg, not the first handover."},
     {"wording": "Arrive attransit country or district.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel reaching a country or district it passes through on its way, in the tracker's spelling with no space after \"at\"."},
     {"wording": "Arrived processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A processing centre on the way taking the parcel in: not the first handover."},
-    {"wording": "Parcel outbound from transit facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel leaving a transit facility for its next leg."}
+    {"wording": "Parcel outbound from transit facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel leaving a transit facility for its next leg."},
+    {"wording": "已下单", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's order with the sea-freight line, written after the distribution centre took the parcel in: it moves nothing, so the parcel keeps the stage of the scan before it."},
+    {"wording": "深圳集散中心 已收货 , *,CN", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sea-freight line's Shenzhen hub receiving the parcel after the distribution centre sent it on."},
+    {"wording": "格物深圳集散中心 已发出", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The same hub sending the parcel on to the port."},
+    {"wording": "已装柜，报关中 预计…开船，…到港，具体以实际开船为准", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Loaded into the container, the export declaration under way, with the forecast sailing and arrival days read as ellipses."},
+    {"wording": "报关已放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The export declaration released, before the sailing."},
+    {"wording": "由于大船晚靠，官网更新预计…开船，预计…到港，具体以实际到港为准", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A new sailing and arrival forecast after the vessel berthed late: it moves nothing, so the parcel keeps the stage of the scan before it."},
+    {"wording": "大船晚靠 预计…开船 …到港", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The vessel's late berthing, with a new sailing and arrival forecast: a notice that moves nothing."},
+    {"wording": "官网更新预计…开船，预计…到港，具体以实际开船为准", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The shipping line's new sailing and arrival forecast: a notice that moves nothing."},
+    {"wording": "…已开船，预计…到港，具体以实际到港为准", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The vessel sailed on the day it gives, with the forecast arrival day."},
+    {"wording": "Shipment delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-13"},
+    {"wording": "Shipment out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-13"}
   ]
 }

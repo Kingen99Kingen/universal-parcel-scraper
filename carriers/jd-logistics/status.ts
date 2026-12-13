@@ -92,9 +92,14 @@ const RELAYED = new Map<string, ClassifiedStatus>([
   ['loaded on vehicle', MOVING],
 ]);
 
+// GOFO's failed round under DMLMEX, its note after it ("Delivery failed Note: …"); the code may carry other exceptions.
+const FAILED_ROUND = /^delivery failed\b/;
+
 /** The status and stage for one scan's relayed wording, or its operation code; undefined when unmapped. */
 export function jdLogisticsStatus(code: string | undefined, wording: string): ClassifiedStatus | undefined {
-  return RELAYED.get(wording.trim().toLowerCase()) ?? (code ? CODES.get(code) : undefined);
+  const value = wording.trim().toLowerCase();
+  return RELAYED.get(value) ?? (code === 'DMLMEX' && FAILED_ROUND.test(value) ? { status: 'exception', stage: 'failed_attempt' } : undefined)
+    ?? (code ? CODES.get(code) : undefined);
 }
 
 /**

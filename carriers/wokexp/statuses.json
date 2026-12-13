@@ -13,6 +13,8 @@
     {"wording": "In transito, la spedizione è in transito", "language": "it", "stage": "in_transit", "confirmedBy": "live", "note": "Poste Italiane's scan with its sentence, copied."},
     {"wording": "In consegna", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Poste Italiane's scan, copied, alone or followed by its sentence."},
     {"wording": "In consegna, la spedizione è in consegna", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Poste Italiane's scan with its sentence, copied."},
-    {"wording": "Consegnata, la spedizione è stata consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live", "note": "Poste Italiane's delivery, copied, placed at its delivery office."}
+    {"wording": "Consegnata, la spedizione è stata consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live", "note": "Poste Italiane's delivery, copied, placed at its delivery office."},
+    {"wording": "Arrive in the next hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
+    {"wording": "The electronic information of the goods has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The order's data, before the line has the parcel."}
   ]
 }

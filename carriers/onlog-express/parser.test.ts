@@ -176,6 +176,7 @@ describe('Onlog Express guest response parser', () => {
 
   it('leaves other native wording open for review', () => {
     expect(onlogExpressStage('OBJETO COM NOVA FORMULAÇÃO')).toBeNull();
-    expect(statusMap.gaps).toEqual([]);
+    // The data sent to the logistics operator at the hand-over moves nothing.
+    expect(statusMap.gaps.map((gap) => gap.wording)).toEqual(['integração iniciada', 'arquivo integrado']);
   });
 });

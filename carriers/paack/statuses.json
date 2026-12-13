@@ -162,6 +162,14 @@
       "note": "History step with no label and no status, kept off the timeline, seconds after a delivery issue; the page has no text for it. It states no movement and keeps the stage of the scan before it."
     },
     {
+      "code": "sp036",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "History step with no label and no status, kept off the timeline, minutes after a courier was assigned to a new attempt; the page has no text for it. It states no movement and keeps the stage of the scan before it."
+    },
+    {
       "code": "sp021",
       "language": "en",
       "stage": null,

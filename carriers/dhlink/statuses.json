@@ -158,6 +158,16 @@
     {"wording": "移交出口清关中,Transferred for export customs clearance", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "A line's hand-over for export clearance in China, after its warehouse and before the flight: still on the way out."},
     {"wording": "等待安排航班", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Waiting for a flight to be arranged, after the hand-over for export clearance."},
     {"wording": "航班已配载", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel loaded for its flight, before the export clearance's end and the hand-over to the airline."},
-    {"wording": "抵达待拆板", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Arrived and waiting for its pallet to be broken down."}
+    {"wording": "抵达待拆板", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Arrived and waiting for its pallet to be broken down."},
+    {"wording": "收货扫描", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The line's receipt scan, after the domestic warehouse's departure."},
+    {"wording": "离开扫描", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The line's departure scan, before the hand-over to the airline."},
+    {"wording": "移交航司/Transfer to airline", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the airline, in Chinese and English."},
+    {"wording": "航班已起飞/The flight has taken off", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The take-off, in Chinese and English."},
+    {"wording": "航班已到达/The flight has arrived", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The landing, in Chinese and English."},
+    {"wording": "Customs import clearance completed，awaiting pickup by local carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The import release with a full-width comma, before the last-mile partner's pickup."},
+    {"wording": "Shipment in transit to DHL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A US partner on its way to DHL, which delivers."},
+    {"wording": "Arrived at USPS Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's facility on a US line it delivers."},
+    {"wording": "已预报", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The line's record that the parcel was pre-advised to it, written after the warehouse's receipt: it moves nothing, so the parcel keeps the stage it had."},
+    {"wording": "交本地服务商/Contact local service providers", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the destination's local provider after the import clearance, in Chinese with a loose English translation; the provider's pickup follows."}
   ]
 }

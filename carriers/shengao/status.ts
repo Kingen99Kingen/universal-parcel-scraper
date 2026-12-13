@@ -24,6 +24,9 @@ const AIRPORT = /^(arrived at )[^,;:…]{1,80}( airport)$/;
 const DEPARTED_ON = /^(the flight has departed )[a-z]{3}\?? ?\d{1,2}\.?$/;
 // The estimated take-off and landing they date the same way: "Flight ETD Mar? 8.", "Flight ETA Mar? 9.".
 const FLIGHT_ESTIMATE = /^(flight et[ad] )[a-z]{3}\?? ?\d{1,2}\.?$/;
+// The arrival at the airport with the day its flight leaves: "快件抵达机场，预计5号航班飞（The parcel has arrived at the airport and
+// is currently being loaded onto a flight; it is scheduled to depart on 5 ）".
+const AT_AIRPORT = /^(快件抵达机场，预计)\d{1,2}(号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on )\d{1,2}( ?）)$/;
 
 /** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name, or an airport, becomes an ellipsis. */
 const scanKey = (wording: string): string => wording
@@ -34,7 +37,8 @@ const scanKey = (wording: string): string => wording
   .replace(FLIGHT_DAY, '$1…$2…$3')
   .replace(AIRPORT, '$1…$2')
   .replace(DEPARTED_ON, '$1…')
-  .replace(FLIGHT_ESTIMATE, '$1…');
+  .replace(FLIGHT_ESTIMATE, '$1…')
+  .replace(AT_AIRPORT, '$1…$2…$3');
 
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,

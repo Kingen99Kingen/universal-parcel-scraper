@@ -364,6 +364,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-28",
       "note": "A notice that the parcel is sent on to the recipient's new address, logged in the same minute as the round out for delivery."
+    },
+    {
+      "code": "RU",
+      "wording": "Verzögerung - unvorhersehbares Zustellhindernis",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "A notice of a delay from an unforeseen obstacle to the delivery, with no attempt at the door; the parcel reached a post office a minute later."
     }
   ]
 }

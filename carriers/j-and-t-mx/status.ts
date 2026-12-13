@@ -12,7 +12,7 @@ const LABELS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly
 // The labels of a Spanish reply and those of an English one for the same scans, as the tracker lists them at one instant
 // and place; both in `normalizeStatusWording` form.
 const ENGLISH: ReadonlyMap<string, string> = new Map(([
-  ['Recolectado', 'Pick-up'], ['En tránsito', 'Shipped'], ['En ruta de entrega', 'Delivery'],
+  ['Recolectado', 'Pick-up'], ['En tránsito', 'Shipped'], ['En ruta de entrega', 'Delivery'], ['Entregado', 'Delivered'],
 ] as const).map(([spanish, english]) => [normalizeStatusWording(spanish), normalizeStatusWording(english)]));
 
 /** The English label of a scan the tracker labels in Spanish, both in `normalizeStatusWording` form. */

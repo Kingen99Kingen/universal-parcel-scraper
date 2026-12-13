@@ -20,15 +20,31 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['IN_TRANSIT_CARRIER', 'in_transit'],
   // "Delivered to local carrier" is a handoff, before final delivery.
   ['TRANSITHUB_ARRIVE', 'in_transit'],
+  // The sort facilities on the way, before and after the flight.
+  ['TRANSIT_IN', 'in_transit'],
+  ['TRANSIT_OUT', 'in_transit'],
+  // The customs broker's warehouse taking the parcel in, before its clearance starts.
+  ['INBOUND_CCA', 'in_transit'],
+  // The parcel ready to leave the facility after its import clearance.
+  ['READY_FOR_OUTBOUND', 'in_transit'],
 ]);
+
+// Rows under the catch-all code OTHER, by their wording: the sender's dispatch to the origin facility and its booking,
+// both before the facility's first scan.
+const OTHER_WORDINGS: ReadonlyMap<string, Stage> = new Map(([
+  ['sender goods issue', 'registered'],
+  ['the booking of the delivery is completed.', 'registered'],
+] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The partner feed WhatsShip relays without node codes, such as YunExpress's, by its wording. Its own status
 // number agrees: 10 for the order data, 20 for the rows that move the parcel.
 const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['shipment information received', 'registered'],
+  ['shipment information received.', 'registered'],
   ['shipping label created', 'registered'],
   ['shipment arrived at facility', 'in_transit'],
   ['sent to next destination', 'in_transit'],
+  ['shipment processing at facility.', 'in_transit'],
   // The order rows of a feed numbered G26 and 950: the order's data, then the courier's collection from the sender.
   ['order information has been received.', 'registered'],
   ['quick pick-up', 'accepted'],
@@ -109,6 +125,7 @@ const NODE_CODE = /^[A-Z][A-Z_ ]*$/;
 export function whatsShipStage(code: string | null, wording: string): Stage | undefined {
   if (!code || !NODE_CODE.test(code)) return CODELESS.get(normalizeStatusWording(wording).replace(BRACKETED_PLACE, '[…] '));
   const text = wording.trim();
+  if (code === 'OTHER') return OTHER_WORDINGS.get(normalizeStatusWording(text));
   if (code === 'DELIVERY_ATTEMPT') {
     if (/^(?:your (?:shipment|parcel|package) is )?out for delivery[.!]?$/i.test(text)) return 'out_for_delivery';
     if (/^(?:delivery attempt (?:failed|unsuccessful)|delivery failed)(?:[,:.]|$)/i.test(text)) return 'failed_attempt';

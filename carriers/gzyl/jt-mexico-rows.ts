@@ -14,6 +14,8 @@ const JT_MEXICO_ROUND = /^((?:【…】){1,2})(el mensajero de j&t express )\S.*
 // Its delivery, after its town: "【…】¡Envío entregado! La persona que recibió el envío【…】…", the "¡" a "?" after the
 // platform's GBK.
 const JT_MEXICO_DELIVERY = /【[^【】]{1,80}】\s*(?:【[^【】]{1,80}】\s*)?[¡?]?envío entregado!/i;
+// Its key names neither the person who took the parcel, whose brackets can be empty, nor J&T's phone after it.
+const JT_MEXICO_DELIVERY_KEY = /^((?:【…】){1,2})[¡?]?(envío entregado! la persona que recibió el envío)\s*【(?:…)?】.*$/;
 
 /**
  * Whether a row is one J&T Express Mexico wrote that a tracker copies, on J&T's clock in Mexico, read as scan text:
@@ -25,11 +27,13 @@ export const isJtMexicoRow = (content: string): boolean => {
 };
 
 /**
- * A J&T Express Mexico row's key, by its `normalizeStatusWording` wording: its towns and sites, and the courier
- * and phone of its collection and round, as ellipses. Another row's wording is its own key.
+ * A J&T Express Mexico row's key, by its `normalizeStatusWording` wording: its towns and sites, the courier
+ * and phone of its collection and round, and the person and phone of its delivery, as ellipses. Another row's wording
+ * is its own key.
  */
-export const jtMexicoKey = (wording: string): string => (JT_MEXICO_ROW.test(wording)
-  ? wording.replace(BRACKETED, '【…】').replace(JT_MEXICO_COLLECTION, '$1¡$2…$3').replace(JT_MEXICO_ROUND, '$1$2…$3') : wording);
+export const jtMexicoKey = (wording: string): string => (JT_MEXICO_ROW.test(wording) || JT_MEXICO_DELIVERY.test(wording)
+  ? wording.replace(BRACKETED, '【…】').replace(JT_MEXICO_COLLECTION, '$1¡$2…$3').replace(JT_MEXICO_ROUND, '$1$2…$3')
+    .replace(JT_MEXICO_DELIVERY_KEY, '$1¡$2【…】') : wording);
 
 // J&T Express Mexico writes its scans on Mexico City's clock, as its own tracker answers them.
 const JT_MEXICO_ZONE = 'America/Mexico_City';

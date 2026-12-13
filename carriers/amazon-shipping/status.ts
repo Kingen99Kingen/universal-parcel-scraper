@@ -199,5 +199,5 @@ export const statusMap: CarrierStatusMap = {
     const classified = classifyStatus(wording);
     return classified.status === 'unknown' ? undefined : classified.stage;
   },
-  gaps: [],
+  gaps: [{ code: 'CustomerUpdate', note: "A customer's change to the shipment, not a movement: the parcel keeps the stage of the scan before it." }],
 };

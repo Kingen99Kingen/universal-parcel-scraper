@@ -37,8 +37,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['the shipment is in transit to dhl.', 'in_transit'],
   ['transferred to service provider(交仓）', 'in_transit'],
   ['we will pick up your parcel from the sender soon.', 'registered'],
-  // CTT Express's notice of the parcel coming, relayed while HuaHan still has it in China.
+  // CTT Express's notice of the parcel coming, relayed while HuaHan still has it in China, alone or after its international
+  // leg (its code 3900), and its record of the manifest, minutes before it.
   ['pendiente de recepción en ctt express', 'registered'],
+  ['en tránsito internacional. pendiente de recepción en ctt express', 'registered'],
+  ['manifestado', 'registered'],
   // CTT Express's parcel sent on after it took it in, relayed under IA in its Spanish.
   ['enviado, tu envío está en camino', 'in_transit'],
   // The destination carrier's scan on the way after the hand-off, relayed under ND in Chinese (运输中), on the line to
@@ -49,6 +52,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['the instruction data for this shipment have been provided by the sender to dhl electronically.', 'registered'],
   ['the instruction data for this shipment have been provided by the sender to dhl electronically', 'registered'],
   ['货物电子信息已经收到', 'registered'],
+  // A destination carrier's record of the parcel's data, a minute after the origin facility's arrival.
+  ['parcel information received.', 'registered'],
   // The same record in English, between the shipment's data and the origin facility's arrival.
   ['electronic item data received', 'registered'],
   ['ready to ship, parcel received and processed', 'in_transit'],
@@ -220,6 +225,9 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
 const GAPS = [{
   wording: 'the parcel was redirected. as soon as it is in the couriers possession, it will be processed as requested.',
   note: "The destination carrier's record of the recipient's redirection, written while the parcel was still in China: it moves nothing, so it keeps the stage of the scan before it.",
+}, {
+  wording: 'the recipient has selected a packstation as the new delivery address.',
+  note: "DHL's record of the recipient's choice of a Packstation, written while the parcel was still in China: it moves nothing, so it keeps the stage of the scan before it.",
 }, {
   wording: 'processed',
   note: "Landmark Global's processing of the sender's data at the minute of its upload, relayed without a code before HuaHan's receipt in China: it moves nothing, so it keeps the stage of the scan before it and names no place.",

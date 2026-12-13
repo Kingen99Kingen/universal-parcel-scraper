@@ -15,6 +15,14 @@
     { "wording": "BIPE DE RECEBIMENTO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "A receipt scan at one of the network's sites." },
     { "wording": "BIPE DE SAÍDA PARA ENTREGA", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The scan out for delivery, the same day as the signature." },
     { "wording": "ASSINATURA DE ENCOMENDA", "stage": "delivered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The recipient's signature for the parcel, hours after the scan out for delivery, as the last row." },
-    { "wording": "LIBERADO PARA COLETA", "stage": "registered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Released for collection, two hours after the object was created and days before the collection: the sender still has the parcel." }
+    { "wording": "LIBERADO PARA COLETA", "stage": "registered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Released for collection, two hours after the object was created and days before the collection: the sender still has the parcel." },
+    { "wording": "INTEGRAÇÃO INICIADA", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel's data sent to the logistics operator, in the minute of the hand-over: it moves nothing." },
+    { "wording": "ARQUIVO INTEGRADO", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The operator's receipt of that data, a minute later: it moves nothing." },
+    { "wording": "VOLUMETRIZADO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The operator measuring the parcel after the hand-over." },
+    { "wording": "CONFERIDO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The operator checking the parcel, in the minute it is measured." },
+    { "wording": "TRANSFERÊNCIA INICIADA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
+    { "wording": "TRANSFERÊNCIA FINALIZADA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
+    { "wording": "RETIRADO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel collected from the operator's last base, days before the delivery: not the recipient's pickup." },
+    { "wording": "ENTREGUE", "stage": "delivered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" }
   ]
 }

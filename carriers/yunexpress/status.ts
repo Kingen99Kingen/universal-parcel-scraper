@@ -322,6 +322,17 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['【…】【…】¡Recolección exitosa!. El mensajero de J&T asignado … recolectó tu envío.', { status: 'in_transit', stage: 'in_transit' }],
   ['【…】Tu envío ha salido de【…】con destino a【…】', { status: 'in_transit', stage: 'in_transit' }],
   ['【…】Tu envío ha llegado a【…】', { status: 'in_transit', stage: 'in_transit' }],
+  // Its courier on the way to the recipient's home, the courier and what follows the sentence read as ellipses; its
+  // delivery, the person who took the parcel read as one.
+  ['【…】【…】El mensajero de J&T Express … está en camino a tu domicilio.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['【…】¡Envío entregado! La persona que recibió el envío【…】', { status: 'delivered', stage: 'delivered' }],
+  ['【…】【…】¡Envío entregado! La persona que recibió el envío【…】', { status: 'delivered', stage: 'delivered' }],
+  // Evri's rows in the United Kingdom after YunExpress's hand-over: its collection, its depot and the van on its way.
+  ['Collected by Evri', { status: 'in_transit', stage: 'in_transit' }],
+  ['Parcel processed at the depot', { status: 'in_transit', stage: 'in_transit' }],
+  ['This parcel is on its way to the courier', { status: 'in_transit', stage: 'in_transit' }],
+  // USPS's status between its facilities.
+  ['In Transit, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
   // Budbee's status tokens in Finland, relayed as they are: its terminal's sort, then the parcel put in a locker for the
   // recipient to collect, not delivered yet, as Budbee's webhook documentation reads them.
   ['SORTED_AT_TERMINAL', { status: 'in_transit', stage: 'in_transit' }],

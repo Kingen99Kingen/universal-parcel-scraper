@@ -14,6 +14,8 @@ const codes: Record<string, ClassifiedStatus> = {
   COA: { status: 'in_transit', stage: 'in_transit' },
   // A handoff to a local partner, extra handling and weather delays keep the parcel moving.
   INO: { status: 'in_transit', stage: 'in_transit' },
+  // The same handoff under INA, as the reply words it ("Handed Off to a Local Delivery Partner").
+  INA: { status: 'in_transit', stage: 'in_transit' },
   XC: { status: 'in_transit', stage: 'in_transit' },
   WXX: { status: 'in_transit', stage: 'in_transit' },
   MIS: { status: 'exception', stage: 'exception' },

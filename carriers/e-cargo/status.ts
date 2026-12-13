@@ -8,6 +8,9 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // The shipment's record, before e-Cargo has the goods, as in Orian's tenant of the same tracker.
   ['Created', 'registered'],
+  // The events listed beside the milestones: the order's data, then the shipment's arrival after the linehaul.
+  ['Order details received', 'registered'],
+  ['Time of Arrival', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /** The stage the map gives a wording. */

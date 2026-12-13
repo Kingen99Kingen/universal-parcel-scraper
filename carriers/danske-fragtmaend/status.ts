@@ -37,5 +37,6 @@ export function danskeFragtmaendStage(code: string, icon: number | null, wording
 
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? danskeFragtmaendMappedStage(code) : undefined),
-  gaps: [],
+  // G02 is the tracker's placeholder ("We're currently working on updating the status of your shipment…").
+  gaps: [{ code: 'G02', note: 'The tracker\'s placeholder while its status is being updated, not a movement: the consignment keeps the stage of the scan before it.' }],
 };
