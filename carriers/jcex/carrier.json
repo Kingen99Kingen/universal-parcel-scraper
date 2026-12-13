@@ -26,7 +26,11 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 651,
+      "pattern": "^\\d{10}DH$"
+    }
   },
   "capabilities": [
     "history",
@@ -84,6 +88,11 @@
       "id": "jcex-yq",
       "pattern": "^JCE[A-Z]{2}\\d{10}YQ$",
       "confidence": "high"
+    },
+    {
+      "id": "jcex-without-prefix",
+      "pattern": "^\\d{10}DH$",
+      "confidence": "low"
     }
   ]
 }

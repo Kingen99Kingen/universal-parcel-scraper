@@ -19,6 +19,8 @@ export const PROVIDER = 'JCEX';
 export const JCEX_MAX_BYTES = 512 * 1024;
 // JCZ, ten digits and DH, as JCEX prints its waybills.
 const NUMBER = /^(?:JCZ\d{10}(?:DH|IN)|JCE[A-Z]{2}\d{10}YQ)$/;
+// A JCZ waybill typed without its JCZ, which JCEX's tracker does not find.
+const WITHOUT_PREFIX = /^\d{10}DH$/;
 const WALL_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 const OFFSET = /^[+-]\d{2}:\d{2}$/;
 // JCEX works on Hangzhou's clock and writes its own rows on it; a row kept as
@@ -46,9 +48,13 @@ const TIMELINE_ROWS = 3;
 // How soon after the receipt its first rows come.
 const TIMELINE_START_MS = 60_000;
 
-/** A JCEX waybill number; anything else is a number its tracker is not asked for. */
+/**
+ * A JCEX waybill number, its JCZ restored when ten digits and DH come without it; anything else
+ * is a number its tracker is not asked for.
+ */
 export function normalizeJcexNumber(raw: string): string {
-  const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  const typed = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  const number = WITHOUT_PREFIX.test(typed) ? `JCZ${typed}` : typed;
   if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'JCEX waybill numbers are JCZ, ten digits and DH or IN, or JCE, two letters, ten digits and YQ');
   return number;
 }
@@ -470,6 +476,7 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   return {
+    ...(number !== normalizeTrackingNumber(raw) ? { canonical_tracking_number: number } : {}),
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: newest.description!,

@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierErrorKind, ChallengeError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import type { Dispatcher } from 'undici';
@@ -39,7 +39,7 @@ export class JcexTracker {
         if (CHALLENGE.test(body.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'JCEX answered with a browser check', { cause });
         throw new SchemaError(PROVIDER, 'JCEX returned a reply that is not JSON', { cause });
       }
-      return parseJcex(payload, number);
+      return parseJcex(payload, raw);
     };
     const atOrigin = (signal: AbortSignal, timeoutMs: number) => withJcexOrigin(signal, timeoutMs, dispatcher => read(signal, timeoutMs, dispatcher));
     // JCEX's CDN can stay unreachable for days while its origin answers, so lookups start at the
@@ -74,5 +74,6 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'jcex', recordsSteps: true, steps: ['origin', 'direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeJcexNumber(number))),
   };
 };

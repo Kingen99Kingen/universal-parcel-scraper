@@ -123,6 +123,11 @@ too: its tracker names such a number as the shipment's waybill and order number.
 waybills of `JCE`, two letters, ten digits and `YQ`, the layout several Chinese forwarders share
 under their own three letters, are its own as well, named the same way; `jcex-yq` claims them.
 
+Readers also type a `DH` waybill without its `JCZ`, which JCEX's tracker does not find. The adapter
+puts `JCZ` back and gives the waybill as the parcel's own number. Ten digits and `DH` alone are a
+low suggestion (`jcex-without-prefix`) that recognition confirms on JCEX's tracker, since other
+forwarders print ten digits and `DH` behind prefixes of their own.
+
 ## Testing
 
 `JCEX_TRACKING_NUMBER=... JCEX_UNKNOWN_NUMBER=... npm run test:carriers:live -- carriers/jcex`

@@ -72138,6 +72138,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "jcex",
+      "recognitionRank": 651,
+      "recognitionPattern": "^\\d{10}DH$",
       "localClocks": true
     },
     "canaryUrl": "https://track.jcex.com/",
@@ -72163,6 +72165,10 @@
       {
         "pattern": "^JCE[A-Z]{2}\\d{10}YQ$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^\\d{10}DH$",
+        "confidence": "low"
       }
     ]
   },

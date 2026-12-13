@@ -303,6 +303,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "janco-express": 92,
   "janio": 811,
   "japan-post": 4,
+  "jcex": 651,
   "jch": 19,
   "jdxexpress": 612,
   "jeebly": 805,

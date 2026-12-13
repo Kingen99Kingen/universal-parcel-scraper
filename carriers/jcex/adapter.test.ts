@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../app.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import type { NoHistoryError } from '../../core/errors/index.js';
@@ -44,6 +45,18 @@ describe('JCEX numbers', () => {
     }
   });
 
+  it('suggests JCEX at low confidence for ten digits and DH typed without JCZ, and asks its tracker to confirm', () => {
+    const typed = NUMBER.slice(3);
+    expect(normalizeJcexNumber(` ${typed.toLowerCase()} `)).toBe(NUMBER);
+    expect(detectCarrierMatch(typed)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jcex'] });
+    expect(recognitionAskedCarriers(typed)).toEqual(['jcex']);
+    expect(recognitionAskedCarriers(NUMBER)).not.toContain('jcex');
+    for (const other of ['990000001DH', '99000000011DH', '9900000001IN', '9900000004YQ', 'X9900000001DH']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('jcex');
+      expect(() => normalizeJcexNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
+  });
+
   it('reads the number out of a link to its tracker', () => {
     for (const link of [`https://track.jcex.com/?nums=${NUMBER}`, `https://track.jcex.com?nums=${NUMBER}`]) {
       expect(parseTrackingInput(link)).toMatchObject({ trackingNumber: NUMBER, carrier: 'jcex' });
@@ -65,6 +78,21 @@ describe('JCEX HTTP adapter', () => {
     expect(JSON.parse(String(init!.body))).toEqual({ numberList: [NUMBER] });
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'jcex', step: 'origin', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it('looks up ten digits and DH typed without JCZ as the waybill, gives it as the parcel\'s own number and recognizes it', async () => {
+    const typed = NUMBER.slice(3);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('delivered')));
+    await expect(carrier(fetcher).track({ number: typed })).resolves.toMatchObject({ canonical_tracking_number: NUMBER, current_stage: 'delivered' });
+    expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ numberList: [NUMBER] });
+    await expect(carrier(fetcher).track({ number: NUMBER })).resolves.not.toHaveProperty('canonical_tracking_number');
+    await expect(carrier(fetcher).recognize!(typed, { budgetMs: 3000 })).resolves.toMatchObject({ known: true });
+    const missing = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('not-found')));
+    await expect(carrier(missing).recognize!(UNKNOWN.slice(3), { budgetMs: 3000 })).resolves.toEqual({ known: false });
+    expect(JSON.parse(String(missing.mock.calls[0]![1]!.body))).toEqual({ numberList: [UNKNOWN] });
+    const asked = vi.fn<typeof fetch>();
+    await expect(carrier(asked).recognize!('9900000001IN', { budgetMs: 3000 })).resolves.toEqual({ known: false });
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('tracks a waybill ending in IN, which JCEX names as the shipment\'s waybill and order number', async () => {
