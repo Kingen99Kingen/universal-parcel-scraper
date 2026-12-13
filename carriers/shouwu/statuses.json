@@ -1682,6 +1682,7 @@
     {"wording": "Import customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The destination's customs releasing the parcel."},
     {"wording": "On the way to the next station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel between two of a partner's stations."},
     {"wording": "Delivery failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The courier's round that did not deliver, before another round the next morning."},
-    {"wording": "Missorted package: wrong distributor, delivery may be delayed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A branch sending the parcel on after it reached the wrong distributor, a minute before the right one receives it: still on its way."}
+    {"wording": "Missorted package: wrong distributor, delivery may be delayed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A branch sending the parcel on after it reached the wrong distributor, a minute before the right one receives it: still on its way."},
+    {"wording": "The flight has already taken off", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The flight leaving, two days after the row that has the parcel at the airport waiting to be loaded."}
   ]
 }

@@ -1626,6 +1626,7 @@
     {"wording": "Received at Origin Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A forwarder's origin warehouse receiving the parcel after Yanwen's batch hand-over to a carrier: the parcel is already on its way."},
     {"wording": "Dispatched", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's dispatch from that warehouse, minutes after receiving the parcel."},
     {"wording": "In transit to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's road to the departure airport, repeated over the day before the flight."},
-    {"wording": "Flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's flight, under Yanwen's LH20 milestone."}
+    {"wording": "Flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's flight, under Yanwen's LH20 milestone."},
+    {"wording": "Warehouse Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "A forwarder's warehouse scan after Yanwen's batch hand-over and the bagging, before the departure to the service provider: the parcel is already on its way."}
   ]
 }

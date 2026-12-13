@@ -268,6 +268,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // Then GOFO's delivery station receives the parcel and sends it out on its round.
   ['Barcode scanning', { status: 'in_transit', stage: 'in_transit' }],
   ['Packaged', { status: 'in_transit', stage: 'in_transit' }],
+  ['Warehouse Scan', { status: 'in_transit', stage: 'in_transit' }],
   ['Leaving Scan', { status: 'in_transit', stage: 'in_transit' }],
   ['Export customs declaration completed', { status: 'in_transit', stage: 'in_transit' }],
   ['Hand over to airline', { status: 'in_transit', stage: 'in_transit' }],
