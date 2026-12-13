@@ -218,6 +218,10 @@ describe('17TRACK result parsing', () => {
       expect(parse17TrackResponse(postalHistory([{ ...postalScan(code, description), stage }], status), number)).toMatchObject({
         events: [{ stage: 'ready_for_pickup', provider_code: code }] });
     }
+    // Synthetic: J&T China's reminder that the point keeps a parcel still waiting, filed under the delivery's code.
+    const waiting = '您的包裹已等候多时，暂由【代收点】为您代为保管，记得早点来【示例驿站】取它回家吧!';
+    expect(parse17TrackResponse(postalHistory([{ ...postalScan('Delivered_Other', waiting), stage: 'Delivered' }], 'Delivered'), number))
+      .toMatchObject({ events: [{ stage: 'ready_for_pickup', provider_code: 'Delivered_Other' }] });
     // The round on its way to the station, and the recipient's collection with the code, keep their codes' stages.
     expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', '【示例网点】的快递员【示例】正在派送至菜鸟驿站')]), number))
       .toMatchObject({ events: [{ stage: 'out_for_delivery' }] });

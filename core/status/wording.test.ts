@@ -1559,6 +1559,9 @@ describe('classifyWording', () => {
       // A courier's round ending with the parcel kept at a station or locker, and the recipient collecting it with the code.
       ['快件已由示例快递员送达菜鸟驿站暂存，取件地址：示例路1号，请及时取件。', 'ready_for_pickup'],
       ['快件已暂存至示例驿站，取件地址：示例路1号', 'ready_for_pickup'], ['快件已暫存至【示例驛站】', 'ready_for_pickup'],
+      // A point keeping the parcel for the recipient, which 17TRACK files under the delivery's code.
+      ['您的包裹已等候多时，暂由【代收点】为您代为保管，记得早点来【示例驿站】取它回家吧!', 'ready_for_pickup'],
+      ['包裹将继续由【示例驿站】为您代为保管', 'ready_for_pickup'], ['快件已由【示例驛站】暫為保管', 'ready_for_pickup'],
       ['您的快件已签收，签收人凭取件码签收', 'delivered'], ['您的快件已被签收，签收人凭取件码签收。如有疑问请联系示例驿站', 'delivered'],
       ['快件已从示例驿站取出', 'delivered'], ['您的包裹已从【示例驿站】取出，感谢使用', 'delivered'],
       ['【示例驿站】您的快件已出库', 'delivered'], ['快件已从示例快递柜取出', 'delivered'], ['包裹已從示例驛站取出', 'delivered'],
@@ -1568,6 +1571,8 @@ describe('classifyWording', () => {
     ] as const) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage, source: 'wording:language' });
     expect(classifyWording('如果包裹已取走', 'pending').stage).not.toBe('delivered');
     expect(classifyWording('取件码已失效', 'pending').stage).not.toBe('ready_for_pickup');
+    // A depot keeping the parcel for its round is no pickup point.
+    expect(classifyWording('快件由网点代为保管，等待派送', 'pending').stage).not.toBe('ready_for_pickup');
     // A courier's collection from the sender is no pickup point, whatever code it names.
     expect(classifyWording('快递员已揽件，取件码1234', 'pending').stage).not.toBe('ready_for_pickup');
     // A courier taking the parcel out of a station for a round or a return, and a warehouse sending it out.

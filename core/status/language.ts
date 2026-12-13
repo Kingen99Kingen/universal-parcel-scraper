@@ -441,13 +441,13 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // names no station.
   [new RegExp(String.raw`^(?!.*(?:快[递遞]员|快[递遞]員|小件员|小件員|[业業][务務]员|[业業][务務]員|派送|派件|配送|揽|攬|退回|退件|退[还還]|返[还還]|转运|轉運)).*${ZH_COLLECTION_PLACE}[^，,。；;]{0,40}?(?:取出|出[库庫])`), 'delivered'],
   // Kept in a locker or at a pickup point ("已投递至【…智能快件箱】", "已存放至【…驿站】，请您及时取件",
-  // "已由【…驿站】代收", "已送達，請於7日內取件"), or waiting there for the recipient or with a pickup code. A parcel waiting
-  // for a courier, sent out of a warehouse ("已出库待取件") or ordered by the sender ("预计取件时间"),
+  // "已由【…驿站】代收", "暂由【代收点】为您代为保管", "已送達，請於7日內取件"), or waiting there for the recipient or
+  // with a pickup code. A parcel waiting for a courier, sent out of a warehouse ("已出库待取件") or ordered by the sender ("预计取件时间"),
   // is no pickup point, nor is a pickup code the scan says has expired ("取件码已失效"), nor one the
   // recipient signed with ("签收人凭取件码签收", "包裹已签收！（凭取件码）"), the collection itself. A courier's round can end
   // with the parcel kept at the point ("快件已由…快递员…送达菜鸟驿站暂存，取件地址：…", "已暂存至【…驿站】"). A collection
   // from the sender (揽) is none, though China Post names its delivery office (揽投部) after the parcel left at a point.
-  [new RegExp(String.raw`^(?!.*(?:揽(?!投)|攬(?!投)|寄件人|下单|下單|预约|預約|上门|上門|预计|預計|出库|出庫|[凭憑](?:取件|提[货貨])[码碼][签簽]收|已[签簽]收[！!]?[（(][凭憑](?:取件|提[货貨])[码碼])).*(?:(?:取件|提[货貨])[码碼](?![^，,。；;]{0,6}?(?:失效|过期|過期|作废|作廢|无效|無效))|[请請]您?(?:及时|及時|尽快|儘快)?(?:前往|到|凭|憑)?[^，,。；;]{0,20}?(?:取件|[领領]取|自取|取[货貨])|(?:待|等待)(?:客户|客戶|收件人|您)(?:到?(?:网点|網點|自提点|自提點))?(?:取件|[领領]取|自提)|到达待取|到達待取|(?:投[递遞]|放入|存入|存放|放置|投放|送达|送達|到达|到達|投入|暂存|暫存)(?:至|到|在|于|於|进|進)?[^，,。；;]{0,40}${ZH_PICKUP_PLACE}|${ZH_PICKUP_PLACE}[^，,。；;]{0,10}(?:代收|代[签簽]收?|[签簽]收)|已投柜|已投櫃)`), 'ready_for_pickup'],
+  [new RegExp(String.raw`^(?!.*(?:揽(?!投)|攬(?!投)|寄件人|下单|下單|预约|預約|上门|上門|预计|預計|出库|出庫|[凭憑](?:取件|提[货貨])[码碼][签簽]收|已[签簽]收[！!]?[（(][凭憑](?:取件|提[货貨])[码碼])).*(?:(?:取件|提[货貨])[码碼](?![^，,。；;]{0,6}?(?:失效|过期|過期|作废|作廢|无效|無效))|[请請]您?(?:及时|及時|尽快|儘快)?(?:前往|到|凭|憑)?[^，,。；;]{0,20}?(?:取件|[领領]取|自取|取[货貨])|(?:待|等待)(?:客户|客戶|收件人|您)(?:到?(?:网点|網點|自提点|自提點))?(?:取件|[领領]取|自提)|到达待取|到達待取|(?:投[递遞]|放入|存入|存放|放置|投放|送达|送達|到达|到達|投入|暂存|暫存)(?:至|到|在|于|於|进|進)?[^，,。；;]{0,40}${ZH_PICKUP_PLACE}|${ZH_PICKUP_PLACE}[^，,。；;]{0,10}(?:代收|代[签簽]收?|[签簽]收)|${ZH_PICKUP_PLACE}[^，,。；;]{0,10}?(?:[为為]您)?(?:代[为為]|暂[为為]|暫[为為])保管|已投柜|已投櫃)`), 'ready_for_pickup'],
   // Delivered ("已妥投", "邮件已妥投", "【…】已妥投", STO's "您的快件已投递"), signed for ("已签收", "本人签收", "他人代收"), or
   // handed over ("已送达"). "未妥投", "请签收" and "签收后" are not deliveries, nor is an arrival at the
   // place in brackets ("已送达【…转运中心】").
