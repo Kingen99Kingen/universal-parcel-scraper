@@ -189,6 +189,12 @@
     "reason": "ParcelPanel's AirRoad samples are GFL and seven digits. AirRoad publishes no layout and the letters may be the sender's code, so no rule offers AirRoad for the shape."
   },
   {
+    "carrier": "airwings-india",
+    "pattern": "^\\d{8}$",
+    "kind": "collision",
+    "reason": "Airwings India's tracker takes its air waybills as free text, and the one public number is eight digits, a shape many carriers' numeric numbers share, so the shape cannot name Airwings India."
+  },
+  {
     "carrier": "ait-worldwide",
     "pattern": "^\\d{7,9}$",
     "kind": "by_design",

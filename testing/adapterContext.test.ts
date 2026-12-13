@@ -1066,7 +1066,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'dx-partners': ['DXP0000000001'],
   zedcarz: ['ZED0000000001'],
   'inter-company-despatch': ['ICD0000000001'],
-  'airwings-india': ['AW0000000001'],
   // Xpresion trackers no public number finds a shipment on: the synthetic fixture's invented number.
   'accord-global-express': ['AG0000000001'],
   'air-dart': ['AD0000000001'],

@@ -20,7 +20,7 @@ it; PXC Pacific Global runs the same service.
 
 - The page's script reads the shipment's air waybill, status, forwarding number and link, and each scan's date,
   time, location and status. The reply layout is the one PXC Pacific Global's Xpresion service returns, whose
-  unknown-number reply is identical to Airwings India's. No public number has shown a found shipment, so the
+  unknown-number reply is identical to Airwings India's. A public number's live reply has the same layout; the
   found fixture is synthetic.
 - The shipment must be the number asked. An unknown number gets HTTP 200 with "AWB does not exist" and no
   shipment, read as not found. Any other refusal, a 404, a page instead of JSON or a malformed reply is a
@@ -42,8 +42,8 @@ it; PXC Pacific Global runs the same service.
 
 ## Numbers
 
-Its tracker takes an air waybill or a reference number as free text, and its site gives no layout. No public
-page shows an Airwings India number its tracker knows, so there is no rule. The last-mile carrier's number on a
+Its tracker takes an air waybill or a reference number as free text, and its site gives no layout. TrackShip
+gives one number its tracker knows, too little to make a rule of, so there is none. The last-mile carrier's number on a
 forwarded parcel belongs to that carrier.
 
 ## Links
