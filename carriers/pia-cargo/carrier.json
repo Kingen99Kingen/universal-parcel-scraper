@@ -17,16 +17,47 @@
   "timezone": "Asia/Karachi",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "pia-cargo",
+    "steps": [
+      "trawl"
+    ],
+    "browser": true,
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
-    "canaryUrl": "https://www.piac.com.pk/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "searchUrl": "https://www.freight.aero/tracking.asp",
+    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "vehicle",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "vehicle",
+      "weight"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ]
   },
   "links": [],
   "detection": []

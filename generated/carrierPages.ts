@@ -2818,6 +2818,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"philippine-span-asia-carrier":{"trackingSearchUrl":"https://spanasiacarrier.com/trackntrace/"}',
   '"phlpost":{"trackingSearchUrl":"https://tracking.phlpost.gov.ph/","helpUrl":"https://phlpost.gov.ph/contact-us/"}',
   '"phm-group":{"helpUrl":"https://phm-group.com/en/contact/"}',
+  '"pia-cargo":{"trackingSearchUrl":"https://www.freight.aero/tracking.asp"}',
   '"pickit":{"trackingSearchUrl":"https://tracking.pickit.com.ar/"}',
   '"pickup-mtaani":{"trackingSearchUrl":"https://new.pickupmtaani.com/track-package","helpUrl":"https://new.pickupmtaani.com/support"}',
   '"pickupp":{"trackingSearchUrl":"https://hk.pickupp.io/en/tracking","helpUrl":"https://hk.pickupp.io/en/contact-us"}',

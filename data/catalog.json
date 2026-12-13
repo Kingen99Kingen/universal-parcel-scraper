@@ -105950,9 +105950,12 @@
     "timezone": "Asia/Karachi",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pia-cargo",
+      "localClocks": true,
+      "browser": true
     },
-    "canaryUrl": "https://www.piac.com.pk/",
+    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
     "linkRules": [],
     "detectionRules": []
   },

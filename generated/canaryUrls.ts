@@ -2675,7 +2675,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"philippine-span-asia-carrier":"https://spanasiacarrier.com/"',
   '"phlpost":"https://tracking.phlpost.gov.ph/"',
   '"phm-group":"https://phm-group.com/en/"',
-  '"pia-cargo":"https://www.piac.com.pk/"',
+  '"pia-cargo":"https://www.freight.aero/tracking.asp"',
   '"pickit":"https://tracking.pickit.com.ar/"',
   '"pickup-mtaani":"https://new.pickupmtaani.com/track-package"',
   '"pickupp":"https://hk.pickupp.io/en/tracking"',
