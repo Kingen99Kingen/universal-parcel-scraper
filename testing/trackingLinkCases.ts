@@ -4035,9 +4035,9 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/app\.e-pick\.com\.ar\/seguimiento#EPK0000000001$/,
     marker: /No encontramos ese número/ },
   { carrier: 'liftit', number: 'TZZ00000000000000000L',
-    route: /^https:\/\/tracking\.liftit\.co\/TZZ00000000000000000L$/,
-    marker: /El número que has ingresado no existe/,
-    shipmentNotFound: { status: 404, marker: /Este pedido no existe/ } },
+    route: /^https:\/\/lms-tracking\.liftit\.co\/\?uuid=TZZ00000000000000000L$/,
+    // The page follows the browser's language.
+    marker: /We have not found the monitoring code you have entered|No hemos encontrado el código de seguimiento/ },
   { carrier: 'la-nuova-posta', number: '1000010000001',
     route: /^https:\/\/www\.nuovaposta\.com\/tracking\/1000010000001\/$/,
     marker: /Tracking errato/ },

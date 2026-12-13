@@ -18,7 +18,8 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "localClocks": true
   },
   "capabilities": [
     "history",
@@ -28,40 +29,45 @@
     "offset_timestamps"
   ],
   "portal": {
-    "url": "https://tracking.liftit.co/{trackingNumber}",
-    "searchUrl": "https://tracking.liftit.co/",
-    "canaryUrl": "https://tracking.liftit.co/",
+    "url": "https://lms-tracking.liftit.co/?uuid={trackingNumber}",
+    "searchUrl": "https://lms-tracking.liftit.co/",
+    "canaryUrl": "https://lms-tracking.liftit.co/",
     "shows": [
       "status",
       "history",
       "scan_times",
-      "eta",
-      "driver_name",
+      "provider_code",
+      "eta_window",
+      "customer_reference",
       "vehicle",
       "coordinates",
-      "signatory",
-      "signature_image",
-      "delivery_photo",
-      "sender_name"
+      "proof_of_delivery"
     ],
     "scraped": [
       "status",
       "history",
       "scan_times",
-      "eta"
+      "provider_code",
+      "eta_window"
     ],
     "discarded": [
-      "driver_name",
+      "customer_reference",
       "vehicle",
       "coordinates",
-      "signatory",
-      "signature_image",
-      "delivery_photo",
-      "sender_name"
+      "proof_of_delivery"
     ],
     "unavailable": []
   },
   "links": [
+    {
+      "domains": [
+        "lms-tracking.liftit.co"
+      ],
+      "pathPattern": "^/?$",
+      "params": [
+        "uuid"
+      ]
+    },
     {
       "domains": [
         "tracking.liftit.co"

@@ -2219,7 +2219,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"licheng-international":{"trackingSearchUrl":"https://hstexp.nextsls.com/tracking/app#/tracking"}',
   '"lide-international":{"trackingSearchUrl":"http://129.204.214.77:8082/trackIndex.htm"}',
   '"lietuvos-pastas":{"trackingSearchUrl":"https://lpexpress.lt/track","helpUrl":"https://www.post.lt/lt/kontaktai"}',
-  '"liftit":{"trackingSearchUrl":"https://tracking.liftit.co/"}',
+  '"liftit":{"trackingSearchUrl":"https://lms-tracking.liftit.co/"}',
   '"lightcone-scm":{"trackingSearchUrl":"http://101.33.239.205:8082/trackIndex.htm"}',
   '"lightning-express":{"trackingSearchUrl":"https://www.lightningexpressca.com/","helpUrl":"https://www.lightningexpressca.com/contact.html"}',
   '"lillebil":{"trackingSearchUrl":"https://kundportal.lillebil.se/opter/TT","helpUrl":"https://www.lillebil.se/kontakt/"}',

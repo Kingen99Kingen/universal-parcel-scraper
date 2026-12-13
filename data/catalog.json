@@ -84348,12 +84348,22 @@
     "timezone": "America/Bogota",
     "tracking": {
       "mode": "automatic",
-      "adapter": "liftit"
+      "adapter": "liftit",
+      "localClocks": true
     },
-    "canaryUrl": "https://tracking.liftit.co/",
-    "trackingUrlTemplate": "https://tracking.liftit.co/{trackingNumber}",
-    "trackingSearchUrl": "https://tracking.liftit.co/",
+    "canaryUrl": "https://lms-tracking.liftit.co/",
+    "trackingUrlTemplate": "https://lms-tracking.liftit.co/?uuid={trackingNumber}",
+    "trackingSearchUrl": "https://lms-tracking.liftit.co/",
     "linkRules": [
+      {
+        "domains": [
+          "lms-tracking.liftit.co"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "uuid"
+        ]
+      },
       {
         "domains": [
           "tracking.liftit.co"

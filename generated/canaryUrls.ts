@@ -2086,7 +2086,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"liccardi":"https://www.liccarditrasporti.com/"',
   '"licheng-international":"https://hstexp.nextsls.com/tracking/app"',
   '"lietuvos-pastas":"https://lpexpress.lt/track"',
-  '"liftit":"https://tracking.liftit.co/"',
+  '"liftit":"https://lms-tracking.liftit.co/"',
   '"lightning-express":"https://www.lightningexpressca.com/"',
   '"lillebil":"https://kundportal.lillebil.se/opter/TT"',
   '"linchengda":"https://szlcda56.ollogistic.com/tracking"',

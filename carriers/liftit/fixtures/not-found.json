@@ -1,1 +1,1 @@
-{"status":"zero_results"}
+{"status":404,"code":104,"type":"validation","message":"Content Not Found","details":[{"loc":["query","uuid","organization_id","order_number"],"error":1010102,"msg":"No entries were found with the provided parameters"}]}

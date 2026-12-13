@@ -20,7 +20,7 @@
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The archive preserves this task code in the URL of Liftit’s tracking application. Liftit’s task lookup still answers it as a delivered task."
+      "note": "The archive preserves this task code in the URL of Liftit’s former tracking application, which showed it as delivered. The relaunched tracker no longer finds it."
     },
     {
       "number": "T03D23446F1868EE13CL",
@@ -41,7 +41,7 @@
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The Wayback index preserves this exact historical Liftit tracking link. Liftit’s task lookup still answers it as a task its page reads as returned."
+      "note": "The Wayback index preserves this exact historical Liftit tracking link. Liftit’s former task lookup showed it as returned; the relaunched tracker no longer finds it."
     }
   ]
 }

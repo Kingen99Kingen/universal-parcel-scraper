@@ -1,30 +1,30 @@
 {
-  "data": {
-    "arrive_time": "2020-07-16T17:17:54Z",
-    "delivered_time": "2020-07-16T18:47:01Z",
-    "estimated_time": 0.0,
-    "eta_time": "2020-07-16T18:47:01Z",
-    "going_time": "2020-07-16T17:17:50Z",
-    "km": 0.0,
-    "service": {
-      "driver_assignment_time": "2020-07-16T13:49:38Z",
-      "id": 330436,
-      "organization": {
-        "id": 1083
-      },
-      "organization_id": 1083,
-      "reference_id": null,
-      "scheduled_time": "2020-07-16T15:00:00Z",
-      "uuid": "2DDB735D01E56C6EL"
-    },
-    "status": 4,
-    "task_id": 2244246,
-    "task_type": "u",
-    "tracking": null,
-    "unload_time": "2020-07-16T17:17:58Z",
-    "updated_at": "2025-07-06T03:08:19Z",
-    "uuid": "T013773A3EA51CCAC7BL",
-    "warehouse": "2020-07-16T13:49:16Z"
-  },
-  "status": "ok"
+  "uuid": "O00000000000000001L",
+  "order_number": "EXAMPLE-0001",
+  "organization": {"image_url": "https://example.com/logo.svg"},
+  "start_delivery_promise_datetime": "2026-03-02T08:00:00-05:00",
+  "end_delivery_promise_datetime": "2026-03-02T18:00:00-05:00",
+  "current_status": {"codename": "finished"},
+  "status_history": [
+    {"codename": "finished", "timestamp": "2026-03-02T15:42:10.512341-05:00"},
+    {"codename": "on_delivery", "timestamp": "2026-03-02T11:03:55-05:00"},
+    {"codename": "on_collect", "timestamp": "2026-03-02T09:12:40-05:00"},
+    {"codename": "scheduled", "timestamp": "2026-03-02T07:30:02-05:00"},
+    {"codename": "on_planning", "timestamp": "2026-03-01T21:00:00-05:00"},
+    {"codename": "created", "timestamp": "2026-03-01T19:20:31-05:00"}
+  ],
+  "events": [
+    {
+      "id": 1,
+      "identifier": "EXAMPLE-1",
+      "task_id": 1,
+      "task_type": "d",
+      "current_status": {"codename": "finished"},
+      "start_delivery_promise_datetime": "2026-03-02T08:00:00-05:00",
+      "end_delivery_promise_datetime": "2026-03-02T18:00:00-05:00",
+      "driver_vehicle": {"name": "Example vehicle", "current_location": {"latitude": 0, "longitude": 0}},
+      "destination_information": {"latitude": 0, "longitude": 0},
+      "attachments": []
+    }
+  ]
 }

@@ -7,39 +7,43 @@ for shops and manufacturers.
 
 ## Numbers
 
-Its tracker takes task codes and order codes, starting with T and O, which its search box calls
-tracking codes. The archived task codes are a T, hexadecimal digits and an L. No rule offers Liftit.
+Its tracker takes tracking codes, and a shop's order number from a link that names the shop. The
+archived task codes are a T, hexadecimal digits and an L. No rule offers Liftit.
 
 ## How it works
 
-The tracking page asks `api.liftit.co/v1/show_task?uuid=<code>` for a task code and
-`api.liftit.co/v1/show_order/<code>` for an order code, without a session or CAPTCHA. The adapter asks
-the same way, upper case and without spaces, and any other code as a task's, as the page does. A lookup
-that fails to reach the tracker or hangs gets one more try.
+The tracking page at `lms-tracking.liftit.co` asks
+`orders-domain.liftit.co/api/v2/tracking?uuid=<code>&validate_parameters=view_pod_in_web_tracking`
+for a tracking code, without a session or CAPTCHA. The adapter asks the same way, upper case and
+without spaces. A lookup that fails to reach the tracker or hangs gets one more try.
 
-- `status` "zero_results" from the task route, or HTTP 422 with error 2034 from the order route, is a
-  code the tracker does not hold: not found.
-- An order without a task yet, or a task without any step time, has no history yet.
-- A task for another code, another status or another HTTP 422 is inconclusive. HTTP 429 is a rate
-  limit, and another HTTP answer an unavailable tracker.
+- HTTP 404 with code 104 and error 1010102 is a code the tracker does not hold: not found.
+- An order without any status has no history yet, and an order for another code is inconclusive.
+- HTTP 429 is a rate limit and HTTP 403 a refusal. Another HTTP answer, including the former
+  `api.liftit.co` routes' 404, is an unavailable tracker.
 
 ## Notes
 
-- The reply has no scans, only the times of the task's steps. The adapter lists them as the page shows
-  them: in the warehouse, driver assigned, on the way, at the address, then delivered, returned or
-  rescheduled. The task's status code sets the parcel's stage.
-- The page reads status 101 as 6, a return, and dates the return at the time the task ended. A
-  rescheduling is dated by the task's last update, which the page shows only then.
-- The page reads a time without an offset as UTC.
-- The estimate is read while the task is open.
-- The driver, vehicle, live position, drop-off point, signature, recipient's name, delivery photos and
-  shop are not read.
-- The found replies are the public samples' own, trimmed of those fields.
+- The reply lists the order's statuses with their times, which the adapter reads as events under
+  the page's Spanish labels, with the status's codename as its code. The order's current status sets
+  the parcel's stage.
+- Every status before distribution, collection included, comes before a driver has collected the
+  products, so it reads as registered.
+- The page shows each time with moment on the viewer's clock. A time with an offset is kept as an
+  instant, and one without stays a wall clock, which consumers date on Colombia's clock.
+- The delivery promise is read while the order is open.
+- The page searches a shop's order number behind a Cloudflare Turnstile check; the adapter does not.
+- The shop's order number and logo, and each trip's vehicle, positions and proof of delivery are
+  not read.
+- No public code answers on the relaunched tracker, and the archived samples are no longer held.
+  The found fixture follows the tracking page's code, and the parser refuses a reply of another
+  shape.
 
 ## Links
 
-`tracking.liftit.co/<number>` opens one shipment, and the library reads the number from that
-address. Addresses that hold an internal id with dashes are left alone.
+`lms-tracking.liftit.co/?uuid=<number>` opens one shipment, and the library reads the number from
+that address and from the former tracker's `tracking.liftit.co/<number>`. Addresses that hold an
+internal id with dashes are left alone.
 
 ## Testing
 
