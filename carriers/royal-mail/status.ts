@@ -79,6 +79,10 @@ const EVENT_STAGES = new Map<string, Stage>([
   // The recipient's collection from the Post Office branch or locker that kept the item, "Collected" after its
   // "Available for collection" at the same place: the summary turns delivered with this scan as the last event.
   ['EVPLC', 'delivered'],
+  // The same at a parcel shop: "Ready to collect", then "Parcel collected" by the recipient at that shop,
+  // after which the summary calls the item collected with this scan as the last event.
+  ['PSPLA', 'ready_for_pickup'],
+  ['PSPLC', 'delivered'],
   ['EVCAD', 'accepted'],
   ['EVPPA', 'accepted'],
   ['LOPPA', 'accepted'],

@@ -66,7 +66,9 @@ answers are not retried. An unavailable browser fails fast.
 - An item sent to a Post Office for collection gets the delivery office's delivery scan, then
   "Delivered to your collection point" (`EVKLC`), then the branch's "Available for collection".
   The first two are the way to the branch and read as transit. A delivery scan followed straight
-  by "Available for collection", without the hand-over, is that way too.
+  by "Available for collection", without the hand-over, is that way too. A parcel shop says
+  "Ready to collect" (`PSPLA`) and then "Parcel collected" (`PSPLC`), the recipient's
+  collection and so the delivery, as a branch's "Collected" (`EVPLC`) is.
 - An item leaving a Customer Service Point ("Collected and Signed at",
   "Collected From Your Customer Service Point") gets no stage: these scans came
   just before a booked redelivery's round, and they could as well be the

@@ -507,6 +507,24 @@
       "note": "The recipient's collection from the branch or locker that kept the item, after its Available for collection at the same place; the summary turns delivered with this scan as its last event. The bare wording alone would read as an acceptance."
     },
     {
+      "code": "PSPLA",
+      "wording": "Ready to collect",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "A parcel shop keeping the item for its recipient, as EVPLA does at a branch or locker."
+    },
+    {
+      "code": "PSPLC",
+      "wording": "Parcel collected",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "The recipient's collection from the parcel shop that kept the item, hours after its Ready to collect there; the summary turned Collected with this scan as its last event. The bare wording alone would read as an acceptance."
+    },
+    {
       "code": "EVHOI",
       "wording": "Item Leaving the UK",
       "language": "en",
