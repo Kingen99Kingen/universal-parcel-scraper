@@ -8,10 +8,15 @@ Lao Post prints UPU S10 numbers ending in `LA`; archived lookups on another post
 registered items accepted at Lao Post's office of exchange in Vientiane. Generic postal
 detection handles S10 numbers, so Lao Post has no rule of its own.
 
+## Why there is no adapter
+
+Its site answers HTTP 403 to scripted requests from Europe and the US, and its tracking page
+runs a lookup only once the visitor completes a reCAPTCHA check.
+
 ## Links
 
 The tracking page reads the number from its `tracking-number` parameter, which its search
-button sets, and runs the lookup once the visitor completes its reCAPTCHA check.
+button sets.
 
 ## Testing
 

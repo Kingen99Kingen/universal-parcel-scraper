@@ -10,6 +10,13 @@ partners abroad, whose forwarding number its tracker shows.
 TCCS air waybills are plain digit runs; the archived lookup on its own tracker shows seven
 digits. No rule claims them, since many carriers print digit runs of that length.
 
+## Why there is no adapter
+
+Its tracking page posts JSON with `function` set to `track`, the number as `awbno` and
+`searchby` set to `A` to `/action`, without a session or CAPTCHA, but the one public number,
+archived from its older tracker, now answers that there is no tracking data, so no found reply
+has been seen.
+
 ## Links
 
 The current tracking page posts the number from a form, so no address opens one parcel. The

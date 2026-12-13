@@ -11,11 +11,15 @@ public Tamdis reference is a letter, seventeen digits, `T` and a digit, which Pa
 under Tamdis. One sample does not establish the family, so no rule claims it and the user
 picks Tamdis.
 
+## Why there is no adapter
+
+Its site has no page that looks up a number, and its client area at `clientes.tamdis.com`
+answers with a maintenance page.
+
 ## Links
 
-The site has no page that looks up a number. The link in Tamdis's messages opens a page keyed
-by an opaque token, which is a capability URL rather than a tracking number, so no link rule
-reads it.
+The link in Tamdis's messages opens a page keyed by an opaque token, which is a capability URL
+rather than a tracking number, so no link rule reads it.
 
 ## Testing
 

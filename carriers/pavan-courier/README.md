@@ -9,6 +9,12 @@ Pavan Courier Service is a domestic courier network based in Gujarat, India.
 The tracker takes AWB numbers. A lookup archived from the former tracker shows an eight-digit
 AWB number. Eight-digit runs are printed by many other carriers, so no rule claims them.
 
+## Why there is no adapter
+
+Its tracker posts to `/Home/GetTrackingDetails?TrackingNo={number}` without a session or
+CAPTCHA, but the one public number, archived from its former tracker, now answers empty `Table`
+and `Table1` lists, so no found reply has been seen.
+
 ## Links
 
 The tracking page sends the number as `TrackingNo` to `Home/Tracking`, so that address opens

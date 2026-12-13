@@ -11,6 +11,11 @@ carriers print 24-digit barcodes too and no published structure sets Iran Post's
 rule claims them and detection does not offer Iran Post for them. International items carry
 UPU S10 numbers ending in IR, which generic postal detection handles.
 
+## Why there is no adapter
+
+Its tracker at `tracking.post.ir` does not answer connections from European addresses, and its
+search form asks for an image CAPTCHA.
+
 ## Links
 
 The tracker at tracking.post.ir reads the number from the `id` parameter, on its root page and

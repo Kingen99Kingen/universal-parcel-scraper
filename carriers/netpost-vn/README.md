@@ -10,6 +10,12 @@ parcels across Vietnam and sends international shipments.
 The waybill example on the carrier's former tracking form has fifteen digits. No rule claims
 it: fifteen-digit runs are shared by many carriers, and the current form gives no layout.
 
+## Why there is no adapter
+
+Its tracker posts the waybill as `MaBPBK` to `/Home/ListTrackAndTrace` without a session or
+CAPTCHA, but the one public number, from its former tracking form, now answers that the bill
+does not exist, so no found reply has been seen.
+
 ## Links
 
 `netpost.vn/Home/tra_cuu_van_don` opens one waybill from its `hawbNo` parameter; the home page

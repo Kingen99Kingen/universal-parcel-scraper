@@ -12,10 +12,14 @@ complaints addressed to Energo Logistic show. `energo-1` claims the dashed form.
 dashes the number is two letters and nine digits, which GLS Italy's low rule also reads as one
 of its depot codes, so the undashed form stays unclaimed.
 
+## Why there is no adapter
+
+Every lookup needs the customer's e-mail address or mobile number beside the order number.
+
 ## Links
 
-Energo's tracking page asks for the order number together with the customer's e-mail address
-or mobile number, and shows the result in an embedded page of its logistics platform. No
+Energo's tracking page passes the order number and the e-mail address or mobile number to its
+result page, which embeds Bluelinks' tracker at `app1.bluelinks.it/tracking/tracking.php`. No
 address opens a parcel from its number alone.
 
 ## Testing

@@ -9,6 +9,12 @@ the parcel before it goes to 139 Express's warehouse, and the tracker takes that
 archived lookup on 139 Express's own tracker shows a twelve-digit one. Twelve digits are a
 shape many carriers share, so no rule claims it.
 
+## Why there is no adapter
+
+Its tracker answers a GET to `Home/vipsearch?keyword=` and a POST of `keyword` to
+`/Home/Sub_Track` without a session, but the only public waybill, from an archived lookup, now
+has no tracking information, so no found reply has been seen.
+
 ## Links
 
 The tracker's result page reads the waybill from `keyword` on `139express.com/Home/vipsearch`,

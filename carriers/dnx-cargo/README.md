@@ -10,6 +10,11 @@ India.
 Its tracker shows nine-digit docket numbers. Nine digits are printed by many carriers, so no
 rule claims them.
 
+## Why there is no adapter
+
+Its tracker is an ASP.NET form on `dnxerp.in` that posts `docket_id` with the page's view state
+and no CAPTCHA, but no public page shows one of its dockets, so no found reply has been seen.
+
 ## Links
 
 The tracker on `dnxerp.in` posts its form, so no address opens one docket.

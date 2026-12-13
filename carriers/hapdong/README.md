@@ -8,14 +8,18 @@ Hapdong Express prints bare digit waybill numbers; the sample on its own site ha
 Its search field takes up to 21 characters without hyphens, and its lookup refuses numbers
 older than four months. Many Korean carriers print the same digit runs, so no rule claims them.
 
+## Why there is no adapter
+
+Its lookup is an anonymous GET to `hdexp.co.kr/new/delivery_search_proc.do?barcode={number}`,
+on the same platform and reply shape as [Kyungdong Express](../kyoungdong/README.md). An
+unknown or expired number answers `fail`, which the page words as a wrong number or a failed
+lookup, so it would not prove absence. The only public number is the site's own sample, older
+than the four months the lookup serves, so no found reply has been seen.
+
 ## Links
 
 The site looks numbers up from its home page through a script call that returns data, not a
-page, so no address opens one parcel. The call is an anonymous GET to
-`hdexp.co.kr/new/delivery_search_proc.do?barcode={number}` on the same platform and reply shape
-as [Kyungdong Express](../kyoungdong/README.md). An unknown or expired number answers `fail`,
-which the page words as a wrong number or a failed lookup, so it would not prove absence. No
-found reply has been seen, so there is no adapter yet. The script still holds an older
+page, so no address opens one parcel. The script still holds an older
 `/delivery_search_proc.do` lookup that the search button no longer calls.
 
 ## Testing

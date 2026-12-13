@@ -10,10 +10,14 @@ Its tracker asks for the barcode (shtrix-kod). The barcodes in its API documenta
 and twelve digits ending in the order id. Such digit runs are printed by many carriers, so no
 rule claims them.
 
+## Why there is no adapter
+
+Every lookup needs the last four digits of the sender's or recipient's phone number, sent as
+`Search[phone]` beside the barcode, and the answer to an image CAPTCHA.
+
 ## Links
 
-The tracker posts the barcode with a captcha answer and the last four digits of the
-recipient's phone, so no address opens one parcel and there is no adapter.
+The tracker posts its form, so no address opens one parcel.
 
 ## Testing
 

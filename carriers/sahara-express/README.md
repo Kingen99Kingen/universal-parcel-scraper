@@ -10,6 +10,12 @@ The tracker takes waybill numbers. A lookup archived from the delivery confirmat
 carries a number made of an S and eight digits. That layout also appears in another carrier's
 corpus and rests on one sample, so no rule claims it.
 
+## Why there is no adapter
+
+Its tracker answers a GET to `showDetails1.php?taTrackNumber={number}` without a session, but
+the one public number, archived from its delivery confirmation report, now answers that it is
+not updated in the server, so no found reply has been seen.
+
 ## Links
 
 The home page form sends the number as `taTrackNumber` to `showDetails1.php` by GET, so that

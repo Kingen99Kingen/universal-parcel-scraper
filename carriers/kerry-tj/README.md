@@ -10,11 +10,16 @@ group. It is a different network from KEX Express in Thailand and Hong Kong.
 Archived lookups show eleven-digit consignment numbers (託運編號). No rule claims them: bare
 eleven-digit numbers are printed by many carriers.
 
+## Why there is no adapter
+
+Its site does not answer connections from Europe or the US. Its tracker keeps one month of
+history, and the public numbers are years old.
+
 ## Links
 
 `kerrytj.com/webquery/CargoStatus/CS_Search_KtjNo.aspx?ktjNO={number}` opened one
-consignment in archived lookups. The current site has a lookup page without a known address
-that carries the number.
+consignment in archived lookups. The current site passes the number to its `checking_result`
+page through the browser's session storage, so no address carries it.
 
 ## Testing
 

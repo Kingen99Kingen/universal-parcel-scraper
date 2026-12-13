@@ -10,6 +10,13 @@ quote an eight-digit tracking number, the length of the job numbers in lookups a
 from CitySprint's former tracker. Eight digits are shared by many carriers, so no rule
 claims it.
 
+## Why there is no adapter
+
+Its tracker looks a job up at
+`api.citysprint.co.uk/citybridge-proxy/v3/tracking-details/{job}/{account}`, which needs the
+sender's account number beside the job number. The one-segment address takes only the tracking
+string from CitySprint's messages and rejects a job number.
+
 ## Links
 
 The tracker's script reads the job number from the first of two path segments after

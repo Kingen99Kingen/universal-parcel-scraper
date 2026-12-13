@@ -20,6 +20,7 @@
   },
   "capabilities": [],
   "portal": {
+    "url": "https://appsrv.directcouriers.com.au/online/jobtrackgen.cl?job_id={trackingNumber}",
     "searchUrl": "https://appsrv.directcouriers.com.au/online/jobtrackgen.cl",
     "helpUrl": "https://www.directcouriers.com.au/resources/faqs",
     "canaryUrl": "https://appsrv.directcouriers.com.au/online/jobtrackgen.cl",
@@ -28,6 +29,16 @@
     "discarded": [],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "appsrv.directcouriers.com.au"
+      ],
+      "pathPattern": "^/online/jobtrackgen\\.cl$",
+      "params": [
+        "job_id"
+      ]
+    }
+  ],
   "detection": []
 }

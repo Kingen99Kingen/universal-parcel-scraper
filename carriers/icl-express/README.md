@@ -12,6 +12,13 @@ followed by the partner's under a separate forwarding number. Ten digits are pri
 carriers, so no rule claims them. A lettered number from the same tracker has the shape of
 DTDC's waybills and is kept for review.
 
+## Why there is no adapter
+
+Its tracker calls `GET /wp-json/icl/v1/track?no=` for domestic and
+`/wp-json/icl/v1/track-international?no=` for international shipments without a session, but
+the archived waybills are no longer found and no public page shows a current one, so no found
+reply has been seen.
+
 ## Links
 
 The current tracker on `iclexpress.in` reads the number from its form and calls its

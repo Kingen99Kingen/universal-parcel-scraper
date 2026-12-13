@@ -10,6 +10,11 @@ networks.
 The tracker takes consignment numbers. Its own example shows a nine-digit number. Nine-digit
 runs are printed by many other carriers, so no rule claims them.
 
+## Why there is no adapter
+
+Its tracker answers a POST of `awbno` to `track.asp` without a session, but the only public
+number, an example its page once showed, is no longer found, so no found reply has been seen.
+
 ## Links
 
 The tracker posts its form to `track.asp`, so no address opens one parcel.

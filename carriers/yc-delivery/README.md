@@ -12,11 +12,15 @@ The tracker asks for twelve or thirteen digits. Lookups archived from YC Deliver
 tracker show twelve digits whose last digit is the remainder of the first eleven divided by
 seven. Yamato, Sagawa and other Japanese carriers print the same shape, so no rule claims it.
 
+## Why there is no adapter
+
+Its firewall answers HTTP 403 to requests from Europe, though archived lookups show its replies
+without a CAPTCHA.
+
 ## Links
 
 `www.e1.yc-otodoke.com/inquiry/?deliveryNumber={number}` opens one parcel, as archived lookups
-on the tracker show. The tracker page itself sends a form. Its firewall answers HTTP 403 to
-addresses outside Japan.
+on the tracker show. The tracker page itself sends a form.
 
 ## Testing
 

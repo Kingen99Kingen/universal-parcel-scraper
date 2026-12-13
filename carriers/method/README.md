@@ -11,6 +11,12 @@ furniture for retailers and marketplaces, and it also takes bulky shipments from
 No public source quotes a Method tracking number, so the corpus is empty and no rule claims a
 layout.
 
+## Why there is no adapter
+
+Its shipment locator posts the number as `input_1`, and the optional delivery postcode as
+`input_2`, in a form on `/localizador-de-envios/` without a CAPTCHA, but no public page shows
+one of its numbers, so no found reply has been seen.
+
 ## Links
 
 The shipment locator on `method-logistics.com` asks for the tracking number and, optionally,

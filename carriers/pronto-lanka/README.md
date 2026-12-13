@@ -11,6 +11,12 @@ the carrier publishes no layout. A lookup archived from its early tracker shows 
 ID with leading zeros. Digit runs of that length are printed by many other carriers, so no
 rule claims them.
 
+## Why there is no adapter
+
+Its home page posts the tracking ID as `order_tracking_id` to `api/get_tracking_details.php`
+without a session or CAPTCHA, but the one public ID, archived from its early tracker, now
+answers an empty body, so no found reply has been seen.
+
 ## Links
 
 The home page posts the tracking ID to the carrier's tracking service and shows the result on
