@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "url": "https://unitedcouriers.biz/tracking?awb_number={trackingNumber}",
     "searchUrl": "https://www.unitedcouriers.biz/tracking",
     "helpUrl": "https://unitedcouriers.biz/contact-us",
     "canaryUrl": "https://www.unitedcouriers.biz/tracking",
@@ -30,6 +31,16 @@
     "unavailable": []
   },
   "links": [
+    {
+      "domains": [
+        "www.unitedcouriers.biz",
+        "unitedcouriers.biz"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "awb_number"
+      ]
+    },
     {
       "domains": [
         "www.unitedcouriers.biz",

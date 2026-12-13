@@ -141119,9 +141119,20 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.unitedcouriers.biz/tracking",
+    "trackingUrlTemplate": "https://unitedcouriers.biz/tracking?awb_number={trackingNumber}",
     "trackingSearchUrl": "https://www.unitedcouriers.biz/tracking",
     "helpUrl": "https://unitedcouriers.biz/contact-us",
     "linkRules": [
+      {
+        "domains": [
+          "www.unitedcouriers.biz",
+          "unitedcouriers.biz"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "awb_number"
+        ]
+      },
       {
         "domains": [
           "www.unitedcouriers.biz",
