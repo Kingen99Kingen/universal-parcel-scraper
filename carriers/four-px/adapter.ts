@@ -153,6 +153,9 @@ function facilityZone(tracks: unknown[]): string | undefined {
 // A partner's qualifier left on its wording, as DPD's `NABN` or `SHOP`
 // ("…Notification was left._nabn").
 const QUALIFIER = /(?<=[a-z.])_[a-z]{2,8}$/i;
+// NZ Post's own record that names no step, relayed with its event code leading the sentence as its other rows are
+// ("Cbin internal code only"). It is no scan: left out, so it never stands as the parcel's last status.
+const INTERNAL_ONLY = /^(?:[a-z][a-z0-9]{1,7} )?internal code only\.?$/i;
 
 /**
  * A partner's pickup-shop record relayed as a scan's wording: the shop's
@@ -213,6 +216,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       continue;
     }
     const description = clean(wording.replace(QUALIFIER, ''), 500);
+    if (INTERNAL_ONLY.test(description)) continue;
     const location = clean(raw.tkLocation, 200).replace(DOUBLED_POSTCODE, '$1$2');
     const code = clean(raw.tkCode, 64);
     const stampedMilestone = Boolean(stamped) && clean(raw.tkTimezone, 64) === stamped && code.startsWith('FPX_')

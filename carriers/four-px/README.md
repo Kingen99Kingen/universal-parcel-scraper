@@ -78,7 +78,9 @@ before keeps its stage. Other unknown codes stay unstaged. A partner's qualifier
 underscore at the end of a wording, as DPD's (`…_nabn`), is dropped. A
 partner's pickup-shop record relayed in place of a wording (the shop's fields,
 then `_store_type;pudo_id;pudo_name;…`) is no scan: its shop name and town are
-the pickup point.
+the pickup point. NZ Post's internal record, relayed with its event code first
+("Cbin internal code only"), is no scan either and is left out, so it never
+stands as the last status.
 A US partner's postcode that 4PX writes twice at the end of a place
 (`…,CA,90058 90058`) is kept once.
 

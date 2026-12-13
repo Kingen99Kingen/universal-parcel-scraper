@@ -199,6 +199,16 @@ describe('4PX result projection', () => {
     expect(events.find((event) => event.description === 'Label creation')?.stage).toBe('registered');
   });
 
+  it("leaves out NZ Post's internal record, so the scan before it stays the last status", () => {
+    const payload = fixture();
+    const tracks = payload.data[0].tracks;
+    payload.data[0].tracks = [{ ...tracks[0], tkCode: 'FPX_M_IT', tkDesc: 'Cbin internal code only', tkLocation: 'EXAMPLE DEPOT (AKL)' },
+      { ...tracks[1], tkCode: '', tkDesc: 'Redel item has been sent for redelivery', tkLocation: 'EXAMPLE DEPOT (AKL)' }, ...tracks.slice(2)];
+    const result = parse(payload, NUMBER);
+    expect(result.last_status_text).toBe('Redel item has been sent for redelivery');
+    expect(result.events!.some((event) => /internal code only/i.test(event.description ?? ''))).toBe(false);
+  });
+
   it("names a US partner's postcode once where 4PX writes it twice", () => {
     const payload = fixture();
     const tracks = payload.data[0].tracks;
