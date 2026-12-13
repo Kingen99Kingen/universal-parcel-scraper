@@ -1,7 +1,25 @@
 {
   "carrier": "yypost",
-  "gap": "No public page shows a whole YYpost tracking number.",
   "records": [
+    {
+      "number": "YY197616467CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://packyapp.com/en/carriers/yypost",
+        "date": "2026-12-13",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yypost",
+        "confidence": "high"
+      },
+      "note": "Packy's YYpost page gives it as an example of the number format. YYpost's tracker answers it as a parcel stored in Shenzhen and flown through Hong Kong to New York, which USPS delivered in Wisconsin."
+    },
     {
       "number": "YY999999987CN",
       "role": "shipment",

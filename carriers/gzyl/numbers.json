@@ -2,6 +2,25 @@
   "carrier": "gzyl",
   "records": [
     {
+      "number": "YL7388168418YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://ie.trustpilot.com/reviews/6ad61b3333b57d1aa548fa24",
+        "date": "2026-12-13",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gzyl",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives it, with GZYL's rows, for a parcel from China to France marked delivered that never came. GZYL's own tracker answers it as a France-bound order with its registration; the 14 rows that follow it, up to a delivery, were written ahead and are held back."
+    },
+    {
       "number": "YL9999999980YQ",
       "role": "shipment",
       "evidence": "synthetic",
