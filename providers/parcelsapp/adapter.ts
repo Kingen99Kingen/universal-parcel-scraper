@@ -1301,6 +1301,23 @@ function fitsPlace(zone: string | null, location: string, borrowed = false): str
   return zone && (!country || zoneCountry === country) ? zone : null;
 }
 
+/**
+ * Routing's zone for a scan, as `fitsPlace` lets it, unless the scan is in a destination of several clocks that the
+ * zone is not in: on a parcel bound for the US or Canada, a place that names no country but a state or province for
+ * certain ("Example Town, NY"), or a US state written out ("EXAMPLE CITY, ILLINOIS"). `fitsPlace` reads neither as a
+ * country, and on Seoul's clock, a parcel's origin, such a scan comes half a day early; it keeps its label or wall
+ * clock instead. A code the reply's own ends also name (`replyCodes`) places nothing here.
+ */
+function routingZone(fallback: string | null, location: string, destination: string | null, distrusted: ReadonlySet<string>): string | null {
+  const zone = fitsPlace(fallback, location);
+  if (!zone || (destination !== 'US' && destination !== 'CA') || countryCode(lastPlace(location))) return zone;
+  const zoneCountry = timeZoneCountry(zone) ?? STATE_ZONES.get(zone);
+  if (zoneCountry === 'US' || zoneCountry === 'CA') return zone;
+  const region = regionClock(location, distrusted);
+  const placed = region ? region.certain && !region.distrusted : destination === 'US' && usNamedStateClock(location) !== null;
+  return placed ? null : zone;
+}
+
 /** Where a location puts a scan, for the reply-wide North America check. */
 function placeKind(location: string, distrusted: ReadonlySet<string> = NO_CODES): 'certain' | 'region' | 'abroad' | null {
   const region = regionClock(location, distrusted);
@@ -1853,6 +1870,8 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // zone is Hong Kong's: a clearance at Liège came seven hours before YunExpress's own row of it. Its scans placed
   // outside China and Hong Kong take their place's clock (`siteZone`); the others keep Hong Kong's.
   if (carrier === 'joom-logistics' && placedOutsideChina(scanLocation(name, state.location))) return undefined;
+  // Rincos's rows abroad are on their place's clock (`rincosAbroadZone`), its others on Seoul's, the catalog's.
+  if (carrier === 'rincos' && rincosAbroadZone(scanLocation(name, state.location), destination) !== undefined) return undefined;
   // Posta Shqiptare's relays of a foreign post's scans, under that post's country ("Finland"), run
   // hours ahead of the foreign post's own clock by an amount that differs between countries: they
   // keep their wall clock, as Posta Shqiptare's own tracker leaves them.
@@ -1912,6 +1931,26 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
 function placedOutsideChina(location: string): boolean {
   const country = location.trim() ? locatePlace(location)?.country : undefined;
   return country !== undefined && !['CN', 'HK', 'MO'].includes(country);
+}
+
+/**
+ * Rincos relays the rows of the airline, customs and carrier that move its parcel abroad at their place's wall clock,
+ * as its own tracker gives them (carriers/rincos), and ParcelsApp files them under Rincos, whose catalog zone is
+ * Seoul's: a parcel's arrival, clearance and handover at "CHICAGO, ILLINOIS, US" came fifteen hours before the Rincos
+ * adapter's reading of the same rows on Chicago's clock. A row its place puts outside Korea takes that place's clock:
+ * the US state's or Canadian province's it names, by code on a parcel bound there ("Example Town, IL") or written out,
+ * else the town's the gazetteer finds, else its country's when that keeps one. Null keeps the wall clock of a row the
+ * place leaves in a country of several ("US"), never Seoul's. Undefined for a row with no place, in Korea, or at a
+ * place the gazetteer does not find, which keeps Seoul's.
+ */
+function rincosAbroadZone(location: string, destination: string | null): string | null | undefined {
+  if (!location.trim()) return undefined;
+  const bound = countryCode(destination);
+  const region = regionClock(location);
+  if (region && (region.certain || bound === 'US' || bound === 'CA')) return region.zone;
+  const found = locatePlace(location, { countries: bound ? [bound] : [], carriers: ['rincos'] });
+  if (!found || found.country === 'KR') return undefined;
+  return found.precision === 'country' && !found.region ? countryTimeZone(found.country) : placeTimeZone(found);
 }
 
 // Countries whose states or provinces the steps read, where a town alone can be hours from the main clock.
@@ -1993,6 +2032,8 @@ function siteZone(payload: Record<string, unknown>, state: Record<string, unknow
   if (russianPostCopy(carrier, status)) return russianPostCopyZone(location, status);
   if (carrier === 'ctt') return cttZone(payload, location, state.date, number, destination);
   if (carrier === 'swiftx') return swiftxSiteZone(payload, state, location) ?? undefined;
+  const rincos = carrier === 'rincos' ? rincosAbroadZone(location, destination) : undefined;
+  if (rincos !== undefined) return rincos;
   const muser = carrier === 'muser' ? muserTownZone(location, destination) : null;
   if (muser) return muser;
   const relayed = carrier === 'dhlink' && swiftxRelayed(number, destination) ? usStateClock(location)
@@ -2160,8 +2201,9 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // A posting that only its office's capital places borrows first (`postingOffice`).
   const office = placed === undefined ? postingOffice(name, status, location, replyOrigin(payload, number)) : null;
   const destinationCode = placed === undefined && !wallClock && destinationOffice(name, location, destination);
+  const routing = routingZone(fallback, location, destination, distrusted);
   const zone = placed !== undefined ? placed
-    : wallClock || office || destinationCode ? null : guessedZone(payload, raw, fallback, number, destination, origin, filed);
+    : wallClock || office || destinationCode ? null : guessedZone(payload, raw, routing, number, destination, origin, filed);
   const known = wallClock ? knownClock(name, status, destination, origin) : null;
   // A local clock that nothing places, in the US or Canada alone ("US 12345").
   const country = countryCode(lastPlace(location));
@@ -2173,7 +2215,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
       ? 'place' as const : 'carrier' as const,
     instant: own === null,
     local: zone !== null && zone === regionScanZone(name, location, inNorthAmerica, distrusted)?.zone,
-    fallback: wallClock || office ? fitsPlace(fallback, location) : null, known: known?.zone ?? null, arrival: known?.country ?? null,
+    fallback: wallClock || office ? routing : null, known: known?.zone ?? null, arrival: known?.country ?? null,
     // With no zone, a scan whose label nothing vouches for keeps its wall clock, as does one on a clock its place cannot
     // tell (`siteZone`) or at a port of entry no row names (`knownClock`).
     wallOnly: !stamp && (unplacedWall || sited === null || destinationCode || unknownNetwork(name) || localClockBrand(name) || militaryPostOffice(location)

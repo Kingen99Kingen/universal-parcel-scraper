@@ -1706,6 +1706,51 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads Rincos's rows in the US on the clock of the state they name, not on Seoul's", () => {
+    // Rincos gives its rows abroad at their place's wall clock: on Seoul's, its catalog zone, they came fifteen hours early.
+    const result = parseParcelsAppResponse({ carriers: ['Rincos'], originCode: 'KR', destinationCode: 'US', states: [
+      { date: '2026-12-10T09:12:00Z', status: 'Arrived at GOFO Regional Hub', carrier: 0, location: 'Example Town, IL' },
+      { date: '2026-12-09T15:20:00Z', status: 'Hand over to local carrier', carrier: 0, location: 'CHICAGO, ILLINOIS, US' },
+      { date: '2026-12-09T11:05:00Z', status: 'Clearance processing - Import', carrier: 0, location: 'US' },
+      { date: '2026-12-09T08:40:00Z', status: 'Collected at Cargo Terminal', carrier: 0, location: 'CHICAGO, ILLINOIS, US' },
+      { date: '2026-12-09T07:39:00Z', status: 'Start Customs Clearence', carrier: 0, location: 'CHICAGO, ILLINOIS, US' },
+      { date: '2026-12-09T07:10:00Z', status: 'International flight has arrived', carrier: 0, location: 'CHICAGO, ILLINOIS, US' },
+      { date: '2026-12-08T13:00:00Z', status: 'Airline Departed', carrier: 0, location: 'INCHEON - KOREA, REPUBLIC OF' },
+      { date: '2026-12-06T10:00:00Z', status: 'On Its Way to Rincos Sorting Center', carrier: 0 },
+    ] }, number, identity(), 'Asia/Seoul');
+    expect(Object.fromEntries(result.events!.map((scan) => [scan.description,
+      [scan.time ?? `local ${scan.local_time}`, scan.time_zone ?? null, scan.time_zone_basis ?? null]]))).toEqual({
+      // A town and its state's code, on a parcel bound for the US, or the state written out before the country.
+      'Arrived at GOFO Regional Hub': ['2026-12-10T15:12:00.000Z', 'America/Chicago', 'place'],
+      'Hand over to local carrier': ['2026-12-09T21:20:00.000Z', 'America/Chicago', 'place'],
+      'Collected at Cargo Terminal': ['2026-12-09T14:40:00.000Z', 'America/Chicago', 'place'],
+      'Start Customs Clearence': ['2026-12-09T13:39:00.000Z', 'America/Chicago', 'place'],
+      'International flight has arrived': ['2026-12-09T13:10:00.000Z', 'America/Chicago', 'place'],
+      // The US alone names none of its clocks: the row keeps its wall clock rather than Seoul's.
+      'Clearance processing - Import': ['local 2026-12-09T11:05:00.000', null, null],
+      // Its rows in Korea and with no place stay on Seoul's clock.
+      'Airline Departed': ['2026-12-08T04:00:00.000Z', 'Asia/Seoul', 'carrier'],
+      'On Its Way to Rincos Sorting Center': ['2026-12-06T01:00:00.000Z', 'Asia/Seoul', 'carrier'],
+    });
+  });
+
+  it("keeps a US scan that names its state and no country off the origin's routing clock", () => {
+    // A network ParcelsApp names outside the catalog, and GOFO's row with nothing to borrow, on a parcel from Korea.
+    const result = parseParcelsAppResponse({ carriers: ['Example Forwarder', 'GOFO Express'], originCode: 'KR', destinationCode: 'US', states: [
+      { date: '2026-12-10T09:12:00Z', status: 'Arrived at hub', carrier: 1, location: 'EXAMPLE CITY, ILLINOIS' },
+      { date: '2026-12-09T15:20:00Z', status: 'Hand over to local carrier', carrier: 0, location: 'Example Town, NY' },
+      { date: '2026-12-09T11:05:00Z', status: 'Clearance processing - Import', carrier: 0, location: 'EXAMPLE CITY, ILLINOIS' },
+      { date: '2026-12-08T13:00:00Z', status: 'Airline Departed', carrier: 0, location: 'Incheon' },
+    ] }, number, identity(), 'Asia/Seoul');
+    expect(result.events!.map((scan) => [scan.description, scan.time ?? `local ${scan.local_time}`, scan.time_zone ?? null])).toEqual([
+      // On Seoul's clock each came fourteen or fifteen hours early; they keep ParcelsApp's label or their wall clock.
+      ['Arrived at hub', '2026-12-10T09:12:00.000Z', 'UTC'],
+      ['Hand over to local carrier', 'local 2026-12-09T15:20:00.000', null],
+      ['Clearance processing - Import', 'local 2026-12-09T11:05:00.000', null],
+      ['Airline Departed', '2026-12-08T04:00:00.000Z', 'Asia/Seoul'],
+    ]);
+  });
+
   it("reads JS Express's rows by JS Express's map, a recorded gap as pending", () => {
     // Its partner's pickup at its hub and weighing there, which the shared rules leave unread.
     const result = parseParcelsAppResponse({ carriers: ['JS Express'], states: [

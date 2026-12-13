@@ -182,7 +182,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   is not the name Intl gives it, places a scan on Hong Kong time (2026-10-11): Dealer
   Send's and Japan Post's there have the digits Cainiao dates +08:00, and 4PX's those of
   4PX's page. A location that names no country ("Example Hub", "Toronto, ON") rules
-  nothing out, and step 4 only reads scans without a location. A country added to `COUNTRY_ZONES`, or a country name newly read
+  out nothing but step 5's zone outside the US and Canada, on a parcel bound there, where it names
+  a state or province for certain ("Example Town, NY", "EXAMPLE CITY, ILLINOIS"). Step 4 only reads
+  scans without a location. A country added to `COUNTRY_ZONES`, or a country name newly read
   (by `countryCode` or here), therefore moves the stored scans located in it, as a changed
   catalog `timezone` moves its carrier's, and so their event ids. So does a reported name
   newly mapped to a catalog carrier on a local clock (`NAME_ALIASES` in
@@ -557,6 +559,12 @@ Node alone is enough. The browser step exists for future protocol changes.
   a clearance at Liège came seven hours before YunExpress's own row of it. Such a scan, placed
   outside China and Hong Kong, takes its place's clock; Joom's scans in China or with no place
   keep Hong Kong's.
+- Rincos relays the airline's, customs' and delivering carrier's rows abroad at their place's
+  wall clock, as its own adapter reads them. On Seoul's clock, the catalog's, its arrival and
+  clearance in Chicago came fifteen hours early. Such a row takes the clock of the state or
+  province its place names, by code on a parcel bound there or written out, else of the town or
+  the country's single clock, and keeps its wall clock in a country of several. Rincos's rows in
+  Korea or with no place keep Seoul's.
 - Muser's copies of the delivering network's scans in the US follow the wording with the town
   and ZIP Code past a run of spaces, at the town's wall clock. As in Muser's own adapter, the
   town becomes the place, in the state the ZIP Code is in, and the scan takes that state's clock:
