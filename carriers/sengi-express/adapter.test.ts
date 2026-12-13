@@ -136,6 +136,16 @@ describe('Sengi Express recognition', () => {
     await expect(recognize(vi.fn<typeof fetch>().mockResolvedValue(reply({})))).resolves.toEqual({ known: false });
   });
 
+  it('looks up and knows an SDA waybill of a digit, C, four digits, a letter and six digits, as the catalog asks it', async () => {
+    const waybill = (JSON.parse(readFileSync(new URL('./numbers.json', import.meta.url), 'utf8')) as { records: { number: string }[] })
+      .records.map(({ number }) => number).find(number => /^[139]C\d{4}[A-Z]\d{6}$/.test(number))!;
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply({ [waybill]: JSON.parse(JSON.stringify(rows()).replaceAll(NUMBER, waybill)) as Row[] }));
+    await expect(recognize(fetcher, waybill)).resolves.toMatchObject({ known: true });
+    expect(fetcher).toHaveBeenCalledOnce();
+    await expect(recognize(vi.fn<typeof fetch>().mockResolvedValue(reply({})), waybill)).resolves.toEqual({ known: false });
+    expect(recognitionAskedCarriers(waybill, {})).toContain('sengi-express');
+  });
+
   it("is not asked about Poste Italiane's codes, which its tracker also finds", async () => {
     const fetcher = vi.fn<typeof fetch>();
     await expect(recognize(fetcher, 'RR000000000IT')).resolves.toEqual({ known: false });

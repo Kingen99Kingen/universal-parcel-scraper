@@ -10,8 +10,8 @@ import { statusMap, sengiExpressStage } from './status.js';
 export const PROVIDER = 'Sengi Express';
 export const SENGI_MAX_BYTES = 256 * 1024;
 
-/** An SDA waybill Sengi gives a parcel for Italy before SDA knows it: the shape recognition asks about. */
-export const SENGI_SDA_WAYBILL = /^\d{3}C\d{8}F$/;
+/** An SDA waybill Sengi gives a parcel for Italy before SDA knows it, in either layout: the shapes recognition asks about. */
+export const SENGI_SDA_WAYBILL = /^(?:\d{3}C\d{8}F|[139]C\d{4}[A-Z]\d{6})$/;
 
 /** The number as Sengi's tracker takes it: its own consignments, under SDA's waybill or a partner's code. */
 export function normalizeSengiExpressNumber(raw: string): string {
