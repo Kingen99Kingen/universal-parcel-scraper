@@ -25,7 +25,7 @@ type Solver = (bytes: Uint8Array, signal: AbortSignal) => Promise<string>;
  * more often the denser an address asks: a few in a hundred reads at seven or fewer in ten minutes, one in
  * five at ten or more.
  */
-export const CORREIOS_BROWSER_READS = 7;
+export const CORREIOS_BROWSER_READS = 8;
 export const CORREIOS_BROWSER_WINDOW_MS = 10 * 60_000;
 
 export class CorreiosTracker {

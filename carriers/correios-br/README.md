@@ -24,9 +24,9 @@ CAPTCHA starts no such rest. Without a browser service, Turnstile is a challenge
 fall back to the providers. The portal answers a burst of lookups from one address with HTTP
 429, a rate limit rather than a missing parcel, and does so more often the denser an address
 asks: a few in a hundred reads at seven or fewer in ten minutes, one in five at ten or more. So
-one browser service sends Correios at most seven reads in any ten minutes, shared by every
+one browser service sends Correios at most eight reads in any ten minutes, shared by every
 tracker in the process; a read past that waits for its turn when the lookup has the time, and
-otherwise fails as our own pacing (`rate_limited`, `self_paced`) with the wait. That is 42 reads
+otherwise fails as our own pacing (`rate_limited`, `self_paced`) with the wait. That is 48 reads
 an hour, too few for a few dozen parcels each checked every half hour, so the catalog asks for a
 refresh at most every hour, every half hour while the parcel is out for delivery, and every parcel
 keeps its turn. The window cannot spread over the datacenter proxies: through them Correios gives
