@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { HoldKind } from '../../core/runner/holds.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import { isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -26,6 +27,24 @@ const TOO_MANY = /<title>\s*429 Too Many Requests\s*<\/title>/i;
 /** That web page: the tracker failing for a moment, which the next lookup gets past. */
 class TrackerPage extends TransportError {}
 
+/**
+ * The rest after that 429 page. The gateway refuses lookups with it for hours around midday in China, 03:00 to
+ * 06:00 UTC, however seldom they come, and now and then at other hours. After one, the lookups sent through the
+ * same transport rest: they send nothing and fail as our own pacing, with the wait, so the caller asks again
+ * once the rest ends. Each refusal that follows doubles the rest, up to the longest; a reply ends the spell.
+ */
+const FIRST_REST_MS = 5 * 60_000;
+const LONGEST_REST_MS = 40 * 60_000;
+interface Spell { until: number; restMs: number }
+/** Each transport's spell, by the fetcher the host gives every tracker. */
+const spells = new WeakMap<object, Spell>();
+/** A spell saved before a restart, when the host keeps adapters' holds: every transport keeps it. */
+const takenUp: Spell = { until: 0, restMs: 0 };
+const restHolds = new HoldKind('js-express-rest', (_key, until, value) => {
+  takenUp.until = Math.max(takenUp.until, Math.min(until, Date.now() + LONGEST_REST_MS));
+  if (typeof value === 'number' && Number.isFinite(value)) takenUp.restMs = Math.min(LONGEST_REST_MS, Math.max(takenUp.restMs, value));
+});
+
 /** The API serves JSON as HTML, so a browser can wrap its text in a document. */
 function browserReply(html: string): unknown {
   try { return jsExpressReply(html); } catch (error) {
@@ -45,6 +64,37 @@ function browserReply(html: string): unknown {
 export class JsExpressTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; trawl?: TrawlClient | null } = {}) {}
 
+  private get spell(): Spell {
+    const transport = this.options.fetcher ?? globalThis.fetch;
+    let spell = spells.get(transport);
+    if (!spell) spells.set(transport, spell = { until: 0, restMs: 0 });
+    return spell;
+  }
+
+  /** How long the lookups rest still, in milliseconds; zero when they may ask. */
+  private resting(): number {
+    return Math.max(0, Math.max(this.spell.until, takenUp.until) - Date.now());
+  }
+
+  /** The 429 page met: the rest it starts, or what is left of the one a lookup sent before it began met. */
+  private refused(): number {
+    const left = this.resting();
+    if (left > 0) return left;
+    const spell = this.spell;
+    const restMs = Math.max(spell.restMs, takenUp.restMs);
+    spell.restMs = restMs ? Math.min(LONGEST_REST_MS, restMs * 2) : FIRST_REST_MS;
+    spell.until = Date.now() + spell.restMs;
+    restHolds.save('lookup', spell.until, spell.restMs);
+    return spell.restMs;
+  }
+
+  /** A reply after the rest: the spell is over. */
+  private answered(): void {
+    if (this.resting() > 0) return;
+    this.spell.restMs = 0;
+    takenUp.restMs = 0;
+  }
+
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeJsExpressNumber(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
@@ -62,19 +112,26 @@ export class JsExpressTracker {
         // Now and then the lookup answers HTTP 200 with a web page, the tracker or a gateway before it failing, and the
         // next lookup answers again: the tracker is unavailable, its JSON has not changed.
         if (error instanceof SchemaError && WEB_PAGE.test(body) && TOO_MANY.test(body)) {
-          throw new RateLimitedError(PROVIDER, undefined, 'JS Express is rate limiting its lookup', { cause: error });
+          throw new RateLimitedError(PROVIDER, this.refused(), 'JS Express is rate limiting its lookup', { cause: error });
         }
         if (error instanceof SchemaError && WEB_PAGE.test(body)) {
           throw new TrackerPage(PROVIDER, 'JS Express answered with a web page instead of its lookup', { cause: error });
         }
         throw error;
       }
+      this.answered();
       return parseJsExpress(reply, number);
     };
     // Each request may take as long as the tracker takes to answer, within the budget: a shorter
     // first attempt times out before a slow answer. One that fails to reach the tracker, hangs or
     // gets that web page gets one more try in the time left, and a challenge leaves the rest to the browser.
-    const lookup = ({ signal, remainingMs }: StepContext) => read(signal, Math.min(LOOKUP_MS, remainingMs));
+    const lookup = ({ signal, remainingMs }: StepContext) => {
+      const left = this.resting();
+      if (left > 0) {
+        throw new RateLimitedError(PROVIDER, left, 'JS Express refused a lookup moments ago; no lookup until its rest ends', { reason: 'self_paced' });
+      }
+      return read(signal, Math.min(LOOKUP_MS, remainingMs));
+    };
     return runSteps({ carrier: 'js-express', budgetMs: context.budgetMs ?? (this.options.trawl ? 60_000 : 2 * LOOKUP_MS), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: lookup },

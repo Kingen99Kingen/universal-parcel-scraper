@@ -1203,6 +1203,36 @@ describe('JS Express tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
+  it("rests after the 429 page, longer while the refusals go on, until a reply ends the spell", async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-05-02T04:00:00Z'));
+      const TOO_MANY = '<html>\r\n<head><title>429 Too Many Requests</title></head>\r\n<body><center>nginx</center></body>\r\n</html>\r\n';
+      const fetcher = vi.fn<typeof fetch>(async () => reply(TOO_MANY));
+      await expect(carrier(fetcher).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 300_000 });
+      // Meanwhile the lookups through the same transport, recognition's included, send nothing and say how long they wait.
+      vi.setSystemTime(new Date('2026-05-02T04:03:00Z'));
+      await expect(carrier(fetcher).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 120_000 });
+      await expect(carrier(fetcher).recognize!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      // Another transport is another address: it asks.
+      const other = vi.fn<typeof fetch>(async () => reply(page('delivered')));
+      await expect(carrier(other).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+      // Refused again after the rest, the next one is twice as long.
+      vi.setSystemTime(new Date('2026-05-02T04:05:00Z'));
+      await expect(carrier(fetcher).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 600_000 });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      // A reply after it ends the spell: the next refusal starts over.
+      vi.setSystemTime(new Date('2026-05-02T04:15:00Z'));
+      fetcher.mockResolvedValueOnce(reply(page('delivered')));
+      await expect(carrier(fetcher).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+      await expect(carrier(fetcher).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 300_000 });
+      expect(fetcher).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it.each([[403, 'challenge'], [429, 'rate_limited'], [302, 'indeterminate'], [404, 'transport'], [410, 'transport'],
     [500, 'indeterminate'], [503, 'maintenance']] as const)(
     'keeps HTTP %s as %s during retrieval and recognition, without a retry', async (status, kind) => {
