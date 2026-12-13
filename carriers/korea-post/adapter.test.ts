@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
+import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, KoreaPostTracker, parse } from './adapter.js';
@@ -93,6 +96,47 @@ describe('Korea Post international history', () => {
     expect(parse($.html(), NUMBER)).toMatchObject({ last_status_text: 'Received by Air carriers', last_update: '2026-03-01T23:05:00+09:00' });
     // An item posted abroad keeps the portal's wall clocks.
     expect(clocks($.html(), 'EE000000005CN').every(([time]) => time!.startsWith('local '))).toBe(true);
+  });
+
+  it('reads a forwarder taking the item over and its loadings as transit, and sea mail’s sailing schedule as notices that keep the stage', () => {
+    const $ = load(fixture());
+    const body = $('table').last().find('tbody');
+    const template = body.find('tr').first();
+    const history = (scans: string[][]) => {
+      body.empty();
+      for (const [clock, status, office] of scans) {
+        const row = template.clone();
+        row.find('td').eq(0).text(clock!);
+        row.find('td').eq(1).text(status!);
+        row.find('td').eq(2).text(office!);
+        body.append(row);
+      }
+      return parse($.html(), NUMBER);
+    };
+    const posted = [['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['22:52 01-Mar-2026', 'Handed over to a transport company', 'INTERNATIONAL POST OFFICE']];
+    const forwarded = history([...posted, ['13:06 02-Mar-2026', 'Handed over to Forwarder', ''], ['16:42 02-Mar-2026', 'Loaded', '']]);
+    expect(forwarded.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'accepted']);
+    expect(forwarded).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    const sailing = history([['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['10:15 02-Mar-2026', 'Ready for dispatch', 'SAMPLE I.P.O'],
+      ['10:53 15-Mar-2026', 'Expected departure date from the port', ''], ['10:53 20-Apr-2026', 'Expected arrival time to the port', '']]);
+    expect(sailing.events?.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Expected arrival time to the port', 'in_transit', 'none'], ['Expected departure date from the port', 'in_transit', 'none'],
+      ['Ready for dispatch', 'in_transit', undefined], ['Posting/Collection', 'accepted', undefined]]);
+    expect(sailing).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Expected arrival time to the port' });
+    // Before the item leaves, the newest scan's stage stands under the schedule.
+    const accepted = history([['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['10:53 15-Mar-2026', 'Expected departure date from the port', '']]);
+    expect(accepted).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+    expect(accepted.events?.[0]).toMatchObject({ stage: 'accepted', stage_source: 'none' });
+    for (const description of ['Expected departure date from the port', 'Expected arrival time to the port']) {
+      expect(statusMapAnswer({ carrier: 'korea-post', description }), description).toMatchObject({ kind: 'intentional_gap' });
+    }
+    expect(statusMapAnswer({ carrier: 'korea-post', description: 'Handed over to Forwarder' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // An arrival the ship is still due to make is held back until its date.
+    const ahead = DateTime.now().setZone('Asia/Seoul').plus({ days: 20 }).toFormat('HH:mm dd-LLL-yyyy', { locale: 'en-US' });
+    const due = history([['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['10:15 02-Mar-2026', 'Ready for dispatch', 'SAMPLE I.P.O'],
+      [ahead, 'Expected arrival time to the port', '']]);
+    expect(adapter({ fetcher: vi.fn<typeof fetch>(), trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER }).plannedScans).toBe(true);
+    expect(finishAdapterAnswer('korea-post', due, true).events?.map((event) => event.description)).toEqual(['Ready for dispatch', 'Posting/Collection']);
   });
 
   it('does not confuse delivery to a destination operator with final delivery', () => {

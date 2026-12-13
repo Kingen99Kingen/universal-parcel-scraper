@@ -9,7 +9,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { koreaPostStatus } from './status.js';
+import { isKoreaPostNotice, koreaPostStatus } from './status.js';
 
 const ENDPOINT = 'https://trace.epost.go.kr/xtts/servlet/kpl.tts.common.svl.SttSVL';
 
@@ -115,9 +115,16 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     events.push(event);
   }
   dateKoreanLeg(events, number);
+  // A notice, newest first, takes the stage of the scan before it with no source of its own.
+  events.forEach((event, index) => {
+    if (!isKoreaPostNotice(event.description!)) return;
+    const before = events.slice(index + 1).find((other) => other.stage && !isKoreaPostNotice(other.description!))?.stage;
+    if (before) Object.assign(event, { stage: before, stage_source: 'none' });
+  });
   const latest = events[0]!;
-  const classified = koreaPostStatus(latest.description!);
-  const signedBy = classified?.stage === 'delivered' ? recipients.get(latest) : undefined;
+  const current = events.find((event) => !isKoreaPostNotice(event.description!)) ?? latest;
+  const classified = koreaPostStatus(current.description!);
+  const signedBy = classified?.stage === 'delivered' ? recipients.get(current) : undefined;
   return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(addressee ? { receiver_name: addressee } : {}), ...(signedBy ? { signed_by: signedBy } : {}), events: events.slice(0, 100) };
@@ -220,7 +227,8 @@ export class KoreaPostTracker {
 
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new KoreaPostTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent });
-  return { id: 'korea-post', recordsSteps: true, steps: ['direct'], track: async (input, context = {}) => {
+  // Sea mail's schedule lists the ship's arrival at its date, ahead of it.
+  return { id: 'korea-post', recordsSteps: true, plannedScans: true, steps: ['direct'], track: async (input, context = {}) => {
     // A number of another shape is refused before the lookup starts.
     normalizeKoreaPostNumber(input.number);
     return runSteps({ carrier: 'korea-post', budgetMs: context.budgetMs ?? 15_000, signal: context.signal, recorder: environment.recorder },

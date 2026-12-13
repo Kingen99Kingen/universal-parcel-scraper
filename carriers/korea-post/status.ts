@@ -8,6 +8,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrival at outward office of exchange', { status: 'in_transit', stage: 'in_transit' }],
   ['Ready for dispatch', { status: 'in_transit', stage: 'in_transit' }],
   ['Handed over to a transport company', { status: 'in_transit', stage: 'in_transit' }],
+  // A forwarder taking the item over after the international post office handed it on, then its loadings.
+  ['Handed over to Forwarder', { status: 'in_transit', stage: 'in_transit' }],
+  ['Loaded', { status: 'in_transit', stage: 'in_transit' }],
   ['Received by Air carriers', { status: 'in_transit', stage: 'in_transit' }],
   ['Departure from the Airport', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrival at Destination Airport', { status: 'in_transit', stage: 'in_transit' }],
@@ -31,7 +34,15 @@ export function koreaPostStatus(description: string): ClassifiedStatus | undefin
   return WORDING.get(description);
 }
 
+// Sea mail's sailing schedule, listed among the scans at the dates the ship is due: no scan.
+const NOTICES = new Set(['Expected departure date from the port', 'Expected arrival time to the port']);
+const NOTICE_NOTE = "The ship's planned departure or arrival for sea mail, listed at its date: no scan, so it keeps the stage of the scan before it.";
+
+/** Whether a label is a notice that keeps the stage of the scan before it. */
+export const isKoreaPostNotice = (description: string): boolean => NOTICES.has(description);
+
 const STAGE_BY_WORDING = new Map<string, Stage>([...WORDING].map(([label, status]) => [normalizeStatusWording(label), status.stage]));
 
 /** What the map says about one scan: its exact label, as the adapter reads it. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(wording), gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(wording),
+  gaps: [...NOTICES].map((label) => ({ wording: normalizeStatusWording(label), note: NOTICE_NOTE })) };

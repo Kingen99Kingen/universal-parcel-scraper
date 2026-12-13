@@ -44,6 +44,22 @@
       "firstSeen": "2026-09-28"
     },
     {
+      "wording": "Handed over to Forwarder",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "A forwarder taking the item over, without a place, the day after the international post office handed it to a transport company: on its way, not an acceptance."
+    },
+    {
+      "wording": "Loaded",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "The item loaded for its next leg, without a place, after the forwarder took it over."
+    },
+    {
       "wording": "Received by Air carriers",
       "language": "en",
       "stage": "in_transit",
@@ -70,6 +86,22 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28"
+    },
+    {
+      "wording": "Expected departure date from the port",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "Sea mail's planned sailing from the port, without a place, listed at its date after the item was ready for dispatch: no scan, so it keeps the stage of the scan before it."
+    },
+    {
+      "wording": "Expected arrival time to the port",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The ship's planned arrival at the destination port, listed at its date, which can be ahead of the lookup: no scan, so it keeps the stage of the scan before it, and it shows once due."
     },
     {
       "wording": "Arrival at inward office of exchange",
