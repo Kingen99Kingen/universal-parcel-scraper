@@ -69,7 +69,9 @@ import { adapter as agroxpress } from '../carriers/agroxpress/adapter.js';
 import { adapter as ahf } from '../carriers/ahf/adapter.js';
 import { adapter as ahgbwl } from '../carriers/ahgbwl/adapter.js';
 import { adapter as aics } from '../carriers/aics/adapter.js';
+import { adapter as airAlgerieCargo } from '../carriers/air-algerie-cargo/adapter.js';
 import { adapter as airArabiaCargo } from '../carriers/air-arabia-cargo/adapter.js';
+import { adapter as airAstanaCargo } from '../carriers/air-astana-cargo/adapter.js';
 import { adapter as airDart } from '../carriers/air-dart/adapter.js';
 import { adapter as airEuropaCargo } from '../carriers/air-europa-cargo/adapter.js';
 import { adapter as airGreenland } from '../carriers/air-greenland/adapter.js';
@@ -1012,6 +1014,7 @@ import { adapter as fxdcPost } from '../carriers/fxdc-post/adapter.js';
 import { adapter as fynex } from '../carriers/fynex/adapter.js';
 import { adapter as g2Ocean } from '../carriers/g2-ocean/adapter.js';
 import { adapter as gaash } from '../carriers/gaash/adapter.js';
+import { adapter as gaeaInternational } from '../carriers/gaea-international/adapter.js';
 import { adapter as gaintLogistic } from '../carriers/gaint-logistic/adapter.js';
 import { adapter as gallytrans } from '../carriers/gallytrans/adapter.js';
 import { adapter as gande } from '../carriers/gande/adapter.js';
@@ -1734,6 +1737,7 @@ import { adapter as luchengjunda } from '../carriers/luchengjunda/adapter.js';
 import { adapter as lucksoon } from '../carriers/lucksoon/adapter.js';
 import { adapter as luckySky } from '../carriers/lucky-sky/adapter.js';
 import { adapter as lufthansaCargo } from '../carriers/lufthansa-cargo/adapter.js';
+import { adapter as luhaikong } from '../carriers/luhaikong/adapter.js';
 import { adapter as lulongInternational } from '../carriers/lulong-international/adapter.js';
 import { adapter as luluExpress } from '../carriers/lulu-express/adapter.js';
 import { adapter as luluYuntong } from '../carriers/lulu-yuntong/adapter.js';
@@ -2419,6 +2423,7 @@ import { adapter as shipxAsia } from '../carriers/shipx-asia/adapter.js';
 import { adapter as shipzii } from '../carriers/shipzii/adapter.js';
 import { adapter as shiqiInternational } from '../carriers/shiqi-international/adapter.js';
 import { adapter as shoplazzaLogistics } from '../carriers/shoplazza-logistics/adapter.js';
+import { adapter as shouwangzhe } from '../carriers/shouwangzhe/adapter.js';
 import { adapter as shouwu } from '../carriers/shouwu/adapter.js';
 import { adapter as shouzhengSupplyChain } from '../carriers/shouzheng-supply-chain/adapter.js';
 import { adapter as shreeAnjani } from '../carriers/shree-anjani/adapter.js';
@@ -2569,6 +2574,7 @@ import { adapter as surespeedCouriers } from '../carriers/surespeed-couriers/ada
 import { adapter as susencargos } from '../carriers/susencargos/adapter.js';
 import { adapter as sutengExpress } from '../carriers/suteng-express/adapter.js';
 import { adapter as sutoLogistics } from '../carriers/suto-logistics/adapter.js';
+import { adapter as sutongda } from '../carriers/sutongda/adapter.js';
 import { adapter as sutongst } from '../carriers/sutongst/adapter.js';
 import { adapter as suyoukd } from '../carriers/suyoukd/adapter.js';
 import { adapter as svennsTransport } from '../carriers/svenns-transport/adapter.js';
@@ -2988,6 +2994,7 @@ import { adapter as xinjiada } from '../carriers/xinjiada/adapter.js';
 import { adapter as xinliFreight } from '../carriers/xinli-freight/adapter.js';
 import { adapter as xinlianLogistics } from '../carriers/xinlian-logistics/adapter.js';
 import { adapter as xinshiTongda } from '../carriers/xinshi-tongda/adapter.js';
+import { adapter as xinshidaInternational } from '../carriers/xinshida-international/adapter.js';
 import { adapter as xinsu } from '../carriers/xinsu/adapter.js';
 import { adapter as xintianyun } from '../carriers/xintianyun/adapter.js';
 import { adapter as xinyan } from '../carriers/xinyan/adapter.js';
@@ -3329,7 +3336,9 @@ export const REGISTRY: RegistryDefinition = {
     "ahf": ahf,
     "ahgbwl": ahgbwl,
     "aics": aics,
+    "air-algerie-cargo": airAlgerieCargo,
     "air-arabia-cargo": airArabiaCargo,
+    "air-astana-cargo": airAstanaCargo,
     "air-dart": airDart,
     "air-europa-cargo": airEuropaCargo,
     "air-greenland": airGreenland,
@@ -4272,6 +4281,7 @@ export const REGISTRY: RegistryDefinition = {
     "fynex": fynex,
     "g2-ocean": g2Ocean,
     "gaash": gaash,
+    "gaea-international": gaeaInternational,
     "gaint-logistic": gaintLogistic,
     "gallytrans": gallytrans,
     "gande": gande,
@@ -4994,6 +5004,7 @@ export const REGISTRY: RegistryDefinition = {
     "lucksoon": lucksoon,
     "lucky-sky": luckySky,
     "lufthansa-cargo": lufthansaCargo,
+    "luhaikong": luhaikong,
     "lulong-international": lulongInternational,
     "lulu-express": luluExpress,
     "lulu-yuntong": luluYuntong,
@@ -5679,6 +5690,7 @@ export const REGISTRY: RegistryDefinition = {
     "shipzii": shipzii,
     "shiqi-international": shiqiInternational,
     "shoplazza-logistics": shoplazzaLogistics,
+    "shouwangzhe": shouwangzhe,
     "shouwu": shouwu,
     "shouzheng-supply-chain": shouzhengSupplyChain,
     "shree-anjani": shreeAnjani,
@@ -5829,6 +5841,7 @@ export const REGISTRY: RegistryDefinition = {
     "susencargos": susencargos,
     "suteng-express": sutengExpress,
     "suto-logistics": sutoLogistics,
+    "sutongda": sutongda,
     "sutongst": sutongst,
     "suyoukd": suyoukd,
     "svenns-transport": svennsTransport,
@@ -6248,6 +6261,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinli-freight": xinliFreight,
     "xinlian-logistics": xinlianLogistics,
     "xinshi-tongda": xinshiTongda,
+    "xinshida-international": xinshidaInternational,
     "xinsu": xinsu,
     "xintianyun": xintianyun,
     "xinyan": xinyan,
@@ -6647,9 +6661,9 @@ export const REGISTRY: RegistryDefinition = {
     "aiduk": "universal",
     "aifola-express": "universal",
     "aiolos-courier": "universal",
-    "air-algerie-cargo": "universal",
+    "air-algerie-cargo": "air-algerie-cargo",
     "air-arabia-cargo": "air-arabia-cargo",
-    "air-astana-cargo": "universal",
+    "air-astana-cargo": "air-astana-cargo",
     "air-austral-cargo": "universal",
     "air-baltic-cargo": "universal",
     "air-botswana-cargo": "universal",
@@ -8239,7 +8253,7 @@ export const REGISTRY: RegistryDefinition = {
     "gaaubesi": "universal",
     "gabon-poste": "universal",
     "gac": "universal",
-    "gaea-international": "universal",
+    "gaea-international": "gaea-international",
     "gaint-logistic": "gaint-logistic",
     "gallop": "universal",
     "gallytrans": "gallytrans",
@@ -9430,7 +9444,7 @@ export const REGISTRY: RegistryDefinition = {
     "lucky-fast-express": "universal",
     "lucky-sky": "lucky-sky",
     "lufthansa-cargo": "lufthansa-cargo",
-    "luhaikong": "universal",
+    "luhaikong": "luhaikong",
     "lulong-international": "lulong-international",
     "lulu-express": "lulu-express",
     "lulu-yuntong": "lulu-yuntong",
@@ -10618,7 +10632,7 @@ export const REGISTRY: RegistryDefinition = {
     "shopfans": "universal",
     "shopini-world": "universal",
     "shoplazza-logistics": "shoplazza-logistics",
-    "shouwangzhe": "universal",
+    "shouwangzhe": "shouwangzhe",
     "shouwu": "shouwu",
     "shouzheng-supply-chain": "shouzheng-supply-chain",
     "showl": "universal",
@@ -10890,7 +10904,7 @@ export const REGISTRY: RegistryDefinition = {
     "susencargos": "susencargos",
     "suteng-express": "suteng-express",
     "suto-logistics": "suto-logistics",
-    "sutongda": "universal",
+    "sutongda": "sutongda",
     "sutongst": "sutongst",
     "suyitong": "universal",
     "suyoda": "universal",
@@ -11610,7 +11624,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinmiao-logistics": "universal",
     "xinqicheng": "universal",
     "xinshi-tongda": "xinshi-tongda",
-    "xinshida-international": "universal",
+    "xinshida-international": "xinshida-international",
     "xinsu": "xinsu",
     "xintianyun": "xintianyun",
     "xintong-international": "universal",

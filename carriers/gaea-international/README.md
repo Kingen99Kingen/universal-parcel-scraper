@@ -1,18 +1,47 @@
 # GAEA International
 
-GAEA International parcels use enabled universal providers. There is no dedicated adapter.
-
 GAEA International (盖亚（上海）国际货物运输代理有限公司) is a Shanghai forwarder selling DHL, UPS, FedEx and EMS express, express lines with duties paid, air and sea freight and customs clearance. 17TRACK lists it as GAEA, with its site, www.gaea-cn.com.
+
+## How it works
+
+Its tracking server at `www.gaea-cn.com`, which also serves its site, is a GInfo (Emmis) server that answers
+over plain HTTP only, read by the shared client in [ginfo.ts](../hgd/ginfo.ts) with this carrier's host:
+
+1. `direct`: one GET to `cgi-bin/GInfo.dll?MfcISAPICommand=EmsApiTrack&cno=<number>`, with the site's
+   tracking page as the referring page. A found waybill comes back as its summary and rows; `-102`
+   is the answer for a number the server holds nothing under, the only not-found.
+2. `retry`: the same request once more after it fails to reach the server or hangs.
+
+No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same lookup.
+
+## Notes
+
+- No GAEA International parcel has been seen. The server answers an unknown number with the platform's own
+  reply, and a found record is read in the layout the platform's other servers give. Its own
+  wordings have not been seen, so the status map holds none: the shared wording rules stage the
+  rows they read, and the rest keep no stage.
+- The server's pages are GB2312, so its replies are read as GB.
+- Rows keep their wall clocks with no instant, as the record names no zone.
+- The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
+  instead of probing it.
+
+## Limitations
+
+- No number shape is known, so any waybill of eight to thirty letters and digits with a digit is
+  asked, and no delivery carrier is named.
+- No delivery estimate.
 
 ## Numbers
 
-No public page shows one of its tracking numbers or states their layout, so there is no rule.
+No public page shows one of its numbers, so there is no rule and the corpus holds no sample.
+Detection never offers the carrier: parcels reach it by an explicit carrier or a universal
+provider's carrier name.
 
-## Why there is no adapter
+## Links
 
-Its tracking page asks its GInfo server, but no public page shows one of its numbers, so no found reply has been seen.
+The server's `EmmisTrack` page with the number in `cno` opens one waybill.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `GAEA_INTERNATIONAL_TRACKING_NUMBER` (and `GAEA_INTERNATIONAL_UNKNOWN_NUMBER` for the not-found answer) outside the
+repository and run `npm run test:carriers:live -- carriers/gaea-international`.

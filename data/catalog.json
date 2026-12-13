@@ -9839,7 +9839,9 @@
     "timezone": "Africa/Algiers",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "air-algerie-cargo",
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://www.freight.aero/tracking.asp",
     "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
@@ -9885,7 +9887,9 @@
     "timezone": "Asia/Almaty",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "air-astana-cargo",
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://www.freight.aero/tracking.asp",
     "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
@@ -55064,10 +55068,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "gaea-international",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://www.gaea-cn.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
     "trackingSearchUrl": "http://www.gaea-cn.com/cgi-bin/GInfo.dll?DispInfo&w=shyingze&nid=5",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.gaea-cn.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "gaint-logistic": {
@@ -88611,11 +88627,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "luhaikong",
+      "localClocks": true
     },
     "canaryUrl": "https://gzlhk.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://gzlhk.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "trackingSearchUrl": "https://gzlhk.kingtrans.net/WebTrack",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "gzlhk.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "lulong-international": {
@@ -122090,10 +122118,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "shouwangzhe",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://152.136.101.206:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://152.136.101.206:8082/trackIndex.htm",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "152.136.101.206"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "shouwu": {
@@ -129792,11 +129832,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sutongda",
+      "localClocks": true
     },
     "canaryUrl": "https://www.stdlgs.com/",
+    "trackingUrlTemplate": "https://std.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "trackingSearchUrl": "https://std.kingtrans.net/WebTrack",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "std.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "sutongst": {
@@ -149789,11 +149841,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xinshida-international",
+      "localClocks": true
     },
     "canaryUrl": "https://nwl.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://nwl.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "trackingSearchUrl": "https://nwl.kingtrans.net/WebTrack",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "nwl.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "xinsu": {
