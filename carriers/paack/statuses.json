@@ -519,7 +519,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "Paack's page label for inDelivery."
+      "note": "Paack's page label for inDelivery.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Delivered",

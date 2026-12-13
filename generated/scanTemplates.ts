@@ -20,6 +20,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "departed from destination country/region sorting center": ["departed_sorting_center","en"],
       "departed from sorting center": ["departed_sorting_center","en"],
       "departed from transit country/region": ["departed_transit_country","en"],
+      "departed from warehouse": ["departed_facility","en"],
       "export customs clearance complete": ["export_customs_cleared","en"],
       "export customs clearance started": ["export_customs_started","en"],
       "import customs clearance complete": ["import_customs_cleared","en"],
@@ -107,6 +108,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "dhl-express": {
     wordings: {
+      "delivered": ["delivered","en"],
       "shipment picked up": ["picked_up","en"],
     },
   },
@@ -187,8 +189,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "four-px": {
     wordings: {
+      "depart from facility to service provider.": ["departed_facility","en"],
       "parcel information received": ["shipment_info_received","en"],
       "shipment arrived at facility and measured.": ["arrived_facility","en"],
+      "shipment picked up.": ["picked_up","en"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
@@ -227,6 +231,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "huahan": {
     wordings: {
       "arrived at origin facility": ["received_by_carrier","en"],
+      "departed from origin facility": ["departed_facility","en"],
       "shipment information received": ["shipment_info_received","en"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
@@ -320,6 +325,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "js-express": {
     wordings: {
       "arrive at international airport to abroad": ["arrived_origin_airport","en"],
+      "arrive at transit center": ["arrived_facility","en"],
       "arrived at sorting center": ["arrived_sorting_center","en"],
       "connecting flights flight takeoff": ["flight_departed","en"],
       "courier is out for delivery": ["out_for_delivery","en"],
@@ -340,6 +346,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "released from export customs": ["export_customs_cleared","en"],
       "released from import customs": ["import_customs_cleared","en"],
       "the instruction data for this shipment have been provided by the sender to dhl electronically.": ["shipment_info_received","en"],
+      "the shipment has been processed in the parcel center of origin": ["processed_sorting_center","en"],
       "your package is being prepared by the sender and will be handed over to us soon": ["sender_preparing","en"],
     },
   },
@@ -382,9 +389,20 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the package has been collected and is ready to be sent to the distribution center": ["picked_up","en"],
     },
   },
+  "paack": {
+    wordings: {
+      "out for delivery": ["out_for_delivery","en"],
+    },
+  },
+  "pengyou": {
+    wordings: {
+      "shenzhen processing center has received it": ["received_by_carrier","en"],
+    },
+  },
   "posta-romana": {
     wordings: {
       "in prelucrare": ["processing_at_facility","ro"],
+      "in transport": ["on_the_way","ro"],
     },
   },
   "pwb": {
@@ -397,6 +415,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at the local distribution center": ["arrived_facility","en"],
       "departed from local distribution center": ["departed_facility","en"],
       "sorting complete": ["processed_sorting_center","en"],
+      "tracking number assigned": ["label_created","en"],
+    },
+  },
+  "seur": {
+    wordings: {
+      "el envío ha sido recepcionado en las instalaciones de origen de seur. comienza el tránsito a destino": ["received_by_carrier","es"],
     },
   },
   "shengao": {
@@ -417,10 +441,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "shouwu": {
     wordings: {
+      "arrival processing center": ["received_by_carrier","en"],
+      "arrived at origin facility": ["arrived_facility","en"],
       "arrived at pick-up point. package available for collection.": ["ready_for_pickup","en"],
       "delivered": ["delivered","en"],
       "delivered by mailbox": ["delivered_mailbox","en"],
       "delivered to letterbox": ["delivered_mailbox","en"],
+      "departed from sort facility": ["departed_sorting_center","en"],
+      "international flight has departed": ["flight_departed","en"],
       "out for delivery": ["out_for_delivery","en"],
       "package delivered": ["delivered","en"],
       "parcel has been delivered": ["delivered","en"],
@@ -453,6 +481,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "straightship": {
     wordings: {
+      "package information is created in the system": ["shipment_info_received","en"],
       "package is received at a straightship station": ["arrived_facility","en"],
     },
   },
@@ -525,8 +554,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "custom clearance completed": ["import_customs_cleared","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
       "parcel data received": ["shipment_info_received","en"],
+      "parcel departure in shenzhen sorting centre.": ["departed_sorting_center","en"],
       "parcel departure in transit facility, parcel departure": ["departed_facility","en"],
       "parcel is leaving airport, parcel leaving port": ["flight_departed","en"],
+      "parcel processed at shenzhen sorting centre.": ["processed_sorting_center","en"],
+      "parcel received at shenzhen sorting centre.": ["received_by_carrier","en"],
     },
   },
   "xinghe-freight": {
@@ -553,6 +585,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "yanwen": {
     wordings: {
+      "arrived at domestic terminal station": ["arrived_facility","en"],
       "international shipment release - export": ["export_customs_cleared","en"],
       "international shipment release - import": ["import_customs_cleared","en"],
       "pick up by local carrier at destination port": ["handed_to_local_carrier","en"],
@@ -568,6 +601,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at origin facility": ["arrived_facility","en"],
       "arrived at sort facility": ["arrived_sorting_center","en"],
       "arrived at the origin international airport": ["arrived_origin_airport","en"],
+      "arrived at the warehouse of customs broker": ["customs_warehouse","en"],
       "clearance processing completed - import": ["import_customs_cleared","en"],
       "clearence processing completed - export": ["export_customs_cleared","en"],
       "delivered by mailbox": ["delivered_mailbox","en"],

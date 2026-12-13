@@ -6,7 +6,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-05"
+      "firstSeen": "2026-10-05",
+      "template": "delivered"
     },
     {
       "wording": "Shipment is out with courier for delivery",

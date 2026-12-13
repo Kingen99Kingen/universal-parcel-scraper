@@ -84,7 +84,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Shouwu's warehouse taking the parcel in, which the page's Preparing status covers."
+      "note": "Shouwu's warehouse taking the parcel in, which the page's Preparing status covers.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Package processing completed",
@@ -505,7 +506,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "Two hours after the pickup: the parcel reaching the facility it leaves China from."
+      "note": "Two hours after the pickup: the parcel reaching the facility it leaves China from.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Departed from sort facility",
@@ -513,7 +515,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "Hours after the arrival at the origin facility: the parcel leaving it."
+      "note": "Hours after the arrival at the origin facility: the parcel leaving it.",
+      "template": "departed_sorting_center"
     },
     {
       "wording": "Departed from the origin facility",
@@ -1459,7 +1462,7 @@
     {"wording": "Processing at Origin Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-22", "note": "On a line into the United States, two days after the destination's customs released the parcel: the last mile's first facility handling it, still on the way."},
     {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The delivering partner's first hub, a day after the destination's customs released the parcel: still on the way, not the acceptance."},
     {"wording": "Departed Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The delivering partner's first hub sending the parcel on, after its arrival there."},
-    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The international flight leaving with the parcel, the departure matching its \"International flight has arrived\"."},
+    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The international flight leaving with the parcel, the departure matching its \"International flight has arrived\".", "template": "flight_departed"},
     {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Parcel arrived at exchange office", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Shipment picked up", "language": "en", "stage": "accepted", "confirmedBy": "live"},

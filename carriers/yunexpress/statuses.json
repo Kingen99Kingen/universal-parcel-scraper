@@ -337,7 +337,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Logged just before import clearance starts. Logged once the clearance completed, it is the broker handing the parcel on: the adapter keeps the stage of the scan before it."
+      "note": "Logged just before import clearance starts. Logged once the clearance completed, it is the broker handing the parcel on: the adapter keeps the stage of the scan before it.",
+      "template": "customs_warehouse"
     },
     {
       "wording": "Arrived at sort facility",

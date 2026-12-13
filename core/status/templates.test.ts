@@ -64,6 +64,17 @@ describe('scan templates', () => {
       .toEqual({ id: 'on_the_way', language: 'pt' });
   });
 
+  it('reads the origin hubs\' receipts and departures and the Spanish and Romanian scans that follow them', () => {
+    expect(scanTemplate('wanbexpress', { providerCode: 'OriginalWarehouseDeparture', description: 'Parcel departure in Shenzhen Sorting Centre.' }))
+      .toEqual({ id: 'departed_sorting_center', language: 'en' });
+    expect(scanTemplate('shouwu', { description: 'International flight has departed' })).toEqual({ id: 'flight_departed', language: 'en' });
+    expect(scanTemplate('seur', {
+      providerCode: 'SX001',
+      description: 'EL ENVÍO HA SIDO RECEPCIONADO EN LAS INSTALACIONES DE ORIGEN DE SEUR. COMIENZA EL TRÁNSITO A DESTINO',
+    })).toEqual({ id: 'received_by_carrier', language: 'es' });
+    expect(scanTemplate('posta-romana', { description: 'In transport' })).toEqual({ id: 'on_the_way', language: 'ro' });
+  });
+
   it('reads a scan by a code whose entry has no wording, or a wording with a placeholder', () => {
     expect(scanTemplate('ups', { providerCode: 'AR', description: 'Arrived at Facility' }))
       .toEqual({ id: 'arrived_facility', language: 'en' });

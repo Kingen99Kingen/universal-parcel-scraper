@@ -6,7 +6,8 @@
       "wording": "Tracking number assigned",
       "stage": "registered",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "label_created"
     },
     {
       "code": "1.1",

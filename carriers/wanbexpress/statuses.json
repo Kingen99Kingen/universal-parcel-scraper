@@ -17,7 +17,8 @@
       "wording": "Parcel received at Shenzhen Sorting Centre.",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "SupplierDataReceived",
@@ -31,14 +32,16 @@
       "wording": "Parcel processed at Shenzhen Sorting Centre.",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processed_sorting_center"
     },
     {
       "code": "OriginalWarehouseDeparture",
       "wording": "Parcel departure in Shenzhen Sorting Centre.",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_sorting_center"
     },
     {
       "code": "LinehaulAgencyReceive",
