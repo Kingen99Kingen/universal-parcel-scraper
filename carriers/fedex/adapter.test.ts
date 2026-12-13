@@ -624,8 +624,12 @@ describe('FedEx structured response', () => {
   it('fails closed on another parcel, duplicates and invalid envelopes', () => {
     const other = deliveredFixture();
     ((((other.output as Record<string, unknown>).packages as Record<string, unknown>[])[0]!)).trackingNbr = '999999999997';
+    // The error gives the shape of what FedEx returned, never the number.
     expect(() => parseFedExTrackingResponse(other, DELIVERED_NUMBER))
-      .toThrow('FedEx did not return the requested parcel');
+      .toThrow('FedEx did not return the requested parcel (it returned 12 digits)');
+    const longer = deliveredFixture();
+    ((((longer.output as Record<string, unknown>).packages as Record<string, unknown>[])[0]!)).trackingNbr = `9622${DELIVERED_NUMBER}0000`;
+    expect(() => parseFedExTrackingResponse(longer, DELIVERED_NUMBER)).toThrow(`(it returned ${DELIVERED_NUMBER.length + 8} digits holding it)`);
     const duplicated = deliveredFixture();
     ((duplicated.output as Record<string, unknown>).packages as unknown[]).push(
       ((deliveredFixture().output as Record<string, unknown>).packages as unknown[])[0],
@@ -1091,7 +1095,7 @@ describe('FedEx lookup steps', () => {
       [{ output: { packages: [], errorList: [{ code: 'TRACKING.AUTHORIZATION.ERROR' }] } },
         { name: 'InputRequiredError', field: 'recipient verification' }],
       [{ output: { packages: [{ trackingNbr: IN_TRANSIT_NUMBER, keyStatus: 'Delivered' }] } },
-        { name: 'SchemaError', message: 'FedEx did not return the requested parcel' }],
+        { name: 'SchemaError', message: 'FedEx did not return the requested parcel (it returned 12 digits)' }],
     ] as const) {
       fetcher.mockResolvedValueOnce(Response.json({
         tier: 2, statusCode: 200, html: '<body>Tracking app</body>',

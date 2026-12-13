@@ -196,7 +196,7 @@ describe('FedEx official API reply', () => {
 
   it('fails closed on another parcel, duplicates and invalid envelopes', () => {
     expect(() => parseFedExApiResponse(apiFixture(), OTHER_NUMBER))
-      .toThrow(expect.objectContaining({ name: 'SchemaError', message: 'FedEx did not return the requested parcel' }));
+      .toThrow(expect.objectContaining({ name: 'SchemaError', message: expect.stringMatching(/^FedEx did not return the requested parcel \(it returned /) }));
     const duplicated = apiFixture();
     const results = (duplicated.output as { completeTrackResults: { trackResults: unknown[] }[] }).completeTrackResults[0]!.trackResults;
     results.push(structuredClone(results[0]));

@@ -400,11 +400,23 @@ function pageActivity(item: JsonObject): number | null {
   return newestDay([item.shipDt, item.tenderedDt, item.pickupDt, item.actDeliveryDt, item.lastScanDateTime, ...scans.map((scan) => scan.date)]);
 }
 
+/**
+ * What FedEx returned instead of the number, for the error: each number's shape and whether it holds the requested one,
+ * never the number itself ("12 digits", "34 digits holding it", "no number").
+ */
+function returnedShapes(numbers: readonly string[], number: string): string {
+  const shape = (value: string) => value === '' ? 'no number'
+    : `${value.length} ${/^\d+$/.test(value) ? 'digits' : 'characters'}${value.includes(number) ? ' holding it' : ''}`;
+  return [...new Set(numbers.map(shape))].join(', ');
+}
+
 /** The page package that answers for the number, or null when FedEx keeps only ended shipments under it. */
 function pageShipment(packages: readonly JsonObject[], number: string, readAt: number): JsonObject | null {
-  const matches = packages.filter((item) =>
-    cleanScalar(item.trackingNbr).replace(/[\s.-]/g, '').toLocaleUpperCase('en-US') === number);
-  if (matches.length === 0) throw new SchemaError('FedEx', 'FedEx did not return the requested parcel');
+  const numbers = packages.map((item) => cleanScalar(item.trackingNbr).replace(/[\s.-]/g, '').toLocaleUpperCase('en-US'));
+  const matches = packages.filter((_item, index) => numbers[index] === number);
+  if (matches.length === 0) {
+    throw new SchemaError('FedEx', `FedEx did not return the requested parcel (it returned ${returnedShapes(numbers, number)})`);
+  }
   return currentMatch(matches, pageActivity, readAt);
 }
 
@@ -651,7 +663,10 @@ export function parseFedExApiResponse(payload: unknown, trackingNumber: string, 
   const results = complete.filter((entry) => bound(entry.trackingNumber))
     .flatMap((entry) => Array.isArray(entry.trackResults) ? entry.trackResults.filter(isRecord) : [])
     .filter((result) => bound(isRecord(result.trackingNumberInfo) ? result.trackingNumberInfo.trackingNumber : undefined));
-  if (results.length === 0) throw new SchemaError('FedEx', 'FedEx did not return the requested parcel');
+  if (results.length === 0) {
+    const numbers = complete.map((entry) => cleanScalar(entry.trackingNumber).replace(/[\s.-]/g, '').toLocaleUpperCase('en-US'));
+    throw new SchemaError('FedEx', `FedEx did not return the requested parcel (it returned ${returnedShapes(numbers, number)})`);
+  }
   const result = currentMatch(results, (match) => newestDay([
     ...(Array.isArray(match.dateAndTimes) ? match.dateAndTimes.filter(isRecord).map((entry) => entry.dateTime) : []),
     ...(Array.isArray(match.scanEvents) ? match.scanEvents.filter(isRecord).map((scan) => scan.date) : []),
