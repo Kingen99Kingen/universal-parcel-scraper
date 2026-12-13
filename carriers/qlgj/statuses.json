@@ -431,6 +431,63 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "Colissimo's delivery to the letter box, copied."
+    },
+    {
+      "wording": "航班载量问题，航班延误",
+      "language": "zh",
+      "english": "Flight delayed by its load",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The booked flight delayed for want of space, before its take-off: on its way."
+    },
+    {
+      "wording": "Shipment Received in Depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The delivering partner's depot taking the parcel in, after the import clearance."
+    },
+    {
+      "wording": "Undeliverable - Return to Sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The delivering partner sends the parcel back, undeliverable: the return's start, so the moves, round and delivery after it are the way back to the sender."
+    },
+    {
+      "wording": "Shipment Misrouted",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "A misroute in the delivering partner's network, put right on the way: a move."
+    },
+    {
+      "wording": "Out for Delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The delivering partner's round; after a return, the round to the sender."
+    },
+    {
+      "wording": "Delivered to Sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The return delivered to the sender, the way back's end."
+    },
+    {
+      "wording": "delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The delivering partner's delivery, in the same minute as its detailed row; after a return, the delivery to the sender."
     }
   ]
 }

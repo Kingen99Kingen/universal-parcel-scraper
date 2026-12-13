@@ -94,6 +94,35 @@ describe('Qilin International tracking adapter', () => {
     }
   });
 
+  it('reads the moves, round and delivery after the partner sends the parcel back as the way back to the sender', async () => {
+    vi.useFakeTimers({ now: READ_AT, toFake: ['Date'] });
+    try {
+      const payload = JSON.parse(own('track.json'));
+      const record = payload[0].data[0];
+      const copy = (id: string, date: string, content: string) => ({
+        ...record.trackDetails[0], track_id: id, track_date: date, track_createdate: date, track_content: content, track_location: '',
+      });
+      record.trackDetails.unshift(
+        copy('20000016', '2026-05-24 05:30:00', 'delivered'),
+        copy('20000015', '2026-05-24 05:30:00', 'Delivered to Sender'),
+        copy('20000014', '2026-05-23 21:45:00', 'Out for Delivery'),
+        copy('20000013', '2026-05-23 10:13:00', 'Shipment Misrouted'),
+        copy('20000012', '2026-05-22 16:35:00', 'Undeliverable - Return to Sender'),
+        copy('20000011', '2026-05-22 08:28:00', 'Shipment Received in Depot'),
+      );
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(payload)));
+      const result = await new QlgjTracker({ fetcher, recorder: NOOP_RECORDER }).fetch(NUMBER);
+      const row = (description: string) => result.events?.find((event) => event.description === description);
+      expect(result).toMatchObject({ current_stage: 'returned' });
+      expect(row('Shipment Received in Depot')).toMatchObject({ stage: 'in_transit' });
+      for (const description of ['Undeliverable - Return to Sender', 'Shipment Misrouted', 'Out for Delivery', 'Delivered to Sender', 'delivered']) {
+        expect(row(description), description).toMatchObject({ stage: 'returned' });
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('leaves the hand-off open for a number no partner claims', () => {
     const payload = JSON.parse(own('track.json'));
     payload[0].data[0].trackingNumber = 'EM000000000CA';
