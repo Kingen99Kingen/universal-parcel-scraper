@@ -1,5 +1,5 @@
 import type { CarrierResult } from '../../core/result/index.js';
-import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
+import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
 import { ysdPostStage } from './status.js';
 
 export const PROVIDER = 'YSD Post';
@@ -16,13 +16,19 @@ const naive = (value: string | undefined): number | undefined => {
   return match ? Date.UTC(+match[1]!, +match[2]! - 1, +match[3]!, +match[4]!, +match[5]!, +match[6]!) : undefined;
 };
 
+// Canada Post's pickup, after the city the line writes before it ("Toronto,Shipment picked up by Canada Post"). Canada
+// Post's own reply labels the pickup UTC, its other scans with their offsets, and the line copies the digits.
+const CANADA_POST_PICKUP = /^(?:[^,]*,)?Shipment picked up by Canada Post$/;
+
 /**
  * A row's clock. The line's rows in China and at Hong Kong, and any row the platform wrote as it
  * happened (the customs rows without a place, for instance), are on Beijing's. The destination's
  * rows, which the platform imports hours or days later, keep their wall clocks: the airport's and
- * the delivery network's, USPS's in the United States.
+ * the delivery network's, USPS's in the United States. Canada Post's pickup keeps the UTC digits
+ * Canada Post gives it, which on the city's clock would fall hours after Canada Post's instant.
  */
-export function ysdPostClock(row: HualeiRow): 'platform' | 'wall' {
+export function ysdPostClock(row: HualeiRow): 'platform' | 'wall' | HualeiOffsetClock {
+  if (CANADA_POST_PICKUP.test(row.content.trim())) return { offset: '+00:00' };
   if (ORIGIN_PLACE.test(row.location.trim())) return 'platform';
   const clock = naive(row.clock);
   const written = naive(row.written);

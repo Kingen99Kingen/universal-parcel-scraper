@@ -23,6 +23,8 @@ adapter asks the tracker its client login sits on.
 - The line's rows in mainland China and at Hong Kong's airport are read on Beijing's clock, and
   so is any row the platform wrote as it happened, such as a customs check without a place. The
   destination's rows, which the platform imports hours or days later, keep their wall clocks.
+  Canada Post's pickup is the exception: Canada Post's own reply labels it UTC, and the line
+  copies those digits, which on the city's clock would fall hours after Canada Post's instant.
 - A record keeps YSD's number in its invoice field and the delivery network's in its tracking
   number. Once the delivery network's number has taken over, the tracker can still find a record
   by YSD's number without naming it anywhere: a lone record then answers it, unless its tracking

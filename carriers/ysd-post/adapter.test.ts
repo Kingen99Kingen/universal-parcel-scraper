@@ -76,6 +76,13 @@ describe('YSD Post tracking adapter', () => {
     expect(row('In Transit to Next Facility').every((event) => event.local_time && !event.time)).toBe(true);
     const text = JSON.stringify(result);
     for (const value of ['SAMPLE', REFERENCE, '60950']) expect(text, value).not.toContain(value);
+    // Canada Post's pickup keeps the UTC Canada Post's own reply labels it with.
+    const payload = fixture('track') as unknown as [{ data: [{ trackDetails: Record<string, unknown>[] }] }];
+    const details = payload[0].data[0].trackDetails;
+    details.splice(details.length - 1, 0, { ...details.at(-1), track_id: '1', track_content: 'Sampleton,Shipment picked up by Canada Post',
+      track_location: 'Sampleton,ON', track_date: '2026-05-30 19:20:35', track_createdate: '2026-05-31 15:00:00' });
+    expect(parseYsdPostTrack(payload, NUMBER, READ_AT)!.events!.find((event) => event.description!.endsWith('picked up by Canada Post')))
+      .toMatchObject({ time: '2026-05-30T19:20:35Z' });
   });
 
   it('takes a lone record that no longer names YSD’s number, unless its tracking number is another of YSD’s', () => {
@@ -110,6 +117,9 @@ describe('YSD Post tracking adapter', () => {
     expect(ysdPostClock({ clock: '2026-06-15 10:52:44', written: '2026-06-15 10:53:00', content: 'x', location: '', code: '' })).toBe('platform');
     expect(ysdPostClock({ clock: '2026-06-17 00:40:33', written: '2026-06-18 02:14:14', content: 'x', location: '', code: '' })).toBe('wall');
     expect(ysdPostClock({ clock: '2026-06-17 00:40:33', content: 'x', location: '', code: '' })).toBe('wall');
+    // Canada Post's pickup is on the UTC Canada Post labels it with, not the city's clock.
+    expect(ysdPostClock({ clock: '2026-12-08 19:20:35', written: '2026-12-09 15:00:00', content: 'Sampleton,Shipment picked up by Canada Post',
+      location: 'Sampleton,ON', code: '' })).toEqual({ offset: '+00:00' });
   });
 
   it('maps every wording it lists, and the app reads the map', () => {
