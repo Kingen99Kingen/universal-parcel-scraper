@@ -3,6 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { furtherAlong } from '../../core/status/progress.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { pargoStage } from './status.js';
@@ -120,8 +121,14 @@ export function parsePargo(payload: unknown, number: string): CarrierResult {
   const statusTitle = status ? text(status.title) : undefined;
   const updated = status?.updatedAt != null ? instant(status.updatedAt, 'status time') : undefined;
   if (!statusCode && !events.length) return invalid('Pargo returned an order without a status or scans');
-  const current = statusCode ? stageOf(statusCode, statusTitle ?? '') : events[0]?.stage
-    ? { stage: events[0].stage as Stage, stage_source: events[0].stage_source! } : undefined;
+  const newest = events.find((event) => event.stage && event.stage_source !== 'none');
+  const fromScan = newest ? { stage: newest.stage as Stage, stage_source: newest.stage_source! } : undefined;
+  const fromStatus = statusCode ? stageOf(statusCode, statusTitle ?? '') : undefined;
+  // The order's status can stay on the courier's capture, "Parcel at courier", while its scans have the parcel at
+  // the courier's hub: a scan further along the way stands over it.
+  const ahead = fromStatus && fromScan && furtherAlong(fromStatus.stage, fromScan.stage);
+  const current = ahead ? fromScan : statusCode ? fromStatus
+    : events[0]?.stage ? { stage: events[0].stage as Stage, stage_source: events[0].stage_source! } : undefined;
   const stage = current?.stage;
 
   const deliveredScan = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
@@ -139,7 +146,7 @@ export function parsePargo(payload: unknown, number: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.stage_source } : {}),
-    last_status_text: statusTitle ?? events[0]?.description ?? null,
+    last_status_text: (ahead ? undefined : statusTitle) ?? events[0]?.description ?? null,
     ...(events.length ? {} : { provider_code: statusCode!, summary_only: true }),
     last_update: events[0]?.time ?? updated?.iso ?? null,
     expected_delivery: null,

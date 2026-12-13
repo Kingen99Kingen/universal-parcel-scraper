@@ -188,6 +188,21 @@ describe('Pargo replies', () => {
     expect(parsePargo(edit({}, undefined, { orderType: 'P2W_RETURN' }), NUMBER).sender_name).toBeUndefined();
   });
 
+  it("reads a scan further along than the order's status, which stays on the courier's capture", () => {
+    const atHub = edit({ currentStatus: { name: 'In Progress', code: '1.20.4.300', title: 'Parcel at courier', updatedAt: '2026-07-14T14:00:00+00:00' } },
+      () => [scan('1.20.4.200', '2026-07-14T06:36:06+00:00', 0, 'Parcel is being prepared'),
+        scan('1.20.4.302', '2026-07-14T20:00:00+00:00', 1, 'Parcel at courier hub')], { orderType: 'W2P' });
+    expect(parsePargo(atHub, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'Parcel at courier hub', last_update: '2026-07-14T20:00:00Z' });
+    // The status stands when the scans are not further along, and over a stage off the way.
+    const collected = edit({ currentStatus: { name: 'In Progress', code: '1.20.4.300', title: 'Parcel at courier' } },
+      () => [scan('1.20.4.301', '2026-07-14T14:00:00+00:00', 0, 'Parcel collected by courier')], { orderType: 'W2P' });
+    expect(parsePargo(collected, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: 'Parcel at courier' });
+    const cancelled = edit({ currentStatus: { name: 'Cancelled', code: '1.20.4.10000', title: 'Order cancelled' } },
+      () => [scan('1.20.4.302', '2026-07-14T20:00:00+00:00', 0, 'Parcel at courier hub')], { orderType: 'W2P' });
+    expect(parsePargo(cancelled, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Order cancelled' });
+  });
+
   it('refuses another order’s reply', () => {
     expect(() => parsePargo(fixture('delivered'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });

@@ -31,6 +31,9 @@ Recognition makes the same request.
 - On the way to a point, "out for delivery" and the courier's proof of delivery are transit; the
   parcel is ready once it arrives at the point and delivered once collected. A parcel not collected
   goes back to the sender. A customer's return is staged returned once on its way.
+- The order's status gives the parcel's stage, but it can stay on the courier's capture, "Parcel at
+  courier", while the scans already have the parcel at the courier's hub. A scan further along the
+  way stands over it; an exception, a return or the end still comes from the status.
 - For an order sent from a warehouse to a point, the point's name and address are the pickup point
   once the parcel waits there or was collected, and its name and town become the place of those
   scans. Other flows leave the point out.
