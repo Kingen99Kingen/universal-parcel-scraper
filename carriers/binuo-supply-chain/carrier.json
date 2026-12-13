@@ -19,18 +19,66 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "binuo-supply-chain",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "service_name",
+    "destination_country",
+    "canonical_tracking_number"
+  ],
   "portal": {
+    "url": "https://szjd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "searchUrl": "https://szjd.kingtrans.net/WebTrack",
     "helpUrl": "http://www.binuologistics.com/zh/about.aspx?classid=0107",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference",
+      "weight",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "delivery_tracking_number",
+      "customer_reference",
+      "weight",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "szjd.kingtrans.net"
+      ],
+      "pathPattern": "^/WebTrack$",
+      "params": [
+        "bills"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -20482,11 +20482,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "binuo-supply-chain",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "https://szjd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "trackingSearchUrl": "https://szjd.kingtrans.net/WebTrack",
     "helpUrl": "http://www.binuologistics.com/zh/about.aspx?classid=0107",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "szjd.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "biocair": {
@@ -153292,10 +153304,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "youxin-suhang",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://tms.gdyxsh.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://tms.gdyxsh.com:8082/trackIndex.htm",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "tms.gdyxsh.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "youxin-supply-chain": {

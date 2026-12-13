@@ -287,6 +287,7 @@ import { adapter as bigexpressAu } from '../carriers/bigexpress-au/adapter.js';
 import { adapter as bigfootExpress } from '../carriers/bigfoot-express/adapter.js';
 import { adapter as bimanBangladesh } from '../carriers/biman-bangladesh/adapter.js';
 import { adapter as binchengInternational } from '../carriers/bincheng-international/adapter.js';
+import { adapter as binuoSupplyChain } from '../carriers/binuo-supply-chain/adapter.js';
 import { adapter as biotouch } from '../carriers/biotouch/adapter.js';
 import { adapter as biotrans } from '../carriers/biotrans/adapter.js';
 import { adapter as birGundeKargo } from '../carriers/bir-gunde-kargo/adapter.js';
@@ -3114,6 +3115,7 @@ import { adapter as youkunLogistics } from '../carriers/youkun-logistics/adapter
 import { adapter as youlaiyouwang } from '../carriers/youlaiyouwang/adapter.js';
 import { adapter as youmaoLogistics } from '../carriers/youmao-logistics/adapter.js';
 import { adapter as youxianda } from '../carriers/youxianda/adapter.js';
+import { adapter as youxinSuhang } from '../carriers/youxin-suhang/adapter.js';
 import { adapter as youxinSupplyChain } from '../carriers/youxin-supply-chain/adapter.js';
 import { adapter as youyiIndustrial } from '../carriers/youyi-industrial/adapter.js';
 import { adapter as youyiex } from '../carriers/youyiex/adapter.js';
@@ -3544,6 +3546,7 @@ export const REGISTRY: RegistryDefinition = {
     "bigfoot-express": bigfootExpress,
     "biman-bangladesh": bimanBangladesh,
     "bincheng-international": binchengInternational,
+    "binuo-supply-chain": binuoSupplyChain,
     "biotouch": biotouch,
     "biotrans": biotrans,
     "bir-gunde-kargo": birGundeKargo,
@@ -6371,6 +6374,7 @@ export const REGISTRY: RegistryDefinition = {
     "youlaiyouwang": youlaiyouwang,
     "youmao-logistics": youmaoLogistics,
     "youxianda": youxianda,
+    "youxin-suhang": youxinSuhang,
     "youxin-supply-chain": youxinSupplyChain,
     "youyi-industrial": youyiIndustrial,
     "youyiex": youyiex,
@@ -7018,7 +7022,7 @@ export const REGISTRY: RegistryDefinition = {
     "bigpost": "universal",
     "biman-bangladesh": "biman-bangladesh",
     "bincheng-international": "bincheng-international",
-    "binuo-supply-chain": "universal",
+    "binuo-supply-chain": "binuo-supply-chain",
     "biocair": "universal",
     "biotouch": "biotouch",
     "biotrans": "biotrans",
@@ -11724,7 +11728,7 @@ export const REGISTRY: RegistryDefinition = {
     "youtu-express": "universal",
     "youwei": "universal",
     "youxianda": "youxianda",
-    "youxin-suhang": "universal",
+    "youxin-suhang": "youxin-suhang",
     "youxin-supply-chain": "youxin-supply-chain",
     "youyi-industrial": "youyi-industrial",
     "youyiex": "youyiex",

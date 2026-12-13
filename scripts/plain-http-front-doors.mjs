@@ -702,7 +702,7 @@ export const plainHttpFrontDoors = {
   xuansi: 'its site on www.xuansiexpress.com is served over plain HTTP only; its HTTPS refuses connections',
   ylgj: 'its site on www.easylink56.cn is served over plain HTTP only; its HTTPS fails with a TLS alert',
   'youpin-lianda': 'its site on www.ypld56.cn is served over plain HTTP only; its HTTPS resets the connection',
-  'youxin-suhang': 'its site on www.gdyxsh.com is served over plain HTTP only; its HTTPS times out',
+  'youxin-suhang': 'its site on www.gdyxsh.com and its Hualei tenant on tms.gdyxsh.com:8082 are served over plain HTTP only; its HTTPS times out',
   'zhicheng-international': 'its site on www.zc-yt.com is served over plain HTTP only; its HTTPS refuses the connection',
   abeexp: 'its site on www.abeexp.com is served over plain HTTP only; its HTTPS does not answer',
   aosutong: 'its site on jetexpressgroup.com is served over plain HTTP only',
