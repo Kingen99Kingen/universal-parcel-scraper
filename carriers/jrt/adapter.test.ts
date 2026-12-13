@@ -843,9 +843,11 @@ describe('JRT tracking adapter', () => {
     // The destination's completed clearance lets the parcel go on.
     expect(answer('Customs clearance in destination country completed')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer('货物已清关完成/Import customs clearance complete')).toEqual({ kind: 'mapped', stage: 'in_transit' });
-    // The slow pickup at the destination airport moves nothing: the wait for the pickup and the clearance leads.
-    expect(answer('理货较慢，导致提货缓慢，已催促尽快处理 Slow cargo sorting has resulted in delayed pickup. We have followed up for prompt handling.'))
-      .toEqual({ kind: 'mapped', stage: 'pending' });
+    // The slow pickup at the destination airport is still the wait there for the pickup and the clearance, not a step back.
+    for (const description of ['理货较慢，导致提货缓慢，已催促尽快处理 Slow cargo sorting has resulted in delayed pickup. We have followed up for prompt handling.',
+      'Slow cargo sorting has resulted in delayed pickup. We have followed up for prompt handling.']) {
+      expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'customs' });
+    }
     // The rows at the port of departure read alike whatever day, with its year or as month.day, they book: the arrival
     // at the port moves the parcel, the flight booked alone is a notice.
     for (const description of ['货物到达口岸，预计2026/11/17号航班起飞', '货物到达口岸,预计2027/1/3号航班起飞']) {

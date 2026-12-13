@@ -1510,10 +1510,10 @@
     {
       "wording": "理货较慢，导致提货缓慢，已催促尽快处理 Slow cargo sorting has resulted in delayed pickup. We have followed up for prompt handling.",
       "language": "zh",
-      "stage": "pending",
+      "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "A delay at the destination airport after the row that waits there for the pickup and the clearance. It moves nothing."
+      "note": "A delay at the destination airport after the row that waits there for the pickup and the clearance: the parcel still waits there for both, so it keeps that row's customs stage rather than going back to pending."
     },
     {
       "wording": "货物已清关完成/Import customs clearance complete",

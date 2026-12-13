@@ -1368,6 +1368,14 @@
       "note": "Released by the destination's customs; the parcel moves on."
     },
     {
+      "wording": "Warehouse pickup",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-15",
+      "note": "Hours after the destination's customs released the parcel and before it reaches the next facility: the parcel collected from the warehouse it cleared at, moving on."
+    },
+    {
       "wording": "Arrived in transit country/region Arrive attransit country or district.",
       "stage": "in_transit",
       "language": "en",
