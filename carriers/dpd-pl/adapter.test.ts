@@ -547,7 +547,9 @@ describe('DPD Poland exports that Chronopost delivers', () => {
       return pathname.endsWith('/findParcel') ? page() : reply(exported(PARCEL));
     });
     expect(await adapter(environment(fetcher)).track({ number: PARCEL })).toMatchObject({ delivery_carrier: 'chronopost', delivery_tracking_number: PARCEL });
-    expect(String(fetcher.mock.calls.at(-1)![1]!.body)).toContain(`<skybillNumber>${PARCEL}</skybillNumber>`);
+    // Chronopost's SOAP lookup, which its public page's delivery estimate may follow.
+    const lookup = fetcher.mock.calls.find(([url]) => new URL(String(url)).hostname === 'ws.chronopost.fr');
+    expect(String(lookup![1]!.body)).toContain(`<skybillNumber>${PARCEL}</skybillNumber>`);
     const controller = new AbortController();
     const onward = vi.fn<DpdPlOnwardLookup>(async () => { controller.abort(); throw new Error('synthetic cancellation'); });
     await expect(new DpdPlTracker({ fetcher: dpdPl(exported(PARCEL)), onward }).fetch(PARCEL, { signal: controller.signal })).rejects.toThrow();
