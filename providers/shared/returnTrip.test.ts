@@ -40,6 +40,14 @@ describe('a provider copy of a USPS return', () => {
     expect(read.events![0]).toMatchObject({ description: 'Returned to the sender', stage: 'returned', provider_leg: 'return' });
   });
 
+  it("reads a missed delivery to the sender as the return under way", () => {
+    const events = [scan('2026-11-03T18:31:00Z', 'Redelivery Scheduled for Next Business Day', 'failed_attempt'),
+      scan('2026-11-03T18:02:00Z', 'Out for Delivery', 'out_for_delivery'), ...history()];
+    const read = withReturnTrip(answer(events, { status: 'exception', current_stage: 'failed_attempt' }), 'usps');
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(read.events!.slice(0, 2).map((event) => [event.stage, event.provider_leg])).toEqual([['returned', 'return'], ['returned', 'return']]);
+  });
+
   it("reads the return by USPS's map where the provider's rules read it otherwise", () => {
     const events = history().map((event) => event.description === 'Return to Sender Processed' ? { ...event, stage: 'exception' } : event);
     const read = withReturnTrip(answer(events), 'usps');

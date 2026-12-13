@@ -405,13 +405,14 @@ function handoffsInTransit(events: CarrierEvent[]): CarrierEvent[] {
   return result;
 }
 
-// Stages a scan after the return started takes as part of the trip back to the sender.
-const RETURN_TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
+// Stages a scan after the return started takes as part of the trip back to the sender. A missed delivery on it, as
+// "Redelivery Scheduled for Next Business Day" in the sender's town, is the return's round, not the recipient's.
+const RETURN_TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 
 /**
  * From the scan that starts a return ("Return to Sender Processed", "Refused"), the scans are the
- * trip back: they carry `provider_leg` `return`, and a movement or delivery among them is the
- * return under way, not a delivery to the recipient. Events are newest first.
+ * trip back: they carry `provider_leg` `return`, and a movement, missed delivery or delivery among them is
+ * the return under way, not a delivery to the recipient. Events are newest first.
  */
 function returnLeg(events: CarrierEvent[]): CarrierEvent[] {
   const result = [...events];

@@ -3,8 +3,8 @@ import { returnTripStart } from '../../core/catalog/statusMaps.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/language.js';
 
-/** The movements of a trip, which on the way back are the return. */
-const TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
+/** The movements of a trip and a missed delivery, which on the way back are the return. */
+const TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 
 /**
  * A provider's copy of a history whose carrier's own answer reads the scans after a return began as the trip

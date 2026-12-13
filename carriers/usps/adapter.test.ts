@@ -172,6 +172,10 @@ describe('USPS rendered page', () => {
       ['Out for Delivery', 'out_for_delivery', null],
       ['Insufficient Address', 'failed_attempt', null],
     ]);
+    // The return's round missing the sender is the return under way, not a missed delivery to the recipient.
+    const missed = parseUSPSTrackingHtml(page('Delivery Attempt', 'Redelivery Scheduled for Next Business Day'), DELIVERED_NUMBER);
+    expect(missed).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(missed.events?.[0]).toMatchObject({ description: 'Redelivery Scheduled for Next Business Day', stage: 'returned', provider_leg: 'return' });
     const home = parseUSPSTrackingHtml(page('Delivered', 'Delivered, To Original Sender'), DELIVERED_NUMBER);
     expect(home).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
     expect(home.events?.[0]).toMatchObject({ description: 'Returned to the sender', stage: 'returned', provider_leg: 'return' });

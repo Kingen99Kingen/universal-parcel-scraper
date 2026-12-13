@@ -206,10 +206,10 @@ Parsing, in order:
   departure, or, in a relay's copy, a scan in another country while the rows are in the
   destination. Every adapter's and provider's answer is read so.
 - A return starts with "Return to Sender" or "Refused". From that scan the history is the trip
-  back (`provider_leg` `return`): its movements and its delivery to the sender are `returned`, as
-  is the parcel's stage while the newest scan is on that trip. USPS keeps naming them "Arrived at
-  USPS Facility" and the like, so without this the parcel would read as in transit to the
-  recipient again. The status map declares this (`returnTrip`), so a universal provider's copy
+  back (`provider_leg` `return`): its movements, a missed delivery to the sender and the delivery
+  to the sender are `returned`, as is the parcel's stage while the newest scan is on that trip.
+  USPS keeps naming them "Arrived at USPS Facility" and "Redelivery Scheduled for Next Business
+  Day", so without this the parcel would read as on its way to the recipient again. The status map declares this (`returnTrip`), so a universal provider's copy
   of a USPS history reads its return the same way.
 - There is no direct step: it would only burn the budget on a 403.
 - The package path is loaded directly because the legacy query route can return only
