@@ -18855,11 +18855,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "baoshihang",
+      "localClocks": true
     },
     "canaryUrl": "https://965202.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://965202.ollogistic.com/tracking?code={trackingNumber}",
     "trackingSearchUrl": "https://965202.ollogistic.com/tracking",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "965202.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "baoshuntong": {
@@ -75032,9 +75044,11 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jiatong-international",
+      "localClocks": true
     },
     "canaryUrl": "https://www.szjiatong.com/",
+    "trackingSearchUrl": "https://jiatong.itdida.com/query.xhtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -153750,10 +153764,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yingmeida",
+      "localClocks": true
     },
     "canaryUrl": "https://logistics.ymdkeji.com/",
-    "linkRules": [],
+    "trackingUrlTemplate": "https://105896.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://105896.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "105896.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "yingnuo-supply-chain": {

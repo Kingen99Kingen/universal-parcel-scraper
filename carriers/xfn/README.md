@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its tracker is an ITDIDA tenant, xfngj.itdida.com, also served on xfn56.com, but no public page shows one of its numbers, so no reply has been seen.
+Its tracker is an ITDIDA tenant, xfngj.itdida.com, also served on xfn56.com, whose lookup asks for an account.
 
 ## Testing
 

@@ -248,6 +248,7 @@ import { adapter as bandruiInternational } from '../carriers/bandrui-internation
 import { adapter as bangguotianxia } from '../carriers/bangguotianxia/adapter.js';
 import { adapter as bangladeshPost } from '../carriers/bangladesh-post/adapter.js';
 import { adapter as banling } from '../carriers/banling/adapter.js';
+import { adapter as baoshihang } from '../carriers/baoshihang/adapter.js';
 import { adapter as baoshuntong } from '../carriers/baoshuntong/adapter.js';
 import { adapter as baridAlMaghrib } from '../carriers/barid-al-maghrib/adapter.js';
 import { adapter as barq } from '../carriers/barq/adapter.js';
@@ -1456,6 +1457,7 @@ import { adapter as jiashite } from '../carriers/jiashite/adapter.js';
 import { adapter as jiashunHengtong } from '../carriers/jiashun-hengtong/adapter.js';
 import { adapter as jiashuoInternational } from '../carriers/jiashuo-international/adapter.js';
 import { adapter as jiasuSupplyChain } from '../carriers/jiasu-supply-chain/adapter.js';
+import { adapter as jiatongInternational } from '../carriers/jiatong-international/adapter.js';
 import { adapter as jiatuInternational } from '../carriers/jiatu-international/adapter.js';
 import { adapter as jiaxinInternational } from '../carriers/jiaxin-international/adapter.js';
 import { adapter as jiayang } from '../carriers/jiayang/adapter.js';
@@ -3096,6 +3098,7 @@ import { adapter as yingfengdaSupplyChain } from '../carriers/yingfengda-supply-
 import { adapter as yinghui } from '../carriers/yinghui/adapter.js';
 import { adapter as yinglongInternational } from '../carriers/yinglong-international/adapter.js';
 import { adapter as yingmeiCrossBorder } from '../carriers/yingmei-cross-border/adapter.js';
+import { adapter as yingmeida } from '../carriers/yingmeida/adapter.js';
 import { adapter as yingnuoSupplyChain } from '../carriers/yingnuo-supply-chain/adapter.js';
 import { adapter as yingshun } from '../carriers/yingshun/adapter.js';
 import { adapter as yingsutong } from '../carriers/yingsutong/adapter.js';
@@ -3532,6 +3535,7 @@ export const REGISTRY: RegistryDefinition = {
     "bangguotianxia": bangguotianxia,
     "bangladesh-post": bangladeshPost,
     "banling": banling,
+    "baoshihang": baoshihang,
     "baoshuntong": baoshuntong,
     "barid-al-maghrib": baridAlMaghrib,
     "barq": barq,
@@ -4740,6 +4744,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiashun-hengtong": jiashunHengtong,
     "jiashuo-international": jiashuoInternational,
     "jiasu-supply-chain": jiasuSupplyChain,
+    "jiatong-international": jiatongInternational,
     "jiatu-international": jiatuInternational,
     "jiaxin-international": jiaxinInternational,
     "jiayang": jiayang,
@@ -6380,6 +6385,7 @@ export const REGISTRY: RegistryDefinition = {
     "yinghui": yinghui,
     "yinglong-international": yinglongInternational,
     "yingmei-cross-border": yingmeiCrossBorder,
+    "yingmeida": yingmeida,
     "yingnuo-supply-chain": yingnuoSupplyChain,
     "yingshun": yingshun,
     "yingsutong": yingsutong,
@@ -7024,7 +7030,7 @@ export const REGISTRY: RegistryDefinition = {
     "banling": "banling",
     "banyan-logistics": "universal",
     "baosen-suntop": "universal",
-    "baoshihang": "universal",
+    "baoshihang": "baoshihang",
     "baoshuntong": "baoshuntong",
     "barbados-post": "universal",
     "barid-al-maghrib": "barid-al-maghrib",
@@ -8991,7 +8997,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiashuo-international": "jiashuo-international",
     "jiasu-supply-chain": "jiasu-supply-chain",
     "jiasuda": "universal",
-    "jiatong-international": "universal",
+    "jiatong-international": "jiatong-international",
     "jiatu-international": "jiatu-international",
     "jiaxin-international": "jiaxin-international",
     "jiayang": "jiayang",
@@ -11800,7 +11806,7 @@ export const REGISTRY: RegistryDefinition = {
     "yinghui": "yinghui",
     "yinglong-international": "yinglong-international",
     "yingmei-cross-border": "yingmei-cross-border",
-    "yingmeida": "universal",
+    "yingmeida": "yingmeida",
     "yingnuo-supply-chain": "yingnuo-supply-chain",
     "yingshun": "yingshun",
     "yingsutong": "yingsutong",
