@@ -1,4 +1,21 @@
 {
   "carrier": "istore-isend",
-  "entries": []
+  "entries": [
+    {"wording": "Order Submitted", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The page's step for the day the merchant passed the order to the warehouse."},
+    {"wording": "Warehouse Processing Begins", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The page's step for the day the warehouse began picking and packing the order."},
+    {"wording": "Warehouse Processing Completed", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The page's step for the day the order was packed and left for its courier."},
+    {"wording": "WAREHOUSE", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "A delivery status the page's script knows: the order is still at the warehouse."},
+    {"wording": "READY TO SHIP", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "A delivery status the page's script knows: packed, before the courier's pickup."},
+    {"wording": "PICK UP", "language": "en", "stage": "accepted", "confirmedBy": "bundle", "note": "A delivery status the page's script knows: the courier's pickup."},
+    {"wording": "SORTING HUB", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "A delivery status the page's script knows."},
+    {"wording": "IN TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "A delivery status the page's script knows."},
+    {"wording": "SHIPMENT OUT FOR DELIVERY", "language": "en", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "A delivery status the page's script knows."},
+    {"wording": "2ND ATTEMPT", "language": "en", "stage": null, "confirmedBy": "bundle", "note": "A delivery status the page's script knows; it does not say whether the second attempt is under way or has failed."},
+    {"wording": "FAILED TO DELIVER", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "A delivery status the page's script knows."},
+    {"wording": "SELF COLLECT", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "bundle", "note": "A delivery status the page's script knows: the order waits for its recipient to collect it."},
+    {"wording": "DELIVERED", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "A delivery status the page's script knows."},
+    {"wording": "Picked up", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "The page's PICKED UP BY status, which it shows as delivered, without the collector's name that follows."},
+    {"wording": "RETURNED", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "A delivery status the page's script knows."},
+    {"wording": "RETURNED RECEIVED", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "A delivery status the page's script knows: the return reached the warehouse."}
+  ]
 }

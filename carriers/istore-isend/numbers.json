@@ -1,5 +1,41 @@
 {
   "carrier": "istore-isend",
-  "gap": "No public page shows an iStore iSend number.",
-  "records": []
+  "records": [
+    {
+      "number": "595928705857",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20210705141119/https://istoreisend.com/tracking-page/?order_no=595928705857",
+        "date": "2021-07-05",
+        "access": "full_page",
+        "dateKind": "capture"
+      },
+      "context": {
+        "service": "iStore iSend fulfilment order",
+        "reportedRole": "warehouse_order_number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "poste-italiane",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "An iStore iSend tracking link archived by the Wayback Machine. The order service answers it with a bookshop's order packed in Malaysia and handed to its courier; the courier's file has expired."
+    }
+  ]
 }

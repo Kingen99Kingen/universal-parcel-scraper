@@ -1385,6 +1385,7 @@ import { adapter as ipsLogistics } from '../carriers/ips-logistics/adapter.js';
 import { adapter as iqfulfillment } from '../carriers/iqfulfillment/adapter.js';
 import { adapter as islandwideExpress } from '../carriers/islandwide-express/adapter.js';
 import { adapter as israelPost } from '../carriers/israel-post/adapter.js';
+import { adapter as istoreIsend } from '../carriers/istore-isend/adapter.js';
 import { adapter as itaoExpress } from '../carriers/itao-express/adapter.js';
 import { adapter as itide } from '../carriers/itide/adapter.js';
 import { adapter as jAndT } from '../carriers/j-and-t/adapter.js';
@@ -4656,6 +4657,7 @@ export const REGISTRY: RegistryDefinition = {
     "iqfulfillment": iqfulfillment,
     "islandwide-express": islandwideExpress,
     "israel-post": israelPost,
+    "istore-isend": istoreIsend,
     "itao-express": itaoExpress,
     "itide": itide,
     "j-and-t": jAndT,
@@ -8859,7 +8861,7 @@ export const REGISTRY: RegistryDefinition = {
     "islandwide-express": "islandwide-express",
     "isle-of-man-post": "universal",
     "israel-post": "israel-post",
-    "istore-isend": "universal",
+    "istore-isend": "istore-isend",
     "ita-airways-cargo": "universal",
     "itao-express": "itao-express",
     "itc-delivery": "universal",

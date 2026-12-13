@@ -20,19 +20,61 @@
   "timezone": "Asia/Kuala_Lumpur",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "istore-isend",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "delivery_tracking_number"
+  ],
   "portal": {
-    "url": "https://istoreisend.com/tracking-page/",
+    "url": "https://istoreisend.com/tracking-page/?order_no={trackingNumber}",
     "searchUrl": "https://istoreisend.com/tracking-page/",
     "canaryUrl": "https://istoreisend.com/tracking-page/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_tracking_number",
+      "delivery_partner",
+      "customer_reference",
+      "progress_rail",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "delivery_partner",
+      "customer_reference",
+      "progress_rail",
+      "signatory"
+    ],
+    "unavailable": [
+      "eta",
+      "recipient_name",
+      "recipient_address",
+      "weight"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "istoreisend.com"
+      ],
+      "pathPattern": "^/tracking-page/?$",
+      "params": [
+        "order_no"
+      ]
+    }
+  ],
   "detection": []
 }

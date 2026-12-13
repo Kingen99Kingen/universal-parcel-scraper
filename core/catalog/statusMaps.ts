@@ -591,6 +591,7 @@ import { statusMap as interrapidisimo } from '../../carriers/interrapidisimo/sta
 import { statusMap as intexPaketdienst } from '../../carriers/intex-paketdienst/status.js';
 import { statusMap as islandwideExpress } from '../../carriers/islandwide-express/status.js';
 import { statusMap as israelPost } from '../../carriers/israel-post/status.js';
+import { statusMap as istoreIsend } from '../../carriers/istore-isend/status.js';
 import { statusMap as jAndT } from '../../carriers/j-and-t/status.js';
 import { statusMap as jAndTAu } from '../../carriers/j-and-t-au/status.js';
 import { statusMap as jAndTDe } from '../../carriers/j-and-t-de/status.js';
@@ -2121,6 +2122,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'bigexpress-au': bigexpressAu,
   ciciair,
   'feida-express': feidaExpress,
+  'istore-isend': istoreIsend,
   'itao-express': itaoExpress,
   'nzt-logistics': nztLogistics,
   'xfly-express': xflyExpress,

@@ -71900,12 +71900,23 @@
     "timezone": "Asia/Kuala_Lumpur",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "istore-isend",
+      "localClocks": true
     },
     "canaryUrl": "https://istoreisend.com/tracking-page/",
-    "trackingUrlTemplate": "https://istoreisend.com/tracking-page/",
+    "trackingUrlTemplate": "https://istoreisend.com/tracking-page/?order_no={trackingNumber}",
     "trackingSearchUrl": "https://istoreisend.com/tracking-page/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "istoreisend.com"
+        ],
+        "pathPattern": "^/tracking-page/?$",
+        "params": [
+          "order_no"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "ita-airways-cargo": {

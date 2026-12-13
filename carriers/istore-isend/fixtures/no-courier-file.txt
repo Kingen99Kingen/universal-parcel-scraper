@@ -1,0 +1,4 @@
+<br />
+<b>Warning</b>:  file_get_contents(https://example.cloudfront.net/34000000000017.xml): failed to open stream: HTTP request failed! HTTP/1.1 403 Forbidden
+ in <b>C:\example\ajax_file.php</b> on line <b>196</b><br />
+false

@@ -2632,6 +2632,12 @@
     "reason": "Iran Post's 24-digit domestic codes share their length with other carriers' barcodes, and no published structure sets them apart."
   },
   {
+    "carrier": "istore-isend",
+    "pattern": "^\\d{12}$",
+    "kind": "collision",
+    "reason": "Twelve-digit iStore iSend order numbers share their shape with many carriers' numeric waybills, so the shape cannot name iStore iSend."
+  },
+  {
     "carrier": "j-and-t-cargo",
     "pattern": "^57\\d{10}$",
     "kind": "open",

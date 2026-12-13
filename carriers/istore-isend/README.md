@@ -1,27 +1,44 @@
 # iStore iSend
 
-iStore iSend parcels use enabled universal providers. There is no dedicated adapter.
-
 iStore iSend (Store & Send Logistics Sdn. Bhd.) runs e-commerce fulfilment centres in Malaysia,
 Singapore and Thailand and hands the orders it packs to local couriers. Its site is
 istoreisend.com.
 
+## How it works
+
+The tracking page takes a warehouse order number as `order_no` and asks an open JSON service on
+the site, without a session, for the order's records. A record dates the order's submission and
+the start and end of its warehouse processing by day, names the warehouse, and gives the courier
+and the courier's number it left under. The page then asks the same service for that number's
+courier scans, which the service builds from a file it keeps per number. The adapter makes both
+requests as the page does and reads the warehouse steps and the courier's scans into one history.
+
 ## Numbers
 
-No public page shows an iStore iSend number, so there is no rule.
+The one public order number is twelve digits, a shape many carriers share, so there is no rule.
 
-## Why there is no adapter
+## Notes
 
-The tracking page asks an open JSON service on the site without a session, which answers an
-unknown number with an empty list. A found reply names the courier and its number as well; no
-public number is known to see one. The page also finds an order by its document number with the
-last four digits of the recipient's phone, which stays out of the catalog.
+- The service matches more than whole order numbers, so the adapter asks only about six digits or
+  more and keeps only records under the whole number asked.
+- An empty record list is the page's own invalid-order answer and reads as not found.
+- Without a courier file the service answers with a PHP warning and `false`; the order then has its
+  warehouse steps alone, as on the page.
+- The courier's scans are read in the shape the page's script reads: a delivery status and dated
+  rows, a repeated wording shown once at its newest clock. No public order still has a courier
+  file, so that shape has not been seen filled.
+- A collection names who collected the parcel; the name is dropped.
+- The record names the courier by the service's own short code, not a catalog carrier, so the
+  courier's number is kept without a carrier for a hand-off.
+- Warehouse days and scan clocks have no zone and stay local times.
 
-## Links
-
-The tracking page takes numbers typed into its form; there are no tracking links.
+The page also finds an order by its document number with the last four digits of the recipient's
+phone, which the adapter does not use.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Supply `ISTORE_ISEND_TRACKING_NUMBER` and `ISTORE_ISEND_UNKNOWN_NUMBER` privately:
+
+```sh
+npm run test:carriers:live -- carriers/istore-isend/adapter.live.test.ts
+```
