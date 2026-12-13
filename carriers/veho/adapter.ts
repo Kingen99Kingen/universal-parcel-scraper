@@ -15,10 +15,10 @@ type Route = NonNullable<StepRecord['networkRoute']>;
 type Path = 'private' | 'service' | 'proxy';
 
 /**
- * One lookup's attestation reads: the latest one's path and route, how many, whether the latest
- * step failed before its query, and whether its query returned dated history.
+ * One lookup's attestation reads: the latest one's path and route, how many, and whether its
+ * query returned dated history.
  */
-interface ReadRoute { path: Path | null; route: Route | null; reads: number; attesting: boolean; history: boolean }
+interface ReadRoute { path: Path | null; route: Route | null; reads: number; history: boolean }
 
 interface StepArgs { signal: AbortSignal; remainingMs: number }
 
@@ -44,7 +44,7 @@ const restHolds = new HoldKind('veho-rest', (key, until) => {
 const PRIVATE_SPACING_MS = 10 * 60_000;
 const QUERY_TIMEOUT_MS = 10_000;
 
-const freshRead = (): ReadRoute => ({ path: null, route: null, reads: 0, attesting: false, history: false });
+const freshRead = (): ReadRoute => ({ path: null, route: null, reads: 0, history: false });
 
 /**
  * Veho's order service takes a guest attestation its tracker's page obtains in a browser. The
@@ -197,9 +197,7 @@ export class VehoTracker {
   private async browser(number: string, { signal, remainingMs }: StepArgs, path: Path, read: ReadRoute): Promise<CarrierResult> {
     if (path !== 'private' && !this.environment.trawl) throw new ChallengeError(PROVIDER, 'Veho requires the browser tracking service');
     const deadline = performance.now() + remainingMs;
-    read.attesting = true;
     const token = await this.attested(signal, deadline, path, read);
-    read.attesting = false;
     const left = deadline - performance.now();
     if (left < 1) throw new BudgetExceededError(PROVIDER, remainingMs);
     read.history = false;
@@ -209,19 +207,20 @@ export class VehoTracker {
   }
 
   /**
-   * The browser steps. The private browser asks first and leaves the browser service half of the
-   * time; any failure to attest there leaves the service its turn. With a fallback proxy, an
+   * The browser steps. A private browser is asked alone, with the whole lookup: of the 120 lookups
+   * that turned to the browser service after it failed, from 28 Nov to 13 Dec 2026, none got an
+   * attestation there. Without one, the browser service asks. With a fallback proxy, an
    * attestation the service's own address is refused is asked once more through the proxy, and
    * that first read leaves it half of the time.
    */
   browserSteps(number: string, read: ReadRoute = freshRead()) {
-    const trawl = !!this.environment.trawl;
+    const trawl = !!this.environment.trawl && !this.browserEndpoint;
     const proxy = trawl && !!this.fallbackProxy;
     return [
       // Only a refusal asks for a new attestation: the order service's other failures are its answer.
       { id: 'browser', enabled: !!this.browserEndpoint, recovers: (error: unknown) => error instanceof ChallengeError,
-        run: ({ signal, remainingMs }: StepArgs) => this.browser(number, { signal, remainingMs: trawl ? remainingMs / 2 : remainingMs }, 'private', read) },
-      { id: 'trawl', enabled: trawl, recovers: (error: unknown) => error instanceof ChallengeError || (read.path === 'private' && read.attesting),
+        run: (step: StepArgs) => this.browser(number, step, 'private', read) },
+      { id: 'trawl', enabled: trawl, recovers: (error: unknown) => error instanceof ChallengeError,
         run: ({ signal, remainingMs }: StepArgs) => this.browser(number, { signal, remainingMs: proxy ? remainingMs / 2 : remainingMs }, 'service', read) },
       { id: 'trawl', enabled: proxy, recovers: (error: unknown) => error instanceof ChallengeError && read.path === 'service',
         run: (step: StepArgs) => this.browser(number, step, 'proxy', read) },

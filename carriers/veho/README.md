@@ -12,11 +12,11 @@ The guest tracker at track.shipveho.com asks `getOrderByTrackingIdCWA` at
 authorization header, which the page obtains as it loads after an invisible reCAPTCHA
 Enterprise check. The token lasts an hour and is bound to no number.
 
-`browser` opens the tracker's home page in a private Chrome at `VEHO_BROWSER_WS_ENDPOINT`, and
-`trawl` in the browser service; each keeps the token the page obtains. The page is given no
-tracking number. `direct` then asks the order service over plain HTTP, and so does every lookup
-while the token lasts; the adapter holds it in memory only. Lookups made together share one
-browser read.
+`browser` opens the tracker's home page in a private Chrome at `VEHO_BROWSER_WS_ENDPOINT`, or,
+without one, `trawl` in the browser service; each keeps the token the page obtains. The page is
+given no tracking number. `direct` then asks the order service over plain HTTP, and so does
+every lookup while the token lasts; the adapter holds it in memory only. Lookups made together
+share one browser read.
 
 A plain request without a token is always refused, so the adapter offers no HTTP recognition:
 a number is confirmed through the browser check, which needs dated history.
@@ -25,17 +25,19 @@ reCAPTCHA scores both the address and the browser. A datacenter address is refus
 the browser service's Firefox even on a home address. On a home address, headless Chrome can be
 refused for days while Chrome with a window, on a virtual display, passes many reads with a new
 profile for each, so `VEHO_BROWSER_WS_ENDPOINT` names a windowed Chrome. Its refusals come at
-random, at any hour: one says little about the next read. The private Chrome is asked
-first and its failure to attest leaves `trawl` its turn. Veho serves headless Chrome a stub page,
-so the private browser names itself as Chrome. Repeated reads lower
-an address's score: the private browser reads at most every ten minutes, and one token covers
-the hour, so a home address sees about one page load an hour while lookups go on.
+random, at any hour: one says little about the next read. With the private Chrome set, it is
+asked alone, with the whole lookup's time. Until 13 Dec 2026 its failure left `trawl` its turn,
+but from 28 Nov to 13 Dec none of the 120 lookups that turned to the browser service got a token
+there, and each read there cost a page load and about 2.5 s. Veho serves headless Chrome a stub
+page, so the private browser names itself as Chrome. Repeated reads lower an address's score:
+the private browser reads at most every ten minutes, and one token covers the hour, so a home
+address sees about one page load an hour while lookups go on.
 
-With `VEHO_FALLBACK_PROXY_URL` set, a refusal on the browser service's own address is followed
-by one read through that proxy. A path that was refused is left alone, so a refused lookup costs
-no page load in that time: half an hour for the browser service and the proxy, an hour for the
-private browser. A host that keeps adapters' holds (`keepAdapterHolds`) keeps each rest across
-restarts, under the path and a tag of its address.
+Without the private Chrome, and with `VEHO_FALLBACK_PROXY_URL` set, a refusal on the browser
+service's own address is followed by one read through that proxy. A path that was refused is
+left alone, so a refused lookup costs no page load in that time: half an hour for the browser
+service and the proxy, an hour for the private browser. A host that keeps adapters' holds
+(`keepAdapterHolds`) keeps each rest across restarts, under the path and a tag of its address.
 
 The query is the tracker's own without the recipient's address, the support case and the
 delivery PIN. The operations, their labels and the sentence for each delivery issue come from

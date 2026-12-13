@@ -330,32 +330,30 @@ describe('Veho adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('asks the private browser first, over the browser service, and rests it an hour after a refusal', async () => {
+  it('asks the private browser alone, with the whole lookup, and rests it an hour after a refusal', async () => {
     let clock = 9_000_000;
     privately(200, 403, 200);
     const { trawl, requests } = browser([attestation()]);
     const { tracker, fetcher, records } = setup({ trawl, env: { VEHO_BROWSER_WS_ENDPOINT: ` ${ENDPOINT} ` }, now: () => clock });
     expect((await tracker.fetch(NUMBER, { budgetMs: 30_000 })).events).toHaveLength(9);
     expect(attestInBrowser).toHaveBeenCalledExactlyOnceWith(ENDPOINT, expect.any(AbortSignal), expect.any(Number));
-    // The private read leaves the browser service half of the lookup, and the query its own time.
-    expect(vi.mocked(attestInBrowser).mock.calls[0]![2]).toBeLessThanOrEqual(11_000);
-    expect(requests).toHaveLength(0);
+    // The private read has the whole lookup, less the query's own time: the browser service is not asked after it.
+    expect(vi.mocked(attestInBrowser).mock.calls[0]![2]).toBeGreaterThan(20_000);
+    expect(vi.mocked(attestInBrowser).mock.calls[0]![2]).toBeLessThanOrEqual(25_000);
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('authorization')).toBe(TOKEN);
     expect(records).toMatchObject([{ step: 'browser', outcome: 'ok', networkRoute: 'residential', historyAvailable: true }]);
-    // Refused once the attestation lapses: the browser service answers, and the private browser rests an hour.
+    // Refused once the attestation lapses: the lookup ends as a challenge, and the private browser rests an hour.
     clock += 3_300_000;
-    expect((await tracker.fetch(NUMBER)).events).toHaveLength(9);
-    expect(records.slice(1)).toMatchObject([{ step: 'browser', outcome: 'challenge', networkRoute: 'residential' },
-      { step: 'trawl', outcome: 'ok', networkRoute: 'default', fallbackFrom: 'browser' }]);
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(records.slice(1)).toMatchObject([{ step: 'browser', outcome: 'challenge', networkRoute: 'residential' }]);
     clock += 50 * 60_000;
-    (tracker as unknown as { held: null }).held = null;
-    await tracker.fetch(NUMBER);
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
     expect(attestInBrowser).toHaveBeenCalledTimes(2);
-    expect(records.at(-2)).toMatchObject({ step: 'browser', outcome: 'challenge' });
-    expect(requests).toHaveLength(2);
     clock += 3_600_000;
     expect((await tracker.fetch(NUMBER)).events).toHaveLength(9);
     expect(attestInBrowser).toHaveBeenCalledTimes(3);
+    expect(records.map(record => record.step)).toEqual(['browser', 'browser', 'browser', 'browser']);
+    expect(requests).toHaveLength(0);
     expect(JSON.stringify(records)).not.toContain('PRIVATE');
   });
 
@@ -365,8 +363,8 @@ describe('Veho adapter', () => {
     await keepAdapterHolds({ load: async () => [], save: async (hold) => { saved.push(hold); } });
     try {
       privately(403);
-      const first = setup({ trawl: browser([attestation()]).trawl, env: { VEHO_BROWSER_WS_ENDPOINT: endpoint } });
-      expect((await first.tracker.fetch(NUMBER)).events).toHaveLength(9);
+      const first = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: endpoint } });
+      await expect(first.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
       expect(saved).toEqual([{ key: expect.stringMatching(/^veho-rest\/private [0-9a-z]+$/), until: expect.any(Number) }]);
       expect(saved[0]!.until - Date.now()).toBeGreaterThan(0.9 * 3_600_000);
       expect(saved[0]!.until - Date.now()).toBeLessThanOrEqual(3_600_000);
@@ -376,10 +374,10 @@ describe('Veho adapter', () => {
     await expect(keepAdapterHolds({ load: async () => saved, save: async () => {} })).resolves.toBe(1);
     try {
       let clock = Date.now();
-      const restarted = setup({ trawl: browser([attestation()]).trawl, env: { VEHO_BROWSER_WS_ENDPOINT: endpoint }, now: () => clock });
-      expect((await restarted.tracker.fetch(NUMBER)).events).toHaveLength(9);
+      const restarted = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: endpoint }, now: () => clock });
+      await expect(restarted.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
       expect(attestInBrowser).toHaveBeenCalledTimes(1);
-      expect(restarted.records).toMatchObject([{ step: 'browser', outcome: 'challenge' }, { step: 'trawl', outcome: 'ok', fallbackFrom: 'browser' }]);
+      expect(restarted.records).toMatchObject([{ step: 'browser', outcome: 'challenge' }]);
       privately(200, 200);
       const other = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: 'ws://browser.test/PRIVATE-OTHER' } });
       expect((await other.tracker.fetch(NUMBER)).events).toHaveLength(9);
@@ -391,24 +389,21 @@ describe('Veho adapter', () => {
     } finally { resetAdapterHolds(); }
   });
 
-  it('leaves the browser service its turn when the private browser fails to attest, and spaces private reads', async () => {
+  it('leaves the browser service out when the private browser fails to attest, and spaces private reads', async () => {
     let clock = 9_000_000;
-    privately(new TransportError('Veho', 'Veho browser service is unavailable'), new TransportError('Veho', 'Veho browser service is unavailable'));
+    privately(new TransportError('Veho', 'Veho browser service is unavailable'));
     const { trawl, requests } = browser([attestation()]);
-    const both = setup({ trawl, env: { VEHO_BROWSER_WS_ENDPOINT: ENDPOINT }, now: () => clock });
-    expect((await both.tracker.fetch(NUMBER)).events).toHaveLength(9);
-    expect(both.records).toMatchObject([{ step: 'browser', outcome: 'transport' }, { step: 'trawl', outcome: 'ok', fallbackFrom: 'browser' }]);
-    expect(requests).toHaveLength(1);
-    // With the private browser alone, a failed read is not repeated for ten minutes.
-    const alone = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: ENDPOINT }, now: () => clock });
-    await expect(alone.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
-    await expect(alone.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
-    expect(attestInBrowser).toHaveBeenCalledTimes(2);
+    const { tracker, records } = setup({ trawl, env: { VEHO_BROWSER_WS_ENDPOINT: ENDPOINT }, now: () => clock });
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
+    // A failed read is not repeated for ten minutes.
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(attestInBrowser).toHaveBeenCalledTimes(1);
     clock += 10 * 60_000;
     privately(200);
-    expect((await alone.tracker.fetch(NUMBER)).events).toHaveLength(9);
-    expect(attestInBrowser).toHaveBeenCalledTimes(3);
-    expect(alone.records.map(record => record.step)).toEqual(['browser', 'browser', 'browser']);
+    expect((await tracker.fetch(NUMBER)).events).toHaveLength(9);
+    expect(attestInBrowser).toHaveBeenCalledTimes(2);
+    expect(records.map(record => record.step)).toEqual(['browser', 'browser', 'browser']);
+    expect(requests).toHaveLength(0);
   });
 
   it('keeps the order service\'s answer after a private attestation, and confirms through the private browser alone', async () => {
