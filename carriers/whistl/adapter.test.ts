@@ -52,7 +52,7 @@ describe('Whistl tracking adapter', () => {
       service_name: 'Standard Parcel DDU', delivery_tracking_number: FINAL_MILE });
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('canonical_tracking_number');
-    // The repeated scan once; notes read as pending.
+    // The repeated scan once; notes read as pending; the receipt stands for the weight captured at its second.
     expect(rows(result)).toEqual([
       ['2026-06-18T12:43:52', 'Delivered', undefined, 'delivered'],
       ['2026-06-18T07:38:20', 'Shipment is Out for Delivery', undefined, 'out_for_delivery'],
@@ -61,7 +61,6 @@ describe('Whistl tracking adapter', () => {
       ['2026-06-15T11:07:00', 'Shipment Arrived to Destination Hub and Prepared to be Out For Delivery', undefined, 'in_transit'],
       ['2026-06-11T08:26:07', 'Handed over to Delivery Carrier', 'WHISTL TESTPORT', 'in_transit'],
       ['2026-06-10T15:53:05', 'Item receipted and processed by Whistl', 'WHISTL TESTTOWN', 'accepted'],
-      ['2026-06-10T15:53:05', 'Item Processed by Whistl - Weight Captured', undefined, 'accepted'],
       ['2026-06-10T11:08:10', 'Parcel Created', undefined, 'registered'],
       ['2026-06-10T11:08:10', `Final Mile Tracking Number changed to: ${FINAL_MILE}`, undefined, 'pending'],
       ['2026-06-10T10:08:11', 'Shipment Created', undefined, 'registered'],
@@ -128,7 +127,7 @@ describe('Whistl tracking adapter', () => {
     expect(second).not.toHaveProperty('delivery_tracking_number');
     expect(rows(second)).toEqual([
       ['2026-06-22T13:20:00', 'Recipient not available', undefined, 'failed_attempt'],
-      ['2026-06-21T09:05:00', 'In Transit with Whistl', undefined, 'accepted'],
+      ['2026-06-21T09:05:00', 'In Transit with Whistl', undefined, 'in_transit'],
       ['2026-06-20T12:00:00', 'Shipment Created', undefined, 'registered'],
     ]);
   });
@@ -152,6 +151,18 @@ describe('Whistl tracking adapter', () => {
     const unstaged = parseWhistl(recode(page('partner'), 'Out for delivery', 'Courier Update').replace('Due to be delivered today   ', 'Zone 7   '), SHIPMENT);
     expect(unstaged.events![1]).toMatchObject({ description: 'Zone 7' });
     expect(unstaged.events![1]).not.toHaveProperty('stage');
+    // Whistl's processing notes at the second of its receipt are dropped, a dimension changed as a weight captured;
+    // at a second of their own they are Whistl's processing.
+    const weight = page('own').match(rowOf('Information'))![0];
+    const measured = parseWhistl(page('own').replace(weight,
+      weight + weight.replace('Item Processed by Whistl - Weight Captured', 'Item processed by Whistl - Width Dimension Changed')), OWN);
+    expect(rows(measured).map(([, description]) => description).filter(description => /Captured|Dimension/.test(description!))).toEqual([]);
+    const apart = parseWhistl(page('own').replace(weight, weight.replace('10/06/2026 15:53:05', '10/06/2026 15:50:00')), OWN);
+    expect(rows(apart)).toContainEqual(['2026-06-10T15:50:00', 'Item Processed by Whistl - Weight Captured', undefined, 'accepted']);
+    // Whistl moving the parcel on after its receipt, under the receipt's sub category, is in transit.
+    const moving = parseWhistl(page('own').replace('Item receipted and processed by Whistl (WHISTL TESTTOWN - 101)',
+      'In Transit with Whistl ( - )'), OWN);
+    expect(rows(moving)).toContainEqual(['2026-06-10T15:53:05', 'In Transit with Whistl', undefined, 'in_transit']);
     // Parcelhub capitalizes some sub categories two ways.
     expect(whistlCodeStage('Processed at hub')).toBe('in_transit');
     expect(whistlCodeStage(' Processed  At Hub ')).toBe('in_transit');
@@ -281,7 +292,9 @@ describe('Whistl status vocabulary', () => {
     for (const entry of statuses.entries) {
       const quiet = whistlQuiet(entry.code, entry.wording);
       // A quiet sub category reads as pending, which no movement has; Whistl's processing filed under one is a scan.
-      expect(whistlCodeStage(entry.code), entry.code).toBe(whistlQuiet(entry.code) ? undefined : entry.stage);
+      // Whistl moving the parcel on is read by its wording under the receipt's sub category.
+      const moving = entry.code === 'with Whistl' && /^In Transit/.test(entry.wording);
+      expect(whistlCodeStage(entry.code), entry.code).toBe(whistlQuiet(entry.code) ? undefined : moving ? 'accepted' : entry.stage);
       expect(entry.stage === 'pending', entry.code).toBe(quiet);
       expect(whistlStage(entry.code, entry.wording), entry.code).toEqual({ stage: entry.stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'whistl', providerCode: entry.code, description: entry.wording }), entry.code)

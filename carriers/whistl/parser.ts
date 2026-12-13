@@ -7,7 +7,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
-import { whistlQuiet, whistlStage } from './status.js';
+import { whistlProcessingNote, whistlQuiet, whistlReceipt, whistlStage } from './status.js';
 
 export const PROVIDER = 'Whistl';
 // A page with a long history is a few dozen kilobytes.
@@ -138,8 +138,13 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   const parcel = matching[0] ?? parcels[0];
   if (!parcel) throw new NoHistoryError(PROVIDER);
 
-  const rows = rowsOf($, parcel.card);
-  if (!rows.length) throw new NoHistoryError(PROVIDER);
+  const read = rowsOf($, parcel.card);
+  if (!read.length) throw new NoHistoryError(PROVIDER);
+  // Whistl's processing notes at the second of its receipt, a weight captured or a dimension changed, tell nothing the
+  // receipt does not, so the receipt stands for them.
+  const received = new Set(read.filter(({ code, event }) => whistlReceipt(code, event.description!))
+    .map(({ event }) => event.local_time));
+  const rows = read.filter(({ code, event }) => !(whistlProcessingNote(code, event.description!) && received.has(event.local_time)));
   // Newest first, as the page lists them; equal clocks keep the page's order.
   rows.sort((left, right) => left.event.local_time! < right.event.local_time! ? 1
     : left.event.local_time! > right.event.local_time! ? -1 : left.index - right.index);

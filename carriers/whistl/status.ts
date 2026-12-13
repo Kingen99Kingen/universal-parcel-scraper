@@ -99,6 +99,23 @@ const keyOf = (code: string) => code.trim().toLocaleLowerCase('en-GB').split(/\s
 const PROCESSED = /^item processed by whistl\b/i;
 const processedScan = (code: string, wording: string) => keyOf(code) === 'information' && PROCESSED.test(wording.trim());
 
+/** Whistl moving the parcel on its network after its receipt, filed under `with Whistl` beside the receipt itself. */
+const MOVING = /^in transit with whistl\b/i;
+const movingScan = (code: string, wording: string) => keyOf(code) === 'with whistl' && MOVING.test(wording.trim());
+
+/**
+ * Whistl's note of its processing of a parcel, such as a weight captured, a format updated or a dimension changed,
+ * that tells nothing its receipt at the same second does not.
+ */
+export function whistlProcessingNote(code: string, wording: string): boolean {
+  return processedScan(code, wording);
+}
+
+/** Whistl's receipt of a parcel at its depot: "Item receipted by Whistl", "Item Process by Whistl". */
+export function whistlReceipt(code: string, wording: string): boolean {
+  return keyOf(code) === 'with whistl' && !movingScan(code, wording);
+}
+
 /** The stage the map gives a Parcelhub sub category, if it gives one. */
 export function whistlCodeStage(code: string): Stage | undefined {
   return STAGES.get(keyOf(code));
@@ -115,6 +132,7 @@ export function whistlQuiet(code: string, wording = ''): boolean {
 /** The stage the map gives a scan by its sub category and wording: a quiet one is pending. */
 function mappedStage(code: string, wording: string): Stage | undefined {
   if (processedScan(code, wording)) return 'accepted';
+  if (movingScan(code, wording)) return 'in_transit';
   return whistlCodeStage(code) ?? (whistlQuiet(code) ? 'pending' : undefined);
 }
 

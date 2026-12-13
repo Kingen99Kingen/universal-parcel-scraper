@@ -15,7 +15,15 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "Whistl received the parcel at the depot the scan names. Also worded \"Item receipted by Whistl\" and \"In Transit with Whistl\"; the adapter reads one after the parcel moved on as in transit."
+      "note": "Whistl received the parcel at the depot the scan names. Also worded \"Item receipted by Whistl\" and \"Item Process by Whistl\"; the adapter reads one after the parcel moved on as in transit."
+    },
+    {
+      "code": "with Whistl",
+      "wording": "In Transit with Whistl",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Whistl moves the parcel on its network after its receipt, under the receipt's sub category."
     },
     {
       "code": "Collected From Customer",
@@ -376,7 +384,7 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "Whistl processed the parcel at its depot, at the second of its receipt. Also \"Item Processed by Whistl - Format Updated\". Parcelhub's other notes under this sub category, the delivering carrier's readiness or a new final-mile tracking number, move nothing."
+      "note": "Whistl processed the parcel at its depot. Also \"Item Processed by Whistl - Format Updated\" and \"Item processed by Whistl - Width Dimension Changed\". The adapter drops such a note at the second of Whistl's receipt, which stands for it. Parcelhub's other notes under this sub category, the delivering carrier's readiness or a new final-mile tracking number, move nothing."
     },
     {
       "code": "Item Weight Changed",
