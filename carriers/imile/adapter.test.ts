@@ -377,7 +377,7 @@ describe('iMile HTTP adapter', () => {
     expect(home.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('takes phones, proof links and support contacts out of the wording and keeps who took the parcel', () => {
+  it('takes phones, proof links, support contacts and hub operators out of the wording and keeps who took the parcel', () => {
     expect(imileWording('【DS SMP】Your package was received by 【Sample Person】. If you have any questions, please contact us so we can assist you.'
       + '📞 WhatsApp: +00 00 0000-0000📧 Email: support@example.invalid🌐 Official website: https://example.invalid/'))
       .toBe('【DS SMP】Your package was received by 【Sample Person】.');
@@ -398,6 +398,11 @@ describe('iMile HTTP adapter', () => {
       .toBe('Our delivery associate is out for delivery.');
     expect(imileWording('Our delivery associate is out for delivery. Customer service hotline: 0000000000'))
       .toBe('Our delivery associate is out for delivery.');
+    // A hub's handling scan names the staff member who made it: the name is not shown.
+    expect(imileWording('Bag/Pallet[B0000001]is offloaded.Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.The Operator is Sample Person'))
+      .toBe('Bag/Pallet[B0000001]is offloaded.Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.');
+    expect(imileWording('Offloading finished, Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.The Operator is Sample Person.'))
+      .toBe('Offloading finished, Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.');
     expect(imileWording('Your order has been delivered successfully.<div class="viewPic" data-pic="https://example.invalid/a.jpg">View</div>'))
       .toBe('Your order has been delivered successfully.');
     expect(imileWording('Driver called 000 000 0000 , no answer')).toBe('Driver called, no answer');

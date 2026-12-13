@@ -4,6 +4,8 @@ import { clean } from '../../core/transport/text.js';
 const OPENING_NAME = /^【\s*<?([^】<>]*?)>?\s*】\s*/;
 // The other names in 【】, and the reasons and dates in <>, which the page shows as typed.
 const BRACKETED = /【\s*<?([^】<>]*?)>?\s*】|<([^<>]{1,120})>/g;
+// The staff member a hub's handling scan names at its end: "…Trunk UUID ….The Operator is <name>".
+const OPERATOR = /\s*\bThe Operator is\b[\s\S]*$/i;
 // The flight booked for the parcel with its planned clocks, alone or after the scan it follows.
 const FLIGHT_SCHEDULE = /(?:^|\s*[,，;；]\s*)Flight Schedule ETD\b[\s\S]*$/i;
 
@@ -24,4 +26,9 @@ export function imileDisplayWording(wording: string, location: string): string {
   if (said && !rest) return '';
   if (!name || name.toLowerCase() === location.trim().toLowerCase()) return rest || name;
   return rest ? `${name}: ${rest}` : name;
+}
+
+/** A scan's wording without the staff member a hub's handling scan names: it is not shown to readers. */
+export function withoutOperator(wording: string): string {
+  return wording.replace(OPERATOR, '');
 }

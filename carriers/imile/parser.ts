@@ -10,7 +10,7 @@ import { placesForEvents } from '../../places/index.js';
 import { mainZone } from '../../places/zones.js';
 import { imileCountryClock } from './clock.js';
 import { imileReturnStart, imileStage } from './status.js';
-import { imileDisplayWording } from './wording.js';
+import { imileDisplayWording, withoutOperator } from './wording.js';
 
 export const PROVIDER = 'iMile';
 // A long history is a few kilobytes.
@@ -78,12 +78,12 @@ function placeReceiver(clause: string, receiver: string): boolean {
 }
 
 /**
- * A scan's wording without the driver's phone, the proof-of-delivery link
- * and the support footer. Who took the parcel stays, and so do the centre
- * names in 【】 for the stage rules to read past.
+ * A scan's wording without the driver's phone, the proof-of-delivery link,
+ * the support footer and the hub operator's name. Who took the parcel stays,
+ * and so do the centre names in 【】 for the stage rules to read past.
  */
 export function imileWording(raw: string): string {
-  return tidy(raw
+  return tidy(withoutOperator(raw)
     .replace(PROOF, ' ')
     .replace(SUPPORT, '')
     .replace(CONTACT, '')

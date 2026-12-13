@@ -122,8 +122,10 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   Transit, before the parcel reaches its delivery office. The end of an attempt ("Delivery attempt
   finished") after the driver's reason is that attempt, not another, and keeps its stage; alone
   it is the failed attempt.
-- Delivery runs lose the driver's phone, and Brazilian deliveries and returns lose iMile's
-  support contacts. A delivery keeps who took the parcel in its wording, and the delivery scan's
+- Delivery runs lose the driver's phone, Brazilian deliveries and returns lose iMile's
+  support contacts, and a hub's handling scans ("Bag/Pallet[…]is offloaded.Trunk UUID …") lose
+  the staff member they end with ("The Operator is …"); a row stored with that name keeps its
+  place once read without it. A delivery keeps who took the parcel in its wording, and the delivery scan's
   receiver ("Self", "Family", a name) is the signatory. A receiver type naming where the parcel
   was left ("Mail box", "Parcel locker", "Reception") is not one. A delivery has no location:
   its station is the depot the courier set out from, not the place the parcel reached. The
