@@ -2907,7 +2907,8 @@
     "color": "#ffdc00",
     "aliases": [
       "Österreichische Post",
-      "Austrian Post (Express)"
+      "Austrian Post (Express)",
+      "AustrianPostIntl"
     ],
     "countries": [
       "AT"
@@ -5725,7 +5726,8 @@
     "aliases": [
       "Posten Norge",
       "Posten Bring",
-      "Norway Post"
+      "Norway Post",
+      "Bring Group"
     ],
     "countries": [
       "NO",

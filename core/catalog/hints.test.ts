@@ -269,6 +269,7 @@ describe('carrier names reported by universal providers', () => {
     ['Pocztex Kurier', 'poczta-polska'], ['DHL Poland', 'dhl-ecommerce-pl'], ['New Zealand Post', 'nz-post'],
     ['Slovenia Post', 'posta-slovenije'], ['Moldavia Post', 'posta-moldovei'],
     ['Norway Post', 'bring-posten'], ['Amazon Swiship', 'amazon-shipping'], ['PostNord Denmark', 'postnord'],
+    ['AustrianPostIntl', 'austrian-post'], ['Bring Group', 'bring-posten'],
     ['DHL Freight Active Tracing', 'dhl-freight'], ['Spring Global Mail', 'spring-gds'],
     ['PostNL International Mail', 'spring-gds'], ['Nl Post', 'spring-gds'],
     ['CTT Express Tracking', 'ctt-express'], ['Sameday Bulgaria', 'sameday'],
