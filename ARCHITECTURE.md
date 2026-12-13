@@ -541,9 +541,14 @@ parcelLab link that carries only an order and its hash, from parcelLab's anonymo
 the shop's account read from its page or from a script the page loads from its own host. The
 courier's own tracking link names the carrier when the catalog reads the same number from it,
 then the platform's courier code unless the number is surely another carrier's, then the
-number. A link that names no parcel says why: not found or expired, no number yet, refused,
+number. Narvar's email links write the numbers into their signed token (`t=`), and AfterShip's
+order links beside the order's token (`c_token=…&tracking-number=…`): both are read with no
+request. A link that names no parcel says why: not found or expired, no number yet, refused,
 rate-limited, unavailable or unsupported, as the other platforms' order links are: they need
-the buyer's e-mail or postcode. A Shopify shop's order emails link the order's page,
+the buyer's e-mail or postcode. Amazon's short links (`a.co/d/…`, `amzn.eu/d/…`, `amzn.asia/d/…`,
+`amzn.in/d/…`), which the Amazon app's Share tracking button hands out, are asked once with no
+cookie: a redirect to a Share tracking link names the amazon-order parcel, with the full link as
+its `trackingUrl`, and any other address, as a product's, is never loaded. A Shopify shop's order emails link the order's page,
 `<shop>/<shop id>/orders/<token>/authenticate?key=…`. Opening it signs the visitor in to that one
 order through Shopify's customer account: the resolver follows its redirects as a browser does,
 keeping each answer's cookies by domain and path, takes the account's hour-long token for the
@@ -557,7 +562,7 @@ the carrier left to the number.
 A shipping email's tracking button often opens a mailing tool's click redirect instead (Emarsys'
 `nrd.php`, SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com`, Klaviyo's
 `klclick`, Salesforce Marketing Cloud's `?qs=`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
-Attentive's `/e/c/`, the `/lnk/` links that end with their address in base64, as DHL eCommerce's
+Attentive's `/e/c/`, Narvar's `cta.narvar.com/f/a/`, the `/lnk/` links that end with their address in base64, as DHL eCommerce's
 notifications do,
 and parcelLab's click counter on `versand-status.de`).
 Every link of such an email, unsubscribing included, goes through it, so `shopTrackingLink`

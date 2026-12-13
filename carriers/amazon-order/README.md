@@ -34,6 +34,12 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
   lookup, so frequent checks of a parcel out for delivery don't bring on the robot check.
 - A token opens its parcel on the other European stores too, but not on amazon.com, so the
   link's store is kept.
+- A gift's link (`giftView=1&vt=SHARED_GIFT_TRACKING`), which the buyer shares with the gift's
+  recipient, opens the same page with `visitTrigger` `SHARED_GIFT_TRACKING`, and stays a gift's.
+- The Share tracking button hands out a short link (`a.co/d/…` for amazon.com, `amzn.eu/d/…`,
+  `amzn.asia/d/…`, `amzn.in/d/…`), which redirects to the full link. Shop links
+  (`core/shopLinks/amazon.ts`) read that redirect without loading it, and give the full link as
+  the parcel's `trackingUrl`.
 
 ## Limitations
 
@@ -41,7 +47,6 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
 - The delivery estimate and delivery day stay in the status text. Amazon words them in the
   page's language, relative to the day, and without a year.
 - A link stops working some weeks after delivery.
-- Short links (`amzn.eu/d/…`, `a.co/d/…`) are not recognised; the full link is needed.
 - No shared page from before shipping has been seen; its codes come from open-source order
   trackers.
 

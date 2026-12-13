@@ -26,9 +26,12 @@ function pageState($: CheerioAPI): Record<string, unknown> {
   return state;
 }
 
+/** How a shared page was opened: a parcel's link, or a gift's, which a buyer shares with the gift's recipient. */
+const SHARED_VISITS = new Set(['SHARED_PACKAGE_TRACKING', 'SHARED_GIFT_TRACKING']);
+
 /** The page's sign-in link carries the share token it was opened with. */
 function sharedToken(state: Record<string, unknown>): string | undefined {
-  if (state.visitTrigger !== 'SHARED_PACKAGE_TRACKING' || typeof state.signInRedirectUrl !== 'string') return undefined;
+  if (typeof state.visitTrigger !== 'string' || !SHARED_VISITS.has(state.visitTrigger) || typeof state.signInRedirectUrl !== 'string') return undefined;
   try {
     const url = new URL(state.signInRedirectUrl, 'https://www.amazon.com');
     return url.pathname.startsWith('/progress-tracker/package/share') ? url.searchParams.get('shareToken')?.toLowerCase() : undefined;

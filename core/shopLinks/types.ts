@@ -2,10 +2,11 @@ import type { CarrierId } from '../../generated/catalog.js';
 import type { DetectionConfidence } from '../detection/types.js';
 
 /**
- * The shop tracking-page platforms whose links name a parcel, Shopify's order pages among them, and `redirect`, a
- * mailing tool's click redirect to a carrier's or such a platform's page.
+ * The shop tracking-page platforms whose links name a parcel, Shopify's order pages among them, `redirect`, a
+ * mailing tool's click redirect to a carrier's or such a platform's page, and `amazon`, Amazon's short link to a
+ * parcel's Share tracking page.
  */
-export type ShopTrackingPlatform = 'parcellab' | 'narvar' | 'aftership' | 'sendcloud' | 'parcelpanel' | 'manhattan' | 'shopify' | 'redirect';
+export type ShopTrackingPlatform = 'parcellab' | 'narvar' | 'aftership' | 'sendcloud' | 'parcelpanel' | 'manhattan' | 'shopify' | 'redirect' | 'amazon';
 
 /** A link to a shop's tracking page, which names a parcel without being a carrier's link. */
 export interface ShopTrackingLink {
@@ -22,6 +23,11 @@ export interface ShopLinkParcel {
   confidence: DetectionConfidence;
   /** The platform's own code for the courier, as the shop gave it. */
   courierCode?: string;
+  /**
+   * The link the carrier tracks the parcel by, where the number alone is not enough: an Amazon Share tracking link,
+   * whose share token is the number. It is kept with the parcel, as the paste parser's `trackingUrl` is.
+   */
+  trackingUrl?: string;
 }
 
 /**

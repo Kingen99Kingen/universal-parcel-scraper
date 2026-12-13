@@ -6,6 +6,8 @@ import { resolveShopTrackingLink, shopTrackingLink, shopTrackingLinks } from './
 const DHL = '00340000000000000001';
 const UPS = '1Z999AA10123456784';
 const reply = (header: unknown[]) => JSON.stringify({ header, body: {} });
+const base64Url = (value: string) => btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const narvarToken = (payload: object) => `${base64Url('{"typ":"JWT","alg":"HS256"}')}.${base64Url(JSON.stringify(payload))}.c2lnbmF0dXJl`;
 const documented = {
   id: '579f6444b6a1bb4fbaab5610', tracking_number: DHL,
   courier: { name: 'dhl-germany', prettyname: 'DHL', trackingurl: 'https://nolp.dhl.de/ne~~~00001', trackingurl_label: 'Klicken Sie hier' },
@@ -223,6 +225,22 @@ describe('shop tracking-page links', () => {
         { trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'fedex' },
       ],
     });
+    // Narvar's emails write the numbers into the link's token, as the Duluth Trading email of
+    // github.com/mwstowe/foff-milter (tests/negative/duluth_order_tracking_false_positive.eml) does; this one is made up.
+    await expect(resolve(`https://tracking.narvar.com/acme/tracking/ups?t=${narvarToken({ order_number: 'WEB1001', tracking_numbers: UPS })}&bzip=10001&src=email`))
+      .resolves.toEqual({ platform: 'narvar', shop: 'acme', status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'ups' }] });
+    await expect(resolve(`https://tracking.narvar.com/acme/tracking/lasership?t=${narvarToken({ tracking_numbers: [UPS, DHL] })}`))
+      .resolves.toMatchObject({ status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups' }, { trackingNumber: DHL }] });
+    // AfterShip's order link writes the parcel's number beside the order's token (support.aftership.com, merge tags).
+    await expect(resolve(`https://acme.aftership.com/order-status?c_token=Bxc%2BBEMERFFVUUNicUMHU3ZR&tracking-number=${UPS}`)).resolves.toEqual({
+      platform: 'aftership', shop: 'acme', status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }],
+    });
+    // A Shopify shop's own address for its AfterShip page.
+    await expect(resolve(`https://www.example-shop.com/apps/aftership/${UPS}`)).resolves.toEqual({
+      platform: 'aftership', shop: 'example-shop.com', status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }],
+    });
+    await expect(resolve(`https://example-shop.com/en-ca/apps/aftership/order-status?c_token=abc&tracking-number=${UPS}`))
+      .resolves.toMatchObject({ platform: 'aftership', shop: 'example-shop.com', status: 'resolved', parcels: [{ trackingNumber: UPS }] });
     await expect(resolve(`https://track.aftership.com/trackings?courier=dhl-germany&tracking-numbers=${DHL}`)).resolves.toEqual({
       platform: 'aftership', status: 'resolved', parcels: [{ trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'dhl-germany' }],
     });
@@ -284,6 +302,10 @@ describe('shop tracking-page links', () => {
     for (const [link, platform] of [
       ['https://acme.narvar.com/acme/tracking?order_number=1001', 'narvar'],
       ['https://acme.aftership.com/order-status?order-number=1001&email=buyer%40example.org', 'aftership'],
+      ['https://acme.aftership.com/order-status?c_token=abc&tracking-number=', 'aftership'],
+      ['https://acme.myshopify.com/en-ca/apps/aftership/order-status?order-number=1001&email=buyer%40example.org', 'aftership'],
+      [`https://tracking.narvar.com/acme/tracking/ups?t=${narvarToken({ order_number: 'WEB1001' })}`, 'narvar'],
+      ['https://tracking.narvar.com/acme/tracking/ups?t=not-a-token', 'narvar'],
       ['https://acme.myshopify.com/apps/parcelpanel?order=1001&token=gro.elpmaxe_-_reyub', 'parcelpanel'],
       ['https://tracking.sendcloud.sc/forward?carrier=postnl', 'sendcloud'],
     ] as const) {
@@ -291,6 +313,8 @@ describe('shop tracking-page links', () => {
         platform, ...(platform === 'sendcloud' ? {} : { shop: 'acme' }), status: 'unresolved', reason: 'unsupported' });
     }
     for (const other of ['https://narvar.com.example.org/acme/tracking/ups?tracking_numbers=1', 'https://example.org/apps/parcelpanelx?nums=1',
+      'https://example.org/apps/aftershipping/1Z999AA10123456784', 'https://example.org/blog/apps/aftership/1Z999AA10123456784',
+      'https://cta.narvar.com/f/a/AbCdEf~~/AAG0DBA~/RgRnQuhN',
       'https://example.org/collections/apps/parcelpanel?nums=1', 'https://example.org/en-us/x/apps/parcelpanel?nums=1',
       'https://www.sendcloud.sc/forward?code=1', 'https://shipping-portal.com.example.org/tracking/?tracking_number=1']) {
       expect(shopTrackingLink(other), other).toBeUndefined();

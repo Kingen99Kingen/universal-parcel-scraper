@@ -150,6 +150,44 @@
         "confidence": "none"
       },
       "note": "An archived amazon.com shared page without news from the carrier; the page is fixtures/no-information.html. The number is the link's share token."
+    },
+    {
+      "number": "b57f6fce-cb2d-4280-8235-60657e1f548c",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20241122230304/https://www.amazon.de/progress-tracker/package/share/?unauthenticated=1&giftView=1&vt=SHARED_GIFT_TRACKING&ref=ppx_pt2_mob_ap_st_rcpt&shareToken=b57f6fce-cb2d-4280-8235-60657e1f548c",
+        "date": "2024-11-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "An archived amazon.de gift link, the one a buyer shares with the gift's recipient; the page is fixtures/gift-in-transit.html. The number is the link's share token."
+    },
+    {
+      "number": "30a7b873-0aee-428d-914a-17f5ee14b258",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a21de5-a068-754c-8712-c3936b05b5a0/",
+        "date": "2026-11-27",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A public scan of the short link a.co/d/04nldv8j, which redirects to this amazon.com Share tracking link (a parcel shipped with 4PX). The number is the link's share token."
     }
   ]
 }

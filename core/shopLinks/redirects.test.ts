@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { parseTrackingInput } from '../detection/parse.js';
 import { carriedLink, resolveShopTrackingLink, shopTrackingLink } from './index.js';
@@ -229,5 +229,24 @@ describe('mailing tools\' click redirects', () => {
     }
     // The first link's own address is read the same way, as the words were.
     expect(shopTrackingLink('https://click.e.shop.example/profile_center.aspx?qs=0a1b2c3d4e', 'Track your parcel')).toBeUndefined();
+  });
+});
+
+describe("Narvar's click links", () => {
+  // The click link of a Narvar email button, in the shape of github.com/mwstowe/foff-milter's Duluth Trading email,
+  // with made-up values: it redirects to the tracking page, whose token names the numbers.
+  const CLICK = 'https://cta.narvar.com/f/a/AbCdEfGhIjKlMnOpQrStUv~~/AAG0DBA~/RgRnQuhNP0QkaHR0cHM6';
+  const UPS_NUMBER = '1Z999AA10123456784';
+  const token = (payload: object) => ['{"alg":"HS256"}', JSON.stringify(payload), 'sig'].map((part) => btoa(part).replace(/=+$/, '')).join('.');
+
+  it('takes the link only with its words, and follows it to the page that names the parcel', async () => {
+    expect(shopTrackingLink(CLICK)).toBeUndefined();
+    expect(shopTrackingLink(CLICK, 'Track Package')).toEqual({ platform: 'redirect', url: CLICK });
+    const page = `https://tracking.narvar.com/acme/tracking/ups?t=${token({ order_number: 'WEB1001', tracking_numbers: UPS_NUMBER })}&src=email`;
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(null, { status: 302, headers: { Location: page } }));
+    await expect(resolveShopTrackingLink({ platform: 'redirect', url: CLICK }, { fetcher })).resolves.toEqual({
+      platform: 'narvar', shop: 'acme', status: 'resolved', parcels: [{ trackingNumber: UPS_NUMBER, carrier: 'ups', confidence: 'high', courierCode: 'ups' }],
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

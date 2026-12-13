@@ -45,6 +45,14 @@ describe('Amazon order tracking links', () => {
     }
   });
 
+  it("keeps a gift's link a gift's, which the buyer shares with the gift's recipient", () => {
+    const gift = `https://www.amazon.de/progress-tracker/package/share/?unauthenticated=1&giftView=1&vt=SHARED_GIFT_TRACKING&ref=ppx_pt2_mob_ap_st_rcpt&shareToken=${SYNTHETIC}`;
+    const giftView = `https://www.amazon.de/progress-tracker/package/share/?unauthenticated=1&giftView=1&vt=SHARED_GIFT_TRACKING&shareToken=${SYNTHETIC}`;
+    expect(validateAmazonShareUrl(gift, numberOf(SYNTHETIC))).toBe(giftView);
+    expect(validateAmazonShareUrl(gift.replace('&vt=SHARED_GIFT_TRACKING', ''), numberOf(SYNTHETIC))).toBe(giftView);
+    expect(parseTrackingInput(gift)).toMatchObject({ trackingNumber: SYNTHETIC, carrier: 'amazon-order', trackingUrl: gift });
+  });
+
   it('asks no universal provider about a link token', () => {
     expect(universalPlan({ carriers: ['amazon-order'], trackingNumber: numberOf(SYNTHETIC), enablePostalNinja: true }).sources).toEqual([]);
     // Nor about the token alone, as an integration may pass it on: only a carrier named for the number is asked.
@@ -84,6 +92,12 @@ describe('Amazon shared tracking pages', () => {
     });
     expect(parse('no-information', 'com')).toMatchObject({
       current_stage: 'in_transit', provider_code: 'NO_INFORMATION_AVAILABLE', last_status_text: 'Now arriving tomorrow',
+    });
+  });
+
+  it("reads a gift's page as a parcel's", () => {
+    expect(parse('gift-in-transit', 'de')).toMatchObject({
+      status: 'in_transit', current_stage: 'in_transit', provider_code: 'IN_TRANSIT', last_status_text: 'Arriving Monday', summary_only: true,
     });
   });
 

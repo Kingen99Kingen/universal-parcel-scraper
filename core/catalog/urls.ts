@@ -346,7 +346,9 @@ export interface AmazonShareLink {
 /**
  * Read the link the Amazon app's Share tracking button gives, bound to the complete
  * share token the tracking number holds. It is kept on the store's `www` host with
- * Amazon's own parameters, whatever referral tags the pasted link carried.
+ * Amazon's own parameters, whatever referral tags the pasted link carried. A gift's
+ * link (`giftView=1&vt=SHARED_GIFT_TRACKING`), which a buyer shares with the gift's
+ * recipient, stays one.
  */
 export function readAmazonShareUrl(rawUrl: string, trackingNumber: string): AmazonShareLink {
   let url: URL;
@@ -364,8 +366,9 @@ export function readAmazonShareUrl(rawUrl: string, trackingNumber: string): Amaz
   }
   const token = tokens[0]!.toLowerCase();
   if (amazonShareToken(trackingNumber) !== token) throw new TypeError('The Amazon tracking link belongs to a different parcel');
-  return { store, token,
-    url: `https://www.amazon.${store}/progress-tracker/package/share/?unauthenticated=1&vt=SHARED_PACKAGE_TRACKING&shareToken=${token}` };
+  const view = url.searchParams.get('vt') === 'SHARED_GIFT_TRACKING' || url.searchParams.get('giftView') === '1'
+    ? 'giftView=1&vt=SHARED_GIFT_TRACKING' : 'vt=SHARED_PACKAGE_TRACKING';
+  return { store, token, url: `https://www.amazon.${store}/progress-tracker/package/share/?unauthenticated=1&${view}&shareToken=${token}` };
 }
 
 /** An Amazon shared package tracking link, as the link it keeps. */

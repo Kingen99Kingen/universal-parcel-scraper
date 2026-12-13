@@ -2,17 +2,18 @@
  * Shop tracking-page links.
  *
  * What it is: recognizes the links shops put in shipping emails to their own tracking page, run by a platform
- * such as parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active Omni, Shopify's order pages, and a
- * mailing tool's click redirect worded like tracking or like viewing the order, and resolves one to the carrier and
- * tracking number of each parcel it names.
+ * such as parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active Omni, Shopify's order pages, Amazon's
+ * short links to a Share tracking page, and a mailing tool's click redirect worded like tracking or like viewing the
+ * order, and resolves one to the carrier and tracking number of each parcel it names.
  * What it is not: no tracking. Recognition reads only the string. A link that carries its numbers resolves with no
  * request; parcelLab's order links take up to four bounded, anonymous, read-only requests to the platform (the shop's
  * page, two of the page's own scripts at most, then the order), Shopify's order pages the redirects that open the
- * order and two requests to the customer account API, and a click redirect a few to the mailing tool, through the
- * caller's fetch. Nothing of the order but its parcels is read, and no address or name is kept.
+ * order and two requests to the customer account API, an Amazon short link one, whose redirect is read, and a click
+ * redirect a few to the mailing tool, through the caller's fetch. Nothing of the order but its parcels is read, and no address or name is kept.
  * Browser-safe: plain fetch, no Node APIs. A browser's fetch hides where a redirect leads and keeps no cookie of its
- * own answers, so click redirects and Shopify's order pages stay unresolved there.
+ * own answers, so click redirects, Amazon's short links and Shopify's order pages stay unresolved there.
  */
+import { amazonShortLink, resolveAmazonShortLink } from './amazon.js';
 import { carrierLinkParcel } from './parcel.js';
 import { parcelLabLink, resolveParcelLabLink } from './parcellab.js';
 import { platformLink, resolvePlatformLink } from './platforms.js';
@@ -57,9 +58,9 @@ export function carriedLink(raw: string): string | undefined {
   return carried?.href;
 }
 
-/** The shop platform's page an address is. */
+/** The shop platform's page an address is, or Amazon's short link, which opens a Share tracking page. */
 function platformPage(url: URL): ShopTrackingLink | undefined {
-  return parcelLabLink(url) ?? shopifyLink(url) ?? platformLink(url);
+  return parcelLabLink(url) ?? shopifyLink(url) ?? platformLink(url) ?? amazonShortLink(url);
 }
 
 /**
@@ -101,6 +102,7 @@ export async function resolveShopTrackingLink(link: ShopTrackingLink | string, o
   if (!known) return { status: 'unresolved', reason: 'unsupported' };
   if (known.platform === 'parcellab') return resolveParcelLabLink(known, options);
   if (known.platform === 'shopify') return resolveShopifyLink(known, options);
+  if (known.platform === 'amazon') return resolveAmazonShortLink(known, options);
   if (known.platform !== 'redirect') return resolvePlatformLink(known);
   const started = Date.now();
   const followed = await followRedirectLink(known, options);

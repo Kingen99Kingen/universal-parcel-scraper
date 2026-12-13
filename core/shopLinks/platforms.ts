@@ -1,9 +1,10 @@
 /**
  * Shop tracking pages whose link carries the parcel: Narvar, AfterShip, Sendcloud, ParcelPanel and Manhattan Active
- * Omni's self-service page. The number, and
- * the courier where the link names it, are read from the link alone, with no request. Their links that name an order
- * instead (Narvar's `order_number`, AfterShip's `order-status`, ParcelPanel's `order` and `token`) need the buyer's
- * e-mail or postcode on the platform's page, and stay unresolved.
+ * Omni's self-service page. The number, and the courier where the link names it, are read from the link alone, with no
+ * request: Narvar's emails write the numbers into the link's signed token (`t=`), AfterShip's order links beside the
+ * order's own token (`c_token=…&tracking-number=…`). Their links that name only an order (Narvar's `order_number`,
+ * AfterShip's `order-status` without a number, ParcelPanel's `order` and `token`) need the buyer's e-mail or postcode
+ * on the platform's page, or a challenge solved there, and stay unresolved.
  */
 import type { CarrierId } from '../../generated/catalog.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
@@ -56,7 +57,7 @@ const MANHATTAN: Record<string, CarrierId> = { ontrac: 'ontrac', ups: 'ups', usp
 const lower = (value: string | null | undefined) => value?.trim().toLowerCase() || undefined;
 const under = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 const param = (url: URL, ...names: string[]) => names.map((name) => url.searchParams.get(name)?.trim()).find(Boolean);
-const segments = (url: URL) => url.pathname.split('/').filter(Boolean).map((segment) => decodeURIComponent(segment));
+const segments = (pathname: string) => pathname.split('/').filter(Boolean).map((segment) => decodeURIComponent(segment));
 
 interface Reading {
   /** The numbers the link carries, and the platform's courier code when it names one. */
@@ -72,41 +73,70 @@ interface Platform {
   read: (url: URL) => Reading | undefined;
 }
 
+/**
+ * The numbers a Narvar email link's token holds. Its emails' buttons open
+ * `tracking.narvar.com/<retailer>/tracking/<carrier>?t=<token>`, a JSON Web Token whose readable middle part names the
+ * order and its numbers, `{"order_number":"…","tracking_numbers":"…"}`; the page reads the token in their place. The
+ * token's signature is the platform's, and is not checked: only the numbers are read.
+ */
+function narvarTokenNumbers(url: URL): string | undefined {
+  const payload = param(url, 't')?.split('.')[1];
+  if (!payload || payload.length > 4096) return undefined;
+  try {
+    const decoded: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true })
+      .decode(Uint8Array.from(atob(payload.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0))));
+    const numbers = decoded && typeof decoded === 'object' ? (decoded as Record<string, unknown>).tracking_numbers : undefined;
+    return typeof numbers === 'string' ? numbers : Array.isArray(numbers) ? numbers.filter((number) => typeof number === 'string').join(',') : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const NARVAR_PLATFORM: Platform = {
   platform: 'narvar',
   shop(url) {
     const host = url.hostname.toLowerCase();
-    if (!under(host, 'narvar.com')) return undefined;
+    // `cta.narvar.com` counts its emails' clicks, and redirects (redirects.ts).
+    if (!under(host, 'narvar.com') || host === 'cta.narvar.com') return undefined;
     // `/<retailer>/tracking/<carrier>`, or `/tracking/<retailer>/<carrier>`.
-    const [first, second] = segments(url).map((segment) => segment.toLowerCase());
+    const [first, second] = segments(url.pathname).map((segment) => segment.toLowerCase());
     const retailer = second === 'tracking' ? first : first === 'tracking' ? second : undefined;
     return retailer && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(retailer) ? retailer : '';
   },
   read(url) {
-    const parts = segments(url).map((segment) => segment.toLowerCase());
+    const parts = segments(url.pathname).map((segment) => segment.toLowerCase());
     const at = parts.indexOf('tracking');
     if (at < 0) return undefined;
     const courier = at === 0 ? parts[2] : parts[at + 1];
-    const numbers = (param(url, 'tracking_numbers') ?? '').split(',');
+    const numbers = (param(url, 'tracking_numbers') ?? narvarTokenNumbers(url) ?? '').split(',');
     return { numbers, courier, carriers: NARVAR };
   },
 };
+
+// A Shopify shop's own address for its AfterShip page, `<shop>/apps/aftership/<number>` or
+// `<shop>/apps/aftership/order-status?…`, under the language a shop selling abroad puts first (`/en-ca/apps/aftership/…`).
+const AFTERSHIP_SHOP_PATH = /^(?:\/[a-z]{2,3}(?:-[a-z\d]{2,4})?)?\/apps\/aftership(?=\/|$)/i;
 
 const AFTERSHIP_PLATFORM: Platform = {
   platform: 'aftership',
   shop(url) {
     const host = url.hostname.toLowerCase();
-    if (!under(host, 'aftership.com')) return undefined;
+    if (!under(host, 'aftership.com')) {
+      return AFTERSHIP_SHOP_PATH.test(url.pathname) ? host.replace(/^www\./, '').replace(/\.myshopify\.com$/, '') : undefined;
+    }
     const org = host.slice(0, -'.aftership.com'.length);
     return host !== 'aftership.com' && !['www', 'track'].includes(org) && /^[a-z0-9-]{1,63}$/.test(org) ? org : '';
   },
   read(url) {
-    // `track.aftership.com/trackings?courier=…&tracking-numbers=…`, `www.aftership.com/track?c=…&t=…`.
-    const queried = param(url, 'tracking-numbers', 't');
+    // `track.aftership.com/trackings?courier=…&tracking-numbers=…`, `www.aftership.com/track?c=…&t=…`, and an order's
+    // link from AfterShip's emails, `<org>.aftership.com/order-status?c_token=…&tracking-number=…`.
+    const queried = param(url, 'tracking-numbers', 'tracking-number', 't');
     if (queried) return { numbers: queried.split(','), courier: lower(param(url, 'courier', 'c')), carriers: AFTERSHIP };
-    // `<org>.aftership.com/<number>`, `track.aftership.com/<slug>/<number>`, `www.aftership.com/track/<slug>/<number>`.
-    const parts = segments(url);
+    // `<org>.aftership.com/<number>`, `track.aftership.com/<slug>/<number>`, `www.aftership.com/track/<slug>/<number>`,
+    // `<shop>/apps/aftership/<number>`.
+    const parts = segments(url.pathname.replace(AFTERSHIP_SHOP_PATH, ''));
     if (parts[0]?.toLowerCase() === 'track') parts.shift();
+    if (parts[0]?.toLowerCase() === 'order-status') return undefined;
     if (parts.length === 1) return { numbers: [parts[0]!], carriers: AFTERSHIP };
     if (parts.length === 2 && /^[a-z0-9-]{2,40}$/i.test(parts[0]!)) return { numbers: [parts[1]!], courier: lower(parts[0]), carriers: AFTERSHIP };
     return undefined;
