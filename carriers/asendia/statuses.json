@@ -546,6 +546,15 @@
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
     },
     {
+      "code": "CUSTDATASENT",
+      "wording": "Customs data sent",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "A1 FullTrack API code for the customs data sent ahead, after the departure from Asendia's facility or the manifest and before the clearance: electronic data, not customs at work."
+    },
+    {
       "code": "CLEARIN",
       "language": "en",
       "stage": "customs",

@@ -322,6 +322,8 @@ describe('Asendia A1 status vocabulary', () => {
     ['FullTrack API', 'PICKUPREAD', 'Available at pick-up point', 'out_for_delivery', 'ready_for_pickup'],
     ['FullTrack API', 'RETURNREFU', 'Returned (Refused item)', 'exception', 'returned'],
     ['FullTrack API', 'IMPCUSTRET', 'Customs retention', 'exception', 'exception'],
+    // The customs data sent ahead, before the clearance: no customs at work yet.
+    ['FullTrack API', 'CUSTDATASENT', 'Customs data sent', 'in_transit', 'in_transit'],
     ['BROADREACH API', 'B13', 'Delivered', 'delivered', 'delivered'],
     ['BROADREACH API', 'B12', 'Out for delivery', 'out_for_delivery', 'out_for_delivery'],
     ['BROADREACH API', 'B8', 'Customs released', 'in_transit', 'in_transit'],
