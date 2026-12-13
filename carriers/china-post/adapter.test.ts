@@ -321,6 +321,15 @@ describe('China Post adapter', () => {
     expect(chinaPostEnglish('到达境外经转局')).toBe('Arrived at a transit office abroad');
   });
 
+  it('shows the hand-over to the carrier and the ports in English, all in transit', () => {
+    for (const [wording, english, code] of [['送交承运商', 'Handed to the carrier', '950'], ['已送交承运商', 'Handed to the carrier', null],
+      ['离开口岸', 'Left the border port', '521'], ['到达口岸', 'Arrived at the port', '520']] as const) {
+      expect(chinaPostEnglish(wording), wording).toBe(english);
+      expect(chinaPostRelayedStage(wording), wording).toBe('in_transit');
+      if (code) expect(chinaPostCodeStatus(code), code).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    }
+  });
+
   it("reads the flight's landing relayed in Chinese, given once or twice with where it landed", () => {
     expect(chinaPostRelayedStage('飞机进港')).toBe('in_transit');
     expect(chinaPostRelayedStage('飞机进港，飞机进港（到达中转地）')).toBe('in_transit');

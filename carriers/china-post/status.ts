@@ -25,7 +25,8 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   '505': IN_TRANSIT,
   // Arrived in the destination country (到达寄达地).
   '516': IN_TRANSIT,
-  // Left the border port (离开口岸), after the dispatch to the carrier.
+  // Arrived at a port (到达口岸), and left the border port (离开口岸) after the dispatch to the carrier.
+  '520': IN_TRANSIT,
   '521': IN_TRANSIT,
   // Handed to the carrier that takes the item abroad (送交承运商), after the exchange office's departure and before the
   // item leaves the border port.
@@ -154,6 +155,11 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['您的邮件正途经…', 'Passing through'],
   ['…已出口直封', 'Closed into an export dispatch'],
   ['已交承运商运输', 'Handed to the carrier for transport'],
+  // The hand-over to the carrier that takes the item abroad, then the port it leaves from and the port it reaches.
+  ['送交承运商', 'Handed to the carrier'],
+  ['已送交承运商', 'Handed to the carrier'],
+  ['离开口岸', 'Left the border port'],
+  ['到达口岸', 'Arrived at the port'],
   ['送交出口海关', 'Presented to export customs'],
   ['出口海关/留存待验', 'Held by export customs for inspection'],
   ['送交境外进口海关', 'Presented to import customs abroad'],
@@ -237,7 +243,7 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^邮件已在【[^【】]+】完成分拣，准备发出$/u, 'in_transit'],
   [/^邮件已乘机由【[^【】]+】飞往【[^【】]+】$/u, 'in_transit'],
   [/^【[^【】]+】已出口直封$/u, 'in_transit'],
-  [/^(?:已交承运商运输|已送交承运商|揽投配发)$/u, 'in_transit'],
+  [/^(?:已交承运商运输|已?送交承运商|揽投配发)$/u, 'in_transit'],
   // The EU's pre-declaration of air mail bound for it, as Track123 relays it: under way, as the code table reads 预报关中,
   // then passed, and the item sent on to the next step.
   [/^根据欧盟海关的要求，您的邮件正在预报关(?:[（(][^()（）]*[)）])?$/u, 'customs'],
@@ -256,8 +262,9 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   // received】").
   [/^(?:干线中转|中转站转运中|邮件在该国内转运中|目的地转运(?:【(?:[^【】]|【[^【】]*】)+】)?)$/u, 'in_transit'],
   [/^(?:承运商接收|抵达)$/u, 'in_transit'],
-  // Leaving the border port, after the dispatch to the carrier.
-  [/^离开口岸$/u, 'in_transit'],
+  // Leaving the border port, after the dispatch to the carrier, and arriving at a port, as China Post's codes 521 and
+  // 520 read them.
+  [/^(?:离开|到达)口岸$/u, 'in_transit'],
   // The departure from the office of posting, after the acceptance, as Track123 relays it with the office in brackets,
   // or as a forwarder relays it with China Post's own label and the town within: "离开收寄点【离开收寄机构【…】】".
   [/^离开收寄点(?:【(?:[^【】]|【[^【】]*】)+】)?$/u, 'in_transit'],
