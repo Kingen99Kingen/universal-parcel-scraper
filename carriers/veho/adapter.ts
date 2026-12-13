@@ -26,9 +26,10 @@ const TOKEN = /^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$/;
 const ROUTES: Record<Path, Route> = { private: 'residential', service: 'default', proxy: 'residential' };
 /**
  * How long a path whose attestation was refused is left alone. The private browser runs on the
- * operator's own address, so it rests longest.
+ * operator's own address, so it rests longest: an hour, as long as an attestation lasts. Veho
+ * refuses a fair share of its reads at random, so one refusal says little about the next.
  */
-const REFUSAL_REST_MS: Record<Path, number> = { private: 6 * 3_600_000, service: 30 * 60_000, proxy: 30 * 60_000 };
+const REFUSAL_REST_MS: Record<Path, number> = { private: 3_600_000, service: 30 * 60_000, proxy: 30 * 60_000 };
 /** The longest rest a saved hold puts back, whatever Retry-After asked for. */
 const MAX_TAKEN_UP_MS = 24 * 3_600_000;
 /**

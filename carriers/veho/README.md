@@ -23,8 +23,9 @@ a number is confirmed through the browser check, which needs dated history.
 
 reCAPTCHA scores both the address and the browser. A datacenter address is refused, and so is
 the browser service's Firefox even on a home address. On a home address, headless Chrome can be
-refused for days while Chrome with a window, on a virtual display, passes with a new profile for
-each read, so `VEHO_BROWSER_WS_ENDPOINT` names a windowed Chrome. The private Chrome is asked
+refused for days while Chrome with a window, on a virtual display, passes many reads with a new
+profile for each, so `VEHO_BROWSER_WS_ENDPOINT` names a windowed Chrome. Its refusals come at
+random, at any hour: one says little about the next read. The private Chrome is asked
 first and its failure to attest leaves `trawl` its turn. Veho serves headless Chrome a stub page,
 so the private browser names itself as Chrome. Repeated reads lower
 an address's score: the private browser reads at most every ten minutes, and one token covers
@@ -32,7 +33,7 @@ the hour, so a home address sees about one page load an hour while lookups go on
 
 With `VEHO_FALLBACK_PROXY_URL` set, a refusal on the browser service's own address is followed
 by one read through that proxy. A path that was refused is left alone, so a refused lookup costs
-no page load in that time: half an hour for the browser service and the proxy, six hours for the
+no page load in that time: half an hour for the browser service and the proxy, an hour for the
 private browser. A host that keeps adapters' holds (`keepAdapterHolds`) keeps each rest across
 restarts, under the path and a tag of its address.
 
