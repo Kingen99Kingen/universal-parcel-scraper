@@ -537,6 +537,15 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       '2026-11-26T11:33:00.000Z', 'local 2026-11-23T15:00:18', '2026-11-23T13:45:00.000Z', '2026-11-20T13:29:24.000Z']);
   });
 
+  it('reads Korea Post\'s relay on Korea\'s clock until the item leaves Korea, as its adapter does, whatever its offices\' codes name', () => {
+    const scans: [string, string | undefined, string?][] = [['2026-12-10T08:06:00', 'USJECS', 'Arrival at inward office of exchange'],
+      ['2026-10-21T08:23:00', 'BUSAN P.O.B', 'Arrival at outward office of exchange'],
+      ['2026-10-20T11:59:00', 'KG.EXAMPL6', 'Departure from inward office of exchange'], ['2026-10-20T10:15:00', 'KG.EXAMPL6', 'Posting/Collection']];
+    // "KG." is Korea Post's code for an office in Korea, not Kyrgyzstan.
+    expect(feed('kpost-tracking', 'Korea Post', scans, {}, 'RR123456785KR')).toEqual(['local 2026-12-10T08:06:00',
+      '2026-10-20T23:23:00.000Z', '2026-10-20T02:59:00.000Z', '2026-10-20T01:15:00.000Z']);
+  });
+
   it('keeps the stage before LM Parcel\'s record of the last-mile number, as its own map does', () => {
     const courier = { crawler_code: 'lm-parcel-tracking', translation: { name: 'Liumai Express' } };
     const result = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'Liumai Express' } }],

@@ -115,6 +115,9 @@ No account, cookie, fingerprint or issued token is used.
   history, as [HuaHan](../../carriers/huahan/README.md)'s adapter reads them: after `Has been given to local
   carrier`, Landmark Global's relay is on US Central time and another partner's on the destination's clock
   when it keeps one, and Landmark's record of the sender's data is on Landmark's clock too.
+- `kpost-tracking` copies Korea Post's rows without offsets. An item posted in Korea keeps Korea's clock until
+  it leaves, as [Korea Post](../../carriers/korea-post/README.md)'s adapter dates it, whatever the place: an
+  office written as a code (`KG.` and the office) would otherwise read as Kyrgyzstan's.
 - `dpd-uk-tracking` names the network that recorded a scan as its location. A DPD network
   abroad named with its country ("Dpd (schweiz) Ag") gives its wall clock without an offset,
   which is read on that country's clock, as [DPD UK](../../carriers/dpd-uk/README.md)'s adapter
