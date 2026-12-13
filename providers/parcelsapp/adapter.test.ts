@@ -2406,19 +2406,29 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
-  it('keeps the instant of a mailer\'s label filed under USPS, its place after its wording', () => {
-    // Live shape: the label came 9 minutes before ParcelsApp returned it, at 04:40 under a UTC
-    // label; read on California's clock, it came 8 hours after.
+  it('reads a mailer\'s label filed under USPS, its place after its wording, on its place\'s clock unless that dates it after the read', () => {
+    // Live shapes: a label returned minutes after it under its UTC label came hours after the read
+    // on its place's clock; older ones matched USPS's own row of it and a line's scans on that clock.
     const label = 'Shipping Label Created, EXAMPLE CITY, CA 12345';
-    expect(parseParcelsAppResponse({ carriers: ['USPS'], states: [
-      { date: '2026-11-05T09:12:00Z', status: 'Arrived at USPS Regional Facility', carrier: 0, location: 'EXAMPLE CITY CA DISTRIBUTION CENTER' },
+    const read = (readAt: string) => parseParcelsAppResponse({ carriers: ['USPS'], states: [
       { date: '2026-11-03T04:40:00Z', status: label, carrier: 0, location: 'EXAMPLE CITY, CA 12345' },
-    ] }, number, identity(), null, Date.parse('2026-11-06T00:00:00Z')).events?.map((scan) => [scan.time, scan.description])).toEqual([
-      ['2026-11-05T17:12:00.000Z', 'Arrived at USPS Regional Facility'], // USPS's own row, on California's clock
-      ['2026-11-03T04:40:00.000Z', label],
+    ] }, number, identity(), null, Date.parse(readAt)).events?.map((scan) => [scan.time, scan.time_zone_basis ?? null]);
+    expect(read('2026-11-03T04:49:00Z')).toEqual([['2026-11-03T04:40:00.000Z', 'label']]);
+    expect(read('2026-11-06T00:00:00Z')).toEqual([['2026-11-03T12:40:00.000Z', 'place']]);
+    expect(parseParcelsAppHtml(rendered(carrierRow('03 Nov 2026', '04:40', label, 'USPS')), number, 'America/New_York',
+      Date.parse('2026-11-03T04:49:00Z')).events?.[0]?.time).toBe('2026-11-03T04:40:00.000Z');
+    // Live shape: a label printed at a post office kept its instant in later reads; on its place's
+    // clock it came three hours after USPS took the item.
+    const printed = 'Shipping Label Created, EXAMPLE TOWN, GA 30301';
+    expect(parseParcelsAppResponse({ carriers: ['USPS'], states: [
+      { date: '2026-11-19T16:36:00Z', status: 'Departed Post Office', carrier: 0, location: 'EXAMPLE TOWN, GA 30301' },
+      { date: '2026-11-19T16:05:00Z', status: 'USPS in possession of item', carrier: 0, location: 'EXAMPLE TOWN, GA 30301' },
+      { date: '2026-11-19T19:18:00Z', status: printed, carrier: 0, location: 'EXAMPLE TOWN, GA 30301' },
+    ] }, number, identity(), null, Date.parse('2026-11-25T00:00:00Z')).events?.map((scan) => [scan.time, scan.description])).toEqual([
+      ['2026-11-19T21:36:00.000Z', 'Departed Post Office'],
+      ['2026-11-19T21:05:00.000Z', 'USPS in possession of item'],
+      ['2026-11-19T19:18:00.000Z', printed],
     ]);
-    expect(parseParcelsAppHtml(rendered(carrierRow('03 Nov 2026', '04:40', label, 'USPS')), number, 'America/New_York')
-      .events?.[0]?.time).toBe('2026-11-03T04:40:00.000Z');
   });
 
   it('reads a label as USPS words it on its place\'s clock, as USPS\'s adapter reads it', () => {

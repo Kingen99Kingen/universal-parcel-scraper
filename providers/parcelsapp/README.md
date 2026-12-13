@@ -846,13 +846,16 @@ Node alone is enough. The browser step exists for future protocol changes.
   those dated to the minute are on the local clock. Cainiao copies such a stamp at the same digits
   to the second, so its copy is that instant too: read on Amsterdam's clock, its arrival in the
   transit country came an hour before PostNL's acceptance it repeats.
-- So do a mailer's labels filed under USPS, whose wording repeats their place ("Shipping Label
-  Created, EXAMPLE CITY, CA 12345"). USPS's own rows read "Shipping Label Created, USPS Awaiting
-  Item" and keep its wall clock. Read on their place's clock, three such labels came eight hours
-  after ParcelsApp first returned them, and Juxi Express's rows of that shape fall between
-  17TRACK's instants of the same warehouse's steps as labeled. Only that label is read so: the
-  label as USPS words it, "Shipping Label Created" alone or after "USPS Awaiting Item", keeps
-  its place's clock, as USPS's adapter reads it. A shipping partner's steps ("Arrived Shipping Partner Facility, EXAMPLE CITY, NV
+- A label filed under USPS ("Shipping Label Created", alone, after "USPS Awaiting Item" or
+  before a mailer's place, "Shipping Label Created, EXAMPLE CITY, CA 12345") is read as USPS's
+  adapter reads it: on its place's clock, unless that clock dates it after the read, or after a
+  USPS scan past the label in the same reply, and UTC does not, when it keeps ParcelsApp's UTC
+  label. ParcelsApp gives a label it has just picked up its instant: such labels came minutes
+  before the read under their UTC label, and hours after it on their place's clock. A label
+  printed at a post office keeps that instant in later reads: on Georgia's clock it came three
+  hours after USPS took the item. On their place's clock older mailers' labels matched USPS's own row of the label, a
+  line's arrival at its facility and the scan that measured the parcel there to the minute; read
+  on UTC they came five or six hours before them. A shipping partner's steps ("Arrived Shipping Partner Facility, EXAMPLE CITY, NV
   12345") and USPS's own scans can repeat their place too; USPS's tracker dates them five or
   eight hours after ParcelsApp's digits, on their place's clock, which they keep. Read as an
   instant, a partner's departure came before its arrival at the same facility.

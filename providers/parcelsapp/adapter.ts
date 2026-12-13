@@ -20,6 +20,7 @@ import { GROUP_LOOKUP_BRANDS } from '../../core/catalog/networks.js';
 import { detectCarrierMatch, isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { CarrierError, carrierErrorKind, ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
+import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -61,7 +62,8 @@ import { pocztaPolskaPartnerClock } from '../../carriers/poczta-polska/clock.js'
 import {
   destinationRelay, europeanAbroad, ROYAL_MAIL_HOME, royalMailFacility, royalMailPartnerCountry, royalMailPartnerWall, royalMailRelayClock,
 } from '../../carriers/royal-mail/clock.js';
-import { USPS_FACILITY_KIND, uspsScanZone } from '../../carriers/usps/clock.js';
+import { USPS_FACILITY_KIND, uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
+import { uspsStage } from '../../carriers/usps/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, yunExpressOriginLeg } from '../../carriers/yunexpress/clock.js';
 import { facilityZone, LatestScan, relaysFacilityClock } from '../shared/facilityClock.js';
 import { CHINESE_CITIES, CHINESE_PROVINCES } from '../shared/china.js';
@@ -376,22 +378,33 @@ function dayEvent(day: string, description: string): CarrierEvent | null {
  */
 const WALL_CLOCKS = new Set(['usps', 'canadapost', 'gofoexpress', 'speedpak', 'ems', 'cainiao', 'ecoscooting', '4pxexpress', 'mailamericas', '1st', 'australiapost']);
 /**
- * A mailer's label that ParcelsApp files under USPS, its place repeated after
- * its wording ("Shipping Label Created, EXAMPLE CITY, CA 12345"), where USPS's
- * own rows read "Shipping Label Created, USPS Awaiting Item". Its date is the
- * instant: read on its place's clock, three labels came eight hours after
- * ParcelsApp first returned them, and Juxi Express's rows of this shape fall
- * between 17TRACK's instants of the same warehouse's steps as labeled. The
- * label as USPS words it ("Shipping Label Created", or after "USPS Awaiting
- * Item" with its place) keeps its place's clock, as USPS's adapter reads it
- * (`uspsRowZone`). A shipping partner's steps ("Arrived Shipping Partner Facility, EXAMPLE CITY,
- * NV 12345") and USPS's own scans can come with their place after them too, and
- * keep their place's clock, as USPS's own tracker dates them: ParcelsApp's
- * copies of a partner's pickup and arrival had the digits USPS dates on that
- * clock, and its departure, read as an instant, came before the arrival.
+ * USPS's rows' zones as USPS's adapter reads them (`uspsRowZone`): a label ("Shipping Label
+ * Created", also a mailer's that repeats its place, "Shipping Label Created, EXAMPLE CITY, CA
+ * 12345") that its place's clock dates after the read, or after a USPS scan past the label in
+ * the same reply, and UTC does not, is on ParcelsApp's UTC label; any other keeps its place's
+ * clock. ParcelsApp gives a label it has just picked up its instant: such labels came minutes
+ * before the read under their UTC label, and hours after it on their place's clock. A label
+ * printed at a post office keeps that instant in later reads: on Georgia's clock it came three
+ * hours after USPS took the item. Older mailers' labels are on their place's clock: three matched
+ * USPS's own row of the label, a line's arrival at its facility and the scan that measured the
+ * parcel there to the minute, and read on UTC came five or six hours before them. A shipping
+ * partner's steps ("Arrived Shipping Partner Facility, EXAMPLE CITY, NV 12345") and USPS's own
+ * scans that repeat their place keep its clock too, as USPS's own tracker dates them.
  */
-const USPS_LABEL_ROW = /^shipping label created,[^,]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/i;
-const uspsLabelRow = (name: unknown, status: string) => nameKey(name) === 'usps' && USPS_LABEL_ROW.test(status.trim());
+function uspsLabelZones(rows: readonly { name: unknown; status: string; date: unknown; zone: string | null }[], readAt: number): (string | null)[] {
+  const usps = rows.map(({ name }) => nameKey(name) === 'usps');
+  const past = rows.flatMap(({ status, date, zone }, index) => {
+    const stage = usps[index] ? uspsStage(status) : null;
+    const time = stage && stage !== 'registered' ? zone ? mislabeledLocalTime(date, zone)?.timestamp : typeof date === 'string' ? Date.parse(date) : NaN : NaN;
+    return time !== undefined && Number.isFinite(time) ? [time - CLOCK_SKEW_MS] : [];
+  });
+  // `uspsRowZone` reads a label against the read, or against the first scan past it when that is sooner.
+  const before = Math.min(readAt, ...past);
+  return rows.map(({ status, date, zone }, index) => {
+    const wall = usps[index] && zone ? mislabeledWallTime(date) : null;
+    return wall && uspsRowZone(wall, zone!, status, before) === 'UTC' ? null : zone;
+  });
+}
 /**
  * How far after the read a USPS scan that its place dates may come out. Later, it is held
  * back until a read catches up with it, as the USPS adapter holds USPS's planned
@@ -1759,7 +1772,6 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // read on Dutch time, the clearance came an hour before Cainiao's copy of it, stated +01:00.
   if (postnlStampCopy(payload, name, state.date, status)) return null;
   if (typeof name === 'string' && ASENDIA_USA.test(name.trim())) return null;
-  if (uspsLabelRow(name, status)) return null;
   // ePost Global's feed, which ParcelsApp files under EasyShip, as ePost Global's own tracker reads it.
   const epost = key === 'easyship' ? epostGlobalCopyZone(status, feedWordings(payload)) : undefined;
   if (epost !== undefined) return epost;
@@ -2173,7 +2185,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const offset = ownOffset(name, raw.date, location) ?? labeled?.offset ?? null;
   // PostNL's UTC stamp is its instant whoever relays it, or nobody does (`postnlStampCopy`).
   const stamp = postnlStampCopy(payload, name, raw.date, status);
-  const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !uspsLabelRow(name, status) && !stamp;
+  const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !stamp;
   const partner = royalMailPartnerRelay(payload, name, raw.date, raw.location);
   const nova = novaPostAbroadRelay(name, raw.date, location);
   const relay = polandPostRelay(name, raw.date, location, number, destination) ?? laPosteLetterRelay(name, raw.date, location, number)
@@ -3148,6 +3160,8 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
   postalTwinZones(entries, zones, origin).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'copy' }; });
   yunExpressDestinationZones(entries, zones, destination).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'borrowed' }; });
   yunExpressOriginZones(entries, zones).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'borrowed' }; });
+  uspsLabelZones(entries.map((entry, index) => ({ name: entry.name, status: relayedLabel(entry.raw.status), date: entry.date, zone: zones[index]!.zone })),
+    readAt).forEach((zone, index) => { if (!zone && zones[index]!.zone) zones[index] = { zone: null, step: 'labeled' }; });
   const relayed = relayCopies(entries);
   const dayOnly = dayOnlyNetworks(entries);
   const midnight = midnightCopies(entries, dayOnly);
@@ -3354,6 +3368,8 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
   })).forEach((zone, index) => {
     if (zone) [zones[index], zoneSteps[index]] = [zone, 'copy'];
   });
+  uspsLabelZones(rows.map(({ name, description, state }, index) => ({ name, status: description, date: state.date, zone: zones[index] ?? null })),
+    readAt).forEach((zone, index) => { if (!zone && zones[index]) [zones[index], zoneSteps[index]] = [null, 'labeled']; });
   const dayOnly = dayOnlyNetworks(rows.map(({ name, state }) => ({ name, date: state.date, offset: state.offset })), true);
   const twins = midnightTwins(rows.map(({ name, description, state, scan }) => ({ name, date: state.date, offset: state.offset,
     wording: scan?.wording ?? description, scan })), (index) => {
