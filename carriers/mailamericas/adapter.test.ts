@@ -117,6 +117,16 @@ describe('MailAmericas HTTP adapter', () => {
     expect(claim).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     const held = parseMailamericas(changed('in-transit', (data) => { data.isRetainedAtOrigin = true; }), IN_TRANSIT);
     expect(held).toMatchObject({ current_stage: 'exception', expected_delivery: '2026-06-02' });
+    // A round brought back to the branch (DV-1) goes out again, though the summary reads returned.
+    const brought = (code: string) => parseMailamericas(changed('delivered', (data) => {
+      data.status = 'returned';
+      Object.assign(data.events[0]!, { status: 'Last Mile Return', code: 'DV-1', eventStep: 8, description: 'Dropped off at Branch' });
+      data.events.unshift({ ...data.events[0]!, status: code === 'AV-1' ? 'Notice' : 'Delivery office', code,
+        description: code === 'AV-1' ? 'Information added' : 'Returned for failed delivery', time: '18:00' });
+    }), DELIVERED);
+    expect(brought('AV-1')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
+      expected_delivery: '2026-03-20' });
+    expect(brought('LM-5')).toMatchObject({ current_stage: 'returned', expected_delivery: null });
     // The summary's own word that agrees with the newest scan keeps the scan's source.
     expect(parseMailamericas(changed('in-transit', (data) => { data.status = 'IN-TRANSIT'; }), IN_TRANSIT))
       .toMatchObject({ current_stage: 'customs' });

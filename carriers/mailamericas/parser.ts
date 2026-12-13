@@ -151,7 +151,10 @@ export function parseMailamericas(payload: unknown, raw: string, readAt = new Da
     ({ ...(instants[index] ? { time: instants[index].iso } : { local_time: wall }), ...event }));
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
-  const summary = summaryStage(data);
+  // The summary reads returned once the branch takes a parcel back from a round (DV-1), and the
+  // postman takes it out again after it; that round keeps its failed attempt.
+  const summarized = summaryStage(data);
+  const summary = summarized === 'returned' && scanned?.provider_code === 'DV-1' ? undefined : summarized;
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const service = label(data, 'service');
