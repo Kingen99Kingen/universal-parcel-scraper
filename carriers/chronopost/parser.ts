@@ -19,6 +19,7 @@ const SOAP = 'http://schemas.xmlsoap.org/soap/envelope/';
 export const CHRONOPOST_NAMESPACE = 'http://cxf.tracking.soap.chronopost.fr/';
 const MAX_EVENTS = 500;
 const UNMOVED: ReadonlySet<Stage> = new Set(['pending', 'registered', 'accepted']);
+const UNANNOUNCED: ReadonlySet<Stage> = new Set(['pending', 'registered']);
 // "Tri effectué dans l'agence de départ".
 const DEPARTURE_SORTS: ReadonlySet<string> = new Set(['SC', 'EC']);
 // The courier's drop-off at the pickup point (RB) is part of the round that carries the parcel
@@ -271,8 +272,10 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string): Carr
       && at - attemptAt >= 0 && at - attemptAt <= SAME_ATTEMPT_MS;
     // An alert or an instruction records activity, but does not regress delivery or prove
     // movement. Nor does a drop-off scan that follows the round carrying the parcel to its
-    // pickup point, or the point's arrival scan.
-    const kept = scan.notification || retold || (scan.dropOff && DROP_OFF_KEEPS.has(stage));
+    // pickup point, or the point's arrival scan. Nor does the sender's announcement once the
+    // carrier has the parcel: the sender's data can reach Chronopost after the departure sort.
+    const late = scan.mapped.stage === 'registered' && !UNANNOUNCED.has(stage);
+    const kept = scan.notification || retold || late || (scan.dropOff && DROP_OFF_KEEPS.has(stage));
     // Once the parcel starts back to the sender, the scans that follow are the return's,
     // and a delivery reaches the sender.
     returning ||= scan.returnStart;

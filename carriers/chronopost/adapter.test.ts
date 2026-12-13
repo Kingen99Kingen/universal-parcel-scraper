@@ -404,6 +404,20 @@ describe('Chronopost direct tracking', () => {
       ?.map(event => [event.provider_code, event.stage])).toEqual([['SC', 'in_transit'], ['DV', 'accepted'], ['DC', 'registered']]);
   });
 
+  it("keeps the stage through the sender's announcement dated after the departure sort", () => {
+    const sorted = scan('EC', '2026-06-27T16:01:23+02:00', "Tri effectué dans l'agence de départ");
+    const onward = scan('TS', '2026-06-27T16:01:24+02:00', "Colis en cours d'acheminement");
+    const announced = scan('DC', '2026-06-27T16:38:00+02:00', "Colis en cours de préparation chez l'expéditeur");
+    const result = parseChronopostTrackingXml(history(sorted, onward, announced), number);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events?.[0]).toMatchObject({ provider_code: 'DC', stage: 'in_transit', stage_source: 'none' });
+    const held = scan('I', '2026-06-28T11:38:10+02:00', 'Colis en attente');
+    expect(parseChronopostTrackingXml(history(sorted, onward, held), number).events?.[0])
+      .toMatchObject({ provider_code: 'I', stage: 'in_transit', stage_source: 'none' });
+    const accepted = scan('PC', '2026-06-27T15:00:00+02:00', 'Colis pris en charge par le transporteur');
+    expect(parseChronopostTrackingXml(history(accepted, announced), number)).toMatchObject({ current_stage: 'accepted' });
+  });
+
   it('reads a delivery after the parcel started back to the sender as returned', () => {
     const customs = scan('SJ', '2026-04-22T14:42:00+02:00', "Problème douanier résolu, colis en cours d'acheminement");
     const sentBack = scan('R', '2026-04-22T14:49:00+02:00', 'Colis en retour expéditeur', { Motif: 'Synthetic reason' });

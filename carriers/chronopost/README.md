@@ -82,7 +82,9 @@ that wall clock alone, and its town dates it. Offset-less clocks stay
 local. Notifications, payment notices ("Information paiement"), the recipient's delivery
 instructions and an agency's hold
 ("Colis en attente") retain activity without changing the last established shipment
-stage, and neither does a
+stage. So does the sender's announcement ("Colis en cours de préparation chez
+l'expéditeur") once the carrier has the parcel, since the sender's data can reach
+Chronopost after the departure sort, and so does a
 courier's drop-off at the pickup point (RB) after the round that carries the parcel there,
 which can come hours before the point's arrival scan, or after that scan. Before the parcel
 has moved, a pickup point's scan of it at another point than the one planned is the

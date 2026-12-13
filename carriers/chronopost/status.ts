@@ -129,9 +129,12 @@ const EXTRA_NUMBER = "Attribution d'un numéro de colis complémentaire";
 /** Chronopost's notice to the recipient, which providers relay as it is. */
 export const CHRONOPOST_NOTIFICATION = NOTIFICATION;
 
-/** A notice to the recipient, a payment notice, the recipient's own delivery instruction or a return's second number: none is a scan. */
+/**
+ * A notice to the recipient, a payment notice, the recipient's own delivery instruction, a return's
+ * second number or a hold at an agency: none moves the parcel.
+ */
 export function isChronopostNotification(label: string): boolean {
-  return label === NOTIFICATION || label === INSTRUCTION || label === PAYMENT || label === EXTRA_NUMBER;
+  return label === NOTIFICATION || label === INSTRUCTION || label === PAYMENT || label === EXTRA_NUMBER || label === HOLD;
 }
 
 /** The scan that sends the parcel back to its sender. */
