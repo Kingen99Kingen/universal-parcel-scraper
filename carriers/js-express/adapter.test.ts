@@ -855,6 +855,31 @@ describe('JS Express tracking adapter', () => {
     expect(minute.events?.map((event) => event.time ?? event.local_time)).toEqual(['2026-11-12T11:10:00', '2026-11-03T17:56:00']);
   });
 
+  it("reads USPS's return to the sender, relayed to the second, on UTC and its rows after it as the way back", () => {
+    const scan = (date: string, address: string, status: string, code: string): Row & { code: string } =>
+      ({ ...row(date, address, status), timeZone: '-08:00', code });
+    const result = parseJsExpress(waybill([
+      scan('2026-12-12 20:52:40', 'SAMPLE TOWN', 'Redelivery Scheduled for Next Business Day', 'OIT'),
+      scan('2026-12-12 18:02:09', 'SAMPLE TOWN', 'Out for Delivery', 'DIG'),
+      scan('2026-12-12 06:26:06', 'SAMPLE CITY CA DISTRIBUTION CENTER', 'Arrived at USPS Facility', 'OIT'),
+      // USPS's own tracker gives both at 10:06 on Pacific time.
+      scan('2026-12-11 18:06:41', 'SAMPLE CITY', 'No Such Number', 'DDE'),
+      scan('2026-12-11 18:06:00', 'SAMPLE CITY', 'Return to Sender Processed', 'DRS'),
+      scan('2026-12-11 16:28:21', 'SAMPLE CITY', 'Arrived at Post Office', 'OIT'),
+      scan('2026-12-11 14:26:41', 'SAMPLE CITY', 'Out for Delivery', 'DIG'),
+    ], { country: 'United States' }), DELIVERED);
+    expect(result.events?.map((event) => [event.time, event.stage, event.provider_leg])).toEqual([
+      ['2026-12-12T20:52:40Z', 'exception', 'return'], ['2026-12-12T18:02:09Z', 'exception', 'return'],
+      ['2026-12-12T06:26:06Z', 'exception', 'return'], ['2026-12-11T18:06:41Z', 'exception', 'return'],
+      ['2026-12-11T18:06:00Z', 'exception', undefined], ['2026-12-11T16:28:21Z', 'in_transit', undefined],
+      ['2026-12-11T14:26:41Z', 'out_for_delivery', undefined]]);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    // Without a return, the same rows are a round that ended without a delivery.
+    for (const [wording, code] of [['No Such Number', 'DDE'], ['Redelivery Scheduled for Next Business Day', 'OIT']] as const) {
+      expect(jsExpressStage(wording, code)).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    }
+  });
+
   it("reads USPS's feed to the second that writes its towns \"Town,ST\" on its places' clocks, its labels too", () => {
     const scan = (date: string, address: string, status: string, code = 'OIT'): Row & { code: string } =>
       ({ ...row(date, address, status), timeZone: '-06:00', code });

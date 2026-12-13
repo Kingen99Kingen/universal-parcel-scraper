@@ -62,8 +62,9 @@ const PROVINCE = /,\s*([A-Z]{2})$/;
 // the second on UTC's, or to the second at towns written "Town,ST", on their places' clocks.
 const USPS = /\busps\b/i;
 // USPS's rows that do not name it: its label, the delivering office's arrival, its transit between facilities, the
-// round, the delivery, a missed delivery's notice and the reminder that follows it.
-const USPS_WORDING = /^(?:shipping label created|arrived at post office|in transit to next facility|out for delivery|delivered\b|notice left\b|delivery attempted\b|available for pickup|reminder to schedule redelivery)/i;
+// round, the delivery, a missed delivery's notice and the reminder that follows it, an address it could not deliver
+// to, the next round it books and the return it starts.
+const USPS_WORDING = /^(?:shipping label created|arrived at post office|in transit to next facility|out for delivery|delivered\b|notice left\b|delivery attempted\b|available for pickup|reminder to schedule redelivery|redelivery scheduled\b|insufficient address$|no such number$|addressee unknown$|return to sender processed$)/i;
 // A town and its state, with or without the postal code, as USPS's feed to the minute writes its places.
 const STATE = /,\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?$/;
 // A town and its state without a space or postal code, as the feed to the second on its places' clocks writes them.

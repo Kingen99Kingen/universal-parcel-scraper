@@ -88,7 +88,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   such as "Arrived at USPS Facility" at a distribution centre, are on UTC: a copy of USPS's label
   came at the instant USPS gave it read on UTC, and an arrival read on Chicago's clock would have
   come hours before it happened. In a history with those, USPS's rows that do not name it, such
-  as the post office's arrival, the round and the delivery at a bare town, are on UTC too, and so
+  as the post office's arrival, the round, the delivery, a round that found no such address and
+  the return it starts at a bare town, are on UTC too, and so
   are its rows on a whole minute without a state: each lands on the minute USPS's own tracker
   gives, while the town's clock would put it hours later. The third, also to the second, writes
   its towns "Town,ST", without a space or postal code: its scans, labels included, are on their
