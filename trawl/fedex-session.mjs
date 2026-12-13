@@ -220,6 +220,12 @@ export class FedExSessions {
     } catch { return false; }
   }
 
+  /** Whether the browser holds a verified FedEx session, which its replacement would end. */
+  verifiedOn(browser) {
+    const session = browser && this.#sessions.get(browser);
+    return !!session?.verified && !session.disposed;
+  }
+
   preferred(entries, domain) {
     if (domain !== 'www.fedex.com' || !entries.length) return undefined;
     const lastUsed = entry => this.#activity.get(entry.browser)?.at ?? 0;

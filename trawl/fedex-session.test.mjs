@@ -537,6 +537,18 @@ test('pool affinity returns to a verified browser and releases rejected affinity
   await a.close(); await b.close();
 });
 
+test('says which browsers hold a verified session another helper should not replace', async () => {
+  const sessions = new FedExSessions();
+  const a = fixture([{}], { sessions }), b = fixture([{ status: 403 }], { sessions });
+  assert.equal(sessions.verifiedOn(a.browser), false);
+  await a.run(); await b.run();
+  assert.equal(sessions.verifiedOn(a.browser), true);
+  assert.equal(sessions.verifiedOn(b.browser), false);
+  assert.equal(sessions.verifiedOn(undefined), false);
+  await a.close(); await b.close();
+  assert.equal(sessions.verifiedOn(a.browser), false);
+});
+
 test('verified browsers take turns, and a refusal on one leaves the other for the next read', async t => {
   t.mock.timers.enable({ apis: ['Date'] });
   const sessions = new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: () => {}, onSession: () => {} });

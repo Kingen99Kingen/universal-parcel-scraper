@@ -122,7 +122,9 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
       solveCaptcha: (page, timeout, signal, report) => solveDhlPolandNative(page, timeout, AbortSignal.any([budget.signal, signal]), report) })
   }
   if (carrierPage && jAndTBrBrowserNumber(url, capture)) return await runJAndTBrBrowser({ ...carrierRun, signal: budget.signal })
-  if (carrierPage && ztoBrowserNumber(url, capture)) return await runZtoBrowser({ ...carrierRun, signal: budget.signal })
+  if (carrierPage && ztoBrowserNumber(url, capture)) {
+    return await runZtoBrowser({ ...carrierRun, signal: budget.signal, keepsBrowser: browser => fedexSessions.verifiedOn(browser) })
+  }
   if (carrierPage && chinaPostBrowserNumber(url, capture)) return await runChinaPostBrowser({ ...carrierRun, signal: budget.signal })
   // Through a proxy HuaHan's helper sends its requests from a fresh context there.
   if (carrierRequest && huahanVerifyNumber(url, capture)) {

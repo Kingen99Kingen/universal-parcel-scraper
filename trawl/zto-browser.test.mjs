@@ -232,6 +232,35 @@ test('a refused slider Dingxiang shows again is swapped once for another picture
   assert.deepEqual(same.state.reports[0].puzzles.map(p => p.verdict), ['refused']);
 });
 
+test('a browser whose slider answers are all refused is replaced, unless FedEx keeps it', async () => {
+  // Each answer brings the next picture, until the answer limit.
+  const run = async (keepsBrowser, widgets = ['a', 'b', 'c', 'd', 'e'].map(slider), answer = f => verification(f, false, '/api/v1', 'retry'),
+    maxTimeout = 20000) => {
+    const f = fixture(), asked = [];
+    f.options.handle.requestBrowserReplacement = reason => asked.push(reason);
+    puzzlePage(f, widgets, (state, next) => { answer(f, state); next(); });
+    const result = await runZtoBrowser({ ...f.options, maxTimeout, ...(keepsBrowser ? { keepsBrowser } : {}) });
+    return { result, asked, event: f.state.reports[0] };
+  };
+  const replaced = await run();
+  assert.equal(replaced.result.reason, 'zto-refused');
+  assert.deepEqual(replaced.event.puzzles.map(p => p.verdict), ['refused', 'refused', 'refused', 'refused']);
+  assert.deepEqual(replaced.asked, ['ZTO slider answers refused']);
+  assert.equal(replaced.event.browser, 'replaced');
+
+  let offered;
+  const kept = await run(browser => { offered = browser; return true; });
+  assert.deepEqual(kept.asked, []); assert.equal(kept.event.browser, 'kept'); assert.equal(typeof offered.newContext, 'function');
+  const failing = await run(() => { throw new Error('unavailable'); });
+  assert.deepEqual(failing.asked, []); assert.equal(failing.event.browser, 'kept');
+
+  // A single refusal, or one followed by escalation, says nothing about the browser.
+  const once = await run(undefined, [slider('a')], undefined, 2400);
+  assert.equal(once.result.reason, 'zto-refused'); assert.deepEqual(once.asked, []); assert.equal('browser' in once.event, false);
+  const escalated = await run(undefined, [slider('a'), slider('b')], (f, state) => verification(f, false, '/api/v1', state.key === 'slider:a' ? 'retry' : '二次验证'), 3200);
+  assert.deepEqual(escalated.asked, []); assert.equal('browser' in escalated.event, false);
+});
+
 test('does not drag coordinates from a replaced slider or after cancellation', async () => {
   for (const cancelled of [false, true]) {
     const f = fixture(), controller = new AbortController();

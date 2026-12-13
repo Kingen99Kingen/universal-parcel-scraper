@@ -98,8 +98,17 @@ function replyKind(entry, payload) {
   return ['10201', '10202'].includes(payload.statusCode) ? 'challenge' : 'failed';
 }
 
+/**
+ * Dingxiang refused every slider answer, at least two and none escalated. TRAWL's pool would send
+ * the next ZTO lookup back to the same browser, which it keeps refusing until the pool recycles it.
+ */
+export function refusedEveryAnswer(puzzles) {
+  const answered = puzzles.filter(puzzle => ['accepted', 'escalated', 'refused'].includes(puzzle.verdict));
+  return answered.length >= 2 && answered.every(puzzle => puzzle.type === 'slider' && puzzle.verdict === 'refused');
+}
+
 export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, installPolicy, signal,
-  solveCharacters = solveZtoCharacters, report = reportVerification }) {
+  solveCharacters = solveZtoCharacters, report = reportVerification, keepsBrowser = () => false }) {
   const number = ztoBrowserNumber(url, capture);
   if (!number) return undefined;
   const start = Date.now(), abort = new AbortController();
@@ -307,10 +316,17 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
     if (page && onResponse) page.off('response', onResponse);
     if (page && onRequest) page.off('request', onRequest);
     if (context) await close(context);
+    // The next lookup gets a browser with another generated fingerprint, unless this one holds
+    // a session another carrier keeps (FedEx's), which a replacement would end.
+    let browser;
+    if (outcome() === 'refused' && refusedEveryAnswer(puzzles)) {
+      try { browser = keepsBrowser(handle.browser) ? 'kept' : 'replaced'; } catch { browser = 'kept'; }
+      if (browser === 'replaced') handle.requestBrowserReplacement?.('ZTO slider answers refused');
+    }
     // Fixed labels, scores and counts only: no number, image, answer, token or reply text.
     try {
       report({ host: 'www.zto.com', outcome: outcome(), stop, durationMs: Date.now() - start, replies: entries.length,
-        firstCode, firstPuzzleMs, replacements, refreshes, puzzles });
+        firstCode, firstPuzzleMs, replacements, refreshes, ...(browser ? { browser } : {}), puzzles });
     } catch { /* Diagnostics cannot affect cleanup or tracking. */ }
   }
 }
