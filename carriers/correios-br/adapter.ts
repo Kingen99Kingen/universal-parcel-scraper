@@ -6,6 +6,7 @@ import { DirectRest } from '../../core/runner/directRest.js';
 import { serviceTag } from '../../core/runner/holds.js';
 import { ReadWindow } from '../../core/runner/readWindow.js';
 import { runSteps } from '../../core/runner/index.js';
+import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
@@ -29,7 +30,9 @@ export const CORREIOS_BROWSER_WINDOW_MS = 10 * 60_000;
 
 export class CorreiosTracker {
   private readonly ocr = new CorreiosOcr();
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; solveCaptcha?: Solver; trawl?: TrawlClient | null } = {}) {}
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; solveCaptcha?: Solver; trawl?: TrawlClient | null;
+    /** A proxy the browser service can also open the tracker through: a second address, with a window of its own. */
+    browserProxy?: string | null; } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}) {
     const number = normalizeCorreiosNumber(raw);
@@ -90,8 +93,17 @@ export class CorreiosTracker {
         const service = trawl!.endpoint?.href;
         if (!service) return correiosBrowser(trawl!, number, signal, remainingMs);
         const started = performance.now();
-        await new ReadWindow('Correios', `correios-br ${serviceTag(service)}`, CORREIOS_BROWSER_READS, CORREIOS_BROWSER_WINDOW_MS).take(remainingMs, signal);
-        return correiosBrowser(trawl!, number, signal, remainingMs - (performance.now() - started));
+        const window = (address: string) => new ReadWindow('Correios', `correios-br ${serviceTag(address)}`, CORREIOS_BROWSER_READS, CORREIOS_BROWSER_WINDOW_MS);
+        const own = window(service);
+        // The second address takes a read only when the service's own has no turn free now; with neither, the read
+        // waits for the service's own turn as before.
+        const proxy = this.options.browserProxy ?? null;
+        let routed = false;
+        if (proxy === null || !own.tryTake()) {
+          routed = proxy !== null && window(`${service} ${proxy}`).tryTake();
+          if (!routed) await own.take(remainingMs, signal);
+        }
+        return correiosBrowser(trawl!, number, signal, remainingMs - (performance.now() - started), routed ? proxy : null);
       } }]);
   }
 
@@ -99,6 +111,9 @@ export class CorreiosTracker {
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new CorreiosTracker({ fetcher: environment.fetcher, recorder: environment.recorder, trawl: environment.trawl });
+  const browserProxy = environment.env.CORREIOS_BROWSER_PROXY_URL?.trim() || null;
+  // Checked here, so a mistyped proxy fails at setup with a message that leaves its value out.
+  if (browserProxy) browserContextProxy(browserProxy);
+  const tracker = new CorreiosTracker({ fetcher: environment.fetcher, recorder: environment.recorder, trawl: environment.trawl, browserProxy });
   return { id: 'correios-br', recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context) };
 };

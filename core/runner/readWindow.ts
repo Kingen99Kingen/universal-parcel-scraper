@@ -51,18 +51,23 @@ export class ReadWindow {
     this.#sent = windowOf(key);
   }
 
+  /** Takes a turn for one read when one is free now, without waiting. */
+  tryTake(): boolean {
+    const now = Date.now();
+    while (this.#sent.length && this.#sent[0]! <= now - this.windowMs) this.#sent.shift();
+    if (this.#sent.length >= this.reads) return false;
+    this.#sent.push(now);
+    kept.save(this.key, now + this.windowMs, [...this.#sent]);
+    return true;
+  }
+
   /** Takes a turn for one read, waiting for it when `remainingMs` leaves time for the read after the wait. */
   async take(remainingMs: number, signal?: AbortSignal): Promise<void> {
     const deadline = Date.now() + remainingMs - READ_RESERVE_MS;
     for (;;) {
       signal?.throwIfAborted();
+      if (this.tryTake()) return;
       const now = Date.now();
-      while (this.#sent.length && this.#sent[0]! <= now - this.windowMs) this.#sent.shift();
-      if (this.#sent.length < this.reads) {
-        this.#sent.push(now);
-        kept.save(this.key, now + this.windowMs, [...this.#sent]);
-        return;
-      }
       const turn = this.#sent[0]! + this.windowMs;
       if (turn > deadline) throw this.#full(turn - now);
       if (!await paused(turn - now, signal)) throw this.#full(Math.max(1, turn - Date.now()));

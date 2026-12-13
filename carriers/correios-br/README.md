@@ -30,7 +30,9 @@ otherwise fails as our own pacing (`rate_limited`, `self_paced`) with the wait. 
 an hour, too few for a few dozen parcels each checked every half hour, so the catalog asks for a
 refresh at most every hour, every half hour while the parcel is out for delivery, and every parcel
 keeps its turn. The window cannot spread over the datacenter proxies: through them Correios gives
-the browser no reply after Turnstile. A host that
+the browser no reply after Turnstile. `CORREIOS_BROWSER_PROXY_URL` names a proxy the browser
+service can open the tracker through instead, a second address with a window of its own: it takes
+a read only when the service's own window has no turn free. A host that
 keeps adapters' holds (`keepAdapterHolds`) keeps the window, and the direct step's rest, across
 restarts. Fixed `correios.verification` diagnostics
 record token receipt, submission, response counts, HTTP statuses, widget clicks and when the

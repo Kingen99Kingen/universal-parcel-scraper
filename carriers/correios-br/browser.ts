@@ -13,11 +13,12 @@ const MAX_BYTES = 1_000_000;
  * page searches once Cloudflare Turnstile has given it a token. The service keeps the one reply whose
  * request carried this number, the same JSON the direct query read.
  */
-export async function correiosBrowser(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+export async function correiosBrowser(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number,
+  proxy: string | null = null): Promise<CarrierResult> {
   const timeoutMs = Math.floor(remainingMs - 2000);
   if (timeoutMs < 1) throw new BudgetExceededError(PROVIDER, remainingMs);
   const page = await trawl.scrape({ url: `${CORREIOS_PAGE}?objetos=${number}`, skipHttp: true, maxTier: 3,
-    captureResponses: [API], maxTimeout: timeoutMs, settleTimeout: timeoutMs },
+    captureResponses: [API], maxTimeout: timeoutMs, settleTimeout: timeoutMs, ...(proxy ? { proxy } : {}) },
   { provider: PROVIDER, timeoutMs, signal, requireSolved: false, captureWindow: 'last', maxBytes: 3 * MAX_BYTES });
   signal.throwIfAborted();
   const response = page.capturedResponses.filter(row => row.url === API && row.trackingNumberSubmitted === number).at(-1);
