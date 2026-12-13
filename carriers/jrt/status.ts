@@ -4,7 +4,6 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import { countryCode } from '../../core/time/index.js';
 import { isHualeiUpsRow } from '../gzyl/gofo-rows.js';
 import { isJtMexicoRow, jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
-import { hualeiScanText } from '../gzyl/text.js';
 import { imileLabelledStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -84,18 +83,8 @@ const DELAYED_FLIGHT = /^(航班延误[，,] ?预计)\d{1,2}\/\d{1,2}(号飞出 
 // for transport on 12/7. …".
 const CANCELLED_FLIGHT = /^(货机故障临时取消，航班延误至)\d{1,2}\/\d{1,2}(补运，给您带来不便，敬请谅解！ ?the cargo flight was temporarily cancelled due to aircraft malfunction\. shipment will be rescheduled for transport on )\d{1,2}\/\d{1,2}(\. we apologize for any inconvenience caused!)$/;
 
-// J&T Express Mexico's delivery, after its town: "【…】¡Envío entregado! La persona que recibió el envío【…】…", the "¡" a "?"
-// after the platform's GBK.
-const JT_MEXICO_DELIVERY = /【[^【】]{1,80}】\s*(?:【[^【】]{1,80}】\s*)?[¡?]?envío entregado!/i;
-
-/**
- * Whether a row is one J&T Express Mexico wrote that the tracker copies, on J&T's clock in Mexico, read as scan text:
- * the raw row can carry a space GBK lost or one of another kind, which its departure from a site came with.
- */
-export const isJrtJtMexicoRow = (content: string): boolean => {
-  const text = hualeiScanText(content);
-  return isJtMexicoRow(text) || JT_MEXICO_DELIVERY.test(text);
-};
+/** Whether a row is one J&T Express Mexico wrote that the tracker copies, on J&T's clock in Mexico. */
+export const isJrtJtMexicoRow = isJtMexicoRow;
 
 /** The key a row's `normalizeStatusWording` wording is mapped under: a booked flight's day becomes an ellipsis. */
 export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).replace(FLIGHT_DAY, '$1…$2…').replace(AWAITED_FLIGHT_DAY, '$1…$2…')

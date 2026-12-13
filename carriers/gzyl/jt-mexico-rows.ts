@@ -1,5 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { dateWallClocks } from './gofo-rows.js';
+import { hualeiScanText } from './text.js';
 
 // J&T Express Mexico's rows, which trackers copy on a line into Mexico: its sentence after the town and
 // the site in brackets, "【Town】Tu envío ha salido de【SITE.pdv】con destino a【MEXICO.sc】".
@@ -10,8 +11,18 @@ const JT_MEXICO_COLLECTION = /^((?:【…】){1,2})[¡?]?(recolección exitosa!\
 // So does its round to the recipient's home: "El mensajero de J&T Express … está en camino a tu domicilio. Si requieres …".
 const JT_MEXICO_ROUND = /^((?:【…】){1,2})(el mensajero de j&t express )\S.*?( está en camino a tu domicilio\.).*$/;
 
-/** Whether a row is one J&T Express Mexico wrote that a tracker copies, on J&T's clock in Mexico. */
-export const isJtMexicoRow = (wording: string): boolean => JT_MEXICO_ROW.test(wording);
+// Its delivery, after its town: "【…】¡Envío entregado! La persona que recibió el envío【…】…", the "¡" a "?" after the
+// platform's GBK.
+const JT_MEXICO_DELIVERY = /【[^【】]{1,80}】\s*(?:【[^【】]{1,80}】\s*)?[¡?]?envío entregado!/i;
+
+/**
+ * Whether a row is one J&T Express Mexico wrote that a tracker copies, on J&T's clock in Mexico, read as scan text:
+ * the raw row can carry a space GBK lost or one of another kind, which its departure from a site came with.
+ */
+export const isJtMexicoRow = (content: string): boolean => {
+  const text = hualeiScanText(content);
+  return JT_MEXICO_ROW.test(text) || JT_MEXICO_DELIVERY.test(text);
+};
 
 /**
  * A J&T Express Mexico row's key, by its `normalizeStatusWording` wording: its towns and sites, and the courier
