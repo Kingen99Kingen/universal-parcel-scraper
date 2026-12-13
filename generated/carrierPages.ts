@@ -807,7 +807,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"correos-costa-rica":{"trackingSearchUrl":"https://sucursal.correos.go.cr/web/rastreo","helpUrl":"https://correos.go.cr/contactenos/"}',
   '"correos-cuba":{"trackingSearchUrl":"https://www.correos.cu/rastreador-de-envios/"}',
   '"correos-de-mexico":{"trackingSearchUrl":"https://www.correosdemexico.gob.mx/SSLServicios/SeguimientoEnvio/Seguimiento.aspx","helpUrl":"https://www.gob.mx/correosdemexico/es/acciones-y-programas/reclamo-de-un-envio"}',
-  '"correos-ecuador":{"trackingSearchUrl":"https://sipostal.serviciopostal.gob.ec/Navegacion/Tracking","helpUrl":"https://www.serviciopostal.gob.ec/contactos/"}',
+  '"correos-ecuador":{"trackingSearchUrl":"https://sipostal.serviciopostal.gob.ec/tracking","helpUrl":"https://www.serviciopostal.gob.ec/contactos/"}',
   '"correos-el-salvador":{"trackingSearchUrl":"https://www.correos.gob.sv/servicios/rastrear-paquete/","helpUrl":"https://correos.gob.sv/contactenos/"}',
   '"correos-nicaragua":{"trackingSearchUrl":"https://rastreo.correos.gob.ni:8084/SICRastreo"}',
   '"correos-panama":{"trackingSearchUrl":"https://operaciones.correospanama.gob.pa/IPSWebTracking/","helpUrl":"https://www.correospanama.gob.pa/preguntas-frecuentes/"}',

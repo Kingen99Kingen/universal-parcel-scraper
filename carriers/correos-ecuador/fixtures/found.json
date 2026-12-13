@@ -1,0 +1,64 @@
+{
+  "success": true,
+  "data": {
+    "guia": "CH166241282US",
+    "encontrado": true,
+    "accesoCompleto": false,
+    "pagina": 1,
+    "tamanoPagina": 5,
+    "totalPaginas": 1,
+    "totalEventos": 13,
+    "eventos": [
+      {
+        "secuencia": 15,
+        "gestion": "Entregado al cliente  - Recibido por: NOMBRE APELLIDO 0000000000",
+        "fecha": "2022-09-01T16:19:00",
+        "hora": "16:19:00",
+        "oficina": "Ag. CCNU",
+        "pais": "ECUADOR",
+        "observacion": " - Recibido por: NOMBRE APELLIDO 0000000000",
+        "estaEnAduana": false
+      },
+      {
+        "secuencia": 14,
+        "gestion": "Recibido en oficina de Distribución",
+        "fecha": "2022-08-31T10:00:16",
+        "hora": "10:00:16",
+        "oficina": "Ag. CCNU",
+        "pais": "ECUADOR",
+        "observacion": null,
+        "estaEnAduana": false
+      },
+      {
+        "secuencia": 13,
+        "gestion": "Despachado a oficina Ag. CCNU",
+        "fecha": "2022-08-26T17:03:39",
+        "hora": "17:03:39",
+        "oficina": "Centro Clasificación Quito",
+        "pais": "ECUADOR",
+        "observacion": null,
+        "estaEnAduana": false
+      },
+      {
+        "secuencia": 12,
+        "gestion": "Recibido en oficina",
+        "fecha": "2022-08-26T14:08:24",
+        "hora": "14:08:24",
+        "oficina": "Centro Clasificación Quito",
+        "pais": "ECUADOR",
+        "observacion": null,
+        "estaEnAduana": false
+      },
+      {
+        "secuencia": 11,
+        "gestion": "Despachado a oficina ",
+        "fecha": "2022-08-22T10:48:16",
+        "hora": "10:48:16",
+        "oficina": "Centro Clasificación Quito",
+        "pais": "ECUADOR",
+        "observacion": null,
+        "estaEnAduana": false
+      }
+    ]
+  }
+}

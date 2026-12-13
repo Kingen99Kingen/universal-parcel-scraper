@@ -1,53 +1,41 @@
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
-import type { AnyNode } from 'domhandler';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
-  ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
+  ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { isRecord } from '../../core/types.js';
 import { correosEcuadorStage, statusMap, withoutReceiver } from './status.js';
 
 export const PROVIDER = 'Servicios Postales del Ecuador';
 export const CORREOS_ECUADOR_ORIGIN = 'https://sipostal.serviciopostal.gob.ec';
-/** The tracking page, an ASP.NET form that posts the codes back to itself. */
-export const CORREOS_ECUADOR_TRACKING = `${CORREOS_ECUADOR_ORIGIN}/Navegacion/Tracking`;
-// The form is about 21 kB and an answer about 22 kB, most of it the site's chrome; a scan adds under 1 kB.
-export const CORREOS_ECUADOR_MAX_BYTES = 1024 * 1024;
+/** The tracking page, which looks up the code its `q` parameter gives. */
+export const CORREOS_ECUADOR_TRACKING = `${CORREOS_ECUADOR_ORIGIN}/tracking`;
+// An answer with five scans is about 1 kB.
+export const CORREOS_ECUADOR_MAX_BYTES = 256 * 1024;
+
+/** The public route the tracking page reads a code's first page of scans from, as the page asks it. */
+export function correosEcuadorEndpoint(number: string): string {
+  return `${CORREOS_ECUADOR_ORIGIN}/api-core/api/v1/public/shipments/${encodeURIComponent(number)}/tracking?page=1`;
+}
 
 const MAX_SCANS = 300;
-const FORM = {
-  number: 'ctl00$MainContent$txt_codigo_envio',
-  search: 'ctl00$MainContent$btn_buscar',
-  // The reCAPTCHA widget's field, which the page sends empty until its box is ticked.
-  captcha: 'g-recaptcha-response',
-} as const;
-// The form's hidden fields: ASP.NET's state and the page's own.
-const HIDDEN = /^(?:__[A-Z]{1,30}|ctl00\$MainContent\$[A-Za-z_]{1,40})$/;
-const MAX_FIELD_LENGTH = 100_000;
-const NOT_FOUND = /^Código de rastreo no localizado\b/;
-const HISTORY = /^Historial de eventos: ([A-Za-z0-9]{1,40})$/;
-// What the page says, in a startup script, to a search without a code.
-const MESSAGE = /\bmensaje\('[a-z]{1,20}',\s*'[^'\\]{0,80}',\s*'([^'\\]{0,300})'/;
-const NO_CODE = /^Ingrese al menos un código/i;
-// "Ago. 31, 2022" and "8:59": the day, with Spanish month abbreviations, and the wall clock.
-/** A scan's day, written "Sep. 9, 2024" or "09/Sep/2024". */
-const DAY = /^(?:([A-Za-z]{3,4})\.? (\d{1,2}), (\d{4})|(\d{1,2})\/([A-Za-z]{3,4})\.?\/(\d{4}))$/;
-const CLOCK = /^([01]?\d|2[0-3]):([0-5]\d)$/;
-const MONTHS: Readonly<Record<string, number>> = {
-  ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, sept: 9, oct: 10, nov: 11, dic: 12,
-};
+const MAX_TOTAL = 100_000;
+// A scan's day, as the page reads it: ISO's, with or without a clock, or day, month and year between slashes.
+const ISO_DAY = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::\d{2}(?:\.\d{1,7})?)?)?$/;
+const SLASH_DAY = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{2})(?::\d{2})?)?$/;
+// A scan's clock, to the second; the page shows hours and minutes.
+const CLOCK = /^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d{1,7})?)?$/;
 // A scan the sending post reports names its country in ISO's style, "United States of America (the)".
 const THE = /\s*\(the\)$/i;
-// Ecuador's office of exchange receiving an item from abroad.
-const INWARD = /^Recibido Ecuador\b/i;
-// A firewall's, CDN's or bot check's page in place of the tracker's, which can come back with HTTP 200.
+// Ecuador's office of exchange receiving an item from abroad, and customs' work on an import.
+const INWARD = /^Recibido Ecuador\b|\bimportaci[oó]n\b/i;
+const ECUADOR = /^ecuador$/i;
+// A firewall's, CDN's or bot check's page in place of the tracker's answer, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|Web Page Blocked|Bot Verification)|requested URL was rejected|_cf_chl_opt|cf-turnstile|hcaptcha/i;
-// The site's error page, which it shows for a failure or a missing route.
-const ERROR_PAGE = /<title>\s*Oops\s*<\/title>/i;
 
 /**
  * The tracker takes UPU S10 item codes, as its example shows: Servicios
@@ -60,129 +48,106 @@ export function normalizeCorreosEcuadorNumber(raw: string): string {
   throw new InvalidInputError(PROVIDER, 'Servicios Postales del Ecuador tracks S10 item codes');
 }
 
-/** Whether a page is a block page instead of the tracker's own. */
-export function isCorreosEcuadorBlocked(html: string): boolean {
-  return BLOCKED.test(html.slice(0, 64_000));
+/** Whether a reply is a block page instead of the tracker's own. */
+export function isCorreosEcuadorBlocked(text: string): boolean {
+  return BLOCKED.test(text.slice(0, 64_000));
 }
 
-/** A page without what the tracker's has: a block page, the site's error page, else a changed page. */
-function unexpected(html: string, message: string): never {
-  if (isCorreosEcuadorBlocked(html)) throw new ChallengeError(PROVIDER, 'Servicios Postales del Ecuador answered with a block page');
-  if (ERROR_PAGE.test(html.slice(0, 64_000))) throw new TransportError(PROVIDER, 'Servicios Postales del Ecuador\'s tracker failed with its error page');
-  throw new SchemaError(PROVIDER, message);
-}
-
-/** What the form posts to look a code up, as its Consultar button does, with the reCAPTCHA left unticked. */
-export function correosEcuadorFormFields(html: string, number: string): URLSearchParams {
-  const $ = load(html);
-  const form = $('form#ctl01');
-  if (form.length !== 1 || form.find(`textarea[name="${FORM.number}"]`).length !== 1
-    || !form.find('a#MainContent_btn_buscar').attr('href')?.includes(FORM.search)) {
-    unexpected(html, 'Servicios Postales del Ecuador returned a tracking page without its form');
+/** The tracker's JSON reply; a block page is a challenge, and anything else that is not JSON a changed route. */
+export function correosEcuadorReply(text: string): unknown {
+  if (isCorreosEcuadorBlocked(text)) throw new ChallengeError(PROVIDER, 'Servicios Postales del Ecuador answered with a block page');
+  try {
+    return JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch (error) {
+    throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned a reply that is not JSON', { cause: error });
   }
-  const fields = new URLSearchParams();
-  form.find('input[type="hidden"]').each((_, element) => {
-    const name = $(element).attr('name') ?? '';
-    const value = $(element).attr('value') ?? '';
-    if (HIDDEN.test(name) && value.length <= MAX_FIELD_LENGTH) fields.set(name, value);
-  });
-  if (!fields.get('__VIEWSTATE') || !fields.get('__EVENTVALIDATION')) {
-    throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned a tracking page without its state');
+}
+
+/** A scan's wall clock, calendar-checked, to the minute the page shows. */
+function wallClock(dayText: unknown, clockText: unknown): string {
+  const dayValue = clean(dayText, 40);
+  const iso = ISO_DAY.exec(dayValue);
+  const slash = iso ? null : SLASH_DAY.exec(dayValue);
+  let date: string | null = null;
+  if (iso) date = calendarDay(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  else if (slash) {
+    // The page reads the day first, unless the second number cannot be a month.
+    const [first, second] = [Number(slash[1]), Number(slash[2])];
+    date = second > 12 ? calendarDay(Number(slash[3]), first, second) : calendarDay(Number(slash[3]), second, first);
   }
-  fields.set('__EVENTTARGET', FORM.search);
-  fields.set('__EVENTARGUMENT', '');
-  fields.set(FORM.number, number);
-  fields.set(FORM.captcha, '');
-  return fields;
+  // The clock comes on its own; the day's is read only without it, as the page does.
+  const clockValue = clean(clockText, 20);
+  const given = clockValue !== '' && clockValue !== '-';
+  const clock = given ? CLOCK.exec(clockValue) : null;
+  const hours = given ? clock?.[1] : iso?.[4] ?? slash?.[4];
+  const minutes = given ? clock?.[2] : iso?.[5] ?? slash?.[5];
+  if (!date || hours === undefined || minutes === undefined || Number(hours) > 23 || Number(minutes) > 59) {
+    throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an invalid scan time');
+  }
+  return `${date}T${hours.padStart(2, '0')}:${minutes}:00`;
 }
 
-/** A node's own text and that of its child span, which the page uses for a scan's clock and place. */
-function split(node: Cheerio<AnyNode>, length: number): [string, string] {
-  const copy = node.clone();
-  const spans = copy.children('span');
-  const inner = clean(spans.text(), length);
-  spans.remove();
-  return [clean(copy.text(), length), inner];
+/** Where a scan was made: the office, then its country, which the sending post's scans name in ISO's style. */
+function placeOf(office: unknown, country: unknown): string {
+  const parts: string[] = [];
+  for (const part of [clean(office, 120), clean(country, 80)].map((text) => text.replace(THE, ''))) {
+    if (part && !parts.some((seen) => seen.toLowerCase() === part.toLowerCase())) parts.push(part);
+  }
+  return clean(parts.join(', '), 160);
 }
 
-/** A scan's wall clock, calendar-checked, on the 24-hour clock the page uses. */
-function wallClock(dayText: string, clockText: string): string {
-  const day = DAY.exec(dayText);
-  const clock = CLOCK.exec(clockText);
-  const [monthName, dayOfMonth, year] = day ? [day[1] ?? day[5], day[2] ?? day[4], day[3] ?? day[6]] : [];
-  const month = monthName ? MONTHS[monthName.toLowerCase()] : undefined;
-  const date = month ? calendarDay(Number(year), month, Number(dayOfMonth)) : null;
-  if (!date || !clock) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an invalid scan time');
-  return `${date}T${clock[1]!.padStart(2, '0')}:${clock[2]}:00`;
-}
-
-function scanOf(item: Cheerio<AnyNode>): CarrierEvent {
-  const [dayText, clockText] = split(item.children('.tracking-date'), 40);
-  const [wording, place] = split(item.children('.tracking-content'), 300);
-  // A delivery names who took the item, with their cédula; neither is kept.
-  const description = clean(withoutReceiver(wording), 200);
+/** A scan, and whether it was made in Ecuador. */
+function scanOf(scan: unknown): { event: CarrierEvent; inEcuador: boolean } {
+  if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an invalid scan');
+  // A delivery names who took the item, with their cédula; neither is kept. The remark repeats them.
+  const description = clean(withoutReceiver(clean(scan.gestion, 300)), 200);
   if (!description) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned a scan without wording');
-  const location = clean(place.replace(THE, ''), 120);
-  const staged = correosEcuadorStage(description);
-  return {
-    local_time: wallClock(dayText, clockText),
+  const location = placeOf(scan.oficina, scan.pais);
+  const staged = correosEcuadorStage(description, scan.estaEnAduana === true);
+  return { event: {
+    local_time: wallClock(scan.fecha, scan.hora),
     ...(location ? { location } : {}),
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-  };
+  }, inEcuador: ECUADOR.test(clean(scan.pais, 80)) };
 }
 
-/** The form sent back without an answer: a search without the code, else the reCAPTCHA it holds refused. */
-function withoutAnswer($: CheerioAPI, html: string): never {
-  const message = $('script').map((_, node) => MESSAGE.exec($(node).text())?.[1]).get().map((text) => clean(text, 200)).find(Boolean) ?? '';
-  if (NO_CODE.test(message)) throw new IndeterminateError(PROVIDER, 'Servicios Postales del Ecuador searched without the code');
-  if ($(`textarea[name="${FORM.number}"]`).length === 1 && $('.g-recaptcha').length) {
-    throw new ChallengeError(PROVIDER, `Servicios Postales del Ecuador sent its reCAPTCHA form back without an answer${message ? `: ${message}` : ''}`);
-  }
-  unexpected(html, 'Servicios Postales del Ecuador returned its form without an answer');
+function count(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_TOTAL ? value : null;
 }
 
 /**
- * The page the tracker answers a posted code with: a card for the code,
- * which repeats it, and the code's history, headed with it, newest first. A
- * scan has a day and a wall clock, its wording and the office or country
- * where it was made. A code it holds nothing for gets a card saying the code
- * was not found. The card's own summary repeats the newest scan, and its note
- * about the Sí Postal fee is the same for every item, so neither is read; a
- * delivery's receiver and their cédula are dropped.
+ * The tracker's answer for a code: whether it found the code, which it
+ * repeats, and the code's newest scans, newest first, with the count of all of
+ * them. A guest gets the newest five; the rest are for the account the item is
+ * registered to. A scan has a day, a clock, its wording, the office and the
+ * country where it was made, and whether the item was in customs. A delivery's
+ * receiver and their cédula are dropped.
  */
-export function parseCorreosEcuador(html: string, rawNumber: string): CarrierResult {
+export function parseCorreosEcuador(reply: unknown, rawNumber: string): CarrierResult {
   const number = normalizeCorreosEcuadorNumber(rawNumber);
-  if (typeof html !== 'string' || !html) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an empty page');
-  const $ = load(html);
-  const panel = $('form#ctl01 #MainContent_udp1');
-  if (panel.length !== 1) unexpected(html, 'Servicios Postales del Ecuador returned an unexpected page');
-  const labels = panel.find('#MainContent_divEnvios span[id^="MainContent_rpt_envios_lbl_Etiqueta_"]');
-  if (!labels.length) withoutAnswer($, html);
-  if (labels.length !== 1) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador answered for several codes');
-  if (normalizeTrackingNumber(clean(labels.text(), 64)) !== number) {
+  const data = isRecord(reply) && reply.success === true ? reply.data : undefined;
+  if (!isRecord(data) || typeof data.encontrado !== 'boolean' || !Array.isArray(data.eventos) || typeof data.guia !== 'string') {
+    throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an unexpected reply');
+  }
+  if (normalizeTrackingNumber(clean(data.guia, 64)) !== number) {
     throw new IndeterminateError(PROVIDER, 'Servicios Postales del Ecuador answered for another code');
   }
-  const found = panel.find('#MainContent_rpt_envios_divDetalle_0');
-  const missing = panel.find('#MainContent_rpt_envios_divDetalleNoExiste_0');
-  const history = panel.find('#MainContent_divHistorialEventos');
-  if (missing.length) {
-    if (missing.length === 1 && !found.length && !history.length && NOT_FOUND.test(clean(missing.text(), 200))) throw new NotFoundError(PROVIDER);
-    throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an unexpected notice');
+  const scans = data.eventos;
+  if (!data.encontrado) {
+    if (scans.length) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned scans for a code it did not find');
+    throw new NotFoundError(PROVIDER);
   }
-  if (found.length !== 1 || history.length !== 1) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned the item without its history');
-  const heading = HISTORY.exec(clean(history.find('h6').first().text(), 80))?.[1];
-  if (!heading) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an unexpected history heading');
-  if (normalizeTrackingNumber(heading) !== number) throw new IndeterminateError(PROVIDER, 'Servicios Postales del Ecuador answered for another code');
-  const items = history.find('div.tracking-item');
-  if (!items.length) throw new NoHistoryError(PROVIDER);
-  if (items.length > MAX_SCANS) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an oversized history');
+  if (!scans.length) throw new NoHistoryError(PROVIDER);
+  if (scans.length > MAX_SCANS) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an oversized history');
+  const total = count(data.totalEventos);
+  if (total === null) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an invalid scan count');
 
+  const read = scans.map(scanOf);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  for (const item of items.toArray()) {
-    const event = scanOf($(item));
-    // A scan the page lists twice is kept once.
+  for (const { event } of read) {
+    // A scan the tracker lists twice is kept once.
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);
@@ -191,8 +156,8 @@ export function parseCorreosEcuador(html: string, rawNumber: string): CarrierRes
   const latest = events[0]!;
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
-  // An item Ecuador's office of exchange received from abroad is delivered in Ecuador.
-  const inward = events.some((event) => INWARD.test(event.description!));
+  // An item received from abroad, cleared as an import or delivered in Ecuador is delivered in Ecuador.
+  const inward = read.some(({ event, inEcuador }) => INWARD.test(event.description!) || (inEcuador && event.stage === 'delivered'));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -201,6 +166,8 @@ export function parseCorreosEcuador(html: string, rawNumber: string): CarrierRes
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(inward ? { destination_country: 'EC' } : {}),
+    // A guest sees the newest scans of a longer history.
+    ...(total > scans.length ? { history_truncated: true } : {}),
     events,
   };
 }

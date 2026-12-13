@@ -31,17 +31,17 @@
     "destination_country"
   ],
   "portal": {
-    "searchUrl": "https://sipostal.serviciopostal.gob.ec/Navegacion/Tracking",
+    "url": "https://sipostal.serviciopostal.gob.ec/tracking?q={trackingNumber}",
+    "searchUrl": "https://sipostal.serviciopostal.gob.ec/tracking",
     "helpUrl": "https://www.serviciopostal.gob.ec/contactos/",
-    "canaryUrl": "https://sipostal.serviciopostal.gob.ec/Navegacion/Tracking",
+    "canaryUrl": "https://sipostal.serviciopostal.gob.ec/tracking",
     "shows": [
       "status",
       "history",
       "location",
       "scan_times",
       "signatory",
-      "recipient_id",
-      "remarks"
+      "recipient_id"
     ],
     "scraped": [
       "status",
@@ -52,8 +52,7 @@
     ],
     "discarded": [
       "signatory",
-      "recipient_id",
-      "remarks"
+      "recipient_id"
     ],
     "unavailable": [
       "eta",
@@ -66,6 +65,16 @@
       "proof_of_delivery"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "sipostal.serviciopostal.gob.ec"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "q"
+      ]
+    }
+  ],
   "detection": []
 }

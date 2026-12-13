@@ -32022,10 +32022,21 @@
       "adapter": "correos-ecuador",
       "localClocks": true
     },
-    "canaryUrl": "https://sipostal.serviciopostal.gob.ec/Navegacion/Tracking",
-    "trackingSearchUrl": "https://sipostal.serviciopostal.gob.ec/Navegacion/Tracking",
+    "canaryUrl": "https://sipostal.serviciopostal.gob.ec/tracking",
+    "trackingUrlTemplate": "https://sipostal.serviciopostal.gob.ec/tracking?q={trackingNumber}",
+    "trackingSearchUrl": "https://sipostal.serviciopostal.gob.ec/tracking",
     "helpUrl": "https://www.serviciopostal.gob.ec/contactos/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "sipostal.serviciopostal.gob.ec"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "q"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "correos-el-salvador": {

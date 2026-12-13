@@ -15,56 +15,56 @@ in [`numbers.json`](numbers.json).
 
 ## Retrieval
 
-1. `direct`: `GET https://sipostal.serviciopostal.gob.ec/Navegacion/Tracking`, an ASP.NET page,
-   for its form's state, then a `POST` of the form back to the same address with the code in
-   `ctl00$MainContent$txt_codigo_envio` and `__EVENTTARGET` naming the Consultar button, as the
-   button's postback sends it. The form's reCAPTCHA field goes empty, which the tracker accepts.
-   No cookie or token is needed.
+1. `direct`: `GET https://sipostal.serviciopostal.gob.ec/api-core/api/v1/public/shipments/<code>/tracking?page=1`
+   with `Accept: application/json`, the public route the site's tracking page reads. No cookie,
+   token or CAPTCHA is needed.
 2. `retry`: an attempt that fails to reach the tracker, or hangs, is made once more within the
-   budget, with a fresh form. The first try gets half of the budget.
+   budget. The first try gets half of the budget.
 
-The answer has a card for the code, which repeats it, and the code's history under a heading that
-names it, newest first. Both must name the whole code. A scan has a day, a clock, its wording and
-the office or country where it was made. The day comes as "Sep. 9, 2024" or "09/Sep/2024", with
-Spanish month abbreviations; anything else is a changed page.
+The reply says whether the code was found and repeats it, which must be the whole code, and lists
+the newest scans, newest first, with the count of all of them. A scan has a day, a clock, its
+wording, the office and country where it was made, and whether the item was in customs.
 
-- A code the tracker holds nothing for gets a card saying it was not located, which is not found.
-- The form sent back without a card is a search without the code when the page asks for one, and
-  otherwise a challenge: the form holds a reCAPTCHA the tracker could start to require.
+- `encontrado: false` with no scans is not found; a found code without scans has no history.
 - A firewall or bot-check page, even with HTTP 200, or a 403 is a challenge and a 429 a rate limit.
-  A redirect, a 404, a 503 and the site's "Oops" error page are transport failures, and any other
-  page is a changed page.
+  A redirect, a 404, a 503 and anything else in place of JSON mean the route moved or failed.
 
 ## Notes
 
-- A delivery's wording goes on with "Recibido por:", the receiver's name and their cédula. The
-  adapter drops that part, and any run of ten digits or more from every wording; the status map
-  reads the delivery without them.
-- The card repeats the newest scan, receiver included, and adds a note about paying the Sí Postal
-  notification fee that shows even on a delivered item. Neither is read.
+- A guest gets the newest five scans; the full history is for the account the item is registered
+  to, and the paging the page offers does not reach further without it. When the count of scans
+  is larger than those returned, the result is marked `history_truncated`, so a consumer keeps
+  the older scans it stored and a provider with the full history may fill it. The adapter does
+  not sign in.
+- A delivery's wording goes on with "Recibido por:", the receiver's name and their cédula, and the
+  remark repeats them. The adapter drops that part and the remark, and any run of ten digits or
+  more from every wording; the status map reads the delivery without them.
 - "Despachado a oficina" names the office the item was sent to, while the scan's place is the one
   it left. "Proceso de revisión aduana - importación" ends with the kind of check. The map reads
-  both by their start.
-- The sending post's scans name its country in ISO's style, "United States of America (the)";
-  the article is dropped. Receipt at Ecuador's office of exchange gives Ecuador as the destination.
+  both by their start. A wording the map does not know on a scan the tracker flags as in customs
+  is a customs stage.
+- The place is the office, then the country. The sending post's scans name its country in ISO's
+  style, "United States of America (the)"; the article is dropped. Receipt at Ecuador's office of
+  exchange, an import's customs scans or a delivery in Ecuador give Ecuador as the destination.
 
 ## Clocks
 
-The page gives no offset. Mainland Ecuador keeps UTC−05:00 and Galápagos UTC−06:00, office names
+The reply gives no offset. Mainland Ecuador keeps UTC−05:00 and Galápagos UTC−06:00, office names
 do not say which, and the sending post's scans are on its own clock. Every scan therefore keeps
-its wall clock in `local_time`, and a lookup dates it on a zone it deduces, its place first.
+its wall clock in `local_time`, and a lookup dates it on a zone it deduces, its place first. The
+clock comes to the second; the adapter keeps the minute, as the tracking page shows it.
 
 ## Limitations
 
 - No ETA, weight, service, sender, recipient or proof of delivery.
+- A guest sees only the newest five scans.
 - Only an item from the United States delivered in Ecuador has been seen. Outbound items, returns,
   failed attempts and held items have not; their wording stays visible, staged by the shared
   wording rules where they can.
-- The tracker takes up to five codes at once; the adapter posts one.
 
 ## Links
 
-The tracker takes the code in a posted form, so no address opens one item.
+`https://sipostal.serviciopostal.gob.ec/tracking?q=<code>` opens the tracking page on a code.
 
 ## Testing
 

@@ -791,7 +791,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"correos-costa-rica":"https://sucursal.correos.go.cr/web/rastreo"',
   '"correos-cuba":"https://www.correos.cu/rastreador-de-envios/"',
   '"correos-de-mexico":"https://www.correosdemexico.gob.mx/SSLServicios/SeguimientoEnvio/Seguimiento.aspx"',
-  '"correos-ecuador":"https://sipostal.serviciopostal.gob.ec/Navegacion/Tracking"',
+  '"correos-ecuador":"https://sipostal.serviciopostal.gob.ec/tracking"',
   '"correos-el-salvador":"https://www.correos.gob.sv/servicios/rastrear-paquete/"',
   '"correos-guatemala":"https://correos.gob.gt/"',
   '"correos-nicaragua":"https://rastreo.correos.gob.ni:8084/SICRastreo"',

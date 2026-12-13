@@ -41,12 +41,14 @@ export function correosEcuadorStatusStage(wording: string): Stage | undefined {
 }
 
 /**
- * A scan's stage from the map, else from the shared wording rules. Wording
- * neither knows stays without a stage, so it remains visible for review.
+ * A scan's stage from the map, else customs when the tracker flags the item as
+ * there, else from the shared wording rules. Wording none of them knows stays
+ * without a stage, so it remains visible for review.
  */
-export function correosEcuadorStage(wording: string): ClassifiedWording | null {
+export function correosEcuadorStage(wording: string, inCustoms = false): ClassifiedWording | null {
   const mapped = correosEcuadorStatusStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (inCustoms) return { stage: 'customs', source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }

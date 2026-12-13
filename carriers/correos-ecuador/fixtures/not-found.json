@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "data": {
+    "guia": "RR900000005EC",
+    "encontrado": false,
+    "accesoCompleto": false,
+    "pagina": 1,
+    "tamanoPagina": 5,
+    "totalPaginas": 0,
+    "totalEventos": 0,
+    "eventos": []
+  }
+}

@@ -1792,6 +1792,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'correos-de-mexico', number: 'RR000000005MX',
     route: /^https:\/\/www\.correosdemexico\.gob\.mx\/SSLServicios\/SeguimientoEnvio\/Seguimiento\.aspx\?guia=RR000000005MX$/,
     marker: /No se encontró información relacionada con\s?la guía|Total de eventos/ },
+  // The React tracker looks up the code its address names and repeats it in its not-found notice.
+  { carrier: 'correos-ecuador', number: 'RR900000005EC',
+    route: /^https:\/\/sipostal\.serviciopostal\.gob\.ec\/tracking\?q=RR900000005EC$/,
+    marker: /No encontramos la guía RR900000005EC/ },
   // The single-page tracker fills its field from the address fragment and asks its service.
   { carrier: 'maltapost', number: 'RR000000005MT',
     route: /^https:\/\/www\.maltapost\.com\/tracking#\/tracking\?barcode=RR000000005MT$/,
