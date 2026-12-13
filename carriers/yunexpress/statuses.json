@@ -13,7 +13,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "Customs released - Import",
@@ -35,21 +36,24 @@
       "stage": "customs",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "import_customs_started"
     },
     {
       "wording": "International flight has arrived",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "flight_landed"
     },
     {
       "wording": "International flight has departed",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "flight_departed"
     },
     {
       "wording": "Clearence processing completed - Export",
@@ -106,7 +110,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28",
-      "note": "With no pick-up scan before it, the parcel's sender brought it in: the adapter reads it as the acceptance."
+      "note": "With no pick-up scan before it, the parcel's sender brought it in: the adapter reads it as the acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Shipment picked up",
@@ -354,7 +359,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "departed_facility"
     },
     {
       "wording": "Delivered to local carrier",
@@ -362,7 +368,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The handover to the last-mile carrier, not a delivery to the recipient."
+      "note": "The handover to the last-mile carrier, not a delivery to the recipient.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Arrived at Origin Hub",

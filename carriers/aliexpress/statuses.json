@@ -64,7 +64,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": ""
+      "note": "",
+      "template": "shipment_info_received"
     },
     {
       "code": "GWMS_PICK",
@@ -82,7 +83,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": ""
+      "note": "",
+      "template": "sender_preparing"
     },
     {
       "code": "PRE_READY_TO_SHIP",
@@ -182,7 +184,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": ""
+      "note": "",
+      "template": "departed_facility"
     },
     {
       "code": "SC_INBOUND_SUCCESS",
@@ -258,7 +261,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": ""
+      "note": "",
+      "template": "departed_origin_country"
     },
     {
       "code": "LH_DEPART",
@@ -277,7 +281,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": ""
+      "note": "",
+      "template": "arrived_facility"
     },
     {
       "code": "LH_HO_OUT_SUCCESS",
@@ -351,7 +356,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen live between the arrival in and the departure from the transit country."
+      "note": "Seen live between the arrival in and the departure from the transit country.",
+      "template": "departed_transit_country"
     },
     {
       "code": "TD_TRANS_ARRIVE_DCP",
@@ -449,7 +455,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen live between the local partner receiving the parcel and its round."
+      "note": "Seen live between the local partner receiving the parcel and its round.",
+      "template": "departed_sorting_center"
     },
     {
       "code": "SC_ARRIVE",
@@ -685,7 +692,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": ""
+      "note": "",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "GTMS_SIGN_FAILURE",
@@ -847,7 +855,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": ""
+      "note": "",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "SC_OUTBOUND",
@@ -909,7 +918,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The delivery carrier accepting the parcel after the hand-off, not the parcel's acceptance."
+      "note": "The delivery carrier accepting the parcel after the hand-off, not the parcel's acceptance.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "TRANSFER_ARRIVE",

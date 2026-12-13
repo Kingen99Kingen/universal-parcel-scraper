@@ -61,7 +61,8 @@
       "wording": "Sorting complete",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processed_sorting_center"
     },
     {
       "code": "8.2",
@@ -75,14 +76,16 @@
       "wording": "Arrived at the local distribution center",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "8.4",
       "wording": "Departed from local distribution center",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "8.18",

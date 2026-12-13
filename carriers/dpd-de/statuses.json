@@ -7,7 +7,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "Moves the result to in_transit; no milestone of its own, so the event stays unmapped for the sync to classify. Its verified parcelEvents twin is ORI."
+      "note": "Moves the result to in_transit; no milestone of its own, so the event stays unmapped for the sync to classify. Its verified parcelEvents twin is ORI.",
+      "template": "received_by_carrier"
     },
     {
       "code": "IN_TRANSIT",
@@ -41,7 +42,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "Seen in the German app's scan list, which carries wording only."
+      "note": "Seen in the German app's scan list, which carries wording only.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Parcelinfo handed to DPD",
@@ -81,7 +83,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "Seen in the German app's scan list, which carries wording only. The app words the first depot's scan so too, the one the guest API calls PARCEL_HANDED: before any scan moved the parcel the adapter reads it as accepted, as the guest API's hand-over reads."
+      "note": "Seen in the German app's scan list, which carries wording only. The app words the first depot's scan so too, the one the guest API calls PARCEL_HANDED: before any scan moved the parcel the adapter reads it as accepted, as the guest API's hand-over reads.",
+      "template": "on_the_way"
     },
     {
       "wording": "At parcel delivery centre.",
@@ -89,7 +92,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "Seen in the German app's scan list, which carries wording only."
+      "note": "Seen in the German app's scan list, which carries wording only.",
+      "template": "arrived_facility"
     },
     {
       "wording": "The consignee did not collect the parcel.",
@@ -280,7 +284,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen in the German app's scan list, which carries wording only. The driver collected the parcel from the sender. After a scan that moved the parcel on, such as the driver's pickup from the shop the sender dropped it at minutes before, it stays in transit."
+      "note": "Seen in the German app's scan list, which carries wording only. The driver collected the parcel from the sender. After a scan that moved the parcel on, such as the driver's pickup from the shop the sender dropped it at minutes before, it stays in transit.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Back at parcel delivery centre after an unsuccessful delivery attempt.",

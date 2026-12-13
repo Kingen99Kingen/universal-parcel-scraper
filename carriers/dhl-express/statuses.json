@@ -42,7 +42,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-05"
+      "firstSeen": "2026-10-05",
+      "template": "picked_up"
     },
     {
       "wording": "Shipment is in transit to destination",

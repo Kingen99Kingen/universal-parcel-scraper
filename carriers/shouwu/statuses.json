@@ -655,33 +655,38 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Export clearance in China, a routine step before the flight, not a hold."
+      "note": "Export clearance in China, a routine step before the flight, not a hold.",
+      "template": "export_customs_started"
     },
     {
       "wording": "Shipment departed from a carrier facility",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "Shipment completed the customs clearance process at destination",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Released by customs in the destination country."
+      "note": "Released by customs in the destination country.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "Shipment arrived in the destination country",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Shipment has been sorted at the carrier facility",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "A sort in the destination country after customs released the parcel."
+      "note": "A sort in the destination country after customs released the parcel.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "Your parcel has been prepared by your web merchant. It will soon be delivered to Colis Privé.",

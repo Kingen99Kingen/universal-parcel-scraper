@@ -49,7 +49,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording.",
       "wording": "Colis en cours de préparation chez l'expéditeur",
-      "language": "fr"
+      "language": "fr",
+      "template": "sender_preparing"
     },
     {
       "code": "EA",
@@ -99,7 +100,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. Right after the sender's announcement it is the collection, which has no scan of its own: the acceptance.",
       "wording": "Tri effectué dans l'agence de départ",
-      "language": "fr"
+      "language": "fr",
+      "template": "processed_sorting_center"
     },
     {
       "code": "EC",
@@ -108,7 +110,8 @@
       "firstSeen": "2026-10-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The first depot's sort as it takes the parcel over, worded like SC; right after the sender's announcement, the acceptance.",
       "wording": "Tri effectué dans l'agence de départ",
-      "language": "fr"
+      "language": "fr",
+      "template": "processed_sorting_center"
     },
     {
       "code": "EE",

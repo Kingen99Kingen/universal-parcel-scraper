@@ -54,6 +54,16 @@ describe('scan templates', () => {
     expect(scanTemplate('chunghwa-post', { description: '　交寄郵件　' })).toEqual({ id: 'received_by_carrier', language: 'zh-Hant' });
   });
 
+  it('reads the routine English, Spanish and Portuguese scans that readers of other languages see most', () => {
+    expect(scanTemplate('xyl-ships', { description: 'Leaving transportation partner department, sent to the transit hub' }))
+      .toEqual({ id: 'to_next_facility', language: 'en' });
+    expect(scanTemplate('dpd-de', { description: 'Order information has been transmitted to DPD.' }))
+      .toEqual({ id: 'shipment_info_received', language: 'en' });
+    expect(scanTemplate('ctt-express', { providerCode: '1500', description: 'En reparto' })).toEqual({ id: 'out_for_delivery', language: 'es' });
+    expect(scanTemplate('correios-br', { providerCode: 'RO/01', description: 'Objeto em transferência - por favor aguarde' }))
+      .toEqual({ id: 'on_the_way', language: 'pt' });
+  });
+
   it('reads a scan by a code whose entry has no wording, or a wording with a placeholder', () => {
     expect(scanTemplate('ups', { providerCode: 'AR', description: 'Arrived at Facility' }))
       .toEqual({ id: 'arrived_facility', language: 'en' });

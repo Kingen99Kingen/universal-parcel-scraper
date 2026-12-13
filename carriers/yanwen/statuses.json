@@ -55,7 +55,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Item Received",
@@ -102,28 +103,32 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "International shipment release - Export",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "Port of destination - Arrival",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "arrived_destination_airport"
     },
     {
       "wording": "Port of departure - Departure",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "flight_departed"
     },
     {
       "wording": "Port of departure - Received by carrier",
@@ -144,14 +149,16 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "departed_facility"
     },
     {
       "wording": "Yanwen Pickup Scan",
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "picked_up"
     },
     {
       "wording": "Processing information input",
@@ -291,7 +298,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-15",
-      "note": "Written before Yanwen's pickup scan."
+      "note": "Written before Yanwen's pickup scan.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Order information received. We're expecting your parcel to arrive with us.",

@@ -9,7 +9,8 @@
       "wording": "Parcel Data Received",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "code": "OriginalWarehouseReceive",
@@ -44,7 +45,8 @@
       "wording": "Customs declaration completed",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "export_customs_cleared"
     },
     {
       "code": "CustomsArrival",
@@ -60,14 +62,16 @@
       "wording": "Parcel departure in Transit Facility, Parcel Departure",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "LinehaulDeparture",
       "wording": "Parcel is leaving Airport, Parcel Leaving Port",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "flight_departed"
     },
     {
       "code": "LinehaulArrival",
@@ -81,7 +85,8 @@
       "wording": "Custom clearance completed",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "import_customs_cleared"
     },
     {
       "code": "SupplierAndLastMileReceive",
