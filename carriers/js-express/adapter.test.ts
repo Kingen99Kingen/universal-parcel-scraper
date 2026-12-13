@@ -513,6 +513,37 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressStage('【AUT RDC】Shipment received.', 'DOP')).toEqual({ stage: 'exception', source: 'carrier_map' });
   });
 
+  it("reads the recipient's refusal as a problem, in JS Express's notice whatever courier phone it gives and in the courier's round", () => {
+    for (const [description, code] of [
+      ['收件人拒收，投递失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系当地，当地电话：/', 'SJS'],
+      ['收件人拒收，投递失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系当地，当地电话：0000000/000000，邮箱：courier@example.com', 'SJS'],
+      ['refuse to accept', 'DDF'],
+    ] as const) {
+      expect(jsExpressStage(description, code), description).toEqual({ stage: 'exception', source: 'carrier_map' });
+    }
+  });
+
+  it("reads USPS's unknown house number and its next-day redelivery as missed rounds, and the rows after its processed return as the way back", () => {
+    for (const [code, description] of [['DDE', 'No Such Number'], ['OIT', 'Redelivery Scheduled for Next Business Day']] as const) {
+      expect(jsExpressStage(description, code), description).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
+    const missed = parseJsExpress(withList([{ ...row('2026-05-03 10:31:00', 'SAMPLE TOWN CA', 'Redelivery Scheduled for Next Business Day'), code: 'OIT' } as Row,
+      { ...row('2026-05-03 10:02:00', 'SAMPLE TOWN CA', 'Out for Delivery'), code: 'DIG' } as Row]), DELIVERED);
+    expect(missed).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
+    // USPS processes the return in the minute of the miss; its rounds after it take the parcel to the sender's address.
+    const back = parseJsExpress(withList([
+      { ...row('2026-05-05 10:31:00', 'SAMPLE TOWN CA', 'Redelivery Scheduled for Next Business Day'), code: 'OIT' } as Row,
+      { ...row('2026-05-05 10:02:00', 'SAMPLE TOWN CA', 'Out for Delivery'), code: 'DIG' } as Row,
+      { ...row('2026-05-04 06:26:00', 'SAMPLE CITY CA DISTRIBUTION CENTER', 'Arrived at USPS Facility'), code: 'OIT' } as Row,
+      { ...row('2026-05-03 18:06:41', 'SAMPLE TOWN CA', 'No Such Number'), code: 'DDE' } as Row,
+      { ...row('2026-05-03 18:06:00', 'SAMPLE TOWN CA', 'Return to Sender Processed'), code: 'DRS' } as Row,
+      { ...row('2026-05-03 14:26:00', 'SAMPLE TOWN CA', 'Out for Delivery'), code: 'DIG' } as Row]), DELIVERED);
+    expect(back.events!.map((event) => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'],
+      ['exception', 'return'], ['exception', 'return'], ['exception', undefined], ['out_for_delivery', undefined]]);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
   it("reads the clearance agent's wait at the cargo terminal as transit and its pickup as customs, and a call to the recipient as moving nothing", () => {
     for (const [code, description, stage] of [
       ['OIT', 'Arrived at export center', 'in_transit'], ['OIT', 'Exports Center Sorting and Packing', 'in_transit'], ['OIT', 'Arrived at Origin Port', 'in_transit'],

@@ -322,7 +322,7 @@ function roundDay(event: CarrierEvent): string | null {
  * not read.
  */
 /** Rows that send the parcel back to its sender. */
-const SENDS_BACK = /\bil va être retourné à l'expéditeur\b|^return to sender$/;
+const SENDS_BACK = /\bil va être retourné à l'expéditeur\b|^return to sender(?: processed)?$/;
 /** The stages a row on the way back to the sender shows as the return under way. */
 const RETURN_LEG_STAGES: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'ready_for_pickup', 'failed_attempt']);
 
@@ -438,9 +438,9 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     if (event.stage !== 'pending') previous = (event.stage as Stage | undefined) ?? previous;
   }
 
-  // Once a row sends the parcel back to its sender, as Colissimo's "Il va être retourné à l'expéditeur" or JS Express's
-  // "Return to Sender", the rows after it are the way back: a move, a round or a wait for collection is the return
-  // under way, an exception, and a delivery is the parcel back with the sender.
+  // Once a row sends the parcel back to its sender, as Colissimo's "Il va être retourné à l'expéditeur", USPS's "Return
+  // to Sender Processed" or JS Express's "Return to Sender", the rows after it are the way back: a move, a round or a
+  // wait for collection is the return under way, an exception, and a delivery is the parcel back with the sender.
   let returning = false;
   for (const event of [...events].reverse()) {
     if (returning) {
