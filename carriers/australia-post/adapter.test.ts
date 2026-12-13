@@ -309,8 +309,12 @@ describe('Australia Post status codes and places', () => {
       '2026-06-05T16:20:00+02:00', milestone);
     expect(journey('AU', [received()], 'In transit'))
       .toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'In transit' });
-    // A summary further along than the scan's own milestone keeps its stage.
-    expect(journey('AU', [received("We've got it")], 'In transit')).toMatchObject({ current_stage: 'in_transit' });
+    // Australia Post's summary turns to In transit minutes after a lodging under "We've got it",
+    // hours before the parcel's next scan: it groups the acceptance.
+    const lodged = scan('AFC-ER36', 'Lodged by Sender', 'EXAMPLETOWN VIC', '2026-06-05T11:05:00+10:00', "We've got it");
+    expect(journey('AU', [lodged], 'In transit'))
+      .toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'In transit' });
+    expect(journey('AU', [received("We've got it")], 'In transit')).toMatchObject({ current_stage: 'accepted' });
   });
 
   it("reads the receipt for transport as the acceptance when it is the parcel's first move", () => {
