@@ -40,6 +40,9 @@ Tracked through the page its tracker renders for one number.
   time. The registration, scans without a state, the delivery abroad and a return keep
   `local_time`: Canada Post's scans name no province, and partners' scans relayed through
   Asendia come on the partner's clock or in UTC. The newest scan's instant is the last update.
+- When GLS's European network delivers, GLS's rows from its gateway abroad ("US ORD gateway") on
+  are on GLS's clock, Central European time wherever the depot is, as GLS's own tracker and
+  ePost Global show the same rows; the gateway's town would date them hours off.
 - GlobalPost relays its partners' scans in its own wording, without codes; the wordings are
   mapped and any other goes to the shared wording rules. Arrival at a GlobalPost facility is its
   acceptance, unless a scan in transit came first, as USPS's on the way there or GlobalPost's own

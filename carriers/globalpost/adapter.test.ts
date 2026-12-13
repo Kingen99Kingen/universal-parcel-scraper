@@ -294,6 +294,27 @@ describe('GlobalPost HTTP adapter', () => {
     expect(deliveryHandoff('globalpost', IN_TRANSIT, normalizeCarrierResult(unassigned))).toBeNull();
   });
 
+  it('dates GLS\'s rows from its gateway on, for a parcel GLS\'s European network delivers, on GLS\'s clock', () => {
+    const gls = (name: string, place: string) => parseGlobalpost(partner(name, '', '00000000017')
+      .replace(/(In Customs\t+<\/div>\s*<div class="city">\s*)CA(\s*<\/div>)/, `$1${place}$2`), IN_TRANSIT);
+    const italy = gls('GLS Italy', 'US ORD gateway');
+    expect(italy.delivery_carrier).toBe('gls-it');
+    expect(italy.events!.slice(0, 3).map(({ time, local_time, time_zone, time_zone_basis, location }) => [time, local_time, time_zone, time_zone_basis, location ?? null]))
+      .toEqual([
+        ['2026-06-04T23:02:00+02:00', '2026-06-04T23:02:00', 'Europe/Berlin', 'carrier', 'SAMPLEVILLE'],
+        ['2026-06-04T20:02:00+02:00', '2026-06-04T20:02:00', 'Europe/Berlin', 'carrier', null],
+        ['2026-06-04T16:56:00+02:00', '2026-06-04T16:56:00', 'Europe/Berlin', 'carrier', 'US ORD gateway'],
+      ]);
+    // The scans before the gateway keep their own clocks.
+    expect(italy.events![3]).toMatchObject({ time: '2026-06-03T08:02:00-05:00', location: 'Sampleburg IL' });
+    expect(italy.events![4]).not.toHaveProperty('time');
+    expect(gls('GLS Italy', 'US ORD gateway west').events![2]).toMatchObject({ time_zone: 'Europe/Berlin' });
+    // GLS's North American networks, another partner, or no gateway leave the wall clocks alone.
+    for (const result of [gls('GLS US', 'US ORD gateway'), gls('Canada Post', 'US ORD gateway'), gls('GLS Italy', 'CA')]) {
+      expect(result.events!.slice(0, 3).some((event) => event.time_zone)).toBe(false);
+    }
+  });
+
   it('does not step back to a registration listed after the parcel moved', () => {
     const late = parseGlobalpost(changed('delivered', /(<div class="eventDescription">\s*)Delivered/, '$1Data Received'), DELIVERED);
     expect(late.events![0]).toMatchObject({ description: 'Data Received', stage: 'registered' });

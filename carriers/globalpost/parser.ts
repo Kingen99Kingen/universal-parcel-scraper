@@ -11,6 +11,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryTimeZone, firstOccurrence, regionHasTown, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { EPOST_GLOBAL_GLS_ZONE } from '../epost-global/status.js';
 import { globalpostStage } from './status.js';
 
 export const PROVIDER = 'GlobalPost';
@@ -274,6 +275,25 @@ function dated(events: CarrierEvent[], fromUnitedStates: boolean): CarrierEvent[
   });
 }
 
+// GLS's European network, whose tracking runs on Central European time wherever the depot is.
+const GLS_EUROPE = /^gls-(?!us$|ca$)[a-z]{2}$/;
+// GLS's gateway abroad, as GLS writes it: "US ORD gateway", "US ORD gateway west".
+const GLS_GATEWAY = /^[A-Z]{2} [A-Z]{3} gateway(?: [a-z]+)?$/;
+
+/**
+ * GLS's rows GlobalPost relays for a parcel GLS's European network delivers: the scan at GLS's gateway and
+ * each later one that keeps its wall clock are on GLS's clock, as ePost Global reads the same rows. The
+ * gateway's town would put them on its own clock, hours away. Scans are newest first.
+ */
+function glsClock(events: CarrierEvent[], partner: string | undefined): CarrierEvent[] {
+  const gateway = partner && GLS_EUROPE.test(partner) ? oldest(events, (event) => GLS_GATEWAY.test(event.location ?? '')) : -1;
+  return events.map((event, index) => {
+    if (index > gateway || event.time || !event.local_time) return event;
+    const time = instant(event.local_time, EPOST_GLOBAL_GLS_ZONE);
+    return time ? { ...event, time, time_zone: EPOST_GLOBAL_GLS_ZONE, time_zone_basis: 'carrier' } : event;
+  });
+}
+
 /** The partner's number, without the recipient's ZIP code a USPS routing barcode opens with. */
 function partnerNumber(raw: string, number: string): string | undefined {
   const compact = normalizeTrackingNumber(raw).toUpperCase();
@@ -336,7 +356,8 @@ export function parseGlobalpost(html: string, raw: string): CarrierResult {
   const from = routeField($, container, 'From:');
   // GlobalPost's numbers end with the origin's code; the older ones are read by the route's.
   const origin = number.startsWith('SDC') ? placeOfRoute(from)?.country : number.slice(-2);
-  const events = lateAcceptance(dated(returnsHome(scans($, container), from, to), origin === 'US'));
+  const partner = finalMile(container, number);
+  const events = lateAcceptance(glsClock(dated(returnsHome(scans($, container), from, to), origin === 'US'), partner.delivery_carrier));
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const newest = events[0]!;
   // A registration listed after the parcel moved is no step back.
@@ -353,7 +374,7 @@ export function parseGlobalpost(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
-    ...finalMile(container, number),
+    ...partner,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
