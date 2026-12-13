@@ -1027,23 +1027,27 @@ describe('Royal Mail lookup steps', () => {
     expect(fetchRoyalMailInBrowser).toHaveBeenCalledWith(DELIVERED_NUMBER, '', expect.any(AbortSignal), expect.any(Number), true, null, endpoint);
   });
 
-  it('reads each lookup through one of two services, headed or headless, and names its window and attempt', async () => {
+  it('reads each lookup through one of two services, headed or headless, retries on the other and names each read\'s window and attempt', async () => {
     const endpoint = 'ws://browser.invalid/synthetic-headless', headed = 'ws://browser.invalid/synthetic-headed';
     const refused = new ChallengeError('Royal Mail', "Royal Mail's edge refused the tracking request", { reason: 'edge_refused' });
     const result = parseRoyalMailTrackingResponse(DELIVERED, DELIVERED_NUMBER);
     const step = vi.fn();
     const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: { step, lookup: vi.fn() },
       env: { ROYAL_MAIL_BROWSER_WS_ENDPOINT: endpoint, ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT: headed, ROYAL_MAIL_BROWSER_HEADED_PERCENT: '50' } });
-    vi.spyOn(Math, 'random').mockReturnValueOnce(0.2).mockReturnValueOnce(0.7);
-    vi.mocked(fetchRoyalMailInBrowser).mockRejectedValueOnce(refused).mockResolvedValueOnce(result).mockResolvedValueOnce(result);
+    vi.spyOn(Math, 'random').mockReturnValueOnce(0.2).mockReturnValueOnce(0.7).mockReturnValueOnce(0.7);
+    vi.mocked(fetchRoyalMailInBrowser).mockRejectedValueOnce(refused).mockResolvedValueOnce(result).mockResolvedValueOnce(result)
+      .mockRejectedValueOnce(refused).mockResolvedValueOnce(result);
     await instance.track({ number: DELIVERED_NUMBER });
     await instance.track({ number: DELIVERED_NUMBER });
-    expect(vi.mocked(fetchRoyalMailInBrowser).mock.calls.map(call => call[6])).toEqual([headed, headed, endpoint]);
+    await instance.track({ number: DELIVERED_NUMBER });
+    expect(vi.mocked(fetchRoyalMailInBrowser).mock.calls.map(call => call[6])).toEqual([headed, endpoint, endpoint, endpoint, headed]);
     expect(step.mock.calls.map(([record]) => [record.step, record.outcome, record.browserWindow, record.networkRoute,
       record.networkAttempt, record.historyAvailable])).toEqual([
       ['browser', 'challenge', 'headed', 'default', 'initial', false],
-      ['retry', 'ok', 'headed', 'default', 'retry', true],
+      ['retry', 'ok', 'headless', 'default', 'retry', true],
       ['browser', 'ok', 'headless', 'default', 'initial', true],
+      ['browser', 'challenge', 'headless', 'default', 'initial', false],
+      ['retry', 'ok', 'headed', 'default', 'retry', true],
     ]);
   });
 

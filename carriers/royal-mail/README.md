@@ -149,11 +149,12 @@ loopback Host header through the tunnel. Both ends need the same
 `ROYAL_MAIL_BROWSER_HEADED=1` gives the worker's Chrome a window, for trackers that answer only
 such a browser. It needs a display, which can be a virtual one such as `xvfb-run`'s.
 
-To compare how the edge answers each, `ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT` names a second
-worker whose Chrome has a window. Each lookup picks one worker for its read and its retry,
-the headed one for `ROYAL_MAIL_BROWSER_HEADED_PERCENT` percent of lookups (50 by default).
-Step telemetry then names each read's window and attempt. Removing the variable returns every
-lookup to the first worker.
+`ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT` names a second worker whose Chrome has a window. Each
+lookup's first read picks one worker, the headed one for `ROYAL_MAIL_BROWSER_HEADED_PERCENT`
+percent of lookups (50 by default), and its retry reads on the other: the edge refuses one
+browser's sessions in runs, through which a retry on the same browser seldom gets. Step
+telemetry names each read's window and attempt. Removing the variable returns every lookup to
+the first worker.
 
 The worker needs process supervision and an available host. If it is unavailable, tracking
 fails as transport and enabled providers follow their normal fallback route. The local browser

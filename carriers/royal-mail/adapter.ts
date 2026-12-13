@@ -93,12 +93,17 @@ export class RoyalMailTracker {
       const plainLeft = () => plainMs - (performance.now() - started);
       const vision: RoyalMailVisionContext | undefined = this.#captchaVision
         ? { options: this.#captchaVision, attempt: { used: false, solving: false }, plainMs: plainLeft } : undefined;
-      const browserWindow = this.#headedBrowserWsEndpoint === null ? undefined
+      // With two workers the first read draws one, and the retry reads on the other: the edge refuses one
+      // browser's sessions in runs, and a retry on the same browser seldom gets through one.
+      const firstWindow = this.#headedBrowserWsEndpoint === null ? undefined
         : Math.random() < this.#headedShare ? 'headed' : 'headless';
-      const endpoint = browserWindow === 'headed' ? this.#headedBrowserWsEndpoint : this.#browserWsEndpoint;
+      const windowOf = (step: string) => firstWindow === undefined || step !== 'retry' ? firstWindow
+        : firstWindow === 'headed' ? 'headless' : 'headed';
+      const endpointOf = (step: string) => windowOf(step) === 'headed' ? this.#headedBrowserWsEndpoint : this.#browserWsEndpoint;
       // One solving attempt per lookup, in the first context whose task it can read: a fresh
       // context seldom escapes an interactive CAPTCHA, though it often meets another task type.
-      const read = async ({ remainingMs, signal }: { remainingMs: number; signal: AbortSignal }) => {
+      const read = async ({ remainingMs, signal }: { remainingMs: number; signal: AbortSignal }, step: string) => {
+        const endpoint = endpointOf(step);
         const args = [number, this.#executablePath ?? '', signal, remainingMs, this.#fullHistory,
           this.#browserProxy, endpoint] as const;
         if (!vision) return fetchRoyalMailInBrowser(...args);
@@ -116,20 +121,20 @@ export class RoyalMailTracker {
           throw error;
         } finally { clearTimeout(timer); }
       };
-      // While two services are compared, each read names its window and attempt, and whether it brought history.
+      // With two services, each read names its window and attempt, and whether it brought history.
       let history = false;
       let partial = false;
-      const run = async (step: { remainingMs: number; signal: AbortSignal }) => {
-        const result = await read(step);
+      const run = (id: string) => async (step: { remainingMs: number; signal: AbortSignal }) => {
+        const result = await read(step, id);
         history = Boolean(result.events?.some(event => event.time || event.local_time));
         partial = result.history_truncated === true || result.summary_only === true;
         return result;
       };
-      const recorder: StepRecorder = browserWindow === undefined ? this.#recorder : {
+      const recorder: StepRecorder = firstWindow === undefined ? this.#recorder : {
         step: record => {
           const ok = record.outcome === 'ok';
           this.#recorder.step({ ...record, networkRoute: 'default', networkAttempt: record.step === 'retry' ? 'retry' : 'initial',
-            historyAvailable: ok && history, historyPartial: ok && partial, browserWindow });
+            historyAvailable: ok && history, historyPartial: ok && partial, browserWindow: windowOf(record.step) });
           history = false;
           partial = false;
         },
@@ -137,10 +142,10 @@ export class RoyalMailTracker {
       };
       return runSteps<CarrierResult>({ carrier: 'royal-mail', budgetMs,
         signal: context.signal, recorder }, [
-        { id: 'browser', run },
+        { id: 'browser', run: run('browser') },
         // Each call disposes its context before returning. A fresh session can
         // recover an intermittent edge refusal without retaining issued tokens.
-        { id: 'retry', run, recovers: error => error instanceof ChallengeError
+        { id: 'retry', run: run('retry'), recovers: error => error instanceof ChallengeError
           && error.reason !== 'captcha_refused' && error.reason !== 'captcha_blocked'
           && plainLeft() >= BROWSER_RETRY_MIN_MS },
       ]);
