@@ -97,6 +97,17 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['returns', "A bare returns scan: a courier bringing the parcel back to its depot after a round, as BUFFALO's between two rounds, or a return to the sender: the wording does not say which."],
   ['exceptional parcel returned', "A forwarder's line, relayed between export and import clearance for parcels that went on to the last-mile carrier: the wording does not say what went back, or where."],
   ['common pracel status', 'A placeholder relayed beside Poczta Polska\'s scans, misspelt as it comes: it names no step.'],
+  // Charges, paperwork and notices, as ParcelsApp relays them between scans.
+  ['fuel surcharge', 'A fuel surcharge line between two scans: a charge, not a scan.'],
+  ['pay_online', "A Chinese consolidator's code for the freight paid online, between its centre's weighing and dispatch: a payment, not a scan."],
+  ['center_charge_confirm_success', "A Chinese consolidator's code for the freight charge confirmed, in the minute of its centre's dispatch: a payment, not a scan."],
+  ['line_order_confirm_success', "A Chinese consolidator's code for the line's order confirmed, in the minute of its centre's dispatch: paperwork, not a scan."],
+  ['parcel manifested to carrier', "A forwarder's manifest of the parcel to the next carrier, after its own transit scans: data sent, not a scan."],
+  ['consignee notified', "An air cargo line's notice to the consignee, in the minute of its arrival at the terminal: not a scan."],
+  ['reprint label', 'A label printed again, minutes after the origin hub took the parcel in: paperwork, not a scan.'],
+  ['delivery instructions are provided by the recipient', "The delivering carrier's record that the recipient gave delivery instructions, without its full stop: not a scan."],
+  ['change to new delivery date', 'A new delivery date recorded between transit scans: a notice, not a scan.'],
+  ['next day delivery for the delivery date that has expired', 'A delivery moved to the next day after the planned one passed: a notice, not a scan.'],
   ['udostępnienie epo', "Poczta Polska making its electronic proof of delivery available, beside the delivery scan: not a scan of its own."],
 ];
 
@@ -229,6 +240,10 @@ export const statusMap: CarrierStatusMap = {
     // Chunghwa Post's expected arrival in the destination country ("預計抵達寄達國"), as ParcelsApp relays it.
     if (/^[预預][计計]抵[达達][寄][达達][国國]$/.test(wording)) {
       return "Chunghwa Post's expected arrival in the destination country, as ParcelsApp relays it: a forecast, not a scan, so it keeps the stage the parcel already had.";
+    }
+    // An air waybill booked on a flight, before the cargo is on hand, as ParcelsApp relays it with the flight's number.
+    if (/^booked\. flight [a-z0-9]{2}\s?\d{1,4}[a-z]?$/.test(wording)) {
+      return "An air waybill booked on a flight, before the cargo is on hand: a booking, not a scan, so it keeps the stage the parcel already had.";
     }
     // A delivery planned for a weekday, as ParcelsApp relays DPD's French "Livraison prévue lundi prochain".
     if (/^livraison prévue (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) prochain$/.test(wording)) {

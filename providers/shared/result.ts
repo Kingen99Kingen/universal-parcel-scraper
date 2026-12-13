@@ -565,8 +565,24 @@ function providerWordingStage(description: string): Stage | undefined {
   // Israel Post's lines on mail from abroad, as ParcelsApp translates its Hebrew, an office or nothing before the comma:
   // the sending post's notice of the item, its acceptance, and its dispatch from the office of exchange.
   if (/^received information about a package intended to be sent[.!]?$/i.test(value)) return 'registered';
-  if (/^(?:[^,]{0,60})?,\s*-\s*the item has been received for shipping[.!]?$/i.test(value)) return 'accepted';
+  if (/^(?:(?:[^,]{0,60})?,\s*-\s*)?the item has been received for shipping[.!]?$/i.test(value)) return 'accepted';
   if (/^(?:[^,]{0,60})?,\s*-\s*the item has been shipped[.!]?$/i.test(value)) return 'in_transit';
+  // A Chinese consolidator's steps, as ParcelsApp relays its codes or their English: the first mile waiting for its
+  // collection, collected, and signed for at the consolidator's centre; the centre weighing the parcel and sending it
+  // out to the line, which takes it in and moves it on its main line.
+  if (/^head_wait_pickup$/i.test(value)) return 'registered';
+  if (/^head_pickup$/i.test(value)) return 'accepted';
+  if (/^(?:head_sign|center_dispatch|center dispatch|center check weight|operation center weighing|center_outbound_success|line_receive_success|line delivery main line success)$/i.test(value)) return 'in_transit';
+  // A line's customs clearance begun and its flight landed, in its Chinese, as ParcelsApp relays them beside its English.
+  if (/^清关开始$/u.test(value)) return 'customs';
+  if (/^航班到达$/u.test(value)) return 'in_transit';
+  // A shipment's data recorded before any carrier has it: a manifest, Correios' label issued, and a German
+  // forwarder's receipt of the shipping information.
+  if (/^manifested or recorded[.!]?$|^etiqueta emitida[.!]?$|^der spediteur hat die versandinformationen erhalten[.!]?$/i.test(value)) return 'registered';
+  // A hand-over to the courier that delivers, as Canpar's own map reads it (INA).
+  if (/^handed off to a local delivery partner[.!]?$/i.test(value)) return 'in_transit';
+  // A Spanish network's notice that the shipment has yet to reach the destination depot, with news to follow.
+  if (/^el envio esta pendiente de llegar a destino\. en cuanto se reciba, actualizaremos la situacion[.!]?$/i.test(value)) return 'in_transit';
   // The origin country a parcel left, as 17TRACK words the export.
   if (/^shipped from \p{L}[\p{L} .'-]{1,39}[.!]?$/iu.test(value)) return 'in_transit';
   // A delivery the addressee missed, in the words ParcelsApp relays for a Romanian round: Poșta Română's notice
@@ -1102,7 +1118,7 @@ export function isMessageRow(description: string): boolean {
 // A forwarder's feed, as ParcelsApp relays it, gives China Post's scans with the town and its six-digit postcode before
 // the wording: "示例市 100000, 中国邮政已收取邮件". They are the scan's place, not its words. A review that keys the
 // wording with its digits as "#" reads the postcode as one.
-const CHINA_POST_TOWN = /^\p{Script=Han}{2,12}\s?(?:\d{6}|#)\s?[,，]\s?(?=\S)/u;
+const CHINA_POST_TOWN = /^\p{Script=Han}{2,12}\s?(?:\d{6}(?:\d{2})?|#)\s?[,，]\s?(?=\S)/u;
 
 /** Retain the decision before delivery wording is redacted or a stage is projected. */
 export function classifyEvent(description: string, declared?: Stage): { stage: Stage; stage_source: string } {

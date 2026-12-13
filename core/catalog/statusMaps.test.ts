@@ -2039,6 +2039,25 @@ describe("universal providers' answers", () => {
     }
   });
 
+  it("read a Chinese consolidator's codes, China Post's rows after an eight-digit office and the notices ParcelsApp relays between scans", () => {
+    for (const [wording, stage] of [
+      ['HEAD_WAIT_PICKUP', 'registered'], ['HEAD_PICKUP', 'accepted'], ['HEAD_SIGN', 'in_transit'], ['Center check weight', 'in_transit'],
+      ['CENTER_DISPATCH', 'in_transit'], ['Center dispatch', 'in_transit'], ['LINE_RECEIVE_SUCCESS', 'in_transit'], ['CENTER_OUTBOUND_SUCCESS', 'in_transit'],
+      ['Line delivery main line success', 'in_transit'], ['Operation center Weighing', 'in_transit'], ['清关开始', 'customs'], ['航班到达', 'in_transit'],
+      ['MANIFESTED OR RECORDED', 'registered'], ['Etiqueta emitida', 'registered'], ['Der Spediteur hat die Versandinformationen erhalten.', 'registered'],
+      ['Handed Off to a Local Delivery Partner', 'in_transit'], ['The item has been received for shipping', 'accepted'],
+      ['EL ENVÍO ESTÁ PENDIENTE DE LLEGAR A DESTINO. EN CUANTO SE RECIBA, ACTUALIZAREMOS LA SITUACIÓN.', 'in_transit'],
+      ['示例市 12345678, 中国邮政已收取邮件', 'accepted'], ['示例市 123456, 中国邮政已收取邮件', 'accepted'],
+    ] as const) expect(answer('unknown', null, wording), wording).toEqual(mapped(stage));
+    for (const wording of ['FUEL SURCHARGE', 'PAY_ONLINE', 'CENTER_CHARGE_CONFIRM_SUCCESS', 'LINE_ORDER_CONFIRM_SUCCESS', 'Parcel Manifested to carrier',
+      'Consignee Notified', 'REPRINT LABEL', 'Delivery instructions are provided by the recipient', 'Change to new delivery date',
+      'Next day delivery for the delivery date that has expired', 'Booked. Flight XX1234']) {
+      expect(answer('unknown', null, wording), wording).toEqual(gap);
+    }
+    // A booking with more than a flight number after it stays open.
+    expect(answer('unknown', null, 'Booked. Flight XX1234 to Example')).toEqual(unknown);
+  });
+
   it("close the aggregators' whole scans no shared rule reads, and nothing like them", () => {
     for (const [wording, stage] of [
       // Latvijas Pasts' export steps, ECMS's pre-alert and InPost's refusal at the door, as ParcelsApp and Ship24 relay them.
