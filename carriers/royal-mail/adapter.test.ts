@@ -299,7 +299,9 @@ describe('Royal Mail structured response', () => {
       [undefined, undefined], [undefined, undefined],
       ['ready_for_pickup', 'carrier_map'], ['failed_attempt', 'carrier_map'], ['in_transit', 'carrier_map'],
     ]);
-    expect(statusMap.gaps.map(gap => gap.code)).toEqual(['EVNSC', 'EVNCE', 'EVNCO', 'EVNRT', 'EVNLC', 'EVFNA', 'EVCNA', 'AORXS']);
+    expect(statusMap.gaps.map(gap => gap.code)).toEqual(['EVNSC', 'EVNCE', 'EVNCO', 'EVNRT', 'EVNLC', 'EVFNA', 'EVCNA', 'AORXS', 'ANRXS']);
+    // A redelivery to a neighbour booked during the round is a notice too.
+    expect(royalMailScanStage('ANRXS', 'Item due for Redelivery to neighbour')).toBeUndefined();
     expect(royalMailScanStage('EVCNA', "The parcel wasn't available when we called.")).toBeUndefined();
     // An item handed in at a Customer Service Point after a booked collection is not delivered.
     expect(royalMailScanStage('EVNLC', 'Delivered to Your Customer Service Point by Example')).toBeUndefined();

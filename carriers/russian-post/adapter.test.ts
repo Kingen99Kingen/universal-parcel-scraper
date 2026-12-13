@@ -137,6 +137,13 @@ describe('Russian Post anonymous tracking', () => {
     Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', isReturned: false });
     expect(parseRussianPost(body, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
       last_status_text: 'Handover permitted' });
+    // So do the notice to the addressee sent and delivered (8.24, 8.25), minutes before the hand-over.
+    body[0]!.trackingItem.trackingHistoryItemList = [row(8, 25, 'Delivery receipt is handed', '2026-03-10T09:44:00.000+03:00'),
+      row(8, 24, 'Delivery receipt is sent', '2026-03-10T09:43:00.000+03:00'), row(8, 2, 'Available for pickup at the Post Office', '2026-03-10T09:41:00.000+03:00')];
+    expect(parseRussianPost(body, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
+      events: [expect.objectContaining({ stage: 'ready_for_pickup', stage_source: 'none' }), expect.objectContaining({ stage: 'ready_for_pickup', stage_source: 'none' }),
+        expect.objectContaining({ stage: 'ready_for_pickup', stage_source: 'carrier_map' })] });
+    for (const code of ['8.24', '8.25']) expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Delivery receipt' }), code).toMatchObject({ kind: 'intentional_gap' });
   });
 
   it('reads the delivery to the addressee (2.1) as the delivery, with the leg before it', () => {

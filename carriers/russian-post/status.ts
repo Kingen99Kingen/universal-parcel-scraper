@@ -38,9 +38,15 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 ]);
 // 2.0 is the hand-over with no attribute, worded "Delivered"; 2.1 is the one to the addressee.
 const DELIVERY = new Set(['2.0', '2.1', '2.6', '2.25', '2.32']);
-// The office allowing the hand-over ("Вручение разрешено"), which the English feed leaves in Russian: not a movement,
-// so it keeps the stage of the scan before it, and the item's arrival for collection or its round follows.
-const NEUTRAL = new Set(['8.52']);
+// Operations that move nothing, so each keeps the stage of the scan before it: the office allowing the hand-over
+// ("Вручение разрешено"), which the English feed leaves in Russian, before the item's arrival for collection or its
+// round; and the notice to the addressee sent and delivered ("Направлено извещение", "Доставлено извещение"), at the
+// office holding the item for collection, minutes before the hand-over.
+const NEUTRAL: ReadonlyMap<string, string> = new Map([
+  ['8.52', 'The office allowing the hand-over, not a movement: it keeps the stage of the scan before it.'],
+  ['8.24', 'The notice to the addressee sent, not a movement: it keeps the stage of the scan before it.'],
+  ['8.25', 'The notice to the addressee delivered, not a movement: it keeps the stage of the scan before it.'],
+]);
 
 /** Whether an operation is no movement and keeps the stage of the scan before it. */
 export const russianPostKeepsStage = (code: string): boolean => NEUTRAL.has(code);
@@ -67,7 +73,7 @@ export function russianPostStage(code: string, wording: string, returnLeg = fals
 export const statusMap: CarrierStatusMap = {
   stage: code => codeStage(code ?? ''),
   gaps: [...[...DELIVERY].map(code => ({ code, note: 'Delivery completes the forward or return leg; the adapter reads it with the preceding return operation.' })),
-    ...[...NEUTRAL].map(code => ({ code, note: 'The office allowing the hand-over, not a movement: it keeps the stage of the scan before it.' }))],
+    ...[...NEUTRAL].map(([code, note]) => ({ code, note }))],
 };
 
 // The English feed gives some acceptance attributes' labels in Russian. Their entries give the English shown instead.

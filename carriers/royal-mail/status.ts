@@ -110,6 +110,7 @@ const UNSTAGED_EVENTS: ReadonlyMap<string, string> = new Map([
   ['EVFNA', 'A booked collection marked as failed by the system: no movement, so the item keeps the stage of the scan before it.'],
   ['EVCNA', 'A booked collection the courier could not make, the item not ready when called for: no movement, so the item keeps the stage of the scan before it.'],
   ['AORXS', 'A redelivery booked after a failed attempt: a notice and no scan, so the item keeps the stage of the scan before it.'],
+  ['ANRXS', 'A redelivery to a neighbour booked during the round: a notice and no scan, so the item keeps the stage of the scan before it.'],
 ]);
 
 /**
