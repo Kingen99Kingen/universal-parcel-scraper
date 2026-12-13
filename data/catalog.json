@@ -10887,6 +10887,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "airmia",
+      "recognitionRank": 112,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://www.airmia.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -10902,7 +10903,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HM\\d{16}$",
+        "confidence": "low"
+      }
+    ]
   },
   "airpak-express": {
     "displayName": "Airpak Express",
@@ -86255,6 +86261,10 @@
       {
         "pattern": "^SZLD\\d{10}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^LD\\d{6}JP$",
+        "confidence": "low"
       }
     ]
   },

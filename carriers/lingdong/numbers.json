@@ -12,6 +12,21 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the waybills Lingdong International's tracker answers. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "LD999980JP",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-13",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "lingdong"
+        ]
+      },
+      "note": "Made-up number in the shape of the LD, six digits and JP waybills Lingdong International's tracker also answers. Its serial sits far beyond the range in use."
     }
   ]
 }

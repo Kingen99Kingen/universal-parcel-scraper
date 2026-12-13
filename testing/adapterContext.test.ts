@@ -696,7 +696,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   bolai: ['TEST0000000001'],
   junya: ['TEST0000000001'],
   meisheng: ['TEST0000000001'],
-  airmia: ['TEST0000000001'],
   kuashisu: ['TEST0000000001'],
   sanmuzi: ['TEST0000000001'],
   weijie: ['TEST0000000001'],

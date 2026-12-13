@@ -22,6 +22,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 112
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -94,5 +97,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "airmia-1",
+      "pattern": "^HM\\d{16}$",
+      "confidence": "low"
+    }
+  ]
 }

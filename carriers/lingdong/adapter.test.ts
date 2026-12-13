@@ -32,6 +32,13 @@ describe('Lingdong International numbers', () => {
     }
   });
 
+  it('offers LD, six digits and JP alone at low confidence, and no other length or country', () => {
+    expect(detectCarrierMatch('LD999980JP')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['lingdong'] });
+    for (const other of ['LD99998JP', 'LD9999980JP', 'LD999980CN', 'LX999980JP', 'LD999980JPX']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('lingdong');
+    }
+  });
+
   it('reads the number out of a link to its tracker', () => {
     expect(parseTrackingInput(`http://tms.lingdong56.com:8082/trackIndex.htm?documentCode=${NUMBER}`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'lingdong' });

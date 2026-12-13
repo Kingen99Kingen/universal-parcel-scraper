@@ -14,9 +14,14 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
   .mockResolvedValueOnce(reply(shared('page-unknown.html').replaceAll('NOTFOUND000001', UNKNOWN)));
 
 describe('Airmia', () => {
-  it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
+  it('takes the forwarder’s names, offers HM and sixteen digits alone, and reads the number out of a link to its tracker', () => {
     for (const name of ['Airmia', '航美供应链', '深圳市航美供应链有限公司']) expect(carrierIdFromName(name), name).toBe('airmia');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('airmia');
+    // Made-up numbers.
+    expect(detectCarrierMatch('HM9999999999999980')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['airmia'] });
+    for (const other of ['HM999999999999998', 'HM99999999999999980', 'HN9999999999999980', 'XHM9999999999999980', 'HM999999999999998X']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('airmia');
+    }
     expect(parseTrackingInput(`http://www.airmia.cn:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'airmia' });
   });

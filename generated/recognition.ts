@@ -18,6 +18,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "acs-courier": 310,
   "aex-paraguay": 937,
   "airmee": 751,
+  "airmia": 112,
   "airpak-express": 776,
   "ait-worldwide": 625,
   "ajex": 812,

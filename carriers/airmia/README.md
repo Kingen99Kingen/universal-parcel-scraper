@@ -16,10 +16,9 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Notes
 
-- No Airmia parcel has been seen. The tenant answers an unknown number with the platform's own
-  no-row reply and bare echo page, which the shared reader reads unchanged; a found record is read
-  in the layout the platform's other tenants give. Its own wordings have not been seen, so the
-  shared wording rules stage the rows they read, and the rest keep no stage.
+- The tenant answers an unknown number with the platform's own no-row reply and bare echo page,
+  which the shared reader reads unchanged; a found record comes in the layout the platform's other
+  tenants give. The shared wording rules stage the rows they read, and the rest keep no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
@@ -27,15 +26,16 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Limitations
 
-- No number shape is known, so a delivery carrier's number in the record is not told from the
-  forwarder's own and no delivery carrier is named.
+- A delivery carrier's number in the record is not told from the forwarder's own, so no delivery
+  carrier is named.
 - No delivery estimate or weight.
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so there is no rule and the corpus
-holds no sample. Detection never offers the carrier: parcels reach it by an explicit carrier or a
-universal provider's carrier name.
+Airmia's waybills are HM, for 航美 (Hangmei), and sixteen digits, the layout a universal provider
+named Airmia for and its tracker then answered. One such waybill is little evidence and no public
+page shows the layout, so `airmia-1` offers the carrier at low confidence and recognition settles it.
+No public number has been found, so the corpus holds a synthetic one.
 
 ## Links
 

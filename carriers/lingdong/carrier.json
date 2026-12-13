@@ -109,6 +109,11 @@
       "id": "lingdong-1",
       "pattern": "^SZLD\\d{10}$",
       "confidence": "high"
+    },
+    {
+      "id": "lingdong-2",
+      "pattern": "^LD\\d{6}JP$",
+      "confidence": "low"
     }
   ]
 }

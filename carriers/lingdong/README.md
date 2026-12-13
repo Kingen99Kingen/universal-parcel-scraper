@@ -63,7 +63,9 @@ delivery tracking number.
 
 Lingdong International's waybills are SZLD and ten digits. The prefix is the forwarder's
 Shenzhen and Lingdong initials and no other carrier issues the layout, so the rule has high
-confidence. No public number has been found, so the corpus holds a synthetic one.
+confidence. The tracker also answers LD, six digits and JP; one such waybill is little evidence,
+so `lingdong-2` offers the carrier for that layout at low confidence and recognition settles it.
+No public number has been found, so the corpus holds synthetic ones.
 
 ## Links
 

@@ -108624,6 +108624,17 @@
     "candidates": []
   },
   {
+    "input": "HM9999999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "airmia"
+    ],
+    "asked": [
+      "airmia"
+    ]
+  },
+  {
     "input": "HMXLE8WF",
     "carrier": "unknown",
     "confidence": "low",
@@ -113025,6 +113036,14 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "LD999980JP",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "lingdong"
+    ]
   },
   {
     "input": "LD999999987FR",
