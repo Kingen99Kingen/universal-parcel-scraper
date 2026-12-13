@@ -91,7 +91,7 @@ describe('shared provider result', () => {
       ['PENDING ENTRY INTO NETWORK', 'registered'],
       ['Origin Distribution Center In', 'in_transit'], ['Origin Distribution Center Out', 'in_transit'], ['Origin Onboard', 'in_transit'],
       ['Package waiting for export declaration', 'in_transit'], ['The package is waiting for the flight to load.', 'in_transit'],
-      ['Freight on Hand', 'in_transit'], ['Consignee Notified. Flight KE0313', 'in_transit'],
+      ['Freight on Hand', 'in_transit'], ['Consignee Notified. Flight KE0313', 'in_transit'], ['Cargo Delivered. Flight KE0313', 'in_transit'],
       ['Site scan', 'in_transit'], ['site scan.', 'in_transit'], ['HUB Storage', 'in_transit'], ['Registered by last mile carrier', 'in_transit'],
       ['Placed in Parcelshop/Parcel locker', 'ready_for_pickup'],
     ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
@@ -100,7 +100,9 @@ describe('shared provider result', () => {
     for (const wording of ['Entry into network', 'Pickup completed', 'Pickup completed by recipient', 'Origin Distribution Center', 'Destination Distribution Center Out',
       'Destination Onboard', 'Package waiting for import declaration', 'The package is waiting for the flight', 'Freight on Hand at destination',
       'Consignee Notified', 'Consignee Notified. Flight', 'Site scan pending', 'HUB Storage fee', 'Registered by carrier', 'Placed in Parcelshop',
-      'Waiting for pick up', 'Shipment picked', 'Order Shipped', 'Last mile label is printed', 'Booked. Flight KE0313']) {
+      'Waiting for pick up', 'Shipment picked', 'Order Shipped', 'Last mile label is printed',
+      // An airline's booking of the forwarder's master bill can come days before the parcel's own label.
+      'Booked. Flight KE0313']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });
     }
   });

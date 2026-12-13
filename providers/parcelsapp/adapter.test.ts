@@ -1189,6 +1189,33 @@ describe('ParcelsApp result parsing', () => {
     expect(rows).toEqual([['2026-12-09T19:21:08.000Z', undefined]]);
   });
 
+  it("reads an airline's air waybill feed as UTC instants and its cargo delivery as an air leg", () => {
+    const icn = 'Incheon Intl (ICN), Seoul, South Korea', hkg = 'Hong Kong Intl (HKG), Hong Kong';
+    const rows = parseParcelsAppResponse({
+      carriers: ['Korean Air Cargo'], originCode: 'KR', destinationCode: 'HK',
+      states: [
+        { date: '2026-12-10T23:14:00Z', status: 'Cargo Delivered. Flight KE0313', carrier: 0, location: hkg },
+        { date: '2026-12-10T18:26:00Z', status: 'Consignee Notified', carrier: 0, location: hkg },
+        { date: '2026-12-10T17:31:00Z', status: 'Arrived. Flight KE0313', carrier: 0, location: hkg },
+        { date: '2026-12-10T13:15:00Z', status: 'Departed. Flight KE0313', carrier: 0, location: icn },
+        { date: '2026-12-10T08:33:00Z', status: 'Received', carrier: 0, location: icn },
+        { date: '2026-12-10T06:39:00Z', status: 'Freight on Hand', carrier: 0, location: icn },
+        { date: '2026-12-01T11:36:00Z', status: 'Booked. Flight KE0313', carrier: 0, location: icn },
+      ],
+    }, number, identity()).events?.map((scan) => [scan.description, scan.time ?? `local ${scan.local_time}`, scan.stage]);
+    // LX Pantos's own departure from Incheon and arrival in Hong Kong are at 13:15Z and 17:31Z: read on Seoul's clock,
+    // the feed's came nine hours before them.
+    expect(rows).toEqual([
+      ['Cargo Delivered. Flight KE0313', '2026-12-10T23:14:00.000Z', 'in_transit'],
+      ['Consignee Notified', '2026-12-10T18:26:00.000Z', 'pending'],
+      ['Arrived. Flight KE0313', '2026-12-10T17:31:00.000Z', 'in_transit'],
+      ['Departed. Flight KE0313', '2026-12-10T13:15:00.000Z', 'in_transit'],
+      ['Received', '2026-12-10T08:33:00.000Z', 'pending'],
+      ['Freight on Hand', '2026-12-10T06:39:00.000Z', 'in_transit'],
+      ['Booked. Flight KE0313', '2026-12-01T11:36:00.000Z', 'pending'],
+    ]);
+  });
+
   it("keeps the wall clock of Albania Post's relays of a foreign post's scans", () => {
     const time = (location: string) => parseParcelsAppResponse({
       carriers: ['Universal Postal Union', 'Albania Post', 'Finland Post'], originCode: 'AL', destinationCode: 'FI',

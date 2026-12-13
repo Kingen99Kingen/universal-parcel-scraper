@@ -1687,6 +1687,17 @@ function postnlStampCopy(payload: Record<string, unknown>, name: unknown, date: 
     && /T\d{2}:\d{2}:(?!00)\d{2}/.test(date) && postnlUtcStampDates(payload).has(date.slice(0, 19));
 }
 
+/** An airline's status for an air waybill as ParcelsApp words it, alone or naming the flight: "Departed. Flight KE0313". */
+const AIRLINE_FEED_STATUS = /^(?:Booked|Freight on Hand|Received|Departed|Arrived|Arrived at Terminal|Consignee Notified|Cargo Delivered)(?:\. Flight [A-Z0-9]{2}\d{1,4}[A-Z]?)?$/;
+/** An airport as that feed names it: its name, its code and its city, with the country abroad. */
+const AIRPORT_PLACE = /^[^,()]+ \([A-Z]{3}\)(?:, [^,()]+){1,2}$/;
+
+/** Whether a state is a row of an airline's air waybill feed: at an airport, in a reply whose feed names its flight. */
+function airlineFeedRow(payload: Record<string, unknown>, state: Record<string, unknown>, status: string): boolean {
+  if (!AIRLINE_FEED_STATUS.test(status.trim()) || typeof state.location !== 'string' || !AIRPORT_PLACE.test(state.location.trim())) return false;
+  return stateStatuses(payload).some((other) => / Flight [A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(other.trim()) && AIRLINE_FEED_STATUS.test(other.trim()));
+}
+
 /** The wording of each state in a reply. */
 function stateStatuses(payload: Record<string, unknown>): string[] {
   return (Array.isArray(payload.states) ? payload.states : []).flatMap((raw: unknown) =>
@@ -1698,6 +1709,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   const name = stateCarrierName(payload, state);
   const key = nameKey(name);
   const carrier = typeof name === 'string' ? carrierIdFromName(name) : undefined;
+  // An airline's feed for a forwarder's air waybill gives its UTC digits: LX Pantos's own departure from Incheon
+  // and arrival in Hong Kong came nine hours after the feed's, read on Seoul's clock, to the minute.
+  if (airlineFeedRow(payload, state, status)) return null;
   if (carrier === 'tnt' && /^\d{9}$/.test(number)) return null;
   // Chronopost gives a partner depot's scan at the depot's wall clock, as its own tracker does (carriers/chronopost).
   const depot = carrier === 'chronopost' ? chronopostDepotZone(scanLocation(name, state.location)) : undefined;

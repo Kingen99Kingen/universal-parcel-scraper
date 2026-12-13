@@ -332,6 +332,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // and the destination post taking the item over ("Item handed over to the local postal authority", Australia
   // Post's INT-2185 as Ship24 relays it without its code).
   if (/deliver(?:ed)? to (?:the )?(?:local carrier|delivery partner|post office|distributor)|delivered by (?:the )?airline/i.test(description)) return 'in_transit';
+  // An airline handing an air waybill's freight to the forwarder at the destination airport ("Cargo Delivered. Flight
+  // KE0313"), hours before the forwarder's own arrival scan there: an air leg, not the parcel's delivery.
+  if (/^cargo delivered\. flight [a-z0-9]{2}\d{1,4}[a-z]?\.?$/i.test(description)) return 'in_transit';
   if (/\bhanded over to (?:the )?local (?:postal (?:authority|operator|service)|carrier|delivery (?:agent|partner))\b/i.test(description)) return 'in_transit';
   // DHL's "Available for pickup shortly", its German "In Kürze in Filiale abholbereit" and "Ready for pickup next business
   // day" are the way to the outlet, as DHL's own map reads them. So is "Forwarding to outlet", its English of
