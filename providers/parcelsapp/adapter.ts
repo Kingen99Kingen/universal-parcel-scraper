@@ -2267,7 +2267,9 @@ function wallClockZones(entries: readonly {
     const known = fitsPlace(entry.known, entry.location);
     return borrowed ? { zone: borrowed, step: 'borrowed' } : known ? { zone: known, step: 'known' }
       : entry.office ? { zone: entry.office, step: 'place' }
-        : entry.fallback ? { zone: entry.fallback, step: 'routing' } : { zone: null, step: 'labeled' };
+        // A scan its known clock puts in the destination takes routing's zone only from that country.
+        : entry.fallback && (!entry.arrival || timeZoneCountry(entry.fallback) === entry.arrival) ? { zone: entry.fallback, step: 'routing' }
+          : { zone: null, step: 'labeled' };
   });
 }
 
