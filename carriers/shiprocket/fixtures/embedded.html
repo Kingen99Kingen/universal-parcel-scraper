@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="title"></title>
+    <meta name="description" id="description" content="">
+    <link rel="stylesheet" href="/post_order/template5/style.css?v=1.00">
+</head>
+<body>
+    <div class="container">
+        <div id="logo"></div>
+        <div class="track_top">
+            <div id="track_top_logo"></div>
+            <p id="track_top_id"></p>
+        </div>
+        <div class="track_btm">
+            <p id="track_btm_status"></p>
+            <p id="track_btm_date"></p>
+        </div>
+        <div id="onlystatus" style="display: none;"></div>
+        <div id="inrstatus" style="display: none;"><h4>Status</h4><p id="inrstatus_status"></p></div>
+        <div class="eddbox" id="eddbox" style="display: none;">
+            <div class="eddbox_inr">
+                <h5 id="eddbox_inr_eddline"></h5>
+                <h4 id="eddbox_inr_day"></h4>
+                <h3 id="eddbox_inr_date"></h3>
+            </div>
+        </div>
+        <div id="trackhistory"></div>
+    </div>
+
+   <script>
+       var isWhatsAppIntent = false
+        // Server-rendered: data injected by Twig, no AJAX needed for initial load
+        var apidata = {"show_pii":0,"new_tracking_flow":0,"is_authenticated":false,"delivery_otp":"","mobile_search_tracking":false,"meta":{"title":"Example Store - Order Tracking - By Shiprocket","description":"Track your Example Store order with Shiprocket."},"url_encoded":"https%3A%2F%2Fshiprocket.co%2Ftracking%2F8320000000005","url":"https:\/\/shiprocket.co\/tracking\/8320000000005","token":"0000000000000000000000000000000000000000000000000000000000000000","brand_id":1,"config":{"asset_base_url":"\/post_order","asset_version":"1.00","is_mobile":false,"api_url":"https:\/\/api.shiprocket.co","demo_order_id":1000000000,"demo_awb":"00000000000000","remove_sr_branding":0},"company":{"logo":"","name":"Example Store","website":"","id":1,"slug":""},"order":{"order_id":"EX-1001","channel_id":1,"base_channel_code":"CS","system_order_id":1000000005,"order_date":"02 Feb 2026","buyer_name":"Synthetic Buyer","buyer_email":"","buyer_phone":"","buyer_phone_hash":"","buyer_address":"1 Example Road","exchange_rate_symbol":"$","shipping_method":"SR","delivery_latitude":"","delivery_longitude":"","customer_pincode":"00000","customer_country":"Exampleland","order_total":"10.00","custom_order_id":"","buyer_phone_modal":""},"shipment_status":18,"shipment_status_text":"In Transit","seller_nps_visible":0,"courier_nps_visible":0,"is_undelivered":0,"is_edd_displayed":1,"show_map":0,"hide_static_map":0,"text_updates":0,"tracking_data":{"track_status":1,"shipment_status":18,"shipment_track":[{"id":1,"awb_code":"8320000000005","courier_company_id":1,"shipment_id":1000000005,"order_id":1000000005,"pickup_date":"2026-02-06 15:24:05","delivered_date":null,"weight":"0.50","packages":1,"current_status":"In Transit","delivered_to":"BUYERVILLE","destination":"BUYERVILLE","consignee_name":"Synthetic Consignee","origin":"Merchantpur","courier_agent_details":null,"courier_name":"SRX Premium","edd":"2026-02-16 00:00:00","pod":"Not Available","pod_status":"OTP Based delivery","rto_delivered_date":"NA"}],"shipment_track_activities":[{"date":"2026-02-12 06:40:00","status":"NA","activity":"Received by carrier","location":"EXAMPLETOWN, NEWYORK, US","sr-status":18,"delivery_time":"2026-02-12 06:40:00","sr-status-label":"IN TRANSIT"},{"date":"2026-02-10 03:15:27","status":"NA","activity":"AWB Handed over to Flight","location":"","sr-status":18,"delivery_time":"2026-02-10 03:15:27","sr-status-label":"IN TRANSIT"},{"date":"2026-02-09 21:50:12","status":"NA","activity":"Connection Aligned","location":"DELHI","sr-status":55,"delivery_time":"2026-02-09 21:50:12","sr-status-label":"CONNECTION ALIGNED"},{"date":"2026-02-09 10:46:30","status":"NA","activity":"Order Arrived at Facility","location":"DELHI","sr-status":48,"delivery_time":"2026-02-09 10:46:30","sr-status-label":"REACHED WAREHOUSE"},{"date":"2026-02-06 15:24:05","status":"NA","activity":"Picked Up","location":"","sr-status":42,"delivery_time":"2026-02-06 15:24:05","sr-status-label":"PICKED UP"},{"activity":"Order Received","date":"2026-02-02 00:00:00"}],"track_url":"https:\/\/shiprocket.co\/tracking\/8320000000005","etd":"2026-02-16 00:00:00","qc_response":{"qc_image":"","qc_failed_reason":""},"shipment_status_text":"In Transit","agent_details":null,"amazon_order":false},"awb":"8320000000005","courier":{"name":"SRX Premium","s3_logo_name":"srx_premium.png","id":1,"logo":"https:\/\/example.com\/srx_premium.png"},"customer_refusal":"","delay_reason":"","is_ups_track":0,"shipment_id":1000000005,"user_ref":null,"ndr_url":"","returns_allowed":false,"template_id":5,"show_banner":false,"ndr_reason":"","is_international":1,"show_rush_edt":0,"whatsapp_comm":{"whatsappShow":false,"whatsappIntent":false},"buyer_phone_pii":"+00-XXXXXX0000","encrypted_userid":"00000000000000000000000000000000","otp_verified_delivery":false,"otp_verified_label":"","allow_exchange":false,"eligible_till":false,"exchange_url":"\/tracking\/8320000000005\/return","return_request_placed":0,"is_return":0,"reverse_pickup_date":"","return_status_msg":"","recaptcha_site_key":"6Lc0000000000000000000000000000000000000","srx_banners":null};
+
+        function callpage(apidata){
+            $('#title').text(apidata?.meta?.title);
+            if(apidata.awb){
+                $('#track_top_id').html('' + apidata?.awb);
+            }
+            var statusHtml = '<span>' + apidata?.tracking_data.shipment_track_activities[0]['activity'] + '</span> ';
+            if(apidata.tracking_data.shipment_track_activities[0]['location']){
+                statusHtml = statusHtml + '| Location: ' + apidata.tracking_data.shipment_track_activities[0]['location'] + ''
+            }
+            $('#track_btm_status').html(statusHtml);
+        }
+
+        $(document).ready(function() {
+            callpage(apidata);
+            if(apidata?.is_edd_displayed == 1){
+                call_edd(apidata);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -8,16 +8,21 @@ Tracked through the tracking page Shiprocket serves for an AWB.
 ## How it works
 
 1. `direct`: one `GET https://shiprocket.co/tracking/{awb}`. It needs no cookie, token, account
-   or browser. The HTML page is the merchant's tracking page: the shipment's status, the
-   courier or service, the AWB, the order's day and the rows newest first, each with an
-   activity, often a place, a day and month, and a twelve-hour clock. While the parcel is not
-   delivered, one `GET https://apiv2.shiprocket.co/pocx/tracking-order-edd/{order id}` follows
-   for the delivery estimate, as the page's script asks for it, by the order id the page holds
-   in a hidden field. An estimate that fails or says nothing leaves the history without one.
+   or browser. The HTML page is the merchant's tracking page. Its inline script declares the
+   shipment as `var apidata = {…};`, JSON that the browser renders: the shipment's AWB, its
+   service, its rows newest first, each with an activity, often a place, and a day with a
+   24-hour clock, and the courier's delivery estimate. Pages that render the rows in their
+   markup instead give the courier or service, the AWB, the order's day and the rows with a day
+   and month and a twelve-hour clock; while the parcel is not delivered, one
+   `GET https://apiv2.shiprocket.co/pocx/tracking-order-edd/{order id}` follows for their
+   delivery estimate, by the order id the page holds in a hidden field. An estimate that fails
+   or says nothing leaves the history without one.
 2. `retry`: one more try when the page's request fails to reach the site or hangs. The first
    try gets half of the budget.
 
-- The page counts only when the AWB it holds and shows is the one asked.
+- The page counts only when the AWB it holds and shows is the one asked. The declared data
+  counts only when it holds one shipment, under the AWB asked; data that does not parse is a
+  changed page.
 - An unknown AWB is HTTP 400 with Shiprocket's "AWB Not Found" page: not found. That page under
   another status, another HTTP 400, a redirect and a missing route are not.
 - A bot check in place of the page is a challenge. The page loads reCAPTCHA for its own buyer
@@ -26,11 +31,12 @@ Tracked through the tracking page Shiprocket serves for an AWB.
 
 ## Notes
 
-- Merchants keep one of two page templates, which label the rows and name the courier in
-  different markup; both are read.
-- The rows name no year and no zone. The order's day, which the page gives with its year,
-  sets the year: rows come after the order. Without it, the year is the latest that puts the
-  row no later than the day after the read. Rows dated after the read are dropped.
+- Pages that render the rows in their markup come in two templates, which label the rows and
+  name the courier differently; both are read.
+- The rows name no zone. Rows in the page's markup name no year either: the order's day, which
+  the page gives with its year, sets it, as rows come after the order. Without it, the year is
+  the latest that puts the row no later than the day after the read. Rows dated after the read
+  are dropped.
 - Shiprocket keeps India's clock: its estimate comes as a date in `Asia/Kolkata`, and its order
   row is written at midnight of the order's day. Rows on India's clock are those of a courier
   that delivers only within India, such as Delhivery or Blue Dart, rows placed in an Indian
@@ -54,8 +60,9 @@ Tracked through the tracking page Shiprocket serves for an AWB.
 - An older shipment's page is an archived view: its last status, the day of that status, its
   service and its AWB, without rows, which only the buyer sees after a code sent to their
   phone. It is read as a summary without history. After about a year the AWB is not found.
-- The merchant, the order's reference and contents, the buyer and the map of the delivery
-  address are never read.
+- The merchant, the order's reference and contents, the buyer, the consignee, the delivery
+  code, the shipment's origin and destination and the map of the delivery address are never
+  read.
 
 ## Limitations
 

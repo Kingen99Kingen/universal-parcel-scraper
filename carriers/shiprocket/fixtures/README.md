@@ -5,8 +5,10 @@ ShiprocketX parcel on its way to the export hub: the order's row at midnight, th
 courier's hubs with their states, Shiprocket's hub rows in Delhi and an unplaced departure.
 `delivered-abroad.html` is a ShiprocketX parcel delivered in the United States: the domestic
 leg, the export hub, a flight, a customs row at midnight, USPS's pre-advice and scans, and an
-order row placed at the buyer's town. `archived.html` is the archived view of an older
-shipment, `not-found.html` the HTTP 400 page for an unknown AWB and `estimate.json` the
-delivery estimate the page asks for.
+order row placed at the buyer's town. `embedded.html` is the page that declares its shipment
+as data for its script to render: a ShiprocketX parcel past the export hub and its flight,
+with the order, buyer and merchant fields the parser must not read. `archived.html` is the
+archived view of an older shipment, `not-found.html` the HTTP 400 page for an unknown AWB and
+`estimate.json` the delivery estimate a page without that data asks for.
 
 AWBs, order ids, merchants, places, tokens and dates are invented.

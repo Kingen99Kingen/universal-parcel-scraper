@@ -23,7 +23,18 @@ const abroad = fixture('delivered-abroad.html');
 const archived = fixture('archived.html');
 const absent = fixture('not-found.html');
 const estimate = fixture('estimate.json');
+const embedded = fixture('embedded.html');
 const edit = (body: string, change: ($: ReturnType<typeof load>) => void) => { const $ = load(body); change($); return $.html(); };
+interface Embedded {
+  awb?: unknown;
+  tracking_data: { shipment_track: Record<string, unknown>[]; shipment_track_activities: Record<string, unknown>[] };
+}
+/** The embedded page with its data changed. */
+const reshape = (change: (data: Embedded) => void) => embedded.replace(/(var apidata = )(\{.*\});/, (_line, head: string, body: string) => {
+  const data = JSON.parse(body) as Embedded;
+  change(data);
+  return `${head}${JSON.stringify(data)};`;
+});
 const page = (body: string, status = 200, headers: Record<string, string> = {}) =>
   new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=UTF-8', ...headers } });
 const json = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'application/json' } });
@@ -211,6 +222,74 @@ describe('Shiprocket tracking page', () => {
     }
   });
 
+  it('reads the shipment the page declares for its script to render, with its estimate', () => {
+    const number = '8320000000005';
+    const { result, orderId } = parseShiprocket(embedded, number, Date.parse('2026-02-14T00:00:00Z'));
+    // The estimate comes with the data: no request for it.
+    expect(orderId).toBeNull();
+    expect(normalizeCarrierResult(result)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'Received by carrier', last_update: null, last_update_local: '2026-02-12T06:40:00', expected_delivery: '2026-02-16',
+      service_name: 'SRX Premium' });
+    expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.location ?? null, event.stage])).toEqual([
+      ['2026-02-12T06:40:00', 'Received by carrier', 'EXAMPLETOWN, NEWYORK, US', 'in_transit'],
+      ['2026-02-10T03:15:27', 'AWB Handed over to Flight', null, 'in_transit'],
+      ['2026-02-09T21:50:12+05:30', 'Connection Aligned', 'DELHI', 'in_transit'],
+      ['2026-02-09T10:46:30+05:30', 'Order Arrived at Facility', 'DELHI', 'in_transit'],
+      ['2026-02-06T15:24:05', 'Picked Up', null, 'accepted'],
+      ['2026-02-02', 'Order Received', null, 'registered'],
+    ]);
+    // The merchant, the order, the buyer, the consignee, the route's ends and the page's tokens are never read.
+    expect(JSON.stringify(result)).not.toMatch(/Example Store|EX-1001|Synthetic|1 Example Road|Exampleland|BUYERVILLE|Merchantpur|OTP|1000000005|0{32}/);
+    // Rows written after the read are not scans yet.
+    expect(parseShiprocket(embedded, number, Date.parse('2026-02-09T10:00:00Z')).result)
+      .toMatchObject({ last_status_text: 'Order Arrived at Facility', events: { length: 3 } });
+  });
+
+  it('keeps India’s clock for every row of a courier within India in the page’s data, and gives a delivery no estimate', () => {
+    const delivered = reshape((data) => {
+      data.tracking_data.shipment_track[0]!.courier_name = 'Delhivery Surface';
+      data.tracking_data.shipment_track_activities.unshift({ date: '2026-02-13 11:06:00', activity: 'Delivered', location: 'Sampleganj_Hub_H (Haryana)' });
+    });
+    const { result } = parseShiprocket(delivered, '8320000000005', Date.parse('2026-02-14T00:00:00Z'));
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-02-13T11:06:00+05:30',
+      delivered_at: '2026-02-13T11:06:00+05:30', expected_delivery: null, service_name: 'Delhivery Surface' });
+    expect(result.events!.filter((event) => !event.time).map((event) => event.local_time)).toEqual(['2026-02-02']);
+  });
+
+  it('counts the page’s data only for its one shipment, the AWB asked', () => {
+    const number = '8320000000005';
+    const other = '8320000000006';
+    expect(() => parseShiprocket(embedded, other, READ_AT)).toThrow(expect.objectContaining({ kind: 'indeterminate', message: expect.stringMatching(/another shipment/) }));
+    for (const change of [
+      (data: Embedded) => { data.tracking_data.shipment_track[0]!.awb_code = other; },
+      (data: Embedded) => { data.tracking_data.shipment_track.push({ ...data.tracking_data.shipment_track[0]!, awb_code: other }); },
+      (data: Embedded) => { data.tracking_data.shipment_track.push({ ...data.tracking_data.shipment_track[0]! }); },
+      (data: Embedded) => { data.tracking_data.shipment_track = []; },
+      (data: Embedded) => { data.awb = other; },
+    ]) {
+      expect(() => parseShiprocket(reshape(change), number, READ_AT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+  });
+
+  it('rejects malformed or changed data in the page', () => {
+    const number = '8320000000005';
+    for (const body of [
+      embedded.replace('var apidata = {', 'var apidata = {"show_pii":,'),
+      embedded.replace(/var apidata = \{.*\};/, 'var apidata = {"tracking_data": {"shipment_track": ['),
+      embedded.replace('var isWhatsAppIntent = false', 'var apidata = {};'),
+      reshape((data) => { Object.assign(data, { tracking_data: undefined }); }),
+      reshape((data) => { Object.assign(data.tracking_data, { shipment_track_activities: 'none' }); }),
+      reshape((data) => { data.tracking_data.shipment_track_activities[0]!.date = '2026-02-30 06:40:00'; }),
+      reshape((data) => { data.tracking_data.shipment_track_activities[0]!.date = '2026-02-12 24:40:00'; }),
+      reshape((data) => { data.tracking_data.shipment_track_activities[0]!.date = '12 Feb 2026'; }),
+      reshape((data) => { data.tracking_data.shipment_track_activities[0]!.activity = ''; }),
+    ]) {
+      expect(() => parseShiprocket(body, number, READ_AT)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+    expect(() => parseShiprocket(reshape((data) => { data.tracking_data.shipment_track_activities = []; }), number, READ_AT))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+  });
+
   it('reads the estimate’s day', () => {
     expect(parseShiprocketEstimate(JSON.parse(estimate))).toBe('2026-01-09');
     for (const payload of [{}, { current_etd_1: null }, { current_etd_1: { date: '' } }, { current_etd_1: { date: '2026-02-30 00:00:00' } }, []]) {
@@ -242,6 +321,15 @@ describe('Shiprocket HTTP adapter', () => {
       await expect(carrier(fetcher).track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
       expect(fetcher).toHaveBeenCalledTimes(2);
     }
+  });
+
+  it('reads a page that declares its shipment in one request, and an unknown AWB still as not found', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(page(embedded));
+    await expect(carrier(fetcher).track({ number: '8320000000005' }))
+      .resolves.toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-02-16', service_name: 'SRX Premium' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await expect(carrier(vi.fn<typeof fetch>().mockResolvedValue(page(embedded))).recognize!('8320000000005')).resolves.toMatchObject({ known: true });
+    await expect(carrier(vi.fn<typeof fetch>().mockResolvedValue(page(absent, 400))).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
   });
 
   it('asks for no estimate without the order’s id', async () => {
