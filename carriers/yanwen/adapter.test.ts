@@ -207,6 +207,10 @@ describe('Yanwen result projection', () => {
     for (const wording of ['CLEARED CUSTOMS', 'Arrived at Destination Airport']) {
       expect(yanwenStatus(wording), wording).toEqual({ status: 'in_transit', stage: 'in_transit' });
     }
+    // USPS taking the parcel over mid-route is a hand-over, not the parcel's acceptance.
+    expect(yanwenStatus('SHIPMENT ACCEPTED BY USPS')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    // Back at the terminal after a missed round: the attempt stands, not a plain arrival.
+    expect(yanwenStatus('Arrived at Terminal Location,Missed Delivery')).toEqual({ status: 'exception', stage: 'failed_attempt' });
     for (const value of ['Z9Z', '00000']) expect(JSON.stringify([result.last_status_text, result.events])).not.toContain(value);
   });
 

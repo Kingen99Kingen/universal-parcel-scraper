@@ -73,6 +73,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.', { status: 'pending', stage: 'registered' }],
   ['Accepted at USPS Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Accepted at USPS Regional Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
+  // USPS taking the parcel over from the line that brought it, relayed in capitals, as DHL eCommerce's map reads it.
+  ['SHIPMENT ACCEPTED BY USPS', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at USPS Regional Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's later facility scans on the way to the delivering office, relayed the same way.
   ['Arrived at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
@@ -211,6 +213,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Received from Prior Carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at Post Office', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at Terminal Location', { status: 'in_transit', stage: 'in_transit' }],
+  // The truck back at its terminal hours after its attempt failed, written without a space after the comma: the
+  // missed delivery stands until the next round.
+  ['Arrived at Terminal Location,Missed Delivery', { status: 'exception', stage: 'failed_attempt' }],
   ['En Route to Delivery Location', { status: 'in_transit', stage: 'in_transit' }],
   ['Loaded on Truck', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // A leg into Turkey, each line a scan in plain words and the postal event it records, from the dispatch

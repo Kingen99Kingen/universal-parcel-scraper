@@ -355,6 +355,14 @@
       "note": "Relayed from USPS after Yanwen hands the parcel over; Yanwen's pickup scan is the acceptance."
     },
     {
+      "wording": "SHIPMENT ACCEPTED BY USPS",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-12",
+      "note": "USPS taking the parcel over mid-route, the US last mile's acceptance after Yanwen's own pickup: a hand-over on the way, not the parcel's acceptance."
+    },
+    {
       "wording": "Arrived at USPS Regional Origin Facility",
       "language": "en",
       "stage": "in_transit",
@@ -975,6 +983,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
       "note": "The delivering carrier's terminal scans."
+    },
+    {
+      "wording": "Arrived at Terminal Location,Missed Delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "The delivering carrier's truck back at its terminal two hours after its attempt failed, written without a space after the comma: the missed delivery stands until the next round."
     },
     {
       "wording": "En Route to Delivery Location",
