@@ -27,7 +27,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "dpd-uk"
         ]
       },
       "note": "The number kuaidi100's NZT Logistics page gives as the example to type. NZT's tracker answers it with a parcel in transit."
