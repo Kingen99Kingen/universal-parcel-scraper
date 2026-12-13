@@ -69,8 +69,9 @@ Recognition asks Post Haste about them, as above. A container number's layout, w
 Haste's tracker followed to delivery, makes Post Haste a low-confidence candidate in New Zealand
 too (`post-haste-2`), listed first since every such number the app tracked was Post Haste's, with
 Purolator and TNT Australia, whose three letters and nine digits it shares, kept as candidates.
-Recognition asks Post Haste about it first, except for lookups from another country; Freightways
-Global's guest route does not take it.
+Recognition asks Post Haste about it first and [Freightways Global](../freightways-global/README.md),
+whose page reads such import labels before they reach New Zealand, after it. A lookup from
+another country asks neither.
 
 ## Links
 

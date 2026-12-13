@@ -9,7 +9,7 @@ keeps detection of those labels, and recognition does not ask about them.
 Imports labelled for Post Haste, `PHC` and nine digits, are read from the day the label is allocated
 abroad, before the page shows a forwarding marker or a customs leg, and through Post Haste's delivery.
 Post Haste's own lookup knows them only once they reach New Zealand, so recognition asks Post Haste
-first and this page after it. Both are asked last about a lookup from another country. Recognition
+first and this page after it. A lookup from another country asks neither. Recognition
 reads a search that finds no shipment as unknown.
 
 All history rows are read, including the hidden parcel-detail rows used for identity checks.
