@@ -28,7 +28,10 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   translation; [status.ts](status.ts) reads the step when the whole row is not in the map. The
   day is still to come, so such a row shows the English of its step alone, the `english` of its
   entry in [statuses.json](statuses.json); a row stored with the day is taken over by it at the
-  same instant and place ([identity.ts](identity.ts)).
+  same instant and place ([identity.ts](identity.ts)). China Post's scans, relayed in Chinese when
+  the parcel goes by post, show the English China Post's adapter gives them, without the office an
+  arrival or a departure names, which the row's place keeps, and take over their rows stored in
+  Chinese the same way.
   `货物已交机场` is a hand-over to the airport and stays in transit, though its translation
   reads "delivered".
 - Other rows end with their English after a semicolon, and the map reads that English where the

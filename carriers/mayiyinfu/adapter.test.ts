@@ -8,7 +8,8 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, MayiyinfuTracker } from './adapter.js';
 import { MAYIYINFU_ORIGIN, parseMayiyinfuPage, parseMayiyinfuTrack } from './parser.js';
-import { statusMap } from './status.js';
+import { sameInstantIdentityPolicy } from './identity.js';
+import { mayiyinfuEnglish, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import carrier from './carrier.json' with { type: 'json' };
 
@@ -210,5 +211,23 @@ describe('Mayi Yinfu tracking adapter', () => {
     expect(carrier.portal.url).toBe('http://www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
     expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'mayiyinfu', confidence: 'high' });
+  });
+
+  it('shows China Post\'s English for the scans it relays in Chinese, and takes over their rows stored in Chinese', () => {
+    const english = (wording: string) => mayiyinfuEnglish(null, normalizeStatusWording(wording));
+    expect(english('中国邮政已收取邮件')).toBe('China Post has received the mail');
+    expect(english('邮件离开【示例处理中心】，正在发往下一站')).toBe('Departed for the next stop');
+    expect(english('邮件到达【示例处理中心】')).toBe('Arrival');
+    expect(english('送交出口海关')).toBe('Presented to export customs');
+    expect(english('航空公司启运')).toBe('Airline departure');
+    // Mayi Yinfu's own rows, which its map reads, keep their words and their templates.
+    expect(english('已入库,到达收货点')).toBeUndefined();
+    expect(english('货物电子信息已经收到')).toBeUndefined();
+    const scan = (description: string, location = '示例市') => ({ stage: 'in_transit', description, location, providerCode: '' });
+    const matches = sameInstantIdentityPolicy.matches!;
+    expect(matches(scan('Arrival'), scan('邮件到达【示例处理中心】'))).toBe(true);
+    expect(matches(scan('Presented to export customs', ''), scan('送交出口海关', ''))).toBe(true);
+    expect(matches(scan('Arrival'), scan('邮件离开【示例处理中心】'))).toBe(false);
+    expect(matches(scan('Arrival', '别的市'), scan('邮件到达【示例处理中心】'))).toBe(false);
   });
 });

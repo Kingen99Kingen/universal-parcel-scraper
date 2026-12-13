@@ -1,7 +1,7 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { chinaPostRelayedStage } from '../china-post/status.js';
+import { chinaPostDestinationStage, chinaPostEnglish, chinaPostRelayedStage } from '../china-post/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -41,12 +41,17 @@ export function mayiyinfuStage(_code: string | null, wording: string): Stage | u
 }
 
 /**
- * The English a flight row shows, by its `normalizeStatusWording` wording: its
- * step's, without the day it expects, which is still to come.
+ * The English a row shows, by its `normalizeStatusWording` wording: a flight
+ * row's step's, without the day it expects, which is still to come, or, for
+ * one of China Post's scans relayed in Chinese that Mayi Yinfu's map does not
+ * read itself, the English China Post's adapter shows, which leaves out the
+ * office an arrival or a departure names: the row's place names it.
  */
 export function mayiyinfuEnglish(_code: string | null, wording: string): string | undefined {
   const step = EXPECTED_DAY.exec(wording)?.[1];
-  return step ? WORDINGS.english(step) : undefined;
+  if (step) return WORDINGS.english(step);
+  return /\p{Script=Han}/u.test(wording) && WORDINGS.stage(wording) === undefined
+    && (chinaPostRelayedStage(wording) || chinaPostDestinationStage(wording)) ? chinaPostEnglish(wording) : undefined;
 }
 
 export const statusMap: CarrierStatusMap = {
