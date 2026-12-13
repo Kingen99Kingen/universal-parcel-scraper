@@ -1,8 +1,8 @@
 # SYD Express
 
 SYD Express (速邮达物流, 深圳市速邮达物流有限公司) is a Shenzhen forwarder selling postal small-parcel
-lines and express services. Its site is suyd56.com; 速邮达 on suyoda.cn is a different company, so
-the bare name is not an alias.
+lines and express services. Its site is suyd56.com. [Suyoda](../suyoda/README.md) on suyoda.cn, a
+different company, has the same Chinese name, so a provider writing only 速邮达 names neither.
 
 ## How it works
 

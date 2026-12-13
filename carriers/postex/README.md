@@ -1,8 +1,9 @@
 # PostEx
 
 PostEx is a Pakistani courier for online shops. It picks orders up from the merchant, carries
-them between its hubs and delivers them cash on delivery. It took over Call Courier, whose
-tracking page now leads to PostEx. Tracked through the lookup its tracking page makes.
+them between its hubs and delivers them cash on delivery. It took over
+[Call Courier](../callcourier/README.md), whose tracking page now leads to PostEx. Tracked through
+the lookup its tracking page makes.
 
 ## How it works
 
