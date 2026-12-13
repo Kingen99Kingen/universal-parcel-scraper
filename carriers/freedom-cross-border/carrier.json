@@ -21,17 +21,46 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "freedom-cross-border",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number"
+  ],
   "portal": {
     "searchUrl": "https://tracking.nextsls.com/trace?app=602f80023aff9771f11b020c",
     "canaryUrl": "https://www.freedomscm.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "customer_reference",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
   },
   "links": [],
   "detection": []

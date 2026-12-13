@@ -991,6 +991,7 @@ import { adapter as foxpost } from '../carriers/foxpost/adapter.js';
 import { adapter as fozPost } from '../carriers/foz-post/adapter.js';
 import { adapter as fpsAustralia } from '../carriers/fps-australia/adapter.js';
 import { adapter as franchExpress } from '../carriers/franch-express/adapter.js';
+import { adapter as freedomCrossBorder } from '../carriers/freedom-cross-border/adapter.js';
 import { adapter as freewayCouriers } from '../carriers/freeway-couriers/adapter.js';
 import { adapter as freightClub } from '../carriers/freight-club/adapter.js';
 import { adapter as freightInnovations } from '../carriers/freight-innovations/adapter.js';
@@ -1163,6 +1164,7 @@ import { adapter as haohaiFreight } from '../carriers/haohai-freight/adapter.js'
 import { adapter as haohangYuntong } from '../carriers/haohang-yuntong/adapter.js';
 import { adapter as haohuiLogistics } from '../carriers/haohui-logistics/adapter.js';
 import { adapter as haokangwl } from '../carriers/haokangwl/adapter.js';
+import { adapter as haotuInternational } from '../carriers/haotu-international/adapter.js';
 import { adapter as haoxiangInternational } from '../carriers/haoxiang-international/adapter.js';
 import { adapter as haoyao } from '../carriers/haoyao/adapter.js';
 import { adapter as haoyu } from '../carriers/haoyu/adapter.js';
@@ -1514,6 +1516,7 @@ import { adapter as jitsu } from '../carriers/jitsu/adapter.js';
 import { adapter as jituFreight } from '../carriers/jitu-freight/adapter.js';
 import { adapter as jiudingtong } from '../carriers/jiudingtong/adapter.js';
 import { adapter as jiujiangInternational } from '../carriers/jiujiang-international/adapter.js';
+import { adapter as jiuweiInternational } from '../carriers/jiuwei-international/adapter.js';
 import { adapter as jiuyouLogistics } from '../carriers/jiuyou-logistics/adapter.js';
 import { adapter as jiyuanScm } from '../carriers/jiyuan-scm/adapter.js';
 import { adapter as jiyunQixing } from '../carriers/jiyun-qixing/adapter.js';
@@ -1652,6 +1655,7 @@ import { adapter as lcaInternational } from '../carriers/lca-international/adapt
 import { adapter as ldlog } from '../carriers/ldlog/adapter.js';
 import { adapter as leanda } from '../carriers/leanda/adapter.js';
 import { adapter as ledaExpress } from '../carriers/leda-express/adapter.js';
+import { adapter as legx } from '../carriers/legx/adapter.js';
 import { adapter as leiriLogistica } from '../carriers/leiri-logistica/adapter.js';
 import { adapter as leiyiInternational } from '../carriers/leiyi-international/adapter.js';
 import { adapter as leiyuInternational } from '../carriers/leiyu-international/adapter.js';
@@ -3023,6 +3027,7 @@ import { adapter as xinyan } from '../carriers/xinyan/adapter.js';
 import { adapter as xinyongInternational } from '../carriers/xinyong-international/adapter.js';
 import { adapter as xinyongheng } from '../carriers/xinyongheng/adapter.js';
 import { adapter as xinyuanda } from '../carriers/xinyuanda/adapter.js';
+import { adapter as xinyuanfa } from '../carriers/xinyuanfa/adapter.js';
 import { adapter as xinyunInternational } from '../carriers/xinyun-international/adapter.js';
 import { adapter as xiongda } from '../carriers/xiongda/adapter.js';
 import { adapter as xizhiwang } from '../carriers/xizhiwang/adapter.js';
@@ -3046,6 +3051,7 @@ import { adapter as xuanfeng } from '../carriers/xuanfeng/adapter.js';
 import { adapter as xuanlongxiang } from '../carriers/xuanlongxiang/adapter.js';
 import { adapter as xunTianInternational } from '../carriers/xun-tian-international/adapter.js';
 import { adapter as xunjingInternational } from '../carriers/xunjing-international/adapter.js';
+import { adapter as xunyueLogistics } from '../carriers/xunyue-logistics/adapter.js';
 import { adapter as xushengchen } from '../carriers/xushengchen/adapter.js';
 import { adapter as xuxindaInternational } from '../carriers/xuxinda-international/adapter.js';
 import { adapter as xwwt } from '../carriers/xwwt/adapter.js';
@@ -4283,6 +4289,7 @@ export const REGISTRY: RegistryDefinition = {
     "foz-post": fozPost,
     "fps-australia": fpsAustralia,
     "franch-express": franchExpress,
+    "freedom-cross-border": freedomCrossBorder,
     "freeway-couriers": freewayCouriers,
     "freight-club": freightClub,
     "freight-innovations": freightInnovations,
@@ -4455,6 +4462,7 @@ export const REGISTRY: RegistryDefinition = {
     "haohang-yuntong": haohangYuntong,
     "haohui-logistics": haohuiLogistics,
     "haokangwl": haokangwl,
+    "haotu-international": haotuInternational,
     "haoxiang-international": haoxiangInternational,
     "haoyao": haoyao,
     "haoyu": haoyu,
@@ -4806,6 +4814,7 @@ export const REGISTRY: RegistryDefinition = {
     "jitu-freight": jituFreight,
     "jiudingtong": jiudingtong,
     "jiujiang-international": jiujiangInternational,
+    "jiuwei-international": jiuweiInternational,
     "jiuyou-logistics": jiuyouLogistics,
     "jiyuan-scm": jiyuanScm,
     "jiyun-qixing": jiyunQixing,
@@ -4944,6 +4953,7 @@ export const REGISTRY: RegistryDefinition = {
     "ldlog": ldlog,
     "leanda": leanda,
     "leda-express": ledaExpress,
+    "legx": legx,
     "leiri-logistica": leiriLogistica,
     "leiyi-international": leiyiInternational,
     "leiyu-international": leiyuInternational,
@@ -6315,6 +6325,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinyong-international": xinyongInternational,
     "xinyongheng": xinyongheng,
     "xinyuanda": xinyuanda,
+    "xinyuanfa": xinyuanfa,
     "xinyun-international": xinyunInternational,
     "xiongda": xiongda,
     "xizhiwang": xizhiwang,
@@ -6338,6 +6349,7 @@ export const REGISTRY: RegistryDefinition = {
     "xuanlongxiang": xuanlongxiang,
     "xun-tian-international": xunTianInternational,
     "xunjing-international": xunjingInternational,
+    "xunyue-logistics": xunyueLogistics,
     "xushengchen": xushengchen,
     "xuxinda-international": xuxindaInternational,
     "xwwt": xwwt,
@@ -8257,7 +8269,7 @@ export const REGISTRY: RegistryDefinition = {
     "franch-express": "franch-express",
     "frayun": "universal",
     "freaky-quick-logistics": "universal",
-    "freedom-cross-border": "universal",
+    "freedom-cross-border": "freedom-cross-border",
     "freeway-couriers": "freeway-couriers",
     "freight-club": "freight-club",
     "freight-innovations": "freight-innovations",
@@ -8543,7 +8555,7 @@ export const REGISTRY: RegistryDefinition = {
     "haohang-yuntong": "haohang-yuntong",
     "haohui-logistics": "haohui-logistics",
     "haokangwl": "haokangwl",
-    "haotu-international": "universal",
+    "haotu-international": "haotu-international",
     "haoxiang-international": "haoxiang-international",
     "haoyao": "haoyao",
     "haoyouyi": "universal",
@@ -9078,7 +9090,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiudingtong": "jiudingtong",
     "jiufang": "universal",
     "jiujiang-international": "jiujiang-international",
-    "jiuwei-international": "universal",
+    "jiuwei-international": "jiuwei-international",
     "jiuye-supply-chain": "universal",
     "jiuyou-logistics": "jiuyou-logistics",
     "jiuzeyuan": "universal",
@@ -9341,7 +9353,7 @@ export const REGISTRY: RegistryDefinition = {
     "leanda": "leanda",
     "leda-express": "leda-express",
     "legion-express": "universal",
-    "legx": "universal",
+    "legx": "legx",
     "leiri-logistica": "leiri-logistica",
     "leisheng-international": "universal",
     "leiyi-international": "leiyi-international",
@@ -11683,7 +11695,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinyong-international": "xinyong-international",
     "xinyongheng": "xinyongheng",
     "xinyuanda": "xinyuanda",
-    "xinyuanfa": "universal",
+    "xinyuanfa": "xinyuanfa",
     "xinyun-international": "xinyun-international",
     "xiongbuy": "universal",
     "xiongda": "xiongda",
@@ -11722,7 +11734,7 @@ export const REGISTRY: RegistryDefinition = {
     "xun-tian-international": "xun-tian-international",
     "xunhe": "universal",
     "xunjing-international": "xunjing-international",
-    "xunyue-logistics": "universal",
+    "xunyue-logistics": "xunyue-logistics",
     "xushengchen": "xushengchen",
     "xuxinda-international": "xuxinda-international",
     "xwwt": "xwwt",

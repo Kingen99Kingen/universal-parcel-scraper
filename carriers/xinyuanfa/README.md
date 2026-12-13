@@ -1,18 +1,50 @@
 # Xinyuanfa International Logistics
 
-Xinyuanfa International Logistics parcels use enabled universal providers. There is no dedicated adapter.
-
 Xinyuanfa International Logistics (鑫源发国际物流) is a Pearl River Delta forwarder selling air and sea freight, special lines to Southeast Asia, the Middle East, the United States and Europe, international express, China-Europe rail and overseas warehouse fulfilment. 17TRACK lists it as SZXYF, with its site, www.xyffai.com.
+
+## How it works
+
+Its tracker is its page on NextSLS's shared trace tracker
+(`tracking.nextsls.com/trace?app=65112be873f0423ff313ef1f`), over HTTPS, read by the shared client in
+[nextsls.ts](../hosto/nextsls.ts) with this carrier's `app` id. The tracking page on its site embeds this page.
+
+1. `direct`: the page's lookup, `GET /rest/trace/tracking/lists?app=65112be873f0423ff313ef1f&number=<number>`, which
+   answers JSON for a shipment id, the client's reference or the delivery carrier's number. No account,
+   key, CAPTCHA or browser is needed.
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+The tracker answers a number this `app` id does not know with the same generic failure
+("抱歉！操作失败，请重新操作。") as a lookup that fails, so that answer is inconclusive, never a missing
+parcel. Another forwarder's shipment on the same host gets that failure too.
+
+## Notes
+
+- Rows keep their wall clocks with no instant, as the platform gives no zone; a row the forwarder
+  dates at 00:00:00 keeps its day alone. The platform's own rows (the order booked, a hub taking the
+  goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
+  forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
+  stage.
+- The weekly canary probes its site.
+
+## Limitations
+
+- No Xinyuanfa International Logistics parcel has been seen found, and its own wordings have not been seen: the
+  found reply is read in the layout another forwarder's page on the platform gives in a public archived reply. The
+  live check covers the lookup and the generic failure.
+- The result names no delivery carrier, and the destination is not read: the platform gives the
+  country's Chinese name.
 
 ## Numbers
 
-Its tracking page offers demonstration numbers of three letters and five digits, but no page shows them to be real waybills, so there is no rule.
+Its tracking page offers demonstration numbers of three letters and five digits, but no page shows them to be real
+waybills, so there is no rule: detection never offers the carrier, and parcels reach it by an explicit carrier or a
+universal provider's carrier name.
 
-## Why there is no adapter
+## Links
 
-Its tracking page embeds its NextSLS trace app, but no public page shows one of its real numbers, so no reply has been seen.
+The NextSLS tracking page takes the number in its form, so no address is used as a template.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `XINYUANFA_TRACKING_NUMBER` (and `XINYUANFA_UNKNOWN_NUMBER` for the generic failure) outside the repository and
+run `npm run test:carriers:live -- carriers/xinyuanfa`.

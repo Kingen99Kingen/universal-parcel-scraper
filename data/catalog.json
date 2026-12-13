@@ -53809,7 +53809,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "freedom-cross-border",
+      "localClocks": true
     },
     "canaryUrl": "https://www.freedomscm.com/",
     "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=602f80023aff9771f11b020c",
@@ -61992,11 +61993,24 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "haotu-international",
+      "localClocks": true
     },
     "canaryUrl": "https://www.haotuguojiwuliu.com/",
+    "trackingUrlTemplate": "https://haotu.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://haotu.kingtrans.net/WebTrack",
     "helpUrl": "https://www.haotuguojiwuliu.com/p-contact.html",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "haotu.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "haoxiang-international": {
@@ -77110,10 +77124,21 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jiuwei-international",
+      "localClocks": true
     },
     "canaryUrl": "https://www.jwgj.ltd/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "jwgj.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jiuye-supply-chain": {
@@ -84329,12 +84354,24 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "legx",
+      "localClocks": true
     },
     "canaryUrl": "https://www.lgexp.cn/",
-    "trackingSearchUrl": "https://www.lgexp.cn/tracking",
+    "trackingUrlTemplate": "https://lgexp.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://lgexp.ollogistic.com/tracking",
     "helpUrl": "https://www.lgexp.cn/contact",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "lgexp.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "leiri-logistica": {
@@ -150316,7 +150353,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xinyuanfa",
+      "localClocks": true
     },
     "canaryUrl": "https://www.xyffai.com/",
     "trackingSearchUrl": "https://www.xyffai.com/tracking.html",
@@ -151401,7 +151439,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xunyue-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://www.xylogistics.ltd/",
     "trackingSearchUrl": "https://xunyue.hk.nextsls.com/tracking/app",
