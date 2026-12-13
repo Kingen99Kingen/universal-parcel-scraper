@@ -42,3 +42,5 @@ ba26a01082119110d4f43ca5f8bc02aca482675d:carriers/union-express/adapter.test.ts:
 42df9a1f30b6b26d294741b60aedb23b6fed8ddf:carriers/servipost/adapter.test.ts:generic-api-key:73
 # Certipostal's FivePostal API hostname, not a key.
 21bb1f28e285f12cf8164d91bf1f3c5a0c2f79f4:carriers/certipostal/adapter.ts:generic-api-key:7
+# A synthetic Shopify order token in the Shopify order pages test.
+33ef82761e29b378713ab11285330f083a44a478:core/shopLinks/shopify.test.ts:generic-api-key:8

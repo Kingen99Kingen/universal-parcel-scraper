@@ -5,7 +5,7 @@ import { shopifyReplyParcels } from './shopify.js';
 // Synthetic: a shop's domain, Shopify shop id and order token, in the shapes Shopify's order emails link.
 const SHOP = 'https://www.example-shop.it';
 const ID = '12345678901';
-const TOKEN = '0123456789abcdef0123456789abcdef';
+const TOKEN = 'f0'.repeat(16);
 const LINK = `${SHOP}/${ID}/orders/${TOKEN}/authenticate?key=shcct_synthetic`;
 const ACCOUNT = `https://shopify.com/${ID}/account`;
 const UPS = '1Z999AA10123456784';
