@@ -46,7 +46,7 @@ import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTim
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { categoryKey, postNLCode, postNLDomesticNotice, postNLDomesticStage, postNLStatus } from './status.js';
+import { categoryKey, postNLCode, postNLDomesticNotice, postNLDomesticStage, postNLLockerReminder, postNLStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 /** Stages that show the parcel has moved. */
@@ -438,8 +438,10 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}),
     };
   });
-  // `isDelivered` decides: the phase already reads delivered while a parcel waits at a pick-up point.
-  const current: ClassifiedWording | null = delivered ? { stage: 'delivered', source: 'carrier_map' } : latest.classified;
+  // `isDelivered` decides: the phase already reads delivered while a parcel waits at a pick-up point. A reminder of a
+  // parcel waiting in a locker keeps the stage of the scan before it.
+  const standing = newest(scans.filter((scan) => !postNLLockerReminder(scan.description))) ?? latest;
+  const current: ClassifiedWording | null = delivered ? { stage: 'delivered', source: 'carrier_map' } : standing.classified;
   const settled = delivered || collo.isAtRetailLocation === true
     || (current !== null && ['delivered', 'ready_for_pickup', 'returned'].includes(current.stage));
   return {

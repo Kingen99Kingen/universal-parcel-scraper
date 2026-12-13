@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RateLimitedError, retryAfterMsOf } from '../../core/errors/index.js';
 import { noHistoryHandoff } from '../../core/catalog/handoff.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, fetchPostNL, parsePostNLDomesticResponse, parsePostNLTrackingResponse, PostNLTracker } from './adapter.js';
@@ -869,6 +870,21 @@ describe('PostNL domestic tracker', () => {
       { observationDate: '2026-05-11T16:00:00+02:00', observationCode: 'C02', description: 'Scanned at PostNL self-service point' },
     ] })), barcode);
     expect(dropped.events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted']);
+  });
+
+  it("keeps a parcel locker's reminder to collect the parcel at the stage of the scan before it", () => {
+    const result = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 4, message: 'Synthetic phase' }, observations: [
+      { observationDate: '2026-05-12T17:20:00+02:00', observationCode: 'A27', description: 'Notifications: reminder 5 hours in parcel locker' },
+      { observationDate: '2026-05-12T12:20:00+02:00', observationCode: 'J23', description: 'Shipment can be collected at the parcel locker' },
+      { observationDate: '2026-05-11T22:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+    ] })), barcode);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Notifications: reminder 5 hours in parcel locker', expected_delivery: null });
+    expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([['A27', undefined], ['J23', 'ready_for_pickup'], ['B01', 'accepted']]);
+    for (const hours of ['5 hours', '24 hours', '1 hour']) {
+      expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: 'A27', description: `Notifications: reminder ${hours} in parcel locker` }))
+        .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
+    expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: '1/transit', description: 'Notifications: reminder 5 hours in parcel locker' }).kind).not.toBe('intentional_gap');
   });
 
   it('reads PostNL acceptance by its status number, as a universal provider rewords it', () => {

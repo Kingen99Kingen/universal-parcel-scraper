@@ -156,6 +156,15 @@ export function postNLDomesticNotice(description: string): boolean {
  */
 const PIOS_NOTE = "PostNL's PIOS notice (observation code A04), in the second of its receipt of the parcel: it names no step, so it keeps the stage of the scan before it.";
 
+// The domestic tracker's reminder (observation code A27) that the parcel still waits in a parcel locker, hours after it was put there.
+const LOCKER_REMINDER = /^notifications: reminder \d{1,3} hours? in parcel locker$/;
+const LOCKER_REMINDER_NOTE = "PostNL's reminder to the recipient (observation code A27) that the parcel still waits in a parcel locker: not a scan, so it keeps the stage of the scan before it.";
+
+/** Whether a domestic tracker observation is the reminder of a parcel waiting in a locker, which the summary passes over. */
+export function postNLLockerReminder(description: string): boolean {
+  return LOCKER_REMINDER.test(labelKey(description));
+}
+
 /**
  * International item scans a universal provider relays without their category, lowercase without
  * final punctuation: statuses 3070, 8, 101 and 3178, which the Transit category stages, and 134,
@@ -204,6 +213,10 @@ export const statusMap: CarrierStatusMap = {
   },
   gaps: [],
   // A domestic label, so by its wording whatever observation code it comes with, as the map reads those.
-  gapNote: (code, wording) => !code?.includes('/') && labelKey(wording) === 'pios notice' ? PIOS_NOTE : undefined,
+  gapNote: (code, wording) => {
+    if (code?.includes('/')) return undefined;
+    if (labelKey(wording) === 'pios notice') return PIOS_NOTE;
+    return postNLLockerReminder(wording) ? LOCKER_REMINDER_NOTE : undefined;
+  },
   wholeWording: true,
 };
