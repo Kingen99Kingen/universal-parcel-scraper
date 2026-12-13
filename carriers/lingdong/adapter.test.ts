@@ -295,6 +295,16 @@ describe('Lingdong International tracking adapter', () => {
     for (const description of ['包裹已抵达机场报关中(中文:包裹已抵达机场报关中)', '包裹已交航等待起飞(中文:包裹已交航等待起飞)', '包裹已经起飞(中文:包裹已经起飞)']) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The line's own English: its export declaration is on the way, its flight's estimated departure and landing on its day
+    // with a question mark in it are forecasts, and the flight's take-off on that day is a scan.
+    for (const [description, stage] of [['Domestic customs clearance in progress.', 'in_transit'], ['The package has been picked up', 'accepted'],
+      ['The flight has departed Dec? 10.', 'in_transit'], ['The flight has departed Jan? 3.', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    for (const description of ['Flight ETD Dec? 10.', 'Flight ETA Dec? 10.', 'Flight ETD Jan? 3.']) {
+      expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    }
     expect(carrier.portal.url).toBe('http://tms.lingdong56.com:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
