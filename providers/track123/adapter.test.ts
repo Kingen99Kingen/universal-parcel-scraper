@@ -154,6 +154,26 @@ describe('Track123 public courier history', () => {
     expect(parseTrack123Response({ ...china(arrived), data: { landWaybillLists: [{ ...china(arrived).data.landWaybillLists[0]!, localProviderCode: 'fedex' }] } },
       NUMBER).events).toMatchObject([{ time: '2026-01-08T00:47:00.000Z' }]);
   });
+  it("shows China Post's labels in English, staged as the Chinese was, placed by their 【】 where no place is given", () => {
+    const reply = (code: string) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: code,
+      localProviderEnName: 'Sample', querying: false, nodeStatus: 'NORMAL_QUERY',
+      localDetails: ([['2026-01-06 09:00:00', '货物电子信息已经收到', ''], ['2026-01-05 18:00:00', '启运【香港】', ''],
+        ['2026-01-05 14:16:00', '送交出口海关', '示例市'], ['2026-01-05 10:00:00', '邮件离开【示例中心】，正在发往下一站', '示例市'],
+        ['2026-01-04 10:00:00', '中国邮政已收取邮件', '示例市']] as const).map(([eventTime, eventDetail, address]) => ({ trackingNo: NUMBER,
+        eventTime, timezone: '+08:00', eventDetail, address })) }] } });
+    const read = (code: string) => parseTrack123Response(reply(code), NUMBER, code, Date.parse('2026-02-01T00:00:00Z')).events!
+      .map(({ description, location, stage }) => [description, location ?? null, stage]);
+    expect(read('china-post')).toEqual([
+      ['货物电子信息已经收到', null, 'registered'],
+      ['Departure', '香港', 'in_transit'],
+      ['Presented to export customs', '示例市', 'customs'],
+      ['Departed for the next stop', '示例市', 'in_transit'],
+      ['China Post has received the mail', '示例市', 'accepted'],
+    ]);
+    // Another courier's rows in the same words keep them.
+    expect(read('fedex').map(([description]) => description)).toEqual(
+      ['货物电子信息已经收到', '启运【香港】', '送交出口海关', '邮件离开【示例中心】，正在发往下一站', '中国邮政已收取邮件']);
+  });
   it('is opt-in, and asked only about the carrier the lookup is for when its courier page is listed', () => {
     expect(universalPlan({ carriers: ['fedex'], trackingNumber: NUMBER }).sources).not.toContain('Track123');
     expect(universalPlan({ carriers: ['fedex'], trackingNumber: NUMBER, enableTrack123: true }).sources).toContain('Track123');

@@ -5,7 +5,7 @@ import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
-import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
+import { chinaPostCountry, chinaPostDestinationRows, chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
 import { CORREOS_HOME_ZONE, correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
@@ -131,8 +131,15 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
     const chosen = zone ? firstOccurrence(DateTime.fromISO(wall, { zone })).toFormat('ZZ') : home === null || placed === null ? null : given;
     const offset = chosen && DateTime.fromISO(wall + chosen, { setZone: true }).toMillis() > readAt + CLOCK_SKEW_MS ? null : chosen;
     const event = localEvent(offset ? wall + offset : wall, text(raw.eventDetail) || text(raw.desc));
-    if (event) events.push({ ...event, local_time: wall, ...(placed && offset ? { time_zone: placed.zone, time_zone_basis: placed.basis } : {}),
-      ...(place(raw.address) ? { location: place(raw.address) } : {}) });
+    if (!event) continue;
+    // China Post words its labels in Chinese only: they show in English where it is known, staged as the Chinese was,
+    // with the place left to the location, or taken from the label's 【】 where none is given, as 17TRACK's and
+    // ParcelsApp's copies of them are.
+    const label = event.description ?? '';
+    const english = code === 'china-post' && /\p{Script=Han}/u.test(label) ? chinaPostEnglish(label) : undefined;
+    const location = place(raw.address) || (english ? place(chinaPostLabelPlace(label) ?? '') : '');
+    events.push({ ...event, ...(english ? { description: english } : {}), local_time: wall,
+      ...(placed && offset ? { time_zone: placed.zone, time_zone_basis: placed.basis } : {}), ...(location ? { location } : {}) });
   }
   const shown = text(shipment.localProviderEnName) || text(shipment.localProviderName);
   const carrier = track123Carrier(code);
