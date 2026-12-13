@@ -3,14 +3,17 @@
 Budbee parcels use enabled universal providers. There is no dedicated adapter.
 
 Budbee and Instabox both belong to Instabee Group but keep separate trackers. The Instabox
-adapter reads Instabox notification links on `track.instabox.com`. Budbee's tracker on
-`track.budbee.com` asks for the recipient's email address or phone number before it shows a
-parcel.
+adapter reads Instabox notification links on `track.instabox.com`.
 
 ## Numbers
 
 Archived Budbee tracker addresses carry thirteen digits or twelve letters and digits. Both
 layouts are printed by other carriers too, so no rule claims them.
+
+## Why there is no adapter
+
+Budbee's tracker on `track.budbee.com` asks for the recipient's email address or phone number
+beside the parcel ID before it shows a parcel.
 
 ## Links
 
