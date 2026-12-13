@@ -1,0 +1,70 @@
+{
+  "carrier": "mariana-express-lines",
+  "records": [
+    {
+      "number": "PCIU1303803",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/mell/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "MELL's tracker returns it from Shekou through Hong Kong to Port Moresby."
+    },
+    {
+      "number": "PCIU9165510",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/mell/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "MELL's tracker answers that it has no data for it.",
+      "quarantine": true
+    },
+    {
+      "number": "PIDU2089601",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/mell/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "MELL's tracker answers that it has no data for it.",
+      "quarantine": true
+    }
+  ]
+}

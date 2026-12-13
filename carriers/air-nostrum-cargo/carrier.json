@@ -1,0 +1,34 @@
+{
+  "id": "air-nostrum-cargo",
+  "displayName": "Air Nostrum",
+  "aliases": [
+    "Air Nostrum Cargo",
+    "Iberia Regional Air Nostrum",
+    "诺斯特姆航空"
+  ],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#d7192d"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.airnostrum.es/es/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

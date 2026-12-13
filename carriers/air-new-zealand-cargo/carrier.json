@@ -1,0 +1,35 @@
+{
+  "id": "air-new-zealand-cargo",
+  "displayName": "Air New Zealand Cargo",
+  "aliases": [
+    "Air NZ Cargo",
+    "Air New Zealand",
+    "新西兰航空"
+  ],
+  "region": {
+    "countries": [
+      "NZ"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Auckland",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.airnewzealandcargo.com/self-service/help-and-contact/contact-us",
+    "canaryUrl": "https://www.airnewzealandcargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

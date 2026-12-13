@@ -1,0 +1,36 @@
+{
+  "id": "eastern-airlines-cargo",
+  "displayName": "Eastern Airlines",
+  "aliases": [
+    "Eastern Airlines Cargo",
+    "Eastern Air Cargo",
+    "Eastern Airlines, LLC",
+    "美国东方航空"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0b294c"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://goeasternair.com/contact-us/",
+    "canaryUrl": "https://goeasternair.com/cargo/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

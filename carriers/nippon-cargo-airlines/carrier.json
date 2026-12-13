@@ -1,0 +1,35 @@
+{
+  "id": "nippon-cargo-airlines",
+  "displayName": "Nippon Cargo Airlines",
+  "aliases": [
+    "NCA Nippon Cargo Airlines",
+    "日本货运航空公司",
+    "日本貨物航空"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#011171"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.nca.aero/icargoportal/portal/trackshipments",
+    "canaryUrl": "https://www.nca.aero/e/index.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

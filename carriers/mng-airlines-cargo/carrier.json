@@ -1,0 +1,34 @@
+{
+  "id": "mng-airlines-cargo",
+  "displayName": "MNG Airlines",
+  "aliases": [
+    "MNG Airlines Cargo",
+    "MNG Havayolları"
+  ],
+  "region": {
+    "countries": [
+      "TR"
+    ]
+  },
+  "brand": {
+    "color": "#00adee"
+  },
+  "selectable": true,
+  "timezone": "Europe/Istanbul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.mngairlines.com/",
+    "canaryUrl": "https://www.mngairlines.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "boliviana-de-aviacion-cargo",
+  "displayName": "BoA Cargo",
+  "aliases": [
+    "Boliviana de Aviación Cargo",
+    "Boliviana de Aviación",
+    "BoA Boliviana de Aviación",
+    "玻利维亚航空"
+  ],
+  "region": {
+    "countries": [
+      "BO"
+    ]
+  },
+  "brand": {
+    "color": "#002f6e"
+  },
+  "selectable": true,
+  "timezone": "America/La_Paz",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.boa.bo/Contenido/boa-cargo-x0d91236-REST_WORLD",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

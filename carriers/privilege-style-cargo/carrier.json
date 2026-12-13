@@ -1,0 +1,34 @@
+{
+  "id": "privilege-style-cargo",
+  "displayName": "Privilege Style Cargo",
+  "aliases": [
+    "Privilege Style",
+    "Privilege Style Líneas Aéreas",
+    "普瑞维列捷航空"
+  ],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#1c3c58"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.privilegestyle.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

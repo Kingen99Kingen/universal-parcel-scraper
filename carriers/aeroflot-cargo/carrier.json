@@ -1,0 +1,35 @@
+{
+  "id": "aeroflot-cargo",
+  "displayName": "Aeroflot Cargo",
+  "aliases": [
+    "Aeroflot",
+    "Aeroflot Russian Airlines",
+    "Аэрофлот",
+    "俄罗斯航空公司"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#02458d"
+  },
+  "selectable": true,
+  "timezone": "Europe/Moscow",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.aeroflot.ru/en/business/cargo_transport",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

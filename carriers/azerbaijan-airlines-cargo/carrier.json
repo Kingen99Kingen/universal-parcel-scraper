@@ -1,0 +1,36 @@
+{
+  "id": "azerbaijan-airlines-cargo",
+  "displayName": "AZAL Cargo",
+  "aliases": [
+    "Azerbaijan Airlines Cargo",
+    "Azerbaijan Airlines",
+    "AZAL",
+    "阿塞拜疆航空"
+  ],
+  "region": {
+    "countries": [
+      "AZ"
+    ]
+  },
+  "brand": {
+    "color": "#01357e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Baku",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://track.champ.aero/J2",
+    "canaryUrl": "https://track.champ.aero/J2",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

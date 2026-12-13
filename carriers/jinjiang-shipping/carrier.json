@@ -1,0 +1,41 @@
+{
+  "id": "jinjiang-shipping",
+  "displayName": "Jinjiang Shipping",
+  "aliases": [
+    "JJ Shipping",
+    "锦江航运",
+    "上海锦江航运(集团)股份有限公司",
+    "锦江(JINJIANG)",
+    "Shanghai Hai Hua Shipping",
+    "HASCO",
+    "海华轮船",
+    "上海海华轮船有限公司",
+    "上海海华(HASCO)"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#004098"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.jinjiangshipping.com/tracking/",
+    "canaryUrl": "https://www.jinjiangshipping.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

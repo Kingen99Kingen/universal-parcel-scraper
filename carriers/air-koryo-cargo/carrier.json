@@ -1,0 +1,34 @@
+{
+  "id": "air-koryo-cargo",
+  "displayName": "Air Koryo",
+  "aliases": [
+    "Air Koryo Cargo",
+    "고려항공",
+    "高丽航空"
+  ],
+  "region": {
+    "countries": [
+      "KP"
+    ]
+  },
+  "brand": {
+    "color": "#1e7ec8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Pyongyang",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "http://www.airkoryo.com.kp/contact/details",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "bahri",
+  "displayName": "Bahri",
+  "aliases": [
+    "NSCSA",
+    "National Shipping Company of Saudi Arabia",
+    "Bahri Logistics",
+    "البحري",
+    "沙特航运(NSCSA)"
+  ],
+  "region": {
+    "countries": [
+      "SA"
+    ]
+  },
+  "brand": {
+    "color": "#003c71"
+  },
+  "selectable": true,
+  "timezone": "Asia/Riyadh",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.bahri.sa/en/logistic-services/cargo-tracking/",
+    "canaryUrl": "https://www.bahri.sa/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

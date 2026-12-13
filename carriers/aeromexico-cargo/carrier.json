@@ -1,0 +1,35 @@
+{
+  "id": "aeromexico-cargo",
+  "displayName": "Aeroméxico Cargo",
+  "aliases": [
+    "Aeroméxico",
+    "墨西哥航空公司"
+  ],
+  "region": {
+    "countries": [
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#0b2343"
+  },
+  "selectable": true,
+  "timezone": "America/Mexico_City",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://amcargo.aeromexico.com/track",
+    "helpUrl": "https://amcargo.aeromexico.com/contact",
+    "canaryUrl": "https://amcargo.aeromexico.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

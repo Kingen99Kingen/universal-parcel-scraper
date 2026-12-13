@@ -1,0 +1,77 @@
+{
+  "carrier": "grimaldi-lines",
+  "records": [
+    {
+      "number": "S329680691",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://traqocontainer.com/shipping-lines/grimaldi/bl",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading listed under Grimaldi Deep Sea",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post"
+        ]
+      },
+      "note": "GNET returns four containers from Rubiera and Livorno through Dakar to Tema, returned empty."
+    },
+    {
+      "number": "S329474203",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://traqocontainer.com/shipping-lines/grimaldi/bl",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading listed under Grimaldi Deep Sea",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post"
+        ]
+      },
+      "note": "GNET returns one container received for export at Baltimore."
+    },
+    {
+      "number": "S325252284",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://traqocontainer.com/shipping-lines/grimaldi/bl",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading listed under Grimaldi Deep Sea",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post"
+        ]
+      },
+      "note": "GNET returns one container received for export at Tilbury."
+    }
+  ]
+}

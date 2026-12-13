@@ -1,0 +1,35 @@
+{
+  "id": "philippine-airlines-cargo",
+  "displayName": "PAL Cargo",
+  "aliases": [
+    "Philippine Airlines Cargo",
+    "Philippine Airlines",
+    "菲律宾航空公司"
+  ],
+  "region": {
+    "countries": [
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#0047bb"
+  },
+  "selectable": true,
+  "timezone": "Asia/Manila",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.pal.com.ph/Tracking/AWB",
+    "canaryUrl": "https://www.philippineairlines.com/ph/en/cargo.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "macs-shipping",
+  "displayName": "MACS Maritime Carrier Shipping",
+  "aliases": [
+    "MACS",
+    "马克思航运(MACS)"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#009bde"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://portal.macship.com/trackandtrace",
+    "canaryUrl": "https://www.macship.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

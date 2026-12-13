@@ -1,0 +1,68 @@
+{
+  "carrier": "pan-continental-shipping",
+  "records": [
+    {
+      "number": "PCLU2194743",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/pancon/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Pancon's tracker returns it from Busan to Laem Chabang, returned empty."
+    },
+    {
+      "number": "PCLU3257872",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/pancon/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Pancon's tracker returns it from Yokkaichi to Ulsan, discharged."
+    },
+    {
+      "number": "PCLU5220321",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/pancon/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Pancon's tracker returns its bill from Incheon to Ningbo."
+    }
+  ]
+}

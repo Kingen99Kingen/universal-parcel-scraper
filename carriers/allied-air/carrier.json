@@ -1,0 +1,35 @@
+{
+  "id": "allied-air",
+  "displayName": "Allied Air",
+  "aliases": [
+    "Allied Air Cargo",
+    "Allied Air Limited",
+    "联盟航空"
+  ],
+  "region": {
+    "countries": [
+      "NG"
+    ]
+  },
+  "brand": {
+    "color": "#c4205c"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lagos",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://alliedairng.com/contact/",
+    "canaryUrl": "https://alliedairng.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

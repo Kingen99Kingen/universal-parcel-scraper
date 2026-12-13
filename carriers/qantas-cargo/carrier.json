@@ -1,0 +1,36 @@
+{
+  "id": "qantas-cargo",
+  "displayName": "Qantas Freight",
+  "aliases": [
+    "Qantas Airways Cargo",
+    "Qantas Cargo",
+    "Qantas",
+    "快达航空公司"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#e40000"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://freight.qantas.com/online-tracking.html",
+    "canaryUrl": "https://www.qantas.com/business-rewards/en-au/earn-points-on-business-expenses/qantas-freight",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

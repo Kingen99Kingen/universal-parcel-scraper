@@ -1,0 +1,36 @@
+{
+  "id": "singapore-airlines-cargo",
+  "displayName": "Singapore Airlines Cargo",
+  "aliases": [
+    "SIA Cargo",
+    "Singapore Airlines Siacargo",
+    "Singapore Airlines",
+    "新加坡航空"
+  ],
+  "region": {
+    "countries": [
+      "SG"
+    ]
+  },
+  "brand": {
+    "color": "#00266b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Singapore",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.siacargo.com/e-services/quicksearch_public/",
+    "canaryUrl": "https://www.siacargo.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

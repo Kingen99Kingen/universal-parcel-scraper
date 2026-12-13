@@ -1,0 +1,33 @@
+{
+  "id": "hi-fly-cargo",
+  "displayName": "Hi Fly Cargo",
+  "aliases": [
+    "Hi Fly",
+    "葡萄牙高飞航空"
+  ],
+  "region": {
+    "countries": [
+      "PT"
+    ]
+  },
+  "brand": {
+    "color": "#0b2f6a"
+  },
+  "selectable": true,
+  "timezone": "Europe/Lisbon",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://hifly.aero/media-center/hi-fly-cargo-fleet/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

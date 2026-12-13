@@ -1,0 +1,37 @@
+{
+  "id": "cosco-shipping-air",
+  "displayName": "COSCO SHIPPING Air Freight",
+  "aliases": [
+    "Cosco Shipping Air",
+    "COSCO e-global",
+    "中远海运空运",
+    "中遠海運空運",
+    "中远e环球"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#14489c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tms.cosco-eglobal.com/xms/wnos.htm",
+    "canaryUrl": "https://tms.cosco-eglobal.com/xms/wnos.htm",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

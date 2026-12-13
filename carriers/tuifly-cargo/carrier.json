@@ -1,0 +1,34 @@
+{
+  "id": "tuifly-cargo",
+  "displayName": "TUIfly Cargo",
+  "aliases": [
+    "TUI fly Deutschland",
+    "TUIfly GmbH",
+    "德国途易航空"
+  ],
+  "region": {
+    "countries": [
+      "DE"
+    ]
+  },
+  "brand": {
+    "color": "#d40e14"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.tuifly.com/en/home/search",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

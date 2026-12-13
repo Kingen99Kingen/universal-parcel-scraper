@@ -1,0 +1,36 @@
+{
+  "id": "coyne-airways",
+  "displayName": "Coyne Airways",
+  "aliases": [
+    "Coyne Airways Cargo",
+    "Coyne Air",
+    "Coyne Airways Ltd"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#09aeec"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://coyneair.com/shipment-tracking/",
+    "helpUrl": "https://coyneair.com/contact-us/",
+    "canaryUrl": "https://coyneair.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

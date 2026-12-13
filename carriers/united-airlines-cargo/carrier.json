@@ -1,0 +1,35 @@
+{
+  "id": "united-airlines-cargo",
+  "displayName": "United Cargo",
+  "aliases": [
+    "United Airlines Cargo",
+    "United Airlines Air Cargo",
+    "美国联合航空"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0c2340"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.unitedcargo.com/en/us/track",
+    "canaryUrl": "https://united.mediaroom.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

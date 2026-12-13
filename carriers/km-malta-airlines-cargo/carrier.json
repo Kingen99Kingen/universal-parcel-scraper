@@ -1,0 +1,35 @@
+{
+  "id": "km-malta-airlines-cargo",
+  "displayName": "KM Malta Airlines Cargo",
+  "aliases": [
+    "KM Malta Airlines",
+    "Air Malta Cargo",
+    "Air Malta",
+    "马耳他航空"
+  ],
+  "region": {
+    "countries": [
+      "MT"
+    ]
+  },
+  "brand": {
+    "color": "#c8102e"
+  },
+  "selectable": true,
+  "timezone": "Europe/Malta",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://help.kmmaltairlines.com/s/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

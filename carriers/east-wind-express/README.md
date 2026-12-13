@@ -2,7 +2,7 @@
 
 East Wind Express parcels use enabled universal providers. There is no dedicated adapter.
 
-East Wind Express (東風速運) is an express delivery company in Taiwan. 17TRACK and TrackingMore list it as East Wind Express, 17TRACK with its site, east-wind.com.tw.
+East Wind Express (東風速運) is an express delivery company in Taiwan. 17TRACK and TrackingMore list it as East Wind Express, 17TRACK with its site, east-wind.com.tw, and its company name, 東風航空貨運承攬有限公司. TrackingMore also lists it as Dongfeng air cargo, with East Wind Express's logo.
 
 ## Numbers
 

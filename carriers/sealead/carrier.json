@@ -1,7 +1,10 @@
 {
   "id": "sealead",
   "displayName": "SeaLead",
-  "aliases": [],
+  "aliases": [
+    "SeaLead Shipping",
+    "海领航运(SLS)"
+  ],
   "region": {
     "countries": []
   },

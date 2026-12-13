@@ -1,0 +1,34 @@
+{
+  "id": "iran-airtour-cargo",
+  "displayName": "Iran Airtour Cargo",
+  "aliases": [
+    "Iran Airtour",
+    "Iran Air Tours",
+    "伊朗旅遊航空"
+  ],
+  "region": {
+    "countries": [
+      "IR"
+    ]
+  },
+  "brand": {
+    "color": "#1976d2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tehran",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://iranairtour.ir/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "grimaldi-lines",
+  "displayName": "Grimaldi Group",
+  "aliases": [
+    "Grimaldi",
+    "Grimaldi Lines",
+    "Grimaldi Deep Sea",
+    "Grimaldi Euromed",
+    "格里马迪海运(GRIMALDI)"
+  ],
+  "region": {
+    "countries": [
+      "IT"
+    ]
+  },
+  "brand": {
+    "color": "#003874"
+  },
+  "selectable": true,
+  "timezone": "Europe/Rome",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.gnet.grimaldi-eservice.com/gnet/pages_gatlas/wfcontainertracking",
+    "canaryUrl": "https://www.grimaldi.napoli.it/en/index.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

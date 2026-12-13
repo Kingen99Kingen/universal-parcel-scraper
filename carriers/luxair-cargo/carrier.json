@@ -1,0 +1,33 @@
+{
+  "id": "luxair-cargo",
+  "displayName": "Luxair Cargo",
+  "aliases": [
+    "Luxair",
+    "Luxair Luxembourg Airlines"
+  ],
+  "region": {
+    "countries": [
+      "LU"
+    ]
+  },
+  "brand": {
+    "color": "#00a3e0"
+  },
+  "selectable": true,
+  "timezone": "Europe/Luxembourg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.luxair.lu/en/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

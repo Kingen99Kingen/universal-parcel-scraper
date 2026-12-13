@@ -1,0 +1,34 @@
+{
+  "id": "kambara-kisen",
+  "displayName": "Kambara Kisen",
+  "aliases": [
+    "神原汽船",
+    "神原汽船(KKC)"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://algesvc.kambara-kisen.co.jp/gnoss/CUP_HOM_3301.do",
+    "canaryUrl": "https://www.kambara-kisen.co.jp/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

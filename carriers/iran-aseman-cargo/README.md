@@ -1,0 +1,18 @@
+# Iran Aseman Airlines Cargo
+
+Iran Aseman Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
+
+Iran Aseman Airlines is an Iranian airline based at Tehran Mehrabad that carries domestic and international freight on its passenger flights through its own cargo terminal there. Track123 lists it as 伊朗阿塞曼航空.
+
+## Numbers
+
+Its air waybills follow the IATA layout, an airline prefix and an eight-digit serial. No official page states its prefix or shows one of its waybills, so there is no rule.
+
+## Why there is no adapter
+
+Its site, www.iaa.ir, and the cargo system its cargo page sends shipment queries to, cargo.iaa.ir, do not answer from outside Iran, so the catalog has no page it can check.
+
+## Testing
+
+Provider live-test inputs and commands are in the
+[provider READMEs](../../providers/README.md).

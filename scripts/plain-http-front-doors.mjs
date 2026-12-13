@@ -10,6 +10,7 @@ export const plainHttpFrontDoors = {
   '17exp': 'its tracker is a Kingtrans tenant on 17exp.kingtrans.cn, served over plain HTTP only',
   '3plfulfill': 'its tracker is an rtb56 tenant on yihong.rtb56.com, served over plain HTTP only',
   'ada-international': 'its tracker is an rtb56 tenant on hzada.rtb56.com, served over plain HTTP only',
+  'air-koryo-cargo': 'its site on www.airkoryo.com.kp is served over plain HTTP only; its HTTPS answers with an expired self-signed certificate',
   'airfex': 'its site and tracker on www.airfex.net are served over plain HTTP only',
   airmia: 'its tracker is a Hualei tenant on www.airmia.cn:8082, served over plain HTTP only',
   aknien: 'its site and tracking lookup on www.aknien.cn are served over plain HTTP only; its HTTPS answers with another site\'s expired certificate',
@@ -753,4 +754,5 @@ export const plainHttpFrontDoors = {
   'zhiwei-international': 'its site on www.zwgji.com is served over plain HTTP only',
   'zhongou-chen': 'its site on www.gdzoc.net is served over plain HTTP only',
   'zuozhan-international': 'its site on www.zlantshipping.com is served over plain HTTP only',
+  'taicang-container-lines': 'its site on www.tclcline.com.cn is served over plain HTTP only; its HTTPS answers with a certificate for another name',
 };

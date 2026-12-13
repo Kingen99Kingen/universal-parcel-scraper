@@ -1,0 +1,33 @@
+{
+  "id": "lao-airlines-cargo",
+  "displayName": "Lao Airlines Cargo",
+  "aliases": [
+    "Lao Airlines",
+    "老挝航空"
+  ],
+  "region": {
+    "countries": [
+      "LA"
+    ]
+  },
+  "brand": {
+    "color": "#19398a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Vientiane",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.laoairlines.com/cargo-services/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

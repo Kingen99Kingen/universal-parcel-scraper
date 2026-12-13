@@ -1,0 +1,49 @@
+{
+  "carrier": "bahri",
+  "records": [
+    {
+      "number": "NSAUAB032JEIL900",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://panjiva.com/Bahri-Logistics/70019171",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading on a customs record naming the National Shipping Company of Saudi Arabia as carrier",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Bahri's tracking page names the bill and shows no cargo status.",
+      "quarantine": true
+    },
+    {
+      "number": "NSAUJE031DAIL900",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://panjiva.com/Nscsa-Dammam-Office/36770261",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading on a customs record naming the National Shipping Company of Saudi Arabia as carrier",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Bahri's tracking page names the bill and shows no cargo status.",
+      "quarantine": true
+    }
+  ]
+}

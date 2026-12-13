@@ -1,0 +1,37 @@
+{
+  "id": "malaysia-airlines-cargo",
+  "displayName": "MASkargo",
+  "aliases": [
+    "Malaysia Airlines MASKargo",
+    "Malaysia Airlines Cargo",
+    "Malaysia Airlines",
+    "MAB Kargo",
+    "马来西亚航空公司"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#14467b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.maskargo.com/en/shipment-tracking.html",
+    "canaryUrl": "https://www.malaysiaairlines.com/content/mk/en/shipment-tracking.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

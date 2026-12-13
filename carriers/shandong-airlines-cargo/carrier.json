@@ -1,0 +1,35 @@
+{
+  "id": "shandong-airlines-cargo",
+  "displayName": "Shandong Airlines Cargo",
+  "aliases": [
+    "Shandong Airlines",
+    "山东航空",
+    "山航"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1e385a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.sda.cn/",
+    "canaryUrl": "https://www.sda.cn/channel/transport/index.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "flyone-cargo",
+  "displayName": "FLYONE Cargo",
+  "aliases": [
+    "FLYONE",
+    "飞一航空"
+  ],
+  "region": {
+    "countries": [
+      "MD"
+    ]
+  },
+  "brand": {
+    "color": "#21409a"
+  },
+  "selectable": true,
+  "timezone": "Europe/Chisinau",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://flyone.eu/en/Do-Business-with-FLYONE/Cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

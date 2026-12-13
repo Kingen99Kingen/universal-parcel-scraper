@@ -1,0 +1,36 @@
+{
+  "id": "etihad-cargo",
+  "displayName": "Etihad Cargo",
+  "aliases": [
+    "Ethihad Cargo",
+    "Etihad Airways Cargo",
+    "Etihad Airways",
+    "阿联酋阿提哈德航空"
+  ],
+  "region": {
+    "countries": [
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#b08747"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dubai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.etihadcargo.com/en/e-services/shipment-tracking",
+    "canaryUrl": "https://careers.etihad.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

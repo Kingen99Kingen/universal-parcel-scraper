@@ -1,0 +1,33 @@
+{
+  "id": "air-tahiti-cargo",
+  "displayName": "Air Tahiti Cargo",
+  "aliases": [
+    "Air Tahiti",
+    "塔希提航空"
+  ],
+  "region": {
+    "countries": [
+      "PF"
+    ]
+  },
+  "brand": {
+    "color": "#02b1af"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Tahiti",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.airtahiti.com/en/cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

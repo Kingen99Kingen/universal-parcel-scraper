@@ -1,0 +1,34 @@
+{
+  "id": "volga-dnepr",
+  "displayName": "Volga-Dnepr Airlines",
+  "aliases": [
+    "Volga-Dnepr",
+    "Волга-Днепр",
+    "伏尔加-第聂伯航空"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#004a95"
+  },
+  "selectable": true,
+  "timezone": "Europe/Ulyanovsk",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.volga-dnepr.com/en/services/scheduled_freight_operations/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

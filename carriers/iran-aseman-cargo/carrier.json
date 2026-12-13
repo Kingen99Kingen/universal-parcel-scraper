@@ -1,0 +1,34 @@
+{
+  "id": "iran-aseman-cargo",
+  "displayName": "Iran Aseman Airlines Cargo",
+  "aliases": [
+    "Iran Aseman Airlines",
+    "Aseman Airlines",
+    "伊朗阿塞曼航空"
+  ],
+  "region": {
+    "countries": [
+      "IR"
+    ]
+  },
+  "brand": {
+    "color": "#470200"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tehran",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

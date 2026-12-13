@@ -1,0 +1,34 @@
+{
+  "id": "apg-airlines",
+  "displayName": "APG Airlines",
+  "aliases": [
+    "APG Cargo IET",
+    "APG Cargo Interline"
+  ],
+  "region": {
+    "countries": [
+      "FR"
+    ]
+  },
+  "brand": {
+    "color": "#082028"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://apg-ga.com/portfolio/cargo-iet/",
+    "canaryUrl": "https://apg-airlines.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,75 @@
+{
+  "carrier": "jinjiang-shipping",
+  "records": [
+    {
+      "number": "JJCNATALNA62A07",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://traqocontainer.com/shipping-lines/jin-jiang-shipping/bl",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading listed under Jin Jiang Shipping",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Jinjiang's tracker could not be reached to confirm it.",
+      "quarantine": true
+    },
+    {
+      "number": "JJCNATALNA63A02",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://traqocontainer.com/shipping-lines/jin-jiang-shipping/bl",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading listed under Jin Jiang Shipping",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Jinjiang's tracker could not be reached to confirm it.",
+      "quarantine": true
+    },
+    {
+      "number": "SHA263809344",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://traqocontainer.com/shipping-lines/hasco/bl",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading listed under Hai Hua Shipping (HASCO)",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "The only bill the directory lists for HASCO; Jinjiang's tracker could not be reached to confirm it.",
+      "quarantine": true
+    }
+  ]
+}

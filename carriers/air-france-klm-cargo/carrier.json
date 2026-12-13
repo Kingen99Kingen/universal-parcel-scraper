@@ -1,0 +1,43 @@
+{
+  "id": "air-france-klm-cargo",
+  "displayName": "Air France KLM Martinair Cargo",
+  "aliases": [
+    "Air France KLM Cargo",
+    "AFKL Cargo",
+    "AFKLMP Cargo",
+    "Air France Cargo",
+    "KLM Cargo",
+    "Martinair Cargo",
+    "Martinair",
+    "法国航空公司",
+    "荷兰皇家航空公司",
+    "马丁航空"
+  ],
+  "region": {
+    "countries": [
+      "FR",
+      "NL"
+    ]
+  },
+  "brand": {
+    "color": "#003c71"
+  },
+  "selectable": true,
+  "timezone": "Europe/Amsterdam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.afklcargo.com/mycargo/shipment/singlesearch",
+    "canaryUrl": "https://www.martinair.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

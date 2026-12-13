@@ -1,0 +1,36 @@
+{
+  "id": "pegas-fly-cargo",
+  "displayName": "Ikar Cargo",
+  "aliases": [
+    "Pegas Fly",
+    "Pegas Fly Cargo",
+    "Ikar Airlines",
+    "Икар",
+    "伊卡尔航空"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#0068a7"
+  },
+  "selectable": true,
+  "timezone": "Asia/Yekaterinburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

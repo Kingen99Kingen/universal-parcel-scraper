@@ -1,0 +1,35 @@
+{
+  "id": "air-canada-cargo",
+  "displayName": "Air Canada Cargo",
+  "aliases": [
+    "Air Canada",
+    "加拿大航空公司"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#d8292f"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.aircanada.com/cargo/tracking",
+    "helpUrl": "https://www.aircanada.com/cargo/contact-us",
+    "canaryUrl": "https://www.aircanada.com/cargo/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

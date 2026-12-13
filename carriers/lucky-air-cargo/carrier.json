@@ -1,0 +1,35 @@
+{
+  "id": "lucky-air-cargo",
+  "displayName": "Lucky Air Cargo",
+  "aliases": [
+    "Lucky Air",
+    "祥鹏航空",
+    "云南祥鹏航空"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#da2129"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.hnacargo.com/Portal2/AwbSearch.aspx",
+    "canaryUrl": "https://www.luckyair.net/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

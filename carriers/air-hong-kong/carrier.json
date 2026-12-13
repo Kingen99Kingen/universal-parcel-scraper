@@ -1,0 +1,36 @@
+{
+  "id": "air-hong-kong",
+  "displayName": "Air Hong Kong",
+  "aliases": [
+    "AHK Air Hong Kong",
+    "香港华民航空",
+    "香港華民航空"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#006b8e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.cathaycargo.com/en-us/track-and-trace.html",
+    "helpUrl": "https://www.airhongkong.com.hk/contactus",
+    "canaryUrl": "https://www.airhongkong.com.hk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

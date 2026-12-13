@@ -1,0 +1,35 @@
+{
+  "id": "samudera-shipping-line",
+  "displayName": "Samudera Shipping Line",
+  "aliases": [
+    "Samudera",
+    "萨姆达拉(Samudera)"
+  ],
+  "region": {
+    "countries": [
+      "SG",
+      "ID"
+    ]
+  },
+  "brand": {
+    "color": "#fdb913"
+  },
+  "selectable": true,
+  "timezone": "Asia/Singapore",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ssl-cts.samudera.id:3000/",
+    "canaryUrl": "https://www.samudera.id/ssl",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

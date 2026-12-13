@@ -1,0 +1,36 @@
+{
+  "id": "air-cambodia-cargo",
+  "displayName": "Air Cambodia Cargo",
+  "aliases": [
+    "Air Cambodia",
+    "Cambodia Angkor Air",
+    "Cambodia Angkor Air Cargo",
+    "柬埔寨吴哥航空"
+  ],
+  "region": {
+    "countries": [
+      "KH"
+    ]
+  },
+  "brand": {
+    "color": "#002f6c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Phnom_Penh",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.aircambodia.com/",
+    "canaryUrl": "https://www.aircambodia.com/en/cargo-contact",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

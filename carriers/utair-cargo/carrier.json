@@ -1,0 +1,36 @@
+{
+  "id": "utair-cargo",
+  "displayName": "Utair Cargo",
+  "aliases": [
+    "Cargo Utair",
+    "Utair",
+    "ЮТэйр",
+    "乌塔航空"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#003594"
+  },
+  "selectable": true,
+  "timezone": "Asia/Yekaterinburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.utair.ru/tracking",
+    "canaryUrl": "https://cargo.utair.ru/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

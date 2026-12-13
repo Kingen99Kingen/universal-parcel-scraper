@@ -1,0 +1,33 @@
+{
+  "id": "air-dolomiti-cargo",
+  "displayName": "Air Dolomiti",
+  "aliases": [
+    "Air Dolomiti Cargo",
+    "多洛米蒂航空"
+  ],
+  "region": {
+    "countries": [
+      "IT"
+    ]
+  },
+  "brand": {
+    "color": "#00798a"
+  },
+  "selectable": true,
+  "timezone": "Europe/Rome",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.airdolomiti.eu/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

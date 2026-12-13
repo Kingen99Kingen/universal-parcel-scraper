@@ -1,0 +1,35 @@
+{
+  "id": "batik-air-cargo",
+  "displayName": "Batik Air Cargo",
+  "aliases": [
+    "Batik Air",
+    "Batik Air Indonesia",
+    "PT Batik Air Indonesia",
+    "巴泽航空"
+  ],
+  "region": {
+    "countries": [
+      "ID"
+    ]
+  },
+  "brand": {
+    "color": "#c02555"
+  },
+  "selectable": true,
+  "timezone": "Asia/Jakarta",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://help.batikair.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

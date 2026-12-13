@@ -1,0 +1,34 @@
+{
+  "id": "akkon-lines",
+  "displayName": "Akkon Lines",
+  "aliases": [
+    "Akkon",
+    "Akkon航运(AKKON)"
+  ],
+  "region": {
+    "countries": [
+      "TR"
+    ]
+  },
+  "brand": {
+    "color": "#a8312e"
+  },
+  "selectable": true,
+  "timezone": "Europe/Istanbul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://sap.akkonlines.com/index.aspx",
+    "canaryUrl": "https://akkonlines.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

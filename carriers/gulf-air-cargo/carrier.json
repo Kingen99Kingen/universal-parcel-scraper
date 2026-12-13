@@ -1,0 +1,35 @@
+{
+  "id": "gulf-air-cargo",
+  "displayName": "Gulf Air Cargo",
+  "aliases": [
+    "Gulf Air Falcon Cargo",
+    "Gulf Air",
+    "海湾航空"
+  ],
+  "region": {
+    "countries": [
+      "BH"
+    ]
+  },
+  "brand": {
+    "color": "#857550"
+  },
+  "selectable": true,
+  "timezone": "Asia/Bahrain",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ebooking.champ.aero/webtracking/gf/tracking.asp",
+    "canaryUrl": "https://www.gulfair.com/cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

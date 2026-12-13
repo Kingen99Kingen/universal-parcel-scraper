@@ -1,0 +1,53 @@
+{
+  "carrier": "interasia-lines",
+  "records": [
+    {
+      "number": "A33GX37548",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://traqocontainer.com/shipping-lines/interasia/bl",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading listed under Interasia Lines",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chit-chats"
+        ]
+      },
+      "note": "Interasia's tracker, in a browser, returns its container from Shekou through Chiwan to Cat Lai, returned empty."
+    },
+    {
+      "number": "A32GX15922",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://traqocontainer.com/shipping-lines/interasia/bl",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading listed under Interasia Lines",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chit-chats"
+        ]
+      },
+      "note": "Interasia's tracker, in a browser, returns several containers returned empty at Port Klang."
+    }
+  ]
+}

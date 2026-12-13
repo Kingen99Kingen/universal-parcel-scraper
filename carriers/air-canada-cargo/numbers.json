@@ -1,0 +1,41 @@
+{
+  "carrier": "air-canada-cargo",
+  "records": [
+    {
+      "number": "014-01295125",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/36e24ad7304db5f4.json",
+        "date": "2014-06-04",
+        "dateKind": "inspection",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "live animal",
+        "reportedRole": "A USDA APHIS inspection report on Air Canada names this air waybill for a puppy Air Canada accepted at Toronto and flew to Philadelphia.",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "paquetexpress"
+        ]
+      },
+      "note": "Its check digit is right. Air Canada Cargo's tracker needs a signed request, so no reply has been seen."
+    }
+  ]
+}

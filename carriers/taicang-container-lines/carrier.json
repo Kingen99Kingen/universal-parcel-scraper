@@ -1,0 +1,35 @@
+{
+  "id": "taicang-container-lines",
+  "displayName": "Taicang Container Lines",
+  "aliases": [
+    "TCLC",
+    "太海集运",
+    "太仓港集装箱海运有限公司",
+    "江苏远洋太海集装箱运输有限公司",
+    "太仓港箱运(TCLC)"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#02409f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

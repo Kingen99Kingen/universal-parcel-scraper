@@ -1,0 +1,37 @@
+{
+  "id": "sinotrans-container-lines",
+  "displayName": "Sinotrans Container Lines",
+  "aliases": [
+    "SNL",
+    "Sinolines",
+    "外运集运",
+    "中外运集装箱运输有限公司",
+    "中外运(SNL)"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#074d8c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ebusiness.sinolines.com.cn/Ebusiness/EQUERY/TrackingCargoE.aspx?subject=BLNO",
+    "canaryUrl": "https://ebusiness.sinolines.com.cn/SnlEbusiness/ESERVICE/DefaultE.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

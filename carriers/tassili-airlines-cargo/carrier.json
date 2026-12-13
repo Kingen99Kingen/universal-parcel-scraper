@@ -1,0 +1,34 @@
+{
+  "id": "tassili-airlines-cargo",
+  "displayName": "Domestic Airlines Cargo",
+  "aliases": [
+    "Tassili Airlines",
+    "Tassili Airlines Cargo",
+    "塔斯利航空"
+  ],
+  "region": {
+    "countries": [
+      "DZ"
+    ]
+  },
+  "brand": {
+    "color": "#162d66"
+  },
+  "selectable": true,
+  "timezone": "Africa/Algiers",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://domesticairlines.dz/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

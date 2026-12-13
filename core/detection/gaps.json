@@ -8413,5 +8413,89 @@
     "pattern": "^[A-Z]{3}\\d{8}$",
     "kind": "by_design",
     "reason": "Triton Express waybills seen are three letters and eight digits, a shape many carriers share, and nothing in the number points to Triton."
+  },
+  {
+    "carrier": "air-canada-cargo",
+    "pattern": "^014\\d{8}$",
+    "kind": "by_design",
+    "reason": "Air Canada Cargo's air waybills are its prefix 014 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
+  },
+  {
+    "carrier": "air-china-cargo",
+    "pattern": "^999\\d{8}$",
+    "kind": "by_design",
+    "reason": "Air China Cargo's air waybills are Air China's prefix 999 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
+  },
+  {
+    "carrier": "air-france-klm-cargo",
+    "pattern": "^(?:057|074|129)\\d{8}$",
+    "kind": "by_design",
+    "reason": "Air France KLM Martinair Cargo's air waybills are the prefix 057 for Air France, 074 for KLM or 129 for Martinair and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
+  },
+  {
+    "carrier": "united-airlines-cargo",
+    "pattern": "^016\\d{8}$",
+    "kind": "by_design",
+    "reason": "United Cargo's air waybills are its prefix 016 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule. United Cargo's tracking page shows the sample's history."
+  },
+  {
+    "carrier": "akkon-lines",
+    "kind": "open",
+    "reason": "Akkon Lines' tracker confirms its AKK bills, whose shape no rule claims. Select Akkon Lines explicitly."
+  },
+  {
+    "carrier": "dongyoung-shipping",
+    "kind": "open",
+    "reason": "Dongyoung Shipping's tracker confirms its DYLU containers, and detection has no rule for them. Select Dongyoung Shipping explicitly."
+  },
+  {
+    "carrier": "fesco",
+    "kind": "open",
+    "reason": "FESCO's tracker confirms its FESU containers, and detection has no rule for them. Select FESCO explicitly."
+  },
+  {
+    "carrier": "grimaldi-lines",
+    "kind": "open",
+    "reason": "GNET confirms Grimaldi's shipment numbers, an S and nine digits, for which detection offers only Australia Post. Select Grimaldi Group explicitly."
+  },
+  {
+    "carrier": "interasia-lines",
+    "kind": "open",
+    "reason": "Interasia's tracker confirms its bills, for which detection offers only Chit Chats. Select Interasia Lines explicitly."
+  },
+  {
+    "carrier": "macs-shipping",
+    "kind": "open",
+    "reason": "MACS's lookup confirms its MCSM and MACY bills, and detection has no rule for them. Select MACS Maritime Carrier Shipping explicitly."
+  },
+  {
+    "carrier": "mariana-express-lines",
+    "kind": "by_design",
+    "reason": "MELL's tracker confirms a container with PIL's PCIU prefix, and PIL's containers travel with its other lines too, so no rule claims them for MELL. Select Mariana Express Lines explicitly."
+  },
+  {
+    "carrier": "pan-continental-shipping",
+    "kind": "open",
+    "reason": "Pancon's tracker confirms containers with its PCLU owner code, and detection has no rule for them. Select Pan Continental Shipping explicitly."
+  },
+  {
+    "carrier": "pan-ocean",
+    "kind": "open",
+    "reason": "Pan Ocean's tracker confirms containers with its POLU owner code and STX Pan Ocean's older STXU, and detection has no rule for them. Select Pan Ocean explicitly."
+  },
+  {
+    "carrier": "regional-container-lines",
+    "kind": "open",
+    "reason": "RCL's tracker confirms containers with its REGU owner code, and detection has no rule for them. Select Regional Container Lines explicitly."
+  },
+  {
+    "carrier": "sinotrans-container-lines",
+    "kind": "open",
+    "reason": "SNL's tracking form confirms containers with its SNBU owner code, and detection has no rule for them. Select Sinotrans Container Lines explicitly."
+  },
+  {
+    "carrier": "tote-maritime",
+    "kind": "open",
+    "reason": "TOTE's tracker confirms its STRU containers, and detection has no rule for them. Select TOTE Maritime explicitly."
   }
 ]

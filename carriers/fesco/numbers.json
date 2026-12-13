@@ -1,0 +1,68 @@
+{
+  "carrier": "fesco",
+  "records": [
+    {
+      "number": "FESU5255862",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/fesco/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "FESCO's tracker returns its rail leg from Batareynaya to Igirma, completed."
+    },
+    {
+      "number": "FESU5161784",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/fesco/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "FESCO's tracker returns its bill, its departure full to the consignee at Korsakov and a sea leg from Korsakov to Vladivostok."
+    },
+    {
+      "number": "FESU2134086",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/fesco/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "FESCO's tracker returns its bill and a sea leg from Vladivostok to Dalian, with no events yet."
+    }
+  ]
+}

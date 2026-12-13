@@ -1,0 +1,47 @@
+{
+  "carrier": "regional-container-lines",
+  "records": [
+    {
+      "number": "REGU5288198",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/rcl/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "RCL's tracker, in a browser, returns it from Nhava Sheva, loaded for Shanghai."
+    },
+    {
+      "number": "REGU3247883",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/rcl/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "RCL's tracker, in a browser, returns it from Nhava Sheva, discharged at Port Klang for Yangon."
+    }
+  ]
+}

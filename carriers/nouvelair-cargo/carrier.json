@@ -1,0 +1,34 @@
+{
+  "id": "nouvelair-cargo",
+  "displayName": "Nouvelair Cargo",
+  "aliases": [
+    "Nouvelair",
+    "Nouvelair Tunisie",
+    "突尼斯尼韦尔航空"
+  ],
+  "region": {
+    "countries": [
+      "TN"
+    ]
+  },
+  "brand": {
+    "color": "#004899"
+  },
+  "selectable": true,
+  "timezone": "Africa/Tunis",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.nouvelair.com/en",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

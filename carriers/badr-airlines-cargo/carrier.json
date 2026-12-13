@@ -1,0 +1,36 @@
+{
+  "id": "badr-airlines-cargo",
+  "displayName": "Badr Airlines Cargo",
+  "aliases": [
+    "Badr Airlines",
+    "Badr Air",
+    "بدر للطيران",
+    "巴德尔航空"
+  ],
+  "region": {
+    "countries": [
+      "SD"
+    ]
+  },
+  "brand": {
+    "color": "#130158"
+  },
+  "selectable": true,
+  "timezone": "Africa/Khartoum",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://badrairlines.com/en/contact.php",
+    "canaryUrl": "https://badrairlines.com/en/cargo.php",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

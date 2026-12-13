@@ -1,0 +1,39 @@
+{
+  "carrier": "aeroflot-cargo",
+  "records": [
+    {
+      "number": "55500380816",
+      "role": "quarantined",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/6b773034303e6675.json",
+        "date": "2019-05-17",
+        "dateKind": "inspection",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "service": "live animal",
+        "reportedRole": "A USDA APHIS inspection report on Aeroflot names this airway bill for a dog flown from China to Los Angeles on Aeroflot flight SU106.",
+        "assessment": "quarantine"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "Its last digit is not the remainder of the serial's first seven digits by seven, so the report probably misprints it. Aeroflot has no public tracker to check it on."
+    }
+  ]
+}

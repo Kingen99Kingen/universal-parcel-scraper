@@ -1,0 +1,36 @@
+{
+  "id": "pan-ocean",
+  "displayName": "Pan Ocean",
+  "aliases": [
+    "팬오션",
+    "STX Pan Ocean",
+    "韩国世腾泛洋船务有限公司(PAN OCEAN)",
+    "世腾船务(STX)"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#004a8f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://container.panocean.com/",
+    "canaryUrl": "https://container.panocean.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

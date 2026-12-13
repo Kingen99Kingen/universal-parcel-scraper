@@ -1,0 +1,34 @@
+{
+  "id": "tui-airways-cargo",
+  "displayName": "TUI Airways Cargo",
+  "aliases": [
+    "TUI Airways",
+    "Thomson Airways",
+    "英国途易飞航空"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#d40e14"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.tui.co.uk/flight/flying-with-us/our-fleet",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

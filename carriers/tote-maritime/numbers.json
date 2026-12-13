@@ -1,0 +1,47 @@
+{
+  "carrier": "tote-maritime",
+  "records": [
+    {
+      "number": "STRU8830351",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260807222449/https://www.pier2pier.com/universal-container-tracking/tote/",
+        "date": "2026-08-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TOTE's tracker, in a browser, returns it gated in full at Jacksonville, booked for San Juan."
+    },
+    {
+      "number": "STRU8643094",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://pier2pier.com/universal-container-tracking/tote/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TOTE's tracker, in a browser, shows it without its check digit, loaded at San Juan and unloaded at Jacksonville."
+    }
+  ]
+}

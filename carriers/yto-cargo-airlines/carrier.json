@@ -1,0 +1,33 @@
+{
+  "id": "yto-cargo-airlines",
+  "displayName": "YTO Cargo Airlines",
+  "aliases": [
+    "圆通航空",
+    "杭州圆通货运航空"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#4d148c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.yto.net.cn/global/airline/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

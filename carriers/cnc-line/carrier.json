@@ -1,0 +1,36 @@
+{
+  "id": "cnc-line",
+  "displayName": "CNC Line",
+  "aliases": [
+    "Cheng Lie Navigation",
+    "正利航業",
+    "正利海运(CNC)"
+  ],
+  "region": {
+    "countries": [
+      "SG",
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#e30613"
+  },
+  "selectable": true,
+  "timezone": "Asia/Singapore",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.cnc-line.com/ebusiness/tracking",
+    "canaryUrl": "https://www.cnc-line.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

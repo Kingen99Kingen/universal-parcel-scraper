@@ -1,0 +1,49 @@
+{
+  "carrier": "samudera-shipping-line",
+  "records": [
+    {
+      "number": "SSLJKSINCF7963",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.elitigation.sg/gd/s/2012_SGHC_154",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "Samudera bill of lading quoted in a court judgment",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "An old bill; Samudera's tracker answers it with HTTP 502.",
+      "quarantine": true
+    },
+    {
+      "number": "SSLSGJK1CHB682",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.elitigation.sg/gd/s/2012_SGHC_154",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "Samudera bill of lading quoted in a court judgment",
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "An old bill from Singapore to Jakarta; Samudera's tracker answers it with HTTP 502.",
+      "quarantine": true
+    }
+  ]
+}

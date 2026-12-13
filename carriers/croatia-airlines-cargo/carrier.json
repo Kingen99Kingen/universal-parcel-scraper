@@ -1,0 +1,33 @@
+{
+  "id": "croatia-airlines-cargo",
+  "displayName": "Croatia Airlines Cargo",
+  "aliases": [
+    "Croatia Airlines",
+    "克罗地亚航空"
+  ],
+  "region": {
+    "countries": [
+      "HR"
+    ]
+  },
+  "brand": {
+    "color": "#03417e"
+  },
+  "selectable": true,
+  "timezone": "Europe/Zagreb",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.croatiaairlines.com/services/cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

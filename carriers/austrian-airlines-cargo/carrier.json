@@ -1,0 +1,34 @@
+{
+  "id": "austrian-airlines-cargo",
+  "displayName": "Austrian Airlines Cargo",
+  "aliases": [
+    "Austrian Airlines",
+    "Austrian Cargo",
+    "奥地利航空"
+  ],
+  "region": {
+    "countries": [
+      "AT"
+    ]
+  },
+  "brand": {
+    "color": "#d81e05"
+  },
+  "selectable": true,
+  "timezone": "Europe/Vienna",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.austrian.com/at/en/homepage",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

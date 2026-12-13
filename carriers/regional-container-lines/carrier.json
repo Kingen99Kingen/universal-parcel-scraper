@@ -1,0 +1,35 @@
+{
+  "id": "regional-container-lines",
+  "displayName": "Regional Container Lines",
+  "aliases": [
+    "RCL",
+    "宏海箱运",
+    "宏海箱运(RCL)"
+  ],
+  "region": {
+    "countries": [
+      "TH"
+    ]
+  },
+  "brand": {
+    "color": "#00539f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Bangkok",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://eservice.rclgroup.com/CargoTracking/",
+    "canaryUrl": "https://www.rclgroup.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

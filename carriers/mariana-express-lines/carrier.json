@@ -1,0 +1,35 @@
+{
+  "id": "mariana-express-lines",
+  "displayName": "Mariana Express Lines",
+  "aliases": [
+    "MELL",
+    "玛丽亚那班轮",
+    "玛丽亚那(MARIANA)"
+  ],
+  "region": {
+    "countries": [
+      "SG"
+    ]
+  },
+  "brand": {
+    "color": "#ed1c24"
+  },
+  "selectable": true,
+  "timezone": "Asia/Singapore",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.mellship.com/digital-solutions/",
+    "canaryUrl": "https://www.mellship.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

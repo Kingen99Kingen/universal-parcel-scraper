@@ -1,0 +1,34 @@
+{
+  "id": "poste-air-cargo",
+  "displayName": "Poste Air Cargo",
+  "aliases": [
+    "Mistral Air",
+    "Mistral Cargo",
+    "米斯特拉尔航空"
+  ],
+  "region": {
+    "countries": [
+      "IT"
+    ]
+  },
+  "brand": {
+    "color": "#0047bb"
+  },
+  "selectable": true,
+  "timezone": "Europe/Rome",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.poste.it/posteaircargo-eng",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

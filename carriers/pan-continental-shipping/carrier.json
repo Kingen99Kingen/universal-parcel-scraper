@@ -1,0 +1,36 @@
+{
+  "id": "pan-continental-shipping",
+  "displayName": "Pan Continental Shipping",
+  "aliases": [
+    "Pancon",
+    "PAN CON LINE",
+    "범주해운",
+    "泛洲海运(PCL)"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#1ca058"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.pancon.co.kr/pan/pageLink.pcl?link=COM/WEB_212&SCRN_ID=COM",
+    "canaryUrl": "https://www.pancon.co.kr/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

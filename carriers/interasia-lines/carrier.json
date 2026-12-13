@@ -1,0 +1,34 @@
+{
+  "id": "interasia-lines",
+  "displayName": "Interasia Lines",
+  "aliases": [
+    "Interasia",
+    "运达航运(IAL)"
+  ],
+  "region": {
+    "countries": [
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#243f55"
+  },
+  "selectable": true,
+  "timezone": "Asia/Taipei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.interasia.cc/Service/Form?servicetype=0",
+    "canaryUrl": "https://www.interasia.cc/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

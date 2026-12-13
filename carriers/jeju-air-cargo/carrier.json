@@ -1,0 +1,35 @@
+{
+  "id": "jeju-air-cargo",
+  "displayName": "Jeju Air Cargo",
+  "aliases": [
+    "Jeju Air",
+    "济州航空",
+    "제주항공"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#f25822"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.jejuair.net/cargo/main.do",
+    "canaryUrl": "https://cargo.jejuair.net/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

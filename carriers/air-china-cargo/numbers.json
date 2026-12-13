@@ -1,0 +1,38 @@
+{
+  "carrier": "air-china-cargo",
+  "records": [
+    {
+      "number": "999-67867866",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/01e009974f5f38df.json",
+        "date": "2023-04-23",
+        "dateKind": "inspection",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "live animal",
+        "reportedRole": "A USDA APHIS inspection report on Air China Cargo's Los Angeles station names this air waybill for dogs flown on Air China flight CA987 from Beijing to Los Angeles.",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "Its check digit is right. Air China Cargo's tracker asks an image CAPTCHA, so no reply has been seen."
+    }
+  ]
+}

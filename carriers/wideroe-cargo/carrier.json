@@ -1,0 +1,36 @@
+{
+  "id": "wideroe-cargo",
+  "displayName": "Widerøe Cargo",
+  "aliases": [
+    "Wideroe Cargo",
+    "Widerøe",
+    "Wideroe",
+    "維德勒航空"
+  ],
+  "region": {
+    "countries": [
+      "NO"
+    ]
+  },
+  "brand": {
+    "color": "#00482d"
+  },
+  "selectable": true,
+  "timezone": "Europe/Oslo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://wf.smartkargo.com/FrmAWBTracking.aspx",
+    "canaryUrl": "https://wf.smartkargo.com/FrmAWBTracking.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

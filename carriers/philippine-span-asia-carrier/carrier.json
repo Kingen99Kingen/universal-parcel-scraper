@@ -1,0 +1,36 @@
+{
+  "id": "philippine-span-asia-carrier",
+  "displayName": "Philippine Span Asia Carrier",
+  "aliases": [
+    "PSACC",
+    "Span Asia",
+    "Philippine Span Asia Carrier Corporation",
+    "菲律宾泛亚航运公司(PSACC)"
+  ],
+  "region": {
+    "countries": [
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#fd0100"
+  },
+  "selectable": true,
+  "timezone": "Asia/Manila",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://spanasiacarrier.com/trackntrace/",
+    "canaryUrl": "https://spanasiacarrier.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

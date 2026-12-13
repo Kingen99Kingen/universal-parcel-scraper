@@ -1,0 +1,39 @@
+{
+  "id": "tote-maritime",
+  "displayName": "TOTE Maritime",
+  "aliases": [
+    "TOTE",
+    "TOTE Maritime Alaska",
+    "TOTE Maritime Puerto Rico",
+    "Totem Ocean Trailer Express",
+    "Sea Star Line",
+    "热带航运有限公司(TOTE)"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "PR"
+    ]
+  },
+  "brand": {
+    "color": "#06205c"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://portal.totemaritime.com/",
+    "canaryUrl": "https://www.totemaritime.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

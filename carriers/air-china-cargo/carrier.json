@@ -1,0 +1,36 @@
+{
+  "id": "air-china-cargo",
+  "displayName": "Air China Cargo",
+  "aliases": [
+    "Air China",
+    "中国国际货运航空有限公司",
+    "中国国际货运航空股份有限公司",
+    "国货航"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e60012"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.airchinacargo.com/cargo/gzcx/hkyd/list/index_pc.html",
+    "canaryUrl": "https://www.airchina.com.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

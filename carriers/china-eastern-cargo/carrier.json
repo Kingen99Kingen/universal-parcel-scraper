@@ -1,0 +1,40 @@
+{
+  "id": "china-eastern-cargo",
+  "displayName": "China Eastern Airlines Cargo",
+  "aliases": [
+    "China Eastern Cargo",
+    "China Eastern Airlines",
+    "Eastern Air Logistics",
+    "中国东方航空",
+    "东航物流",
+    "东方航空物流",
+    "东航货运"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1b1c80"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.eal-ceair.com/cargo-tracking.html",
+    "helpUrl": "https://www.eal-ceair.com/contact-us.html",
+    "canaryUrl": "https://www.eal-ceair.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

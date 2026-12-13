@@ -1,0 +1,68 @@
+{
+  "carrier": "sinotrans-container-lines",
+  "records": [
+    {
+      "number": "SNBU8445162",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260812090926/https://www.pier2pier.com/universal-container-tracking/sinolines/",
+        "date": "2026-08-12",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "SNL's tracking form returns its movements, the latest loading at Nansha."
+    },
+    {
+      "number": "SNBU8505385",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260812090926/https://www.pier2pier.com/universal-container-tracking/sinolines/",
+        "date": "2026-08-12",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container among the page's recent searches for this line",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "SNL's tracking form returns its movements, the latest an empty move in at Qingdao."
+    },
+    {
+      "number": "SNBU2185474",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://ebusiness.sinolines.com.cn/snlebusiness/download/Eguide_surchargesinquiry.pdf#page=6",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "container in a screenshot of SNL's e-business guide",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "SNL's tracking form returns its movements, the latest off hire at Xingang."
+    }
+  ]
+}

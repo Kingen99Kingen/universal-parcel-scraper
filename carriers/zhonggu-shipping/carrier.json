@@ -1,0 +1,37 @@
+{
+  "id": "zhonggu-shipping",
+  "displayName": "Zhonggu Shipping",
+  "aliases": [
+    "Zhonggu Logistics",
+    "Zhong Gu Shipping",
+    "中谷物流",
+    "中谷海运",
+    "中谷海运(ZSL)"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#bf1826"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://dingcang.zhonggu56.com/views/CargoStrack/WaiMaoCargoStrack.jsp",
+    "canaryUrl": "https://www.zhonggu56.com/index.jsp",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

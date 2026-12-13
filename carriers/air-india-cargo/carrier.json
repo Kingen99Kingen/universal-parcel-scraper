@@ -1,0 +1,37 @@
+{
+  "id": "air-india-cargo",
+  "displayName": "Air India Cargo",
+  "aliases": [
+    "Air India",
+    "Air Vistara Cargo",
+    "Vistara",
+    "印度快运航空",
+    "塔拉航空"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#da0e29"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.airindia.com/in/en/track-shipment.html",
+    "canaryUrl": "https://aicargoportal.airindia.com/icargoneoportal/app/main/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

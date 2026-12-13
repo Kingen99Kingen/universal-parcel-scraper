@@ -1,0 +1,35 @@
+{
+  "id": "nordwind-airlines-cargo",
+  "displayName": "Nordwind Airlines Cargo",
+  "aliases": [
+    "Nordwind Airlines",
+    "Nord Wind",
+    "Северный ветер",
+    "北风航空"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#cd202c"
+  },
+  "selectable": true,
+  "timezone": "Europe/Moscow",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "noOfficialPage": "down",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "batik-air-malaysia-cargo",
+  "displayName": "Batik Air Malaysia Cargo",
+  "aliases": [
+    "Batik Air Malaysia",
+    "Malindo Air",
+    "Malindo Airways",
+    "马印航空"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#af0061"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://groupbooking.batikair.com.my/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

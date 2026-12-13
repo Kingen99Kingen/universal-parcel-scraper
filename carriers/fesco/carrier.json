@@ -1,0 +1,38 @@
+{
+  "id": "fesco",
+  "displayName": "FESCO",
+  "aliases": [
+    "FESCO Transportation Group",
+    "FESCO Lines",
+    "Far Eastern Shipping Company",
+    "Дальневосточное морское пароходство",
+    "ДВМП",
+    "远东船务(FESCO)"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#0c4f9b"
+  },
+  "selectable": true,
+  "timezone": "Europe/Moscow",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://my.fesco.com/tracking",
+    "canaryUrl": "https://www.fesco.com/en/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

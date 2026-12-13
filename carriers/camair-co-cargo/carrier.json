@@ -1,0 +1,35 @@
+{
+  "id": "camair-co-cargo",
+  "displayName": "Camair-Co Cargo",
+  "aliases": [
+    "Camair-Co",
+    "Cameroon Airlines Corporation",
+    "喀麦隆航空"
+  ],
+  "region": {
+    "countries": [
+      "CM"
+    ]
+  },
+  "brand": {
+    "color": "#3e8250"
+  },
+  "selectable": true,
+  "timezone": "Africa/Douala",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.camair-co.cm/CM/fr/contacts",
+    "canaryUrl": "https://www.camair-co.cm/page/CM/fr/camair-co-cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,38 @@
+{
+  "id": "cebu-pacific-cargo",
+  "displayName": "Cebu Pacific Cargo",
+  "aliases": [
+    "CEB Cargo",
+    "Cebu Pacific Air Cargo",
+    "Cebu Pacific Air",
+    "Cebu Pacific",
+    "菲律宾宿务航空公司"
+  ],
+  "region": {
+    "countries": [
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#0077c8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Manila",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cebu.smartkargo.com/FrmAWBTracking.aspx",
+    "helpUrl": "https://cebcargocare.freshdesk.com/support/home",
+    "canaryUrl": "https://help.cebupacificair.com/article/shipping-with-our-ceb-cargo-service-123202",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

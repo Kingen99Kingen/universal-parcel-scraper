@@ -1,0 +1,37 @@
+{
+  "id": "braathens-regional-airlines-cargo",
+  "displayName": "Braathens Regional Airways",
+  "aliases": [
+    "BRA Braathens Regional Airlines",
+    "Braathens Regional Airlines",
+    "Braathens Regional Airlines Cargo",
+    "Braathens Regional Aviation",
+    "Braathens",
+    "金色航空"
+  ],
+  "region": {
+    "countries": [
+      "SE"
+    ]
+  },
+  "brand": {
+    "color": "#263d8f"
+  },
+  "selectable": true,
+  "timezone": "Europe/Stockholm",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.braathens.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

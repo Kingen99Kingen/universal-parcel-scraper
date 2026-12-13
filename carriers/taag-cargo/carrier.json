@@ -1,0 +1,35 @@
+{
+  "id": "taag-cargo",
+  "displayName": "TAAG Cargo",
+  "aliases": [
+    "TAAG Angola Airlines Cargo",
+    "TAAG Angola Airlines",
+    "TAAG Linhas Aéreas de Angola",
+    "TAAG安哥拉航空"
+  ],
+  "region": {
+    "countries": [
+      "AO"
+    ]
+  },
+  "brand": {
+    "color": "#ff3c00"
+  },
+  "selectable": true,
+  "timezone": "Africa/Luanda",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://flytaag.com/en/TAAG/Cargo",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

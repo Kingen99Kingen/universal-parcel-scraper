@@ -1,0 +1,35 @@
+{
+  "id": "minsheng-shipping",
+  "displayName": "Minsheng Shipping",
+  "aliases": [
+    "民生轮船",
+    "上海民生轮船有限公司",
+    "民生轮船(MSL)"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://online.mssco.net/CargoTracking.html",
+    "canaryUrl": "https://online.mssco.net/CargoTracking.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

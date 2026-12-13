@@ -1,0 +1,102 @@
+{
+  "carrier": "air-france-klm-cargo",
+  "records": [
+    {
+      "number": "074-52889513",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/b8af5c5adc58a16c.json",
+        "date": "2022-05-05",
+        "dateKind": "inspection",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "live animal",
+        "reportedRole": "A USDA APHIS inspection report on KLM Royal Dutch Airlines names this air waybill for four puppies the airline carried.",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "Its check digit is right. The group's tracker refused the lookup, so no reply has been seen."
+    },
+    {
+      "number": "07460428130",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/151dd5c426d23847.json",
+        "date": "2023-06-20",
+        "dateKind": "inspection",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "live animal",
+        "reportedRole": "A USDA APHIS inspection report on KLM Royal Dutch Airlines names this waybill for two dogs flown on KLM flight 605 from Amsterdam to San Francisco.",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "dhl-ecommerce-pl",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "Its check digit is right. The group's tracker refused the lookup, so no reply has been seen."
+    },
+    {
+      "number": "057-8570-2724",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/data-liberation-project/aphis-inspection-reports/blob/main/data/parsed/inspections/7496569f817c9445.json",
+        "date": "2019-08-13",
+        "dateKind": "inspection",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "live animal",
+        "reportedRole": "A USDA APHIS inspection report on Air France Cargo names this waybill for a dog that arrived on Air France flight 84.",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "Its check digit is right. The group's tracker refused the lookup, so no reply has been seen."
+    }
+  ]
+}

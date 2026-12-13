@@ -1,0 +1,35 @@
+{
+  "id": "dongyoung-shipping",
+  "displayName": "Dongyoung Shipping",
+  "aliases": [
+    "Dong Young Shipping",
+    "동영해운",
+    "东暎(DYS)"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#ed1c24"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ebiz.pcsline.co.kr/",
+    "canaryUrl": "https://www.pcsline.co.kr/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

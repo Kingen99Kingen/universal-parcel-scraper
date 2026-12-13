@@ -1,0 +1,34 @@
+{
+  "id": "scat-airlines-cargo",
+  "displayName": "SCAT Airlines Cargo",
+  "aliases": [
+    "SCAT Airlines",
+    "SCAT Air Company",
+    "斯卡特航空"
+  ],
+  "region": {
+    "countries": [
+      "KZ"
+    ]
+  },
+  "brand": {
+    "color": "#00569f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Almaty",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.scat.kz/static/uploads/articles/documents/cargo_en_ru.pdf",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

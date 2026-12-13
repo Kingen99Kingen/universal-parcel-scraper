@@ -1,0 +1,26 @@
+{
+  "carrier": "akkon-lines",
+  "records": [
+    {
+      "number": "AKKDIL23033434",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/frozosea/fmc/blob/master/tracking/pkg/tracking/akkn/akkn_test.go",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Ocean freight",
+        "reportedRole": "bill of lading in the tests of an open-source Akkon Lines tracker",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Akkon's tracker returns the bill with its container, the vessel and estimated sailing dates from Gebze, and no movements."
+    }
+  ]
+}

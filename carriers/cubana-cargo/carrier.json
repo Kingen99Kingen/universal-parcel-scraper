@@ -1,0 +1,35 @@
+{
+  "id": "cubana-cargo",
+  "displayName": "Cubana Cargo",
+  "aliases": [
+    "Cubana",
+    "Cubana de Aviación",
+    "Cubana Airlines",
+    "古巴航空"
+  ],
+  "region": {
+    "countries": [
+      "CU"
+    ]
+  },
+  "brand": {
+    "color": "#022781"
+  },
+  "selectable": true,
+  "timezone": "America/Havana",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "canaryUrl": "https://www.cubana.cu/localize",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
