@@ -377,6 +377,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物离开操作中心": ["departed_facility","zh"],
     },
   },
+  "shipglobal-us": {
+    wordings: {
+      "left jfk airport": ["flight_departed","en"],
+      "received at jfk hub": ["received_by_carrier","en"],
+    },
+  },
   "shouwu": {
     wordings: {
       "arrived at pick-up point. package available for collection.": ["ready_for_pickup","en"],

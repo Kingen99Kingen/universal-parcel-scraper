@@ -26,6 +26,21 @@ describe('ShipGlobal US history', () => {
     expect(() => parseShipglobalUs(data, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('reads a list that skips an index, a list-form description and location, and a summary naming an older checkpoint', () => {
+    const data = { response: 'success', data: [{
+      0: { date: '2026-07-06 08:00:00', description: { 0: 'Data Received' }, location: {}, status: 'In Transit' },
+      2: { date: '2026-07-05 22:15:00', description: 'Left JFK airport', location: 'New York', status: 'In Transit' },
+      3: { date: '2026-07-04 10:00:00', description: 'Received at JFK HUB', location: [], status: 'Picked Up' },
+      4: { date: '2026-07-03 09:00:00', description: 'Data Received', location: null, status: 'Information Recieved' },
+      CurrentStatus: 'Left JFK airport', waybill: NUMBER, 'Shipment Date': '2026-07-03', Destination: 'Example Town', pod: '' }] };
+    const result = parseShipglobalUs(data, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'In Transit',
+      last_status_text: 'In Transit', last_update_local: '2026-07-06T08:00:00' });
+    expect(result.events!.map(event => [event.description, event.stage, event.location ?? ''])).toEqual([
+      ['In Transit', 'in_transit', ''], ['Left JFK airport', 'in_transit', 'New York'],
+      ['Received at JFK HUB', 'accepted', ''], ['Data Received', 'registered', '']]);
+  });
+
   it('keeps the exact ambiguous 400 reply inconclusive, separately from malformed or success replies', () => {
     expect(() => parseShipglobalUs({ message: 'Invalid tracking number' }, NUMBER, 400)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     expect(() => parseShipglobalUs({ message: 'Invalid tracking number' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
@@ -33,12 +48,13 @@ describe('ShipGlobal US history', () => {
     expect(() => parseShipglobalUs({ response: 'error', message: 'Rate limit' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'rate_limited' }));
   });
 
-  it('rejects another whole identity, extra records, changed summaries, missing indices and impossible clocks', () => {
+  it('rejects another whole identity, extra records, a summary naming no checkpoint, other field shapes, long indices and impossible clocks', () => {
     for (const mutate of [
       (p: ReturnType<typeof fixture>) => { p.data[0].waybill += '0'; },
       (p: ReturnType<typeof fixture>) => { p.data.push(p.data[0]); },
-      (p: ReturnType<typeof fixture>) => { p.data[0].CurrentStatus = 'In Transit'; },
-      (p: ReturnType<typeof fixture>) => { delete p.data[0]['1']; },
+      (p: ReturnType<typeof fixture>) => { p.data[0].CurrentStatus = 'Returned'; },
+      (p: ReturnType<typeof fixture>) => { p.data[0]['1'].description = { note: 'In transit' }; },
+      (p: ReturnType<typeof fixture>) => { p.data[0]['10000'] = p.data[0]['1']; },
       (p: ReturnType<typeof fixture>) => { p.data[0]['0'].date = '2026-02-30 10:20:30'; },
     ]) {
       const data = fixture(); mutate(data);

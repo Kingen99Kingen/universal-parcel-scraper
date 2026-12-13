@@ -9,6 +9,11 @@ import { decodeText, fetchBounded } from '../../core/transport/boundedFetch.js';
 import { userAgentOf } from '../../core/transport/userAgent.js';
 import { SHIPGLOBAL_US_ENDPOINT, normalizeShipglobalUsNumber, parseShipglobalUs, PROVIDER } from './parser.js';
 
+// A shipment on the move can take twelve seconds to answer, so the first read gets at least FIRST_TRY_MS of the budget;
+// a read that fails to reach the API gets what is left.
+const DEFAULT_BUDGET_MS = 25_000;
+const FIRST_TRY_MS = 15_000;
+
 export class ShipglobalUsTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; userAgent?: string; recorder?: StepRecorder } = {}) {}
 
@@ -30,9 +35,9 @@ export class ShipglobalUsTracker {
       try { payload = JSON.parse(text); } catch { throw new SchemaError(PROVIDER, PROVIDER + ' returned a reply that is not JSON'); }
       return parseShipglobalUs(payload, number, response.status);
     };
-    return runSteps({ carrier: 'shipglobal-us', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    return runSteps({ carrier: 'shipglobal-us', budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs, FIRST_TRY_MS)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
     ]);
   }

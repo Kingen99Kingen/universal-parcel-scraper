@@ -30,6 +30,23 @@
       "confirmedBy": "portal"
     },
     {
+      "code": "In Transit",
+      "wording": "Left JFK airport",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "template": "flight_departed"
+    },
+    {
+      "code": "Picked Up",
+      "wording": "Received at JFK HUB",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The New York hub's receipt.",
+      "template": "received_by_carrier"
+    },
+    {
       "code": "Information Recieved",
       "wording": "Data Received",
       "stage": "registered",

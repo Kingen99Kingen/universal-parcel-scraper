@@ -26,6 +26,13 @@ function field(row: JsonObject, key: string, optional = false): string {
   return clean(value);
 }
 
+// A checkpoint can carry its description or location as a PHP list instead of a string: ["…"] or {"0": "…"}, and
+// an empty one as [] or {}. Such a description is left out, so the checkpoint reads by its code.
+function listForm(value: unknown): boolean {
+  const items = Array.isArray(value) ? value : isRecord(value) ? Object.entries(value).map(([key, item]) => /^\d+$/.test(key) ? item : undefined) : undefined;
+  return items !== undefined && items.length <= 20 && items.every(item => typeof item === 'string' && item.length <= 1000);
+}
+
 function clock(value: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)$/.exec(value);
   if (!match || !calendarDay(Number(match[1]), Number(match[2]), Number(match[3]))) throw new SchemaError(PROVIDER, 'ShipGlobal US returned an invalid scan clock');
@@ -52,17 +59,20 @@ export function parseShipglobalUs(payload: unknown, raw: string, httpStatus = 20
     throw new SchemaError(PROVIDER, 'ShipGlobal US returned another shipment');
   }
   const summary = field(record, 'CurrentStatus');
-  const keys = Object.keys(record).filter(key => /^\d+$/.test(key));
-  if (keys.length > 500 || keys.some((key, index) => key !== String(index))) throw new SchemaError(PROVIDER, 'ShipGlobal US changed its checkpoint list');
+  // Newest first, by index. The list can skip an index: a reply numbered 0, 2, 3, 4 was seen live.
+  const keys = Object.keys(record).filter(key => /^\d+$/.test(key)).sort((a, b) => Number(a) - Number(b));
+  if (keys.length > 500 || keys.some(key => key.length > 4)) throw new SchemaError(PROVIDER, 'ShipGlobal US changed its checkpoint list');
   if (!keys.length) throw new NoHistoryError(PROVIDER, 'ShipGlobal US returned no dated checkpoints');
   const events: CarrierEvent[] = [], seen = new Set<string>();
-  let firstCode = '', firstWording = '';
+  const named = new Set<string>();
+  let firstCode = '';
   for (const [index, key] of keys.entries()) {
     const row = record[key];
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'ShipGlobal US returned an invalid checkpoint');
-    const code = field(row, 'status'), wording = field(row, 'description');
-    if (index === 0) { firstCode = code; firstWording = wording; }
-    const location = field(row, 'location', true);
+    const code = field(row, 'status'), wording = listForm(row.description) ? '' : field(row, 'description');
+    if (index === 0) firstCode = code;
+    named.add(normalizeStatusWording(code)); if (wording) named.add(normalizeStatusWording(wording));
+    const location = listForm(row.location) ? '' : field(row, 'location', true);
     const description = wording.split(/https?:\/\/|(?:recipient|phone)\s*:/i, 1)[0]!.trim() || code;
     const stage = shipglobalUsStage(code);
     const event: CarrierEvent = { local_time: clock(field(row, 'date')), description, provider_code: code,
@@ -70,9 +80,9 @@ export function parseShipglobalUs(payload: unknown, raw: string, httpStatus = 20
     const dedupKey = JSON.stringify(event);
     if (!seen.has(dedupKey)) { seen.add(dedupKey); events.push(event); }
   }
-  // The summary names the newest checkpoint by its code, or by its wording before the pickup ("Data Received").
-  const current = normalizeStatusWording(summary);
-  if (current !== normalizeStatusWording(firstCode) && current !== normalizeStatusWording(firstWording)) throw new SchemaError(PROVIDER, 'ShipGlobal US returned a contradictory current status');
+  // The summary names a checkpoint by its code, or by its wording ("Data Received", "Left JFK airport"): usually the
+  // newest, though a newer checkpoint can follow the one it names.
+  if (!named.has(normalizeStatusWording(summary))) throw new SchemaError(PROVIDER, 'ShipGlobal US returned a contradictory current status');
   const newest = events[0]!, stage = shipglobalUsStage(firstCode);
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),

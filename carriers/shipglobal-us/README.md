@@ -5,11 +5,14 @@ carrier. The existing prefix rule remains a low-confidence suggestion; HTTP reco
 the native adapter for a whole, identity-bound dated history.
 
 The public page posts a form-encoded `waybill` to `api.shipglobal.us/api/tracking` without a
-session or token. The response combines numbered checkpoints with shipment metadata. The
-adapter binds `waybill`, checks `CurrentStatus` against the newest checkpoint's code, or its
-wording before the pickup ("Data Received"), and preserves
-all distinct carrier entries. The source can repeat Delivered at older in-transit clocks;
-these remain visible rather than becoming inferred extra delivery legs.
+session or token. A shipment on the move can take twelve seconds to answer, so the first read
+gets fifteen. The response combines numbered checkpoints, newest first, with shipment metadata.
+The numbering can skip an index, and a checkpoint can carry its description or location as a
+PHP list (`{"0": "…"}`, `{}`); such a description is left out and the checkpoint reads by its
+code. The adapter binds `waybill`, checks that `CurrentStatus` names one of the checkpoints by
+its code or its wording ("Data Received", "Left JFK airport"), usually the newest but not
+always, and preserves all distinct carrier entries. The source can repeat Delivered at older
+in-transit clocks; these remain visible rather than becoming inferred extra delivery legs.
 
 Unknown and malformed references share an HTTP 400 `Invalid tracking number` reply, so it
 remains inconclusive. Other errors, verification and rate limits retain their failure kinds.

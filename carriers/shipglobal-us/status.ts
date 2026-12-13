@@ -3,8 +3,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 
 export function shipglobalUsStage(code: string | null): Stage | undefined {
   const text = code && normalizeStatusWording(code);
-  // "Information Recieved" (sic): the shipment data, before the pickup.
-  return text === 'delivered' ? 'delivered' : text === 'in transit' ? 'in_transit'
+  // "Information Recieved" (sic): the shipment data, before the pickup. "Picked Up": the New York hub's receipt.
+  return text === 'delivered' ? 'delivered' : text === 'in transit' ? 'in_transit' : text === 'picked up' ? 'accepted'
     : text === 'information recieved' || text === 'information received' ? 'registered' : undefined;
 }
 
