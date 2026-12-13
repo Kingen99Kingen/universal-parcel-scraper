@@ -490,14 +490,14 @@ describe('Correios session and transport', () => {
 
   it('opens the tracker through the second address when the service\'s own has no turn free, with a window of its own', async () => {
     const API = 'https://rastreamento.correios.com.br/app/resultado.php';
-    const trawl = { endpoint: new URL('https://browser.example.test/routed'), scrape: vi.fn(async () => ({ statusCode: 200,
+    const trawl = { endpoint: new URL('https://browser.example.test/routed'), scrape: vi.fn<(request: { proxy?: string }) => Promise<unknown>>(async () => ({ statusCode: 200,
       capturedResponses: [{ url: API, status: 200, headers: {}, body: JSON.stringify(fixture), truncated: false, base64Encoded: false, error: null,
         trackingNumberSubmitted: NUMBER }] })) };
     const turnstile = vi.fn(async () => new Response('<div id="captcha" class="cf-turnstile"></div>')) as unknown as typeof fetch;
     const proxy = 'http://user:secret@proxy.example.test:8080';
     const tracker = new CorreiosTracker({ fetcher: turnstile, trawl: trawl as unknown as TrawlClient, browserProxy: proxy });
     for (let read = 0; read < 2 * CORREIOS_BROWSER_READS; read += 1) await tracker.fetch(NUMBER);
-    const proxies = () => trawl.scrape.mock.calls.map(([request]) => (request as { proxy?: string }).proxy ?? null);
+    const proxies = () => trawl.scrape.mock.calls.map(([request]) => request.proxy ?? null);
     expect(proxies()).toEqual([...Array<null>(CORREIOS_BROWSER_READS).fill(null), ...Array<string>(CORREIOS_BROWSER_READS).fill(proxy)]);
     // With both windows full, the read fails as our own pacing and sends nothing.
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
