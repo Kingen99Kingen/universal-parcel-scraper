@@ -34,7 +34,6 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://www.kuaidi100.com/all/dybservice.shtml",
     "shows": [
       "status",
       "history",

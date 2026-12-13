@@ -43,7 +43,6 @@
     "eta"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
     "shows": [
       "status",
       "history",

@@ -30,7 +30,6 @@
     "provider_code"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
     "shows": [
       "status",
       "history",

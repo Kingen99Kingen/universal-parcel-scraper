@@ -12,7 +12,8 @@ numbers of ZN and twelve digits.
    answers the platform's `GET /webservice/Service.ashx` lookup without a cookie or account. The
    adapter sends the same request as [YYpost's](../yypost/README.md), through the module the
    platform's adapters share, with no referring page: the platform answers a bare `null` to one.
-   The host answers plain HTTP only.
+   The site's form opens the tenant over plain HTTP; the adapter asks its host over HTTPS, which
+   answers with the platform's certificate.
 2. `retry`: one more read when the first fails to connect or hangs. The first gets half of the
    budget.
 

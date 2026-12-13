@@ -33,7 +33,7 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://mip.chinastarlogistics.com:2443/openApi_v2/golbalLinkNodeGwAndFast100",
     "shows": [
       "status",
       "history",

@@ -32,7 +32,6 @@
     "location"
   ],
   "portal": {
-    "canaryUrl": "https://www.kuaidi100.com/all/aae.shtml",
     "shows": [
       "status",
       "history",

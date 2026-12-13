@@ -32,7 +32,6 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://www.kuaidi100.com/all/lhexpressus.shtml",
     "shows": [
       "status",
       "history",

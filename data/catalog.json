@@ -4462,7 +4462,7 @@
       "localClocks": true,
       "browser": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://www.correos.cl/seguimiento-en-linea",
     "trackingUrlTemplate": "https://www.correos.cl/seguimiento-en-linea",
     "trackingSearchUrl": "https://www.correos.cl/seguimiento-en-linea",
     "helpUrl": "https://www.correos.cl/centro-de-ayuda",
@@ -7835,7 +7835,6 @@
       "adapter": "aae",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/aae.shtml",
     "linkRules": [
       {
         "domains": [
@@ -21388,7 +21387,6 @@
       "adapter": "bjytsywl",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -25057,7 +25055,7 @@
       "adapter": "caifengwl",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/caifengwl.shtml",
+    "canaryUrl": "https://tms.gdonetrue.com/weixin/LogisticTrace.ashx",
     "linkRules": [],
     "detectionRules": []
   },
@@ -27734,7 +27732,6 @@
       "adapter": "changwooair",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/changwooair.shtml",
     "linkRules": [
       {
         "domains": [
@@ -29042,7 +29039,6 @@
       "adapter": "chinaqingguan",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -29064,7 +29060,7 @@
       "adapter": "chinastarlogistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://mip.chinastarlogistics.com:2443/openApi_v2/golbalLinkNodeGwAndFast100",
     "linkRules": [],
     "detectionRules": [
       {
@@ -30968,7 +30964,6 @@
       "adapter": "cloudlogistics365",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -35035,7 +35030,6 @@
       "adapter": "cyxfx",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -39127,7 +39121,6 @@
       "adapter": "disu-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -42003,7 +41996,6 @@
       "adapter": "dragonfe",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/dragonfe.shtml",
     "linkRules": [
       {
         "domains": [
@@ -42611,7 +42603,6 @@
       "adapter": "dyb-express",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/dybservice.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -48787,7 +48778,6 @@
       "recognitionPattern": "^E2G\\d{9}US$",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [
       {
         "domains": [
@@ -50742,7 +50732,6 @@
       "mode": "automatic",
       "adapter": "feibao-logistics"
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -52076,7 +52065,6 @@
       "adapter": "first-line",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -55930,7 +55918,6 @@
       "adapter": "gdqwwl",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/gdqwwl.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -57368,7 +57355,6 @@
       "recognitionPattern": "^TK\\d{12}$",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -62577,7 +62563,6 @@
       "adapter": "hd-express",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -64364,7 +64349,6 @@
       "adapter": "hltop",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -65908,7 +65892,7 @@
       "mode": "automatic",
       "adapter": "hotwms"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://api.hotwms.com/tracking/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -67717,7 +67701,6 @@
       "adapter": "huaxintai",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/huatai.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -73641,7 +73624,6 @@
       "recognitionPattern": "^YCJ\\d{7}HK$",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -84320,7 +84302,6 @@
       "adapter": "leda-express",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/ledaexpress.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -86018,7 +85999,7 @@
       "adapter": "lindao-express",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://www.ldxpress.com/home/goods/index.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -86679,7 +86660,7 @@
       "adapter": "lion-queen",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://lionquexpress.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -87037,7 +87018,6 @@
       "mode": "automatic",
       "adapter": "ljs"
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -96857,7 +96837,7 @@
       "mode": "automatic",
       "adapter": "nanbei-express"
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/nbky.shtml",
+    "canaryUrl": "https://tj.yilian56.com.cn/tms-ylpt/open/followUp/findEventRouteByOrderNo",
     "linkRules": [],
     "detectionRules": []
   },
@@ -110993,7 +110973,6 @@
       "adapter": "qingewuliu",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/qingewuliu.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -114941,7 +114920,6 @@
       "adapter": "rongding",
       "recognitionRank": 93
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -120938,7 +120916,6 @@
       "adapter": "shengtongscm",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/shengtongscm.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -120963,7 +120940,6 @@
       "recognitionRank": 94,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -126342,7 +126318,6 @@
       "adapter": "spc-worldwide-express",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [
       {
         "domains": [
@@ -128749,7 +128724,6 @@
       "adapter": "stwles",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/stwles.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -131057,7 +131031,6 @@
       "adapter": "szst",
       "recognitionRank": 97
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -131447,7 +131420,7 @@
       "recognitionPattern": "^TS2\\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{7}$",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://www.takesend.com/",
     "helpUrl": "https://www.takesend.com/kefu/",
     "linkRules": [
       {
@@ -132456,7 +132429,6 @@
       "adapter": "tcxfx",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/tcxfx.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -132864,7 +132836,6 @@
       "adapter": "techlink",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -140781,7 +140752,6 @@
       "adapter": "unicon-express-us",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/lhexpressus.shtml",
     "linkRules": [
       {
         "domains": [
@@ -144991,7 +144961,6 @@
       "adapter": "wanjia-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -147401,7 +147370,6 @@
       "adapter": "woori-taekbae",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -148526,7 +148494,6 @@
       "adapter": "xhongda56",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/xhongda56.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -149669,7 +149636,6 @@
       "adapter": "xingyou",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -150725,7 +150691,7 @@
       "localClocks": true,
       "dateOnlyScans": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/xmlxswl.shtml",
+    "canaryUrl": "https://www.1008656.com/",
     "trackingUrlTemplate": "https://www.1008656.com/index.aspx?id=73320&keyword={trackingNumber}",
     "trackingSearchUrl": "https://www.1008656.com/index.aspx?id=73320",
     "linkRules": [],
@@ -151183,7 +151149,6 @@
       "adapter": "xsb56",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/xsb56.shtml",
     "linkRules": [
       {
         "domains": [
@@ -151607,7 +151572,6 @@
       "adapter": "xydwl",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/xinyuda.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -152198,7 +152162,6 @@
       "adapter": "yaoqi-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -152316,7 +152279,7 @@
       "mode": "automatic",
       "adapter": "ybdexpress"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://www.ybdexpress.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -153402,7 +153365,6 @@
       "adapter": "yijiangky",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -154757,7 +154719,6 @@
       "adapter": "yjs-china",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -156292,7 +156253,6 @@
       "adapter": "yuansuhy",
       "localClocks": true
     },
-    "canaryUrl": "https://www.kuaidi100.com/all/yuansuhy.shtml",
     "linkRules": [],
     "detectionRules": []
   },
@@ -157722,7 +157682,6 @@
       "adapter": "yuxin-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -158143,7 +158102,6 @@
       "recognitionRank": 101,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [
       {
         "domains": [
@@ -159170,7 +159128,7 @@
       "recognitionRank": 113,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://ywjfgj.rtb56.com/webservice/Service.ashx",
     "linkRules": [
       {
         "domains": [

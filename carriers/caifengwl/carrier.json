@@ -31,7 +31,7 @@
     "provider_code"
   ],
   "portal": {
-    "canaryUrl": "https://www.kuaidi100.com/all/caifengwl.shtml",
+    "canaryUrl": "https://tms.gdonetrue.com/weixin/LogisticTrace.ashx",
     "shows": [
       "status",
       "history",

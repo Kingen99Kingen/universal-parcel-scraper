@@ -5,8 +5,8 @@ Japanese carrier delivers them, through the tracking page on its site.
 
 ## How it works
 
-`direct` posts one number to `http://www.ldxpress.com/home/goods/index.html` as the page's form
-does, with no session, captcha or account; the site answers over HTTP only. It fails with HTTP 500
+`direct` posts one number to `https://www.ldxpress.com/home/goods/index.html` as the page's form
+does, with no session, captcha or account; the site redirects plain HTTP to it. It fails with HTTP 500
 on the `*` language `fetch` sends by default, so the request names Chinese. The reply names
 Lindao's order number and the Japanese waybill the last leg travels under, one of which must be
 the whole number asked, then lists the scans newest first; a page saying the order does not exist

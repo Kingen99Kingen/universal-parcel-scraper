@@ -28,7 +28,6 @@
     "location"
   ],
   "portal": {
-    "canaryUrl": "https://www.kuaidi100.com/all/huatai.shtml",
     "shows": [
       "status",
       "history",

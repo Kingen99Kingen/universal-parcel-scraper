@@ -8,8 +8,8 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { RTB56_REDIRECTS, rtb56Json, rtb56LookupUrl } from '../yypost/rtb56.js';
 import { CARRIER, normalizeZhennaNumber, parseZhenna, PROVIDER, ZHENNA_MAX_BYTES } from './parser.js';
 
-/** The rtb56 tenant whose tracking page the track form of Zhenna's site opens; it answers plain HTTP only. */
-export const ZHENNA_API = 'http://ywjfgj.rtb56.com/webservice/Service.ashx';
+/** The rtb56 tenant whose tracking page the track form of Zhenna's site opens; its host answers HTTPS with the platform's certificate. */
+export const ZHENNA_API = 'https://ywjfgj.rtb56.com/webservice/Service.ashx';
 /** The JSONP callback the adapter names. */
 export const ZHENNA_CALLBACK = 'zhennaTrack';
 

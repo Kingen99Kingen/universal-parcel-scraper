@@ -35,7 +35,6 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://www.kuaidi100.com/all/dragonfe.shtml",
     "shows": [
       "status",
       "history",

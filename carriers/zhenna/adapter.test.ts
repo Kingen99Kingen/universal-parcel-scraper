@@ -48,7 +48,7 @@ describe('Zhenna Supply Chain tracking lookup', () => {
     expect(String(url)).toBe(zhennaLookupUrl(NUMBER));
     const asked = new URL(String(url));
     expect(`${asked.origin}${asked.pathname}`).toBe(ZHENNA_API);
-    expect(ZHENNA_API).toBe('http://ywjfgj.rtb56.com/webservice/Service.ashx');
+    expect(ZHENNA_API).toBe('https://ywjfgj.rtb56.com/webservice/Service.ashx');
     expect(Object.fromEntries(asked.searchParams)).toMatchObject({ callbackparam: ZHENNA_CALLBACK, method: 'track',
       param: JSON.stringify({ sp: '', nums: [NUMBER] }) });
     expect(init).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal), headers: {

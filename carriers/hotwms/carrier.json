@@ -29,7 +29,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "canaryUrl": "https://api.hotwms.com/tracking/",
     "shows": [
       "status",
       "history",
