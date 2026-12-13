@@ -6917,6 +6917,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'pickupp', number: 'PU000000000019HK',
     route: /^https:\/\/hk\.pickupp\.io\/en\/tracking\/?\?orderNumber=PU000000000019HK$/,
     marker: /Track Your Order/i },
+  { carrier: 'sol-express', number: 'TEST0000000199',
+    route: /^https:\/\/www\.sol-track\.com\/TEST0000000199$/,
+    marker: /Tracking Information/ },
 ];
 
 /**
