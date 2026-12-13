@@ -1592,6 +1592,7 @@
     {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "A last-mile partner's hub, the day after the hand-over to the service provider."},
     {"wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The partner's destination hub sending the parcel on."},
     {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The partner's warehouse taking the parcel in, minutes after the departure from its destination hub."},
-    {"wording": "Arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A line's row for the item in the destination country, before its post's own scans: on the way."}
+    {"wording": "Arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A line's row for the item in the destination country, before its post's own scans: on the way."},
+    {"wording": "Your return shipment arrived at sorting center", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A last-mile partner's sorting centre taking the parcel in on its way back, weeks after its notice that the parcel will be returned to its origin: a return under way, not yet with the shipper."}
   ]
 }

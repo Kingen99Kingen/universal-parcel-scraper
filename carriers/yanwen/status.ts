@@ -204,6 +204,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Parcel accepted in the unclaimed cargo area', { status: 'exception', stage: 'exception' }],
   // The return received back by the shipper, the row the parcel's Returned category comes with.
   ['Package return, Received by shipper', { status: 'exception', stage: 'returned' }],
+  // A last-mile partner's sorting centre taking the parcel in on its way back, weeks after its "will be returned to its
+  // origin": a return under way, not yet with the shipper.
+  ['Your return shipment arrived at sorting center', { status: 'exception', stage: 'exception' }],
   // A leg into Canada. Yanwen's terminal tenders the parcel to the line-haul minutes after its
   // outbound scan, before the export release, so the tender is no delivery round. Then the
   // release from customs, the partner's arrival and the delivering carrier's intake, terminals and way between them,
