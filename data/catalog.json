@@ -87605,6 +87605,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "lx-pantos",
+      "recognitionRank": 653,
+      "recognitionPattern": "^P(?!HC)[A-Z]{2}2\\d{8}$",
       "localClocks": true
     },
     "canaryUrl": "https://www.epantos.com/ecp/web/pr/dt/popup/dlvChaseInqPopup.do",

@@ -24,7 +24,11 @@
     "steps": [
       "direct"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 653,
+      "pattern": "^P(?!HC)[A-Z]{2}2\\d{8}$"
+    }
   },
   "capabilities": [
     "history",

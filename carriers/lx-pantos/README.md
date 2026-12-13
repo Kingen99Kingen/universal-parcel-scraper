@@ -21,8 +21,8 @@ The search takes a house bill, the delivering courier's number or a master bill,
 A master bill names every shipment it consolidates, so it is read only when it names one. Express
 house bills start with `P`, the origin country, the year and seven digits. The tracker publishes no
 layout, and three letters and nine digits are a shape Purolator and TNT Australia claim too, so
-`lx-pantos-1` only suggests LX Pantos beside them. It leaves out `PHC`, Post Haste's prefix, which
-names no country.
+`lx-pantos-1` only suggests LX Pantos beside them, and recognition asks the tracker for these house
+bills. It leaves out `PHC`, Post Haste's prefix, which names no country.
 
 ## Limitations
 

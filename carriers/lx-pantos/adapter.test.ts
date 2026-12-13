@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { PantosTracker } from './adapter.js';
+import { adapter, PantosTracker } from './adapter.js';
 import { normalizePantosNumber, pantosBody, pantosDetailRequest, pantosShipment, parsePantos } from './parser.js';
 import { pantosStage, statusMap } from './status.js';
 
@@ -100,6 +101,17 @@ describe('LX Pantos tracker', () => {
     const failedDetail = replying(text('list.json'));
     failedDetail.mockResolvedValueOnce(response(limited, 429));
     await expect(new PantosTracker({ fetcher: failedDetail }).fetch(NUMBER)).rejects.not.toMatchObject({ kind: 'not_found' });
+  });
+
+  it('recognizes an express house bill its tracker lists, and not one it does not, nor a lookup that failed', async () => {
+    const pantos = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(pantos(replying(text('list.json'), text('detail.json'))).recognize!(NUMBER, { budgetMs: 3000 }))
+      .resolves.toMatchObject({ known: true, finished: true, lastActivityLocal: expect.any(String) });
+    await expect(pantos(replying(text('not-found.json'))).recognize!(NUMBER, { budgetMs: 3000 })).resolves.toEqual({ known: false });
+    const limited = vi.fn<typeof fetch>().mockResolvedValue(response({ header: { type: 'ERROR', message: 'Too Many Requests' } }, 429));
+    await expect(pantos(limited).recognize!(NUMBER, { budgetMs: 3000 })).rejects.not.toMatchObject({ kind: 'not_found' });
+    expect(recognitionAskedCarriers('PKR269990017')).toContain('lx-pantos');
+    for (const number of ['PSEAPKR26999', 'PHC299999998']) expect(recognitionAskedCarriers(number), number).not.toContain('lx-pantos');
   });
 
   it('binds a master bill only when it names one shipment', () => {
