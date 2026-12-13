@@ -83,12 +83,13 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   Saudi time, and a Colombian take-off reads just after its flight's departure on Colombia's
   clock. A recipient country with one zone places every scan as an instant, and so do New
   Zealand, whose other zone is the Chatham Islands' (its delivery stations keep Auckland's clock),
-  and Australia, whose scans are all on Sydney's clock: read on Brisbane's, a Queensland hub's
-  arrival would come after a consumer first saw it. Brazil, Mexico and the United States span
-  several zones and the reply does not say which, so their clocks stay `local_time`, except the
-  scans away from the country once one is placed abroad: those, and the scans placed nowhere
-  before the parcel reaches the country, such as the order record and the take-off, are on its
-  main clock, with `time_zone_basis` `destination`. A Mexican parcel's scans at iMile's Shenzhen
+  Australia, whose scans are all on Sydney's clock: read on Brisbane's, a Queensland hub's
+  arrival would come after a consumer first saw it, and Mexico, whose scans are all on Mexico
+  City's: read on Mazatlán's, a delivery there would come an hour after a consumer first saw it.
+  Brazil and the United States span several zones and the reply does not say which, so their
+  clocks stay `local_time`, except the scans away from the country once one is placed abroad:
+  those, and the scans placed nowhere before the parcel reaches the country, such as the order
+  record and the take-off, are on its main clock, with `time_zone_basis` `destination`. A Mexican parcel's scans at iMile's Shenzhen
   centre read fourteen hours behind the forwarder's copy of them on Beijing's clock; dated by their
   place, they would come fourteen hours early. Ship24 and
   ParcelsApp relay these digits and read them on the same clock ([`clock.ts`](clock.ts)). They

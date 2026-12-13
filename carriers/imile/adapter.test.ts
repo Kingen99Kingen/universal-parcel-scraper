@@ -300,7 +300,7 @@ describe('iMile HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ provider_code: '1001' });
   });
 
-  it('places New Zealand’s scans on Auckland’s clock, Australia’s on Sydney’s and Peru’s on Lima’s', () => {
+  it('places New Zealand’s scans on Auckland’s clock, Australia’s on Sydney’s, Mexico’s on Mexico City’s and Peru’s on Lima’s', () => {
     const placed = (country: string) => parseImile(changed('in-transit', (shipment) => { shipment.country = country; }), IN_TRANSIT);
     expect(placed('NZL')).toMatchObject({ last_update: '2026-06-04T02:15:00+12:00', destination_country: 'NZ' });
     expect(placed('AUS')).toMatchObject({ last_update: '2026-06-04T02:15:00+10:00', destination_country: 'AU' });
@@ -312,6 +312,13 @@ describe('iMile HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(queensland.events![0]).toMatchObject({ time: '2026-11-05T19:11:40+11:00' });
     expect(placed('PER')).toMatchObject({ last_update: '2026-06-04T02:15:00-05:00', destination_country: 'PE' });
+    expect(placed('MEX')).toMatchObject({ last_update: '2026-06-04T02:15:00-06:00', destination_country: 'MX' });
+    // A delivery in Mazatlán's zone is on Mexico City's clock too: on Mazatlán's, it would come after a consumer first saw it.
+    const mazatlan = parseImile(changed('delivered', (shipment) => {
+      shipment.country = 'MEX';
+      shipment.trackInfos[0]!.time = '2026-11-20 20:40:00';
+    }), DELIVERED);
+    expect(mazatlan).toMatchObject({ current_stage: 'delivered', last_update: '2026-11-20T20:40:00-06:00' });
     // A delivery at an Auckland station on New Zealand's summer time, not China's clock.
     const delivered = parseImile(changed('delivered', (shipment) => {
       shipment.country = 'NZL';
@@ -323,7 +330,7 @@ describe('iMile HTTP adapter', () => {
   });
 
   it('keeps the wall clocks of a country with several zones or none named', () => {
-    for (const country of ['MEX', 'BRA', 'USA', 'XXX', '']) {
+    for (const country of ['BRA', 'USA', 'XXX', '']) {
       const result = parseImile(changed('in-transit', (shipment) => { shipment.country = country; }), IN_TRANSIT);
       expect(result).toMatchObject({ last_update: null, last_update_local: '2026-06-04T02:15:00' });
       expect(result.events!.every((event) => event.time === undefined && event.local_time !== undefined)).toBe(true);
@@ -331,15 +338,15 @@ describe('iMile HTTP adapter', () => {
   });
 
   it('dates the scans away from a country of several zones on its main clock, not the clock where they happened', () => {
-    // A Mexican parcel as iMile shows it: the Shenzhen centre's scans fourteen hours behind the forwarder's
-    // copy of them on Beijing's clock, because iMile gives every scan on Mexico's clock.
+    // iMile gives every scan on the recipient country's clock: a Mexican parcel's Shenzhen scans read fourteen hours
+    // behind the forwarder's copy of them on Beijing's clock. A Brazilian parcel's are on Brasília's.
     const row = (time: string, trackStage: number | null, content: string, operateStationName: string | null = null) =>
       ({ content, trackStage, trackStageTx: null, time, operateStationName, proofs: null });
     const result = parseImile(changed('delivered', (shipment) => {
-      shipment.country = 'MEX';
+      shipment.country = 'BRA';
       shipment.trackInfos = [
         row('2026-04-13 17:11:47', 2060, 'Your order has been delivered successfully.'),
-        row('2026-04-09 16:23:02', 1002, 'Your order has arrived at Mexico Center', 'Mexico Center'),
+        row('2026-04-09 16:23:02', 1002, 'Your order has arrived at Sao Paulo Center', 'Sao Paulo Center'),
         row('2026-04-03 10:00:00', 1002, 'Flight Arrived - Waiting for customs clearance.'),
         row('2026-04-02 10:00:00', 1002, '【HKG】The flight has taken off.'),
         row('2026-03-31 02:49:35', null, 'Your order has been shipped from 【shenzhen】.', 'shenzhen'),
@@ -348,23 +355,23 @@ describe('iMile HTTP adapter', () => {
       ];
     }), DELIVERED);
     const clocks = (events: typeof result.events) => events!.map(({ local_time: local, time, time_zone: zone, time_zone_basis: basis }) => [local, time, zone, basis]);
-    const away = (local: string, time: string) => [local, time, 'America/Mexico_City', 'destination'];
+    const away = (local: string, time: string) => [local, time, 'America/Sao_Paulo', 'destination'];
     const kept = (local: string) => [local, undefined, undefined, undefined];
-    expect(result).toMatchObject({ destination_country: 'MX', last_update: null, last_update_local: '2026-04-13T17:11:47' });
+    expect(result).toMatchObject({ destination_country: 'BR', last_update: null, last_update_local: '2026-04-13T17:11:47' });
     expect(clocks(result.events)).toEqual([
       kept('2026-04-13T17:11:47'),
       kept('2026-04-09T16:23:02'),
-      away('2026-04-03T10:00:00', '2026-04-03T10:00:00-06:00'),
-      away('2026-04-02T10:00:00', '2026-04-02T10:00:00-06:00'),
-      away('2026-03-31T02:49:35', '2026-03-31T02:49:35-06:00'),
-      away('2026-03-30T23:38:55', '2026-03-30T23:38:55-06:00'),
-      away('2026-03-27T02:46:47', '2026-03-27T02:46:47-06:00'),
+      away('2026-04-03T10:00:00', '2026-04-03T10:00:00-03:00'),
+      away('2026-04-02T10:00:00', '2026-04-02T10:00:00-03:00'),
+      away('2026-03-31T02:49:35', '2026-03-31T02:49:35-03:00'),
+      away('2026-03-30T23:38:55', '2026-03-30T23:38:55-03:00'),
+      away('2026-03-27T02:46:47', '2026-03-27T02:46:47-03:00'),
     ]);
-    // The runner dates the scans in Mexico by their places and leaves those dated here.
+    // The runner dates the scans in Brazil by their places and leaves those dated here.
     expect(clocks(dateLocalClocks('imile', result).events).slice(2)).toEqual(clocks(result.events).slice(2));
     // Without a scan placed abroad, every scan keeps its wall clock.
     const home = parseImile(changed('delivered', (shipment) => {
-      shipment.country = 'MEX';
+      shipment.country = 'BRA';
       shipment.trackInfos = shipment.trackInfos.filter((info) => info.operateStationName !== 'shenzhen');
     }), DELIVERED);
     expect(home.events!.every((event) => event.time === undefined)).toBe(true);

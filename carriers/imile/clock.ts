@@ -9,9 +9,11 @@ import { countryZones } from '../../places/zones.js';
  * The clock of a country iMile delivers in on several. New Zealand's other zone is
  * the Chatham Islands': its delivery stations keep Auckland's clock. iMile Australia
  * dates every scan on Sydney's, Queensland's included: on Brisbane's clock, its
- * hubs' arrivals there would come after a consumer first saw them.
+ * hubs' arrivals there would come after a consumer first saw them. iMile Mexico dates
+ * every scan on Mexico City's: on Mazatlán's clock, a delivery there would come an
+ * hour after a consumer first saw it, and its round's start just after.
  */
-const COUNTRY_CLOCKS: Readonly<Record<string, string>> = { NZ: 'Pacific/Auckland', AU: 'Australia/Sydney' };
+const COUNTRY_CLOCKS: Readonly<Record<string, string>> = { NZ: 'Pacific/Auckland', AU: 'Australia/Sydney', MX: 'America/Mexico_City' };
 
 /**
  * The zone of the recipient country's clock, which every scan shows, where iMile
