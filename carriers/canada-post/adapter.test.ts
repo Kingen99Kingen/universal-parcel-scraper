@@ -512,6 +512,18 @@ describe('Canada Post scan vocabulary', () => {
     await expect(new CanadaPostTracker({ fetcher }).fetch('LX000000006JP')).rejects.toBeInstanceOf(InvalidInputError);
   });
 
+  it('reads an acceptance after the parcel moved on as movement, not a step back', () => {
+    const p = moving();
+    p.events.unshift(scan('1300', 'Item accepted', '2026-03-17'), scan('0405', 'Item arrived', '2026-03-16', 'VehicleInfo'));
+    const result = parse(p, MOVING_NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Item accepted' });
+    expect(result.events?.slice(0, 2).map(event => [event.provider_code, event.stage])).toEqual([['1300', 'in_transit'], ['0405', 'in_transit']]);
+    // A pickup scan written after the round started moves nothing back either.
+    const late = moving();
+    late.events.unshift(scan('2300', 'Shipment picked up by Canada Post', '2026-03-17'), scan('0174', 'Item out for delivery', '2026-03-16', 'Out'));
+    expect(parse(late, MOVING_NUMBER).events?.[0]).toMatchObject({ provider_code: '2300', stage: 'in_transit' });
+  });
+
   it('reads a delivery notice card as a failed attempt', () => {
     const p = moving(); p.status = 'HalfDelivered';
     p.events.unshift(scan('1479', 'Notice card left indicating where and when to pick up item', '2026-03-16', 'Attempted'));

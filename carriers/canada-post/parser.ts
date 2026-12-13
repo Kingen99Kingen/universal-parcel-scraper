@@ -217,6 +217,14 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   // row resolves, and none only by a guess; an unresolved latest row must not
   // fall behind old scans, nor a guessed one behind a scan placed abroad.
   if (rows.every(row => row.event.time && !row.guessed)) rows.sort((a, b) => Date.parse(b.event.time!) - Date.parse(a.event.time!));
+  // An acceptance once the parcel has moved on is a late pickup scan or an office down the line taking the item in
+  // ("Item accepted" at the destination days after its arrival there), not the parcel going back to its start.
+  let moved = false;
+  for (const row of [...rows].reverse()) {
+    const stage = row.event.stage as Stage | undefined;
+    if (stage === 'accepted' && moved) row.event.stage = 'in_transit';
+    if (stage && !['registered', 'accepted', 'exception'].includes(stage)) moved = true;
+  }
   let returning = false;
   for (const row of [...rows].reverse()) {
     if (row.returnCue) returning = true;
