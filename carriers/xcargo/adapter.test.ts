@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { hasDirectHandoffAdapter } from '../../core/catalog/handoff.js';
-import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER, type StepRecord } from '../../core/telemetry/index.js';
 import { adapter, XcargoTracker } from './adapter.js';
 import { MAX_BYTES, WIDGET_URL, xcargoUrl } from './parser.js';
@@ -45,9 +46,12 @@ describe('X-Cargo guest adapter', () => {
     }
   });
 
-  it('asks recognition first for sixteen digits from Colombia and last elsewhere', () => {
+  it('asks recognition first for sixteen digits from Colombia and never for other lookups', () => {
     expect(recognitionAskedCarriers(NUMBER, { countryHint: 'CO' })[0]).toBe('xcargo');
-    expect(recognitionAskedCarriers(NUMBER, { countryHint: 'FR' })).not.toContain('xcargo');
+    for (const countryHint of ['FR', 'CA', undefined]) {
+      expect(recognitionCandidates(NUMBER, { countryHint }).map(({ carrier }) => carrier)).not.toContain('xcargo');
+    }
+    expect(detectCarrierMatch(NUMBER).candidates).toContain('xcargo');
   });
 
   it('recognizes a Fontylink record, and neither a missing one nor another client\'s', async () => {

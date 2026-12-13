@@ -145847,7 +145847,7 @@
       {
         "pattern": "^\\d{16}$",
         "confidence": "low",
-        "servedCountriesOnly": true
+        "servedCountryLookupsOnly": true
       }
     ]
   },

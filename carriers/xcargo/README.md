@@ -21,8 +21,9 @@ An operating-carrier label is not converted into a guessed catalog handoff.
 
 References are sixteen digits without a check digit, a length other carriers'
 low rules take too. X-Cargo's low rule therefore serves Colombia only: with a
-Colombian country hint recognition asks X-Cargo first, and with another country's
-hint only once every other candidate has missed the number.
+Colombian country hint recognition asks X-Cargo first, and a lookup from another
+country, or one without a hint, leaves it out unless a provider names it. Only
+Colombian lookups have found its references.
 
 Only the exact HTTP404 missing-record envelope establishes absence. An empty
 history, unsupported group, refusal or malformed reply remains a separate failure.

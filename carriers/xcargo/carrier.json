@@ -58,7 +58,7 @@
       "id": "xcargo-1",
       "pattern": "^\\d{16}$",
       "confidence": "low",
-      "servedCountriesOnly": true
+      "servedCountryLookupsOnly": true
     }
   ]
 }
