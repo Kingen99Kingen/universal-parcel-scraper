@@ -229,10 +229,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "jrt": {
     wordings: {
+      "export customs clearance completed in china": ["export_customs_cleared","en"],
+      "goods arrived at the airport": ["arrived_origin_airport","en"],
       "shipment information received": ["shipment_info_received","en"],
       "the instruction data for this shipment have been provided by the sender to dhl electronically": ["shipment_info_received","en"],
       "the shipment has been loaded onto the delivery vehicle": ["out_for_delivery","en"],
       "the shipment has been successfully delivered": ["delivered","en"],
+      "国内清关完成": ["export_customs_cleared","zh"],
+      "国际货物放行 - 进口": ["import_customs_cleared","zh"],
+      "抵达目的地分拣中心": ["arrived_sorting_center","zh"],
+      "货物到达机场": ["arrived_origin_airport","zh"],
+      "途中": ["on_the_way","zh"],
     },
   },
   "js-express": {
@@ -332,6 +339,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "tsjy": {
     wordings: {
       "已出库,货物离开操作中心": ["departed_facility","zh"],
+      "订单已出库，开始国际运输": ["departed_facility","zh"],
+      "订单已提交，等待系统确认": ["shipment_info_received","zh"],
     },
   },
   "ups": {

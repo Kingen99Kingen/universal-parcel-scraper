@@ -47,6 +47,8 @@ is needed.
   [statuses.json](statuses.json), and the map stages them by either wording. A row stored in
   Chinese, or in both languages, is taken over by its English at the same instant and place
   ([identity.ts](identity.ts)).
+- The Chinese rows JRT writes beside FedEx's English ones, its export clearance and its arrival at
+  the airport carry scan templates, so readers outside China get them in their language.
 - Lines into Europe end with DHL. After the hand-off the tracker copies DHL's rows into its own
   history, in lower case English, and the record's tracking number is DHL's. It names no
   channel, so the parcel goes to DHL when DHL's own rule claims the number whole. The line into

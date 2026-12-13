@@ -44,6 +44,8 @@ abroad on a line such as 17FEIA's. Tracked through the lookup the order search o
   China Post's map reads them, and other relayed wording goes through the shared rules. The broker's
   "delivered to warehouse" is customs. A line handing the parcel back (包裹已退件) while TSJY's
   order still reads in transit is an exception: TSJY has the parcel back and may send it again.
+- The order's submission and the dispatch from TSJY's warehouse carry scan templates, so readers
+  outside China get them in their language.
 - The line is handed over from its number: `17feia` when the number is one of 17FEIA's order
   numbers, else the one carrier whose high-confidence rule claims it, else nobody. The channel's
   name does not name the delivering carrier (an EU DHL channel can end with DPD Germany) and is

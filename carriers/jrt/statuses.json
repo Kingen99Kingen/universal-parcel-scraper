@@ -166,7 +166,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "The Chinese row of FedEx's \"On the way\", at the same clock and place beside it."
+      "note": "The Chinese row of FedEx's \"On the way\", at the same clock and place beside it.",
+      "template": "on_the_way"
     },
     {
       "wording": "On FedEx vehicle for delivery",
@@ -190,7 +191,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "The Chinese row of FedEx's \"International shipment release - Import\", at the same clock and place beside it."
+      "note": "The Chinese row of FedEx's \"International shipment release - Import\", at the same clock and place beside it.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "抵达目的地分拣中心",
@@ -198,7 +200,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "The Chinese row of FedEx's \"At destination sort facility\", at the same clock and place beside it."
+      "note": "The Chinese row of FedEx's \"At destination sort facility\", at the same clock and place beside it.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "抵达当地 FedEx 服务站",
@@ -789,7 +792,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-27",
-      "note": "China's export clearance done, before the airport."
+      "note": "China's export clearance done, before the airport.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "Arriving at the airport - arranging flights/到达机场-安排航班中",
@@ -862,7 +866,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-25",
-      "note": "At the airport of departure, waiting for its flight."
+      "note": "At the airport of departure, waiting for its flight.",
+      "template": "arrived_origin_airport"
     },
     {
       "wording": "Expected flight on …",
