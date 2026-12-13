@@ -9,6 +9,8 @@ const CATEGORIES: Readonly<Record<string, Stage>> = {
   '4': 'ready_for_pickup',
   '5': 'delivered',
   '6': 'exception',
+  // At the postmen's department the row names, in its town, passing the parcel on to the addressee.
+  '8': 'in_transit',
   '23': 'accepted',
   // At a sorting centre the row names, which says it will sort the parcel now and send it on to the recipient.
   '45': 'in_transit',

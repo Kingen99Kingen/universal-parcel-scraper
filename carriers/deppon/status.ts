@@ -9,12 +9,13 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // expected departure and landing in brackets. CLEAR is a hub's stock clearing that finds the parcel still there
 // ("…转运场清仓滞留中"), held until its next departure, and ADVANCE_NOTICE the courier on the round phoning the
 // recipient to settle the delivery ("快递员…已电话联系收货人确认派送事宜"). MANAGER_ASSIGN hands the parcel to the courier who delivers it that day
-// ("快件交给…，今日将为您派送"), hours before the round's own SENT_SCAN.
+// ("快件交给…，今日将为您派送"), hours before the round's own SENT_SCAN. APPT_REDELIVER is a redelivery booked for the day
+// it names ("预计…为您派送，如有疑问可联系派送部门电话"): the parcel waits for that round.
 const CODES = new Map<string, Stage>([
   ['ORDER', 'registered'], ['HAS_BILLING', 'registered'], ['SHOUTCAR', 'registered'], ['GOT', 'accepted'], ['PU_PICKUP_SUCCESS', 'accepted'],
   ['LH_DEPART', 'in_transit'], ['LH_ARRIVE', 'in_transit'], ['ZH_ARRIVAL', 'in_transit'], ['ZH_DEPARTURE', 'in_transit'],
   ['DEPARTURE', 'in_transit'], ['ARRIVAL', 'in_transit'], ['LOAD_SCAN', 'in_transit'], ['TRANSPORT', 'in_transit'], ['CLEAR', 'in_transit'],
-  ['COMPLETEEXPORTCLEAR', 'in_transit'], ['CC_IM_SUCCESS', 'in_transit'], ['FLIGHT_DEPARTURE', 'in_transit'],
+  ['COMPLETEEXPORTCLEAR', 'in_transit'], ['CC_IM_SUCCESS', 'in_transit'], ['FLIGHT_DEPARTURE', 'in_transit'], ['APPT_REDELIVER', 'in_transit'],
   ['IMPORT_CLEARANCE', 'customs'], ['EXPORT_CLEARANCE', 'customs'], ['CUSTOMS_INSPECTION', 'customs'], ['ARRIVAL_CLEARANCE', 'customs'],
   ['SENT_SCAN', 'out_for_delivery'], ['MANAGER_ASSIGN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['ADVANCE_NOTICE', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'],
   ['SIGN', 'delivered'], ['SIGNED', 'delivered'], ['STA_SIGN', 'delivered'], ['ALREADY_SIGN', 'delivered'], ['CONFIRM_SIGNED', 'delivered'],

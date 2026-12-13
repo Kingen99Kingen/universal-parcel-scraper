@@ -75,6 +75,10 @@
     {"wording": "Receive item at office of exchange (Otb)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The forwarding post's office of exchange taking the item in as outbound mail."},
     {"wording": "Insert item into bag (Otb)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The forwarding post bagging the item for the destination country."},
     {"wording": "Departed from office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The forwarding post's office of exchange sending the item on to the destination country."},
-    {"wording": "Arrived to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The item in the destination country, before its post's own scans."}
+    {"wording": "Arrived to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The item in the destination country, before its post's own scans."},
+    {"wording": "Your package is being prepared by the sender and will be handed over to us soon", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colissimo's notice in English, copied by the line, that the sender is still preparing the parcel: data, not a movement."},
+    {"wording": "Votre Colissimo est en cours de traitement sur le site de tri local.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colissimo's local sorting site, copied by the line, before its delivery site."},
+    {"wording": "Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colissimo's sort into the morning's round at its delivery site, copied by the line, as La Poste's own map reads the scan (DISTOU/MD1)."},
+    {"wording": "Votre colis est livré dans votre boite aux lettres.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colissimo's delivery to the recipient's letterbox, copied by the line."}
   ]
 }

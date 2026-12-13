@@ -186,6 +186,23 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "The line's carrier collecting the package, as 17TRACK relays Alibaba.com's key: a day after the warehouse sent "
       + 'it on and hours before the flight.',
   },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'center_charge_confirm_success', stage: 'in_transit',
+    note: "The consolidation centre holding the package with its charge confirmed, as ParcelsApp relays Alibaba.com's key: "
+      + 'the package waits there to be sent on.',
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'line_deliver_mainline_success', stage: 'in_transit',
+    note: "The line's mainline leg handing the package on, as ParcelsApp relays Alibaba.com's key: the package moves on.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: '航班起飞', stage: 'in_transit',
+    note: "The line's flight taking off, in Alibaba.com's Chinese as ParcelsApp relays it untranslated.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: '航班到达', stage: 'in_transit',
+    note: "The line's flight landing, in Alibaba.com's Chinese as ParcelsApp relays it untranslated.",
+  },
   // The first leg's notices in Alibaba.com's English, as universal providers relay them, 17TRACK under generic transit:
   // a clock and a day, the pickup courier's name and phone, and a town stand as ellipses.
   {

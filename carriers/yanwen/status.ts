@@ -162,8 +162,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Your package has been handed over to the courier supplier', { status: 'in_transit', stage: 'in_transit' }],
   ['On the way', { status: 'in_transit', stage: 'in_transit' }],
   ['Scan receipt', { status: 'in_transit', stage: 'in_transit' }],
-  // A line's row for the parcel on its way to the destination country.
+  // A line's rows for the parcel on its way to the destination country, and in it before its post's own scans.
   ['Parcel is on the way to destination country', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at destination country', { status: 'in_transit', stage: 'in_transit' }],
   // A Belgian partner's hub taking the batch in and sending it on, minutes after the handover.
   ['Incoming scan at facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Outgoing scan at facility', { status: 'in_transit', stage: 'in_transit' }],

@@ -326,6 +326,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // recipient to collect, not delivered yet, as Budbee's webhook documentation reads them.
   ['SORTED_AT_TERMINAL', { status: 'in_transit', stage: 'in_transit' }],
   ['DELIVERED_TO_LOCKER', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // A destination post's rows in its English: the item sorted on to its delivery base before the round, as Austrian
+  // Post's relayed rows show, and a round that found no one, after which the recipient is notified.
+  ['Item distributed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Consignee not available at time of delivery - notified', FAILED_ATTEMPT],
 ];
 
 /**

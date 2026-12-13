@@ -61,9 +61,12 @@ describe('carrier-scoped wording', () => {
     // The same notices in Chinese, as ParcelsApp relays them untranslated.
     expect(scopedWordingStage('下单成功，等待包裹全部到仓', { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' })).toBe('registered');
     expect(scopedWordingStage('服务商回传面单', { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' })).toBe('in_transit');
-    // Alibaba.com's own status keys, as ParcelsApp relays them: the first leg to the line's warehouse, then the warehouse.
+    // Alibaba.com's own status keys and flight rows, as ParcelsApp relays them: the first leg to the line's warehouse, the
+    // warehouse, the consolidation centre, the mainline leg and the flight.
     for (const [key, stage] of [['HEAD_WAIT_PICKUP', 'registered'], ['HEAD_PICKUP', 'accepted'], ['HEAD_SIGN', 'in_transit'],
-      ['CONFIRM', 'in_transit'], ['PAY_ONLINE', 'in_transit'], ['Leave warehouse', 'in_transit']]) {
+      ['CONFIRM', 'in_transit'], ['PAY_ONLINE', 'in_transit'], ['Leave warehouse', 'in_transit'],
+      ['CENTER_CHARGE_CONFIRM_SUCCESS', 'in_transit'], ['LINE_DELIVER_MAINLINE_SUCCESS', 'in_transit'], ['航班起飞', 'in_transit'],
+      ['航班到达', 'in_transit']]) {
       expect(scopedWordingStage(key!, { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' }), key).toBe(stage);
     }
     expect(scopedWordingStage('HEAD_SIGN', { carrier: 'aliexpress', provider: 'ParcelsApp' })).toBeUndefined();

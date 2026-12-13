@@ -2406,7 +2406,19 @@ describe('declared status maps', () => {
       ['spring-gds', 'Departed Site', 'in_transit'],
       ['unknown', '交寄郵件', 'accepted'], ['unknown', '到達出口互換局', 'in_transit'], ['unknown', '已出口－資料詳如右方', 'in_transit'],
       ['unknown', 'Data registered', 'registered'], ['unknown', 'Pickup failed: parcel not ready', 'registered'],
+      ['yanwen', 'arrived at destination country', 'in_transit'],
+      ['meso-global', 'item inbound in sorting center.', 'in_transit'], ['meso-global', 'item outbound in sorting center.', 'in_transit'],
+      ['yunexpress', 'consignee not available at time of delivery - notified', 'failed_attempt'], ['yunexpress', 'item distributed', 'in_transit'],
+      ['fsqh', 'votre colis est livré dans votre boite aux lettres.', 'delivered'],
+      ['fsqh', 'votre colis est sur son site de distribution. nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
+      ['fsqh', 'votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit'],
+      ['fsqh', 'your package is being prepared by the sender and will be handed over to us soon', 'registered'],
     ] as const) expect(answer(carrier, null, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
+    for (const [carrier, code, wording, stage] of [
+      ['17feia', '运输途中', 'on the way, departed from facility', 'in_transit'],
+      ['deppon', 'APPT_REDELIVER', '预计12月12日为您派送，如有疑问可联系派送部门电话', 'in_transit'],
+      ['israel-post', '8', '… - בתהליך העברה לנמען', 'in_transit'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier}: ${code} ${wording}`).toEqual(mapped(stage));
     // iMile's round out for delivery with the hotline a stored wording keeps.
     expect(answer('imile', '1003', 'Our delivery associate is out for delivery. Customer Service Hotline:')).toEqual(mapped('out_for_delivery'));
     // Rows recorded before the providers left them out as no scan: a notice, a booked flight and a bare time.

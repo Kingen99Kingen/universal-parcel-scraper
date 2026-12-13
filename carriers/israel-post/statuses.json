@@ -38,6 +38,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "8",
+      "wording": "… - בתהליך העברה לנמען",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-13",
+      "note": "At the postmen's department the row names, in its town: the parcel is being passed on to the addressee, before its delivery."
+    },
+    {
       "code": "23",
       "wording": "נקלט למשלוח",
       "stage": "accepted",
