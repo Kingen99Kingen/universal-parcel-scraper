@@ -30,6 +30,8 @@ explicitly refused answer. Cookies and verification material stay within that lo
 For this fallback, the server must confirm verification and repeat the requested item. The parser keeps scan
 wording, event codes and processing locations. Recipient, dispatch-bag and expanded remark fields
 are omitted. Only the server's explicit absence message for the requested item is not found.
+The posting, the arrival at the outward office of exchange and the export carry scan templates,
+so readers of other languages get them in theirs.
 
 ## Clocks
 

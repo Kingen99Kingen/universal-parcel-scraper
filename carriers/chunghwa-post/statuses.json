@@ -6,7 +6,8 @@
       "stage": "accepted",
       "language": "zh-Hant",
       "confirmedBy": "portal",
-      "note": "Posted at a counter; the tracker pads it with full-width spaces."
+      "note": "Posted at a counter; the tracker pads it with full-width spaces.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "運輸途中",
@@ -47,7 +48,8 @@
       "stage": "in_transit",
       "language": "zh-Hant",
       "confirmedBy": "live",
-      "note": "International tracking scan from the public EB500200 query."
+      "note": "International tracking scan from the public EB500200 query.",
+      "template": "arrived_facility"
     },
     {
       "code": "6",
@@ -64,7 +66,8 @@
       "stage": "in_transit",
       "language": "zh-Hant",
       "confirmedBy": "live",
-      "note": "International tracking scan from the public EB500200 query."
+      "note": "International tracking scan from the public EB500200 query.",
+      "template": "departed_origin_country"
     },
     {
       "code": "Y",

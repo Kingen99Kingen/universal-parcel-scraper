@@ -45,6 +45,15 @@ describe('scan templates', () => {
       .toEqual({ id: 'received_for_recipient', language: 'en' });
   });
 
+  it('reads the Hualei platform\'s own Chinese rows on a tenant that records them, and Chunghwa Post\'s padded posting', () => {
+    expect(scanTemplate('dhlink', { description: '货物电子信息已经收到' })).toEqual({ id: 'shipment_info_received', language: 'zh' });
+    expect(scanTemplate('mayiyinfu', { providerCode: 'ARRIVAL', description: '已入库,到达收货点' }))
+      .toEqual({ id: 'received_by_carrier', language: 'zh' });
+    expect(scanTemplate('ed-post', { providerCode: 'SHIPMENT', description: 'Departed the operations centre' }))
+      .toEqual({ id: 'departed_facility', language: 'en' });
+    expect(scanTemplate('chunghwa-post', { description: '　交寄郵件　' })).toEqual({ id: 'received_by_carrier', language: 'zh-Hant' });
+  });
+
   it('reads a scan by a code whose entry has no wording, or a wording with a placeholder', () => {
     expect(scanTemplate('ups', { providerCode: 'AR', description: 'Arrived at Facility' }))
       .toEqual({ id: 'arrived_facility', language: 'en' });

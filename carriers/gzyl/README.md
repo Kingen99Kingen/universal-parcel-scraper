@@ -90,6 +90,10 @@ which takes HTTPS only, lists the carrier instead of probing it.
   written at its own clock to the second, at a fixed lead after the departure from the operations
   centre: on ED POST a day and a second after it, while the flight rows people add come after their
   clocks. They are held back on every tenant and named like rows written ahead.
+- The platform's own Chinese rows, the order data received (货物电子信息已经收到), the receiving
+  point's arrival (到达收货点) and the departure from the operations centre (货物离开操作中心), the
+  last two also as a warehouse script writes them, carry a scan template where a tenant records
+  them, so readers outside China get them in their language.
 - A record's product (`productKindName`) is the service name, in English where every Chinese
   term of it is known ("欧洲DHL快线-A" is "Europe DHL Express Line-A"), else as written.
 - Rows carry wall clocks without an offset, abroad too, on the trackers' Beijing clock: rows

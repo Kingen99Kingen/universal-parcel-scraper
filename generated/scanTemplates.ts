@@ -53,6 +53,19 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "livraison effectuée": ["delivered","fr"],
     },
   },
+  "chunghwa-post": {
+    wordings: {
+      "交寄郵件": ["received_by_carrier","zh-Hant"],
+      "到達出口互換局": ["arrived_facility","zh-Hant"],
+      "已出口－資料詳如右方": ["departed_origin_country","zh-Hant"],
+    },
+  },
+  "cmt-express": {
+    wordings: {
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
   "dhl": {
     wordings: {
       "die sendung befindet sich in der zustellung.": ["out_for_delivery","de"],
@@ -65,6 +78,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment has been loaded into the delivery vehicle": ["out_for_delivery","en"],
       "the shipment is ready for collection": ["ready_for_pickup","en"],
       "the shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.": ["to_destination_country","en"],
+    },
+  },
+  "dhlink": {
+    wordings: {
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
     },
   },
   "dpd-de": {
@@ -99,6 +119,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your shipment is out for delivery": ["out_for_delivery","en"],
     },
   },
+  "ed-post": {
+    wordings: {
+      "departed the operations centre": ["departed_facility","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
   "fedex": {
     codes: {
       "DL": ["delivered","en"],
@@ -109,6 +136,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered": ["delivered","en"],
       "on the way": ["on_the_way","en"],
       "ready for pickup": ["ready_for_pickup","en"],
+    },
+  },
+  "four-px": {
+    wordings: {
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
   "gofo": {
@@ -133,6 +165,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "die sendung wurde erfolgreich zugestellt.": ["delivered","de"],
       "the shipment was announced to hermes electronically. further information will follow as soon as hermes received the shipment.": ["shipment_info_received","en"],
       "the shipment was loaded into the delivery vehicle and is expected to be delivered today.": ["out_for_delivery_today","en"],
+    },
+  },
+  "huahan": {
+    wordings: {
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
     },
   },
   "huaya-express": {
@@ -175,6 +213,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your package has been successfully delivered.": ["delivered","en"],
     },
   },
+  "jcex": {
+    wordings: {
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
   "jrt": {
     wordings: {
       "shipment information received": ["shipment_info_received","en"],
@@ -202,6 +245,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "released from import customs": ["import_customs_cleared","en"],
     },
   },
+  "mayiyinfu": {
+    wordings: {
+      "已入库,到达收货点": ["received_by_carrier","zh"],
+      "已出库,货物离开操作中心": ["departed_facility","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
   "mondial-relay": {
     wordings: {
       "colis en préparation chez l'expéditeur": ["sender_preparing","fr"],
@@ -223,6 +273,21 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the package has been collected and is ready to be sent to the distribution center": ["picked_up","en"],
     },
   },
+  "pwb": {
+    wordings: {
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "shengao": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "goods leave the operation center": ["departed_facility","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
   "shouwu": {
     wordings: {
       "arrived at pick-up point. package available for collection.": ["ready_for_pickup","en"],
@@ -242,6 +307,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment has been successfully delivered": ["delivered","en"],
       "this parcel has been delivered": ["delivered","en"],
       "votre envoi a été distribué dans la boîte à lettres.": ["delivered_mailbox","fr"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
   "topyou": {
@@ -251,6 +318,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment arrived at a carrier facility": ["arrived_facility","en"],
       "shipment started the customs clearance process at origin": ["export_customs_started","en"],
       "the driver is out for delivery": ["out_for_delivery","en"],
+    },
+  },
+  "tsjy": {
+    wordings: {
+      "已出库,货物离开操作中心": ["departed_facility","zh"],
     },
   },
   "ups": {

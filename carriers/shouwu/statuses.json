@@ -835,14 +835,16 @@
       "stage": "accepted",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Arrived at the receiving point: the forwarder's receiving point has the parcel."
+      "note": "Arrived at the receiving point: the forwarder's receiving point has the parcel.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "货物电子信息已经收到",
       "stage": "registered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "The goods' electronic data received, beside the order's own data row."
+      "note": "The goods' electronic data received, beside the order's own data row.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Shipment information has been received",

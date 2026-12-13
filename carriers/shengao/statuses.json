@@ -1,14 +1,14 @@
 {
   "carrier": "shengao",
   "entries": [
-    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "note": "The Shenzhen warehouse's receipt, SHENGAO's first scan, in the English the platform's other tenants give it."},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "note": "The Shenzhen warehouse's receipt, SHENGAO's first scan, in the English the platform's other tenants give it.", "template": "received_by_carrier"},
     {"wording": "Parcel received at Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line's sorting centre, after the warehouse's receipt: the line taking the parcel on, not its acceptance."},
     {"wording": "Parcel processed at Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line's sorting centre, its city in the wording."},
     {"wording": "Parcel departure in Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line's sorting centre sending the parcel on."},
-    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "english": "Goods leave the operation center", "stage": "in_transit", "confirmedBy": "live", "note": "The warehouse's departure, minutes after the line's sorting centre sent the parcel on."},
+    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "english": "Goods leave the operation center", "stage": "in_transit", "confirmedBy": "live", "note": "The warehouse's departure, minutes after the line's sorting centre sent the parcel on.", "template": "departed_facility"},
     {"wording": "Package received & scanned at carrier's domestic warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "On the line with bilingual rows, its warehouse in China after SHENGAO's own receipt and departure: the line taking the parcel on, not its acceptance."},
     {"wording": "Package depart carrier's domestic warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line's warehouse in China sending the parcel on."},
-    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "note": "The order's data reaching the platform; it can come again after the receiving point's scans, a record of the data, not a step back."},
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "note": "The order's data reaching the platform; it can come again after the receiving point's scans, a record of the data, not a step back.", "template": "shipment_info_received"},
     {"wording": "Domestic customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance in China, after the operation centre's departure and before the airline."},
     {"wording": "Cargo handed over to the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "exit customs clearance complete", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance done, before the flight."},
