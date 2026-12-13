@@ -215,7 +215,16 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "jcex": {
     wordings: {
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "已取件": ["picked_up","zh"],
+      "站点收到货": ["received_by_carrier","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+      "起飞": ["flight_departed","zh"],
+      "进口海关放行": ["import_customs_cleared","zh"],
+      "进口清关中": ["import_customs_started","zh"],
+      "预报订单信息已收到": ["shipment_info_received","zh"],
     },
   },
   "jrt": {

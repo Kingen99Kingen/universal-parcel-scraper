@@ -71,6 +71,15 @@
     {"wording": "启运", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The flight leaving, after the export clearance."},
     {"wording": "抵达", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The flight arriving in the destination country, before the import clearance."},
     {"wording": "目的国清关完成…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The import clearance done: the parcel goes on to the last mile."},
-    {"wording": "目的地转运…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A transfer in the destination country after the clearance, as China Post's own English gives it: In transit."}
+    {"wording": "目的地转运…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A transfer in the destination country after the clearance, as China Post's own English gives it: In transit."},
+    {"code": "InTransit_PickedUp", "wording": "已取件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "JCEX's collection of the parcel, in Chinese under its pickup code.", "template": "picked_up"},
+    {"code": "InTransit_PickedUp", "wording": "站点收到货", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "A JCEX station takes the parcel in.", "template": "received_by_carrier"},
+    {"code": "InTransit_PickedUp", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "The receiving point of the line takes the parcel in, as the Hualei platform's lines word it.", "template": "received_by_carrier"},
+    {"code": "InTransit_Other", "wording": "货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaves the operations centre, as the Hualei platform's lines word it.", "template": "departed_facility"},
+    {"code": "InfoReceived", "wording": "预报订单信息已收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "note": "The order's advance data received: no parcel yet.", "template": "shipment_info_received"},
+    {"code": "InTransit_CustomsReleased", "wording": "出口海关/放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Export customs in China released the parcel, as China Post words it.", "template": "export_customs_cleared"},
+    {"code": "InTransit_Departure", "wording": "起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The flight took off.", "template": "flight_departed"},
+    {"code": "InTransit_CustomsProcessing", "wording": "进口清关中", "language": "zh", "stage": "customs", "confirmedBy": "live", "note": "Import clearance under way in the destination country.", "template": "import_customs_started"},
+    {"code": "InTransit_CustomsReleased", "wording": "进口海关放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Import customs released the parcel: it goes on to the last mile.", "template": "import_customs_cleared"}
   ]
 }

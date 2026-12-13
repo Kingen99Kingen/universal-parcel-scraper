@@ -100,6 +100,8 @@ Tracked through the lookup its tracking page makes.
   planned steps.
 - The recipient's province, city and postcode, the postcodes in the rows' places, the
   shipment's reference and the delivery estimate are never read.
+- Common scans JCEX words in Chinese, such as the collection, the export and import releases and
+  the flight's departure, carry scan templates, so readers outside China get them in their language.
 
 ## Limitations
 
