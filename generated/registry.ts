@@ -716,6 +716,7 @@ import { adapter as dooraLogistics } from '../carriers/doora-logistics/adapter.j
 import { adapter as doordash } from '../carriers/doordash/adapter.js';
 import { adapter as doraGate } from '../carriers/dora-gate/adapter.js';
 import { adapter as doubleDExpress } from '../carriers/double-d-express/adapter.js';
+import { adapter as douyaoying } from '../carriers/douyaoying/adapter.js';
 import { adapter as dpd } from '../carriers/dpd/adapter.js';
 import { adapter as dpdAr } from '../carriers/dpd-ar/adapter.js';
 import { adapter as dpdAt } from '../carriers/dpd-at/adapter.js';
@@ -4003,6 +4004,7 @@ export const REGISTRY: RegistryDefinition = {
     "doordash": doordash,
     "dora-gate": doraGate,
     "double-d-express": doubleDExpress,
+    "douyaoying": douyaoying,
     "dpd": dpd,
     "dpd-ar": dpdAr,
     "dpd-at": dpdAt,
@@ -7802,7 +7804,7 @@ export const REGISTRY: RegistryDefinition = {
     "dorje": "universal",
     "double-d-express": "double-d-express",
     "douglas-express": "universal",
-    "douyaoying": "universal",
+    "douyaoying": "douyaoying",
     "dp-world": "universal",
     "dpd": "dpd",
     "dpd-ar": "dpd-ar",

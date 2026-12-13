@@ -40690,12 +40690,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "douyaoying",
+      "localClocks": true
     },
     "canaryUrl": "https://www.dyy56.com.cn/",
     "trackingSearchUrl": "https://www.dyy56.com.cn/wuliuchaxun",
     "helpUrl": "https://www.dyy56.com.cn/contact.html",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "szdyy.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "dp-world": {

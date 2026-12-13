@@ -1,18 +1,52 @@
 # Douyaoying Supply Chain
 
-Douyaoying Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
+Tracks shipments of Douyaoying Supply Chain (深圳市都要赢供应链管理有限公司), a Shenzhen forwarder of FBA and other first-leg shipments, overseas warehouse fulfilment, ocean booking and international express. 17TRACK lists it as Win all, with its site, www.dyy56.com.cn.
+Its site's logistics query page asks its own tenant of the rtb56 platform at `szdyy.rtb56.com`, which answers
+over plain HTTP only; the request helpers are shared with [YYPOST](../yypost/README.md).
 
-Douyaoying Supply Chain (深圳市都要赢供应链管理有限公司) is a Shenzhen forwarder of FBA and other first-leg shipments, overseas warehouse fulfilment, ocean booking and international express. 17TRACK lists it as Win all, with its site, www.dyy56.com.cn.
+## How it works
+
+1. `direct`: one GET to `webservice/Service.ashx` on `szdyy.rtb56.com` over plain HTTP
+   (`method=track`, `param` the JSON of the query, `key` the Base64 of that text's MD5 in
+   hexadecimal), which answers JSONP with one entry per parcel and its scans, newest first. An
+   unknown number gets `success` 0 and "No query to track information", the only not-found.
+2. `retry`: the same request once more after it fails to reach the tracker or hangs.
+
+The webservice needs no session, cookie, account or referring page. Recognition asks the same
+lookup.
+
+## Notes
+
+- No Douyaoying parcel has been seen. The tenant answers an unknown number with the platform's own
+  reply, and a found entry is read in the layout the platform's other tenants give. Its own
+  wordings and codes have not been seen, so the status map holds none: the shared wording rules
+  stage the scans they read, and the rest keep no stage. Scan codes are not read.
+- The adapter reads only the entry whose waybill (`server_hawbcode`) is the whole number asked. No
+  number shape is known, so it asks any number of six to forty letters and digits with a digit.
+- Every scan keeps its wall clock. Some tenants of the platform state China's offset on scans abroad
+  too, and this tenant's offsets have not been seen.
+- `channel_hawbcode` is given as the delivering network's number, without naming the network.
+- The merchant's reference, whoever signed and the proof of delivery are never read; postcodes are
+  taken out of places.
+
+## Limitations
+
+- No delivery estimate, weight or service name, no instants, and no delivery carrier.
 
 ## Numbers
 
-No public page shows one of its tracking numbers or states their layout, so there is no rule.
+No public page shows one of its numbers, so there is no rule and the corpus holds no sample.
+Detection never offers the carrier: parcels reach it by an explicit carrier or a universal
+provider's carrier name.
 
-## Why there is no adapter
+## Links
 
-Its logistics query page asks its rtb56 tenant, but no public page shows one of its numbers, so no reply has been seen.
+`track_query.aspx` on the tracker's host, with the number in `track_number`, reads as a Douyaoying
+link. The tracker serves no HTTPS, so the catalog sends people to the site's logistics query page
+and the weekly canary probes the site.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `DOUYAOYING_TRACKING_NUMBER` (and `DOUYAOYING_UNKNOWN_NUMBER` for the not-found answer) outside
+the repository and run
+`npm run test:carriers:live -- carriers/douyaoying`.

@@ -604,6 +604,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'gangjie-kuaikuai': ['GJGJ9900000025'],
   eazport: ['ZYTX9900000025'],
   '3plfulfill': ['YIHONG9900000025'],
+  douyaoying: ['SZDYY09900000025'],
   'cnk-express': ['SHXK9900000025'],
   'hongguang-supply-chain': ['ZJXX9900000025'],
   'qianyi-mujie': ['QYMJ9900000025'],
