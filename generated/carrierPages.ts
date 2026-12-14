@@ -1672,6 +1672,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"high-energy-transport":{"trackingSearchUrl":"https://highenergytransport.dispatchtrack.com/track_order/f7ea831"}',
   '"highlight-express":{"trackingSearchUrl":"https://highlightexpress.co.uk/shipment-tracking/"}',
   '"hintzen":{"trackingSearchUrl":"https://tracking.hintzen.de/orderx/aordata.aspx","helpUrl":"https://www.hintzen.de/kontakt/"}',
+  '"hipobuy":{"helpUrl":"https://hipobuy.com/"}',
   '"hispapost":{"trackingSearchUrl":"https://intranet.hispapost.es/tracking"}',
   '"hit-cargo-nicaragua":{"trackingSearchUrl":"https://hit-cargo.com/track/"}',
   '"hitch":{"trackingSearchUrl":"https://hitch.com.ph/tracking","helpUrl":"https://hitch.com.ph/contact-us"}',

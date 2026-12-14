@@ -8629,6 +8629,7 @@ export const REGISTRY: RegistryDefinition = {
     "highlight-express": "highlight-express",
     "hilife": "universal",
     "hintzen": "universal",
+    "hipobuy": null,
     "hispapost": "hispapost",
     "hit-cargo-nicaragua": "hit-cargo-nicaragua",
     "hitch": "hitch",

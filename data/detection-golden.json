@@ -133595,6 +133595,86 @@
     "candidates": []
   },
   {
+    "input": "Y2607110125385414W1",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2607211723374775W2",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2607221857553662W2",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2609030052248567W3",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2609090135185143W3",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2609112338021583W1",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2610071701014704W2",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2610091336275903W3",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2610161455145211W3",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
+    "input": "Y2611220036454688W1",
+    "carrier": "hipobuy",
+    "confidence": "high",
+    "candidates": [
+      "hipobuy"
+    ]
+  },
+  {
     "input": "Y2F0B87U1H",
     "carrier": "unknown",
     "confidence": "low",

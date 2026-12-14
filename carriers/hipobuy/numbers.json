@@ -1,0 +1,195 @@
+{
+  "carrier": "hipobuy",
+  "records": [
+    {
+      "number": "Y2611220036454688W1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0543b4683992cef457d71d",
+        "date": "2026-11-24",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2610161455145211W3",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aefb99ccc64acb128864a24",
+        "date": "2026-11-08",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2610091336275903W3",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ac8c23f3612365d019eb5c1",
+        "date": "2026-10-09",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2610071701014704W2",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ac6237bf7c8b3e0cff6382d",
+        "date": "2026-10-07",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2609112338021583W1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ab7989c123baed517e2e60e",
+        "date": "2026-09-26",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2609030052248567W3",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ab447713736d64dcc537835",
+        "date": "2026-09-23",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2609090135185143W3",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aa18757496d88625b175855",
+        "date": "2026-09-09",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2607211723374775W2",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a89fffcbd7cf360acc87a3c",
+        "date": "2026-08-22",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2607221857553662W2",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a62a2fd73c08957bc9a13c8",
+        "date": "2026-07-24",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    },
+    {
+      "number": "Y2607110125385414W1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a61bf4f212935fe8c0cee4a",
+        "date": "2026-07-23",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hipobuy",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Hipobuy gives this as the parcel's Hipobuy waybill number. Hipobuy tracks it only in the buyer's account."
+    }
+  ]
+}

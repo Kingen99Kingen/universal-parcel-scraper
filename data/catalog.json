@@ -64103,6 +64103,32 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "hipobuy": {
+    "displayName": "Hipobuy",
+    "color": "#1a5486",
+    "aliases": [
+      "HIPOBUY",
+      "Hipo Buy"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "link-only",
+      "adapter": null
+    },
+    "trackingUrlTemplate": "https://hipobuy.com/user/shipment",
+    "helpUrl": "https://hipobuy.com/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^Y\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?:[01]\\d|2[0-3])[0-5]\\d[0-5]\\d\\d{4}W\\d$",
+        "confidence": "high"
+      }
+    ]
+  },
   "hispapost": {
     "displayName": "Hispapost",
     "color": "#00548b",
