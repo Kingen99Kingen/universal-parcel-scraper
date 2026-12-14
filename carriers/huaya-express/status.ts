@@ -4,7 +4,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-export const ENTRIES: readonly { readonly wording: string; readonly stage: string }[] = statuses.entries;
+/** A row the map lists: one without a stage is a notice, and its note says why. */
+export const ENTRIES: readonly { readonly wording: string; readonly stage?: string; readonly note?: string }[] = statuses.entries;
 // The flight row names the day it is due to land: "航班起飞，预计航班落地时间(10.22)".
 const LANDING_DAY = /^(航班起飞[，,] ?预计航班落地时间[(（])\d{1,2}[./]\d{1,2}([)）])$/;
 // The page writes some accented letters as "?": "Din leverans ?r bokad med Early Bird.".
@@ -15,18 +16,34 @@ const GREEK_STATION = /^[a-z]{2,8}(?: [a-z]{2,8}){0,3} station (?=\p{Script=Gree
 const GREEK_ACCENTED = /[\u0386\u0388-\u038F\u0390\u03AA-\u03B0\u03CA-\u03CE]/gu;
 // A US partner's facility named by its code: "Parcel received by ORD01.".
 const FACILITY_CODE = /^(parcel received by )[a-z]{2,6}\d{1,3}\.$/;
+// A line's rows name the country it sends the parcel to: "Pre-Shipment Info Sent To Norway", "Acceptance, Sent To Norway".
+// A copy that drops the acceptance's comma reads the same.
+const SENT_TO = /^(pre-shipment info|acceptance,?) +sent to (?:…|\p{L}[\p{L} .'-]{1,40})$/u;
+// The same line's row naming the delivering carrier's reference: "Carrier Tracking Number: …".
+const CARRIER_REFERENCE = /^carrier tracking number: ?(?:…|[^\s,;]{6,40})$/;
 
 /**
  * The key a row's `normalizeStatusWording` wording is mapped under: the flight's landing day becomes an ellipsis,
- * J&T Express Mexico's towns, sites, courier and phone too, the Greek courier's station and a US partner's facility
- * code too, and an accented Latin letter the "?" the page can write in its place, an accented Greek one the space, so
- * either spelling finds the row.
+ * J&T Express Mexico's towns, sites, courier and phone too, the Greek courier's station, a US partner's facility
+ * code, a line's destination country and its carrier's reference too, and an accented Latin letter the "?" the page
+ * can write in its place, an accented Greek one the space, so either spelling finds the row.
  */
 export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).replace(LANDING_DAY, '$1…$2')
   .replace(FACILITY_CODE, '$1….')
+  .replace(SENT_TO, (_row, kind: string) => `${kind === 'pre-shipment info' ? kind : 'acceptance,'} sent to …`)
+  .replace(CARRIER_REFERENCE, 'carrier tracking number: …')
   .replace(GREEK_STATION, '… station ').replace(ACCENTED, '?').replace(GREEK_ACCENTED, ' ');
 
-const WORDINGS = new Map<string, Stage>(ENTRIES.map((entry) => [huayaScanKey(normalizeStatusWording(entry.wording)), entry.stage as Stage]));
+const WORDINGS = new Map<string, Stage>(ENTRIES.flatMap((entry) => (entry.stage
+  ? [[huayaScanKey(normalizeStatusWording(entry.wording)), entry.stage as Stage] as const] : [])));
+const NOTICES = new Map<string, string>(ENTRIES.flatMap((entry) => (entry.stage || !entry.note
+  ? [] : [[huayaScanKey(normalizeStatusWording(entry.wording)), entry.note] as const])));
+
+/**
+ * Whether a row, by its `normalizeStatusWording` wording, is a notice the map lists without a stage, such as a
+ * line's record of the delivering carrier's reference: it moves nothing, so it keeps the stage of the scan before it.
+ */
+export const isHuayaNotice = (wording: string): boolean => NOTICES.has(huayaScanKey(wording));
 
 /**
  * The stage Huaya Express's map gives a row, by its `normalizeStatusWording` wording.
@@ -81,4 +98,4 @@ const UK_OFFICE = /^\s*(?:PSC [A-Z][A-Za-z' .-]{1,40}|[A-Z][A-Za-z' .-]{0,40} (?
 /** Whether a row is placed at a British mail centre, delivery office or parcel sorting centre, outside the tracker's Chinese steps. */
 export const isHuayaUkRow = (content: string, place: string): boolean => UK_OFFICE.test(place) && !HAN.test(content);
 
-export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => NOTICES.get(huayaScanKey(wording)) };

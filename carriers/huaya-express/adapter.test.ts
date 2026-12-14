@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { readLateRegistrations } from '../../core/result/registration.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
@@ -367,6 +368,40 @@ describe('Huaya Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null,
       description: '【Villa Uno】【SITE-Sur.pdv】El mensajero de J&T Express OTRO1-DPA.pcp está en camino a tu domicilio. Si requieres mayor información, contáctanos al 5500000000' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+  });
+
+  it("reads a line's pre-advice, acceptance and port of origin after Huaya's receipt, and keeps its carrier reference on the stage before it", () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const row = (date: string, content: string, location = '', kind = '') =>
+      ({ ...template, track_date: date, track_createdate: '2026-12-11 08:36:12', track_content: content, track_location: location, track_kind: kind });
+    record.consigneeCountry = 'NO';
+    record.trackDetails = [
+      row('2026-12-10 07:10:56', 'Arrived At The Port Of Origin'),
+      row('2026-12-09 20:00:00', 'Carrier Tracking Number: EXP_ZZ000000000'),
+      row('2026-12-09 09:53:20', 'Acceptance, Sent To Norway'),
+      row('2026-12-08 14:35:39', 'Pre-Shipment Info Sent To Norway'),
+      { ...row('2026-12-08 01:02:55', '到达收货点', '广州', 'ARRIVAL'), track_createdate: '2026-12-08 01:02:55' },
+    ];
+    const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!;
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      ['Arrived At The Port Of Origin', 'in_transit', 'carrier_map'],
+      ['Carrier Tracking Number: EXP_ZZ000000000', 'in_transit', 'none'],
+      ['Acceptance, Sent To Norway', 'in_transit', 'carrier_map'],
+      ['Pre-Shipment Info Sent To Norway', 'registered', 'carrier_map'],
+      ['到达收货点', 'accepted', 'carrier_map'],
+    ]);
+    // The pre-advice after the receipt is no step back.
+    expect(readLateRegistrations(result).events![3]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    for (const [description, stage] of [['Pre-Shipment Info Sent To Example Country', 'registered'], ['Acceptance, Sent To Example Country', 'in_transit'],
+      // A copy that drops the comma.
+      ['Acceptance  Sent To Example Country', 'in_transit'], ['Arrived At The Port Of Origin', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: 'Carrier Tracking Number: ZZ000000000ZZ' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
   });
 
   it('holds back a row dated after the lookup', () => {

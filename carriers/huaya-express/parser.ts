@@ -3,12 +3,14 @@ import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import { dateWallClocks } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows, isJtMexicoRow } from '../gzyl/jt-mexico-rows.js';
-import { huayaStage, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaItalianRow, isHuayaUkRow, isHuayaUsRow } from './status.js';
+import { huayaStage, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaItalianRow, isHuayaNotice, isHuayaUkRow,
+  isHuayaUsRow } from './status.js';
 
 export const PROVIDER = 'Huaya Express';
 export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
 export const HUAYA: HualeiTenant = {
   carrier: 'huaya-express', provider: PROVIDER, origin: HUAYA_ORIGIN, stage: huayaStage,
+  notice: (_code, wording) => isHuayaNotice(wording),
   clock: ({ content, location }) => (isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
     || isHuayaDestinationRow(content, location) || isHuayaItalianRow(content, location) || isHuayaUkRow(content, location)
     ? 'wall' : 'platform'),
