@@ -24,6 +24,16 @@ function field(value: unknown, max: number): string {
 }
 
 /**
+ * The rows in the destination city are placed at the recipient's town as the order gives it. An order that gives the
+ * whole street address there, as on its street line, would place a parcel still on its way at the recipient's door: such
+ * a place keeps only its parts without a number, the town.
+ */
+function town(place: string, street: string): string {
+  if (!street || place.toLocaleLowerCase('en-US') !== street.toLocaleLowerCase('en-US')) return place;
+  return place.split(',').map(part => part.trim()).filter(part => part && !/\d/.test(part)).join(', ');
+}
+
+/**
  * The tracker's JSON: one transfer bound to the whole number, with scans stamped with their offset, and the plan's
  * delivery round and delivery as `planned_events`.
  */
@@ -39,13 +49,16 @@ export function parseXylShips(payload: unknown, raw: string): CarrierResult {
   }
   if (!Array.isArray(record.events) || record.events.length > 500) throw new SchemaError(PROVIDER, 'XYL-Ships returned an invalid history');
   if (!record.events.length) throw new NoHistoryError(PROVIDER, 'XYL-Ships returned no scans');
+  // Where the parcel is addressed: the recipient's street, then their town. The sender's address is not read.
+  const addressed = (value: unknown) => value == null ? '' : field(value, 300);
+  const street = addressed(record.receiving_address), city = addressed(record.receiving_city);
   const scans: { event: CarrierEvent; at: number }[] = [], seen = new Set<string>();
   for (const row of record.events as unknown[]) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'XYL-Ships returned an invalid scan');
     const at = explicitOffsetTime(row.event_time), description = field(row.content, 2000);
     if (!at) throw new SchemaError(PROVIDER, 'XYL-Ships returned an invalid scan clock');
     if (!description || /[<>]/.test(description)) throw new SchemaError(PROVIDER, 'XYL-Ships returned no scan wording');
-    const location = row.location == null ? '' : field(row.location, 200), stage = xylShipsStage(null, description);
+    const location = row.location == null ? '' : town(field(row.location, 200), street), stage = xylShipsStage(null, description);
     const event: CarrierEvent = { time: at.iso, description, ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
@@ -57,8 +70,7 @@ export function parseXylShips(payload: unknown, raw: string): CarrierResult {
   const latest = events[0];
   if (!latest) throw onlyPlannedDelivery(PROVIDER, PROVIDER, ahead!);
   const stage = latest.stage as Stage | undefined;
-  // Where the parcel is addressed: the recipient's street, then their town. The sender's address is not read.
-  const address = [record.receiving_address, record.receiving_city].map(value => value == null ? '' : field(value, 300)).filter(Boolean).join('\n');
+  const address = [street, city !== street ? city : ''].filter(Boolean).join('\n');
   const country = typeof record.destination_country === 'string' && /^[A-Z]{2}$/.test(record.destination_country) ? record.destination_country : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),

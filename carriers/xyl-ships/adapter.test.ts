@@ -58,6 +58,25 @@ describe('XYL-Ships tracker', () => {
     expect(() => parseXylShips(odd, NUMBER)).toThrow('invalid tracking field');
   });
 
+  it('places the rows in the destination city at the town alone when the order gives the whole address as the town', () => {
+    const whole = fixture();
+    whole.data.receiving_address = whole.data.receiving_city = 'Sample City,Example Street 99';
+    for (const event of whole.data.events) if (event.location === 'Los Angeles, CA') event.location = 'Sample City,Example Street 99';
+    whole.data.events[3].location = 'Sample City,Example Street 99';
+    const result = parseXylShips(whole, NUMBER);
+    expect(result.events!.slice(0, 2).map(event => [event.description, event.location])).toEqual([
+      ['The courier has received this parcel for delivery and will set a delivery time shortly', 'Sample City'],
+      ['Arriving at the destination city, about to distribute to the post office', 'Sample City'],
+    ]);
+    expect(result.planned_events!.map(event => event.location)).toEqual(['Sample City', 'Sample City']);
+    expect(result.receiver_address).toBe('Sample City,Example Street 99');
+    // A town apart from the street stays as the order gives it, and a whole address without a town is no place.
+    expect(parseXylShips(fixture(), NUMBER).events![0]!.location).toBe('Los Angeles, CA');
+    const street = fixture();
+    street.data.receiving_address = street.data.events[3].location = '99 Example Street';
+    expect(parseXylShips(street, NUMBER).events![1]).not.toHaveProperty('location');
+  });
+
   it('reads the flight, the clearance and the duties customs waits on', () => {
     expect(xylShipsStage(null, 'Package in transit. Flight containing package has departed.')).toBe('in_transit');
     expect(xylShipsStage(null, 'Initiated customs clearance at destination country.')).toBe('customs');

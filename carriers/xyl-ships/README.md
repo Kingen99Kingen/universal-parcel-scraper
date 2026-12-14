@@ -16,7 +16,10 @@ offset (`+08:00`), so events carry instants. The scans arrive newest first; thei
 the order's id, not a position. Places and wordings come with quotes and ampersands escaped for
 HTML (`&#039;` for an apostrophe), which the adapter reads back. The recipient's street and town become
 `receiver_address`, and the reply's country `destination_country`. The sender's address and the
-customer reference are not read.
+customer reference are not read. The rows in the destination city are placed at the recipient's town
+as the order gives it. An order can give the whole address there, as on its street line: that place
+keeps only its parts without a number, the town, so a parcel on its way to the post office is not
+shown at the recipient's door.
 
 `code: -1` with "未找到对应的物流订单" (no matching logistics order) is not-found. Any other
 non-zero code is inconclusive.
