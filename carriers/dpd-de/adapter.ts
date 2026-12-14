@@ -1,7 +1,9 @@
 import type { AdapterEnvironment, AdapterFactory } from '../../core/adapter/index.js';
 import { carrierErrorKind, IndeterminateError, NotFoundError } from '../../core/errors/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { fillPartialAnswer } from '../../core/result/partial.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { explicitOffsetTime } from '../../core/time/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { BrtTracker } from '../brt/adapter.js';
 import { ChronopostTracker } from '../chronopost/adapter.js';
@@ -85,13 +87,43 @@ const UNITS: Readonly<Record<string, Unit>> = {
  */
 const BROWSER_UNITS: Readonly<Record<string, string>> = { FR: 'dpd-fr', PT: 'dpd-pt', GB: 'dpd-uk' };
 
+/** A unit relays DPD's scan at its second; a provider can drop the seconds. */
+const SAME_SCAN_MS = 60_000;
+/** The group's current status, which its milestones after the unit's newest scan carry. */
+const GROUP_STATE = ['status', 'current_stage', 'current_stage_source', 'last_status_text', 'last_update', 'last_update_local', 'provider_code'] as const;
+
+/**
+ * A unit's history with the group's milestones dated after its newest scan, under the group's
+ * status, or null when the group has none later or a clock states no offset. A unit relays DPD's
+ * scans after DPD's milestones show them: its history with DPD's newer milestones keeps the unit's
+ * rows and words from one lookup to the next, where the milestones alone would replace them.
+ */
+function withNewerMilestones(unit: CarrierResult, group: CarrierResult): CarrierResult | null {
+  const clocks = (unit.events ?? []).map((event) => explicitOffsetTime(event.time)?.timestamp);
+  if (!clocks.length || clocks.includes(undefined)) return null;
+  const newest = Math.max(...clocks as number[]);
+  const later: CarrierEvent[] = [];
+  for (const event of group.events ?? []) {
+    const clock = explicitOffsetTime(event.time)?.timestamp;
+    if (clock === undefined) return null;
+    if (clock > newest + SAME_SCAN_MS) later.push(event);
+  }
+  if (!later.length) return null;
+  const answer: CarrierResult = { ...unit, events: [...later, ...(unit.events ?? [])] };
+  for (const field of GROUP_STATE) {
+    if (group[field] === undefined) delete answer[field];
+    else Object.assign(answer, { [field]: group[field] });
+  }
+  return answer;
+}
+
 /**
  * A parcel the German tiers place in another country, from DPD's group-wide
  * guest service and, when the country's unit has a source of its own, that
  * unit, asked together: the unit's history when it holds more scans and is not behind the
- * group's milestones, else those. Either answers when the other fails. The
- * German tiers know the parcel, so when neither holds it their own reply
- * stands, and without one the lookup is inconclusive.
+ * group's milestones, with those dated after its newest scan when it is behind, else the
+ * milestones. Either answers when the other fails. The German tiers know the parcel, so when
+ * neither holds it their own reply stands, and without one the lookup is inconclusive.
  */
 export function trackAbroad(group: DpdGroupLookup, units: Readonly<Record<string, DpdGroupLookup>>): DPDAbroad {
   return async (number, country, context, reply) => {
@@ -99,7 +131,9 @@ export function trackAbroad(group: DpdGroupLookup, units: Readonly<Record<string
     const [shared, own] = await Promise.allSettled([group(number, context), ...(unit ? [unit(number, context)] : [])]);
     if (shared.status === 'fulfilled') {
       const read = own?.status === 'fulfilled' ? own.value : undefined;
-      const filled = read && fillPartialAnswer('dpd-de', number, shared.value, read);
+      const caughtUp = read && withNewerMilestones(read, shared.value);
+      const filled = read && (fillPartialAnswer('dpd-de', number, shared.value, read)
+        ?? (caughtUp ? fillPartialAnswer('dpd-de', number, shared.value, caughtUp) : null));
       if (!filled) return shared.value;
       // The unit read the parcel itself: the delivery carrier the group's milestones name is no one left to follow.
       if (filled.delivery_carrier === undefined || read.delivery_carrier !== undefined) return filled;

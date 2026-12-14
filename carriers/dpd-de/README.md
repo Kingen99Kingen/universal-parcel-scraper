@@ -24,7 +24,10 @@ DPD parcels tracked through the German business unit. DPD Switzerland remains
    DPD unit when it has a source of its own, asked together: Belgium's, the
    Netherlands' and Switzerland's read the group's service. The unit's history
    answers when it holds more scans and is not behind the group's milestones,
-   else the group's milestones, as a truncated history. Either answers when the
+   else the group's milestones, as a truncated history. A unit relays DPD's scans
+   after the milestones show them, so a history behind them keeps its scans and
+   takes the milestones dated after its newest one, with the group's status: the
+   rows and their words then stay from one lookup to the next. Either answers when the
    other fails, and the answer keeps the link of the source that gave it. When
    neither holds the parcel, as where the country has no unit of its own, the
    German service's reply stands; a failure abroad stays inconclusive. In

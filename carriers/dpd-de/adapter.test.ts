@@ -198,15 +198,28 @@ describe('DPD Germany abroad', () => {
     expect(other).not.toHaveBeenCalled();
   });
 
-  it('keeps the group service\'s milestones when the unit has fewer, is behind, fails or there is none', async () => {
-    const behind = milestones('in_transit', ['At the hub', '2026-03-05T20:00:00+01:00'], ['In transit', '2026-03-05T08:00:00+01:00'],
-      ['Parcel handed to DPD', '2026-03-04T11:59:00+01:00']);
+  it('keeps the group service\'s milestones when the unit has fewer, fails or there is none', async () => {
     const shared = async () => group;
     expect(await trackAbroad(shared, { AT: async () => group })(NUMBER, 'AT', {})).toBe(group);
-    expect(await trackAbroad(shared, { AT: async () => behind })(NUMBER, 'AT', {})).toBe(group);
     expect(await trackAbroad(shared, { AT: outage })(NUMBER, 'AT', {})).toBe(group);
     expect(await trackAbroad(shared, { AT: async () => scans })(NUMBER, 'CZ', {})).toBe(group);
     expect(await trackAbroad(outage, { AT: async () => scans })(NUMBER, 'AT', {})).toBe(scans);
+  });
+
+  it('keeps a unit\'s history behind the group\'s milestones, with the milestones after its newest scan', async () => {
+    const behind = milestones('in_transit', ['At the hub', '2026-03-05T20:00:00+01:00'], ['In transit', '2026-03-05T08:00:00+01:00'],
+      ['Parcel handed to DPD', '2026-03-04T11:59:00+01:00']);
+    const shared = async () => group;
+    const read = await trackAbroad(shared, { AT: async () => behind })(NUMBER, 'AT', {});
+    expect(read.events?.map((event) => event.description)).toEqual(['Delivered', 'At the hub', 'In transit', 'Parcel handed to DPD']);
+    expect(read).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: '2026-03-06T11:00:00+01:00' });
+    // A clock without an offset cannot be placed against the milestones.
+    const wall = { ...behind, events: behind.events!.map((event, index) => index ? event : { ...event, time: '2026-03-05T20:00:00' }) };
+    expect(await trackAbroad(shared, { AT: async () => wall })(NUMBER, 'AT', {})).toBe(group);
+    // Nor do the milestones lend their newer scans to a unit that falls short with them, or names another carrier.
+    const short = milestones('in_transit', ['At the hub', '2026-03-05T20:00:00+01:00']);
+    expect(await trackAbroad(shared, { AT: async () => short })(NUMBER, 'AT', {})).toBe(group);
+    expect(await trackAbroad(shared, { AT: async () => ({ ...behind, discovered_carrier: 'gls' }) })(NUMBER, 'AT', {})).toBe(group);
   });
 
   it('keeps the delivery unit the group names beside its milestones alone, and drops it once the unit reads the parcel', async () => {
