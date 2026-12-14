@@ -3,6 +3,8 @@
   "entries": [
     { "code": "1", "wording": "Created", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Milestone name; the code is the tenant's milestone id. The shipment's record, before e-Cargo has the goods." },
     { "code": "1-378325", "wording": "Order details received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "An event listed beside the milestones; the code is its event type. The order's data, in the minute the shipment's record is created." },
-    { "code": "1-434741", "wording": "Time of Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "An event listed beside the milestones, dated days after the linehaul's export and first seen after that date: the shipment's arrival, not a forecast." }
+    { "code": "1-434741", "wording": "Time of Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "An event listed beside the milestones, dated days after the linehaul's export and first seen after that date: the shipment's arrival, not a forecast." },
+    { "code": "15", "wording": "Clearance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Milestone name; the code is the tenant's milestone id. Done at the minute of the customs release, days after the arrival: the shipment is cleared, as Orian's tenant of the same tracker reads its Clearance milestone." },
+    { "code": "1-75413", "wording": "Released from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "An event listed beside the milestones; the code is its event type. Customs released the shipment, which puts it back in transit." }
   ]
 }
