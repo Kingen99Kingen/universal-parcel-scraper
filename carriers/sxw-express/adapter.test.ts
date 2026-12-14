@@ -330,6 +330,29 @@ describe('SXW Express tracking adapter', () => {
     expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-20T12:00:00Z'))!.events?.[0]?.time).toBe('2026-11-18T21:15:00+08:00');
   });
 
+  it("keeps J&T Express Australia's rows on Beijing's clock, as SXW writes them", () => {
+    // A synthetic record shaped like a parcel J&T Australia delivers: its scan at 02:15:20 UTC comes at 10:15:20, Beijing's clock.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, written: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: written, track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'AU', trackDetails: [
+      row('2026-11-04 15:20:10', '2026-11-04 19:00:00',
+        'Your parcel is out for delivery. If you have any questions, please call customer service:000000, Thank you for your patience.', ''),
+      row('2026-11-04 11:05:30', '2026-11-04 14:00:00', 'The parcel is dispatched from the transit center to the next destination', ''),
+      row('2026-11-04 10:15:20', '2026-11-04 14:00:00', 'The parcel has been successfully picked up and is being prepared for transportation. Customer service:000000', ''),
+      row('2026-11-02 09:40:00', '2026-11-02 12:00:00', 'Released From Import Customs', 'SYD'),
+      row('2026-11-01 01:00:00', '2026-11-01 08:00:00', 'Item Flight departure', 'China'),
+    ] });
+    const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-05T00:00:00Z'))!;
+    expect(result.events?.map((event) => [event.time, event.local_time])).toEqual([
+      ['2026-11-04T15:20:10+08:00', undefined], ['2026-11-04T11:05:30+08:00', undefined], ['2026-11-04T10:15:20+08:00', undefined],
+      [undefined, '2026-11-02T09:40:00'], ['2026-11-01T01:00:00+08:00', undefined],
+    ]);
+    // The round's sentence alone, which other carriers write too, is no sign of J&T Australia: it keeps its wall clock.
+    payload[0].data[0].trackDetails.splice(1, 2);
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-05T00:00:00Z'))!.events?.[0]?.local_time).toBe('2026-11-04T15:20:10');
+  });
+
   it("dates GOFO's rows on GOFO's clock, which SXW takes for Eastern time", () => {
     // A synthetic record shaped like a parcel GOFO delivers: SXW's copy of each GOFO scan is three hours before GOFO's own.
     const payload = JSON.parse(own('track.json'));

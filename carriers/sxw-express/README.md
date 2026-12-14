@@ -50,6 +50,10 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
 - Australia Post's rows are on the clock of Australia's east coast wherever the suburb lies: SXW's
   copy of a Queensland row reads an hour later than Australia Post's own, a Victorian row the
   same. They are dated on that clock, while the line's own rows at an airport keep the airport's.
+- J&T Express Australia's rows come without a place on the platform's Beijing clock, like SXW's own:
+  read on the destination's clock, they came three hours before J&T's own scans. A row in J&T
+  Australia's words, in a history with one of them that no other carrier writes, stays on Beijing's
+  clock.
 - GOFO's rows, from the first that names GOFO on, are on GOFO's clock. SXW takes GOFO's Pacific
   clocks for Eastern ones before writing them on Beijing's, so read on Beijing's clock its copies
   came three hours before GOFO's own scans. The row's clock is put back on Eastern time and read
