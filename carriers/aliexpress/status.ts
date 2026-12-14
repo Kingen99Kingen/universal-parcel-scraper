@@ -88,6 +88,20 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['SC_OUTBOUND', 'in_transit'],
   // "Processing delay at sorting center": a delay before the parcel leaves, not a fault.
   ['SC_OUTBOUND_FAILURE', 'in_transit'],
+  // Cainiao's linehaul and transfer callbacks at the departure hub, worded "Operate success" (one spelled
+  // TRANSFE_STATUS_START_PARCLE_CALLBACK), around the export clearance; the transit port's reroute, worded with the main
+  // waybill's code; then the destination's notice of the cargo's arrival ("货物到达") and its collection from the ground
+  // handler for the import clearance ("清关提货成功"). All on the way.
+  ['LINEHAUL_PARCEL_FORWARD_PREBOOKING_PLAN_SUCCESS_CALLBACK', 'in_transit'],
+  ['LINEHAUL_PARCEL_FORWARD_CREATE_PICKING_LIST_SUCCESS_CALLBACK', 'in_transit'],
+  ['LINEHAUL_PARCEL_FORWARD_CREATE_BATCH_SUCCESS_CALLBACK', 'in_transit'],
+  ['TRANSFE_STATUS_START_PARCLE_CALLBACK', 'in_transit'],
+  ['TRANSFER_STATUS_DECLARE_PARCEL_CALLBACK', 'in_transit'],
+  ['TRANSFER_STATUS_LAVER_PARCEL_CALLBACK', 'in_transit'],
+  ['TRANSFER_STA_ARRIVE_CALLBACK', 'in_transit'],
+  ['TRANSIT_PORT_REROUTE_CALLBACK', 'in_transit'],
+  ['CUSTOMS_CC_NOA_CALLBACK', 'in_transit'],
+  ['CUSTOMS_CC_PICK_UP_FROM_GHA_CALLBACK', 'in_transit'],
   ['TRANSFER_DEPART', 'in_transit'],
   ['TRANSFER_ARRIVE', 'in_transit'],
   ['CC_EX_START', 'in_transit'],

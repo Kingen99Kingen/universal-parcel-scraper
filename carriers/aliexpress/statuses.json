@@ -905,6 +905,96 @@
       "note": "A processing delay before the parcel left the sorting center; a delay is not an exception."
     },
     {
+      "code": "LINEHAUL_PARCEL_FORWARD_PREBOOKING_PLAN_SUCCESS_CALLBACK",
+      "wording": "Operate success",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The linehaul's pre-booking for the parcel at the departure hub, days after its arrival there, before the export clearance."
+    },
+    {
+      "code": "LINEHAUL_PARCEL_FORWARD_CREATE_PICKING_LIST_SUCCESS_CALLBACK",
+      "wording": "Operate success",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The departure hub listing the parcel for the linehaul, after the pre-booking."
+    },
+    {
+      "code": "LINEHAUL_PARCEL_FORWARD_CREATE_BATCH_SUCCESS_CALLBACK",
+      "wording": "Operate success",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The departure hub batching the parcel for the linehaul, after the picking list."
+    },
+    {
+      "code": "TRANSFE_STATUS_START_PARCLE_CALLBACK",
+      "wording": "Operate success",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "A transfer callback at the departure hub, Cainiao's spelling, before the export clearance."
+    },
+    {
+      "code": "TRANSFER_STATUS_DECLARE_PARCEL_CALLBACK",
+      "wording": "Operate success",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The transfer's declaration of the parcel, minutes before the export clearance starts."
+    },
+    {
+      "code": "TRANSFER_STATUS_LAVER_PARCEL_CALLBACK",
+      "wording": "Operate success",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "A transfer callback between the export clearance's start and its completion."
+    },
+    {
+      "code": "TRANSFER_STA_ARRIVE_CALLBACK",
+      "wording": "Operate success",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "A transfer arrival callback after the export clearance, hours before the parcel leaves the country."
+    },
+    {
+      "code": "TRANSIT_PORT_REROUTE_CALLBACK",
+      "wording": "preMainCode:…",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The transit port's reroute of the parcel, worded with the main waybill's code, before the export clearance: on the way."
+    },
+    {
+      "code": "CUSTOMS_CC_NOA_CALLBACK",
+      "wording": "货物到达",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The destination's notice of the cargo's arrival, hours after the linehaul office's arrival and before the import clearance."
+    },
+    {
+      "code": "CUSTOMS_CC_PICK_UP_FROM_GHA_CALLBACK",
+      "wording": "清关提货成功",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-10",
+      "note": "The cargo collected from the ground handler for the import clearance, before the clearance starts."
+    },
+    {
       "code": "SC_TRANS_INBOUND_FAILURE",
       "wording": "Carrier update",
       "language": "en",
