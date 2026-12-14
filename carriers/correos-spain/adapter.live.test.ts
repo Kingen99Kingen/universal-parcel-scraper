@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NotFoundError } from '../../core/errors/index.js';
+import { carrierErrorKind, NotFoundError } from '../../core/errors/index.js';
 import { CorreosSpainTracker } from './adapter.js';
 
 // Live compatibility checks for the keyless localizador endpoint. Unknown codes
@@ -7,6 +7,10 @@ import { CorreosSpainTracker } from './adapter.js';
 // An expedition code goes through the public tracker's search first, which
 // answers 204 for one it does not know. The real-parcel cases additionally
 // need a parcel the operator is authorized to query (never commit its number).
+// The public tracker's search on api1.correos.es refuses GitHub's runners with HTTP 403 while other
+// networks, datacenters included, get its answer: a refusal proves neither breakage nor health.
+const REFUSED = 'Correos\'s search refused this network: the expedition lookup remains unverified';
+
 describe('Correos Spain live anonymous tracking', () => {
   it('maps a validly shaped wrong number to a clean 404', async () => {
     await expect(new CorreosSpainTracker({ timeoutMs: 15_000 }).fetch('PR000000000000000C'))
@@ -17,9 +21,10 @@ describe('Correos Spain live anonymous tracking', () => {
       });
   });
 
-  it('maps an unknown expedition code to a clean 404', async () => {
-    await expect(new CorreosSpainTracker({ timeoutMs: 15_000 }).fetch('PL0000000000000K'))
-      .rejects.toMatchObject({ name: 'NotFoundError', status: 404 });
+  it('maps an unknown expedition code to a clean 404', async (context) => {
+    const error: unknown = await new CorreosSpainTracker({ timeoutMs: 15_000 }).fetch('PL0000000000000K').then(() => undefined, (caught) => caught);
+    if (carrierErrorKind(error) === 'challenge') return context.skip(REFUSED);
+    expect(error).toMatchObject({ name: 'NotFoundError', status: 404 });
   });
 
   it.skipIf(!process.env.CORREOS_SPAIN_EXPEDITION_CODE)(
