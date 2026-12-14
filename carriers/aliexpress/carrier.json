@@ -270,6 +270,11 @@
       "confidence": "low"
     },
     {
+      "id": "aliexpress-zb-lgg",
+      "pattern": "^ZB\\d{3}LGG\\d{10}$",
+      "confidence": "low"
+    },
+    {
       "id": "aliexpress-sda-waybill",
       "pattern": "^\\d{3}[A-Z]\\d{8}[A-Z]$",
       "confidence": "low"
