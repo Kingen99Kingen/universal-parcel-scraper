@@ -12,6 +12,9 @@ export const HAYPOST_API = 'https://api.haypost.am/trackingNumber/';
 const REDIRECTS = [301, 302, 303, 307, 308];
 // The tracker answers an unknown code in its reply: a missing route is not a missing item.
 const GONE = [404, 405, 410];
+// The page sends no credential, so a 401 is the tracker failing on its own token, as every
+// route of its API answers `TokenExpiredError` while the site is down: an outage, not a refusal.
+const OWN_TOKEN = 401;
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /<title>\s*(?:Just a moment|Attention Required|Access Denied)|_cf_chl_opt|cf-turnstile|captcha|Request Rejected/i;
 
@@ -38,10 +41,11 @@ export class HaypostTracker {
       const { response, bytes } = await fetchBounded(haypostLookupUrl(number), { method: 'GET', signal, headers: {
         Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: HAYPOST_MAX_BYTES,
-        redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, ...GONE] });
+        redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, ...GONE, OWN_TOKEN] });
       if (REDIRECTS.includes(response.status) || GONE.includes(response.status)) {
         throw new TransportError(PROVIDER, 'HayPost tracking lookup is unavailable', { status: response.status });
       }
+      if (response.status === OWN_TOKEN) throw new IndeterminateError(PROVIDER, 'HayPost\'s tracker refused its own token', { status: OWN_TOKEN });
       const body = decodeText(bytes).replace(/^\uFEFF/, '').trim();
       if (!body) throw new IndeterminateError(PROVIDER, 'HayPost returned an empty reply');
       return parseHaypost(json(body), number);

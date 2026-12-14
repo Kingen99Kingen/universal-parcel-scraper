@@ -18,7 +18,9 @@ through the lookup its tracking page at haypost.am makes.
   for a code with a valid check digit that is not found. Any other error, or no error and no
   scans, is not.
 - A 429 is a rate limit, a 403 or a bot check a challenge, and a redirect or a 404 a moved route.
-  Recognition makes the same request.
+  A 401 is inconclusive: the page sends no token, and while HayPost's site is down every route of
+  its API answers `TokenExpiredError`, the page's own requests included. Recognition makes the
+  same request.
 
 ## Notes
 

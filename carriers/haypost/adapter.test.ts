@@ -185,6 +185,8 @@ describe('HayPost tracking adapter', () => {
     await expect(lookup('<!doctype html><title>Not Found</title>', 404, 'text/html')).rejects.toMatchObject({ kind: 'transport', status: 404 });
     await expect(lookup(CHECK, 200, 'text/html')).rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup(CHECK, 403, 'text/html')).rejects.toMatchObject({ kind: 'challenge' });
+    // The page sends no token: the tracker answers this to every request while HayPost's site is down.
+    await expect(lookup('{"message":"TokenExpiredError"}', 401)).rejects.toMatchObject({ kind: 'indeterminate', status: 401 });
     await expect(lookup('<html><body>Sample maintenance page</body></html>', 200, 'text/html')).rejects.toMatchObject({ kind: 'schema' });
     await expect(lookup(`\uFEFF${text('outbound-delivered')}`)).resolves.toMatchObject({ status: 'delivered' });
   });
@@ -243,7 +245,7 @@ describe('HayPost tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it.each([[403, 'challenge'], [429, 'rate_limited'], [302, 'transport'], [404, 'transport'], [405, 'transport'], [410, 'transport'],
+  it.each([[401, 'indeterminate'], [403, 'challenge'], [429, 'rate_limited'], [302, 'transport'], [404, 'transport'], [405, 'transport'], [410, 'transport'],
     [500, 'indeterminate'], [503, 'maintenance']] as const)(
     'keeps HTTP %s as %s during retrieval and recognition, without a retry', async (status, kind) => {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(text('not-found'), status));
