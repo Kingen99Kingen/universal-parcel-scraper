@@ -14,7 +14,7 @@ import {
 } from './adapter.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { FEDEX_CODE_STAGE, fedexStage, fedexStatus, statusMap } from './status.js';
+import { FEDEX_CODE_STAGE, fedexScanStage, fedexStage, fedexStatus, statusMap } from './status.js';
 
 // 999999999999 and 999999999998 are made-up numbers in FedEx's published
 // format. No real shipment, recipient, signatory or session value appears in
@@ -110,6 +110,12 @@ describe('FedEx status vocabulary', () => {
     expect(fedexStage('At FedEx origin facility')).toBe('in_transit');
     expect(fedexStage('Left FedEx origin facility')).toBe('in_transit');
     expect(fedexStage('Delivery option requested')).toBe('in_transit');
+    // A later delivery day asked for is no failed delivery, under the delivery-exception code too.
+    expect(fedexStage('Future Delivery Requested')).toBe('in_transit');
+    expect(fedexStage('Delivery exception — A request was made to change this delivery date.')).toBe('in_transit');
+    expect(fedexScanStage('DE', 'Delivery exception Future delivery requested')).toBe('in_transit');
+    expect(fedexScanStage('DE', 'Delivery exception Customer not available or business closed')).toBe('failed_attempt');
+    expect(fedexScanStage('PU', 'Picked up Future delivery requested')).toBe('accepted');
     expect(FEDEX_CODE_STAGE.AS).toBe('in_transit');
     expect(fedexStage('Address corrected')).toBe('in_transit');
     // A delivery left at the door stays a delivery.
@@ -236,6 +242,25 @@ describe('FedEx structured response', () => {
     expect(cutoff(['2026-06-05', 'DP', 'Left FedEx origin facility', ''], '', 'SE')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     // A cancellation is not explained by a late drop-off.
     expect(cutoff(lateDropOff, '', 'CA', 'Shipment cancelled')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
+  it('reads a later delivery day asked for under the delivery-exception code as the newest scan, in transit at most', () => {
+    const requested = (scans: readonly (readonly [string, string, string, string])[]) => {
+      const payload = groundEconomyFixture(scans, DELIVERED_NUMBER);
+      const shipment = (payload.output as { packages: Record<string, unknown>[] }).packages[0]!;
+      Object.assign(shipment, { keyStatusCD: 'DE', keyStatus: 'Delivery exception', statusWithDetails: 'Future delivery requested' });
+      return parseFedExTrackingResponse(payload, DELIVERED_NUMBER);
+    };
+    const picked = ['2026-06-04', 'PU', 'Picked up', ''] as const;
+    const result = requested([['2026-06-05', 'DE', 'Delivery exception', 'Future delivery requested'], picked]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Delivery exception' });
+    expect(result.events?.map((event) => [event.description, event.provider_code, event.stage])).toEqual([
+      ['Delivery exception — Future delivery requested', 'DE', 'in_transit'],
+      ['Picked up', 'PU', 'accepted'],
+    ]);
+    // A parcel on its way out for delivery goes back to transit; one only picked up stays so.
+    expect(requested([['2026-06-05', 'OD', 'On FedEx vehicle for delivery', ''], picked])).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(requested([['2026-06-05', 'PU', 'Picked up', 'Future delivery requested']])).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
   });
 
   it('reads a delivery date FedEx moved as the newest scan says, unless the details name a problem', () => {

@@ -126,6 +126,10 @@ fallback')`.
   business day, with either code, so it reads as picked up. Under the page's status "Delivery
   updated", `DY` marks a delivery date FedEx moved and has no scan of its own: unless the details
   name a problem, the newest scan's stage stands.
+- `DE` (delivery exception) is a failed attempt, except when its wording asks for a later delivery
+  day ("Future delivery requested", "A request was made to change this delivery date"): nobody
+  tried to deliver, so the scan is in transit and the parcel keeps its newest scan's stage, in
+  transit at most.
 - Hold at location: `HL` and `HP` (FedEx's "Ready for pickup (Hold at Location)") are
   `ready_for_pickup`; `RR` (delivery option requested) and `HA` (hold accepted) stay in
   transit. A hold for a problem, such as clearance or a wrong address, carries another code

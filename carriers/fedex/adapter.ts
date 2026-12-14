@@ -35,7 +35,7 @@ import {
 import { clean, cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { FedExApiClient, fedexApiCredentials, type FedExApiCredentials } from './api.js';
-import { FEDEX_CODE_STAGE, fedexScanStage, fedexStage, fedexStatus, statusForStage } from './status.js';
+import { FEDEX_CODE_STAGE, fedexDateRequest, fedexScanStage, fedexStage, fedexStatus, statusForStage } from './status.js';
 
 /**
  * FedEx, through its official Track API when the deployment has keys for it
@@ -338,6 +338,9 @@ const DATE_MOVED = /^delivery updated$/i;
 // Under the shipment-exception code the same label carries FedEx's note of a delivery it arranges with the shipper
 // ("We have worked with the shipper to schedule your delivery"): an appointment, not a problem.
 const SCHEDULED_WITH_SHIPPER = /\bwe (?:have worked|are working) with the shipper to schedule your delivery\b/i;
+// Under the delivery-exception code, a later delivery day asked for: nobody tried to deliver, so the parcel keeps
+// the stage of its newest scan, in transit at most.
+const BEFORE_TRANSIT: ReadonlySet<string> = new Set(['registered', 'accepted', 'in_transit', 'customs']);
 
 // Ground Economy can hand a parcel to the U.S. Postal Service for the last leg.
 // FedEx then relays USPS's scans, the first naming the package number USPS
@@ -517,8 +520,10 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     && AFTER_CUTOFF.test(newest.description ?? '') && !namesProblem;
   const dateMoved = DATE_MOVED.test(keyStatus) && !namesProblem
     && (keyStatusCD === 'DY' || (keyStatusCD === 'SE' && SCHEDULED_WITH_SHIPPER.test(statusDetails)));
+  const dateRequested = keyStatusCD === 'DE' && fedexDateRequest(`${keyStatus} ${statusDetails}`);
   // The newest scan's stage, where the package's flag says nothing more.
-  const standing = afterCutoff ? 'accepted' : dateMoved ? STAGES.find((value) => value === newest?.stage) : undefined;
+  const standing = afterCutoff ? 'accepted' : dateMoved ? STAGES.find((value) => value === newest?.stage)
+    : dateRequested ? STAGES.find((value) => value === newest?.stage && BEFORE_TRANSIT.has(value)) ?? 'in_transit' : undefined;
   // A summary whose code and wording the map does not know leaves the newest scan to lead: "We have your package"
   // beside an "In FedEx possession" scan, before the pickup.
   const stage = standing ?? FEDEX_CODE_STAGE[keyStatusCD] ?? wording ?? STAGES.find((value) => value === newest?.stage);

@@ -48,6 +48,15 @@ export const FEDEX_CODE_STAGE: Readonly<Record<string, Stage>> = {
 };
 
 const RETURNED_TERMS = ['return to sender', 'returned to shipper', 'returning to shipper'];
+// A later delivery day asked for, as FedEx words it under its delivery-exception code (DE) too: nobody
+// tried to deliver, so the parcel goes on in transit, as it does after a delivery option requested (RR).
+const DATE_REQUEST_TERMS = ['future delivery requested', 'a request was made to change this delivery date'];
+
+/** Whether FedEx's wording is a request for a later delivery day rather than a failed delivery. */
+export function fedexDateRequest(text: string): boolean {
+  const value = text.toLocaleLowerCase('en-US');
+  return DATE_REQUEST_TERMS.some((term) => value.includes(term));
+}
 const FAILED_ATTEMPT_TERMS = [
   'delivery exception',
   'delivery attempted',
@@ -115,6 +124,7 @@ export function fedexStage(text: string): Stage | null {
   const value = text.toLocaleLowerCase('en-US');
   if (!value) return null;
   if (RETURNED_TERMS.some((term) => value.includes(term))) return 'returned';
+  if (fedexDateRequest(value)) return 'in_transit';
   if (FAILED_ATTEMPT_TERMS.some((term) => value.includes(term))) return 'failed_attempt';
   if (READY_FOR_PICKUP_TERMS.some((term) => value.includes(term))) return 'ready_for_pickup';
   if (DELIVERED_TERMS.some((term) => value.includes(term))) return 'delivered';
@@ -152,6 +162,7 @@ export function fedexStatus(code: string, text: string, hasEvents = false): Carr
 
 /** A scan's stage: its code's, else its wording's, or undefined when neither gives one. */
 export function fedexScanStage(code: string | null, wording: string): Stage | undefined {
+  if (code === 'DE' && fedexDateRequest(wording)) return 'in_transit';
   return (code && Object.hasOwn(FEDEX_CODE_STAGE, code) ? FEDEX_CODE_STAGE[code] : undefined) ?? fedexStage(wording) ?? undefined;
 }
 
