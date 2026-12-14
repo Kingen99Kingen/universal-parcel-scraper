@@ -56,6 +56,19 @@ describe('Ordertracker replies', () => {
     expect(events![0]).toMatchObject({ local_time: '2026-11-27T08:35:00', time_zone_basis: 'place', stage: 'out_for_delivery' });
   });
 
+  it("reads a town of more than four words in capitals that ends the line whole, even with a country's code inside", () => {
+    const scan = (time: string, original: string) => ({ time, lines: [{ original }], carrier: { name: 'MAIL BOXES ETC' } });
+    const payload = { ...fixture('fedex-541270563758'), events: [
+      scan('2026-11-27T08:35:00.002Z', 'International shipment release - Import PORT VILLE DE EXEMPLE CEDEX FR'),
+      scan('2026-11-26T13:45:04.001Z', 'Arrived at FedEx hub EXAMPLE CITY US Package available for clearance'),
+    ] };
+    const { events } = parseOrdertrackerResponse(payload, 'fedex', Date.parse('2026-11-28T00:00:00Z'));
+    expect(events!.map((event) => [event.description, event.location])).toEqual([
+      ['International shipment release - Import', 'PORT VILLE DE EXEMPLE CEDEX, FR'],
+      ['Arrived at FedEx hub — Package available for clearance', 'EXAMPLE CITY, US'],
+    ]);
+  });
+
   it("keeps only the carrier's feeds, dating a wall-clock copy by its place", () => {
     const { events, current_stage } = parse('canada-post-LA586492541CA', 'canada-post');
     expect(current_stage).toBe('out_for_delivery');

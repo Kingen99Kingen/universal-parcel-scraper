@@ -44,6 +44,9 @@ const BRACKETED = /^(?:【([^【】]{1,80})】|\[([^[\]]{1,80})\])$/u;
 // FedEx's wording, then the town in capitals (or one capitalised word) and the country code, then any detail:
 // "Arrived at FedEx location EXAMPLE CITY US", "Delivered Example US Left at front door."
 const CAPITAL_WORD = String.raw`(?!FedEx\b)\p{Lu}[\p{Lu}.'’-]*`;
+// A town in capitals that ends the line with its country code is read whole first, as "… Import ROISSY CHARLES DE GAULLE
+// CEDEX FR": the shorter read would take its "DE" for the country.
+const TRAILING_CAPITALS_END = new RegExp(String.raw`^(.+?) (${CAPITAL_WORD}(?: ${CAPITAL_WORD}){0,5}) ([A-Z]{2})$`, 'u');
 const TRAILING_CAPITALS = new RegExp(String.raw`^(.+?) (${CAPITAL_WORD}(?: ${CAPITAL_WORD}){0,3}) ([A-Z]{2})(?: (.+))?$`, 'u');
 const TRAILING_WORD = /^(.+?) ((?!FedEx\b)\p{Lu}[\p{Ll}.'’-]+) ([A-Z]{2})(?: (.+))?$/u;
 const TRAILING_COUNTRY = /^(.+) ([A-Z]{2})$/;
@@ -79,7 +82,7 @@ function readLines(lines: string[], feed: OrdertrackerFeed): Scan {
   if (feed.lines === 'wording') return { wording: lines[0] ?? '', location: '' };
   if (feed.lines === 'trailing_place') {
     const line = lines[0] ?? '';
-    for (const pattern of [TRAILING_CAPITALS, TRAILING_WORD]) {
+    for (const pattern of [TRAILING_CAPITALS_END, TRAILING_CAPITALS, TRAILING_WORD]) {
       const match = pattern.exec(line);
       if (!match || !countryCode(match[3])) continue;
       const [, wording, town, country, detail] = match;
