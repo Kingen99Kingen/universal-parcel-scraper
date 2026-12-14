@@ -25,6 +25,46 @@ const WORDINGS = statusWordings(ENTRIES.flatMap(({ wording, stage, english }) =>
 const GAPS = ENTRIES.filter((entry) => entry.unmapped)
   .map((entry) => ({ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }));
 
+// Its sea and rail line to the US, worded with the days it gives: the container loaded, possibly while the export
+// declaration is under way, the export release, the sailing, the arrival at the port and the unloading there, the
+// container's pick-up at the port and the rail leg inland, each in transit. Its forecasts of a loading, a sailing, an
+// arrival or a delivery, as the line's website updates them, move nothing (`SEA_FORECAST`).
+const DAY = String.raw`\d{4}/\d{1,2}/\d{1,2}`;
+const SHORT_DAY = String.raw`\d{1,2}/\d{1,2}`;
+const VOYAGE = String.raw`(?:\(船名航次：[^()]{1,60}\))?`;
+const SEA_LINE = new RegExp([
+  String.raw`^(?:已装柜|安排报关中)，预计于${DAY}开船，预计美国时间${DAY}到港；实际以官网更新为准${VOYAGE}$`,
+  String.raw`^审结放行，计划配载至[^，]{1,60}，预计${SHORT_DAY}开船，${SHORT_DAY}到港，以实际开船到港时间为准~?$`,
+  String.raw`^于(?:${DAY}|${SHORT_DAY})已开船，预计到达时间(?:${DAY}|${SHORT_DAY}号?)，(?:实际以|具体)官网更新为准。?$`,
+  String.raw`^已于当地 ?${DAY}号?到港。?$`,
+  String.raw`^已于当地 ?${DAY}号?卸船，(?:待清关完成后转运火车|等待转运火车)。?$`,
+  String.raw`^已于美国时间${DAY}号?提柜，待预约回传送仓计划~?$`,
+  String.raw`^当地时间${DAY}号?铁路运输已(?:发车|到站)。?$`,
+].join('|'), 'u');
+const SEA_FORECAST = new RegExp([
+  String.raw`^官网最新更新：?预计(?:美国时间)?${DAY}(?:开船|到港)。?$`,
+  String.raw`^预配船期: ?[^，]{1,60}，预计${SHORT_DAY}开船，${SHORT_DAY}到港$`,
+  String.raw`^计划配载至[^，]{1,60}官网更新预计${SHORT_DAY}开船，${SHORT_DAY}到港，以实际开船到港时间为准~?$`,
+  String.raw`^计划当地${SHORT_DAY}送仓~?$`,
+  String.raw`^预计派送时间为：\d{4}-\d{2}-\d{2}，具体以实际派送时间为准。?$`,
+].join('|'), 'u');
+const SEA_FORECAST_NOTE = "The line's forecast of a loading, a sailing, an arrival or a delivery, as its website updates it: it moves nothing, so the parcel keeps the stage of the scan before it.";
+// The line's other notes, which statuses.json maps: the order, its warehouses' receipt and dispatch, the loading, the
+// export declaration and the import clearance, a container held at the export declaration or rolled to a later vessel.
+const SEA_NOTE = /^(?:已下单(?: last mile tracking number: ?[a-z0-9]{6,40})?|(?:上海|义乌)仓 已(?:收货|发出)|货已装柜|(?:已装柜，)?始发仓出仓。?|已完成(?:报关|清关)|船司爆仓甩柜，待配载新船后同步更新~?|对应货柜其中货件单证报关卡审结，放行后配载好船期另行通知~?)$/u;
+// The order a sea-line note may name the last mile's number in: "已下单 Last mile tracking number:…".
+const ORDER_PLACED = /^已下单 last mile tracking number: ?[a-z0-9]{6,40}$/u;
+
+/**
+ * Whether a row is one of the notes JS Express writes in Chinese on its sea and rail line to the US: the order, the
+ * warehouses, the container's loading, sailing, arrival, clearance and pick-up, the rail leg inland and the line's
+ * forecasts.
+ */
+export function isJsExpressSeaNote(wording: string): boolean {
+  const normalized = normalizeStatusWording(wording);
+  return SEA_LINE.test(normalized) || SEA_FORECAST.test(normalized) || SEA_NOTE.test(normalized);
+}
+
 // iMile's booking of a new delivery after a missed one, relayed without its centre and with the day booked:
 // "NDR re-delivery audit confirmed,appointment date [2026-12-02]". Like iMile's "Shipment is scheduled to" line, it
 // moves nothing.
@@ -35,7 +75,8 @@ const REDELIVERY_NOTE = "iMile's booking of a new delivery day after a missed de
 const DAY_SCHEDULED = /^scheduled to \d{4}-\d{2}-\d{2}\s*\.?$/;
 const DAY_SCHEDULED_NOTE = 'The day booked for the next round after a missed delivery: it moves nothing, so the parcel keeps the stage of the scan before it.';
 const GAP_NOTES: ReadonlyMap<string, string> = new Map(GAPS.map((gap) => [gap.wording, gap.note]));
-const isGap = (normalized: string): boolean => GAP_NOTES.has(normalized) || REDELIVERY_BOOKED.test(normalized) || DAY_SCHEDULED.test(normalized);
+const isGap = (normalized: string): boolean => GAP_NOTES.has(normalized) || REDELIVERY_BOOKED.test(normalized) || DAY_SCHEDULED.test(normalized)
+  || SEA_FORECAST.test(normalized);
 
 // A row worded with a bare number, a partner's code relayed without its words. A code that settles the stage alone
 // still reads it; under `OIT` it names no step.
@@ -107,7 +148,8 @@ const ORIGIN_PORT = /^origin port warehouse receive\s*[,，]\s*flight schedule e
 const mappedStage = (normalized: string): Stage | undefined =>
   WORDINGS.stage(normalized.replace(WAYBILL_REFERENCE, '$1').replace(CARRIER_REFERENCE, '$1').replace(SENT_TO, '$1 …')
     .replace(RETURNED_TO, '$1[]$2')) ?? bracketedStage(normalized)
-    ?? (ORIGIN_PORT.test(normalized) ? 'in_transit' : undefined)
+    ?? (ORIGIN_PORT.test(normalized) || SEA_LINE.test(normalized) ? 'in_transit' : undefined)
+    ?? (ORDER_PLACED.test(normalized) ? 'registered' : undefined)
     ?? (FORWARDED.test(normalized) ? 'in_transit' : undefined)
     ?? (HELD_FOR_RECIPIENT.test(normalized) ? 'exception' : undefined)
     ?? uspsSentenceStage(normalized)
@@ -195,5 +237,6 @@ export const statusMap: CarrierStatusMap = {
   // A gap is one by its wording, whatever code the row carries.
   gapNote: (_code, wording) => GAP_NOTES.get(wording) ?? (REDELIVERY_BOOKED.test(wording) ? REDELIVERY_NOTE : undefined)
     ?? (DAY_SCHEDULED.test(wording) ? DAY_SCHEDULED_NOTE : undefined)
+    ?? (SEA_FORECAST.test(wording) ? SEA_FORECAST_NOTE : undefined)
     ?? (BARE_NUMBER.test(wording) ? BARE_NUMBER_NOTE : undefined),
 };

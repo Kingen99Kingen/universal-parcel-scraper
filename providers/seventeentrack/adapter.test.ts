@@ -1006,6 +1006,38 @@ describe('17TRACK result parsing', () => {
       '2026-12-08T18:08:35.000Z', '2026-12-08T18:08:10.000Z']);
   });
 
+  it("reads JS Express's sea-line notes on Beijing's clock and by its map, whatever round code and offset 17TRACK gives them", () => {
+    // 17TRACK files each row from the warehouse on under the delivery round's code, labelled +01:00: so read, the rail
+    // leg's arrival came after 17TRACK relayed it, and the order hours after its electronic notice.
+    const row = (date: string, time: string, description: string, location: string) => ({
+      time_iso: `${date}T${time}+01:00`, time_utc: null, time_raw: { date, time, timezone: '+01:00' },
+      description, location, stage: null, sub_status: 'OutForDelivery_Other' });
+    const reply = (events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'US' } },
+        tracking: { providers: [{ provider: { key: 190199, name: 'JS', country: 'CN' }, events }] } } }] });
+    expect(parse17TrackResponse(reply([
+      row('2026-12-14', '14:32:11', '当地时间2026/12/13号铁路运输已到站。', ''),
+      row('2026-12-03', '10:28:27', '已于当地2026/12/02到港。', 'LAX,US'),
+      row('2026-11-25', '09:11:56', '官网最新更新预计美国时间2026/12/02到港。', ''),
+      row('2026-11-19', '10:23:57', '于2026/11/18已开船，预计到达时间2026/12/02，实际以官网更新为准。', 'CNNBO,CN'),
+      row('2026-10-31', '15:25:34', '上海仓 已收货', ''),
+      row('2026-10-31', '13:08:16', '已下单', ''),
+    ]), number).events?.map((event) => [event.time, event.stage, event.stage_source])).toEqual([
+      ['2026-12-14T06:32:11.000Z', 'in_transit', 'carrier_map'],
+      ['2026-12-03T02:28:27.000Z', 'in_transit', 'carrier_map'],
+      // The line's forecast moves nothing.
+      ['2026-11-25T01:11:56.000Z', 'pending', 'none'],
+      ['2026-11-19T02:23:57.000Z', 'in_transit', 'carrier_map'],
+      ['2026-10-31T07:25:34.000Z', 'in_transit', 'carrier_map'],
+      ['2026-10-31T05:08:16.000Z', 'registered', 'carrier_map'],
+    ]);
+    // The destination courier's round keeps its stage; a step JS Express's map does not know is in transit.
+    const round = (description: string) => parse17TrackResponse(reply([row('2026-12-16', '09:00:00', description, 'Chicago,IL')]), number)
+      .events?.[0]?.stage;
+    expect(round('OUT FOR DELIVERY')).toBe('out_for_delivery');
+    expect(round('Package handed to an unknown partner')).toBe('in_transit');
+  });
+
   it("reads Juxi Express's copies of a local carrier's scans abroad on their place's clock, and its own rows as labeled", () => {
     // 17TRACK labels the leg's wall clocks +08:00: so read, USPS's departure from Chicago came ten hours before USPS's own acceptance there.
     const row = (date: string, time: string, description: string, location: string) => ({

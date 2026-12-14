@@ -1005,6 +1005,25 @@ describe('JS Express tracking adapter', () => {
     expect(unknown.events?.[0]).toMatchObject({ provider_code: 'DSD', stage: 'delivered', stage_source: 'carrier_map' });
   });
 
+  it("reads its sea line's notes on Beijing's clock, wherever they are placed and whatever offset they state", () => {
+    // Synthetic notes shaped like the line's: at +01:00 or on the port's or terminal's clock, most would come the day
+    // after the local day they name.
+    const note = (date: string, address: string, status: string, added = false) => ({ ...row(date, address, status), timeZone: '+01:00',
+      ...(added ? { is_add: 1 } : {}) });
+    const result = parseJsExpress(waybill([
+      note('2026-12-14 14:32:11', '', '当地时间2026/12/13号铁路运输已到站。', true),
+      note('2026-12-09 10:39:20', 'CHI,US', '当地时间2026/12/08号铁路运输已发车。'),
+      note('2026-12-03 10:28:27', 'LAX,US', '已于当地2026/12/02到港。'),
+      note('2026-11-25 09:11:56', '', '官网最新更新预计美国时间2026/12/02到港。'),
+    ], { country: 'United States' }), DELIVERED);
+    expect(result.events?.map((event) => [event.time ?? `local ${event.local_time}`, event.stage])).toEqual([
+      ['2026-12-14T14:32:11+08:00', 'in_transit'],
+      ['2026-12-09T10:39:20+08:00', 'in_transit'],
+      ['2026-12-03T10:28:27+08:00', 'in_transit'],
+      ['2026-11-25T09:11:56+08:00', undefined],
+    ]);
+  });
+
   it("dates the rows JS Express adds itself without a place at the offset they state, hours after a real scan", () => {
     // Synthetic history shaped like JS Express's: the hand-over at the airport on Budapest's clock, then the steps JS
     // Express adds for the destination courier (`is_add`), placeless at China's offset, each 72 hours after the last.

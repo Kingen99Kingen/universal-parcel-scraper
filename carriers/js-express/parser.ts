@@ -15,7 +15,7 @@ import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW } from '../dhl/paket-rows.js';
 import { isJAndTGermanyCopy, jAndTGermanyCopyTime, withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
 import { isMicroExpressCopy } from '../micro-express/copies.js';
-import { jsExpressChinaClock, jsExpressEmileClock, jsExpressJapanClock, relaysEmile } from './clock.js';
+import { jsExpressChinaClock, jsExpressEmileClock, jsExpressJapanClock, jsExpressSeaNoteClock, relaysEmile } from './clock.js';
 import { imileReceiver } from '../imile/parser.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { IMILE_RECEIVER, LIST_PLACE, RECEIVER } from './identity.js';
@@ -162,12 +162,15 @@ function canadianTown(location: string, label: string): boolean {
  * history that relays Emile, its scans are on Toronto's clock, whatever depot
  * they name: its own feed states that offset for each.
  * A row at a place written in Japanese is on Japan's clock, whatever its offset.
+ * JS Express's notes on its sea line are on Beijing's, wherever they are placed (`jsExpressSeaNoteClock`).
  * Null otherwise: airports' codes, other rows without a place and other
  * couriers' rows.
  */
 function scanZone(local: string, description: string, location: string, label: string, straightship: boolean, uspsFeed: UspsFeed,
   emile: boolean): string | null {
   if (isMicroExpressCopy(description)) return 'UTC';
+  const sea = jsExpressSeaNoteClock(description);
+  if (sea) return sea;
   const toronto = jsExpressEmileClock(description, emile);
   if (toronto) return toronto;
   if (straightship && (STRAIGHTSHIP.test(description) || canadianTown(location, label)
@@ -241,12 +244,14 @@ function destinationInstant(local: string, offset: string, country: string | nul
  * Germany's own tracker gives the same scan, to the second, shown on Berlin's clock. Neither that wall clock nor
  * that offset is Germany's; read as Berlin's wall clock, its scans would come two hours early. A row JS Express adds
  * itself (`is_add`) without a place is at the offset it states too: China's, a whole number of hours after a real
- * scan, as its steps for the destination courier every 72 hours after the hand-over.
+ * scan, as its steps for the destination courier every 72 hours after the hand-over. Its notes on its sea line are on
+ * Beijing's clock whatever offset they state (`jsExpressSeaNoteClock`).
  */
 function statedInstant(local: string, offset: string, description: string, added: boolean): string | undefined {
   if (!OFFSET.test(offset)) return undefined;
   if (isJAndTGermanyCopy(description)) return jAndTGermanyCopyTime(local, offset);
-  return added ? DateTime.fromISO(local + offset, { setZone: true }).toISO({ suppressMilliseconds: true }) ?? undefined : undefined;
+  return added && !jsExpressSeaNoteClock(description)
+    ? DateTime.fromISO(local + offset, { setZone: true }).toISO({ suppressMilliseconds: true }) ?? undefined : undefined;
 }
 
 /** An optional string a row can carry; anything else counts as none. */

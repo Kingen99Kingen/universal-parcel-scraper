@@ -1,5 +1,6 @@
 import { canadaProvinceTimeZone, countryCode, usStateTimeZone } from '../../core/time/index.js';
 import { emileStage } from '../emile/status.js';
+import { isJsExpressSeaNote } from './status.js';
 
 // Beijing time, the one clock of mainland China.
 const CHINA_ZONE = 'Asia/Shanghai';
@@ -75,6 +76,18 @@ export function isEmileScan(description: string): boolean {
  */
 export function jsExpressEmileClock(description: string, emile: boolean): string | undefined {
   return emile && isEmileScan(description) ? EMILE_ZONE : undefined;
+}
+
+/**
+ * The clock of JS Express's notes on its sea and rail line to the US (`isJsExpressSeaNote`): Beijing time, whether a
+ * note names the port of loading, the US port, the rail terminal inland or no place, and whatever offset it carries.
+ * So read, a note that the container arrived, was unloaded or went on by rail on a local day comes on that day at the
+ * port or terminal, and the order and the warehouse's receipt come minutes before the electronic notice and the
+ * sorting centre's inbound scan. At the +01:00 17TRACK gives them, most of those notes come the day after the day they
+ * name, and the rail leg's arrival came after 17TRACK relayed it. Undefined for another row.
+ */
+export function jsExpressSeaNoteClock(description: string): string | undefined {
+  return isJsExpressSeaNote(description) ? CHINA_ZONE : undefined;
 }
 
 /**

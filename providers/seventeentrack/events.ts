@@ -8,9 +8,12 @@ import { deliveryCodeAtPickupPoint, deliveryCodeOnLeg, returnLeg, roundCodeOnLin
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
 import { chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { shouwuStage } from '../../carriers/shouwu/status.js';
+import { isJsExpressGap, jsExpressStage } from '../../carriers/js-express/status.js';
 
 /** 17TRACK's key for Shouwu International, which it names SWE. */
 const SHOUWU = 190436;
+/** 17TRACK's key for JS Express, which it names JS. */
+const JS_EXPRESS = 190199;
 
 /**
  * A scan the carrier did not date. Besides leaving both readings empty,
@@ -71,6 +74,15 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   // Its wording, not the code of the delivery round or of the delivery, stages a leg between offices.
   if (roundCodeOnLineHaul(code, parsed.description) || deliveryCodeOnLeg(code, parsed.description)) {
     Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
+  }
+  // JS Express's feed files every row from its warehouse on under the delivery round's code, a sea line's sailing and
+  // customs clearance included: JS Express's map stages such a row, else its wording, else 17TRACK's generic transit.
+  // A row the map records as moving nothing, such as the line's forecast of a sailing, has no stage.
+  if (operator.reporting_carrier_key === JS_EXPRESS && SUB_STAGES[code] === 'out_for_delivery') {
+    const wording = parsed.description ?? '';
+    const own = isJsExpressGap(wording) ? undefined : jsExpressStage(wording);
+    Object.assign(parsed, own === undefined ? { stage: 'pending', stage_source: 'none' }
+      : own ? { stage: own.stage, stage_source: own.source } : { stage: 'in_transit', stage_source: 'carrier_map' });
   }
   // Nor does the delivery's code stage a drop at a pickup point: the parcel waits there for its recipient.
   if (deliveryCodeAtPickupPoint(code, parsed.description)) Object.assign(parsed, { stage: 'ready_for_pickup', stage_source: 'wording:language' });
