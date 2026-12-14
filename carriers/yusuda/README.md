@@ -38,9 +38,10 @@ waybills with their own code. Yusuda's tracker holds such parcels under the whol
 their service "SYD全球通" (SYD Global). The rule names Yusuda with high confidence; the corpus holds
 a made-up number in that shape.
 
-Readers also add a reference of XM, a digit, four letters and six digits. Yusuda's tracker holds
-every one of them the app has seen, with the order's registration and its SYD waybill, or as an
-order without scans yet, and a universal provider files them under YUSUDA. A reference is the
+Readers also add a reference of XM, a digit, four letters or digits with at least one letter, and
+six digits. Yusuda's tracker holds most of those the app has asked it about, with the order's
+registration and its SYD waybill, or as an order without scans yet, and a universal provider files
+them under YUSUDA. A reference is the
 shipper's, so the rule suggests Yusuda with low confidence and recognition asks the tracker, which
 knows an order before any of its scans is due.
 

@@ -157923,7 +157923,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^XM\\d[A-Z]{4}\\d{6}$",
+        "pattern": "^XM\\d(?!\\d{4})[A-Z0-9]{4}\\d{6}$",
         "confidence": "low"
       }
     ]

@@ -79,8 +79,11 @@ describe('Yusuda tracking adapter', () => {
 
   it('suggests Yusuda for the references its tracker holds and asks it in recognition', () => {
     expect(detectCarrierMatch('XM9AAAA999999')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['fermopoint', 'yusuda'] });
-    expect(recognitionAskedCarriers('XM9AAAA999999')).toContain('yusuda');
-    for (const near of ['XM9AAA999999', 'XM99AAA999999', 'XA9AAAA999999', 'XM9AAAA9999999', 'XM9AAAA99999', 'XMA9AAA999999']) {
+    for (const number of ['XM9AAAA999999', 'XM9AA99999999', 'XM9AA9A999999', 'XM9A99A999999', 'XM99AAA999999']) {
+      expect(detectCarrierMatch(number).candidates, number).toContain('yusuda');
+      expect(recognitionAskedCarriers(number), number).toContain('yusuda');
+    }
+    for (const near of ['XM9AAA999999', 'XM99999999999', 'XM999999999AA', 'XA9AAAA999999', 'XM9AAAA9999999', 'XM9AAAA99999', 'XMA9AAA999999', 'XM9AAAA99999A']) {
       expect(detectCarrierMatch(near).candidates, near).not.toContain('yusuda');
     }
   });

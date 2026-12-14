@@ -133257,6 +133257,17 @@
     ]
   },
   {
+    "input": "XM5PQ00000038",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "yusuda"
+    ],
+    "asked": [
+      "yusuda"
+    ]
+  },
+  {
     "input": "XM9AAAA999999",
     "carrier": "unknown",
     "confidence": "low",
