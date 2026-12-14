@@ -217,5 +217,8 @@ describe('SHENGAO tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'shengao', description: 'The flight has departed and is on its way' })).toEqual({ kind: 'unknown' });
+    // The landing, its pallets still to be broken down before customs has the parcel.
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'The flight has landed and is awaiting panel removal.' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });
