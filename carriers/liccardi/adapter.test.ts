@@ -5,8 +5,9 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { TrawlClient, type TrawlCapturedResponse } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, LICCARDI_API, LiccardiTracker } from './adapter.js';
+import { adapter, LICCARDI_API, LiccardiTracker, parseLiccardiCapture } from './adapter.js';
 import { normalizeLiccardiNumber, parseLiccardi } from './parser.js';
 import { liccardiStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -296,6 +297,74 @@ describe('Liccardi HTTP adapter', () => {
       String(url).endsWith(DELIVERED) ? 200 : 404));
     await expect(createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'liccardi' }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'liccardi', source: 'liccardi', result: { current_stage: 'delivered' } });
+  });
+});
+
+describe('Liccardi through the browser service', () => {
+  let services = 0;
+  const captured = (fields: Partial<TrawlCapturedResponse> = {}): TrawlCapturedResponse => ({ url: LICCARDI_API, status: 200,
+    headers: {}, body: text('in-transit'), truncated: false, base64Encoded: false, error: null, trackingNumberSubmitted: IN_TRANSIT, ...fields });
+  const setup = (entries: TrawlCapturedResponse[], statusCode = 200) => {
+    const trawl = new TrawlClient(`http://browser.test/liccardi-${services += 1}`);
+    const scrape = vi.spyOn(trawl, 'scrape').mockResolvedValue({ url: '', html: '', cookies: [], userAgent: null,
+      tier: 3, statusCode, capturedResponses: entries, raw: {} });
+    return { trawl, scrape };
+  };
+  const refused = () => vi.fn<typeof fetch>().mockResolvedValue(new Response('<html>Forbidden</html>', { status: 403 }));
+
+  it('reads the tracking page’s own lookup once the direct lookup is refused, then rests the direct step', async () => {
+    const { trawl, scrape } = setup([captured()]);
+    const first = refused();
+    await expect(new LiccardiTracker({ fetcher: first, trawl }).fetch(IN_TRANSIT)).resolves.toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(scrape.mock.calls[0]![0]).toMatchObject({ url: `https://my.liccarditrasporti.com/segui?ldv=${IN_TRANSIT}`, skipHttp: true, maxTier: 3,
+      captureResponses: [LICCARDI_API] });
+    expect(scrape.mock.calls[0]![0]).not.toHaveProperty('proxy');
+    expect(scrape.mock.calls[0]![1]).toMatchObject({ allowHttpStatuses: [468], requireSolved: false });
+    const later = refused();
+    await new LiccardiTracker({ fetcher: later, trawl }).fetch(IN_TRANSIT);
+    expect(later).not.toHaveBeenCalled();
+    expect(scrape).toHaveBeenCalledTimes(2);
+  });
+
+  it('answers not found, a check, a refusal and an unreadable reply by their kinds', async () => {
+    const notFound = captured({ status: 404, body: JSON.stringify({ status: 404, message: 'Shipment not found' }) });
+    expect(() => parseLiccardiCapture([notFound], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseLiccardiCapture([captured({ status: 404, body: JSON.stringify({ status: 404, message: 'No route' }) })], IN_TRANSIT))
+      .toThrow(expect.objectContaining({ kind: 'transport' }));
+    expect(() => parseLiccardiCapture([], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'challenge' }));
+    expect(() => parseLiccardiCapture([captured({ trackingNumberSubmitted: UNKNOWN })], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'challenge' }));
+    for (const status of [403, 468]) {
+      expect(() => parseLiccardiCapture([captured({ status, body: null })], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'challenge' }));
+    }
+    expect(() => parseLiccardiCapture([captured({ body: null, error: 'challenge-html' })], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'challenge' }));
+    expect(() => parseLiccardiCapture([captured({ status: 429, body: null })], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'rate_limited' }));
+    expect(() => parseLiccardiCapture([captured({ status: 502, body: null })], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const fields of [{ body: null, error: 'invalid-json' }, { body: null, truncated: true }, { body: '{' }]) {
+      expect(() => parseLiccardiCapture([captured(fields)], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+    expect(() => parseLiccardiCapture([captured({ body: null, error: 'capture-incomplete' })], IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'transport' }));
+    const { trawl } = setup([], 468);
+    await expect(new LiccardiTracker({ fetcher: refused(), trawl }).fetch(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
+  });
+
+  it('does not ask the browser service for a number the lookup does not know, nor for recognition', async () => {
+    const { trawl, scrape } = setup([captured()]);
+    const unknown = vi.fn<typeof fetch>().mockResolvedValue(reply(text('not-found'), 404));
+    await expect(new LiccardiTracker({ fetcher: unknown, trawl }).fetch(UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
+    const make = (fetcher: typeof fetch) => adapter({ env: {}, fetcher, trawl, browserExecutablePath: null, recorder: NOOP_RECORDER });
+    await expect(make(refused()).recognize!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(make(refused()).recognize!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(scrape).not.toHaveBeenCalled();
+  });
+
+  it('sends the configured proxy with the browser service\'s read, and refuses one that is not an HTTP(S) origin at setup', async () => {
+    const proxy = 'http://user:opaque@proxy.invalid:8080';
+    const { trawl, scrape } = setup([captured()]);
+    const make = (env: Record<string, string>) => adapter({ env, fetcher: refused(), trawl, browserExecutablePath: null, recorder: NOOP_RECORDER });
+    await expect(make({ LICCARDI_BROWSER_PROXY_URL: ` ${proxy} ` }).track({ number: IN_TRANSIT }, {})).resolves.toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(scrape.mock.calls[0]![0]).toMatchObject({ proxy });
+    for (const bad of ['relay.internal:3128', `${proxy}/path`]) expect(() => make({ LICCARDI_BROWSER_PROXY_URL: bad })).toThrow(TypeError);
   });
 });
 

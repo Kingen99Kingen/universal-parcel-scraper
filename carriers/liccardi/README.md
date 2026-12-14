@@ -1,23 +1,34 @@
 # Liccardi Express Courier
 
 F.lli Liccardi is a courier from the Naples area with branches across Italy. Tracked through the
-lookup its tracking page makes.
+lookup its tracking page makes, and through that page in the browser service when the lookup is
+refused.
 
 ## How it works
 
 1. `direct`: one `GET https://operativo.liccarditrasporti.com/ope/rest/tracking/{number}`, the
    lookup the tracking page on `my.liccarditrasporti.com` makes for the number in its address.
-   It needs no cookie, token, key or browser, but the service refuses a request that does not
-   name the tracking page as its `Referer`, so the adapter sends it. The JSON reply has the
-   shipment's summary, its parcels with their scans and its planned delivery day.
+   It needs no cookie, token or key, and the service refuses a request that does not name the
+   tracking page as its `Referer`, so the adapter sends it. The JSON reply has the shipment's
+   summary, its parcels with their scans and its planned delivery day. The lookup's host can
+   refuse plain HTTP clients with a 403, which is a challenge.
 2. `retry`: a lookup that fails to reach the service, or hangs, is sent once more within the
-   budget. The first try gets half of the budget.
+   budget. The first try gets half of the budget; with a browser service each gets at most ten
+   seconds.
+3. `trawl`: after a check or a refusal, the browser service opens
+   `my.liccarditrasporti.com/segui?ldv={number}` in a fresh context. SafeLine's check passes in
+   the page, which reloads and makes its own lookup. The [helper](../../trawl/liccardi-browser.mjs)
+   listens before navigating, keeps the first reply to a lookup of the whole number, and keeps
+   only the fields the parser reads. `LICCARDI_BROWSER_PROXY_URL`, an HTTP(S) proxy origin,
+   opens that whole context on the proxy: SafeLine refuses the service's datacenter address and
+   lets an Italian residential one through. After a refusal the direct steps rest and lookups go
+   straight to the browser step; recognition reads the lookup only.
 
 - An unknown number is HTTP 404 with the message `Shipment not found`. Any other 404, a 410 or
   a redirect is a moved route.
 - The tracking page sits behind SafeLine, a firewall whose browser check (HTTP 468) a plain
-  HTTP client cannot pass. The lookup's host does not check; its check, or any other, is a
-  challenge.
+  HTTP client cannot pass. Its check, a 403 or any other refusal is a challenge, from either
+  host.
 - The service finds a shipment by its own seven or eight digits (`ldv`) or by its label's
   thirteen (`courierLdv`). The reply must give back the whole number asked; one for a number
   that only starts the same is inconclusive.
@@ -73,4 +84,5 @@ shipment. The library reads the number from that address.
 ## Testing
 
 `npm run test:carriers:live -- carriers/liccardi`, with `LICCARDI_TRACKING_NUMBER` and
-optionally `LICCARDI_UNKNOWN_NUMBER` set outside the repository.
+optionally `LICCARDI_UNKNOWN_NUMBER` set outside the repository. The browser step needs the
+browser service, and from a datacenter address `LICCARDI_BROWSER_PROXY_URL`.

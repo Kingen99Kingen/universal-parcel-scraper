@@ -71,6 +71,7 @@ COPY easyship-browser.mjs /app/packages/tiers/src/utils/easyship-browser.mjs
 COPY transglobal-express-browser.mjs /app/packages/tiers/src/utils/transglobal-express-browser.mjs
 COPY turkon-line-browser.mjs /app/packages/tiers/src/utils/turkon-line-browser.mjs
 COPY turkish-cargo-browser.mjs /app/packages/tiers/src/utils/turkish-cargo-browser.mjs
+COPY liccardi-browser.mjs /app/packages/tiers/src/utils/liccardi-browser.mjs
 COPY hapag-lloyd-browser.mjs /app/packages/tiers/src/utils/hapag-lloyd-browser.mjs
 COPY onlog-express-browser.mjs /app/packages/tiers/src/utils/onlog-express-browser.mjs
 COPY flash-courier-guest.mjs /app/packages/tiers/src/utils/flash-courier-guest.mjs

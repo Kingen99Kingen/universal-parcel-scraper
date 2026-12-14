@@ -21,8 +21,10 @@
     "adapter": "liccardi",
     "steps": [
       "direct",
-      "retry"
+      "retry",
+      "trawl"
     ],
+    "browser": true,
     "recognition": {
       "rank": 704
     }
