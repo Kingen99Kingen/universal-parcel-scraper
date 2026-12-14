@@ -99,6 +99,9 @@ const INCORRECT_MESSAGE = /barcode was incorrect/i;
 const READABLE_3S = /^3S[A-Z]{4}\d{9}$/;
 // Sending's own shipment number, which Spring's portal gives a parcel Sending delivers in mainland Spain beside its barcode.
 const SENDING_NUMBER = /^78\d{10}$/;
+// Spring's barcodes for Spain. The tracker holds those that cross PostNL's network, not those Spring's own hub hands
+// to the delivering carrier, which only Spring's portal shows: "not found" there says nothing about the parcel.
+const SPRING_SPAIN = /^78\d{20}$/;
 // The 3S barcodes the domestic tracker may hold, and the Dutch postcode it takes them with.
 const THREE_S = /^(?:(?=.{13}$|.{15}$)3S[A-Z]{1,4}\d+|3S[A-Z]{4}\d{8})$/;
 /** The numbers the domestic tracker holds: PostNL's 3S barcodes, and the S10 number of a postal item PostNL delivers. */
@@ -253,6 +256,9 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
     // A 3S barcode sent within the Netherlands is only on the domestic tracker. So is an item posted at PostNL's counters
     // for abroad, under PostNL's own S10 number.
     throw new InputRequiredError(PROVIDER, 'postcode', DOMESTIC_MESSAGE);
+  }
+  if (rawEvents.length === 0 && NOT_FOUND_MESSAGE.test(message) && SPRING_SPAIN.test(requested)) {
+    throw new IndeterminateError(PROVIDER, 'PostNL does not list every parcel Spring sends to Spain', { reason: 'tracker_not_listed' });
   }
   if (rawEvents.length === 0 && (NOT_FOUND_MESSAGE.test(message) || (INCORRECT_MESSAGE.test(message) && READABLE_3S.test(requested)))) {
     // The rest of `message` can carry provider prose; only the recognized

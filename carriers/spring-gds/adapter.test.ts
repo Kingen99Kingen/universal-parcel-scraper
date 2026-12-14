@@ -587,6 +587,16 @@ describe('PostNL ambiguity and clock safety', () => {
     }
   });
 
+  it("keeps PostNL's not found inconclusive for Spring's barcodes for Spain, which its tracker lists only through PostNL's network", () => {
+    const response = (item: string) => ({ status: 'success', data: { items: [{ item, message: 'The shipment barcode was not found.', events: [] }] } });
+    const spain = '7899999999999999999917';
+    expect(() => parsePostNLTrackingResponse(response(spain), spain))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'tracker_not_listed' }));
+    // Another twenty-two digits stay not found.
+    expect(() => parsePostNLTrackingResponse(response('7799999999999999999917'), '7799999999999999999917'))
+      .toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+
   it('hands a listed Sending number from 78 to Sending, and keeps other listed items without a partner', () => {
     const listed = (item: string) => ({ data: { items: [{ item, events: [] }] } });
     let error: unknown;

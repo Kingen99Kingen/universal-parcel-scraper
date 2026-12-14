@@ -177,13 +177,18 @@ it; everything user-facing says PostNL.
   another series no public source shows; InPost Spain's page answers them as well. Austrian
   Post, USPS and Estafeta take twenty-two digits too, so `spring-gds-78` only suggests PostNL;
   recognition asks PostNL about that series and Austrian Post about any twenty-two digits.
+  The international tracker holds such a parcel only when it crosses PostNL's network. One that
+  Spring's own hub hands to Sending is on Spring's portal alone, so "barcode was not found" for
+  this series stays inconclusive (`tracker_not_listed`).
 - For a parcel Sending delivers in mainland Spain, Spring's portal shows Sending's own twelve-digit
   number from `78` beside the barcode. The endpoint lists that number without scans, so the
   answer names Sending as the delivery carrier, and Sending's tracker supplies the history.
 - `mailingtechnology.com/tracking?tn=` (Spring GDS) and retired `postnl.post/details/{n}`
   links are recognized when pasted. New links use `/track?barcodes=`.
-- Not used: the Spring GDS portal. It shows extra internal legs for the same barcode, but it
-  is a second undocumented surface for a marginal gain.
+- Not used: the Spring GDS portal (`mailingtechnology.com/tracking/?tn=`). It shows extra
+  internal legs for the same barcode, the delivering carrier and that carrier's own number, and
+  the parcels for Spain the international tracker does not list. Its CDN refuses plain HTTP
+  clients with HTTP 403 and serves the page to a browser.
 
 ## Limitations
 
