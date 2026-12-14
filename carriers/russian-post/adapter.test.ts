@@ -47,6 +47,20 @@ describe('Russian Post anonymous tracking', () => {
     for (const data of [null, [], [fixture()[0], fixture()[0]], [{ trackingItem: null }]]) expect(() => parseRussianPost(data, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('reads a mis-sent item forwarded to its office as on its way, and the delivery under attribute 34 as delivered', () => {
+    const body = fixture(); Object.assign(body[0]!.trackingItem, { trackingHistoryItemList: [
+      row(2, 34, 'Delivered', '2026-03-12T16:00:00.000+03:00'), row(8, 15, 'Forwarded to the courier', '2026-03-11T17:00:00.000+03:00'),
+      row(4, 3, 'Forwarded to the correct address', '2026-03-10T12:00:00.000+03:00'),
+      row(8, 2, 'Available for pickup at the Post Office', '2026-03-09T18:00:00.000+03:00')] });
+    const result = parseRussianPost(body, NUMBER);
+    expect(result.events!.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['2.34', 'delivered', 'carrier_map'], ['8.15', 'out_for_delivery', 'carrier_map'], ['4.3', 'in_transit', 'carrier_map'],
+      ['8.2', 'ready_for_pickup', 'carrier_map']]);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '4.3', description: 'Forwarded to the correct address' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '2.34', description: 'Delivered' }).kind).toBe('intentional_gap');
+  });
+
   it('reads an item leaving Russia through customs, export and the carrier abroad by its codes', () => {
     const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', trackingHistoryItemList: [
       row(33, 1, 'Released from Russia', '2026-03-10T12:00:08.000+03:00'), row(10, 0, 'Prepared for shipment from Russia', '2026-03-10T12:00:00.000+03:00'),

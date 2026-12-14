@@ -13,6 +13,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['28.0', 'registered'],
   ['8.0', 'in_transit'], ['8.1', 'in_transit'], ['8.2', 'ready_for_pickup'], ['8.3', 'in_transit'],
   ['8.4', 'in_transit'], ['8.18', 'out_for_delivery'], ['8.20', 'in_transit'], ['4.5', 'exception'],
+  // Forwarding ("Досылка почты") of an item mis-sent to another office ("Засылка"), on to the addressee's own office.
+  ['4.3', 'in_transit'],
   // Handed to a courier for delivery ("Передано курьеру"), as 8.18 is to the postman.
   ['8.15', 'out_for_delivery'],
   // Processing under an attribute the operation list does not name, which the page labels "Sorting" as it does 8.0:
@@ -38,8 +40,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // A hand-over to the sender, at the counter, through a parcel locker, by the postman or by courier, ends a return.
   ['2.2', 'returned'], ['2.4', 'returned'], ['2.7', 'returned'], ['2.9', 'returned'],
 ]);
-// 2.0 is the hand-over with no attribute, worded "Delivered"; 2.1 is the one to the addressee.
-const DELIVERY = new Set(['2.0', '2.1', '2.6', '2.25', '2.32']);
+// 2.0 is the hand-over with no attribute, worded "Delivered"; 2.1 is the one to the addressee. 2.34, which the
+// operation list does not name, is worded "Delivered" too.
+const DELIVERY = new Set(['2.0', '2.1', '2.6', '2.25', '2.32', '2.34']);
 // Operations that move nothing, so each keeps the stage of the scan before it: the office allowing the hand-over
 // ("Вручение разрешено"), which the English feed leaves in Russian, before the item's arrival for collection or its
 // round; and the notice to the addressee sent and delivered ("Направлено извещение", "Доставлено извещение"), at the
