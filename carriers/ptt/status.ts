@@ -28,6 +28,9 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // Waiting at the PTT office the scan names, not "PTT İşyerine Girdi" or "İşyerinden Çıktı",
   // or in a Kargomat locker.
   [/\b(?:ptt isyerinde|kargomata birakildi)\b/, 'ready_for_pickup'],
+  // Abroad, the UPU's arrival at the point where the recipient collects the item (EDH), relayed with the English beside
+  // PTT's "Gönderi teslim merkezine alindi (Gelen)": the item waits there, as the destination post's own rows say.
+  [/\breceive item at collection point for pick-?up\b/, 'ready_for_pickup'],
   // Abroad, the foreign post's customs events.
   [/\bgumrukten cikti\b/, 'in_transit'],
   [/\bgumru[gk]/, 'customs'],
@@ -59,6 +62,8 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // "Gonderi aktarma merkezine alindi (Gelen) Receive item at sorting centre (Inb)": that post's sorting centre receiving
   // it on the way to the recipient.
   [/\baktarma merkezine alindi\b/, 'in_transit'],
+  // "Send item out of sorting centre (Inb)", the UPU's event in English alone: that sorting centre sending it on.
+  [/^send item out of sorting centre \(inb\)$/, 'in_transit'],
 ];
 
 /** Lower case with Turkish letters folded to Latin ones: "İL İÇİ" and "il ici" read alike. */

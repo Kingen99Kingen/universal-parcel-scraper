@@ -301,6 +301,8 @@ describe('PTT status vocabulary', () => {
     expect(pttScanStage('PTT İşyerinden Çıktı ÖRNEK KİM Merkezine Sevk İşlemi Gerçekleşti.')).toBe('in_transit');
     expect(pttScanStage('CİHET HAZIRLAMA LİSTESİNE EKLENDİ')).toBe('in_transit');
     expect(pttScanStage('İADE TESLİM EDİLDİ')).toBe('returned');
+    // A foreign post's item waiting at the recipient's collection point (the UPU's EDH), with or without PTT's words.
+    expect(pttScanStage('Receive item at collection point for pick-up (Inb)')).toBe('ready_for_pickup');
     expect(statusMap.stage('7', 'teslim edildi')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'ptt', description: 'PTT İŞYERİNDE' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
   });
