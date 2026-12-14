@@ -333,6 +333,24 @@ describe('HuaHan guest tracking', () => {
     expect(events[1]).toMatchObject({ local_time: '2026-01-02T13:40:00', time_zone: 'Europe/Berlin', time_zone_basis: 'carrier' });
   });
 
+  it("reads Evri's rows relayed on the line to Britain on Britain's clock", () => {
+    const relayed = fixture();
+    Object.assign(relayed.data[0]!, { Status: 'Received by airport of Origin', Local_Carrier: 'Evri', Country_code: 'GB' });
+    relayed.data[0]!.Detail = [
+      { Occur_date: '2026-01-04 00:26:00', Status: 'IA', Comment: 'Weve collected your parcel', track_area: '' },
+      { Occur_date: '2026-01-03 23:07:22', Status: 'AP', Comment: 'Received by airport of Origin', track_area: 'HONG KONG' },
+      { Occur_date: '2026-01-03 06:07:00', Status: '', Comment: 'Parcel accepted by Evri gateway', track_area: '' },
+      { Occur_date: '2026-01-02 20:25:00', Status: '', Comment: 'Were expecting your parcel to arrive with us soon and well update your tracking once weve received it', track_area: '' },
+      { Occur_date: '2026-01-03 04:20:00', Status: 'AF', Comment: 'Arrived at origin facility', track_area: 'SHENZHEN' },
+    ];
+    const events = parseHuahan(relayed, NUMBER).events!;
+    expect(events.map((event) => event.time ?? null)).toEqual(['2026-01-04T00:26:00+00:00', null, '2026-01-03T06:07:00+00:00',
+      '2026-01-02T20:25:00+00:00', null]);
+    expect(events[0]).toMatchObject({ time_zone: 'Europe/London', time_zone_basis: 'carrier', stage: 'in_transit' });
+    expect(events[2]).toMatchObject({ local_time: '2026-01-03T06:07:00', time_zone: 'Europe/London', stage: 'in_transit' });
+    expect(events[3]).toMatchObject({ stage: 'registered' });
+  });
+
   it('reads the flight, clearance and destination milestones by their codes', () => {
     const journey = fixture();
     journey.data[0]!.Detail = [

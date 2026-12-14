@@ -95,7 +95,7 @@ export const huahanUspsFeed = (descriptions: readonly string[]): boolean =>
 export const huahanUspsRow = (description: string): boolean => USPS_LABEL.test(description.trim());
 
 /**
- * A partner's row HuaHan relays at the partner's own clock before the hand-off, where the scans
+ * A partner's row HuaHan relays at the partner's own clock, before the hand-off too, where the scans
  * around it would lend it the Chinese warehouse's. CTT Express's notice of the parcel coming keeps
  * Madrid's, on parcels bound for Portugal too: read so, each notice fell minutes after HuaHan's arrival
  * scan in China, in winter too, where the clock CNE and JS Express relay CTT Express's statuses on
@@ -103,5 +103,12 @@ export const huahanUspsRow = (description: string): boolean => USPS_LABEL.test(d
  * they came seven hours before DHL's own rows of the same steps.
  */
 const CTT_NOTICE = 'pendiente de recepción en ctt express';
+/**
+ * Evri's rows on the line to Britain, relayed without their apostrophes, keep Britain's clock: its notice that it expects
+ * the parcel, its gateway's acceptance and its collection. Read on Beijing time, the gateway's acceptance and the
+ * collection came eight hours before Evri's own rows of the same steps, which state their offset.
+ */
+const EVRI_ROW = /^(?:we[’']?re expecting your parcel to arrive with us soon\b|parcel accepted by evri gateway$|we[’']?ve collected your parcel$)/i;
 export const huahanPartnerZone = (description: string): string | null =>
-  description.toLowerCase() === CTT_NOTICE ? 'Europe/Madrid' : DHL_PAKET_ROW.test(description) ? DHL_PAKET_ZONE : null;
+  description.toLowerCase() === CTT_NOTICE ? 'Europe/Madrid' : DHL_PAKET_ROW.test(description) ? DHL_PAKET_ZONE
+    : EVRI_ROW.test(description.trim()) ? 'Europe/London' : null;
