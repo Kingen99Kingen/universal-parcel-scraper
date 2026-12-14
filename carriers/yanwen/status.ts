@@ -228,6 +228,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Picked up by last mile carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at Destinated Airport', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at customs clearance warehouse', { status: 'in_transit', stage: 'customs' }],
+  // A destination's bonded warehouse taking the parcel in a day after the arrival at the destination port, then the
+  // release from customs minutes later.
+  ['Parcel arrived at bonded warehouse', { status: 'in_transit', stage: 'customs' }],
+  ['Customs cleared', { status: 'in_transit', stage: 'in_transit' }],
   // The last mile's intake after the batch delivery to it, Canada Post's arrival after its departure, DHL's parcel centre
   // after the release, and the US hand-over to USPS.
   ['Received at Local Delivery Facility', { status: 'in_transit', stage: 'in_transit' }],
