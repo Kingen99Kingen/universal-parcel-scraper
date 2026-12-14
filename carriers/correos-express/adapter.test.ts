@@ -815,6 +815,17 @@ describe('Ship24 naming Correos de España', () => {
     expect(universalCarrierHints(['Correos de España'], sample('correos-spain', /^[A-Z]{2}\d{9}ES$/)))
       .toMatchObject({ discovered_carrier: 'correos-spain' });
   });
+
+  it('names Correos Express for sixteen or twenty-three digits no rule offers it, which its tracker still takes', () => {
+    // Synthetic: no GS1 check digit and no issue month, so detection leaves them to a provider's name.
+    for (const number of ['2630000000000000', '5100000000000002', '26300000000000000000000']) {
+      expect(detectCarrierMatch(number).candidates).not.toContain('correos-express');
+      expect(universalCarrierHints(['Correos de España'], number).discovered_carrier).toBe('correos-express');
+      expect(universalCarrierHints(['Correos Express'], number).discovered_carrier).toBe('correos-express');
+    }
+    // Other lengths stay Correos's.
+    expect(universalCarrierHints(['Correos de España'], '263000000000000').discovered_carrier).toBe('correos-spain');
+  });
 });
 
 describe('Correos Express references led by the year and month', () => {

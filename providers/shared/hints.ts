@@ -99,7 +99,7 @@ const ADAPTER_NUMBERS: Readonly<Record<string, (trackingNumber: string) => boole
  * which only the number tells apart: Postal Ninja names FAN Courier for FAN
  * Courier International's, and Ship24 names Correos de España for Correos
  * Express's. The sister whose rule fits a number the named carrier's rules do
- * not is the hint.
+ * not, or whose adapter takes it among the shapes below, is the hint.
  */
 const NAME_SISTERS: Readonly<Record<string, readonly string[]>> = {
   'correos-spain': ['correos-express'],
@@ -109,13 +109,15 @@ const NAME_SISTERS: Readonly<Record<string, readonly string[]>> = {
 /**
  * Shapes a carrier's adapter takes that its detection rules leave to a provider's name, since
  * many carriers print them: DPD UK finds a parcel by the ten digits after its depot prefix,
- * GLS Spain by the customer's fourteen-digit barcode on its labels, and GLS Italy by the
- * shipment number its labels' barcode starts with, a shape Chinese forwarders' numbers share. A
+ * GLS Spain by the customer's fourteen-digit barcode on its labels, GLS Italy by the
+ * shipment number its labels' barcode starts with, a shape Chinese forwarders' numbers share,
+ * and Correos Express by its 16 or 23 digits without a check digit or an issue month. A
  * provider naming the carrier for such a number names it, not a network of its brand or a sister
  * company whose rule fits the number (DPD Ireland's ten digits, GLS Netherlands' fourteen), and
  * the bare brand named beside it does not stand for a group.
  */
 const NAMED_NUMBERS: Readonly<Record<string, (trackingNumber: string) => boolean>> = {
+  'correos-express': (trackingNumber) => /^(?:\d{16}|\d{23})$/.test(trackingNumber),
   'dpd-uk': (trackingNumber) => /^\d{10}$/.test(trackingNumber),
   'gls-es': (trackingNumber) => /^\d{14}$/.test(trackingNumber),
   'gls-it': (trackingNumber) => glsItalyLabelShipment(trackingNumber) !== null,
@@ -170,7 +172,7 @@ export function universalCarrierHints(raw: unknown[], trackingNumber?: string): 
     const sibling = !partner && brand && trackingNumber && !fits
       ? brandCarrierForNumber(brand, trackingNumber, leg) : undefined;
     const sister = !partner && !sibling && own && trackingNumber && !fits
-      ? NAME_SISTERS[own]?.find((id) => fitting.includes(id)) : undefined;
+      ? NAME_SISTERS[own]?.find((id) => fitting.includes(id) || NAMED_NUMBERS[id]?.(trackingNumber) === true) : undefined;
     const carrier = partner ?? sibling ?? sister ?? named;
     const networks = carrier || !trackingNumber ? [] : brandCarrierIds(name);
     if (networks.length && !networks.some((id) => fitting.includes(id))) group = true;

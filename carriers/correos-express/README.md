@@ -6,7 +6,8 @@ providers. Both lengths end in a GS1 check digit, which detection requires. The
 tracker also answers 16-digit shipments without one that open with the year and
 month they were issued in (`26` or `27`, then `01` to `12`), and detection offers Correos
 Express for those too. It does not offer it for other 16 digits that fail the
-check, but the adapter takes any 16 digits.
+check, but the adapter takes any 16 digits, so a provider that names Correos
+Express for them, or Ship24's Correos de España, points to it.
 
 ## How it works
 
