@@ -66,6 +66,7 @@ const NOTICES: ReadonlyMap<string, string> = new Map([
   ['741', 'A request for a new delivery; the scans after it show what happened.'],
   ['743', 'A request to change the address; the scans after it show what happened.'],
   ['733', 'The recipient asked for another address, which can come while the parcel is out for delivery; the scans after it show what happened.'],
+  ['523', 'The delivery PIN given at the door did not match, recorded on the round a minute before or at the minute of the proof of delivery; it moves nothing, and the scans after it show what happened.'],
 ]);
 
 /** The stage DPD Portugal's code gives a scan, if any, read without the scans before it. */

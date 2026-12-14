@@ -109,6 +109,18 @@ describe('DPD Portugal tracking adapter', () => {
     expect(parseDpdPt(unnamed, DELIVERED).pickup_point).toBeUndefined();
   });
 
+  it('reads an invalid PIN at the door as a notice, so the proof of delivery after it or at its minute is the delivery', () => {
+    const round = ['OFD', '09-12-2026', '08:34', 'EM DISTRIBUIÇÃO'] as const;
+    const before = parseDpdPt(history(['POD', '09-12-2026', '13:00', 'PROVA DE ENTREGA'], ['523', '09-12-2026', '12:59', 'PIN INVÁLIDO'], round), DELIVERED);
+    expect(before).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    expect(before.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['POD', 'delivered', 'carrier_map'], ['523', 'out_for_delivery', 'none'], ['OFD', 'out_for_delivery', 'carrier_map'],
+    ]);
+    const same = parseDpdPt(history(['523', '07-12-2026', '13:49', 'PIN INVÁLIDO'], ['POD', '07-12-2026', '13:49', 'PROVA DE ENTREGA'], round), DELIVERED);
+    expect(same).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'PROVA DE ENTREGA' });
+    expect(same.events?.[0]).toMatchObject({ provider_code: '523', stage: 'delivered', stage_source: 'none' });
+  });
+
   it('reads a parcel back at the depot after a failed attempt, keeping a request without a stage', () => {
     const result = parseDpdPt(page('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'ENVIO EM ARMAZÉM',
