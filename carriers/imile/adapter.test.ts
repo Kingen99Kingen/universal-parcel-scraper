@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -398,6 +399,16 @@ describe('iMile HTTP adapter', () => {
       .toBe('Our delivery associate is out for delivery.');
     expect(imileWording('Our delivery associate is out for delivery. Customer service hotline: 0000000000'))
       .toBe('Our delivery associate is out for delivery.');
+    // The round with iMile's customer service, phone and hours in brackets: read as the round, and a row stored with
+    // them keeps its place once the scan is worded without them.
+    const footed = 'Shipment out for delivery.(iMile Customer Service, Tel: 000 0000 0000 Business hours: 8:30 am to 5:30 pm from Monday to Friday )';
+    expect(imileWording(footed)).toBe('Shipment out for delivery.');
+    expect(statusMapAnswer({ carrier: 'imile', providerCode: '1003', description: footed.replace(' 000 0000 0000', '') }))
+      .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    const round = { stage: 'out_for_delivery', description: 'Shipment out for delivery.', location: 'Sample DS', providerCode: '1003' };
+    const policy = sameInstantIdentityPolicy('imile', { supportsScanMatching: true });
+    expect(policy?.matches?.(round, { ...round, description: footed.replace(' 000 0000 0000', '') })).toBe(true);
+    expect(policy?.matches?.({ ...round, description: 'Arrived.' }, { ...round, description: footed })).toBe(false);
     // A hub's handling scan names the staff member who made it: the name is not shown.
     expect(imileWording('Bag/Pallet[B0000001]is offloaded.Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.The Operator is Sample Person'))
       .toBe('Bag/Pallet[B0000001]is offloaded.Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.');

@@ -146,8 +146,10 @@ const OPENINGS: readonly (readonly [RegExp, Stage | null])[] = [
   [/^the parcel has been delivered to\b.*\. please collect your parcel\b.* using your pickup code$/, 'ready_for_pickup'],
 ];
 
-// iMile's support footer or hotline after the sentence, which the adapter drops and a stored wording may keep.
-const SUPPORT = /\s*(?:If you have any questions?|Customer service hotline)\b[\s\S]*$/i;
+// iMile's support footer or hotline after the sentence, which the adapter drops and a stored wording may keep: "If you
+// have any questions, …" after a Brazilian delivery or a return, "Customer service hotline: …" or "(iMile Customer
+// Service, Tel: … Business hours: …)" after a round out for delivery.
+export const IMILE_SUPPORT = /\s*(?:If you have any questions?|Customer service hotline|\(\s*iMile Customer Service)\b[\s\S]*$/i;
 
 // Who took a delivered parcel or where it was left, after the sentence: ", Receiver Type: Mail box".
 export const RECEIVER_TYPE = /\s*[,，;；]?\s*\breceiver type\b[^.。]*/i;
@@ -157,7 +159,7 @@ export const RECEIVER_TYPE = /\s*[,，;；]?\s*\breceiver type\b[^.。]*/i;
  * delivery names, single spaces, no closing full stop.
  */
 export function imilePhrase(wording: string): string {
-  return wording.replace(/【[^】]*】/g, ' ').replace(RECEIVER_TYPE, '').replace(SUPPORT, '').toLocaleLowerCase('en-US')
+  return wording.replace(/【[^】]*】/g, ' ').replace(RECEIVER_TYPE, '').replace(IMILE_SUPPORT, '').toLocaleLowerCase('en-US')
     .replace(/\s+/g, ' ').trim().replace(/\s*\.$/, '');
 }
 

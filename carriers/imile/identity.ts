@@ -1,12 +1,14 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { replacesCainiaoPlaceholder } from '../aliexpress/app.js';
-import { RECEIVER_TYPE } from './status.js';
+import { IMILE_SUPPORT, RECEIVER_TYPE } from './status.js';
 import { imileDisplayWording, withoutOperator } from './wording.js';
 
 // A row stored with iMile's brackets in its wording is the scan shown without them, a delivery
-// stored without the receiver type that names its place is the delivery shown with it, and a hub's
-// handling scan stored with its operator's name is the scan shown without it.
-const wording = (scan: SameInstantScan) => imileDisplayWording(withoutOperator(scan.description), scan.location).replace(RECEIVER_TYPE, '')
+// stored without the receiver type that names its place is the delivery shown with it, a hub's
+// handling scan stored with its operator's name is the scan shown without it, and a scan stored
+// with iMile's support footer is the scan shown without it.
+const wording = (scan: SameInstantScan) => imileDisplayWording(withoutOperator(scan.description).replace(IMILE_SUPPORT, ''), scan.location)
+  .replace(RECEIVER_TYPE, '')
   .replace(/\s+([,，;；.。])/g, '$1').replace(/\s+/g, ' ').trim().toLowerCase();
 
 /**
