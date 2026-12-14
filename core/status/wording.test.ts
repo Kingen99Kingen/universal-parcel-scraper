@@ -941,8 +941,8 @@ describe('classifyWording', () => {
       // A consolidator's order and the label its last-mile carrier sent back, then the parcel sent off.
       ['下单成功，等待包裹全部到仓', 'registered'], ['Order successful, waiting for all packages to arrive at the warehouse', 'registered'], ['服务商回传面单', 'registered'], ['Carrier has returned the waybill', 'registered'],
       ['The package has been shipped out', 'in_transit'],
-      // The last-mile courier's warehouse after the import clearance.
-      ['Local courier warehouse', 'in_transit'],
+      // The last-mile courier's warehouse after the import clearance, and FAN Courier's depot keeping the parcel before the round.
+      ['Local courier warehouse', 'in_transit'], ['Shipment in the warehouse', 'in_transit'],
       // A consolidator's bag for the destination country, with its synthetic id.
       ['Grouped when client bag scanned (PLT-ABC-0000-000000-0000)', 'in_transit'], ['Grouped when client bag scanned', 'in_transit'],
       // Royal Mail's mail centre written out, as its "Outward MC" is.
