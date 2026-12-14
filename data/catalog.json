@@ -12761,13 +12761,13 @@
   "amazon-order": {
     "displayName": "Amazon order",
     "displayNames": {
-      "en": "Amazon order",
-      "de": "Amazon-Bestellung",
-      "fr": "Commande Amazon",
-      "it": "Ordine Amazon",
-      "es": "Pedido de Amazon",
-      "pt": "Encomenda Amazon",
-      "pl": "Zamówienie Amazon"
+      "en": "Amazon",
+      "de": "Amazon",
+      "fr": "Amazon",
+      "it": "Amazon",
+      "es": "Amazon",
+      "pt": "Amazon",
+      "pl": "Amazon"
     },
     "color": "#ff9900",
     "selectable": false,
@@ -12789,7 +12789,8 @@
         "minMinutes": 15,
         "afterFailureMinutes": 60
       },
-      "linkToken": true
+      "linkToken": true,
+      "browser": true
     },
     "canaryUrl": "https://www.amazon.com/progress-tracker/package/share/",
     "helpUrl": "https://www.amazon.com/gp/help/customer/contact-us",

@@ -13,11 +13,19 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
    `exceptionStateIdentifier` that overrides it, the progress bar's milestone and the
    promise line ("Arriving tomorrow", "Delivered 31 October").
 2. `retry`: one more attempt after a network failure.
-3. `recheck`: after Amazon's robot check, the same request once more 10 seconds later. The
-   check answers a run of requests from one address, then lets them through again. Amazon
-   answers the private browser service with HTTP 503, so no browser step follows.
+3. `browser`: after Amazon's robot check, the page in the private browser service's browser
+   (TRAWL, tier 3). From a server's address Amazon answers more than half of the plain requests
+   with its "Sorry" page (HTTP 503), whatever headers they send, and lets the browser through.
+   TRAWL's legacy `request.get` and its HTTP tier get the "Sorry" page too.
+4. `recheck`: without the browser service, or when the browser met the check too, the same
+   request once more 10 seconds later. The check answers a run of requests from one address,
+   then lets them through again.
 
 ## Notes
+
+- Its name is Amazon in every language. `displayName` stays "Amazon order", the name a carrier
+  reported by name is matched against: a provider's "Amazon" is most often Amazon Logistics, and
+  this carrier takes no number without its link.
 
 - The page must have been opened with the same token, as its sign-in link shows, or the answer
   is inconclusive.

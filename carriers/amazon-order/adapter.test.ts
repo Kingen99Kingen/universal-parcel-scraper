@@ -4,6 +4,7 @@ import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { amazonShareToken, validateAmazonShareUrl } from '../../core/catalog/urls.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { universalPlan } from '../../providers/plan.js';
 import { adapter, RECHECK_PAUSE_MS } from './adapter.js';
@@ -19,6 +20,8 @@ const numberOf = (token: string) => token.replace(/-/g, '').toUpperCase();
 const canonical = (store: string, token: string) =>
   `https://www.amazon.${store}/progress-tracker/package/share/?unauthenticated=1&vt=SHARED_PACKAGE_TRACKING&shareToken=${token}`;
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER });
+// Amazon's answer to plain requests from a server's address: no form, nothing to solve.
+const sorry = () => new Response('<!-- To discuss automated access to Amazon data please contact api-services-support@amazon.com. --><h2>Sorry!</h2>', { status: 503 });
 
 // Public samples: each fixture is an archived shared page, trimmed to what the parser reads.
 const UK = 'e9e3e310-44d7-4f1b-80b9-d10b8fe0a887';
@@ -142,6 +145,42 @@ describe('Amazon order adapter', () => {
     }
     expect(() => carrier(signIn).track({ number })).toThrow(expect.objectContaining({ kind: 'input_required' }));
     expect(() => carrier(signIn).track({ number, trackingUrl: link.replace(FR, SYNTHETIC) })).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+  });
+
+  it("reads the page in the browser service's browser after Amazon's robot check", async () => {
+    const page = (html: string, extra: Partial<TrawlScrapeResponse> = {}): TrawlScrapeResponse => ({ url: canonical('fr', FR), html, cookies: [],
+      userAgent: null, tier: 3, statusCode: 200, capturedResponses: [], raw: {}, ...extra });
+    const browsing = (answer: TrawlScrapeResponse) => {
+      const trawl = new TrawlClient('https://trawl.invalid');
+      const scrape = vi.spyOn(trawl, 'scrape').mockResolvedValue(answer);
+      const fetcher = vi.fn<typeof fetch>(async () => sorry());
+      const tracker = adapter({ fetcher, env: {}, trawl, browserExecutablePath: null, recorder: NOOP_RECORDER });
+      return { scrape, fetcher, lookup: async () => {
+        const answer = tracker.track({ number, trackingUrl: link }, { budgetMs: 60_000 }).catch((error: unknown) => error);
+        await vi.advanceTimersByTimeAsync(RECHECK_PAUSE_MS);
+        return answer;
+      } };
+    };
+    vi.useFakeTimers();
+    try {
+      const read = browsing(page(fixture('colis-prive-in-transit')));
+      await expect(read.lookup()).resolves.toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'colis-prive' });
+      expect(read.fetcher).toHaveBeenCalledTimes(1);
+      expect(read.scrape).toHaveBeenCalledWith(expect.objectContaining({ url: canonical('fr', FR), skipHttp: true, maxTier: 3 }),
+        expect.objectContaining({ requireSolved: false, allowHttpStatuses: [403, 404, 503] }));
+      // A page the browser ended on elsewhere is the sign-in of an unknown or expired link, which is not asked again.
+      const signIn = browsing(page('<html>Sign-In</html>', { url: 'https://www.amazon.fr/ap/signin?openid.return_to=progress-tracker' }));
+      await expect(signIn.lookup()).resolves.toMatchObject({ kind: 'indeterminate', reason: 'session_rejected' });
+      expect(signIn.fetcher).toHaveBeenCalledTimes(1);
+      // Or the robot check, after which the plain request is asked once more.
+      const robot = browsing(page('<html></html>', { raw: { effectiveUrl: 'https://www.amazon.fr/errors/validateCaptcha' } }));
+      await expect(robot.lookup()).resolves.toMatchObject({ kind: 'challenge' });
+      expect(robot.fetcher).toHaveBeenCalledTimes(2);
+      const refused = browsing(page('<!-- api-services-support@amazon.com -->', { statusCode: 503 }));
+      const error = await refused.lookup();
+      expect(error).toMatchObject({ kind: 'challenge' });
+      expect(JSON.stringify(error)).not.toContain(FR);
+    } finally { vi.useRealTimers(); }
   });
 
   it("asks once more ten seconds after Amazon's robot check, which answers a run of requests from one address", async () => {
