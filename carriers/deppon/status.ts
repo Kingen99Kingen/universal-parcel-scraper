@@ -24,10 +24,11 @@ const CODES = new Map<string, Stage>([
 ]);
 
 // CROSSBORDERDELIVER is the cross-border line's row on a parcel Deppon carries to it: a state label, then the line's
-// own words in brackets. "运输中", "国内运输中" and "目的区域运输中" (in transit, in the country, in the destination area)
-// say the parcel moves whatever the brackets hold: the line's "Package Picked Up" there is its receipt of a parcel
-// already on the way, and its partner's pickup after the import release a hand-over on the way.
-const CROSS_BORDER_TRANSIT = /^(?:国内|目的区域)?运输中[,，]/u;
+// own words in brackets. "运输中", "国内运输中", "目的区域运输中" and "目的地运输中" (in transit, in the country, in the
+// destination area, at the destination) say the parcel moves whatever the brackets hold: the line's "Package Picked Up"
+// there is its receipt of a parcel already on the way, and its partner's pickup after the import release a hand-over on
+// the way.
+const CROSS_BORDER_TRANSIT = /^(?:国内|目的区域|目的地)?运输中[,，]/u;
 
 // IMPORT_CLEARANCE also carries the release ("进口清关放行", cleared and on to the sorting centre), which ends customs.
 const IMPORT_RELEASE = /^进口清关放行(?:[,，]|$)/u;

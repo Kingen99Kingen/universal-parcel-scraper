@@ -87,6 +87,7 @@ describe('Deppon history', () => {
     expect(statusMap.stage('IMPORT_CLEARANCE', '进口清关放行,【Cleared , in transit to sorting centre 清关完成，转运中】')).toBe('in_transit');
     expect(statusMap.stage('IMPORT_CLEARANCE', '进口清关中')).toBe('customs');
     expect(statusMap.stage('CROSSBORDERDELIVER', '目的区域运输中,【Parcel has been picked up by our logistics partner】')).toBe('in_transit');
+    expect(statusMap.stage('CROSSBORDERDELIVER', '目的地运输中,【Arrived at the local facility】Arrived at the local facility')).toBe('in_transit');
   });
 
   it("reads the tracker's delivery forecast as the parcel's estimate, not a scan", () => {
