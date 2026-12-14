@@ -7,9 +7,12 @@ import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { classifyAramexStatus, isAramexNote } from './status.js';
 
+// Aramex's own numbers are digits. A shipper may print its own instead: its prefix and digits, up to 30 characters.
+const NUMBER = /^(?:\d{10,12}|(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{6,30})$/;
+
 export function normalizeAramexNumber(raw: string): string {
-  const number = raw.replace(/[\s.-]/g, '');
-  if (!/^\d{10,12}$/.test(number)) throw new InvalidInputError('Aramex', 'Aramex requires a ten- to twelve-digit shipment number');
+  const number = raw.replace(/[\s.-]/g, '').toUpperCase();
+  if (!NUMBER.test(number)) throw new InvalidInputError('Aramex', "Aramex requires a ten- to twelve-digit shipment number or a shipper's own of letters and digits");
   return number;
 }
 

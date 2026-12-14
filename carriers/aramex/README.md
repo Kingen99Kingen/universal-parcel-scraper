@@ -16,6 +16,12 @@ query must remain unchanged.
 Global Shopper numbers can be submitted with an explicit Aramex selection. Their
 numeric shape alone does not select Aramex automatically.
 
+Aramex South Africa lets a shipper print its own waybill numbers, behind a prefix of its own and
+up to 30 characters ([waybill API](https://nservice.aramex.co.za/Home/SubmitWaybillVThree)), and
+the tracker files the shipment under that number in capitals. The adapter takes such a number of
+letters and digits when Aramex is selected or a provider names it. Detection offers none: each
+prefix belongs to one shipper.
+
 Requests use an application user agent because the edge rejects Node's default user
 agent on server networks. The same header is sent on the overview, detail and regional
 redirect requests.

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { AramexTracker } from './adapter.js';
-import { aramexDetailUrl, parseAramex } from './parser.js';
+import { aramexDetailUrl, normalizeAramexNumber, parseAramex } from './parser.js';
 import { classifyAramexStatus, isAramexNote } from './status.js';
 
 const NUMBER = '00000000001';
@@ -114,6 +114,17 @@ describe('Aramex direct tracking', () => {
     expect(fetcher.mock.calls[0]?.[0]).toBe(`https://www.aramex.com/us/en/track/shipments?ShipmentNumber=${shortNumber}`);
     expect(() => parseAramex(html, shortNumber)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     expect(() => aramexDetailUrl(overview(), shortNumber)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+  it("accepts a shipper's own waybill of its prefix and digits, as typed in any case, and still verifies both response identities", async () => {
+    const own = 'XMPL00001';
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(overview().replace(NUMBER, own)))
+      .mockResolvedValueOnce(new Response(html.replaceAll(NUMBER, own)));
+    await expect(new AramexTracker({ fetcher }).fetch('xmpl 00001')).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher.mock.calls[0]?.[0]).toBe(`https://www.aramex.com/us/en/track/shipments?ShipmentNumber=${own}`);
+    expect(() => aramexDetailUrl(overview(), own)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    for (const value of ['XMPLXMPL', '000000001', '0000000000001', 'X1234', `X${'0'.repeat(30)}`, 'XMPL/00001']) {
+      expect(() => normalizeAramexNumber(value)).toThrowError(expect.objectContaining({ kind: 'invalid_input' }));
+    }
   });
   it('does not start a detail request after cancellation during the overview', async () => {
     const controller = new AbortController();
