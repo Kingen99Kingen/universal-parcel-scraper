@@ -37,6 +37,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The import clearance waits on the recipient's details, a minute after it started: still with customs.
   ['FPX_I_CC', { status: 'in_transit', stage: 'customs' }],
   ['FPX_I_RCUK', { status: 'in_transit', stage: 'in_transit' }],
+  // The import clearance and the cargo's handling closed, after the release from customs: the parcel moves on.
+  ['FPX_I_CCHC', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_D_AOPC', { status: 'in_transit', stage: 'in_transit' }],
   // The destination post's processing centre, in the minute that post scans the parcel's arrival in the country.
   ['FPX_D_APC', { status: 'in_transit', stage: 'in_transit' }],
