@@ -50,8 +50,9 @@ Stallion's own shipment codes are ten characters: six digits that read as the sh
 year first, and four letters and digits. Its labels for Intelcom print the code behind `SE`.
 `stallion-express-1` and `stallion-express-2` suggest Stallion Express at low confidence when
 the six digits form a date and the four hold a letter; with four digits the code would be ten
-digits, a shape many carriers share. The adapter takes both forms with any four letters or
-digits.
+digits, a shape many carriers share. Intelcom's tracker knows the `SE` form as well, so
+Intelcom's rule offers it there after Stallion Express. The adapter takes both forms with any
+four letters or digits.
 
 ## Links
 

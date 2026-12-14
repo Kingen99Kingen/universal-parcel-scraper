@@ -10430,5 +10430,13 @@
       "yusuda"
     ],
     "reason": "Fermopoint's Fermoticket layout (a letter, four letters or digits, two letters and six digits) takes the references Yusuda's tracker holds, XM, a digit, four letters and six digits; both rules name them with low confidence and recognition asks both."
+  },
+  {
+    "shape": "SE, a dated Stallion Express code and four letters or digits",
+    "carriers": [
+      "stallion-express",
+      "intelcom"
+    ],
+    "reason": "Stallion Express prints its shipment code behind SE on the labels it hands to Intelcom, and both trackers know the number: Stallion's relays Intelcom's scans and Intelcom's tracks it as its own. Both rules name it with low confidence and recognition asks Stallion first."
   }
 ]

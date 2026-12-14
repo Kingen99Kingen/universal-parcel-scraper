@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -24,6 +25,12 @@ const MEDIA_TYPE = 'application/vnd.allegro.internal.v1+json';
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': MEDIA_TYPE } });
 const empty = () => reply('{"status":[]}');
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+
+describe('Allegro One names', () => {
+  it('takes ParcelsApp\'s name for the carrier, the marketplace\'s domain', () => {
+    expect(carrierIdFromName('Allegro.pl')).toBe('allegro-one');
+  });
+});
 
 describe('Allegro One HTTP adapter', () => {
   it('asks the edge service once for the whole number, in English, through the supplied transport', async () => {

@@ -23,7 +23,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Qilin International numbers', () => {
   it('takes the universal providers’ names for the forwarder', () => {
-    for (const name of ['QLGJ', 'Qi Lin Guo ji', '琪林国际', '广州市琪林国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('qlgj');
+    for (const name of ['QLGJ', 'Qi Lin Guo ji', '琪林国际', '广州市琪林国际物流有限公司', 'QL post']) expect(carrierIdFromName(name), name).toBe('qlgj');
   });
 
   it('claims its QL…YQ numbers whole, and nothing shorter or longer', () => {

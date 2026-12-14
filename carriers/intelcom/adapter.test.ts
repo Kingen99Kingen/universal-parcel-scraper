@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, IntelcomTracker } from './adapter.js';
 import { normalizeIntelcomNumber, parseIntelcom } from './parser.js';
@@ -229,5 +230,17 @@ describe('Intelcom recognition', () => {
     await expect(adapter(environment(reply(known))).recognize!(CRIN)).resolves.toMatchObject({ known: true });
     await expect(adapter(environment(reply({ success: false, data: { code: 'not_found', result: null } }))).recognize!(CRIN))
       .resolves.toEqual({ known: false });
+  });
+
+  it('is offered after Stallion Express for the SE labels Stallion hands to Intelcom, and only for them', async () => {
+    const SE = 'SE261201ZZ99';
+    expect(detectCarrierMatch(SE)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['stallion-express', 'intelcom'] });
+    expect(recognitionAskedCarriers(SE, { countryHint: 'CA' })).toEqual(expect.arrayContaining(['stallion-express', 'intelcom']));
+    const known = fixture(); known.data.result.tracking_id = SE;
+    await expect(adapter(environment(reply(known))).recognize!(SE)).resolves.toMatchObject({ known: true });
+    // Stallion's code without SE, an impossible date, no letter in the last four, or one character more or less.
+    for (const number of ['261201ZZ99', 'SE261301ZZ99', 'SE261232ZZ99', 'SE2612019999', 'SE261201ZZ9', 'SE261201ZZ999', 'SX261201ZZ99']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('intelcom');
+    }
   });
 });

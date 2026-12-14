@@ -161,10 +161,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "stallion-express"
+          "stallion-express",
+          "intelcom"
         ]
       },
-      "note": "A Stallion Express reference that Intelcom's tracker accepts and returns history for. Stallion hands parcels to several carriers, so nothing in it names Intelcom."
+      "note": "A Stallion Express code behind SE, the form Stallion prints on the labels it hands to Intelcom. Intelcom's tracker accepts it and returns history for it."
     },
     {
       "number": "AECA00000001313353",
