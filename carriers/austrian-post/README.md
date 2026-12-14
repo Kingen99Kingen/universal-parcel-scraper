@@ -58,7 +58,10 @@ it. The newest scan after a round says where the parcel is when the map reads it
 as a missed delivery, a hold for collection or a parcel in transit again, as the
 notice that it will be delivered on an appointment with the recipient (`RU`,
 reason `TV`): the result follows that scan while the summary still reads in
-delivery.
+delivery. A partner abroad can file a later scan under acceptance, as a parcel
+station abroad taking the parcel in after the round (`ANI`, reason `PSP`), and
+the summary falls back to accepted (`AN`): the result then follows the newest
+scan past acceptance.
 Timestamps carry explicit offsets, which are preserved. A scan place given
 only as `PLZ` and a postcode, or as `PLZ` and a country code with or without
 part of a postcode (`PLZ DE`), is the delivery area and is dropped, also when a
@@ -77,9 +80,14 @@ reason, the item stored while an obstacle to the declaration stands and the
 recipient's reply to it, are customs by their wording; for an obstacle the
 page asks the recipient for the missing documents.
 
-A scan can come without wording. The tracking page lists it under its date
-and time alone, with no label from its codes, so it keeps its code but gets
-no stage, and the status text comes from the newest scan with wording. `IMP`
+A scan can come without wording, or with the placeholder "unknown". The
+tracking page lists it under its date and time alone, with no label from its
+codes, so it keeps its code but gets no stage, and the status text comes from
+the newest scan with wording. post.at's own query labels some of those by code
+and reason, and the adapter gives them that label: `ANI` with reason `PSP` is
+"Sendung an Paketstation im Ausland angenommen". A labelled scan keeps the
+stage of the scan before it, since the label does not say whether the parcel
+waits there or moves on. `IMP`
 is the exception: its code alone is the arrival in the destination country,
 so it is in transit with or without wording, unless the wording names a
 return or a delivery round. Without wording it takes Austrian Post's own

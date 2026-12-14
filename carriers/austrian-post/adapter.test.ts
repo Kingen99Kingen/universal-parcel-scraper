@@ -64,6 +64,30 @@ describe('Austrian Post public tracking', () => {
     expect(parseAustrianPostResponse(early, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery' });
   });
 
+  it('follows the newest scan past acceptance when a partner abroad files the parcel under accepted again', () => {
+    // The round, a delivery put off to an appointment, then a parcel station abroad taking the parcel in (ANI, reason
+    // PSP), which the read words "unknown" and the summary files under accepted (AN).
+    const payload = fixture();
+    payload.data.einzelsendung.status = 'AN';
+    payload.data.einzelsendung.sendungsEvents = [...payload.data.einzelsendung.sendungsEvents.slice(0, 3),
+      { timestamp: '2026-03-28T14:30:00+00:00', status: 'RU', reasontypecode: 'TV', trackingDesc: 'Zustellung nach Terminvereinbarung', eventPlaceName: '' },
+      { timestamp: '2026-03-28T15:30:00+00:00', status: 'ANI', reasontypecode: 'PSP', trackingDesc: 'unknown', eventPlaceName: '' }];
+    const result = parseAustrianPostResponse(payload, NUMBER);
+    // post.at's own query labels the scan, which the map leaves without a stage.
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Sendung an Paketstation im Ausland angenommen' });
+    // It keeps the stage of the scan before it, so its "angenommen" is not read as an acceptance.
+    expect(result.events?.[0]).toEqual({ time: '2026-03-28T15:30:00Z', description: 'Sendung an Paketstation im Ausland angenommen', provider_code: 'ANI', stage: 'in_transit', stage_source: 'none' });
+    expect(result.events?.[1]).toMatchObject({ provider_code: 'RU', stage: 'in_transit' });
+    // The placeholder of a scan the page has no label for is no wording.
+    payload.data.einzelsendung.sendungsEvents[4].reasontypecode = 'XX';
+    const unlabelled = parseAustrianPostResponse(payload, NUMBER);
+    expect(unlabelled).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Zustellung nach Terminvereinbarung' });
+    expect(unlabelled.events?.[0]).toEqual({ time: '2026-03-28T15:30:00Z', provider_code: 'ANI' });
+    // Before any scan past acceptance, the summary stands.
+    payload.data.einzelsendung.sendungsEvents = payload.data.einzelsendung.sendungsEvents.slice(0, 1);
+    expect(parseAustrianPostResponse(payload, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+  });
+
   it('reads the measured size, the delivery time and scan codes, and never a shipper', () => {
     const payload = fixture();
     payload.data.einzelsendung.dimensions = { length: 35, width: 31, height: 7 };

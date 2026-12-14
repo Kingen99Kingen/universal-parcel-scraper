@@ -27,6 +27,15 @@ const EURODIS_BARCODE = /^\d{24}$/;
 const SPENT_QUOTA = /Out of call volume quota\.\s*Quota will be replenished in (?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})\b/;
 // Where a scan after the round leaves the parcel while the summary still reads in delivery (IZ).
 const AFTER_ROUND: ReadonlySet<string> = new Set(['failed_attempt', 'ready_for_pickup', 'in_transit']);
+// The summary's stages before the parcel moves: announced (AV) and accepted (AN).
+const BEFORE_TRANSPORT: ReadonlySet<string> = new Set(['registered', 'accepted']);
+// The read's placeholder for a scan it has no wording for.
+const PLACEHOLDER = 'unknown';
+// The labels post.at's own query gives such scans by their code and reason: a parcel station abroad taking the parcel
+// in (ANI, reason PSP).
+const PAGE_LABELS: Readonly<Record<string, string>> = {
+  'ANI/PSP': 'Sendung an Paketstation im Ausland angenommen',
+};
 
 /** The time until the address's quota renews, when the refusal says it is spent. */
 function quotaWaitMs(error: UpstreamHttpError): number | undefined {
@@ -105,7 +114,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     throw new SchemaError(PROVIDER, 'Austrian Post returned a different shipment');
   }
   if (!Array.isArray(parcel.sendungsEvents) || parcel.sendungsEvents.length > 500) throw new SchemaError(PROVIDER, 'Austrian Post returned invalid tracking history');
-  const parsed: Array<{ event: CarrierEvent; timestamp: number; index: number; mapped?: ClassifiedStatus }> = [];
+  const parsed: Array<{ event: CarrierEvent; timestamp: number; index: number; mapped?: ClassifiedStatus; labelled?: true }> = [];
   const seen = new Set<string>();
   // The tracking page takes the newest scan's reason from the feed's order, oldest first.
   let newestReason = '';
@@ -117,8 +126,10 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     newestReason = reason;
     const time = explicitOffsetTime(raw.timestamp);
     if (!time) throw new SchemaError(PROVIDER, 'Austrian Post returned an incomplete scan');
-    const wording = clean(raw.trackingDesc, 500);
+    const given = clean(raw.trackingDesc, 500);
     const code = clean(raw.status, 32);
+    // The placeholder "unknown" is no wording: post.at's own query labels some of those scans by their code and reason.
+    const wording = given.toLowerCase() === PLACEHOLDER ? PAGE_LABELS[`${code}/${reason}`] ?? '' : given;
     const providerCode = /^[A-Z0-9]{1,8}$/.test(code) ? code : '';
     // The tracking page lists a scan without wording under its date and time
     // alone, with no label from its codes. It keeps its code but no stage,
@@ -136,9 +147,16 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     parsed.push({ event: {
       time: time.iso, ...(description ? { description } : {}), ...(location ? { location } : {}),
       ...(mapped ? { stage: mapped.stage } : {}), ...(providerCode ? { provider_code: providerCode } : {}),
-    }, timestamp: time.timestamp, index, ...(mapped ? { mapped } : {}) });
+    }, timestamp: time.timestamp, index, ...(mapped ? { mapped } : {}), ...(wording && wording !== given ? { labelled: true as const } : {}) });
   });
   parsed.sort((a, b) => b.timestamp - a.timestamp || b.index - a.index);
+  // A scan worded by the page's label says nothing the map stages: it keeps the stage of the scan before it, so its
+  // wording is not read as a step of its own (the label's "angenommen" as an acceptance).
+  for (let i = parsed.length - 1; i >= 0; i--) {
+    const scan = parsed[i]!;
+    const before = scan.labelled && !scan.event.stage ? parsed.slice(i + 1).find((older) => older.event.stage)?.event.stage : undefined;
+    if (before) Object.assign(scan.event, { stage: before, stage_source: 'none' });
+  }
   const events = parsed.slice(0, 100).map(({ event }) => event);
   const summary = clean(parcel.status, 32);
   // The summary IZ is the page's whole delivery phase, the round and what follows it. The newest scan after a round,
@@ -146,7 +164,12 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
   const newest = parsed[0]?.mapped;
   const afterRound = summary === 'IZ' && newest && AFTER_ROUND.has(newest.stage)
     && parsed.slice(1).some((scan) => scan.mapped?.stage === 'out_for_delivery') ? newest : undefined;
-  const mapped = afterRound ?? austrianPostSummaryStatus(summary);
+  // The summary falls back to announced or accepted when a partner abroad files a later scan under acceptance, as a
+  // parcel station abroad taking the parcel in after the round (ANI). The newest scan past those stages says where it is.
+  const fromSummary = austrianPostSummaryStatus(summary);
+  const behind = fromSummary && BEFORE_TRANSPORT.has(fromSummary.stage)
+    ? parsed.find((scan) => scan.mapped && !BEFORE_TRANSPORT.has(scan.mapped.stage))?.mapped : undefined;
+  const mapped = afterRound ?? behind ?? fromSummary;
   if (!events.length) throw new NoHistoryError(PROVIDER, 'Austrian Post lists the shipment without scans', { reason: 'listed' });
   const estimate = austrianPostShowsEstimate(summary, newestReason) ? estimateOf(parcel.estimatedDelivery) : null;
   // A later scan than the estimate's end leaves it stale.

@@ -123,6 +123,11 @@ function transitScan(code: string, text: string): boolean {
   return code === 'TRA' && /^(?:konsolidierung für (?:den )?export|sendung ist bei logistikpartner(?:[∗*:_/]?in)? in bearbeitung|auflösung einer konsolidierten sendung|transit)$/i.test(text.trim().split(/\s+/).join(' '));
 }
 
+// The read's placeholder for a scan it has no wording for, under any code, as ANI after the round.
+const PLACEHOLDER = 'unknown';
+const PLACEHOLDER_NOTE = "The read's placeholder for a scan without wording: the tracking page lists the scan under its date "
+  + 'alone, so the parcel keeps the stage the scans before it give.';
+
 /**
  * What the map says about one scan by its code and wording. Most scans take
  * their stage from the reason as well (an IZ scan with reason BH is a missed
@@ -140,5 +145,11 @@ export const statusMap: CarrierStatusMap = {
     if (customsScan(wording)) return 'customs';
     return byWording(wording)?.stage;
   },
-  gaps: [],
+  gaps: [{
+    // post.at's own label for ANI with reason PSP, which the read words "unknown".
+    code: 'ANI', wording: 'sendung an paketstation im ausland angenommen',
+    note: 'A parcel station abroad taking the parcel in (reason PSP), filed under acceptance after the round: it does not say '
+      + 'whether the parcel waits there or goes on, so the parcel keeps the stage the scans before it give.',
+  }],
+  gapNote: (_code, wording) => (wording === PLACEHOLDER ? PLACEHOLDER_NOTE : undefined),
 };

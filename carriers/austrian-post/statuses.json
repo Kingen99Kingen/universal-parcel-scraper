@@ -391,6 +391,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-14",
       "note": "The page's English for \"Zustellung nach Terminvereinbarung\" (reason TV), asked with Accept-Language: en."
+    },
+    {
+      "code": "ANI",
+      "wording": "unknown",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The read's placeholder for a scan it has no wording for, here ANI with reason PSP an hour after a delivery put off to an appointment: no wording, so the parcel keeps the stage the scans before it give. The adapter gives such a scan post.at's own label where it has one."
+    },
+    {
+      "code": "ANI",
+      "wording": "Sendung an Paketstation im Ausland angenommen",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-14",
+      "note": "post.at's own label for ANI with reason PSP: a parcel station abroad taking the parcel in. Seen after the round and a delivery put off to an appointment, filed under acceptance: it does not say whether the parcel waits there or goes on, so the parcel keeps the stage the scans before it give."
     }
   ]
 }
