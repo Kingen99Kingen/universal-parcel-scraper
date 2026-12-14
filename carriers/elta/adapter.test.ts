@@ -66,6 +66,53 @@ describe('ELTA tracking adapter', () => {
     expect(result.events!.every(event => event.time === undefined)).toBe(true);
   });
 
+  it("dates the postal union's rows on UTC+3 all year, and leaves ELTA's own stations to Athens' clock", async () => {
+    // Synthetic winter item to Germany: the destination's rows have no station, the airport's name the hub.
+    const abroad = edited('collected', ([item]) => {
+      item.code = COLLECTED;
+      item.response.out_counter = 6;
+      item.response.out_status = [
+        { out_date: '20260115', out_time: '1049', out_station: '', out_status_name: 'Departure for domestic network of destination country' },
+        { out_date: '20260115', out_time: '1020', out_station: '', out_status_name: 'Arrival in destination country' },
+        { out_date: '20260112', out_time: '1343', out_station: 'SAMPLE AIRPORT HUB', out_status_name: 'For dispatch abroad' },
+        { out_date: '20260112', out_time: '1149', out_station: 'SAMPLE AIRPORT HUB', out_status_name: 'Arrival at the airport' },
+        { out_date: '20260109', out_time: '2024', out_station: 'SAMPLE TOWN AGENCY', out_status_name: 'Shipment in transit' },
+        { out_date: '20260108', out_time: '1212', out_station: '', out_status_name: 'Label printed by customer' },
+      ];
+    });
+    const result = parseElta(abroad, COLLECTED, Date.parse('2026-01-20T00:00:00Z'));
+    expect(result.events!.map(event => [event.local_time, event.time, event.time_zone])).toEqual([
+      ['2026-01-15T10:49:00', '2026-01-15T10:49:00+03:00', 'Etc/GMT-3'],
+      ['2026-01-15T10:20:00', '2026-01-15T10:20:00+03:00', 'Etc/GMT-3'],
+      ['2026-01-12T13:43:00', '2026-01-12T13:43:00+03:00', 'Etc/GMT-3'],
+      ['2026-01-12T11:49:00', '2026-01-12T11:49:00+03:00', 'Etc/GMT-3'],
+      ['2026-01-09T20:24:00', undefined, undefined],
+      ['2026-01-08T12:12:00', undefined, undefined],
+    ]);
+    expect(result).toMatchObject({ last_update: '2026-01-15T10:49:00+03:00', last_update_local: '2026-01-15T10:49:00' });
+    // A reading that would put a row after the read leaves its wall clock alone.
+    expect(parseElta(abroad, COLLECTED, Date.parse('2026-01-15T07:30:00Z')).events!.slice(0, 2).map(event => event.time))
+      .toEqual([undefined, '2026-01-15T10:20:00+03:00']);
+    // Through the package, the relayed rows keep that clock and ELTA's own rows take Athens'.
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(JSON.stringify(abroad)));
+    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: COLLECTED, carrier: 'elta' }, { budgetMs: 3000 });
+    expect(answer.result.events.map(event => [event.description, Date.parse(event.time!)])).toEqual([
+      ['Departure for domestic network of destination country', Date.parse('2026-01-15T07:49:00Z')],
+      ['Arrival in destination country', Date.parse('2026-01-15T07:20:00Z')],
+      ['For dispatch abroad', Date.parse('2026-01-12T10:43:00Z')],
+      ['Arrival at the airport', Date.parse('2026-01-12T08:49:00Z')],
+      ['Shipment in transit', Date.parse('2026-01-09T18:24:00Z')],
+      ['Label printed by customer', Date.parse('2026-01-08T10:12:00Z')],
+    ]);
+    // ELTA Courier's copy names the destination country, in Greek, and the airport's office.
+    expect(parseEltaCourier({ status: 1, result: { [COLLECTED]: { status: 1, result: [
+      { date: '15-01-2026', time: '10:20', place: 'ΓΕΡΜΑΝΙΑ', status: 'Άφιξη σε χώρα προορισμού' },
+      { date: '12-01-2026', time: '11:49', place: 'ΔΕΙΓΜΑ ΑΕΡΟΛΙΜΕΝΑΣ', status: 'Άφιξη σε αεροδρόμιο' },
+      { date: '09-01-2026', time: '20:24', place: 'ΑΘΗΝΑ (Κ.Κ.)', status: 'Αποστολή βρίσκεται σε στάδιο μεταφοράς' },
+    ] } } }, COLLECTED, Date.parse('2026-01-20T00:00:00Z')).events!.map(event => event.time))
+      .toEqual(['2026-01-15T10:20:00+03:00', '2026-01-12T11:49:00+03:00', undefined]);
+  });
+
   it('keeps equal clocks in the tracker’s order, drops repeated scans and names the point an item waits at', () => {
     const result = parseElta(fixture('attempted'), ATTEMPTED);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',

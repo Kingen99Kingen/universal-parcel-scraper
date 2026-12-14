@@ -30,6 +30,7 @@ import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
 import { dpdNetworkZone } from '../../carriers/dpd-uk/clock.js';
+import { ELTA_RELAY_ZONE, eltaRelayedRow } from '../../carriers/elta/clock.js';
 import { gofoScanZone } from '../../carriers/gofo/clock.js';
 import { huahanRelayZones } from '../../carriers/huahan/clock.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
@@ -414,6 +415,20 @@ function swissPostRelayZone(scan: Record<string, unknown>, journey: Journey): st
     typeof scan.location === 'string' ? scan.location : '', journey.destination);
 }
 
+/** ELTA's tracker's feed and ELTA Courier's, by crawler code: whether a scan without a place is the postal union's. */
+const ELTA_FEEDS: ReadonlyMap<string, boolean> = new Map([['elta-tracking', true], ['elta-courier-tracking', false]]);
+
+/**
+ * The zone of a row ELTA's feeds take from the postal union's network, UTC+3 all year, whose copy in ELTA
+ * Courier's feed names the destination country (carriers/elta/clock.ts). Null for any other scan.
+ */
+function eltaRelayZone(scan: Record<string, unknown>): string | null {
+  const placeless = isRecord(scan.courier) && typeof scan.courier.crawler_code === 'string'
+    ? ELTA_FEEDS.get(scan.courier.crawler_code) : undefined;
+  return placeless !== undefined && typeof scan.status === 'string'
+    && eltaRelayedRow(scan.status, typeof scan.location === 'string' ? scan.location : undefined, placeless) ? ELTA_RELAY_ZONE : null;
+}
+
 /**
  * Correos's copy of the origin post's scan on an item from abroad
  * (carriers/correos-spain/clock.ts): that post's zone, or null for a country on
@@ -727,7 +742,8 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const unnamed = feed || (forwarding && isRecord(raw.courier) && raw.courier.crawler_code === 'mainfreight-tracking');
     // Correos's copy of an origin post's scan takes that post's clock, or keeps its wall clock.
     const sent = wall ? correosOriginCopy(raw, journey) : undefined;
-    const placed = !wall ? null : carrierZone(relayed) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw)) ?? carrierZone(recorders.get(raw))
+    const placed = !wall ? null : carrierZone(relayed ?? eltaRelayZone(raw)) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw))
+      ?? carrierZone(recorders.get(raw))
       ?? (sent !== undefined ? carrierZone(sent) : placedZone(journey, raw, wall, feed)
         ?? (unnamed ? null : carrierZone(scanCourierZone(journey, raw, wall) ?? namedZone(journey, wall))));
     readings.push({ event: parsed, wall, feed, country: feed?.country ?? locationCountry(raw.location), zone: placed?.zone ?? null, basis: placed?.basis,

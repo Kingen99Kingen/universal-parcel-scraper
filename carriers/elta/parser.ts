@@ -7,6 +7,7 @@ import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { eltaRelayClock, eltaRelayedRow } from './clock.js';
 import { eltaStage, isEltaNotice } from './status.js';
 
 export const PROVIDER = 'ELTA';
@@ -44,9 +45,10 @@ function wallClock(day: string, time: string): string | null {
 /**
  * The tracker's reply for one item code: its scans, newest first. The reply
  * names the code it answers for; an item without history comes back with a
- * notice instead of scans.
+ * notice instead of scans. `readAt` bounds the rows dated on the postal
+ * union's clock (clock.ts).
  */
-export function parseElta(payload: unknown, rawNumber: string): CarrierResult {
+export function parseElta(payload: unknown, rawNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeEltaNumber(rawNumber);
   if (!Array.isArray(payload) || payload.length !== 1 || !isRecord(payload[0])) {
     throw new SchemaError(PROVIDER, 'ELTA did not return one item');
@@ -86,10 +88,16 @@ export function parseElta(payload: unknown, rawNumber: string): CarrierResult {
     const identity = JSON.stringify(event);
     if (seen.has(identity)) return;
     seen.add(identity);
-    events.push(event);
+    events.push(relayDated(event, readAt, true));
   });
   if (!events.length) throw new IndeterminateError(PROVIDER, 'ELTA returned no scans');
   return eltaResult(events);
+}
+
+/** A row from the postal union's network dated on its clock; ELTA's own rows keep their wall clock for Athens. */
+function relayDated(event: CarrierEvent, readAt: number, placeless: boolean): CarrierEvent {
+  const clock = eltaRelayedRow(event.description!, event.location, placeless) ? eltaRelayClock(event.local_time!, readAt) : null;
+  return clock ? { ...event, ...clock } : event;
 }
 
 /** Scans newest first, staged, with the item's stage and pickup point. */
@@ -125,7 +133,7 @@ function eltaResult(events: CarrierEvent[]): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider.stage_source } : {}),
     last_status_text: decider.description!,
-    last_update: null,
+    last_update: events[0]!.time ?? null,
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
@@ -150,7 +158,7 @@ function courierClock(day: string, time: string): string | null {
  * ELTA Courier's reply for one voucher, the tracker that has a courier parcel's first scans before
  * ELTA's own tracker has any. The reply names the voucher it answers for.
  */
-export function parseEltaCourier(payload: unknown, rawNumber: string): CarrierResult {
+export function parseEltaCourier(payload: unknown, rawNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeEltaNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'ELTA Courier returned an invalid reply');
   const status = flagOf(payload.status);
@@ -182,7 +190,7 @@ export function parseEltaCourier(payload: unknown, rawNumber: string): CarrierRe
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    events.push(event);
+    events.push(relayDated(event, readAt, false));
   }
   if (!events.length) throw new IndeterminateError(PROVIDER, 'ELTA Courier returned no scans');
   return eltaResult(events);

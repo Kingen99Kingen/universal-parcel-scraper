@@ -49,7 +49,14 @@ by the station's name, so it is read by its opening words. Wording the map does 
 the shared wording rules. "Item deposited at ELTA" is the sender handing the item in at a post
 office, so the map reads it as accepted where the shared rules would read a delivery. A text
 message to the recipient keeps the stage of the scan before it.
-Scan clocks are wall times without an offset and are kept as local times.
+
+Scan clocks are wall times without an offset. ELTA's own stations are on Athens' clock. The rows
+ELTA takes from the postal union's network are on UTC+3 all year, Athens' summer offset: those
+without a station, the sender's label aside, and the airport's arrival and dispatch abroad. In
+winter a destination post's arrival is written three hours ahead of UTC, neither on Athens' clock
+nor on the destination's, so the adapter dates those rows on UTC+3 and keeps their wall clock. A
+reading that would put a row after the reply is left as a wall time. ELTA Courier's tracker names
+the destination country as those rows' station.
 
 The pickup point is the station, a post office or a courier agency, named by the scan that made
 the item ready for collection, while it waits there or once it was collected there.
@@ -60,7 +67,7 @@ The tracker keeps an item's history for a limited time, after which the item ans
 unknown code. The twelve-digit codes have not been seen with live history.
 
 ELTA Courier's tracker answers in Greek only, with the date and time apart (`05-03-2026`,
-`09:15`), kept as wall times like ELTA's. It shows the voucher's first scans, which ELTA's
+`09:15`), read as ELTA's are. It shows the voucher's first scans, which ELTA's
 tracker leaves out, and leaves out the attempted-delivery notices ELTA's tracker shows, so it is
 read only when ELTA has no history. Greek wording the map does not know goes to the shared rules.
 

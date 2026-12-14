@@ -134,6 +134,10 @@ No account, cookie, fingerprint or issued token is used.
   clock ([Swiss Post](../../carriers/swiss-post/README.md)). On a parcel to a country with
   one clock, they are read on it (`destination_country_code`); elsewhere the offset stays,
   the last guess.
+- `elta-tracking` and `elta-courier-tracking` copy ELTA's rows without offsets. The rows ELTA takes
+  from the postal union's network, at Athens airport's office of exchange and abroad, are on UTC+3
+  all year, as [ELTA](../../carriers/elta/README.md)'s adapter reads them, though ELTA Courier's copy
+  names the destination country. ELTA's own stations keep Athens' clock.
 - `mainfreight-tracking` relays an air or ocean job's planned milestones without the
   "(Estimated)" Mainfreight's tracker gives them ([Mainfreight](../../carriers/mainfreight/README.md)).
   A milestone whose clock has yet to come anywhere on Earth (UTC+14) is left out. One due

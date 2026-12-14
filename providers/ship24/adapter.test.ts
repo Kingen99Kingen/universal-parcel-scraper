@@ -610,6 +610,32 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     expect(feed('swiss-post-tracking', 'Swiss Post', scans, { origin_country_code: 'CH', destination_country_code: 'US' }, 'ZZ123456785CH')[1])
       .toBe('2026-08-07T06:15:00.000Z');
   });
+
+  it("reads the postal union's rows in ELTA's two feeds on UTC+3 all year, wherever ELTA Courier's copy places them", () => {
+    // Synthetic winter item to Germany, as ELTA's tracker and ELTA Courier's feed both give it.
+    const elta = (crawler: string, name: string) => ({ crawler_code: crawler, translation: { name } });
+    const tracker = elta('elta-tracking', 'ELTA Hellenic Post');
+    const courier = elta('elta-courier-tracking', 'ELTA Courier');
+    const tracking = 'ZZ123456785GR';
+    const parsed = parseShip24Response({ data: { tracking_number: tracking, couriers: [{ translation: { name: 'ELTA Courier' } },
+      { translation: { name: 'ELTA Hellenic Post' } }], events: [
+      { timestamp: '2026-01-15T10:20:00', status: 'Arrival in destination country', courier: tracker },
+      { timestamp: '2026-01-15T10:20:00', status: 'Arrival in destination country', location: 'GERMANY', courier },
+      { timestamp: '2026-01-12T11:49:00', status: 'Arrival at the airport', location: 'SAMPLE AIRPORT HUB', courier: tracker },
+      { timestamp: '2026-01-12T11:49:00', status: 'Arrive at Airport Hub', courier },
+      { timestamp: '2026-01-09T20:24:00', status: 'Shipment in transit', location: 'SAMPLE TOWN', courier: tracker },
+      { timestamp: '2026-01-08T12:12:00', status: 'Label printed by customer', courier: tracker },
+    ] } }, tracking);
+    // The two copies of the arrival are one scan, read once.
+    expect(parsed.events!.map((scan) => [scan.description, scan.location, scan.time, scan.time_zone])).toEqual([
+      ['Arrival in destination country', 'GERMANY', '2026-01-15T07:20:00.000Z', 'Etc/GMT-3'],
+      ['Arrival at the airport', 'SAMPLE AIRPORT HUB', '2026-01-12T08:49:00.000Z', 'Etc/GMT-3'],
+      ['Arrive at Airport Hub', undefined, '2026-01-12T08:49:00.000Z', 'Etc/GMT-3'],
+      // ELTA's own stations and the sender's label keep Athens' clock.
+      ['Shipment in transit', 'SAMPLE TOWN', '2026-01-09T18:24:00.000Z', 'Europe/Athens'],
+      ['Label printed by customer', undefined, '2026-01-08T10:12:00.000Z', 'Europe/Athens'],
+    ]);
+  });
 });
 
 describe('Ship24 anonymous HTTP tracking', () => {
