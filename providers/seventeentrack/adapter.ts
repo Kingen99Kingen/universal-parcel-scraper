@@ -301,6 +301,14 @@ const HUAHAN = 190003;
 const FIRST_LINE = 191047;
 
 /**
+ * 17TRACK's carrier 191030, Suhu supply chain, labels every row with Beijing's +08:00, the destination's included:
+ * so read, the Amsterdam scans came seven hours early. As Suhu's own adapter reads them, a row placed outside China
+ * keeps its wall clock; a row in China keeps 17TRACK's reading.
+ */
+const SUHU = 191030;
+const SUHU_CHINA = /\bchina\b|^cn$/i;
+
+/**
  * 17TRACK's carrier 100790, DAI Post, shows the tracker's clocks, each the
  * scan's local time without an offset, and 17TRACK puts one offset on all of
  * them: a parcel from London came with +01:00 on its Singapore and Brisbane
@@ -962,6 +970,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const huahanRows = huahan ? provider.events.map((raw: unknown) => ({ description: isRecord(raw) ? text(raw.description) : '' })) : [];
     const huahanRelay = huahan && !huahanLandmarkRelay(huahanRows) ? huahanRelayZones(huahanRows, huahanBound) : [];
     const firstLine = reported.key === FIRST_LINE;
+    const suhu = reported.key === SUHU;
     const jsZones = reported.key === JS_EXPRESS && provider.events.length <= MAX_EVENTS ? jsExpressRowZones(provider.events.map((raw: unknown) => (
       isRecord(raw) ? { local: rawClock(raw) ?? '', status: text(raw.description), address: text(raw.location) } : { local: '', status: '', address: '' }))) : [];
     const daiPost = reported.key === DAI_POST;
@@ -1042,8 +1051,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         ? huahanStatedWall(text(raw.description)) ?? (beijing && juxiAbroad ? zonedWall(raw, juxiAbroad) : null) : null;
       // JS Express's row on the clock its own adapter reads it on, whatever offset it states.
       const jsZone = jsZones[index] ?? null;
-      // A FIRST LINE row at the destination, on its facility's wall clock.
-      const firstLineAbroad = firstLine && text(raw.location).trim() !== '' && !firstLineInChina(text(raw.location));
+      // A FIRST LINE or Suhu row at the destination, on its facility's wall clock.
+      const firstLineAbroad = (firstLine || suhu) && text(raw.location).trim() !== '' && !firstLineInChina(text(raw.location))
+        && !(suhu && SUHU_CHINA.test(text(raw.location).trim()));
       // Poland Post's scan on Warsaw's clock, or a partner's after the departure from Poland on the recipient's.
       const left = poland && departed !== '' && (rawClock(raw) ?? '') > departed;
       const polish = !poland ? null : left ? partner : 'Europe/Warsaw';

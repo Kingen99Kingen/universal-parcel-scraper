@@ -252,6 +252,9 @@ carrier.
   early, before the customs scans that follow it. A row placed outside China and Hong Kong
   keeps its wall clock in `local_time`, as the
   [FIRST LINE adapter](../../carriers/first-line/README.md) keeps it.
+- Suhu supply chain (carrier key 191030) gets the same `+08:00` on every row, its `AMS` scans
+  included. A row placed outside China keeps its wall clock in `local_time`, as the
+  [Suhu adapter](../../carriers/suhu/README.md) keeps it; a row in China keeps 17TRACK's reading.
 - DAI Post's leg (carrier key 100790) shows the tracker's clocks, each the scan's local time,
   and 17TRACK puts one offset on all of them: `+01:00` on a parcel from London, on its
   Singapore and Brisbane scans too. A scan is read as the
