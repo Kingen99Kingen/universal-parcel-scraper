@@ -32,7 +32,7 @@
   ],
   "portal": {
     "url": "https://track.ywcd56.com/#/MultiWaybillTrackSimple?num={trackingNumber}",
-    "searchUrl": "https://track.ywcd56.com/",
+    "searchUrl": "https://track.ywcd56.com/outtrack",
     "canaryUrl": "https://track.ywcd56.com/",
     "shows": [
       "status",

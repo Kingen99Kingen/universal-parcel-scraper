@@ -39,7 +39,7 @@
   ],
   "portal": {
     "url": "https://www.dimex.ws/otslezhivanie-nakladnyh/?nomer={trackingNumber}&lng=rus",
-    "searchUrl": "https://www.dimex.ws/otslezhivanie-nakladnyh/",
+    "searchUrl": "https://www.dimex.ws/",
     "canaryUrl": "https://www.dimex.ws/",
     "shows": [
       "status",

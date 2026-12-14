@@ -32,7 +32,7 @@
   ],
   "portal": {
     "url": "http://www.mcchina-express.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
-    "searchUrl": "http://www.mcchina-express.com/",
+    "searchUrl": "http://www.mcchina-express.com/shmuchun/182/d.htm",
     "shows": [
       "status",
       "history",

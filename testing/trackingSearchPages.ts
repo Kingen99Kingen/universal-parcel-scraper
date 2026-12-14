@@ -4,11 +4,13 @@ import type { CarrierId } from '../generated/catalog.js';
  * The fields a search page may show, in any frame and open shadow root. Tag
  * widgets such as Tagify (SkyEx) hide their text area under an editable text box,
  * and Patuen's tracker takes numbers in an editable box with a placeholder.
- * On phones CodeMirror edits its lines in place, so RTB56 trackers (GoWorld
- * Express) hide their text area behind its editable code box.
+ * YouYi's takes them in an editable box with a form name, and DPX Express's in
+ * one whose id names tracking. On phones CodeMirror edits its lines in place,
+ * so RTB56 trackers (GoWorld Express) hide their text area behind its editable code box.
  */
 export const FIELD_SELECTOR = 'input, textarea, '
-  + ':is([contenteditable][role="textbox"], [contenteditable][placeholder], .CodeMirror-code[contenteditable])'
+  + ':is([contenteditable][role="textbox"], [contenteditable][placeholder], [contenteditable][name], '
+  + '[contenteditable][id*="track" i], .CodeMirror-code[contenteditable])'
   + ':not([contenteditable="false"])';
 
 /**
@@ -74,6 +76,7 @@ export const carriersWithoutSearchPage: Partial<Record<CarrierId, string>> = {
   'iran-post': 'post.ir and tracking.post.ir refuse many networks outside Iran; its tracker opens a parcel from the number in its address',
   kargoist: 'kargoist.com\'s tracking page asks for a code sent by text message, and its home page, whose form opened a parcel from the number, shows a maintenance notice',
   'last-one-mile-coop': 'the co-op\'s only tracking form is on y-track.jp and opens only with the co-op\'s form codes in its address; a waybill opens at that address',
+  'liberia-post': 'Liberia\'s postal ministry has no tracker: its Mail Tracking page gives customer service numbers and sends senders to the destination post\'s tracker',
   liccardi: 'www.liccarditrasporti.com answers automated browsers with a bot check; its tracker opens a parcel from the number in its address',
   'nim-express': 'nimexpress.com\'s tracking fields are a script widget and a form that asks for a confirmation code; its own header form opens the tracking page with the number',
   'nova-kargo': 'novakargo.com has no tracking form; its Web Postman tracker opens a parcel only from the number in its address',
@@ -90,6 +93,7 @@ export const carriersWithoutSearchPage: Partial<Record<CarrierId, string>> = {
   trusk: 'track.trusk.com has no search box; an order opens only at its own address',
   xpressen: 'track.xpressen.dk has no number field and answers that it cannot find the shipment without one; a shipment opens only at its own address',
   yimidida: 'www.yimidida.com answers the search-page check with its cloud firewall\'s 405 block page; a waybill opens at its own address',
+  'yongcheng-international': 'Yongcheng has turned on its tracking platform\'s track hiding: zjycgj.ollogistic.com/tracking, where its site\'s form leads, tells every visitor the firm hides its tracks',
   'zes-express': 'zes-express.com has no number field; its tracker is a plain-HTTP page on a bare IP address, which the catalog does not link',
 };
 
@@ -106,6 +110,7 @@ export const searchFieldReveals: Partial<Record<CarrierId, readonly string[]>> =
   primewell: ['.burger'], // the menu holds the tracker's voucher box; the page shows only a picture
   'ross-express': ['button:has-text("Ross Pro Number")'], // each kind of number is a collapsed section
   'tap-cargo': ['#onetrust-accept-btn-handler', '[id$="-trigger-e-tracking"]'], // the cookie notice, then the home page's e-Tracking tab
+  'tce-courier': ['button.navbar-toggler'], // the phone menu holds the AWB field
   xgs: ['a.track-shipment-activator:has-text("Track a Shipment")'], // the tracking-number pop-up
   zimpost: ['button:has-text("Track")'], // the home page's tracker overlay
 };
@@ -116,6 +121,8 @@ export const searchFieldReveals: Partial<Record<CarrierId, readonly string[]>> =
  */
 export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'aaa-cooper': 'www.aaacooper.com refuses connections from many networks; an archived copy of the home page shows its Action Trac number field',
+  aaf: 'the order-tracking box on www.szaaf.com opens from a search icon in its header, which phone-size screens hide; the desktop page shows it',
+  aaiex: 'www.aaiex.com draws its tracking-number box only after loading a 15 MB script, longer than the check waits for a page',
   'act-argos': 'the waybill field on www.argoscom.gr has the id Password, which the check reads as a sign-in field',
   'algerie-poste': 'www.ems.dz answers only Algerian networks; an archived copy shows its tracking code field',
   'aloha-freight': 'the Quick Shipment Search names its field keyword, which the check reads as a site search',
@@ -233,5 +240,6 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   xingyunyi: 'the tracking number field on www.xingyunyi.com/tracking shows only on desktop-size screens, which the phone-size check does not use',
   'yamato-america': 'the phone page names its number field s and asks for "No.", which the check reads as a site search; the desktop page asks for a tracking number',
   'yc-delivery': 'www.e1.yc-otodoke.com answers 403 or 503 to many networks outside Japan; an archived copy shows its inquiry-number fields',
+  yunwujie: 'www.yunwuj.com answers its tracking page\'s address with HTTP 404, though the page then shows the number field',
   ziegler: 'the Easytrack page opens on its sign-in form; its tracking number field shows once its "Tracking number" choice is clicked',
 };

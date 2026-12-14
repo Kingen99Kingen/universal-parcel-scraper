@@ -23,7 +23,6 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://mopt.ndpas.cloud/our-services/mail-tracking/",
     "helpUrl": "https://mopt.ndpas.cloud/our-services/mail-tracking/",
     "canaryUrl": "https://mopt.ndpas.cloud/",
     "shows": [],

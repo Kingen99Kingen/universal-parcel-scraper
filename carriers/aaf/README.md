@@ -32,6 +32,7 @@ routes. Recognition asks the same lookup.
 ## Limitations
 
 - No delivery estimate, weight, service name or delivery partner.
+- Phone-sized screens do not show the site's header, so its tracking box opens only on a desktop-sized one.
 
 ## Numbers
 

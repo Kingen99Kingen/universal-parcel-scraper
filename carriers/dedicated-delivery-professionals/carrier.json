@@ -28,7 +28,7 @@
     "receiver_address"
   ],
   "portal": {
-    "searchUrl": "https://ddpddl.com/",
+    "searchUrl": "https://my.ddpddl.com/cgi-bin/wbprotrk",
     "helpUrl": "https://ddpddl.com/",
     "canaryUrl": "https://ddpddl.com/",
     "shows": [

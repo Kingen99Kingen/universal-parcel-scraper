@@ -24,7 +24,7 @@
   "capabilities": [],
   "portal": {
     "url": "https://tracking.wex.com.pk/track?awb_numbers={trackingNumber}",
-    "searchUrl": "https://tracking.wex.com.pk/track",
+    "searchUrl": "https://www.wex.com.pk/#track",
     "helpUrl": "https://www.wex.com.pk/contact.php",
     "canaryUrl": "https://tracking.wex.com.pk/track",
     "shows": [],

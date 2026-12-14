@@ -7905,7 +7905,7 @@
     },
     "canaryUrl": "https://www.aaiex.com/tracking",
     "trackingUrlTemplate": "https://www.aaiex.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
-    "trackingSearchUrl": "https://www.aaiex.com/tracking",
+    "trackingSearchUrl": "https://www.aaiex.com/",
     "linkRules": [
       {
         "domains": [
@@ -20827,7 +20827,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://bhutanpost.bt/",
-    "trackingSearchUrl": "https://bhutanpost.bt/side-slide-4/",
+    "trackingSearchUrl": "https://globaltracktrace.ptc.post/gtt.web/",
     "helpUrl": "https://bhutanpost.bt/side-slide-4/",
     "linkRules": [],
     "detectionRules": []
@@ -21843,7 +21843,7 @@
       "localClocks": true
     },
     "trackingUrlTemplate": "http://blueairex.ebaidi.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
-    "trackingSearchUrl": "http://www.blueairex.com/",
+    "trackingSearchUrl": "http://blueairex.ebaidi.com/lanhang/9/d.htm",
     "linkRules": [
       {
         "domains": [
@@ -30091,7 +30091,7 @@
       "adapter": "citiparcel"
     },
     "trackingUrlTemplate": "http://i-eparcel.com/",
-    "trackingSearchUrl": "http://i-eparcel.com/",
+    "trackingSearchUrl": "http://i-eparcel.com/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -36673,7 +36673,7 @@
       "dateOnlyScans": true
     },
     "canaryUrl": "https://ddpddl.com/",
-    "trackingSearchUrl": "https://ddpddl.com/",
+    "trackingSearchUrl": "https://my.ddpddl.com/cgi-bin/wbprotrk",
     "helpUrl": "https://ddpddl.com/",
     "linkRules": [
       {
@@ -38715,7 +38715,7 @@
     },
     "canaryUrl": "https://www.dimex.ws/",
     "trackingUrlTemplate": "https://www.dimex.ws/otslezhivanie-nakladnyh/?nomer={trackingNumber}&lng=rus",
-    "trackingSearchUrl": "https://www.dimex.ws/otslezhivanie-nakladnyh/",
+    "trackingSearchUrl": "https://www.dimex.ws/",
     "linkRules": [
       {
         "domains": [
@@ -46635,7 +46635,7 @@
     },
     "canaryUrl": "https://track.ywcd56.com/",
     "trackingUrlTemplate": "https://track.ywcd56.com/#/MultiWaybillTrackSimple?num={trackingNumber}",
-    "trackingSearchUrl": "https://track.ywcd56.com/",
+    "trackingSearchUrl": "https://track.ywcd56.com/outtrack",
     "linkRules": [
       {
         "domains": [
@@ -63286,7 +63286,7 @@
       "adapter": "hengxun-logistics",
       "localClocks": true
     },
-    "trackingSearchUrl": "http://www.hxlog.net/track",
+    "trackingSearchUrl": "http://m.hxlog.net/track",
     "linkRules": [],
     "detectionRules": []
   },
@@ -85677,7 +85677,6 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://mopt.ndpas.cloud/",
-    "trackingSearchUrl": "https://mopt.ndpas.cloud/our-services/mail-tracking/",
     "helpUrl": "https://mopt.ndpas.cloud/our-services/mail-tracking/",
     "linkRules": [],
     "detectionRules": []
@@ -92554,7 +92553,7 @@
       "localClocks": true
     },
     "trackingUrlTemplate": "http://www.mcchina-express.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
-    "trackingSearchUrl": "http://www.mcchina-express.com/",
+    "trackingSearchUrl": "http://www.mcchina-express.com/shmuchun/182/d.htm",
     "linkRules": [
       {
         "domains": [
@@ -98346,7 +98345,7 @@
     },
     "canaryUrl": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php",
     "trackingUrlTemplate": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
-    "trackingSearchUrl": "https://nikolasexpress.gr/",
+    "trackingSearchUrl": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php",
     "linkRules": [
       {
         "domains": [
@@ -116681,7 +116680,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.i-posita.rw/",
-    "trackingSearchUrl": "https://www.i-posita.rw/",
+    "trackingSearchUrl": "https://globaltracktrace.ptc.post/gtt.web/",
     "helpUrl": "https://www.i-posita.rw/",
     "linkRules": [],
     "detectionRules": []
@@ -147174,7 +147173,7 @@
     },
     "canaryUrl": "https://tracking.wex.com.pk/track",
     "trackingUrlTemplate": "https://tracking.wex.com.pk/track?awb_numbers={trackingNumber}",
-    "trackingSearchUrl": "https://tracking.wex.com.pk/track",
+    "trackingSearchUrl": "https://www.wex.com.pk/#track",
     "helpUrl": "https://www.wex.com.pk/contact.php",
     "linkRules": [
       {
@@ -152562,7 +152561,7 @@
       "adapter": "yayu-international",
       "localClocks": true
     },
-    "trackingSearchUrl": "http://www.yy566.com/#/logistics-query",
+    "trackingSearchUrl": "http://m.yy566.com/#/pages/index/logistics",
     "linkRules": [],
     "detectionRules": []
   },
@@ -155277,8 +155276,6 @@
       "localClocks": true
     },
     "canaryUrl": "https://zjycgj.ollogistic.com/tracking",
-    "trackingUrlTemplate": "https://zjycgj.ollogistic.com/tracking?code={trackingNumber}",
-    "trackingSearchUrl": "https://zjycgj.ollogistic.com/tracking",
     "linkRules": [
       {
         "domains": [
@@ -158783,7 +158780,7 @@
     },
     "canaryUrl": "https://www.zywlchina.cn/",
     "trackingUrlTemplate": "https://www.zywlchina.cn/",
-    "trackingSearchUrl": "https://www.zywlchina.cn/",
+    "trackingSearchUrl": "https://zyhy.zygjwlgyl.com/mobile/hy_track.php",
     "linkRules": [],
     "detectionRules": []
   },

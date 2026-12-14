@@ -28,7 +28,7 @@
   ],
   "portal": {
     "url": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
-    "searchUrl": "https://nikolasexpress.gr/",
+    "searchUrl": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php",
     "canaryUrl": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php",
     "shows": [
       "status",

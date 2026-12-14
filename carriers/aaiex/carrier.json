@@ -34,7 +34,7 @@
     "weight"
   ],
   "portal": {
-    "searchUrl": "https://www.aaiex.com/tracking",
+    "searchUrl": "https://www.aaiex.com/",
     "canaryUrl": "https://www.aaiex.com/tracking",
     "shows": [
       "status",

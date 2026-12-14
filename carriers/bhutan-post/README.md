@@ -15,7 +15,9 @@ Its Track Your Consignment page sends visitors to the UPU's Global Track and Tra
 
 ## Links
 
-Its tracking page has no address for a single number, so no link names it.
+Neither tracker it names has an address for a single number, so no link names it. Its search page is the UPU's
+Global Track and Trace, where its Track Your Consignment page sends international items; its domestic tracker is a
+plain-HTTP page on a bare IP address, which the catalog does not link.
 
 ## Testing
 

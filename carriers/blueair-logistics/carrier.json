@@ -33,7 +33,7 @@
   ],
   "portal": {
     "url": "http://blueairex.ebaidi.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
-    "searchUrl": "http://www.blueairex.com/",
+    "searchUrl": "http://blueairex.ebaidi.com/lanhang/9/d.htm",
     "shows": [
       "status",
       "history",

@@ -29,8 +29,6 @@
     "location"
   ],
   "portal": {
-    "url": "https://zjycgj.ollogistic.com/tracking?code={trackingNumber}",
-    "searchUrl": "https://zjycgj.ollogistic.com/tracking",
     "canaryUrl": "https://zjycgj.ollogistic.com/tracking",
     "shows": [
       "status",

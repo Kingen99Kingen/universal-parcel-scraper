@@ -30,6 +30,9 @@ describe('carrier search pages', () => {
     // Patuen's tracker takes its numbers in an editable box with a placeholder.
     expect(numberFields('<div contenteditable="true" placeholder="請輸入物流單號，多個物流單號由回車分隔"></div>')).toBe(1);
     expect(numberFields('<div contenteditable="true" placeholder="Search the site"></div>')).toBe(0);
+    // YouYi's box has a form name, and DPX Express's an id that names tracking.
+    expect(numberFields('<div contenteditable="true" name="srk" class="inputDiv"></div>')).toBe(1);
+    expect(numberFields('<div id="Tracking-nos" contenteditable="true"></div>')).toBe(1);
     // On phones GoWorld Express's CodeMirror box edits its lines in place over a hidden text area.
     expect(numberFields('<textarea data-hidden></textarea><div class="CodeMirror-code" contenteditable="true"></div>')).toBe(1);
   });

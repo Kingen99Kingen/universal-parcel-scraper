@@ -33,7 +33,7 @@
   ],
   "portal": {
     "url": "https://www.zywlchina.cn/",
-    "searchUrl": "https://www.zywlchina.cn/",
+    "searchUrl": "https://zyhy.zygjwlgyl.com/mobile/hy_track.php",
     "canaryUrl": "https://www.zywlchina.cn/",
     "shows": [
       "status",

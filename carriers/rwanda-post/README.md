@@ -15,7 +15,8 @@ Its site's Global Track & Trace link sends visitors to the UPU's Global Track an
 
 ## Links
 
-Its tracking page has no address for a single number, so no link names it.
+Global Track and Trace has no address for a single number, so no link names it. It is the carrier's search page,
+where the site's Global Track & Trace link points.
 
 ## Testing
 
