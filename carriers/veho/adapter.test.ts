@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { AdapterEnvironment } from '../../core/adapter/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { TransportError } from '../../core/errors/index.js';
@@ -330,8 +330,8 @@ describe('Veho adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('asks the private browser alone, with the whole lookup, and rests it an hour after a refusal', async () => {
-    let clock = 9_000_000;
+  it('asks the private browser alone, with the whole lookup, and rests it an hour after a refusal in the day', async () => {
+    let clock = Date.parse('2026-01-05T10:30:00Z');
     privately(200, 403, 200);
     const { trawl, requests } = browser([attestation()]);
     const { tracker, fetcher, records } = setup({ trawl, env: { VEHO_BROWSER_WS_ENDPOINT: ` ${ENDPOINT} ` }, now: () => clock });
@@ -342,7 +342,7 @@ describe('Veho adapter', () => {
     expect(vi.mocked(attestInBrowser).mock.calls[0]![2]).toBeLessThanOrEqual(25_000);
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('authorization')).toBe(TOKEN);
     expect(records).toMatchObject([{ step: 'browser', outcome: 'ok', networkRoute: 'residential', historyAvailable: true }]);
-    // Refused once the attestation lapses: the lookup ends as a challenge, and the private browser rests an hour.
+    // Refused at 11:25 UTC once the attestation lapses: the lookup ends as a challenge, and the private browser rests an hour.
     clock += 3_300_000;
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
     expect(records.slice(1)).toMatchObject([{ step: 'browser', outcome: 'challenge', networkRoute: 'residential' }]);
@@ -358,6 +358,9 @@ describe('Veho adapter', () => {
   });
 
   it('saves a refused path\'s rest, which a restarted host takes up for that address alone', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => { vi.useRealTimers(); });
+    vi.setSystemTime(Date.parse('2026-01-05T12:00:00Z'));
     const endpoint = 'ws://browser.test/PRIVATE-RESTARTED';
     const saved: AdapterHold[] = [];
     await keepAdapterHolds({ load: async () => [], save: async (hold) => { saved.push(hold); } });
@@ -387,6 +390,31 @@ describe('Veho adapter', () => {
       expect(attestInBrowser).toHaveBeenCalledTimes(3);
       expect(restarted.records.at(-1)).toMatchObject({ step: 'browser', outcome: 'ok' });
     } finally { resetAdapterHolds(); }
+  });
+
+  it('rests the private browser until 07:00 UTC after a refusal between 01:00 and 07:00 UTC, an hour after any other', async () => {
+    const at = (time: string) => Date.parse(`2026-01-${time}Z`);
+    let clock = at('05T03:00:00');
+    privately(403, 200, 403, 200, 403, 200);
+    const { tracker, records } = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: ENDPOINT }, now: () => clock });
+    const reads = async (times: string[], ending: 'ok' | 'challenge') => {
+      for (const [index, time] of times.entries()) {
+        clock = at(time);
+        if (index === times.length - 1 && ending === 'ok') expect((await tracker.fetch(NUMBER)).events).toHaveLength(9);
+        else await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+      }
+    };
+    // Refused at 03:00 UTC: an hour later, and up to 07:00 UTC, the lookup reads nothing.
+    await reads(['05T03:00:00', '05T04:00:01', '05T06:59:59', '05T07:00:00'], 'ok');
+    expect(attestInBrowser).toHaveBeenCalledTimes(2);
+    // Refused at 06:30 UTC, once the attestation lapsed: an hour's rest, past 07:00 UTC.
+    await reads(['06T06:30:00', '06T07:29:59', '06T07:30:00'], 'ok');
+    expect(attestInBrowser).toHaveBeenCalledTimes(4);
+    // Refused at 17:30 UTC: an hour's rest.
+    await reads(['06T17:30:00', '06T18:29:59', '06T18:30:00'], 'ok');
+    expect(attestInBrowser).toHaveBeenCalledTimes(6);
+    expect(records.filter(record => record.step === 'browser').map(record => record.outcome)).toEqual([
+      'challenge', 'challenge', 'challenge', 'ok', 'challenge', 'challenge', 'ok', 'challenge', 'challenge', 'ok']);
   });
 
   it('leaves the browser service out when the private browser fails to attest, and spaces private reads', async () => {

@@ -24,20 +24,22 @@ a number is confirmed through the browser check, which needs dated history.
 reCAPTCHA scores both the address and the browser. A datacenter address is refused, and so is
 the browser service's Firefox even on a home address. On a home address, headless Chrome can be
 refused for days while Chrome with a window, on a virtual display, passes many reads with a new
-profile for each, so `VEHO_BROWSER_WS_ENDPOINT` names a windowed Chrome. Its refusals come at
-random, at any hour: one says little about the next read. With the private Chrome set, it is
-asked alone, with the whole lookup's time. Until 13 Dec 2026 its failure left `trawl` its turn,
-but from 28 Nov to 13 Dec none of the 120 lookups that turned to the browser service got a token
-there, and each read there cost a page load and about 2.5 s. Veho serves headless Chrome a stub
-page, so the private browser names itself as Chrome. Repeated reads lower an address's score:
-the private browser reads at most every ten minutes, and one token covers the hour, so a home
-address sees about one page load an hour while lookups go on.
+profile for each, so `VEHO_BROWSER_WS_ENDPOINT` names a windowed Chrome. Its refusals bunch at
+night, UTC: of 95 of its reads, 5 of the 20 between 01:00 and 07:00 UTC passed, against 21 of
+the 24 between 10:00 and 17:00 UTC. With the private Chrome set, it is asked alone, with the
+whole lookup's time. Until 13 Dec 2026 its failure left `trawl` its turn, but from 28 Nov to 13
+Dec none of the 120 lookups that turned to the browser service got a token there, and each read
+there cost a page load and about 2.5 s. Veho serves headless Chrome a stub page, so the private
+browser names itself as Chrome. Repeated reads lower an address's score: the private browser
+reads at most every ten minutes, and one token covers the hour, so a home address sees about one
+page load an hour while lookups go on.
 
 Without the private Chrome, and with `VEHO_FALLBACK_PROXY_URL` set, a refusal on the browser
 service's own address is followed by one read through that proxy. A path that was refused is
 left alone, so a refused lookup costs no page load in that time: half an hour for the browser
-service and the proxy, an hour for the private browser. A host that keeps adapters' holds
-(`keepAdapterHolds`) keeps each rest across restarts, under the path and a tag of its address.
+service and the proxy, an hour for the private browser, or until 07:00 UTC after a refusal
+between 01:00 and 07:00 UTC. A host that keeps adapters' holds (`keepAdapterHolds`) keeps each
+rest across restarts, under the path and a tag of its address.
 
 The query is the tracker's own without the recipient's address, the support case and the
 delivery PIN. The operations, their labels and the sentence for each delivery issue come from

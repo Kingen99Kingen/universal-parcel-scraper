@@ -26,10 +26,15 @@ const TOKEN = /^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$/;
 const ROUTES: Record<Path, Route> = { private: 'residential', service: 'default', proxy: 'residential' };
 /**
  * How long a path whose attestation was refused is left alone. The private browser runs on the
- * operator's own address, so it rests longest: an hour, as long as an attestation lasts. Veho
- * refuses a fair share of its reads at random, so one refusal says little about the next.
+ * operator's own address, so it rests longest: an hour, as long as an attestation lasts.
  */
 const REFUSAL_REST_MS: Record<Path, number> = { private: 3_600_000, service: 30 * 60_000, proxy: 30 * 60_000 };
+/**
+ * The UTC hours, from `start` to before `end`, in which Veho refuses most of the private browser's
+ * reads. A refusal in them rests the private browser until they end, an hour at least: fewer reads
+ * from the operator's address, never more.
+ */
+const PRIVATE_NIGHT_UTC = { start: 1, end: 7 } as const;
 /** The longest rest a saved hold puts back, whatever Retry-After asked for. */
 const MAX_TAKEN_UP_MS = 24 * 3_600_000;
 /**
@@ -45,6 +50,15 @@ const PRIVATE_SPACING_MS = 10 * 60_000;
 const QUERY_TIMEOUT_MS = 10_000;
 
 const freshRead = (): ReadRoute => ({ path: null, route: null, reads: 0, history: false });
+
+/** When a path Veho refused at `now` may read again, Retry-After aside. */
+function refusalRestUntil(path: Path, now: number): number {
+  const rest = now + REFUSAL_REST_MS[path];
+  const day = new Date(now);
+  const hour = day.getUTCHours();
+  if (path !== 'private' || hour < PRIVATE_NIGHT_UTC.start || hour >= PRIVATE_NIGHT_UTC.end) return rest;
+  return Math.max(rest, Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), PRIVATE_NIGHT_UTC.end));
+}
 
 /**
  * Veho's order service takes a guest attestation its tracker's page obtains in a browser. The
@@ -144,7 +158,7 @@ export class VehoTracker {
     if (!response) throw new ChallengeError(PROVIDER, "Veho's page obtained no guest attestation");
     if ([401, 403, 429].includes(response.status)) {
       const refusal = response.status === 429 ? pageHttpError(PROVIDER, 429, { 'retry-after': response.retryAfter }) : null;
-      const until = this.now() + Math.max(REFUSAL_REST_MS[path], refusal?.retryAfterMs ?? 0);
+      const until = Math.max(refusalRestUntil(path, this.now()), this.now() + (refusal?.retryAfterMs ?? 0));
       this.rests.set(path, until);
       restHolds.save(this.restKey(path), until);
       if (refusal) throw refusal;
