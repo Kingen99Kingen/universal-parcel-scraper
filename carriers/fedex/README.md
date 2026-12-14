@@ -78,7 +78,10 @@ fallback')`.
   applies cooldown and fallback; it is not hidden behind an older 200 from the same page.
 - A status without usable scans is a partial summary. Compatible history from an earlier
   reply in the same lookup can fill it; otherwise consumers can ask providers for the rest.
-  A failed or unreadable final reply does not revive an older success.
+  A failed or unreadable final reply does not revive an older success. The summary keeps
+  FedEx's clock of the delivery, else of the newest scan, as its last update: FedEx can answer
+  a delivered parcel with no scan listed, and browser recognition counts an answer only with a
+  date, which also tells it from an earlier shipment under a reused number.
 - A captured 403 gets one more browser read within the same budget. The service discards
   the refused context, so the second read starts a fresh one, and Akamai's 403 is
   intermittent. A 401 or a challenged page is not repeated, and neither is the 403 when less

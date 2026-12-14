@@ -453,6 +453,8 @@ interface FedExShipment {
   statusDetails: string;
   estimate: Estimate;
   deliveredAt: unknown;
+  /** FedEx's clock of the shipment's newest scan, which it can give without listing the scan. */
+  lastScanAt?: unknown;
   /** The hold location, whether or not the parcel waits there yet. */
   holdLocation: string;
   /** The recipient's name and address, and who signed for the parcel. */
@@ -522,6 +524,11 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   const stage = standing ?? FEDEX_CODE_STAGE[keyStatusCD] ?? wording ?? STAGES.find((value) => value === newest?.stage);
   const status = standing ? statusForStage(standing) : fedexStatus(keyStatusCD, `${keyStatus} ${statusDetails}`, trimmed.length > 0);
   const delivered = stage === 'delivered';
+  // FedEx can answer a status without listing a single scan. The summary then keeps FedEx's own clock of the
+  // step it states, the delivery, else the newest scan: without a date, recognition cannot tell the shipment
+  // from an earlier one under a reused number, and leaves the parcel unclaimed.
+  const summaryUpdate = newest ? null
+    : (delivered ? deliveredAt(shipment.deliveredAt) : null) ?? explicitOffsetTime(shipment.lastScanAt)?.iso ?? null;
   const estimate = delivered ? null : shipment.estimate;
   const pickupPoint = stage === 'ready_for_pickup' ? shipment.holdLocation : '';
   const postal = uspsHandoff(shipment.scans, number);
@@ -534,7 +541,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     // FedEx's own codes and terms decide it, as they decide its scans.
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: statusText,
-    last_update: newest?.time || null,
+    last_update: newest?.time || summaryUpdate,
     // A newest scan dated by its day alone has no instant, only that day.
     ...(!newest?.time && typeof newest?.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
     ...(dayZone ? { timezone: dayZone } : {}),
@@ -601,6 +608,7 @@ export function parseFedExTrackingResponse(payload: unknown, trackingNumber: str
     statusDetails,
     estimate: pageEstimate(shipment),
     deliveredAt: shipment.actDeliveryDt,
+    lastScanAt: shipment.lastScanDateTime,
     holdLocation: holdLocation(shipment.halCmpnyName, shipment.halAddress, shipment.halresidential === true),
     receiver: clean(shipment.recipientName, 160) || clean(shipment.recipientCmpnyName, 160),
     receiverAddress: recipientAddress(shipment.recipientAddress, shipment.recipientCity),

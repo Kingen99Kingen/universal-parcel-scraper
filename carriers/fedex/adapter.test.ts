@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StepRecorder } from '../../core/telemetry/index.js';
-import { recognizeFromLookup } from '../../core/adapter/index.js';
+import { recognizeFromBrowserLookup, recognizeFromLookup } from '../../core/adapter/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { memoryRetryRouteTrialStore } from '../../core/transport/retryRouteTrial.js';
 import {
@@ -698,6 +698,21 @@ describe('FedEx lookup steps', () => {
     expect(parseFedExTrackingResponse(fixture, IN_TRANSIT_NUMBER)).toMatchObject({
       summary_only: true, events: [], last_update: null,
     });
+  });
+
+  it('dates a delivered status FedEx gives without scans by its delivery, which browser recognition counts', async () => {
+    const fixture = deliveredFixture();
+    Object.assign((fixture.output as { packages: Record<string, unknown>[] }).packages[0]!,
+      { scanEventList: [], lastScanDateTime: '2026-09-02T11:58:30+02:00' });
+    const result = parseFedExTrackingResponse(fixture, DELIVERED_NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', summary_only: true, events: [], last_update: '2026-09-02T11:58:00+02:00' });
+    expect(await recognizeFromBrowserLookup(async () => result)).toMatchObject({ known: true, lastActivityAt: '2026-09-02T09:58:00.000Z', finished: true });
+    // Without the delivery's own clock, the newest scan's.
+    delete (fixture.output as { packages: Record<string, unknown>[] }).packages[0]!.actDeliveryDt;
+    expect(parseFedExTrackingResponse(fixture, DELIVERED_NUMBER).last_update).toBe('2026-09-02T11:58:30+02:00');
+    // A clock without its offset names no instant.
+    (fixture.output as { packages: Record<string, unknown>[] }).packages[0]!.lastScanDateTime = '2026-09-02T11:58:30';
+    expect(parseFedExTrackingResponse(fixture, DELIVERED_NUMBER).last_update).toBeNull();
   });
 
   it('fills the latest scan-less status with compatible history captured earlier in this lookup', async () => {
