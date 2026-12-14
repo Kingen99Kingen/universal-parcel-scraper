@@ -354,6 +354,10 @@ describe('4PX result projection', () => {
     ['FPX_O_IR', 'Waybill generated for EM000000000001CA', 'pending', 'registered', 'carrier_map'],
     ['FPX_O_IR', 'The shipment item has arrived at the country of destination.', 'in_transit', 'in_transit', 'wording:language'],
     ['FPX_O_IRI', 'Picked up by shipping partner, usps awaiting item', 'in_transit', 'accepted', 'wording:language'],
+    // A US partner's pickup, arrival and departure for USPS under FPX_O_IRD, written before the flight: on the way.
+    ['FPX_O_IRD', 'Picked up by shipping partner', 'in_transit', 'in_transit', 'carrier_map'],
+    ['FPX_O_IRD', 'Arrived shipping partner facility', 'in_transit', 'in_transit', 'carrier_map'],
+    ['FPX_O_IRD', 'Departed shipping partner facility', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_O_IR', 'Order data transmitted', 'pending', 'registered', 'carrier_map'],
     // iMile's order and its hand-over to iMile's regional centre, which 4PX relays with and without a code.
     ['FPX_O_IR', 'Order Submited.', 'pending', 'registered', 'carrier_map'],
@@ -452,6 +456,8 @@ describe('4PX result projection', () => {
     // Landmark Global's own words for its parcel ready for transport and its arrival at a facility.
     expect(statusMap.stage('FPX_O_IR', 'shipment ready for transport')).toBe('in_transit');
     expect(statusMap.stage('FPX_O_IR', 'arrival at facilities')).toBe('in_transit');
+    expect(statusMap.stage('FPX_O_IRD', 'picked up by shipping partner')).toBe('in_transit');
+    expect(statusMap.stage('FPX_O_IRD', 'synthetic partner step')).toBeUndefined();
     expect(statusMap.stage(null, 'goods have been loaded')).toBe('in_transit');
     expect(statusMap.stage(null, 'shipment info received')).toBe('registered');
     expect(statusMap.stage(null, 'export customs clearance started')).toBe('in_transit');

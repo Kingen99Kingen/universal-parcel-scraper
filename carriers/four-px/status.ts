@@ -82,7 +82,8 @@ const COLISSIMO_LABEL = ['votre colissimo va bientôt nous être confié ! il es
   'votre colissimo va bient?t nous être confié ! il est en cours de préparation chez votre expéditeur.'];
 // These codes relay whatever step a partner reported, from a label to an
 // arrival in the destination country, so the wording decides the stage.
-const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
+// FPX_O_IRD, which no source documents, carries a US partner's scans for USPS.
+const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI', 'FPX_O_IRD']);
 // By `normalizeStatusWording` wording. A partner's label can name its own
 // waybill: "Waybill generated for …", as Emile words it, and its order data
 // the partner it went to: "Order information has been transmitted to DPD."
@@ -98,13 +99,17 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
 // beside Landmark's "Item is announced", and its "Your international parcel is ready to be handled by bpost", beside
 // Landmark's "Item is ready for transport". Others come in Landmark's own words, as bpost's map reads them: "Shipment
 // ready for transport", and "Arrival at facilities" between the flight's departure and its landing.
+// A US partner that hands parcels to USPS writes its pickup, arrival and departure under FPX_O_IRD while the parcel is
+// still at 4PX's facility, before the flight: on its way, not the parcel's acceptance, which 4PX's own pickup was.
 const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
   ['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
   ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
   ['shipping order created.', 'registered'], ['shipment information received', 'registered'],
   ['item deposited to local postal operator', 'registered'], ['your international parcel is ready to be handled by bpost', 'in_transit'],
-  ['shipment ready for transport', 'in_transit'], ['arrival at facilities', 'in_transit']]);
+  ['shipment ready for transport', 'in_transit'], ['arrival at facilities', 'in_transit'],
+  ['picked up by shipping partner', 'in_transit'], ['arrived shipping partner facility', 'in_transit'],
+  ['departed shipping partner facility', 'in_transit']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
   ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move and keeps the stage of the scan before it."],
