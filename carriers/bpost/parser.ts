@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
-import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { countryCode as countryOfName, firstOccurrence, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -178,7 +178,8 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     events.push({ ...(time ? { time } : { local_time: local }), description, ...(location ? { location } : {}),
       ...(stage ? { stage } : {}), ...(item.retourOrBackToSender === true ? { provider_leg: 'return' } : {}) });
   }
-  if (!events.length) throw new IndeterminateError('bpost', 'bpost returned no parcel history');
+  // bpost lists the parcel, as it does once the shipper's data arrives, without a scan yet.
+  if (!events.length) throw new NoHistoryError('bpost', 'bpost lists the parcel without a scan yet', { reason: 'listed' });
   // Landmark Global's announcement of a parcel from abroad can come with arrivals at the same minute, written with its
   // data while the parcel is still at the sender's end: they move nothing and name no place the parcel has been. The
   // minute is the feed's wall clock, which an arrival at a facility abroad keeps while the announcement reads it on

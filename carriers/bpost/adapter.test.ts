@@ -52,8 +52,11 @@ describe('bpost direct history', () => {
     for (const value of [{ error: 'NO_DATA_FOUND', items: [] }, { error: 'INVALID_POSTAL_CODE' }, { error: 'MAINTENANCE' }]) {
       expect(() => parseBpost(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     }
+  });
+
+  it('reads a listed parcel without a scan as held without history', () => {
     const empty = payload(); empty.items[0].events = [];
-    expect(() => parseBpost(empty, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseBpost(empty, NUMBER)).toThrowError(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate', reason: 'listed' }));
   });
 
   it.each(['2026-02-30', '2026-13-01', '', '01/04/2026'])('rejects invalid date %s without promoting earlier progress', (date) => {
