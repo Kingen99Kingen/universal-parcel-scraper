@@ -45,7 +45,9 @@ export class CorreosExpressTracker {
     };
     const lookup = async (lang: CorreosExpressLanguage, signal: AbortSignal, remainingMs: number): Promise<CorreosExpressRead> => {
       const pending = localizador(lang, signal, remainingMs);
-      const page = await this.form(number, lang, signal, remainingMs - Math.min(FEED_RESERVE_MS, remainingMs / 5));
+      // A form that fails leaves the step once the localizador has settled, so no request outlives the budget.
+      const page = await this.form(number, lang, signal, remainingMs - Math.min(FEED_RESERVE_MS, remainingMs / 5))
+        .catch(async (error: unknown) => { await pending; throw error; });
       const outcome = await pending;
       try {
         return readCorreosExpress(page, number, 'feed' in outcome ? outcome.feed : undefined);
