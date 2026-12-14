@@ -687,7 +687,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   UPU's copies at the destination's office of exchange show: they are read on the
   destination's single clock, else kept as wall clocks. So are its English copies whose
   place is in the destination, by the country's name or, on an item to the US or Canada, a
-  state or province. Its own lines for those scans, a processing centre in brackets
+  state or province. A row the destination post placed by its office in that post's own
+  script, such as Russian Post's "Москва 44", is read on that town's clock, as 17TRACK's and
+  Track123's copies are: on China's, a day's scan at midnight came hours before 17TRACK's copy
+  and both showed. Its own lines for those scans, a processing centre in brackets
   ("邮件到达处理中心【…】"), its trunk transit ("干线中转") or a clearance named by the country's
   code, keep China's clock: China Post's tracker gives them "+08:00". Its labels in Chinese show in English where China
   Post's map knows them, staged as the Chinese was, with their place left to the location,

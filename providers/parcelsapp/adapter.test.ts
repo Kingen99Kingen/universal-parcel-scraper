@@ -3846,6 +3846,20 @@ describe('ParcelsApp result parsing', () => {
     expect(parse('AU')).toEqual(['2026-08-26T08:19:00.000Z', 'wall 2026-08-25T13:26:00.000', '2026-08-25T04:44:00.000Z']);
   });
 
+  it("reads China Post's copies of rows the destination post placed by its office in its own script on that town's clock", () => {
+    const times = parseParcelsAppResponse({ carriers: ['China Post'], originCode: 'CN', destinationCode: 'KZ', states: [
+      { date: '2026-12-12T00:00:00Z', status: 'In transit', carrier: 0, location: 'Алматы 10' },
+      { date: '2026-12-05T00:00:00Z', status: 'In transit', carrier: 0, location: 'Москва 44' },
+      { date: '2026-11-25T22:24:59Z', status: 'Departure from processing center', carrier: 0, location: '阿拉木图' },
+    ] }, number, identity()).events?.map((scan) => [scan.time, scan.time_zone]);
+    // Kazpost's and Russian Post's day scans at midnight on their towns' clocks, as 17TRACK reads them; Almaty in Chinese is China Post's own.
+    expect(times).toEqual([
+      ['2026-12-11T19:00:00.000Z', 'Asia/Almaty'],
+      ['2026-12-04T21:00:00.000Z', 'Europe/Moscow'],
+      ['2026-11-25T14:24:59.000Z', 'Asia/Shanghai'],
+    ]);
+  });
+
   it("reads China Post's English copies of the destination post's scans by their place or their twin", () => {
     // UPU dates its scan at a US ZIP Code on that office's clock, and China Post's copy has its digits.
     const times = (destinationCode: string, carriers: string[], states: Record<string, unknown>[]) => parseParcelsAppResponse(

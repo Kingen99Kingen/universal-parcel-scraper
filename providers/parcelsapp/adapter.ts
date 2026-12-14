@@ -41,6 +41,7 @@ import { morningGlobalOffset, morningGlobalPlace } from '../../carriers/morning-
 import { OMNIPARCEL_DEFAULT_CLOCK, OMNIPARCEL_NUMBER } from '../../carriers/seko/clock.js';
 import { muserTown, muserTrailingPlace } from '../../carriers/muser/parser.js';
 import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
+import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
 import { chronopostDepotZone, chronopostRelayedPlace } from '../../carriers/chronopost/clock.js';
 import { correosDeMexicoForeignClock } from '../../carriers/correos-de-mexico/clock.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
@@ -2066,6 +2067,11 @@ function siteZone(payload: Record<string, unknown>, state: Record<string, unknow
   // A facility's clock, whatever the label: no other step applies to it.
   if (relaysFacilityClock(name)) return facilityZone(location);
   if (carrier === 'china-post' && inChina(location)) return CHINA_POST_ZONE;
+  // China Post's copy of a row the destination post placed by its office in that post's own script, such as Russian
+  // Post's "Москва 44": that town's clock, as 17TRACK's and Track123's copies are read. On China's, a day's scan at
+  // midnight in Almaty came three hours before 17TRACK's copy of it, and both showed.
+  const officeAbroad = carrier === 'china-post' ? chinaPostOfficeAbroadZone(location) : undefined;
+  if (officeAbroad) return officeAbroad;
   if (carrier === 'emirates-post' && UAE_PLACE.test(location)) return EMIRATES_POST_ZONE;
   // YunExpress's copies of Royal Mail's scans name Royal Mail's facility as Royal Mail does, "Example DO" or "Example
   // MC": on a parcel bound for the UK, a delivery office or a mail centre there, not a town in the Dominican Republic
