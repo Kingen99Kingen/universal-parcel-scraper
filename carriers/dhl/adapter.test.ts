@@ -419,6 +419,17 @@ describe('DHL public tracking normalization', () => {
       ['accepted', '2026-11-17'],
     ]);
     expect(parsed.events?.some((event) => event.time)).toBe(false);
+    // An English lookup names the day after "on".
+    const english = shipment();
+    const englishTimeline = english.sendungen[0]!.sendungsdetails.sendungsverlauf;
+    englishTimeline.status = 'The item was processed in the mail center.';
+    englishTimeline.datumAktuellerStatus = '2026-11-17T00:00:00+01:00';
+    englishTimeline.events = [
+      { datum: '2026-11-17T00:00:00+01:00', status: 'The item was posted on 17.11.2026.' },
+      { datum: '2026-11-17T00:00:00+01:00', status: 'The item was processed in the mail center.' },
+    ];
+    expect(parseDHLTrackingResponse(english, NUMBER).events?.map(({ time, local_time }) => time ?? local_time))
+      .toEqual(['2026-11-17', '2026-11-17']);
     // A history with clocks keeps them, a scan at midnight too, though a row names its day.
     timeline.events = [
       { datum: '2026-11-17T00:00:00+01:00', status: 'Die Sendung wurde im Paketzentrum bearbeitet.' },

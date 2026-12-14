@@ -194,7 +194,8 @@ how a consumer learns that DHL holds one behind a postcode.
   scans in one other country, or older than them on a parcel not bound there, keeps
   its wall clock too.
   Some histories DHL dates by the day alone: each row comes at midnight in Germany, and
-  rows name their day ("Die Sendung wurde am <day> ausgeliefert."). When a row at midnight
+  rows name their day ("Die Sendung wurde am <day> ausgeliefert.", in English "The item was
+  posted on <day>."). When a row at midnight
   names its own day, every row at midnight keeps its day alone (`local_time` without a
   time), so no midnight scan is shown.
   The delivery window (`zustellzeitfensterVon` to `…Bis`) keeps both clocks when

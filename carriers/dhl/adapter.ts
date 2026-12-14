@@ -159,11 +159,12 @@ function midnightDay(time: string): string | null {
 
 /**
  * Whether DHL dates the history by the day alone: a row at German midnight names that day in its
- * words, as "Die Sendung wurde am 18.11.2026 ausgeliefert." does.
+ * words, as "Die Sendung wurde am 18.11.2026 ausgeliefert." does, or in English "The item was
+ * posted on 17.11.2026.".
  */
 function datedByDay(scans: readonly { time: string; description: string }[]): boolean {
   return scans.some(({ time, description }) => {
-    const named = /\bam (\d{2})\.(\d{2})\.(\d{4})\b/.exec(description);
+    const named = /\b(?:am|on) (\d{2})\.(\d{2})\.(\d{4})\b/.exec(description);
     return named !== null && midnightDay(time) === `${named[3]}-${named[2]}-${named[1]}`;
   });
 }
