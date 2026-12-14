@@ -2748,6 +2748,11 @@ describe('ParcelsApp result parsing', () => {
       scan('2026-11-27T01:06:00Z', 'Arrived at linehaul office'),
     ])).toEqual(['2026-11-27T18:05:27.000Z', '2026-11-27T17:51:35.000Z', '2026-11-27T00:06:00.000Z']);
     expect(times('LV', [scan('2026-07-10T14:00:00Z', 'Delivered')])).toEqual(['2026-07-10T11:00:00.000Z']);
+    // So does one bound for Lithuania: on Vilnius's clock, its customs came an hour before AliExpress's own.
+    expect(times('LT', [
+      scan('2026-12-12T09:50:43Z', 'Leaving customs'),
+      scan('2026-12-11T12:30:20Z', 'Import clearance start'),
+    ])).toEqual(['2026-12-12T08:50:43.000Z', '2026-12-11T11:30:20.000Z']);
     // The local carrier's first scans, in Cainiao's words.
     expect(times('IT', [
       scan('2026-07-10T17:00:00Z', 'Package arrived at facility of the local delivery company'),
