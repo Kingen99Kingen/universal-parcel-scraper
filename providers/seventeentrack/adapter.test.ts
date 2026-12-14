@@ -1154,6 +1154,56 @@ describe('17TRACK result parsing', () => {
     expect(other.events?.[0]?.time).toBe('2026-10-22T14:35:00.000Z');
   });
 
+  it("reads PostNL's UTC records on UTC, Aramex's rows on their country's clock and SDH's American towns on their state's", () => {
+    const row = (offset: string, date: string, time: string, description: string, location: string, sub_status = 'InTransit_Other') => ({
+      time_iso: `${date}T${time}${offset}`, time_utc: null, time_raw: { date, time, timezone: null }, description, location, stage: null, sub_status });
+    const reply = (provider: Record<string, unknown>, events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider, events }] } } }] });
+    const clocks = (payload: Payload) => parse17TrackResponse(payload, number).events
+      ?.map((event) => [event.time ?? `local ${event.local_time}`, event.time_zone, event.time_zone_basis]);
+
+    // PostNL's customs stamps, wherever they are, and its label record without a place keep UTC; 17TRACK labels them with Amsterdam's offset.
+    expect(clocks(reply({ key: 14044, name: 'PostNL International Mail', country: 'NL' }, [
+      row('+01:00', '2026-11-03', '10:20:00', 'Item is cleared by customs', 'Netherlands'),
+      row('+01:00', '2026-11-02', '15:30:00', 'Pre-declaration of the item has been received by customs', ''),
+      row('+01:00', '2026-11-01', '09:10:00', 'The shipping label has been created', '', 'InfoReceived'),
+      // A record with a place, or another wording, keeps 17TRACK's reading.
+      row('+01:00', '2026-11-01', '08:10:00', 'The shipping label has been created', 'Sample City', 'InfoReceived'),
+    ]))).toEqual([
+      ['2026-11-03T10:20:00.000Z', undefined, undefined],
+      ['2026-11-02T15:30:00.000Z', undefined, undefined],
+      ['2026-11-01T09:10:00.000Z', undefined, undefined],
+      ['2026-11-01T07:10:00.000Z', undefined, undefined],
+    ]);
+
+    // Aramex's portal shows the same digits at the scan's place; 17TRACK labels them with the Emirates' +04:00.
+    expect(clocks(reply({ key: 100006, name: 'Aramex', country: 'SA' }, [
+      row('+04:00', '2026-11-20', '17:30:00', 'The shipment has been received at our Aramex origin office', 'ZA'),
+      row('+04:00', '2026-11-19', '10:00:00', 'Shipment collected from the shipper', 'Sample City, United Arab Emirates', 'InTransit_PickedUp'),
+      // A country on several clocks keeps 17TRACK's reading.
+      row('+04:00', '2026-11-18', '09:00:00', 'Shipper generated a new shipment label', 'AU', 'InfoReceived'),
+    ]))).toEqual([
+      ['2026-11-20T15:30:00.000Z', 'Africa/Johannesburg', 'place'],
+      ['2026-11-19T06:00:00.000Z', 'Asia/Dubai', 'place'],
+      ['2026-11-18T05:00:00.000Z', undefined, undefined],
+    ]);
+
+    // SDH relays SpeedX's label at its town, on that town's clock, under the platform's +08:00.
+    expect(clocks(reply({ key: 190744, name: 'SDH', country: 'CN' }, [
+      row('+08:00', '2026-11-25', '04:10:00', 'arrived at airport of destination', 'JFK'),
+      row('+08:00', '2026-11-22', '07:20:00', 'Cargo leaving the operation center', 'CHINA'),
+      row('+08:00', '2026-11-21', '15:40:00', 'Shipping Label Created', 'Example City, NJ 7001', 'InfoReceived'),
+    ]))).toEqual([
+      ['2026-11-24T20:10:00.000Z', undefined, undefined],
+      ['2026-11-21T23:20:00.000Z', undefined, undefined],
+      ['2026-11-21T20:40:00.000Z', 'America/New_York', 'place'],
+    ]);
+    // Another carrier's row at an American town keeps 17TRACK's reading.
+    expect(clocks(reply({ key: 100999, name: 'Example', country: 'CN' }, [
+      row('+08:00', '2026-11-21', '15:40:00', 'Shipping Label Created', 'Example City, NJ 7001', 'InfoReceived'),
+    ]))?.[0]?.[0]).toBe('2026-11-21T07:40:00.000Z');
+  });
+
   it('reads DAI Post\'s scans on their country\'s clock, not on the one offset 17TRACK gives the parcel', () => {
     // Public shape: every scan stamped with one offset, the scan's local clock in time_raw, its town and country code.
     const row = (date: string, time: string, location: string, description = 'Parcel arrived in trans-shipment country.') => ({

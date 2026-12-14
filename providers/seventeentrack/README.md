@@ -212,6 +212,21 @@ carrier.
   in a country abroad is read on that country's clock, as the
   [Correios adapter](../../carriers/correios-br/README.md) reads those rows, and keeps its wall
   clock in a country of several. Correios's own rows keep 17TRACK's reading.
+- PostNL's legs (carrier keys 14041 and 14044) label PostNL's digits with Amsterdam's offset.
+  PostNL keeps its customs stamps, and its label record without a place, on UTC, as Ship24,
+  ParcelsApp and Postal Ninja read their copies ([clock.ts](../../carriers/spring-gds/clock.ts)):
+  read on Amsterdam's clock, a customs clearance came an hour before PostNL's own row. Those rows
+  are read on UTC.
+- Aramex's leg (carrier key 100006) shows the digits Aramex's portal shows at the scan's place,
+  and 17TRACK labels them all with the Emirates' `+04:00`: so read, a collection in South Africa
+  came two hours before its local time. A row placed in a country on one clock is read on that
+  clock, as the [Aramex adapter](../../carriers/aramex/README.md) keeps the portal's local times;
+  any other keeps 17TRACK's reading.
+- Lightning Monkey's leg (carrier key 190744, SDH) dates the platform's rows on Beijing's clock
+  under `+08:00`, those at an American airport too, and relays the delivering carrier's label at
+  its town ("Example City, NJ 7001") on that town's clock: so read, SpeedX's label came thirteen
+  hours before SpeedX's own. A row placed at an American town with its state is read on the
+  state's clock.
 - Asendia USA (carrier key 100016) relays A1's tracking, which dates every scan in UTC,
   partners' scans too, and 17TRACK labels those digits with US Eastern time. A Swiss Post
   scan at 18:20 `+02:00` is A1's 16:20, which 17TRACK showed as 16:20 `-04:00` (checked

@@ -44,6 +44,7 @@ import {
 } from '../../carriers/huahan/clock.js';
 import { placedInIndia } from '../../carriers/shiprocket/clock.js';
 import { koreanLeg, officeCountry } from '../../carriers/korea-post/clock.js';
+import { POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
 import { uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
 import { ytoRelayedWording } from '../../carriers/yto/wording.js';
@@ -496,6 +497,38 @@ const CORREIOS_BRAZIL = 2151;
 function correiosAbroadZone(location: string): string | null | undefined {
   const country = countryCode(location);
   return country && country !== 'BR' ? countryTimeZone(country) : undefined;
+}
+
+/**
+ * 17TRACK's carriers 14041 and 14044, PostNL and PostNL International Mail, show PostNL's digits and label them
+ * with Amsterdam's offset. PostNL keeps its label record without a place and its customs stamps on UTC, as the
+ * other providers' copies read them (carriers/spring-gds/clock.ts): read on Amsterdam's clock, a customs
+ * clearance came an hour before PostNL's own row. Those rows are read on UTC.
+ */
+const POSTNL_KEYS = new Set<unknown>([14041, 14044]);
+function postnlUtcRecord(raw: Record<string, unknown>): boolean {
+  const wording = text(raw.description).trim();
+  return POSTNL_CUSTOMS_STAMP.test(wording) || (!text(raw.location).trim() && POSTNL_UTC_RECORD.test(wording));
+}
+
+/**
+ * 17TRACK's carrier 100006, Aramex, shows the digits Aramex's portal shows at the scan's place, its local wall
+ * clock, and labels them all with the Emirates' +04:00: so read, a collection in South Africa came two hours
+ * before its local time. A row placed in a country on one clock is read on that clock, as Aramex's adapter keeps
+ * the portal's local times; any other keeps 17TRACK's reading.
+ */
+const ARAMEX = 100006;
+
+/**
+ * 17TRACK's carrier 190744, Lightning Monkey (SDH Express), shows the platform's rows on Beijing's clock, those
+ * at an American airport too, and labels them +08:00. A row it relays from the delivering carrier at a town with
+ * its state ("Example City, NJ 7001") keeps that town's wall clock: read on Beijing's, SpeedX's label came
+ * thirteen hours before SpeedX's own. Such a row is read on its state's clock.
+ */
+const SDH_EXPRESS = 190744;
+const US_TOWN = /^[^,]+,\s*[A-Z]{2}(?:\s+\d{3,5}(?:-\d{4})?)?$/;
+function sdhTownZone(location: string): string | null {
+  return US_TOWN.test(location.trim()) ? uspsScanZone(location.trim()) : null;
 }
 
 /** The recipient's or the sender's country, the only field of the address read. */
@@ -983,6 +1016,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const anjunExpress = reported.key === ANJUN_EXPRESS;
     const neighbourExpress = reported.key === NEIGHBOUR_EXPRESS;
     const correiosBr = reported.key === CORREIOS_BRAZIL;
+    const postnl = POSTNL_KEYS.has(reported.key);
+    const aramex = reported.key === ARAMEX;
+    const sdh = reported.key === SDH_EXPRESS;
     const correos = reported.key === CORREOS_SPAIN;
     const mexico = reported.key === MEXICO_POST;
     // An item on its way to Colombia, as Correos de México's adapter tells 4-72's offices by their codes.
@@ -1036,6 +1072,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const mexican = mexico ? mexicoPostClock(raw, colombianRoute) : undefined;
       // Correios Brazil's copy of the sending post's scan abroad: that country's clock, or null for its wall clock.
       const sending = correiosBr ? correiosAbroadZone(text(raw.location)) : undefined;
+      // PostNL's UTC record, Aramex's row in a country on one clock, or the delivering carrier's row SDH relays at an American town.
+      const postnlUtc = postnl && postnlUtcRecord(raw);
+      const aramexZone = aramex ? countryTimeZone(locationCountry(raw.location)) : null;
+      const sdhTown = sdh ? sdhTownZone(text(raw.location)) : null;
       // A local carrier's scan abroad that Juxi Express or HuaHan relays: its place's clock, or null for its wall clock alone.
       // A partner's row HuaHan relays without a place on the partner's clock, as HuaHan's adapter reads it: CTT Express's notice.
       const huahanPartner = huahan && !text(raw.location).trim() ? huahanPartnerZone(text(raw.description)) : null;
@@ -1065,9 +1105,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const site = named ?? intake;
       // A facility's clock, CTT's, A1's UTC, NZ Post's, Poland Post's, FIC's partner's, Correos de El Salvador's, Correos de Chile's, Anjun Express's, Neighbour Express's, Shiprocket's, DAI Post's, Quick Rabbit's, Juxi Express's partner's abroad or an origin post's, on which 17TRACK puts one offset for the whole parcel.
       // Correios Brazil's copy of the sending post's scan, which 17TRACK labels with Brasília's offset, and Correos de México's at the tracker's digits.
+      // PostNL's UTC records, Aramex's rows and the delivering carrier's rows SDH relays, which 17TRACK labels with its carrier's offset.
       const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || postOffice !== undefined || own || chile
         || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || sent !== undefined || sending !== undefined || mexican !== undefined
-        || copied !== undefined || japanCountry !== undefined || korean !== undefined;
+        || copied !== undefined || japanCountry !== undefined || korean !== undefined || postnlUtc || aramexZone || sdhTown;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
       // A destination post's copy of the origin post's scan keeps that post's digits under whatever offset labels them, its own included.
@@ -1082,7 +1123,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
         : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
-        : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? at(inbound, 'destination') : utc ? at('UTC', 'carrier')
+        : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? at(inbound, 'destination') : utc || postnlUtc ? at('UTC', 'carrier')
+        : aramexZone ? at(aramexZone, 'place') : sdhTown ? at(sdhTown, 'place')
         : polish ? at(polish, left ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
         : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier')
         : chile ? at(facilityZone(text(raw.location)), 'place') ?? at('America/Santiago', 'carrier')
