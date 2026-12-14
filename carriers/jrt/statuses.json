@@ -651,6 +651,14 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Customs inspection, waiting for release",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The destination's customs inspecting the goods, days after the clearance started: the parcel waits in customs for its release."
+    },
+    {
       "wording": "Customs clearance completed",
       "language": "en",
       "stage": "in_transit",
