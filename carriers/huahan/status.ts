@@ -173,6 +173,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['in transito, la spedizione è in transito', 'in_transit'],
   // Deutsche Post's letter centre processing the item after the hand-off, under IA.
   ['die sendung wurde im briefzentrum bearbeitet.', 'in_transit'],
+  // Colissimo's logistics platforms and its local sorting site after the hand-off, under IA, each beside Colissimo's own
+  // copy of the scan.
+  ['votre colis est en transit sur nos plateformes logistiques.', 'in_transit'],
+  ['votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit'],
   // The last mile planning the parcel on a courier's round, relayed without a code before the courier takes it out, in DHL
   // eCommerce's words, which its own map reads as transit.
   ['delivery planned in the route of the courier', 'in_transit'],

@@ -492,6 +492,11 @@ describe('HuaHan status map', () => {
       expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'IA', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
       expect(huahanStage('IA', description)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
+    // Colissimo's logistics platforms and local sorting site under IA, after the hand-off on the French line.
+    for (const description of ['Votre colis est en transit sur nos plateformes logistiques.',
+      'Votre Colissimo est en cours de traitement sur le site de tri local.']) {
+      expect(huahanStage('IA', description), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
     // DPD's depot scans under CA are read by their words, like IA's.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'CA', description: 'In Transit, Scanned By DPD At parcel delivery centre.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
