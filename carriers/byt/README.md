@@ -54,6 +54,11 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
 The not-found reply comes from the platform's shared tracking page, not from a live lookup of an
 unknown BYT number.
 
+Only the warehouse rows are written as they happen. BYT writes the rest in batches, often a day or more
+after their own clocks (the creation time the interface gives each row), the order's information row
+included, so a parcel can show nothing past the warehouse for days and then several earlier steps at once.
+Such rows are scans, not rows written ahead, and are read from the first lookup after BYT writes them.
+
 ## Numbers
 
 BYT's waybills are BYT and fourteen digits. The prefix is the forwarder's name and no other
