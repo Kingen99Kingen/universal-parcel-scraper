@@ -404,6 +404,26 @@ describe('Huaya Express tracking adapter', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
   });
 
+  it("reads CTT Express's notice of the parcel in international transit to it as registered, in transit after Huaya's receipt", () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const transit = 'En tránsito internacional. Pendiente de recepción en CTT Express';
+    record.consigneeCountry = 'ES';
+    record.trackDetails = [
+      { ...template, track_date: '2026-12-09 02:00:16', track_createdate: '2026-12-09 09:00:16', track_content: transit, track_location: 'ES', track_kind: '' },
+      { ...template, track_date: '2026-12-08 19:18:29', track_createdate: '2026-12-08 19:18:29', track_content: '到达收货点', track_location: '广州', track_kind: 'ARRIVAL' },
+    ];
+    const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-10T00:00:00Z'))!;
+    expect(result.events!.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      [transit, 'registered', 'carrier_map'], ['到达收货点', 'accepted', 'carrier_map'],
+    ]);
+    // Its Spanish wall clock dated, as the adapter's run does first, it is no step back.
+    expect(readLateRegistrations(dateLocalClocks('huaya-express', result)))
+      .toMatchObject({ current_stage: 'in_transit', events: [{ stage: 'in_transit', stage_source: 'carrier_map' }, {}] });
+    expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: transit })).toEqual({ kind: 'mapped', stage: 'registered' });
+  });
+
   it('holds back a row dated after the lookup', () => {
     const result = parseHuayaTrack(fixture('track'), NUMBER, Date.parse('2026-03-10T00:00:00Z'))!;
     expect(result).toMatchObject({ last_status_text: 'Customs import clearance completed, awaiting pickup by local carrier' });
