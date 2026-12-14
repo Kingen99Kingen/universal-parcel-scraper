@@ -25,6 +25,13 @@ const DAY = /^\d{2}\/\d{2}\/\d{4}$/;
 const TIME = /^\d{2}:\d{2}(?::\d{2})?$/;
 // Abroad, a scan names the country and marks it as abroad, "(Yurt Disi)".
 const ABROAD = /\(\s*yurt\s*d[ıi][şs][ıi]\s*\)/giu;
+const ABROAD_MARK = /\(\s*yurt\s*d[ıi][şs][ıi]\s*\)/iu;
+/**
+ * PTT's app gives a foreign post's scan three hours after that post's wall clock: it reads the wall clock as UTC, as
+ * PTT sends its own scans to the postal union, and gives it on Turkey's clock (UTC+3 all year). Kazpost's own copies
+ * of five of its scans came three hours earlier, at the wall clock PTT's website gives them.
+ */
+const TURKEY_HOURS = 3;
 
 /**
  * PTT's barcodes: a PTT Kargo `KP` number, a thirteen-digit barcode or an
@@ -44,6 +51,11 @@ function wallClock(date: string, clock: string): string | null {
   // UTC only checks the calendar fields. No offset is assigned.
   const parsed = DateTime.fromFormat(`${day} ${time.length === 5 ? `${time}:00` : time}`, 'dd/MM/yyyy HH:mm:ss', { zone: 'UTC' });
   return parsed.isValid ? parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
+}
+
+/** A foreign post's scan at that post's wall clock, from the app's reading of it on Turkey's clock. */
+function foreignWall(time: string): string {
+  return DateTime.fromISO(time, { zone: 'UTC' }).minus({ hours: TURKEY_HOURS }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
 /** The scan's whole wording. A delivery names, after a slash, who signed for the item, masked with asterisks. */
@@ -113,7 +125,8 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   const seen = new Set<string>();
   rows.forEach((row, index) => {
     if (!isRecord(row) || typeof row.ISLEM !== 'string') throw new SchemaError(PROVIDER, 'PTT returned an invalid movement');
-    const time = wallClock(clean(row.ITARIH, 16), clean(row.ISAAT, 16));
+    const wall = wallClock(clean(row.ITARIH, 16), clean(row.ISAAT, 16));
+    const time = wall && typeof row.IMERK === 'string' && ABROAD_MARK.test(row.IMERK) ? foreignWall(wall) : wall;
     const description = wording(row.ISLEM);
     const staged = stageWording(description);
     if (!time || !staged) throw new SchemaError(PROVIDER, 'PTT returned a movement without a clock or wording');

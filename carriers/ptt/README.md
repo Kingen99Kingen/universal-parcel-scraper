@@ -53,9 +53,11 @@ the office, and the label printed for it, "Talimat Etiketi Üretildi", move noth
 office taking the item out of its store beside its wait there, "Depodan Gönderi Çıkartıldı": each
 keeps the stage of the scan before it, which sets the parcel's.
 
-Scan clocks carry no offset and are kept as local times. Domestic scans are on Turkish time;
-the events a foreign post relays for an item sent abroad are on that post's clock and name the
-country instead of an office.
+Scan clocks carry no offset and are kept as local times. Domestic scans are on Turkish time.
+The events a foreign post relays for an item sent abroad name the country instead of an office,
+and the app gives them three hours after that post's wall clock: it reads the wall clock as UTC,
+as PTT sends its own scans to the postal union, and gives it on Turkey's clock. Kazpost's own
+copies of its scans and PTT's website give the wall clock, which the adapter keeps.
 
 The pickup point is the office named by "PTT İŞYERİNDE", where an item waits after a failed
 delivery, while it waits there or once it was collected there. An office holding an item nobody

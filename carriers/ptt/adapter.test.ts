@@ -118,18 +118,20 @@ describe('PTT tracking adapter', () => {
       .toMatchObject({ current_stage: 'returned', last_status_text: 'İADE Tanınmıyor' });
   });
 
-  it('keeps a foreign post’s relayed events on their own clocks and names the country without an offset', () => {
+  it('keeps a foreign post’s relayed events on their own clocks, three hours before the app gives them, and names the country without an offset', () => {
     const result = parsePtt(fixture('abroad'), ABROAD);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-04-08T11:32:00',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-04-08T08:32:00',
       weight_kg: 0.076 });
-    expect(rows(result).slice(0, 6)).toEqual([
-      ['2026-04-08T11:32:00', 'Gonderi teslim edildi (Gelen) TESLİM EDİLDİ', 'Examplestan', 'delivered'],
-      ['2026-04-08T11:27:00', 'Teslim girisiminde bulunuldu veya Teslim edilemedi (Gelen) TESLİM EDİLEMEDİ', 'Examplestan', 'failed_attempt'],
-      ['2026-04-08T06:53:00', 'Gonderi teslim merkezinde alindi (Gelen) TRANSFER SÜRECİNDE Gonderi teslim merkezinde alindi', 'Examplestan',
+    expect(rows(result).slice(0, 7)).toEqual([
+      ['2026-04-08T08:32:00', 'Gonderi teslim edildi (Gelen) TESLİM EDİLDİ', 'Examplestan', 'delivered'],
+      ['2026-04-08T08:27:00', 'Teslim girisiminde bulunuldu veya Teslim edilemedi (Gelen) TESLİM EDİLEMEDİ', 'Examplestan', 'failed_attempt'],
+      ['2026-04-08T03:53:00', 'Gonderi teslim merkezinde alindi (Gelen) TRANSFER SÜRECİNDE Gonderi teslim merkezinde alindi', 'Examplestan',
         'in_transit'],
-      ['2026-04-06T22:08:00', 'Gonderi gumrukten çıktı (Gelen) TRANSFER SÜRECİNDE Gönderi gümrükten çıktı', 'Examplestan', 'in_transit'],
-      ['2026-04-06T21:57:00', 'Gonderi gumruge sevk edildi (Gelen) TRANSFER SÜRECİNDE Gönderi Gümrüğe Sevk Edildi', 'Examplestan', 'customs'],
-      ['2026-04-02T10:18:00', 'Gönderi Yurt Içi Merkezine Sevk Edildi TRANSFER SÜRECİNDE Yurticinde sevk edildi', 'Examplestan', 'in_transit'],
+      ['2026-04-06T19:08:00', 'Gonderi gumrukten çıktı (Gelen) TRANSFER SÜRECİNDE Gönderi gümrükten çıktı', 'Examplestan', 'in_transit'],
+      ['2026-04-06T18:57:00', 'Gonderi gumruge sevk edildi (Gelen) TRANSFER SÜRECİNDE Gönderi Gümrüğe Sevk Edildi', 'Examplestan', 'customs'],
+      ['2026-04-02T07:18:00', 'Gönderi Yurt Içi Merkezine Sevk Edildi TRANSFER SÜRECİNDE Yurticinde sevk edildi', 'Examplestan', 'in_transit'],
+      // PTT's own scans keep the app's clock.
+      ['2026-03-30T14:00:03', 'TRANSFER SÜRECİNDE Yurtdışına Sevk Edildi', 'DEMO ULUSLARARASI PKİM DEMOİL-LİMAN', 'in_transit'],
     ]);
   });
 
