@@ -1367,6 +1367,7 @@ describe('classifyWording', () => {
       ['The item is expected to be delivered today', 'out_for_delivery'],
       ['The parcel is expected to be delivered during the day.', 'out_for_delivery'],
       ['Consegna prevista nel corso della giornata odierna', 'out_for_delivery'],
+      ['Left the hub', 'in_transit'], ['Delivery booked in', 'in_transit'], ['Missing item found——Urging the carrier to process the goods', 'in_transit'],
       ['Sender advised item dropped off at parcel locker', 'accepted'], ['Sender dropped off an item at Parcel Locker', 'accepted'], ['Dropped off at Postbox', 'accepted'],
       ['The shipment has been taken over by one of our operators at the post office.', 'accepted'],
       ['The shipment has been taken over at the post office point', 'accepted'],
