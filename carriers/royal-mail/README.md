@@ -154,7 +154,9 @@ such a browser. It needs a display, which can be a virtual one such as `xvfb-run
 `ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT` names a second worker whose Chrome has a window. Each
 lookup's first read picks one worker, the headed one for `ROYAL_MAIL_BROWSER_HEADED_PERCENT`
 percent of lookups (50 by default), and its retry reads on the other: the edge refuses one
-browser's sessions in runs, through which a retry on the same browser seldom gets. Step
+browser's sessions in runs, through which a retry on the same browser seldom gets. A lookup
+skips that retry while the edge refused the other worker's last three reads within ten minutes:
+the edge then refuses the address both workers share, and a retry seldom gets through. Step
 telemetry names each read's window and attempt. Removing the variable returns every lookup to
 the first worker.
 

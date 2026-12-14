@@ -26,6 +26,12 @@ const BROWSER_TIMEOUT_MS = 30_000;
 const SOLVING_TIMEOUT_MS = 50_000;
 // A fresh consent flow and the separate history request need time to complete.
 const BROWSER_RETRY_MIN_MS = 15_000;
+// The edge refusing a worker's last three reads within ten minutes refuses the address both workers share, not one
+// browser: a retry on that worker then seldom gets through, and each one holds the lookup for another read.
+const REFUSAL_RUN_READS = 3;
+const REFUSAL_RUN_MS = 10 * 60_000;
+
+type BrowserWindow = 'headed' | 'headless';
 const MAX_CAPTURED = 20;
 
 export interface RoyalMailTrackerOptions {
@@ -65,6 +71,8 @@ export class RoyalMailTracker {
   readonly #headedBrowserWsEndpoint: string | null;
   readonly #headedShare: number;
   readonly #captchaVision: RoyalMailCaptchaOptions | undefined;
+  /** Each worker's latest reads, across lookups: when each ended and whether the edge refused it. */
+  readonly #recentReads: Record<BrowserWindow, { at: number; refused: boolean }[]> = { headed: [], headless: [] };
 
   constructor(options: RoyalMailTrackerOptions = {}) {
     if (options.timeoutMs !== undefined && (!Number.isFinite(options.timeoutMs) || options.timeoutMs <= 0)) {
@@ -95,9 +103,9 @@ export class RoyalMailTracker {
         ? { options: this.#captchaVision, attempt: { used: false, solving: false }, plainMs: plainLeft } : undefined;
       // With two workers the first read draws one, and the retry reads on the other: the edge refuses one
       // browser's sessions in runs, and a retry on the same browser seldom gets through one.
-      const firstWindow = this.#headedBrowserWsEndpoint === null ? undefined
+      const firstWindow: BrowserWindow | undefined = this.#headedBrowserWsEndpoint === null ? undefined
         : Math.random() < this.#headedShare ? 'headed' : 'headless';
-      const windowOf = (step: string) => firstWindow === undefined || step !== 'retry' ? firstWindow
+      const windowOf = (step: string): BrowserWindow | undefined => firstWindow === undefined || step !== 'retry' ? firstWindow
         : firstWindow === 'headed' ? 'headless' : 'headed';
       const endpointOf = (step: string) => windowOf(step) === 'headed' ? this.#headedBrowserWsEndpoint : this.#browserWsEndpoint;
       // One solving attempt per lookup, in the first context whose task it can read: a fresh
@@ -125,7 +133,14 @@ export class RoyalMailTracker {
       let history = false;
       let partial = false;
       const run = (id: string) => async (step: { remainingMs: number; signal: AbortSignal }) => {
-        const result = await read(step, id);
+        let result: CarrierResult;
+        try {
+          result = await read(step, id);
+        } catch (error) {
+          if (!step.signal.aborted) this.#noteRead(windowOf(id), error instanceof ChallengeError && error.reason === 'edge_refused');
+          throw error;
+        }
+        this.#noteRead(windowOf(id), false);
         history = Boolean(result.events?.some(event => event.time || event.local_time));
         partial = result.history_truncated === true || result.summary_only === true;
         return result;
@@ -147,7 +162,7 @@ export class RoyalMailTracker {
         // recover an intermittent edge refusal without retaining issued tokens.
         { id: 'retry', run: run('retry'), recovers: error => error instanceof ChallengeError
           && error.reason !== 'captcha_refused' && error.reason !== 'captcha_blocked'
-          && plainLeft() >= BROWSER_RETRY_MIN_MS },
+          && plainLeft() >= BROWSER_RETRY_MIN_MS && !this.#refusing(windowOf('retry')) },
       ]);
     }
     // The legacy service remains available through explicit tracker instances.
@@ -255,6 +270,21 @@ export class RoyalMailTracker {
       throw new ChallengeError('Royal Mail', 'Royal Mail challenged the browser tracking session', { cause: captureError });
     }
     throw new TransportError('Royal Mail', 'TRAWL did not capture the Royal Mail tracking response', { cause: captureError });
+  }
+
+  #noteRead(window: BrowserWindow | undefined, refused: boolean): void {
+    if (!window) return;
+    const reads = this.#recentReads[window];
+    reads.push({ at: Date.now(), refused });
+    if (reads.length > REFUSAL_RUN_READS) reads.shift();
+  }
+
+  /** Whether the edge refused the worker's last reads in a run; a lone worker, which names no window, never is. */
+  #refusing(window: BrowserWindow | undefined): boolean {
+    if (!window) return false;
+    const reads = this.#recentReads[window];
+    const now = Date.now();
+    return reads.length === REFUSAL_RUN_READS && reads.every(read => read.refused && now - read.at <= REFUSAL_RUN_MS);
   }
 
   #structuredResult(number: string, payload: unknown): CarrierResult {

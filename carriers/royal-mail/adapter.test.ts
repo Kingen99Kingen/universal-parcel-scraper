@@ -1070,6 +1070,38 @@ describe('Royal Mail lookup steps', () => {
     ]);
   });
 
+  it('skips the retry on the other service while the edge refused its last three reads within ten minutes', async () => {
+    let now = Date.parse('2026-12-14T00:00:00Z');
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const refused = new ChallengeError('Royal Mail', "Royal Mail's edge refused the tracking request", { reason: 'edge_refused' });
+    const result = parseRoyalMailTrackingResponse(DELIVERED, DELIVERED_NUMBER);
+    const step = vi.fn();
+    const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: { step, lookup: vi.fn() },
+      env: { ROYAL_MAIL_BROWSER_WS_ENDPOINT: 'ws://browser.invalid/synthetic-headless',
+        ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT: 'ws://browser.invalid/synthetic-headed' } });
+    // Three lookups start on the headless service and retry on the headed one, all refused.
+    vi.spyOn(Math, 'random').mockReturnValueOnce(0.7).mockReturnValueOnce(0.7).mockReturnValueOnce(0.7)
+      .mockReturnValueOnce(0.2).mockReturnValueOnce(0.2);
+    vi.mocked(fetchRoyalMailInBrowser).mockRejectedValueOnce(refused).mockRejectedValueOnce(refused)
+      .mockRejectedValueOnce(refused).mockRejectedValueOnce(refused).mockRejectedValueOnce(refused).mockRejectedValueOnce(refused)
+      .mockRejectedValueOnce(refused).mockRejectedValueOnce(refused).mockResolvedValueOnce(result);
+    for (let lookup = 0; lookup < 3; lookup++) {
+      now += 60_000;
+      await expect(instance.track({ number: DELIVERED_NUMBER })).rejects.toBe(refused);
+    }
+    // The headless service's last three reads were refused: a lookup the headed one refuses ends there.
+    now += 60_000;
+    await expect(instance.track({ number: DELIVERED_NUMBER })).rejects.toBe(refused);
+    expect(fetchRoyalMailInBrowser).toHaveBeenCalledTimes(7);
+    // Ten minutes after the last of them, the retry reads on the headless service again.
+    now += 10 * 60_000;
+    await expect(instance.track({ number: DELIVERED_NUMBER })).resolves.toBe(result);
+    expect(vi.mocked(fetchRoyalMailInBrowser).mock.calls.slice(6).map(call => call[6])).toEqual([
+      'ws://browser.invalid/synthetic-headed', 'ws://browser.invalid/synthetic-headed', 'ws://browser.invalid/synthetic-headless']);
+    expect(step.mock.calls.slice(6).map(([record]) => [record.step, record.outcome, record.browserWindow])).toEqual([
+      ['browser', 'challenge', 'headed'], ['browser', 'challenge', 'headed'], ['retry', 'ok', 'headless']]);
+  });
+
   it('names no window and reads only the first service without a headed one', async () => {
     const step = vi.fn();
     vi.mocked(fetchRoyalMailInBrowser).mockResolvedValueOnce(parseRoyalMailTrackingResponse(DELIVERED, DELIVERED_NUMBER));
