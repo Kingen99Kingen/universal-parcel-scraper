@@ -7021,6 +7021,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'bla-kurer': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'brink-transport': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'em-distribusjon': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
+  hipobuy: 'The link opens the buyer\'s parcel list on hipobuy.com, which lists parcels only after a sign-in and takes no number.',
   'hadeland-bud': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'hurtig-gutta': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'hss-transport': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
