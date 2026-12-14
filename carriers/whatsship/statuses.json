@@ -494,6 +494,14 @@
       "firstSeen": "2026-12-11",
       "note": "The flight to the destination airport, hours after the hand-over."
     },
+    {
+      "wording": "Arrived at destination airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The same line's arrival at the destination airport, days after that flight, before the import clearance."
+    },
     {"code": "OTHER", "wording": "Sender goods issue", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender dispatching the parcel to the origin facility, hours before the facility's first scan."},
     {"code": "OTHER", "wording": "The booking of the delivery is completed.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sender's booking of the parcel's delivery to the origin facility, before the facility's first scan."},
     {"code": "INBOUND_CCA", "wording": "Arrived at the warehouse of Customs Broker", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs broker's warehouse taking the parcel in after the landing, an hour before the clearance starts."},

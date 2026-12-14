@@ -101,12 +101,13 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['barcode scanning', 'accepted'],
   ['packaged', 'in_transit'],
   // The same line's forecast before them, then its departure scan, its export clearance done, the hand-over to the
-  // airline and the flight to the destination airport.
+  // airline, the flight to the destination airport and its arrival there.
   ['forecast has been received', 'registered'],
   ['leaving scan', 'in_transit'],
   ['export customs declaration completed', 'in_transit'],
   ['hand over to airline', 'in_transit'],
   ['next stop, airport of destination', 'in_transit'],
+  ['arrived at destination airport', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The place a row of the feed numbered G26 and 950 names in brackets before its wording.
