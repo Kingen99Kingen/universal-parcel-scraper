@@ -466,7 +466,7 @@ describe('SXW Express tracking adapter', () => {
 it.each([
   'Item Flight departure', 'Initial landing', 'Connecting flights flight takeoff', 'Item Flight landing',
   'HKG-Notification of arrival from SZX', 'The goods have been picked up abroad', 'Released From Import Customs',
-  'Shipment in transit to DHL', '【iMile Sample DC Center】Received.', '【iMile Sample DC Center】Shipment dispatched.', '【SMP Z】Arrived.',
+  'Shipment in transit to DHL', 'The shipment is in transit to DHL.', '【iMile Sample DC Center】Received.', '【iMile Sample DC Center】Shipment dispatched.', '【SMP Z】Arrived.',
   'Delivered to Hub', 'Package is received by J&T', 'Package is departing from 【Drop Point Sample Town 001】',
   'Package is arrived to 【Transit Center Sample_Gateway】',
   'Your parcel is currently in transit between our Example and EXA depots.', 'International inbound accepted', 'Your parcel has cleared customs.',
