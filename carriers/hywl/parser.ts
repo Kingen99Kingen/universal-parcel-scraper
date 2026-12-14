@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -56,14 +57,6 @@ export function hywlPlace(raw: string): string {
     if (digit > 0 && /[A-Za-z]$/.test(kept)) kept = kept.replace(/[A-Za-z]+$/, '');
     return clean(kept.replace(/[\s\-–/(]+$/, ''), 100);
   }).filter(Boolean).join(', ');
-}
-
-// Who signed for a delivered row, at its end: "签收人：样本", "signed by Sample Person".
-const SIGNATORY = /(?:签收人|signed (?:for )?by|signatory)\s*[:：]?\s*([^,，;；]+?)\s*$/i;
-
-/** Who a delivered row's wording says signed for the parcel. */
-export function hywlSignedBy(wording: string): string {
-  return clean(SIGNATORY.exec(wording)?.[1] ?? '', 120);
 }
 
 /**
@@ -125,7 +118,8 @@ function projectRow(row: unknown, readAt: number): { key: string; clock: string;
  * that number must be the one asked. Rows come oldest first; they are returned
  * newest first by their wall clocks, which all carry the same label. The
  * summary status, its update time and the origin are not read: rows held back
- * can be ahead of them.
+ * can be ahead of them. The delivery round and the delivery are the plan's,
+ * held back as written ahead (`withoutPlannedDelivery`).
  */
 export function parseHywl(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeHywlNumber(raw);
@@ -154,14 +148,14 @@ export function parseHywl(payload: unknown, raw: string, readAt = Date.now()): C
   // Oldest first in the reply; a stable sort keeps the order of rows on one clock.
   const sorted = events.map((scan, index) => ({ ...scan, index }))
     .sort((a, b) => (a.clock === b.clock ? b.index - a.index : a.clock < b.clock ? 1 : -1));
-  const newestFirst = sorted.map(({ event }) => event);
   const address = sorted.find(({ addressed }) => addressed)?.addressed;
+  const { scans: newestFirst, ahead } = withoutPlannedDelivery(sorted.map(({ event }) => event));
 
-  const newest = newestFirst[0]!;
+  const newest = newestFirst[0];
+  if (!newest) throw onlyPlannedDelivery(PROVIDER, PROVIDER, ahead!);
   const current = newestFirst.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const destination = text(payload, 'destination_country', 8).toUpperCase();
-  const signedBy = stage === 'delivered' ? hywlSignedBy(current!.description!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -171,8 +165,8 @@ export function parseHywl(payload: unknown, raw: string, readAt = Date.now()): C
     expected_delivery: null,
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(address ? { receiver_address: address } : {}),
-    ...(signedBy ? { signed_by: signedBy } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
+    ...(ahead ?? {}),
   };
 }

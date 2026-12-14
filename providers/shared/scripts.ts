@@ -11,7 +11,7 @@ import { plannedDelivery } from '../../core/result/written.js';
  * names a last-mile carrier, both fall at any hour of the destination's night, and readers answered that parcels the
  * tracker showed delivered never came. Each adapter holds them back as written ahead (`withoutPlannedDelivery`).
  */
-export const PLANNED_DELIVERIES: ReadonlySet<string> = new Set(['jetspeed', 'horche-global', 'quick-fort', 'xyl-ships']);
+export const PLANNED_DELIVERIES: ReadonlySet<string> = new Set(['jetspeed', 'horche-global', 'quick-fort', 'xyl-ships', 'hywl']);
 
 /**
  * A provider's answer without its copies of a script (`ONE_BATCH_SCRIPTS`): every row it relays from

@@ -4,7 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, HYWL_API, HywlTracker } from './adapter.js';
-import { hywlEnglishHalf, hywlPlace, hywlSignedBy, normalizeHywlNumber, parseHywl } from './parser.js';
+import { hywlEnglishHalf, hywlPlace, normalizeHywlNumber, parseHywl } from './parser.js';
 import { hywlStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -72,38 +72,43 @@ describe('Huiyi Logistics HTTP adapter', () => {
 
   it('reads the bilingual rows in English, the destination’s postcode as the delivery address, and drops a repeated row', () => {
     const result = parseHywl(fixture('delivered'), DELIVERED, LATER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered [Villefixe, 00000]', last_update_local: '2026-01-29T14:17:09', destination_country: 'FR',
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'Departure from Processing Center [Villefixe, 00000]', last_update_local: '2026-01-26T21:17:09', destination_country: 'FR',
       receiver_address: 'Villefixe, 00000' });
-    expect(result).not.toHaveProperty('signed_by');
-    expect(result.events).toHaveLength(14);
+    expect(result.events).toHaveLength(12);
     expect(result.events!.map((event) => [event.stage, event.location])).toEqual([
-      ['delivered', 'Villefixe'], ['out_for_delivery', 'Villefixe'], ['in_transit', 'Villefixe'], ['in_transit', 'Villefixe'],
+      ['in_transit', 'Villefixe'], ['in_transit', 'Villefixe'],
       ['in_transit', 'FR'], ['in_transit', 'FR'], ['in_transit', '惠州'], ['in_transit', '惠州'], ['in_transit', '惠州'], ['in_transit', '惠州'],
       ['in_transit', '东莞'], ['in_transit', '东莞'], ['in_transit', '东莞'], ['accepted', '东莞市'],
     ]);
     expect(result.events!.at(-1)!.description).toBe('东莞市 00000011, SZHYWL已收取邮件');
-    expect(result.events!.slice(3, 10).map((event) => event.description)).toEqual([
+    expect(result.events!.slice(1, 8).map((event) => event.description)).toEqual([
       'Arrival at Processing Center [Villefixe, 00000]', 'In Transit [FR]', 'Arrival at [FR]', 'Customs Clearance Completed [惠州]',
       'In Transit [惠州]', 'Departure from [惠州]', 'Received by Carrier [惠州]',
     ]);
-    expect(result.events![10]!.description).toBe('东莞, 邮件离开处理中心【东莞】');
+    expect(result.events![8]!.description).toBe('东莞, 邮件离开处理中心【东莞】');
     expect(JSON.stringify(result)).not.toMatch(/UTC/);
   });
 
-  it('keeps a delivered row’s signatory in its wording and reads it', () => {
-    const reply = fixture('delivered') as { events: { description: string; status_code: string }[] };
-    reply.events.at(-1)!.description = 'Delivered [Villefixe, 00000], signed by Sample Person';
-    expect(parseHywl(reply, DELIVERED, LATER)).toMatchObject({ current_stage: 'delivered',
-      last_status_text: 'Delivered [Villefixe, 00000], signed by Sample Person', signed_by: 'Sample Person' });
+  it('holds back the delivery round and the delivery as the plan’s steps, written ahead, however long ago their clocks passed', () => {
+    const result = parseHywl(fixture('delivered'), DELIVERED, LATER);
+    expect(result).toMatchObject({ current_stage: 'in_transit', written_ahead: ['2026-01-29T14:17:09', '2026-01-28T09:17:09'] });
+    expect(result.planned_events).toEqual([
+      { local_time: '2026-01-28T09:17:09', description: 'Dispatching [Villefixe, 00000]', location: 'Villefixe', stage: 'out_for_delivery' },
+      { local_time: '2026-01-29T14:17:09', description: 'Delivered [Villefixe, 00000]', location: 'Villefixe', stage: 'delivered' },
+    ]);
+    expect(result.events!.map((event) => event.stage)).not.toContain('delivered');
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(result).not.toHaveProperty('signed_by');
+    // A reply with only the plan's last steps has no history.
+    const planOnly = changed('delivered', (body) => { body.events = body.events.filter((row) => ['Out for Delivery', 'Delivered'].includes(String(row.status_code))); });
+    expect(() => parseHywl(planOnly, DELIVERED, LATER)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead',
+      writtenAhead: ['2026-01-29T14:17:09', '2026-01-28T09:17:09'] }));
   });
 
-  it('takes a place apart from its postcode and reads who signed', () => {
+  it('takes a place apart from its postcode', () => {
     expect(['Villefixe, 00000', '00000 Villefixe', 'Sampletown 00000017', '样本市00000011', 'Exampleton, AB1 2CD', 'Sample Hub', 'FR', '']
       .map(hywlPlace)).toEqual(['Villefixe', '', 'Sampletown', '样本市', 'Exampleton', 'Sample Hub', 'FR', '']);
-    expect(hywlSignedBy('Delivered [Villefixe], signed by Sample Person')).toBe('Sample Person');
-    expect(hywlSignedBy('已妥投【样本市】，签收人：样本')).toBe('样本');
-    expect(hywlSignedBy('Delivered [Villefixe]')).toBe('');
   });
 
   it('keeps the English half of a bilingual row only when the Chinese half adds no place or Latin text', () => {
@@ -236,7 +241,7 @@ describe('Huiyi Logistics HTTP adapter', () => {
   it('routes a number filed under Huiyi Logistics to the adapter', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('delivered')));
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'hywl' }, { budgetMs: 3000 });
-    expect(answer).toMatchObject({ carrier: 'hywl', source: 'hywl', result: { current_stage: 'delivered' } });
+    expect(answer).toMatchObject({ carrier: 'hywl', source: 'hywl', result: { current_stage: 'in_transit', written_ahead: ['2026-01-29T14:17:09', '2026-01-28T09:17:09'] } });
     expect(fetcher.mock.calls.some(([url]) => String(url) === `${HYWL_API}${DELIVERED}`)).toBe(true);
   });
 });

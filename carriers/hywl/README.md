@@ -37,6 +37,12 @@ sellers. Tracked through the lookup its tracking page makes.
   return the same rows. A row dated after the read is held back, a row in China by its Beijing
   instant and any other as the reply labels it, so the status comes from the rows returned,
   never from the summary.
+- The delivery round and the delivery are the plan's last steps, not scans: a destination row has
+  been on the page hours before its wall clock came round there, deliveries fall on a Sunday as
+  often as on any other day, and a reader said a parcel shown delivered never came. The adapter
+  holds them back as written ahead (`written_ahead`, `planned_events`) whatever their clocks
+  ([`written.ts`](../../core/result/written.ts)), so the parcel keeps the stage of its last scan,
+  and an answer with only those has no history. Providers' copies of them are set aside too.
 - A bilingual row keeps its English half, written as the English rows write it
   ("Delivered [Town]"): the Chinese half translates it and names the same place. A row whose
   Chinese half names another place or holds Latin text is kept whole.
@@ -45,7 +51,7 @@ sellers. Tracked through the lookup its tracking page makes.
 - Destination rows name the recipient's town and postcode, and the first row a town and an
   office code, in the place and inside the wording. The location keeps the town only, and the
   wording stays as written. The newest destination row's town and postcode are read as the
-  delivery address, and a delivered row's signatory as who signed.
+  delivery address.
 - The reply names no delivering carrier or its number, so there is no hand-off. The page's
   17TRACK button opens 17TRACK with the same number.
 
