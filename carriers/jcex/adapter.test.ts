@@ -405,6 +405,9 @@ describe('JCEX HTTP adapter', () => {
         ...template, eventTime, timeZone, platformEventCode: 'InTransit_Other', eventDetailEn, eventDetailCn: eventDetailEn, countryCode, location });
       content.recipientCountryCode = destination;
       content.trackDetails = [
+        // California's code read as Canada's, the place written state first, with China's offset: Beijing's clock, as
+        // JCEX's other US rows under that offset, and as JCEX states its instant.
+        row('2026-04-16 10:21:35', '+08:00', 'The courier has received this parcel', 'CA', 'CA,EXAMPLE TOWN,90000'),
         // Indiana's code read as India's, with India's offset.
         row('2026-04-15 20:10:00', '+05:30', 'Departed facility', 'IN', 'EXAMPLE TOWN,IN'),
         row('2026-04-15 18:30:00', '-05:00', 'Arrived at facility', 'US', 'EXAMPLE PARK,IL'),
@@ -414,13 +417,14 @@ describe('JCEX HTTP adapter', () => {
     }), NUMBER, READ);
     const us = parsed('US');
     expect(us.events!.map((event) => [event.description, event.time ?? event.local_time])).toEqual([
+      ['The courier has received this parcel', '2026-04-16T10:21:35+08:00'],
       ['Departed facility', '2026-04-15T20:10:00'],
       ['Arrived at facility', '2026-04-15T18:30:00-05:00'],
       ['Processed at facility', '2026-04-15T07:00:00'],
     ]);
-    expect(dateLocalClocks('jcex', us, READ).events!.map((event) => event.time_zone)).toEqual(['America/New_York', undefined, 'America/Chicago']);
+    expect(dateLocalClocks('jcex', us, READ).events!.map((event) => event.time_zone)).toEqual([undefined, 'America/New_York', undefined, 'America/Chicago']);
     // On a parcel to another country, the rows keep the countries JCEX gives them.
-    expect(parsed('FR').events!.map((event) => event.time)).toEqual(['2026-04-15T18:30:00-05:00', '2026-04-15T20:10:00+05:30', '2026-04-15T07:00:00+08:00']);
+    expect(parsed('FR').events!.map((event) => event.time)).toEqual([undefined, '2026-04-15T18:30:00-05:00', '2026-04-15T20:10:00+05:30', '2026-04-15T07:00:00+08:00']);
   });
 
   it("orders and dates a US partner's row JCEX places at its state's code alone in that state", () => {

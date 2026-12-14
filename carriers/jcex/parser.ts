@@ -190,15 +190,17 @@ function rowOf(row: unknown, index: number): Row | null {
 
 /**
  * JCEX can file a US partner's scan under another country: under its state's
- * code read as a country ("TOWN,IN", Indiana, under India and India's offset),
- * or under China at a place it files under the US in its other rows. On a
- * parcel to the US such a row is in the US: its state settles its clock.
+ * code read as a country ("TOWN,IN", Indiana, under India and India's offset,
+ * or "CA,TOWN,POSTCODE", California, under Canada), or under China at a place
+ * it files under the US in its other rows. On a parcel to the US such a row is
+ * in the US: its state settles its clock.
  */
 function inTheUs(rows: readonly Row[], destination: string): Row[] {
   if (destination !== 'US') return [...rows];
   const places = new Set(rows.filter((row) => row.country === 'US').map((row) => row.location));
   return rows.map((row) => {
-    const state = row.written || row.country === 'US' ? undefined : US_STATE.exec(row.location)?.[1];
+    const state = row.written || row.country === 'US' ? undefined
+      : US_STATE.exec(row.location)?.[1] ?? US_STATE_FIRST.exec(row.location)?.[1];
     return state && usStateTimeZone(state) && (row.country === state || places.has(row.location)) ? { ...row, country: 'US' } : row;
   });
 }
@@ -435,9 +437,11 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
     notices.add(notice);
     return true;
   });
-  // Read before `inTheUs` files a row of another country in the US.
-  const home = homeClockRows(filed);
+  // Read before `inTheUs` files a row of another country in the US, but for a row it files there from a country
+  // whose clock China's offset is not, as Canada's for California's code: that offset is Beijing's as well.
   const listed = inTheUs(filed, destination);
+  const home = new Set([...homeClockRows(filed), ...homeClockRows(listed.filter((row, index) => row.country !== filed[index]!.country
+    && !keptTime(row.local, row.label, countryTimeZone(filed[index]!.country))))]);
   const { copies, offsets } = relayedCopies(listed);
   const reworded = rewordedCopies(listed);
   const clocks = placedClocks(listed);

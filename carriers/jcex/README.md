@@ -86,8 +86,10 @@ Tracked through the lookup its tracking page makes.
   that offset and keeps its wall clock. The partner writes its places state first
   ("ST,TOWN,POSTCODE"), read as "ST, TOWN" on that state's clock.
 - On a parcel to the United States, JCEX can file a US partner's scan under its state's code
-  read as a country ("TOWN,IN", Indiana, under India with India's offset), or under China at a
-  place its other rows file under the US. Such a row is read in the US, on its state's clock.
+  read as a country ("TOWN,IN", Indiana, under India with India's offset, or "CA,TOWN,POSTCODE",
+  California, under Canada), or under China at a place its other rows file under the US. Such a
+  row is read in the US: on Beijing's clock under China's offset, as JCEX's other US rows are,
+  else on its state's clock.
 - The newest scan's instant, when it has one, is the last update, and a delivered scan's is the
   delivery time. Rows dated after the read are dropped.
 - Seconds after it takes a parcel in, JCEX writes a timeline up to the delivering partner: rows
