@@ -156,6 +156,15 @@ describe('Landmark Global history', () => {
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
   });
+  it('reads a national hub receiving the parcel after its transit as in transit, not a step back to accepted', () => {
+    const $ = load(nineDigitFixture());
+    const wording = 'Received at national hub';
+    $('tbody tr:first-child td').first().text(wording); $('.current-status h3').text(wording);
+    const result = parseLandmark($.html(), 'LTN000000009');
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: wording });
+    expect(result.events?.[0]).toMatchObject({ description: wording, stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description: wording.toLowerCase() })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
   it('keeps the stage of the scan before the destination post\'s hold at its inward office of exchange, whatever reason follows', () => {
     const $ = load(fixture());
     const hold = 'Item held at inward office of exchange: Sender contacted, awaiting reply: Other';

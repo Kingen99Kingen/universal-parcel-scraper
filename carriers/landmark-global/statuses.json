@@ -362,6 +362,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
       "note": "The delivery facility nearest the recipient receiving the parcel, hours before its round."
+    },
+    {
+      "wording": "Received at national hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "A national hub receiving the parcel, days after Landmark's crossdock scan: on the way, not the acceptance the shared rules read."
     }
   ]
 }
