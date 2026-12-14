@@ -72,6 +72,9 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // iMile's depot receiving the parcel after the flight, its name before iMile's step and again in 【】 before iMile's
   // sentence: "Example DC Center,Received,【Example DC Center】Your order has been received.".
   [/^[^,【】]{1,60},received,【[^【】]{1,60}】your order has been received\.?$/, 'in_transit'],
+  // The line into Mexico's depots in the same shape with a Chinese sentence, after the clearance: one receiving the parcel
+  // ("HQ-MEX.DS,【HQ-MEX.DS】已收到货物。") and a centre's arrival ("Mexico Center,【Mexico Center】已到达。").
+  [/^[^,【】]{1,60},【[^【】]{1,60}】(?:已收到货物|已到达)。?$/, 'in_transit'],
   // A last mile in France naming its town, the milestone and a sentence for it ("Mions, Sorting Center Inbound, Your
   // shipment has arrived at sorting center"); its delivery opens with Shouwu's 签收. The line into Mexico gives the
   // town and the sentence alone ("Example,Your shipment has arrived at sorting center"). The delivery carrier

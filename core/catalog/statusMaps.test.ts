@@ -2415,7 +2415,7 @@ describe("universal providers' answers", () => {
     // Only the whole wording: a receipt that names its receiver, or a number with words, is not left out.
     for (const wording of ['Item received by Royal Mail']) expect(answer('unknown', null, wording), wording).toEqual(mapped('accepted'));
     // Royal Mail's sender drop-offs, relayed without their carrier.
-    for (const wording of ['Sender advised item dropped off at parcel locker', 'Dropped off at Postbox']) expect(answer('unknown', null, wording), wording).toEqual(mapped('accepted'));
+    for (const wording of ['Sender advised item dropped off at parcel locker', 'Sender dropped off an item at Parcel Locker', 'Dropped off at Postbox']) expect(answer('unknown', null, wording), wording).toEqual(mapped('accepted'));
     for (const wording of ['4500 Example', 'Received at Example Store']) expect(answer('unknown', null, wording), wording).toEqual(unknown);
   });
 });

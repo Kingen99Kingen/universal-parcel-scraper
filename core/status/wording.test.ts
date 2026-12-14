@@ -1186,6 +1186,9 @@ describe('classifyWording', () => {
       // On its way from abroad to the carrier that has yet to receive it, as relayed without its code.
       ['En tránsito internacional. Pendiente de recepción en CTT Express', 'in_transit'],
       ['Pendiente de recepción en CTT Express', 'registered'],
+      // SEUR's LI511 as providers relay it with its delay group, or translate it.
+      ['EN DEMORA - EL ENVÍO ESTÁ PENDIENTE DE LLEGAR A DESTINO.', 'in_transit'],
+      ['The shipment is pending to reach its destination', 'in_transit'],
       // A centre sending the parcel on to a station.
       ['Example center Parcel has been sent to AST 01.', 'in_transit'],
       // A sort in a logistics centre, as Ship24 relays Swiss Post's in English.
@@ -1364,7 +1367,7 @@ describe('classifyWording', () => {
       ['The item is expected to be delivered today', 'out_for_delivery'],
       ['The parcel is expected to be delivered during the day.', 'out_for_delivery'],
       ['Consegna prevista nel corso della giornata odierna', 'out_for_delivery'],
-      ['Sender advised item dropped off at parcel locker', 'accepted'], ['Dropped off at Postbox', 'accepted'],
+      ['Sender advised item dropped off at parcel locker', 'accepted'], ['Sender dropped off an item at Parcel Locker', 'accepted'], ['Dropped off at Postbox', 'accepted'],
       ['The shipment has been taken over by one of our operators at the post office.', 'accepted'],
       ['The shipment has been taken over at the post office point', 'accepted'],
       ['The shipment has been taken over at the Post-Locker point.', 'accepted'],

@@ -676,6 +676,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A parcel on its way to the carrier from abroad is in transit, as CTT Express words its 3900:
   // "En tránsito internacional. Pendiente de recepción en CTT Express", in English as providers translate it.
   if (/\b(?:en transito internacional|in international transit)\b[^;]*\b(?:pendiente de (?:recepcion|admision|entrada)|awaiting (?:receipt|entry))\b/.test(text)) return 'in_transit';
+  // SEUR's parcel still on its way to the destination's facility, filed under its delay group (LI511, which SEUR's own map
+  // reads in transit), as providers relay it with the group or translate it: "EN DEMORA - El envío está pendiente de llegar a
+  // destino.", "The shipment is pending to reach its destination".
+  if (/^en demora el envio esta pendiente de llegar a destino\b|^the shipment is pending to reach its destination$/.test(text)) return 'in_transit';
   // The sender still has to hand the parcel over: "Pendiente de entregar a TIPSA", "Pendiente de entrada en red",
   // and CTT's "Aguarda entrada nos CTT" and CTT Express's "Pendiente de recepción en CTT Express" as providers
   // translate them, "Waiting for entry at CTT" and "Awaiting receipt at CTT Express".
@@ -1155,8 +1159,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^(?:the )?(?:shipment|parcel|package|item) (?:has been|was) handed in (?:to|at) (?!.*\breturn)[^.;]{1,80}$/.test(text)) return 'accepted';
   // DAO's "Handed in at daoSHOP", accepted in its own map, as providers relay it without a subject.
   if (/^handed in at (?:(?:a|the) )?[a-z]{0,12} ?shop$/.test(text)) return 'accepted';
-  // Royal Mail's sender drop-offs at a parcel locker and a postbox, as providers relay them.
-  if (/^sender advised item dropped off at parcel locker$|^dropped off at postbox$/.test(text)) return 'accepted';
+  // Sender drop-offs at a parcel locker and a postbox, as providers relay Royal Mail's and another network's.
+  if (/^sender advised item dropped off at parcel locker$|^sender dropped off (?:an |the )?item at (?:a |the )?parcel locker$|^dropped off at postbox$/.test(text)) return 'accepted';
   // Poste Italiane's drop-off at a Punto Poste or a Punto Poste-Locker in English ("presa in carico presso il Punto Poste").
   if (/^(?:the )?shipment has been taken over at the post (?:office|locker) point$/.test(text)) return 'accepted';
   // TNT Italy's drop-off at a FedEx Location, awaiting the courier, as providers relay it.
