@@ -124,6 +124,7 @@ describe('Correos Spain response parsing', () => {
       ['I01H230V', 'exception', 'returned'],
       ['L03D240R', 'exception', 'returned'],
       ['I01E030V', 'delivered', 'delivered'],
+      ['I011020V', 'delivered', 'delivered'],
     ];
     for (const [code, status, stage] of cases) {
       expect(classifyCorreosSpainStatus(code)).toEqual({ status, stage });
