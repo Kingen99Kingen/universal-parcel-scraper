@@ -288,5 +288,8 @@ describe('DPD China replies', () => {
     expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Notification sent, parcel available in Pudo or collection point' }))
       .toEqual({ kind: 'unknown' });
     expect(statusMap.stage(null, 'synthetic note')).toBeUndefined();
+    // A hold for the depot's loading error is on its way; a hold for another reason is not read by this one.
+    expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Warehouse / Hub held (Loading error)' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Warehouse / Hub held (Synthetic reason)' })).toEqual({ kind: 'unknown' });
   });
 });
