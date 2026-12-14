@@ -247,8 +247,14 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Your parcel has left our facility and is on its way to the next destination.', { status: 'in_transit', stage: 'in_transit' }],
   // Its courier with the parcel on board, as Aramex's own map reads "onboard": the round.
   ['Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
-  // CTT Express's transit branch, relayed for a parcel it delivers.
+  // CTT Express's rows, relayed for a parcel it delivers: its international leg, its transit branch, the destination
+  // branch and its round.
+  ['En Transito Internacional', { status: 'in_transit', stage: 'in_transit' }],
   ['Delegación de tránsito', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delegación destino', { status: 'in_transit', stage: 'in_transit' }],
+  ['En reparto', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // A last mile's attempt that did not deliver, followed by its next round and the delivery.
+  ['Delivery attempted, not delivered', { status: 'exception', stage: 'failed_attempt' }],
   // CityMail's arrival at its terminal, relayed for a parcel it delivers in Sweden.
   ['Paket har ankommit till vår terminal', { status: 'in_transit', stage: 'in_transit' }],
   // China Post's scans in Chinese after YunExpress hands a parcel to it: its receipt is that

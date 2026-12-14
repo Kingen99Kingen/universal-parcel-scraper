@@ -488,6 +488,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "The delivering partner's delivery, in the same minute as its detailed row; after a return, the delivery to the sender."
+    },
+    {
+      "wording": "The package has been transferred to the service provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The hand-over to the last mile after the destination's customs release."
+    },
+    {
+      "wording": "The parcel has arrived at the local agency and will be prepared for delivery.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "The last mile's local agency taking the parcel in: the delivery is still to be prepared."
     }
   ]
 }

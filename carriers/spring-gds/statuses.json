@@ -383,6 +383,14 @@
       "note": "A label of PostNL's domestic tracker, with observation code Q11: packed for the transport abroad, hours after the sorting and before the border."
     },
     {
+      "wording": "Package in depot, goes enroute to country of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "A label of PostNL's domestic tracker, with observation code Q16: the depot sending the parcel on towards the destination country, after the packing."
+    },
+    {
       "wording": "Your parcel has crossed the border",
       "language": "en",
       "stage": "in_transit",

@@ -83,6 +83,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // The US partners after the hand-over: on the way to DHL, then USPS's facility.
   ['shipment in transit to dhl', 'in_transit'],
   ['arrived at usps facility', 'in_transit'],
+  ['departed usps facility', 'in_transit'],
   // The hand-over to the US partner, first announced, then made.
   ['ups/usps/fedex', 'in_transit'],
   // On its way to the last-mile partner after import clearance, on a US line SwiftX delivers.
@@ -96,6 +97,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['in transit to next facility', 'in_transit'],
   ['arrived at gofo delivery station', 'in_transit'],
   ['arrived at gofo regional destination facility', 'in_transit'],
+  // A facility's departure in English with its Chinese (快件已操作完成, "the parcel's processing is done"), after the
+  // shipment's data and before the warehouse's departure.
+  ['shipment departed from facility(中文:快件已操作完成)', 'in_transit'],
   // The sender's order, before DHLink's warehouse has the parcel.
   ['your package is being prepared by the sender and will be handed over to us soon', 'registered'],
   // The trucking between hubs after the last-mile pickup, and the hand-over to the last-mile carrier after the release.

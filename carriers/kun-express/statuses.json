@@ -25,6 +25,9 @@
     {"wording": "Delivered, Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "USPS's delivery into a parcel locker, copied as the last row."},
     {"wording": "Item has been collected", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-26", "note": "A line's collection, copied after the warehouse's receipt: under way, not a second acceptance."},
     {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-26", "note": "A line's hand-over to the destination's courier after import clearance, before its round; the record names no courier or number."},
-    {"wording": "Consignment received by overseas forwarder", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The forwarder abroad taking the consignment over after import clearance, before the delivering post's facility receives it."}
+    {"wording": "Consignment received by overseas forwarder", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The forwarder abroad taking the consignment over after import clearance, before the delivering post's facility receives it."},
+    {"language": "en", "confirmedBy": "live", "wording": "SHIPMENT RECEIVED BY DELIVERY FACILITY", "stage": "in_transit", "firstSeen": "2026-12-09", "note": "The delivering post's facility taking the parcel in after the forwarder abroad."},
+    {"language": "en", "confirmedBy": "live", "wording": "Shipment onforwarded by delivery facility", "stage": "in_transit", "firstSeen": "2026-12-09", "note": "The same facility sending the parcel on, before USPS accepts it."},
+    {"language": "en", "confirmedBy": "live", "wording": "On the Way, In Transit, Arriving On Time", "stage": "in_transit", "firstSeen": "2026-12-09", "note": "USPS's row on the way between its facilities."}
   ]
 }

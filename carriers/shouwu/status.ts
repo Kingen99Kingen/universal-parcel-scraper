@@ -45,8 +45,10 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^货件转运[-－—] ?交\p{Script=Han}{1,10}机场$/u, 'in_transit'],
   // The line repeats the milestone before a pipe and appends information about the same scan.
   [/^goods leaving the operation center \| (?:the outbound scan at the operation center is complete|the shipment has been loaded onto the transport vehicle)\.?$/, 'in_transit'],
-  [/^shipment started the customs clearance process at origin \| export declaration data has been prepared\.?$/, 'in_transit'],
-  [/^the shipment has been loaded onto the delivery vehicle \| (?:delivery to the recipient address is in progress|the courier has the shipment for delivery|the courier is heading to the delivery address|the delivery round is still open|the out-for-delivery scan is on record|the parcel is still out with the courier|the shipment has not been signed for|the shipment is on the delivery route|the shipment has been processed in the parcel center of origin)\.?$/, 'out_for_delivery'],
+  [/^shipment started the customs clearance process at origin \| (?:export declaration data has been prepared|the export declaration has been submitted|origin customs has accepted the declaration)\.?$/, 'in_transit'],
+  // The origin's exchange office taking the parcel in and sorting it, before the operation centre's departure.
+  [/^shipment arrived at a carrier facility \| (?:the parcel is on the exchange office intake line|the initial sorting scan at the exchange office is complete)\.?$/, 'in_transit'],
+  [/^(?:the shipment has been loaded onto the delivery vehicle|shipment is out for delivery) \| (?:delivery to the recipient address is in progress|the courier has the shipment for delivery|the courier is heading to the delivery address|the delivery round is still open|the out-for-delivery scan is on record|the parcel is still out with the courier|the shipment has not been signed for|the shipment is on the delivery route|the shipment has been processed in the parcel center of origin)\.?$/, 'out_for_delivery'],
   // USPS's status title can be followed by its free-text description with the time and place.
   [/^delivered, front door\/porch -> your item was delivered at the front door or porch\b/, 'delivered'],
   [/^delivered, in\/at mailbox -> your item was delivered in or at the mailbox\b/, 'delivered'],
