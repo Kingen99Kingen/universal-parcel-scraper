@@ -35,6 +35,7 @@
     {"code": "PRS", "wording": "PACKAGE RECEIVED AT TRANSIT STATION", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A destination partner's station on the way, before the round."},
     {"code": "OFD", "wording": "OUT FOR DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},
     {"code": "CNA", "wording": "CONSIGNEE NOT AVAILABLE", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},
+    {"code": "BSC", "wording": "BUSINESS CLOSED", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The courier found the delivery address's business closed."},
     {"code": "PIK", "wording": "AVAILABLE FOR PICKUP", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live"},
     {"code": "UCL", "wording": "CUSTOMER FAILED TO PICK UP PACKAGE", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The pickup point's hold ended with nobody collecting the parcel: no delivery attempt follows, so it is a problem rather than a missed delivery."},
     {"code": "DRF", "wording": "DELIVERY REFUSED BY ADDRESSEE", "stage": "exception", "language": "en", "confirmedBy": "live"},

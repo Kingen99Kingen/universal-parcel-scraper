@@ -223,6 +223,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Received by local delivery company.', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at local delivery center.', { status: 'in_transit', stage: 'in_transit' }],
   ['Out for delivery.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // The last mile collecting the parcel after the batch delivery, the destination port's pickup and the customs release:
+  // a hand-over on the way, not the parcel's acceptance.
+  ['Picked up by last mile carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at Destinated Airport', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at customs clearance warehouse', { status: 'in_transit', stage: 'customs' }],
   // The last mile's intake after the batch delivery to it, Canada Post's arrival after its departure, DHL's parcel centre

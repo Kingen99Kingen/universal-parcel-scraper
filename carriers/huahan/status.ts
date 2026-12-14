@@ -56,6 +56,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['parcel information received.', 'registered'],
   // The same record in English, between the shipment's data and the origin facility's arrival.
   ['electronic item data received', 'registered'],
+  // Evri's rows on the line to the UK, relayed without their apostrophes: its notice that it expects the parcel, while
+  // HuaHan still has it in China; its gateway taking the parcel over from HuaHan, which accepted it in China; and its
+  // collection after the origin airport's receipt, under IA.
+  ['were expecting your parcel to arrive with us soon and well update your tracking once weve received it', 'registered'],
+  ['parcel accepted by evri gateway', 'in_transit'],
+  ['weve collected your parcel', 'in_transit'],
   ['ready to ship, parcel received and processed', 'in_transit'],
   ['shipped', 'in_transit'],
   ['change of delivery address', 'in_transit'],

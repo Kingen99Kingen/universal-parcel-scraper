@@ -239,11 +239,14 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ["Votre Colissimo est en transit sur nos plateformes logistiques.", { status: 'in_transit', stage: 'in_transit' }],
   ["Arrived at Pickup Facility", { status: 'in_transit', stage: 'in_transit' }],
   // Aramex's rows in Australia, relayed in capitals for a parcel it collects from the sender there and delivers: its
-  // manifest, its notice before its courier has the parcel, the courier's pickup and its depot sending the parcel on.
+  // manifest, its notice before its courier has the parcel, the courier's pickup, its depot sending the parcel on and
+  // its local courier's round.
   ['Shipping information received', { status: 'pending', stage: 'registered' }],
   ['The sender is now completing the final steps to prepare your parcel for pick-up. We’ll send another update when the parcel is in the hands of an carrier courier', { status: 'pending', stage: 'registered' }],
   ['Our courier has picked up your parcel from the sender. You will receive updates as your parcel moves through the delivery network.', { status: 'in_transit', stage: 'accepted' }],
   ['Your parcel has left our facility and is on its way to the next destination.', { status: 'in_transit', stage: 'in_transit' }],
+  // Its courier with the parcel on board, as Aramex's own map reads "onboard": the round.
+  ['Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // CTT Express's transit branch, relayed for a parcel it delivers.
   ['Delegación de tránsito', { status: 'in_transit', stage: 'in_transit' }],
   // CityMail's arrival at its terminal, relayed for a parcel it delivers in Sweden.

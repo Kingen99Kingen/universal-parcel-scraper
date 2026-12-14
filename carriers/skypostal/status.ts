@@ -48,6 +48,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['PRS', 'in_transit'], // PACKAGE RECEIVED AT TRANSIT STATION: the destination partner's station on the way.
   ['OFD', 'out_for_delivery'],
   ['CNA', 'failed_attempt'], // CONSIGNEE NOT AVAILABLE.
+  ['BSC', 'failed_attempt'], // BUSINESS CLOSED: the courier found the delivery address's business closed.
   ['PIK', 'ready_for_pickup'], // AVAILABLE FOR PICKUP.
   // CUSTOMER FAILED TO PICK UP PACKAGE: the pickup point's hold ended with nobody collecting the parcel. No
   // delivery attempt follows, as the wording rules' missed delivery would say: it waits on the sender or goes back.
