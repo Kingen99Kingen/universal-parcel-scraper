@@ -326,6 +326,17 @@ describe('17FEIA HTTP adapter', () => {
     expect(() => parseSeventeenFeia(fixture('dpd-at-warehouse'), RELAYED, LATER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseSeventeenFeia(changed('dpd-at-warehouse', (order) => { order.insideNumber = null; }), WAREHOUSE, LATER))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const own of ['01234567890123', 'FEISH9900000001ZZ']) {
+      expect(() => parseSeventeenFeia(changed('dpd-at-warehouse', (order) => { order.insideNumber = own; }), WAREHOUSE, LATER), own)
+        .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+  });
+
+  it('reads an order 17FEIA also files under a second number of its branch, and names its own number', () => {
+    const second = 'FEISH2900000009YQ';
+    const result = parseSeventeenFeia(fixture('dpd-at-warehouse'), second, LATER);
+    expect(result).toMatchObject({ canonical_tracking_number: WAREHOUSE, current_stage: parseSeventeenFeia(fixture('dpd-at-warehouse'), WAREHOUSE, LATER).current_stage });
+    expect(parseSeventeenFeia(fixture('dpd-at-warehouse'), WAREHOUSE, LATER)).not.toHaveProperty('canonical_tracking_number');
   });
 
   it('rejects a changed reply', () => {

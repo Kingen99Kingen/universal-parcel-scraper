@@ -14,7 +14,9 @@ Tracked through the lookup its tracking page makes.
    half of the budget.
 
 - The lookup also finds an order by its partner's number or another forwarder's number, so the
-  order counts only when its own number is the one asked.
+  order counts only when its own number is the one asked. 17FEIA also files some orders under a
+  second number of the order's branch and final letters; the lookup matches whole numbers only,
+  so that number's answer counts too, and the order's own number is the canonical number.
 - `flag: false` with nothing else is the unknown-order answer; the lookup gives the same for a
   box number and for anything that is not a number. Any other refusal, or an order without
   rows, is inconclusive.

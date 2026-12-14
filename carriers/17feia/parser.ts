@@ -49,7 +49,7 @@ export const SEVENTEENFEIA_PARTNERS: Readonly<Record<string, string>> = {
 
 // The destination as the reply names it, in Chinese.
 const DESTINATIONS: Readonly<Record<string, string>> = {
-  德国: 'DE', 法国: 'FR', 荷兰: 'NL', 波兰: 'PL', 美国: 'US',
+  德国: 'DE', 法国: 'FR', 荷兰: 'NL', 波兰: 'PL', 西班牙: 'ES', 美国: 'US',
 };
 
 /** A 17FEIA order number; anything else is a number its tracker is not asked for. */
@@ -146,9 +146,19 @@ function handoff(order: Record<string, unknown>): { delivery_carrier: string; de
 }
 
 /**
+ * Whether an order's own number is another 17FEIA order number of the asked one's branch and final
+ * letters. The lookup matches whole numbers only, and files some orders under a second such number
+ * too: asked that one, it answers with the order and its own number.
+ */
+function sameBranchNumber(own: string, asked: string): boolean {
+  return NUMBER.test(own) && own.slice(0, 5) === asked.slice(0, 5) && own.slice(-2) === asked.slice(-2);
+}
+
+/**
  * The reply of `GET /public/v1/ordeSearch/listTrackInfos/{number}`. The
  * search also finds an order by its partner's or another forwarder's number,
- * so the order counts only when its own number is the one asked. Rows come
+ * so the order counts only when its own number is the one asked, or another
+ * 17FEIA number of the same branch, reported as the canonical number. Rows come
  * newest first and keep that order: their clocks are not all instants. A US
  * row's state settles only its clock; the rows' postcodes and ids, the order
  * id and its weight are not read.
@@ -165,9 +175,8 @@ export function parseSeventeenFeia(payload: unknown, raw: string, readAt = Date.
   }
   const order = payload.obj;
   if (!isRecord(order)) throw new SchemaError(PROVIDER, '17FEIA returned an invalid order');
-  if (normalizeTrackingNumber(text(order, 'insideNumber', 64)) !== number) {
-    throw new IndeterminateError(PROVIDER, '17FEIA answered with another order');
-  }
+  const own = normalizeTrackingNumber(text(order, 'insideNumber', 64));
+  if (own !== number && !sameBranchNumber(own, number)) throw new IndeterminateError(PROVIDER, '17FEIA answered with another order');
   const rows = order.currentOrderTrackInfos;
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, '17FEIA returned an order without scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, '17FEIA returned an oversized history');
@@ -205,6 +214,7 @@ export function parseSeventeenFeia(payload: unknown, raw: string, readAt = Date.
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
+    ...(own !== number ? { canonical_tracking_number: own } : {}),
     ...handoff(order),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     events: events.slice(0, MAX_EVENTS),
