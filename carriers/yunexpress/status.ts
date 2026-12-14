@@ -107,6 +107,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Sorting in hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Transport to destination', { status: 'in_transit', stage: 'in_transit' }],
   ['Returned (Unclaimed item)', { status: 'exception', stage: 'returned' }],
+  // A European post's round in the same form, its state then what it means in brackets, after the postal operator of
+  // the destination took the parcel in and before its delivery to the letterbox.
+  ['Out for delivery (On the way)', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Shipment in transit to DHL', { status: 'in_transit', stage: 'in_transit' }],
   // DHL's own lines once it has the parcel in Germany: its data record, its collection after the
   // hand-over, which is no first acceptance, its parcel centres and its vehicles between them.
@@ -301,6 +304,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Unfortunately we have not been able to deliver your parcel.', FAILED_ATTEMPT],
   ['Back at parcel delivery centre after an unsuccessful delivery attempt.', FAILED_ATTEMPT],
   ['Shipment has been returned to sender.', { status: 'exception', stage: 'returned' }],
+  // The shipper's receipt of a parcel sent back from the origin facility, the day after its return, in the feed's
+  // own spelling.
+  ['Returned parcel has been recieved by shipper', { status: 'exception', stage: 'returned' }],
   // A Japanese last mile's collection of the parcel from the line, before its round.
   ['集荷', { status: 'in_transit', stage: 'in_transit' }],
   // Its move between centers after that collection.

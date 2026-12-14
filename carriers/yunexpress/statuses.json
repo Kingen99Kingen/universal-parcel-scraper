@@ -1299,6 +1299,22 @@
       "note": "The last-mile carrier sending back an item nobody collected."
     },
     {
+      "wording": "Out for delivery (On the way)",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "A European post's round, its state then what it means in brackets, after the postal operator of the destination took the parcel in and before its delivery to the letterbox."
+    },
+    {
+      "wording": "Returned parcel has been recieved by shipper",
+      "stage": "returned",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The shipper's receipt of a parcel sent back from the origin facility, the day after its return to the sender, in the feed's own spelling: the return is done."
+    },
+    {
       "wording": "The parcel has been successfully picked up and is being prepared for transportation.",
       "stage": "in_transit",
       "language": "en",
