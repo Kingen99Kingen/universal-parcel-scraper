@@ -1,5 +1,5 @@
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { isValidGlsParcelNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasLuhnCheckDigit } from '../../core/detection/numericChecksums.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -38,11 +38,16 @@ const MAX_ROWS = 500;
 const CLOCK_SKEW_MS = 5 * 60_000;
 const MAX_EVENTS = 100;
 
-/** A Vinted Go parcel number; anything else is a number Vinted Go does not issue. */
+/**
+ * A number Vinted Go's service answers; anything else is a number Vinted Go does not issue. GLS's twelve-digit
+ * parcel number, whose check digit holds, is the number of a parcel GLS carries into Vinted Go's network, which the
+ * service answers under it.
+ */
 export function normalizeVintedGoNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!VGS_NUMBER.test(number) && !CODE.test(number) && !(NUMBER.test(number) && hasLuhnCheckDigit(number))) {
-    throw new InvalidInputError(PROVIDER, 'Vinted Go numbers are sixteen digits starting 1 whose last digit passes the Luhn check, VGS and thirteen or fourteen digits, or sixteen capital letters and digits');
+  if (!VGS_NUMBER.test(number) && !CODE.test(number) && !(NUMBER.test(number) && hasLuhnCheckDigit(number))
+    && !isValidGlsParcelNumber(number)) {
+    throw new InvalidInputError(PROVIDER, 'Vinted Go numbers are sixteen digits starting 1 whose last digit passes the Luhn check, VGS and thirteen or fourteen digits, sixteen capital letters and digits, or a GLS parcel number');
   }
   return number;
 }

@@ -70,6 +70,11 @@ Vinted Go also issues `VGS` and thirteen or fourteen digits, with no timestamp o
 and the service answers both lengths like the others. The adapter takes them, and `vinted-go-vgs`
 claims them at high confidence: the prefix is Vinted Go's own.
 
+A parcel GLS carries into Vinted Go's network ("Waiting for carrier to deliver to our network")
+is answered under GLS's parcel number: twelve digits whose GLS check digit holds. The
+adapter takes them. GLS issues the number, so no rule offers Vinted Go for it: Vinted Go is asked
+when a provider names it for one or the user picks it, and an unknown one gets the empty 404.
+
 The service also answers codes of sixteen capital letters and digits, mostly letters. The adapter
 takes them when an aggregator names Vinted Go for one or the user picks it. No public sample shows
 the form. Codes of three letters, a digit, `UW`, a digit and nine letters or digits were answered

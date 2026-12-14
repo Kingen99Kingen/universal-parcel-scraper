@@ -53,6 +53,18 @@ describe('Vinted Go HTTP adapter', () => {
     expect(String(fetcher.mock.calls[0]![0])).toBe('https://carrier.vintedgo.com/public/v3/tracking_events/ABC1DE2FGHIJKLMN');
   });
 
+  it('asks the tracking service for the GLS parcel number of a parcel GLS carries into its network', async () => {
+    const scans = { tracking_events: [
+      { id: 2, message: 'At sorting center in Sample Town, NL', timestamp: '2026-09-12T08:27:24.938Z', group: 'in_transit', state: 'delivery' },
+      { id: 1, message: 'Shipment was created. Waiting for carrier to deliver to our network', timestamp: '2026-09-02T14:50:22.540Z',
+        group: 'created', state: 'delivery' },
+    ], meta: {} };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(scans), { headers: { 'Content-Type': json } }));
+    await expect(carrier(fetcher).track({ number: '1234 5678 9011' })).resolves.toMatchObject({ current_stage: 'in_transit',
+      events: [{ location: 'Sample Town, NL', stage: 'in_transit' }, { stage: 'registered' }] });
+    expect(String(fetcher.mock.calls[0]![0])).toBe('https://carrier.vintedgo.com/public/v3/tracking_events/123456789011');
+  });
+
   it('reads a collected parcel newest first, with its locker but without its address, deadline or questions', () => {
     const result = parseVintedGo(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -208,7 +220,9 @@ describe('Vinted Go HTTP adapter', () => {
   it('rejects numbers Vinted Go does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     for (const number of ['1790000000000011', '179000000000001', '17900000000000104', '2790000000000018', 'VG90000000000010',
-      'VGS900000000000', 'VGS900000000000001', 'VGT90000000000001', 'ABC1DE2FGHIJKLM', 'ABC1DE2FGHIJKLMNO']) {
+      'VGS900000000000', 'VGS900000000000001', 'VGT90000000000001', 'ABC1DE2FGHIJKLM', 'ABC1DE2FGHIJKLMNO',
+      // Twelve digits whose GLS check digit fails, and GLS's eleven digits without it.
+      '123456789012', '12345678901']) {
       await expect(carrier(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: DELIVERED }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
