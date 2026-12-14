@@ -150,6 +150,17 @@ describe('shared provider result', () => {
     expect(classifyEvent('ESTIMATED DELIVERY DATE')).toEqual({ stage: 'pending', stage_source: 'none' });
   });
 
+  it("reads ELTA's pickup of a posted shipment as its acceptance and FedEx's hold for a later delivery day in transit, as providers relay them whole, and leaves near misses unread", () => {
+    for (const [wording, stage] of [['Pick up shipment', 'accepted'], ['PICK UP SHIPMENT.', 'accepted'],
+      ['Future Delivery Requested', 'in_transit'], ['future delivery requested.', 'in_transit']] as const) {
+      expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
+    for (const wording of ['Pick up shipment at the post office', 'Future delivery requested by the shipper on a holiday']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });
+    }
+  });
+
   it('reads the destination post taking the item over as a hand-over on the way, not the acceptance', () => {
     // Australia Post's INT-2185, as Ship24 relays it without its code, days after the item left Australia.
     expect(classifyEvent('Item handed over to the local postal authority')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });

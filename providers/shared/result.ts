@@ -546,6 +546,12 @@ function providerWordingStage(description: string): Stage | undefined {
   // it: the sender's drop-off at a pickup point, the courier's collection, and a depot's intake.
   if (/^depositado pelo cliente\/expedidor[.!]?$|^encomenda recolhida[.!]?$/i.test(value)) return 'accepted';
   if (/^entrada em armaz[ée]m[.!]?$/i.test(value)) return 'in_transit';
+  // ELTA taking in a parcel posted with it, as Ship24 relays it at the minute of ELTA's own "Item deposited at ELTA":
+  // the post's pickup of the shipment, not a parcel waiting for its recipient.
+  if (/^pick up shipment[.!]?$/i.test(value)) return 'accepted';
+  // FedEx's station holding the parcel for a later delivery day that was asked for, as ParcelsApp relays it after the
+  // station's arrival scan: the parcel waits for that day, and no round has failed.
+  if (/^future delivery requested[.!]?$/i.test(value)) return 'in_transit';
   // Sameday's network before it has the parcel, as ParcelsApp relays it: a courier will collect the parcel from the
   // sender soon, in Bulgarian or English, as Sameday's own map reads its English, and the sender did not hand it
   // over, which stops the parcel.
