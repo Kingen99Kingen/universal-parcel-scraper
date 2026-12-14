@@ -272,6 +272,7 @@ describe('Chronopost direct tracking', () => {
     ['S', 'Colis bloqué : colis endommagé ou emballage insuffisant', 'exception'],
     ['S', 'Colis non connecté', 'in_transit'],
     ['S', 'Retard probable', 'in_transit'],
+    ['S', 'Colis non connecté : retard probable de 24h', 'in_transit'],
     ['R', 'Colis en retour expéditeur', 'exception'],
     ['FI', "Fin d'instance", 'exception'],
     ['RO', "Colis reconditionné pendant l'acheminement", 'in_transit'],

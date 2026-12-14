@@ -466,6 +466,7 @@
       "language": "fr"
     },
     {"code": "S", "wording": "Retard probable", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "A depot expects the parcel to be late, between transit scans: it moves on by itself, as the transit scans after it show."},
+    {"code": "S", "wording": "Colis non connecté : retard probable de 24h", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The missed connection and the expected delay in one scan, after the hub's transit scans: the parcel goes on with a later transport."},
     {
       "code": "R",
       "stage": "exception",
