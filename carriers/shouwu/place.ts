@@ -15,6 +15,24 @@ export function withoutRelayedPlace(description: string): string {
   return description.replace(RELAYED_PLACE, '');
 }
 
+// USPS's place, which the line into the United States gives as the scan's place and again before USPS's wording: a
+// facility named by its town and state, "SAMPLE TOWN MI DISTRIBUTION CENTER, Arrived at USPS Facility", or a post
+// office's town, state and ZIP code, "SAMPLE TOWN, MI 00000, Arrived at USPS Facility".
+const USPS_PLACE_BEFORE = /^([A-Z][A-Z .'-]{0,40}(?: [A-Z]{2} [A-Z][A-Z &-]{1,60}|, [A-Z]{2} \d{5}(?:-\d{4})?)), (?=\S)/;
+const POST_OFFICE = /^([A-Z][A-Z .'-]{0,40}, [A-Z]{2}) \d{5}(?:-\d{4})?$/;
+
+/** The USPS place a scan's wording opens with, if any. */
+export const uspsPlaceBefore = (description: string): string | undefined => USPS_PLACE_BEFORE.exec(description)?.[1];
+
+/** A scan's wording without the USPS place it opens with, when that is the scan's own place as the reply gives it. */
+export function withoutUspsPlace(description: string, location: string): string {
+  const place = uspsPlaceBefore(description);
+  return place !== undefined && place === location ? description.slice(place.length + 2) : description;
+}
+
+/** A post office's place without its ZIP code: its town and state. */
+export const withoutZipCode = (location: string): string => POST_OFFICE.exec(location)?.[1] ?? location;
+
 // A last mile's sentence as Shouwu relays it, between the country's code and its own Chinese label, or
 // "null" where it has none: "FR, Votre envoi a été distribué.,签收成功". The code is the scan's place.
 const RELAYED_LABEL = /^[A-Z]{2}, (.+?\S),(?:null|[^,]*\p{Script=Han}[^,]*)$/u;

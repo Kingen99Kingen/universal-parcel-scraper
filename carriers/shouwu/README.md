@@ -98,11 +98,17 @@ numbers `shouwu-1` offers.
   delivery.
 - A scan's place is `traceLocation`, which the page leaves out and Shouwu's own back office shows
   before the wording. A country's code it opens with, as in `CN,` before a sort facility, is left
-  out, and so is the empty one, the bare comma, before a last mile's town. Anything with a digit, as an address or a postcode has, is dropped.
+  out, and so is the empty one, the bare comma, before a last mile's town. A post office's ZIP
+  code after its town and state (`SAMPLE TOWN, MI 00000`) is left out too; anything else with a
+  digit, as an address or a postcode has, is dropped.
 - FedEx's rows in the United States open their wording with the town, state, country and
   postcode (`SAMPLE TOWN, CA, US, 00000, Arrived at FedEx location`), a delivery's the
   recipient's. The wording is read without them, as the place is `traceLocation`, and a row
   stored with them keeps its identity.
+- USPS's rows open their wording with their own `traceLocation`, a facility or a post office
+  (`SAMPLE TOWN MI DISTRIBUTION CENTER, Arrived at USPS Facility`). The wording is read without
+  it, and a row stored with it keeps its identity. USPS's acceptance comes after the flight and
+  the import clearance, so it is in transit.
 - On the line into Europe, Shouwu writes a milestone's title and then its description, which can
   be the same words ("Out for delivery Out for delivery"), and a last mile's note can repeat its
   scan ("Delivery failed, Carrier note: Delivery failed"). Such wording is read once, and a row

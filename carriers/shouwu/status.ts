@@ -106,6 +106,9 @@ const SUB_STATUS_NAMES: ReadonlyMap<string, Stage> = new Map(Object.entries(SUB_
 
 // FedEx can relay these scans with the depot's place and ZIP before the wording.
 const FEDEX_PLACE = /^[a-z][a-z .'-]{1,60}, [a-z]{2}, us, \d{5}(?:-\d{4})?, (picked up|arrived at fedex location|departed fedex location)$/;
+// USPS's rows as earlier releases showed them, their place before the wording: a facility named by its town and state
+// ("sample town mi distribution center, arrived at usps facility") or a post office's town, state and ZIP code.
+const USPS_PLACE = /^[a-z][a-z .'-]{0,40}(?: [a-z]{2} [a-z][a-z &-]{1,60}|, [a-z]{2} \d{5}(?:-\d{4})?), (.*\busps\b.*)$/;
 
 /**
  * A wording's stage in Shouwu's map, the wording in `normalizeStatusWording` form. On the line into
@@ -116,7 +119,8 @@ const FEDEX_PLACE = /^[a-z][a-z .'-]{1,60}, [a-z]{2}, us, \d{5}(?:-\d{4})?, (pic
  */
 function mappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? wording)) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
-    ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording) ?? imileLabelledStage(wording) ?? undefined;
+    ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording) ?? imileLabelledStage(wording)
+    ?? WORDINGS.get(unstopped(USPS_PLACE.exec(wording)?.[1] ?? '')) ?? undefined;
 }
 
 function withoutCarrierNote(wording: string): Stage | undefined {

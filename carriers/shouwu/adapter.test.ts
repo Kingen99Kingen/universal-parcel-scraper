@@ -228,12 +228,13 @@ describe('Shouwu International HTTP adapter', () => {
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2026-04-17T01:39:12', 'SAMPLE CITY, CA', 'Delivered, Front Door', 'delivered'],
       ['2026-04-16T16:15:14', 'SAMPLE CITY, CA', 'Out for Delivery', 'out_for_delivery'],
-      // A place with a digit could be an address or name a postcode, and is not read.
-      ['2026-04-16T06:05:28', undefined, 'Arrived at Sorting Facility', 'in_transit'],
+      // A post office's town and state are read without its ZIP code.
+      ['2026-04-16T06:05:28', 'SAMPLE CITY, CA', 'Arrived at Sorting Facility', 'in_transit'],
       ['2026-04-13T14:20:00', 'EXAMPLE GATEWAY', 'Customs clearance completed', 'in_transit'],
       ['2026-04-12T18:41:09', 'Shanghai', 'Departed from origin airport', 'in_transit'],
       // The scan listed twice counts once.
       ['2026-04-11T10:00:12', '上海', '已出库', undefined],
+      // Another place with a digit could be an address, and is not read.
       ['2026-04-10T17:30:45', undefined, '已入库', 'accepted'],
       ['2026-04-10T11:12:00', undefined, 'Sample Status Note', undefined],
     ]);
@@ -731,6 +732,43 @@ describe('Shouwu International stored scans', () => {
     for (const other of [{ ...scan, description: 'SAMPLE HUB, CA, US, 00000, Departed FedEx location' },
       { ...scan, location: 'TX,SAMPLE TOWN', description: 'SAMPLE HUB, CA, US, 00000, Arrived at FedEx location' }]) {
       expect(policy?.matches?.(scan, other)).toBe(false);
+    }
+  });
+
+  it('reads USPS\'s rows without their own place before their wording, a post office\'s without its ZIP code, and lets the rows stored with it keep their identity', () => {
+    const relayed = changed((traces) => {
+      traces.splice(0, traces.length,
+        trace(1_776_009_600, 'SAMPLE TOWN, MI 00000, Arrived at USPS Facility', 'SAMPLE TOWN, MI 00000'),
+        trace(1_775_923_200, 'SAMPLE CITY MI DISTRIBUTION CENTER, Departed USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER'),
+        trace(1_775_919_600, 'SAMPLE CITY MI DISTRIBUTION CENTER, Accepted at USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER'),
+        // Another place before the wording than the row's own stays in the wording.
+        trace(1_775_916_000, 'OTHER CITY MI DISTRIBUTION CENTER, Arrived at USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER'));
+    });
+    expect(parseShouwu(relayed, DELIVERED).events!.map((event) => [event.description, event.location, event.stage, event.stage_source])).toEqual([
+      ['Arrived at USPS Facility', 'SAMPLE TOWN, MI', 'in_transit', 'carrier_map'],
+      ['Departed USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER', 'in_transit', 'carrier_map'],
+      // USPS taking the parcel in from the line after the flight: Shouwu had it long before.
+      ['Accepted at USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER', 'in_transit', 'carrier_map'],
+      ['OTHER CITY MI DISTRIBUTION CENTER, Arrived at USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER', 'in_transit', 'carrier_map'],
+    ]);
+    // Earlier releases showed the place in the wording, and the map still reads such a row.
+    for (const description of ['SAMPLE CITY MI DISTRIBUTION CENTER, Accepted at USPS Facility', 'SAMPLE TOWN, MI 00000, Arrived at USPS Facility']) {
+      expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const facility = { stage: 'in_transit', description: 'Accepted at USPS Facility', location: 'SAMPLE CITY MI DISTRIBUTION CENTER', providerCode: '' };
+    expect(policy?.matches?.(facility, { ...facility, stage: 'accepted', description: 'SAMPLE CITY MI DISTRIBUTION CENTER, Accepted at USPS Facility' })).toBe(true);
+    // A post office's place, with its ZIP code, was dropped: the row was stored without one.
+    const office = { stage: 'in_transit', description: 'Arrived at USPS Facility', location: 'SAMPLE TOWN, MI', providerCode: '' };
+    expect(policy?.matches?.(office, { ...office, location: '', description: 'SAMPLE TOWN, MI 00000, Arrived at USPS Facility' })).toBe(true);
+    // So does a row whose wording did not name it.
+    expect(policy?.matches?.({ ...office, description: 'Arrived at Sorting Facility' }, { ...office, location: '', description: 'Arrived at Sorting Facility' })).toBe(true);
+    expect(policy?.matches?.({ ...office, location: 'SAMPLE TOWN', description: 'Arrived at Sorting Facility' },
+      { ...office, location: '', description: 'Arrived at Sorting Facility' })).toBe(false);
+    for (const other of [{ ...facility, description: 'SAMPLE CITY MI DISTRIBUTION CENTER, Departed USPS Facility' },
+      { ...facility, location: 'OTHER CITY MI DISTRIBUTION CENTER', description: 'OTHER CITY MI DISTRIBUTION CENTER, Accepted at USPS Facility' },
+      { ...office, location: '', description: 'OTHER TOWN, MI 00000, Arrived at USPS Facility' }]) {
+      expect(policy?.matches?.(other.location === '' ? office : facility, other), other.description).toBe(false);
     }
   });
 });

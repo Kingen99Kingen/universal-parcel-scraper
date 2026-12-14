@@ -10,7 +10,7 @@ import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { isShouwuFlightBooked, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
-import { withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat } from './place.js';
+import { withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutUspsPlace, withoutZipCode } from './place.js';
 
 export const PROVIDER = 'Shouwu International';
 // One parcel's reply is a few kilobytes.
@@ -158,9 +158,12 @@ function onBackOffice(seconds: number): Pick<CarrierEvent, 'time' | 'time_zone' 
     time_zone: BACK_OFFICE, time_zone_basis: 'carrier' };
 }
 
-/** The facility or town a scan names, at most; anything that could be an address is dropped. */
-function place(row: Record<string, unknown>): string {
-  const name = withoutCountryCode(text(row, 'traceLocation', 120));
+/**
+ * The facility or town a scan names, at most, from its place without the country's code: a post office's town and
+ * state without its ZIP code, and anything else that could be an address dropped.
+ */
+function place(named: string): string {
+  const name = withoutZipCode(named);
   return PLACE.test(name) ? name : '';
 }
 
@@ -185,10 +188,12 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   const scans: { event: CarrierEvent; timestamp: number }[] = [];
   const read = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Shouwu returned an invalid scan');
-    // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's: the place is the
-    // scan's own field, without the postcode. A wording said twice is kept once, and without the recipient's e-mail address.
-    return { row, clock: scanClock(row), location: place(row),
-      description: withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(text(row, 'traceDesc'))))) };
+    // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's, and USPS's with
+    // their own place: the place is the scan's own field, without the postcode. A wording said twice is kept once, and
+    // without the recipient's e-mail address.
+    const named = withoutCountryCode(text(row, 'traceLocation', 120));
+    return { row, clock: scanClock(row), location: place(named),
+      description: withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(withoutUspsPlace(text(row, 'traceDesc'), named))))) };
   });
   // The reply can list one scan twice, with its place and without: the copy without a place is left out.
   const placed = new Set(read.filter(({ clock, location }) => clock && location)
