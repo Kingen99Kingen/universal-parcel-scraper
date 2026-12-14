@@ -159,17 +159,19 @@ export function scanStage(code: string): Stage | null {
 const WAITING_AT_DEPOT = normalizeStatusWording('Your parcel is at our delivery depot, it will soon be on its way');
 // DEX and DLR worded as the recipient's instruction: the parcel taken off the round, then back at the depot, for the
 // day or place the recipient asked for, minutes after DPD received the instruction (MIA, MII) and before the window
-// DPD had emailed. No door was tried, so the parcel waits for its next round.
-const RESCHEDULED: ReadonlyMap<string, string> = new Map([
+// DPD had emailed. DLW worded so holds the parcel at the depot, beside AT_DELIVERY_CENTER, to go on to the retrieval
+// point the recipient chose. No door was tried, so the parcel waits for its next round.
+const INSTRUCTED: ReadonlyMap<string, string> = new Map([
   ['DEX', normalizeStatusWording('Your delivery has been scheduled according to your instructions')],
   ['DLR', normalizeStatusWording('Your delivery was rescheduled according to your instructions')],
+  ['DLW', normalizeStatusWording('Your parcel will be delivered to a retrieval point according to your instructions')],
 ]);
 
 /** The stage for a guest API scan code read with its wording, or null when the code is not mapped. */
 export function wordedScanStage(code: string, wording: string): Stage | null {
   const normalized = normalizeStatusWording(wording);
   if (code === 'DLW' && normalized === WAITING_AT_DEPOT) return 'in_transit';
-  if (RESCHEDULED.get(code) === normalized) return 'in_transit';
+  if (INSTRUCTED.get(code) === normalized) return 'in_transit';
   return scanStage(code);
 }
 
@@ -183,9 +185,9 @@ export const PROOF_OF_DELIVERY_SCAN = 'DEYY';
  * Notices that would move the parcel: MSDLX, DPD failing to send the delivery
  * details, reads as a failed round, DOMSDLX, DPD failing to send the notice that
  * the parcel is available at a pickup point, as waiting there, though it comes
- * between the sender's hand-in at the point and the driver's collection too, and
- * the others as in transit to an app
- * that takes such a scan as news that the parcel moves. ENA, ENV and ENZ are a data
+ * between the sender's hand-in at the point and the driver's collection too,
+ * DOMSDLY, that notice sent, minutes after DODEI and worded as it, as waiting there too,
+ * and the others as in transit to an app that takes such a scan as news that the parcel moves. ENA, ENV and ENZ are a data
  * exchange inside DPD's systems, worded alike; SPE a delivery estimate or a changed delivery day; MSDLO
  * the notice DPD emailed for the delivery round and MSDLA the recipient's receipt of those delivery details, minutes
  * later; MSO a notification DPD sent the
@@ -193,7 +195,7 @@ export const PROOF_OF_DELIVERY_SCAN = 'DEYY';
  * receipt, which can come while DPD has only the label; OTHER the guest API's
  * catch-all. Each keeps the stage of the scan before it.
  */
-export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'DOMSDLX', 'ENA', 'ENV', 'ENZ', 'SPE', 'MSDLO', 'MSDLA', 'MSO', 'MIDLI', 'MII', 'MIA', 'OTHER']);
+export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'DOMSDLX', 'DOMSDLY', 'ENA', 'ENV', 'ENZ', 'SPE', 'MSDLO', 'MSDLA', 'MSO', 'MIDLI', 'MII', 'MIA', 'OTHER']);
 
 const MOVES_WITHOUT_MILESTONE = "DPD's map leaves it unmapped on purpose: it moves the parcel in transit without a milestone of its own.";
 
@@ -230,6 +232,7 @@ export const statusMap: CarrierStatusMap = {
     { code: 'MSDLA', note: "The recipient's receipt of the delivery details DPD sent, not a scan: the parcel keeps the stage it had." },
     { code: 'MSDLX', note: 'DPD failing to send the delivery details, not a scan: the parcel keeps the stage it had.' },
     { code: 'DOMSDLX', note: 'DPD failing to send the notice that the parcel is available at a pickup point, not a scan: the parcel keeps the stage it had.' },
+    { code: 'DOMSDLY', note: "DPD's notice that the parcel is available at a pickup point, sent without a place, not a scan: the parcel keeps the stage it had." },
     { code: 'MSO', note: 'A notification DPD sent the recipient, not a scan: the parcel keeps the stage it had.' },
     { code: 'MIDLI', note: "The recipient's delivery instruction, not a scan: the parcel keeps the stage it had." },
     { code: 'MIA', note: "The receipt of the recipient's delivery instruction, not a scan: the parcel keeps the stage it had." },

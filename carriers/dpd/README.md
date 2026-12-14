@@ -90,7 +90,9 @@ signal.
   hand-in at a pickup point the parcel waits there, and it keeps the stage it had.
 - `DLW` holds the parcel at the delivery depot, and its label gives the reason.
   Closed premises make it a failed round. Labelled like `DLQ`, the parcel waits
-  for a round, with none tried before it, and reads as in transit.
+  for a round, with none tried before it, and reads as in transit. Labelled as
+  the recipient's instruction to deliver to a retrieval point, it goes on to the
+  point the recipient chose and reads as in transit too.
 - `DLR`, the parcel taken back to the depot, is a failed round. Right after a missed round (`DEX`),
   it ends that round and stays a notice on its stage rather than count as another attempt.
 - `DEX` and `DLR` labelled as the recipient's instructions take the parcel off its round and back
@@ -117,7 +119,8 @@ signal.
   delivery details, reads like a failed round to the shared wording rules, and
   `DOMSDLX`, DPD failing to send the notice that the parcel waits at a pickup
   point, reads as waiting there though it also comes between the sender's
-  hand-in at the point and the driver's collection. `ENA`, `ENV` and `ENZ` (DPD's internal data exchange), `SPE` (a delivery estimate), `MSDLO`
+  hand-in at the point and the driver's collection; `DOMSDLY`, that notice
+  sent, reads as waiting there too. `ENA`, `ENV` and `ENZ` (DPD's internal data exchange), `SPE` (a delivery estimate), `MSDLO`
   (the emailed notice for the delivery round), `MIDLI`, `MII` and `MIA` (the
   recipient's delivery instruction and its receipt) and `OTHER` (the guest
   API's catch-all) read as in transit, even while DPD has only the label. Each

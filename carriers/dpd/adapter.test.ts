@@ -461,6 +461,36 @@ describe('DPD verified guest payload', () => {
     ]);
   });
 
+  it('reads a depot hold for the retrieval point the recipient chose as in transit, and the notice sent once the parcel waits there as that wait', () => {
+    const scan = (date: string, time: string, eventType: string, translation: string) => ({
+      date, time, city: 'Example', country: 'NL', translation, eventType,
+    });
+    const result = parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      status: { description: 'AVAILABLE_FOR_COLLECTION' },
+      parcelHistory: [],
+      parcelEvents: [
+        scan('2026-07-20', '13:00:00', 'HUS', 'Your parcel is ready to be transported to our next premises'),
+        scan('2026-07-20', '15:00:00', 'DLW', 'Your parcel will be delivered to a retrieval point according to your instructions'),
+        scan('2026-07-21', '09:00:00', 'DLI', 'Your parcel arrived at our delivery depot'),
+        scan('2026-07-21', '12:00:00', 'DODEI', 'Your parcel is available at the retrieval point'),
+        { date: '2026-07-21', time: '12:01:00', translation: 'Your parcel is available at the retrieval point', eventType: 'DOMSDLY' },
+      ],
+    }, TRACKING_NUMBER, true);
+
+    expect(result.current_stage).toBe('ready_for_pickup');
+    expect(result.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['DOMSDLY', 'ready_for_pickup', 'none'], ['DODEI', 'ready_for_pickup', undefined], ['DLI', 'in_transit', undefined],
+      ['DLW', 'in_transit', undefined], ['HUS', 'in_transit', undefined],
+    ]);
+    for (const carrier of ['dpd', 'dpd-nl', 'brt']) {
+      expect(statusMapAnswer({ carrier, providerCode: 'DLW', description: 'Your parcel will be delivered to a retrieval point according to your instructions' }), carrier)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(statusMapAnswer({ carrier, providerCode: 'DOMSDLY', description: 'Your parcel is available at the retrieval point' }), carrier)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+    }
+  });
+
   it('keeps the stage of the scan before DPD’s internal data exchange, which no rule reads', () => {
     const scan = (time: string, eventType: string, translation: string) => ({
       date: '2026-10-19', time, city: 'Example', country: 'DE', translation, eventType,
@@ -1034,7 +1064,7 @@ describe('DPD status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'dpd-de', providerCode: 'CNA', description: 'We received your parcel data' })).toEqual({ kind: 'mapped', stage: 'registered' });
     // ORI and SPL are left to their wording, like their PARCEL_HANDED and
     // IN_TRANSIT twins; notices and estimates are no scan, nor the proofs of delivery.
-    for (const code of ['ORI', 'SPL', 'SPE', 'MSDLO', 'MSDLX', 'DOMSDLX', 'MSO', 'MIDLI', 'MIA', 'MII', 'ENA', 'DEYY', 'DODEYY', 'XYZ', '', 'CONSTRUCTOR', '__proto__']) {
+    for (const code of ['ORI', 'SPL', 'SPE', 'MSDLO', 'MSDLX', 'DOMSDLX', 'DOMSDLY', 'MSO', 'MIDLI', 'MIA', 'MII', 'ENA', 'DEYY', 'DODEYY', 'XYZ', '', 'CONSTRUCTOR', '__proto__']) {
       expect(scanStage(code)).toBeNull();
     }
   });
@@ -1055,6 +1085,8 @@ describe('DPD status vocabulary', () => {
     expect(wordedScanStage('DLW', 'Your parcel is at our delivery depot, it will soon be on its way')).toBe('in_transit');
     expect(wordedScanStage('DLW', 'Your parcel is being held at our delivery depot, your premises were closed')).toBe('failed_attempt');
     expect(wordedScanStage('DLW', 'Synthetic hold reason')).toBe('failed_attempt');
+    // Held for the retrieval point the recipient chose: no door was tried.
+    expect(wordedScanStage('DLW', 'Your parcel will be delivered to a retrieval point according to your instructions')).toBe('in_transit');
     expect(wordedScanStage('DLQ', 'Your parcel is at our delivery depot, it will soon be on its way')).toBe('in_transit');
     // Taken off the round and back at the depot for the recipient's own instruction: no door was tried.
     expect(wordedScanStage('DEX', 'Your delivery has been scheduled according to your instructions')).toBe('in_transit');

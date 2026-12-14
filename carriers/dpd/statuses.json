@@ -248,6 +248,15 @@
       "note": "Scan code: held at the delivery depot with DLQ's wording, waiting for a round, none tried yet."
     },
     {
+      "code": "DLW",
+      "wording": "Your parcel will be delivered to a retrieval point according to your instructions",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "Scan code: the parcel held at the depot, at the instant of AT_DELIVERY_CENTER, to go on to the retrieval point the recipient chose. No door was tried."
+    },
+    {
       "code": "DEX",
       "wording": "Your delivery has been scheduled according to your instructions",
       "language": "en",
@@ -318,6 +327,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-13",
       "note": "The notice of DODEI, sent without a place."
+    },
+    {
+      "code": "DOMSDLY",
+      "wording": "Your parcel is available at the retrieval point",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The notice that the parcel waits at the pickup point, sent a minute after DODEI, without a place: not a scan, it keeps the stage of the scan before it, as DOMSDLX, the same notice failing, does where it follows the sender's hand-in at a point."
     },
     {
       "code": "DODEY",
