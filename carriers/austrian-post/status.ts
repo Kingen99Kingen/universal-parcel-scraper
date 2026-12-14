@@ -41,10 +41,11 @@ export function austrianPostShowsEstimate(summary: string, newestReason: string)
 // A delivery's wording. The recipient taking the parcel out of a Post
 // Empfangsbox (reason ZPB) is its delivery, which the page sums up as ZU
 // although the scan carries status IZ; putting it in the box (UPB or 2034)
-// made it ready for collection, as the page's summary EB then says. So is the
+// made it ready for collection, as the page's summary EB then says. Taking it
+// out of a Poststation (ZAW), after EAW put it there, is a delivery too. So is the
 // parcel handed to the recipient, "an Empfänger∗in übergeben", and the one put
 // in the letterbox, "in Postkasten zugestellt", both also under IZ.
-const DELIVERED = /\b(?:wurde zugestellt|sendung in [a-zäöüß]*kasten zugestellt|aus postempfangsbox abgeholt|successfully delivered|^(?:sendung (?:wurde )?)?an empfänger(?:[∗*:_/]?in)? übergeben)\b/i;
+const DELIVERED = /\b(?:wurde zugestellt|sendung in [a-zäöüß]*kasten zugestellt|aus post(?:empfangsbox|station) abgeholt|successfully delivered|^(?:sendung (?:wurde )?)?an empfänger(?:[∗*:_/]?in)? übergeben)\b/i;
 
 // Scans of an item another post sends to Austria: the sending post's posting
 // (BNT) or acceptance (ANI) and dispatch, as Austrian Post relays them, then its
@@ -102,7 +103,7 @@ const OUT_FOR_DELIVERY = /\b(?:in zustellung|out for delivery)\b/i;
 
 export function austrianPostEventStatus(code: string, reason: string, text: string): ClassifiedStatus | undefined {
   if (['BH', 'BN', 'HB', 'NZ', '2055', '2065'].includes(reason)) return { status: 'exception', stage: 'failed_attempt' };
-  if (reason === 'ZA' || reason === 'ZPB' || DELIVERED.test(text) || byWording(text)?.stage === 'delivered') return SUMMARY.ZU;
+  if (reason === 'ZA' || reason === 'ZPB' || reason === 'ZAW' || DELIVERED.test(text) || byWording(text)?.stage === 'delivered') return SUMMARY.ZU;
   if (['EAW', 'HO', 'UPB', '2034'].includes(reason)) return SUMMARY.EB;
   if (RETURNING.test(text)) return SUMMARY.RE;
   if (code === 'AZT' || OUT_FOR_DELIVERY.test(text)) return SUMMARY.IZ;

@@ -177,6 +177,15 @@
       "note": "The recipient took the parcel out of the Post Empfangsbox, with reason ZPB. The page then sums the parcel up as delivered, although the scan carries status IZ."
     },
     {
+      "code": "IZ",
+      "wording": "Sendung aus Poststation abgeholt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The recipient took the parcel out of a Poststation, with reason ZAW. The page then sums the parcel up as delivered, although the scan carries status IZ."
+    },
+    {
       "code": "BNT",
       "wording": "Postaufgabe im Ausland",
       "language": "de",

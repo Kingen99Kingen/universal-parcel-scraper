@@ -43,9 +43,9 @@ spent.
 
 Summary codes and scan codes use different vocabularies. A scan marked `IZ` can
 describe completed delivery; its reason and wording determine the event stage.
-A parcel left in a Post Empfangsbox, a receiving box the recipient opens, is
-ready for collection, and the `IZ` scan of the recipient taking it out is its
-delivery, as the page's summary has them. So is an `IZ` scan of the parcel handed
+A parcel left in a Post Empfangsbox, a receiving box the recipient opens, or in
+a Poststation, is ready for collection, and the `IZ` scan of the recipient taking
+it out is its delivery, as the page's summary has them. So is an `IZ` scan of the parcel handed
 to the recipient ("an Empfänger∗in übergeben").
 A `BEI` scan is processing in a logistics centre, except the parcel's first
 scan "Zum Transport erhalten", which the summary reads as accepted (`AN`).

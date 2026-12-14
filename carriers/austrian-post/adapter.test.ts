@@ -154,6 +154,10 @@ describe('Austrian Post public tracking', () => {
       expect(austrianPostEventStatus('IZ', '', 'Sendung aus Postempfangsbox abgeholt')?.stage).toBe('delivered');
       expect(austrianPostEventStatus('PUG', '2034', 'Synthetic wording')?.stage).toBe('ready_for_pickup');
       expect(statusMap.stage('IZ', 'sendung aus postempfangsbox abgeholt')).toBe('delivered');
+      // Taken out of a Poststation, where EAW put it.
+      expect(austrianPostEventStatus('IZ', 'ZAW', 'Synthetic wording')?.stage).toBe('delivered');
+      expect(austrianPostEventStatus('IZ', '', 'Sendung aus Poststation abgeholt')?.stage).toBe('delivered');
+      expect(statusMap.stage('IZ', 'sendung aus poststation abgeholt')).toBe('delivered');
       expect(statusMap.stage(null, 'sendung wurde zugestellt')).toBe('delivered');
       // Handed to the recipient, under IZ.
       expect(austrianPostEventStatus('IZ', '', 'Sendung an Empfänger∗in übergeben')?.stage).toBe('delivered');
