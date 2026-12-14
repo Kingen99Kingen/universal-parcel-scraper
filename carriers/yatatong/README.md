@@ -18,8 +18,11 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 - The tenant answers an unknown number with the platform's own no-row reply and echo page, which
   the shared reader reads unchanged, and a found record in the layout the platform's other tenants
-  give. The status map holds none of its own wordings: the shared wording rules stage the rows they
-  read, and the rest keep no stage.
+  give, its rows in English. The status map ([statuses.json](statuses.json)) reads the warehouse's and
+  the line's rows by their wording, whatever their kind code; the shared wording rules stage the rest
+  they read, and the others keep no stage.
+- The warehouse's receipt (`ARRIVAL`) reads "Arrived at the delivery point": the point where the
+  shipper hands the parcel over, at the forwarder's own site, so it is the acceptance.
 - Rows from abroad can come on their country's clocks, which the record does not name, so every
   row keeps its wall clock.
 - The record's product name is the service name. A record found by the shipper's reference gives

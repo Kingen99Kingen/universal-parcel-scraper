@@ -1796,6 +1796,7 @@ import { statusMap as transnetCouriers } from '../../carriers/transnet-couriers/
 import { statusMap as udel } from '../../carriers/udel/parser.js';
 import { statusMap as veoy } from '../../carriers/veoy/parser.js';
 import { statusMap as vestovoy } from '../../carriers/vestovoy/parser.js';
+import { statusMap as yatatong } from '../../carriers/yatatong/status.js';
 import { statusMap as yoseus } from '../../carriers/yoseus/parser.js';
 import { statusMap as yunant } from '../../carriers/yunant/parser.js';
 import { statusMap as zipasgo } from '../../carriers/zipasgo/parser.js';
@@ -2480,6 +2481,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'e-fun-logistics': eFunLogistics,
   hanbang,
   huiyangda,
+  yatatong,
   'cce-express': cceExpress,
   yuanzk,
   chuanshanjia,

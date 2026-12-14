@@ -1,10 +1,17 @@
 import type { Stage } from '../../core/status/index.js';
+import { statusWordings } from '../../core/status/english.js';
+import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import statuses from './statuses.json' with { type: 'json' };
+
+const WORDINGS = statusWordings(statuses.entries);
 
 /**
- * Yatatong International Logistics's own map, by a row's kind code and `normalizeStatusWording` wording. No Yatatong International Logistics record has
- * been seen, so it holds no wording: the shared Hualei reader then stages a row by the shared wording
- * rules, and leaves a row they do not read without a stage.
+ * The stage Yatatong International Logistics's map gives a row, by its `normalizeStatusWording` wording. The
+ * warehouse's receipt (`ARRIVAL`) and departure (`SHIPMENT`) share no wording with the rest, so a kind code decides
+ * nothing. A row the map does not list falls to the shared wording rules.
  */
-export function yatatongStage(): Stage | undefined {
-  return undefined;
+export function yatatongStage(_code: string | null, wording: string): Stage | undefined {
+  return WORDINGS.stage(wording);
 }
+
+export const statusMap: CarrierStatusMap = { stage: yatatongStage, gaps: [] };

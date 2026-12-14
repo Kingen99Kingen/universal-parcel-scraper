@@ -7,9 +7,9 @@ export const PROVIDER = 'Yatatong International Logistics';
 export const YATATONG_ORIGIN = 'http://www.yttgj.com:8082';
 
 /**
- * Yatatong International Logistics's (亚塔通国际) tenant of the Hualei platform. No Yatatong International Logistics record has been seen, so the tenant
- * names no number shape, partner or row of its own; rows from abroad can come on their country's
- * clocks, which the record does not state, so every row keeps its wall clock.
+ * Yatatong International Logistics's (亚塔通国际) tenant of the Hualei platform. It names no number shape or partner of
+ * its own; its map reads the rows it words in English. Rows from abroad can come on their country's clocks, which the
+ * record does not state, so every row keeps its wall clock.
  */
 export const YATATONG: HualeiTenant = { carrier: 'yatatong', provider: PROVIDER, origin: YATATONG_ORIGIN, stage: yatatongStage, wallClocks: true };
 

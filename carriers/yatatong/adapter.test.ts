@@ -7,6 +7,8 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, YatatongTracker } from './adapter.js';
 import { YATATONG, YATATONG_ORIGIN, parseYatatongPage, parseYatatongTrack } from './parser.js';
+import { statusMap } from './status.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 // Made-up numbers: the synthetic record's, and one the tracker answers as unknown in `page-unknown.html`.
 const NUMBER = 'YATATO99000017';
@@ -116,9 +118,39 @@ describe('Yatatong International Logistics tracking adapter', () => {
     await expect(adapter(environment(limited)).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'rate_limited' });
   });
 
-  it('holds no wording of its own', () => {
+  it('stages the rows its map lists by their wording, whatever the kind code, and leaves the rest to the shared rules', () => {
+    for (const entry of statuses.entries) {
+      expect(YATATONG.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+      expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    }
     for (const wording of ['Delivered', '到达收货点', '货物电子信息已经收到']) {
       expect(YATATONG.stage(null, normalizeStatusWording(wording)), wording).toBeUndefined();
     }
+  });
+
+  it('reads the warehouse’s receipt as the acceptance and its English rows by the map', () => {
+    const payload = track();
+    Object.assign(payload[0].data[0], { trackContent: 'The goods leave the operation center', trackDate: '2026-03-06 10:07:02', trackLocation: 'YTT' });
+    payload[0].data[0].trackDetails = [
+      { track_kind: 'SHIPMENT', track_content: 'The goods leave the operation center', track_location: 'YTT',
+        track_createdate: '2026-03-06 10:07:02', track_date: '2026-03-06 10:07:02' },
+      { track_kind: '', track_content: 'Shipment departed from facility(:Depart from facility to service provider)', track_location: 'Sample Town',
+        track_createdate: '2026-03-06 11:13:42', track_date: '2026-03-06 09:38:22' },
+      { track_kind: '', track_content: 'Shipment picked up', track_location: 'Sample Town',
+        track_createdate: '2026-03-06 11:13:42', track_date: '2026-03-06 02:20:33' },
+      { track_kind: 'ARRIVAL', track_content: 'Arrived at the delivery point', track_location: 'YTT',
+        track_createdate: '2026-03-05 18:46:45', track_date: '2026-03-05 18:46:45' },
+      { track_kind: '', track_content: 'The electronic cargo information has been received', track_location: '',
+        track_createdate: '2026-03-05 18:46:45', track_date: '2026-03-03 15:01:58' },
+    ];
+    const result = parseYatatongTrack(payload, NUMBER, READ_AT)!;
+    expect(result.events!.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
+      ['The goods leave the operation center', 'in_transit', 'carrier_map'],
+      ['Shipment departed from facility(:Depart from facility to service provider)', 'in_transit', 'carrier_map'],
+      ['Shipment picked up', 'accepted', 'carrier_map'],
+      ['Arrived at the delivery point', 'accepted', 'carrier_map'],
+      ['The electronic cargo information has been received', 'registered', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
   });
 });
