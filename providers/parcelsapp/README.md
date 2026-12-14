@@ -264,6 +264,9 @@ Node alone is enough. The browser step exists for future protocol changes.
 - A DHL row at 00:00 that names its own day ("… wurde am <day> … bearbeitet", "The item
   was posted on <day>.") keeps that day the same way: DHL dates such histories by the day
   alone, at German midnight, and DHL's own adapter keeps them by the day.
+- A Sending row at 00:00, such as its "Arrival" at the delivering branch, keeps its day the
+  same way: Sending writes midnight for a step it dates by the day alone, and Sending's own
+  adapter keeps it by the day, not at a Madrid midnight.
 - A network whose every scan in the reply is at 00:00, at least three of them over two
   days or more, keeps their days in `local_time` the same way. ParcelsApp writes
   Shiprocket's scans so, while Shiprocket's own tracker gives each its minute. So does a

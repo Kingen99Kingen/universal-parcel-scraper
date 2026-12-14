@@ -478,6 +478,12 @@ describe('Postal Ninja result parsing', () => {
       memphis('FedEx', '2026-08-16T00:00:00', 'Picked up'),
       memphis('FedEx', '2026-08-16T12:25:00', 'Arrived at FedEx location'),
     ]), number, 'America/Chicago'))).toEqual(['2026-08-16T17:25:00.000Z', 'local 2026-08-16T00:00:00']);
+    // Sending writes midnight for a step it dates by the day alone, as its own adapter reads it.
+    const branch = (dt: string, dsc: string) => ({ ds: 'Sending', dt, dsc, loc: 'Sample Town' });
+    expect(times(parsePostalNinjaResponse(withEvents([
+      branch('2026-12-13T00:00:00', 'Arrival'),
+      branch('2026-12-13T09:13:00', 'In delivery'),
+    ]), number, 'Europe/Madrid'))).toEqual(['2026-12-13T08:13:00.000Z', 'local 2026-12-13']);
     expect(times(parsePostalNinjaResponse(withEvents([
       memphis('UPS', '2026-08-16T12:25:00', 'Arrived at Facility'),
       memphis('UPS', '2026-08-16T13:25:00', 'Departed from Facility'),

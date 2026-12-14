@@ -4693,6 +4693,23 @@ describe('ParcelsApp result parsing', () => {
       .toEqual({ time: '2026-10-30T08:15:00.000Z', local_time: undefined, stage: 'accepted' });
   });
 
+  it('keeps the day of a Sending row at 00:00, as Sending\'s own adapter does', () => {
+    // Live shape: Spring's hub hands the parcel to Sending, whose arrival at its branch ParcelsApp gives at 00:00.
+    const read = (states: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['Spring GDS', 'Sending'], states }, number,
+      identity(), 'Europe/Madrid').events?.map(({ time, local_time, description }) => ({ time, local_time, description }));
+    expect(read([
+      { date: '2026-12-14T09:13:00Z', status: 'In delivery', carrier: 1, location: 'Sample Town' },
+      { date: '2026-12-14T00:00:00Z', status: 'Arrival', carrier: 1, location: 'Sample Town' },
+      { date: '2026-12-08T00:05:00Z', status: 'Salida en ruta nacional', carrier: 1, location: 'Sample City' },
+    ])).toEqual([
+      { time: '2026-12-14T08:13:00.000Z', local_time: undefined, description: 'In delivery' },
+      { time: undefined, local_time: '2026-12-14', description: 'Arrival' },
+      { time: '2026-12-07T23:05:00.000Z', local_time: undefined, description: 'Salida en ruta nacional' },
+    ]);
+    // Another network's row at 00:00 keeps its instant.
+    expect(read([{ date: '2026-12-14T00:00:00Z', status: 'Arrival', carrier: 0 }])?.[0]).toMatchObject({ local_time: undefined });
+  });
+
   it('leaves out an untimed step a timed scan shows at the same stage that day', () => {
     // Live shape: BRT hands a parcel to DPD Germany, whose round ParcelsApp has at its minute.
     const states = [

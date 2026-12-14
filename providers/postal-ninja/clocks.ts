@@ -293,6 +293,15 @@ function russianPostOriginZone(service: string, description: string, number: str
 
 /** A scan dated without a time is written as midnight (FedEx's pickup, Geodis's departure). */
 const MIDNIGHT = /T00:00(?::00)?$/;
+
+/**
+ * The day of a scan its carrier dates by the day alone: Sending writes midnight for such a step, as its
+ * "Arrival" at the delivering branch, which Sending's own adapter keeps as its day (carriers/sending). Null
+ * for any other scan.
+ */
+export function dayAlone(service: string, wall: string): string | null {
+  return carrierIdFromName(service) === 'sending' && MIDNIGHT.test(wall) ? wall.slice(0, 10) : null;
+}
 const POSTAL_CODE = /^(?:\d{5}(?:-\d{4})?|[A-Z]\d[A-Z] ?\d[A-Z]\d)$/i;
 
 /** What the reply says about where the parcel's scans happened. */

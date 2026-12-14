@@ -195,7 +195,9 @@ const UNLOCATED_LOCAL_CLOCKS = new Set(['ups', 'fedex']);
  * DHL dates some histories by the day alone, at German midnight, with rows
  * that name their day ("Ihre Sendung wurde am 17.11.2026 im Briefzentrum
  * bearbeitet", "The item was posted on 17.11.2026."): a DHL row at 00:00 that
- * names its own day keeps it, as DHL's own adapter keeps it.
+ * names its own day keeps it, as DHL's own adapter keeps it. Sending writes midnight for a step it dates by
+ * its day alone, such as its "Arrival" at the delivering branch: a Sending row at 00:00 keeps its day, as
+ * Sending's own adapter keeps it, rather than a Madrid midnight.
  */
 const USPS_UNTIMED = /^(?:in\s+transit(?:\s+to\s+next\s+facility|,\s*arriving\s+(?:on\s+time|late))|pre-shipment\s+info\s+sent\s+to\s+usps(?:,\s*usps\s+awaiting\s+item)?)$/i;
 const SHIPPING_PARTNER_STEP = /\bshipping\s+partner\b/i;
@@ -212,7 +214,8 @@ function datedOnly(name: unknown, status: string, date: unknown): string | null 
   const partner = (key === 'ups' || key === 'usps') && SHIPPING_PARTNER_STEP.test(status);
   const named = typeof name === 'string' && carrierIdFromName(name) === 'dhl' ? DHL_NAMED_DAY.exec(status) : null;
   const ownDay = named !== null && wall.slice(0, 10) === `${named[3]}-${named[2]}-${named[1]}`;
-  return step?.test(status.trim()) || partner || ownDay || DPD_DRIVER_PICKUP.test(status.trim()) ? wall.slice(0, 10) : null;
+  const sending = typeof name === 'string' && carrierIdFromName(name) === 'sending';
+  return step?.test(status.trim()) || partner || ownDay || sending || DPD_DRIVER_PICKUP.test(status.trim()) ? wall.slice(0, 10) : null;
 }
 
 /**

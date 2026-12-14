@@ -27,7 +27,7 @@ import { capturedBodies, captureFailure, loadCapture, type CaptureSpec } from '.
 import { classifyEvent, event, isNotice, numberOf, result, text, type UniversalSource } from '../shared/result.js';
 import { courierZone, universalCarrierHints } from '../shared/hints.js';
 import {
-  borrowsRoutingZone, cainiaoStampCopies, carrierHomeZone, destinationLeg, formerCopies, originLeg, PLACED_CLOCKS, royalMailLeavesFor, royalMailPartnerScanWall, serviceZone, wallClock,
+  borrowsRoutingZone, cainiaoStampCopies, carrierHomeZone, dayAlone, destinationLeg, formerCopies, originLeg, PLACED_CLOCKS, royalMailLeavesFor, royalMailPartnerScanWall, serviceZone, wallClock,
   type Zoned,
 } from './clocks.js';
 
@@ -152,7 +152,9 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
       // A scan's location (loc) is read only for its clock.
       const scan = { service, description, wall, location: text(raw.loc), delivered: stage === 'delivered', ...(stage ? { stage } : {}) };
       const leg: Leg = originLeg(scan) ? 'origin' : destinationLeg(scan) ? 'destination' : 'other';
-      scans.push({ wall, service, leg, location: scan.location, zone: partner ? false : serviceZone(scan, journey),
+      // A step its carrier dates by the day alone keeps the day, which no zone places.
+      const day = dayAlone(service, wall);
+      scans.push({ wall: day ?? wall, service, leg, location: scan.location, zone: partner || day ? false : serviceZone(scan, journey),
         event: { description, ...classified, ...reporting } });
     }
   }
