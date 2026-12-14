@@ -293,6 +293,42 @@ describe('DPD Germany scan identity', () => {
     expect(matches(austria, { ...depot, description: 'At parcel delivery centre.' })).toBe(false);
   });
 
+  it("matches the guest API's verified scan with its unverified milestone for it, whatever stage each reads", () => {
+    const depot = { stage: 'in_transit', description: 'Your parcel arrived at our depot', location: 'Musterstadt, DE', providerCode: 'ORI' };
+    const handed = { stage: 'accepted', description: 'Parcel handed to DPD', location: '', providerCode: 'PARCEL_HANDED' };
+    const delivery = { stage: 'in_transit', description: 'Your parcel arrived at our delivery depot', location: 'Musterstadt, DE', providerCode: 'DLI' };
+    const created = { stage: 'registered', description: 'Order created', location: '', providerCode: 'ORDER_CREATED' };
+    const exchange = { stage: 'registered', description: 'We are exchanging data internally', location: 'Musterstadt, DE', providerCode: 'ENA' };
+    for (const [scan, milestone] of [[depot, handed], [{ ...depot, stage: 'accepted' }, handed], [delivery, guest], [exchange, created]] as const) {
+      expect(matches(scan, milestone)).toBe(true);
+      expect(matches(milestone, scan)).toBe(true);
+    }
+    // Another milestone at the scan's stage is another scan.
+    expect(matches(delivery, { ...guest, providerCode: 'IN_TRANSIT', description: 'Your parcel is on its way' })).toBe(false);
+    expect(matches(depot, { ...handed, location: 'Andere Stadt, DE' })).toBe(false);
+  });
+
+  it("lets a unit's copy abroad, such as Chronopost's, take over DPD's row for the scan, in its own words and places", () => {
+    const sorted = { stage: 'in_transit', description: "Tri effectué dans l'agence de distribution", location: 'SAMPLE CITY CHRONOPOST', providerCode: 'SD' };
+    const handed = { stage: 'accepted', description: 'Parcel handed to DPD', location: '', providerCode: 'PARCEL_HANDED' };
+    const entered = { stage: 'in_transit', description: "Entrée dans l'agence", location: 'Musterstadt - DE (depot 0100)', providerCode: 'T' };
+    const dropped = { stage: 'accepted', description: "Colis déposé par l'expéditeur", location: 'Musterstadt - DE (depot 0100)', providerCode: 'DB' };
+    const collected = { stage: 'accepted', description: 'Colis remis par le relais Pickup au chauffeur', location: 'SAMPLE TOWN - CHRONOPOST', providerCode: 'TT' };
+    const driver = { stage: 'in_transit', description: 'Your parcel has been collected by the driver from the retrieval point', location: 'Sample Town, FR', providerCode: 'DODEH' };
+    const shop = { stage: 'accepted', description: 'Parcel handed to Pickup parcelshop by consignor.', location: 'Musterstadt, DE', providerCode: '' };
+    // The milestone, at its stage or in the hand-over; DPD's verified scan, placed its own way; the app's scan at the depot.
+    for (const [copy, own] of [[sorted, guest], [entered, handed], [dropped, handed], [collected, driver], [dropped, shop]] as const) {
+      expect(matches(copy, own)).toBe(true);
+      expect(matches(own, copy)).toBe(true);
+    }
+    // Other stages, the unit's own scans, DPD Austria's, and the app's scan at another place stay apart.
+    expect(matches(sorted, { ...guest, stage: 'out_for_delivery', providerCode: 'PARCEL_OUT_FOR_DELIVERY', description: 'Parcel out for delivery' })).toBe(false);
+    expect(matches({ ...sorted, stage: 'delivered', providerCode: 'D', description: 'Livraison effectuée' }, guest)).toBe(false);
+    expect(matches(sorted, { ...sorted, providerCode: 'TS', description: 'Colis en transit' })).toBe(false);
+    expect(matches(sorted, { stage: 'in_transit', description: 'Parcel on the way', location: '', providerCode: 'ON_THE_WAY' })).toBe(false);
+    expect(matches(dropped, { ...shop, location: 'Andere Stadt, DE' })).toBe(false);
+  });
+
   it('keeps scans of one service, of other stages or of other places apart', () => {
     expect(matches(guest, { ...guest, description: 'Your parcel arrived at our depot', providerCode: 'ORI' })).toBe(false);
     expect(matches(app, { ...app, description: 'In transit.' })).toBe(false);

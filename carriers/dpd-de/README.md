@@ -85,7 +85,16 @@ country.
   ways. The guest API's hand-over, "Parcel handed to DPD", is the first
   depot's scan the app calls "In transit.", and the two match whatever stage
   each reads. Read as accepted, that app scan also matches DPD Austria's
-  copy of it, which is on the way.
+  copy of it, which is on the way. The guest API's verified reply names a
+  scan by DPD's code and place, the unverified one, which the group's service
+  abroad gives too, by its milestone without a place: a code matches only its
+  milestone, such as ORI the hand-over and DLI "At delivery center", whatever
+  stage each reads. Another unit abroad, such as Chronopost in France, relays
+  DPD's scans of the parcel at their second in its own codes, words and places,
+  and stages the hand-over phase apart. Its scan matches DPD's at the same stage,
+  or one accepted and the other on the way, wherever each places it; the app's,
+  dated to the minute, needs the same place, Chronopost's "Musterstadt - DE
+  (depot 0100)" being the app's "Musterstadt, DE".
 - The Swiss page fallback is not used for German lookups.
 
 ## App service
