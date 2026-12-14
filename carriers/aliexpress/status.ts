@@ -42,6 +42,8 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['GWMS_ACCEPT', 'pending'],
   // "Order Created": the last-mile gateway's order for the parcel, before anyone has it.
   ['CREATE_ORDER_CES', 'pending'],
+  // "Logistics contract": the pickup order sent to the logistics company, hours before its receipt of the parcel.
+  ['PICKUP_ORDER_INFO_NOTIFY', 'pending'],
   // "Warehouse packaging complete": the seller's warehouse packed the order, between its receipt of the order's data and
   // "Package ready for shipping from warehouse".
   ['GWMS_PICK', 'pending'],

@@ -768,6 +768,15 @@
       "note": "The last-mile gateway's order for the parcel, the first scan, before its pickup."
     },
     {
+      "code": "PICKUP_ORDER_INFO_NOTIFY",
+      "wording": "Logistics contract",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The pickup order sent to the logistics company, hours before \"Received by logistics company\": nobody has the parcel yet."
+    },
+    {
       "code": "LM_SIGN_SUCCESS",
       "wording": "Delivery Successful",
       "language": "en",
