@@ -84,8 +84,9 @@ const NUMBER_TYPO = /^you made a typo when entering the (?:tracking )?number\b|^
 // Empfangsoption vorgemerkt.", "The preferred day delivery on 05.12.2026 was ordered by Recipient..".
 // Nor does Canada Post's "Photo available", which Ordertracker relays as a row at the delivery's second: the
 // delivery photo, not a step. Nor does ParcelsApp's check of the number's length, returned as a row (`NUMBER_TYPO`).
+// Nor does Spring GDS's note that it emailed the recipient, "INFORMATION. INFORMED BY EMAIL", as ParcelsApp relays it.
 export function isNotice(description: string): boolean {
-  return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^data prevista de entrega[.!]?$|^photo available[.!]?$/i.test(description)
+  return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^data prevista de entrega[.!]?$|^photo available[.!]?$|^information\. informed by (?:e-?mail|sms)[.!]?$/i.test(description)
     || DHL_BOOKED_OPTION.test(description) || NUMBER_TYPO.test(description);
 }
 
@@ -605,6 +606,12 @@ function providerWordingStage(description: string): Stage | undefined {
   // ("Avizat", notified) and the UPU's English for an attempt the addressee was told of, beside the sending post's
   // "Addressee not present - Message left".
   if (/^avizat[.!]?$|^shipment presented without success\. addressee is informed[.!]?$/i.test(value)) return 'failed_attempt';
+  // A Spanish network's round that missed the recipient, in the English ParcelsApp relays for a Spring GDS parcel in the
+  // minute of Spring GDS's own "consignee was absent".
+  if (/^consignee away[.!]?$/i.test(value)) return 'failed_attempt';
+  // The destination post's delivery office processing the item before its round, in Japan Post's English as Track123
+  // relays it, which Japan Post's own map reads as transit.
+  if (/^processing at (?:the )?delivery post office[.!]?$/i.test(value)) return 'in_transit';
   // MRW's delivery address lacking details, as its own map reads it: the wording names no attempt.
   if (/^direccion entrega incompleta[.!]?$/i.test(value)) return 'exception';
   // A return on its way back to the sender, as other unfinished returns.

@@ -602,6 +602,17 @@ describe('shared provider result', () => {
     }
   });
 
+  it("reads a round that missed the recipient away and a delivery office's processing, and leaves out Spring GDS's email to the recipient", () => {
+    expect(event('2026-01-07T12:45:00+01:00', 'Consignee away')).toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:provider' });
+    expect(event('2026-01-07T12:45:00+08:00', 'Processing at delivery Post Office')).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(event('2026-01-07T12:45:00+01:00', 'INFORMATION. INFORMED BY EMAIL')).toBeNull();
+    // The app's review reads the same relayed rows by the providers' map.
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'Consignee away' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'Processing at delivery Post Office' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'INFORMATION. INFORMED BY EMAIL' }).kind).toBe('intentional_gap');
+  });
+
   it("reads Russian Post's hand-over to the addressee or the sender, as ParcelsApp relays it and Postal Ninja translates it", () => {
     for (const wording of ['Вручение адресату', 'Вручение адресату почтальоном', 'Вручено 22 октября', 'Handed over. Delivery to the addressee by the postman']) {
       expect(event('2026-01-07T12:45:00+03:00', wording)).toMatchObject({ stage: 'delivered', stage_source: 'wording:provider' });
