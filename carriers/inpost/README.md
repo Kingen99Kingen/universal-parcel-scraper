@@ -34,6 +34,9 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
      InPost, they are shown and the answer stays open to a provider's fuller history. A tracker
      that can't be read, or adds no scan, leaves the hub's answer as it was: the partial one, still
      open to a provider, or its not-found. Both must say not-found for the lookup to say so.
+   - The hub's creation-only answer hands the parcel to this step with reason `other_country`, as
+     DPD Germany's does for a parcel its group holds abroad: the hub answered, so a consumer's
+     health need not count the hand-off as the hub failing.
    - Recognition and lookups without the browser service skip this step.
 
 ## Notes

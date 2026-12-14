@@ -234,10 +234,15 @@ export function inpostUkResult(parcel: InpostUkParcel): CarrierResult {
   };
 }
 
-/** The hub knows a UK parcel by its creation alone: InPost UK's own tracker may hold the rest. */
+/**
+ * The hub knows a UK parcel by its creation alone: InPost UK's own tracker may hold the rest. The hub has answered and
+ * hands the parcel to the group's unit in another country, which the next step asks, so the error carries
+ * `other_country`, as DPD Germany's does for a parcel its group holds abroad: a consumer's health does not read the
+ * hand-off as the hub failing.
+ */
 class InpostUkCreationOnlyError extends IndeterminateError {
   constructor(readonly result: CarrierResult) {
-    super('InPost', 'InPost\'s hub knows the UK parcel by its creation alone');
+    super('InPost', 'InPost\'s hub knows the UK parcel by its creation alone', { reason: 'other_country' });
     this.name = 'InpostUkCreationOnlyError';
   }
 }

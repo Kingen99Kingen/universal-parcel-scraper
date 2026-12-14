@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
-import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import type { TrawlClient, TrawlCapturedResponse, TrawlScrapeRequest } from '../../core/transport/trawl.js';
 import { adapter, inpostUkResult } from './adapter.js';
 import { INPOST_UK_API, parseInpostUkReply } from './uk.js';
@@ -77,6 +77,15 @@ describe('InPost UK step', () => {
     expect(result.history_truncated).toBeUndefined();
     expect(scrape).toHaveBeenCalledOnce();
     expect(scrape.mock.calls[0]?.[0]).toMatchObject({ url: PAGE, skipHttp: true, captureResponses: [INPOST_UK_API] });
+  });
+
+  it('records the hub\'s creation-only answer as a hand-off to InPost UK, not as the hub failing', async () => {
+    const { trawl } = trawlAnswering([{ body: JSON.stringify(reply([received, created])) }]);
+    const step = vi.fn<StepRecorder['step']>();
+    const fetcher = vi.fn<typeof fetch>(async () => json(hubParcel([hubCreated])));
+    await adapter({ fetcher, trawl, browserExecutablePath: null, env: {}, recorder: { step, lookup() {} } }).track({ number: UK });
+    expect(step.mock.calls.map(([record]) => [record.step, record.outcome])).toEqual([['direct', 'indeterminate'], ['trawl', 'ok']]);
+    expect(step.mock.calls[0]?.[0].error).toMatchObject({ kind: 'indeterminate', reason: 'other_country' });
   });
 
   it('keeps the hub\'s partial answer when the tracker cannot be read or adds nothing', async () => {
