@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "unknown",
+    "helpUrl": "https://5stringsolutions.com/",
+    "canaryUrl": "https://5stringsolutions.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

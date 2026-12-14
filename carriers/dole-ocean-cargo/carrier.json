@@ -17,7 +17,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.doleoceancargo.com/",
+    "canaryUrl": "https://www.doleoceancargo.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

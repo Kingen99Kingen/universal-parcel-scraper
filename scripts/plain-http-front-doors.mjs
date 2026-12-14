@@ -30,6 +30,7 @@ export const plainHttpFrontDoors = {
   'aoxing-international': 'its tracker is a Hualei tenant on www.guojilogistics.com:8082, served over plain HTTP only',
   'aoying-international': 'its tracker is an rtb56 tenant on jcs.rtb56.com, served over plain HTTP only',
   'arbat-logistics': 'its tracker is a Kingtrans tenant on gdarbt.kingtrans.net, served over plain HTTP only',
+  'atlantis-air-link': 'its site on www.atlantisairlink.com is served over plain HTTP only; its HTTPS answers with a self-signed certificate',
   'atmad-global-cargo': 'its tracker on www.dtdtracking.com, which its site opens, is served over plain HTTP only',
   'ausen-international': 'its tracker is a Hualei tenant on www.au-sen.com:8082, served over plain HTTP only',
   'bahao-international': 'its tracker is a Hualei tenant on www.bahaovip.com:8082, served over plain HTTP only',

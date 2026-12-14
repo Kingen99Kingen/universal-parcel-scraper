@@ -6408,7 +6408,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.com1logistics.com/",
+    "helpUrl": "https://www.com1logistics.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -7156,7 +7157,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "unknown",
+    "canaryUrl": "https://5stringsolutions.com/",
+    "helpUrl": "https://5stringsolutions.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -16884,7 +16886,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.atlantisairlink.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -22869,7 +22871,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "unknown",
+    "canaryUrl": "https://www.borderless360.com/",
+    "helpUrl": "https://www.borderless360.com/contact-form",
     "linkRules": [],
     "detectionRules": []
   },
@@ -30733,7 +30736,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.claexpress.com/",
+    "helpUrl": "https://www.claexpress.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -32003,7 +32007,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://consero.airbusiness.com/tracking",
+    "helpUrl": "https://www.airbusiness.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -34364,7 +34369,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "unknown",
+    "canaryUrl": "https://cryopdp.com/",
+    "helpUrl": "https://cryopdp.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -39896,7 +39902,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.doleoceancargo.com/",
+    "helpUrl": "https://www.doleoceancargo.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -80205,7 +80212,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "unknown",
+    "canaryUrl": "https://kec.kln.com/en/",
+    "helpUrl": "https://kec.kln.com/en/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -80561,7 +80569,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://keythus.com/",
+    "helpUrl": "https://keythus.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -100241,7 +100250,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://omest.com/",
+    "helpUrl": "https://omest.com/contatti/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -118378,7 +118388,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://sbyexpress.com/",
+    "helpUrl": "https://sbyexpress.com/iletisim/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -118712,7 +118723,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "unknown",
+    "canaryUrl": "https://www.scudexexpress.com/",
+    "helpUrl": "https://www.scudexexpress.com/contact-us.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -119795,7 +119807,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.servidis-online.com/",
+    "helpUrl": "https://www.servidis-online.com/",
     "linkRules": [],
     "detectionRules": []
   },

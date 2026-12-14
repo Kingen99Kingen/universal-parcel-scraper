@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://keythus.com/",
+    "canaryUrl": "https://keythus.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

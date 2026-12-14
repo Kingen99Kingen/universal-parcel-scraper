@@ -20,7 +20,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "unknown",
+    "helpUrl": "https://kec.kln.com/en/contact-us/",
+    "canaryUrl": "https://kec.kln.com/en/",
     "shows": [],
     "scraped": [],
     "discarded": [],

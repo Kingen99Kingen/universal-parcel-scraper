@@ -20,7 +20,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.com1logistics.com/",
+    "canaryUrl": "https://www.com1logistics.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.servidis-online.com/",
+    "canaryUrl": "https://www.servidis-online.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

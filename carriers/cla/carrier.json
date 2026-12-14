@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.claexpress.com/contact.html",
+    "canaryUrl": "https://www.claexpress.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

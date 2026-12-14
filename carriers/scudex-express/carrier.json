@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "unknown",
+    "helpUrl": "https://www.scudexexpress.com/contact-us.html",
+    "canaryUrl": "https://www.scudexexpress.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

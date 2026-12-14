@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.airbusiness.com/contact-us/",
+    "canaryUrl": "https://consero.airbusiness.com/tracking",
     "shows": [],
     "scraped": [],
     "discarded": [],

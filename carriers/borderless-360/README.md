@@ -12,7 +12,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Those lists give no site of its own, so the catalog has no live official page for it and tracks it through the universal providers only.
+Borderless360 runs no delivery network or tracker of its own; the parcels it fulfils track with the carriers it books.
 
 ## Testing
 

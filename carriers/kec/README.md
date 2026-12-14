@@ -12,7 +12,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Those lists give no site of its own, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its numbers are KEC eCommerce’s, which has its own adapter: choose KEC eCommerce to track them directly.
 
 ## Testing
 

@@ -12,7 +12,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Those lists give no site of its own, so the catalog has no live official page for it and tracks it through the universal providers only.
+5String Solutions sells shipping software and runs no tracker; the parcels its stores send track with the carriers they book.
 
 ## Testing
 

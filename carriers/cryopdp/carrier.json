@@ -20,7 +20,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "unknown",
+    "helpUrl": "https://cryopdp.com/contact-us/",
+    "canaryUrl": "https://cryopdp.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

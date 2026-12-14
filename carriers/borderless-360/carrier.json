@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "unknown",
+    "helpUrl": "https://www.borderless360.com/contact-form",
+    "canaryUrl": "https://www.borderless360.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

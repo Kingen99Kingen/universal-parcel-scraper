@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://omest.com/contatti/",
+    "canaryUrl": "https://omest.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

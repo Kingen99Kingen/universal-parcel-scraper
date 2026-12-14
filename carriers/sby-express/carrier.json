@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://sbyexpress.com/iletisim/",
+    "canaryUrl": "https://sbyexpress.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],
