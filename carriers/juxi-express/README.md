@@ -30,7 +30,8 @@ parcel to names DHLink.
 ## Times
 
 Universal providers relay Juxi's rows with Beijing's clock. Its own rows, in China, with no
-place or with a place named by a region's and a country's codes, are on that clock. The scans
+place, with a place named by a region's and a country's codes, or at the destination's airport
+and customs placed by the country's code alone, are on that clock. The scans
 of the carrier that delivers abroad, which Juxi relays at each facility's wall clock, are read
 on their place's clock by the
 [17TRACK](../../providers/seventeentrack/README.md) and

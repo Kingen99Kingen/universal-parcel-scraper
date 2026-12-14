@@ -1053,6 +1053,14 @@ describe('17TRACK result parsing', () => {
     // Juxi's own station rows abroad name their place by a region's and a country's codes: as labeled.
     expect(parse17TrackResponse(reply(190384, 'US', [row('2026-11-09', '10:39:40', 'Parcel received by XYZ01.', 'GA, US')]), number).events?.[0]?.time)
       .toBe('2026-11-09T02:39:40.000Z');
+    // So are its milestones at the destination's airport and customs, placed by the country's code alone: on New York's
+    // clock the flight landed 28 hours after its take-off from Shanghai, while a local carrier's row there keeps its wall clock.
+    expect(parse17TrackResponse(reply(190384, 'US', [row('2026-11-11', '09:58:31', 'Customs clearance in progress', 'US'),
+      row('2026-11-11', '00:17:12', "The goods have arrived at the destination country's airport", 'US'),
+      row('2026-11-10', '09:02:42', 'Departed on time from the originating airport', 'PVG'),
+      row('2026-11-12', '10:00:00', 'In Transit to Next Facility', 'US')]), number).events
+      ?.map((event) => event.time ?? `local ${event.local_time}`)).toEqual([
+      'local 2026-11-12T10:00:00', '2026-11-11T01:58:31.000Z', '2026-11-10T16:17:12.000Z', '2026-11-10T01:02:42.000Z']);
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, 'US', [row('2026-11-08', '11:14:15', 'Arrived', 'Miami,FL')]), number).events?.[0]?.time)
       .toBe('2026-11-08T03:14:15.000Z');

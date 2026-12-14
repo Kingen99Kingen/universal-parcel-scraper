@@ -9,6 +9,14 @@ const WORDING_KEY = (value: string) => value.trim().replace(/\s+/g, ' ').replace
 const OWN_PLACE = /^[A-Z]{2}, [A-Z]{2}$/;
 // The delivering carrier's announcement of the parcel, as GOFO words it: it has no place.
 const ANNOUNCEMENT = 'your package is being prepared by the sender and will be handed over to us soon';
+// Juxi's own milestones at the destination's airport and customs. It places them by the country's code alone ("US"),
+// and writes them on Beijing's clock, as the same arrival at Amsterdam's airport: read on New York's, two flights
+// from Shanghai landed 28 hours after their take-off; on Beijing's, 15.
+const OWN_MILESTONES = new Set([
+  "The goods have arrived at the destination country's airport", 'Arrived at destination airport',
+  'Flight arrived, pallet breakdown in progress', 'Picked up at destination airport',
+  'Customs clearance in progress', 'Customs released',
+].map(WORDING_KEY));
 
 /**
  * The clock of a scan abroad that Juxi Express relays from the carrier delivering the parcel. Juxi
@@ -24,8 +32,9 @@ const ANNOUNCEMENT = 'your package is being prepared by the sender and will be h
  * So is its announcement of the parcel, "will be handed over to us soon": GOFO's own tracker dates
  * it seven hours after Beijing's reading of the copy, at the same wall clock in Italy.
  * Undefined for Juxi's own rows: in China, with no place, with a place that only repeats the wording
- * ("Customs clearance in progress"), with a place Juxi names by a region's and a country's codes, or
- * with one the gazetteer does not find. Juxi's order and station rows at a US station name it so,
+ * ("Customs clearance in progress"), with a place Juxi names by a region's and a country's codes, at
+ * the destination's airport or customs with the country's code alone (`OWN_MILESTONES`), or with one
+ * the gazetteer does not find. Juxi's order and station rows at a US station name it so,
  * and on the state's clock a station's receipt and departure came hours after the check that
  * first returned them; on Beijing's they came before it.
  */
@@ -33,7 +42,8 @@ export function juxiExpressAbroadZone(location: string, wording: string, destina
   const bound = countryCode(destination);
   if (!location.trim() && bound && !HOME.has(bound)
     && (trackingLanguageStage(wording) === 'delivered' || WORDING_KEY(wording) === ANNOUNCEMENT)) return countryTimeZone(bound);
-  if (!location.trim() || WORDING_KEY(location) === WORDING_KEY(wording) || OWN_PLACE.test(location.trim())) return undefined;
+  if (!location.trim() || WORDING_KEY(location) === WORDING_KEY(wording) || OWN_PLACE.test(location.trim())
+    || (/^[A-Z]{2}$/.test(location.trim()) && OWN_MILESTONES.has(WORDING_KEY(wording)))) return undefined;
   const found = locatePlace(location, { countries: bound ? [bound] : [], carriers: ['juxi-express'] });
   if (!found || HOME.has(found.country)) return undefined;
   return found.precision === 'country' && !found.region ? countryTimeZone(found.country) : placeTimeZone(found);
