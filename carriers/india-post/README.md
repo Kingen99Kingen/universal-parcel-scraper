@@ -24,12 +24,13 @@ requests reliably.
       page, call `submitTrackRequest` on its `tracking.tracker` component, then `pollWorkerStatus`
       (up to 10 × 2.5 s; the page polls every 5 s) until it holds a `result`. Its events are
       MySpeedPost's rows rendered in the zone asked: each time goes back under UTC, the label
-      MySpeedPost gives, and the rows are read as on MySpeedPost's page. An error or a worker that
-      stops without a result is `IndeterminateError`.
+      MySpeedPost gives, and the rows are read as on MySpeedPost's page. A failed check whose
+      worker reports `not_found` ("Consignment Not Found") is not found; any other error, or a
+      worker that stops without a result, is `IndeterminateError`.
 
 Outcomes:
 
-- `consignment_not_found` dispatch: not found.
+- `consignment_not_found` dispatch, or track91's `not_found` check: not found.
 - Cloudflare interstitial (HTTP 401/403/419/429, `cf-mitigated: challenge`, or `Just a moment`,
   `cf-chl-`, `_cf_chl_opt` in the body): `IndiaPostChallengeError`, retryable, never not-found.
 - Still `Processing` after the poll budget: `IndeterminateError`. The backend answered but proved

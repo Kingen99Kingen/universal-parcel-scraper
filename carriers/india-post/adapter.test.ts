@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { carrierErrorKind, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { carrierErrorKind, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import {
   IndiaPostChallengeError,
@@ -969,6 +969,16 @@ describe('India Post Livewire session', () => {
       .mockResolvedValueOnce(update({ errorCode: 'failed' }));
     await expect(new IndiaPostTracker({ fetcher: stopped, pollIntervalMs: 0, workerPollIntervalMs: 0 }).fetch(SAMPLE_NUMBER))
       .rejects.toMatchObject({ kind: 'indeterminate' });
+  });
+
+  it("reads track91's failed check as not found only when its worker could not find the consignment", () => {
+    const failed = (fields: Record<string, unknown>) => parseIndiaPostTrack91Result({
+      ...track91Result(), success: false, events: [], events_count: 0, is_tracked: false, ...fields,
+    }, SAMPLE_NUMBER);
+    expect(() => failed({ error: 'Consignment Not Found', error_code: 'not_found', latest_check_failed: false })).toThrow(NotFoundError);
+    expect(() => failed({ error_code: 'not_found', latest_check_failed: true })).toThrow(IndeterminateError);
+    expect(() => failed({ error_code: 'timeout' })).toThrow(IndeterminateError);
+    expect(() => parseIndiaPostTrack91Result({ ...track91Result(), events: [] }, SAMPLE_NUMBER)).toThrow(SchemaError);
   });
 
   it('reads track91\'s events as MySpeedPost\'s rows, abroad after the latest flight on the wall clock', () => {

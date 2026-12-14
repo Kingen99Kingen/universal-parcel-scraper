@@ -536,6 +536,12 @@ export function parseIndiaPostTrack91Result(value: unknown, trackingNumber: stri
   if (!isRecord(result) || result.provider_code !== 'india-post' || sameNumber(result.tracking_number) !== requested) {
     throw new SchemaError('India Post', 'India Post returned a different shipment');
   }
+  // A failed check holds no events: its worker's "Consignment Not Found" is MySpeedPost's
+  // not-found, and any other failure says nothing about the shipment.
+  if (result.success === false && (!Array.isArray(result.events) || result.events.length === 0)) {
+    if (result.error_code === 'not_found' && result.latest_check_failed !== true) throw new NotFoundError('India Post');
+    throw new IndeterminateError('India Post', 'India Post tracking ended without a history');
+  }
   if (!Array.isArray(result.events)) throw new SchemaError('India Post', 'India Post returned invalid tracking events');
   const rows = track91Rows(result.events.slice(0, 500));
   if (rows.length === 0) throw new SchemaError('India Post', 'India Post returned no usable tracking events');
