@@ -22,6 +22,9 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/\b(?:dagitimda|dagiticiya verildi)\b/, 'out_for_delivery'],
   // "(MEVKUF) Elde Kalmış Gönderi": the office holds an item nobody collected.
   [/\bmevkuf\b/, 'exception'],
+  // The UPU's "Stop item import (Inb)", relayed in English alone: the destination post stopped the import, as after it
+  // could not deliver the item, which may go back.
+  [/^stop item import \(inb\)$/, 'exception'],
   // Waiting at the PTT office the scan names, not "PTT İşyerine Girdi" or "İşyerinden Çıktı",
   // or in a Kargomat locker.
   [/\b(?:ptt isyerinde|kargomata birakildi)\b/, 'ready_for_pickup'],
@@ -44,6 +47,9 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/\bcihet hazirlama listesine eklendi\b/, 'in_transit'],
   // The exchange office's "Gonderi yurt disina sevk edildi (Giden)": an outgoing item sent on to the destination country.
   [/\byurt disina sevk edildi \(giden\)/, 'in_transit'],
+  // "Gonderi yurtdisina sevk edildi Send item abroad (EDI-received)": the despatch abroad as a post records it from the
+  // sending post's electronic data, with the English beside it.
+  [/\byurtdisina sevk edildi send item abroad\b/, 'in_transit'],
   // "Gonderi (Gelen) alip verme merkezinde alindi Receive item at office of exchange (Inb)": the destination country's
   // exchange office receiving an item PTT sent abroad, before its customs, relayed with the English beside it.
   [/\balip verme merkezinde alindi\b/, 'in_transit'],

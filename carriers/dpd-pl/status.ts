@@ -19,6 +19,8 @@ export const DPD_PL_SCANS: Readonly<Record<string, Stage>> = {
   'Parcel dropped-off in pickup point': 'accepted',
   'Parcel received by DPD depot': 'in_transit',
   'Sent outside Poland': 'in_transit',
+  // The parcel handed to a partner abroad under a number of the partner's own: it goes on, out of this tracker's sight.
+  'Sent outside Poland with new tracking number': 'in_transit',
   // A short hold at a depot, seen before a pickup point run.
   'Parcel stored in depot': 'in_transit',
   'Redirection to other depot': 'in_transit',

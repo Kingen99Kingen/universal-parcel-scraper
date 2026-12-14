@@ -9,6 +9,7 @@
     {"wording": "Parcel dropped-off in pickup point", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "The sender dropped the parcel off at a pickup point."},
     {"wording": "Parcel received by DPD depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "template": "arrived_facility"},
     {"wording": "Sent outside Poland", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "The parcel leaves for another DPD country, which delivers it."},
+    {"wording": "Sent outside Poland with new tracking number", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Days after the depot's receipt: the parcel handed to a partner abroad, which tracks it under a number of its own that the page does not give."},
     {"wording": "Parcel stored in depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "A short hold at a depot, seen before a pickup point run."},
     {"wording": "Redirection to other depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel sent on to another depot."},
     {"wording": "Parcel readdressed according to instructions", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The new address the recipient gave taken on: the parcel goes on to it."},

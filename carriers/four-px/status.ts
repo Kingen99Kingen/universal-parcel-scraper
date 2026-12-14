@@ -27,6 +27,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_C_SPQS', { status: 'in_transit', stage: 'accepted' }],
   ['FPX_C_AAF', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_C_ADFF', { status: 'in_transit', stage: 'in_transit' }],
+  // "No channel available": the origin facility, having measured the parcel, has no line to send it on yet; it measures
+  // it again and sends it on hours later. The parcel waits at the facility, on its way.
+  ['FPX_C_HHSB', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_F_ST', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_M_PT', { status: 'in_transit', stage: 'in_transit' }], // Left the origin facility, awaiting the line haul.
   ['FPX_M_HA', { status: 'in_transit', stage: 'in_transit' }],
