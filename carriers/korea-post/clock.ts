@@ -1,9 +1,11 @@
+import { countryCode } from '../../core/time/index.js';
+
 /**
  * The Korean leg of an international item posted in Korea, its number ending in KR: its scans until the last one
  * that takes it out of Korea, before any scan of the post that delivers it. Korea Post dates them on Korea's one
  * clock, and the adapter reads them so rather than by their places: some Korean offices share a name with a town
  * abroad, and some are written as codes ("KG." and the office) whose letters a reader would take for a country.
- * Ship24 relays the same rows with the same wordings, newest first.
+ * Ship24 and 17TRACK relay the same rows with the same wordings, newest first.
  */
 
 /** The scans that take an international item out of Korea. */
@@ -29,3 +31,12 @@ export function koreanLeg(descriptions: readonly string[], number: string): bool
 /** The clock of each scan of Korea Post's history, newest first: Korea's on its Korean leg, else none. */
 export const koreanLegZones = (descriptions: readonly string[], number: string): (string | null)[] =>
   koreanLeg(descriptions, number).map((korean) => (korean ? KOREA_ZONE : null));
+
+/** A UPU office of exchange's code ("USJECS"): its country's two letters, then its town and its kind. */
+const OFFICE_CODE = /^([A-Z]{2})[A-Z]{3}[A-Z0-9]$/;
+
+/** The country an office of exchange's code names, where the scan's place is one. */
+export function officeCountry(location: string): string | null {
+  const code = OFFICE_CODE.exec(location.trim())?.[1];
+  return code ? countryCode(code) : null;
+}

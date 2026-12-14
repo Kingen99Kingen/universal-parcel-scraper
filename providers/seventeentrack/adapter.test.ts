@@ -1586,6 +1586,22 @@ describe('17TRACK result parsing', () => {
     // An item Korea Post sends keeps 17TRACK's reading.
     expect(times(11051, 'KR', koreaRows, 'ZZ123456785KR')).toEqual(['2026-11-05T23:00:00.000Z', '2026-11-04T19:22:00.000Z',
       '2026-11-04T13:46:00.000Z', '2026-11-02T05:38:00.000Z']);
+    // On an item Korea sends, the destination post's scans after it leaves Korea keep that post's wall clock under +09:00:
+    // New Jersey's office of exchange on New York's clock, the US's most-kept, and a scan with no place on the recipient's.
+    // The sailing notice before them stays on Seoul's.
+    const sent = (recipient: string, events: unknown[]) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number: 'ZZ123456785KR',
+      code: 200, shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: recipient } },
+        tracking: { providers: [{ provider: { key: 11051, name: 'ePOST', country: 'KR' }, events }] } } }] }, 'ZZ123456785KR')
+      .events?.map((event) => [event.time, event.time_zone, event.time_zone_basis]);
+    const korean = [korea('2026-12-04', '10:53:00', 'Expected arrival time to the port', ''), korea('2026-10-21', '10:15:00', 'Ready for dispatch', 'BUSAN I.P.O'),
+      korea('2026-10-20', '10:15:00', 'Posting/Collection', 'KG.EXAMPL6')];
+    const seoul = [['2026-12-04T01:53:00.000Z', undefined, undefined], ['2026-10-21T01:15:00.000Z', undefined, undefined],
+      ['2026-10-20T01:15:00.000Z', undefined, undefined]];
+    expect(sent('US', [korea('2026-12-10', '08:06:00', 'Arrival at inward office of exchange', 'USJECS'), ...korean])).toEqual([
+      ['2026-12-10T13:06:00.000Z', 'America/New_York', 'destination'], ...seoul]);
+    expect(sent('FR', [korea('2026-12-11', '09:30:00', 'Delivery complete', ''),
+      korea('2026-12-10', '08:06:00', 'Arrival at inward office of exchange', 'FRCDGA'), ...korean])).toEqual([
+      ['2026-12-11T08:30:00.000Z', 'Europe/Paris', 'destination'], ['2026-12-10T07:06:00.000Z', 'Europe/Paris', 'place'], ...seoul]);
     const pakistan = row('+05:00');
     expect(times(16011, 'PK', [
       pakistan('2026-10-22', '10:00:00', 'Receive item at office of exchange', 'KARACHI'),

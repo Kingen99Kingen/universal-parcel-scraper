@@ -7,9 +7,9 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, Tran
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { countryCode, firstOccurrence } from '../../core/time/index.js';
+import { firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { KOREA_ZONE, koreanLeg } from './clock.js';
+import { KOREA_ZONE, koreanLeg, officeCountry } from './clock.js';
 import { isKoreaPostNotice, koreaPostStatus } from './status.js';
 
 const ENDPOINT = 'https://trace.epost.go.kr/xtts/servlet/kpl.tts.common.svl.SttSVL';
@@ -59,16 +59,14 @@ function dateKoreanLeg(events: CarrierEvent[], number: string): void {
 // The inward office of exchange is the destination post's, named by its UPU code ("USJECS"), whose first two letters
 // are its country.
 const INWARD = new Set(['Arrival at inward office of exchange', 'Departure from inward office of exchange']);
-const OFFICE_CODE = /^([A-Z]{2})[A-Z]{3}[A-Z0-9]$/;
 
 /**
  * The destination country an inward office of exchange names, for the clock of the scans there: the page states no
  * destination, and its scans abroad carry the office's wall clock (USJECS keeps New York's, not Seoul's).
  */
 function inwardCountry(events: readonly CarrierEvent[]): string | undefined {
-  const codes = events.flatMap((event) => INWARD.has(event.description!) ? [OFFICE_CODE.exec(event.location ?? '')?.[1]] : [])
-    .map((code) => (code ? countryCode(code) : null));
-  return codes.find((code): code is string => Boolean(code));
+  return events.map((event) => (INWARD.has(event.description!) ? officeCountry(event.location ?? '') : null))
+    .find((code): code is string => Boolean(code));
 }
 
 /** A basic-information cell's first line: the name, above the date the page puts under it. */

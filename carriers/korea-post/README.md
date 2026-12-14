@@ -22,7 +22,8 @@ country. Ship24's copy of these rows is read the same way. `last_update` is the 
 one of those, and otherwise stays empty so providers can supply dated history.
 The page names no destination, so the result takes it from the inward office of
 exchange's UPU code, such as US for USJECS, and the scans there keep that
-country's clock rather than borrowing Korea's.
+country's clock rather than borrowing Korea's. 17TRACK labels those scans with
+Korea's offset; its copies are read on the destination's clock instead.
 Sea mail lists the ship's planned departure and arrival among the scans at their
 dates. They are notices: each keeps the stage of the scan before it, and one
 dated after the lookup is held back until it is due.
