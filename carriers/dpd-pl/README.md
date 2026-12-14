@@ -67,13 +67,13 @@ under the same number.
   moved it, as at the pickup point where the sender dropped it off or in
   another DPD country; it is then a hand-over in transit. Its wording alone
   does not give its stage, so the `statusMap` answers unknown for it.
-- A return travels back to the sender under a new parcel number. The
+- A return travels back to the sender under a new parcel number, as "Parcel
+  return" or, for a parcel sent abroad, "Return of an export shipment". The
   original parcel's history ends there as returned, and the return's number
   is not kept.
-- "Return to the sender", and "Return of an export shipment" for a parcel
-  sent abroad, start the way back without a new number: the moves and rounds
-  after them are the return under way, an exception, and a delivery is the
-  parcel back with its sender.
+- "Return to the sender" starts the way back without a new number: the moves
+  and rounds after it are the return under way, an exception, and a delivery
+  is the parcel back with its sender.
 - A description keeps the scan's first line only, without the recipient's
   name, the pickup point or the links after it. A row without wording, or
   whose first line reads as an email or markup, is left out.

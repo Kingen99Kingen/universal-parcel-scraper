@@ -39,12 +39,12 @@ export const DPD_PL_SCANS: Readonly<Record<string, Stage>> = {
   'Parcel not delivered - recipient resigned': 'exception',
   'Parcel not delivered - refusal': 'exception',
   'Waiting for pickup timeout': 'exception',
-  // The parcel goes back to its sender under a new parcel number, and the
-  // original parcel's history ends here.
   // The return starting: on its way back, not yet with the sender.
   'Return to the sender': 'exception',
-  // A parcel sent abroad coming back towards its sender.
-  'Return of an export shipment': 'exception',
+  // The parcel goes back to its sender under a new parcel number, and the
+  // original parcel's history ends here; the export's return is a parcel sent
+  // abroad coming back.
+  'Return of an export shipment': 'returned',
   'Parcel return': 'returned',
   'Parcel delivered': 'delivered',
 };
@@ -71,6 +71,7 @@ export const DPD_PL_POLISH: Readonly<Record<string, string>> = {
   'Przekazano za granicę': 'Sent outside Poland',
   'Przeładunek w sortowni za granicą': 'Parcel received by DPD depot',
   'Przyjęcie przesyłki w oddziale doręczenia za granicą': 'Parcel received by DPD depot',
+  'Przesłanie od innego oddziału za granicą': 'Redirection to other depot',
   'Wydanie przesyłki do doręczenia': 'Parcel dispatched to be delivered',
   'Wydanie do doręczenia za granicą': 'Parcel dispatched to be delivered',
   'Przyjęcie przesyłki do punktu Pickup': 'Parcel collected by pickup point',
@@ -78,6 +79,7 @@ export const DPD_PL_POLISH: Readonly<Record<string, string>> = {
   'Przesyłka niedoręczona - rezygnacja klienta z przesyłki': 'Parcel not delivered - recipient resigned',
   'Przesyłka niedoręczona - błędny adres': 'Parcel not delivered - wrong address',
   'Zwrot przesyłki': 'Parcel return',
+  'Zwrot przesyłki exportowej': 'Return of an export shipment',
   'Przesyłka doręczona': 'Parcel delivered',
   'Powiadomienie mail': 'Mail notification',
   'Powiadomienie SMS': 'SMS notification',

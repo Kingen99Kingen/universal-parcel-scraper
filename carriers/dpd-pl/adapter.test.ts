@@ -216,14 +216,28 @@ describe('DPD Poland direct tracking', () => {
       .toEqual({ kind: 'mapped', stage: 'exception' });
   });
 
-  it('reads the moves after a return started as the way back, and a parcel sent abroad coming back as the return', () => {
-    const result = parseDpdPl(history(['2026-07-06', '10:00:00', 'Parcel delivered', 'ZZ1'],
-      ['2026-07-05', '10:00:00', 'Return of an export shipment', ''], ['2026-07-04', '10:00:00', 'Redirection to other depot', 'ZZ1'],
+  it('reads the moves after a return started as the way back, and a parcel sent abroad coming back under a new number as returned', () => {
+    const abroad: [string, string, string, string][] = [['2026-07-04', '10:00:00', 'Redirection to other depot', 'ZZ1'],
       ['2026-07-04', '09:59:00', 'Return to the sender', 'ZZ1'], ['2026-07-03', '10:00:00', 'Sent outside Poland', 'ZZ1'],
-      ['2026-07-02', '10:00:00', 'Parcel collected by courier', ''], ['2026-07-01', '10:00:00', 'Registered parcel data, parcel not dispatched yet', '']), NUMBER);
+      ['2026-07-02', '10:00:00', 'Parcel collected by courier', ''], ['2026-07-01', '10:00:00', 'Registered parcel data, parcel not dispatched yet', '']];
+    const result = parseDpdPl(history(['2026-07-06', '10:00:00', 'Parcel delivered', 'ZZ1'], ...abroad), NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Parcel delivered' });
-    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'in_transit', 'accepted', 'registered']);
-    expect(statusMapAnswer({ carrier: 'dpd-pl', providerCode: null, description: 'Return of an export shipment' })).toEqual({ kind: 'mapped', stage: 'exception' });
+    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'in_transit', 'accepted', 'registered']);
+    // The export's return goes back under a new parcel number, which is not kept: the original parcel's history ends there.
+    const back = parseDpdPl(history(['2026-07-05', '10:00:00', 'Return of an export shipment<br>Return parcel number:&nbsp;<a href="./parcelDetails?p1=9999000000003L">9999000000003L</a>', 'ZZ1'],
+      ...abroad), NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Return of an export shipment' });
+    expect(back.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'in_transit', 'accepted', 'registered']);
+    expect(JSON.stringify(back)).not.toContain('9999000000003L');
+    // Without a return to the sender before it, and on the Polish page, where the depot abroad is told apart.
+    const polish = parseDpdPl(history(['2026-07-05', '10:00:00', 'Zwrot przesyłki exportowej<br>Numer paczki zwrotnej:&nbsp;9999000000003L', 'ZZ1'],
+      ['2026-07-04', '10:00:00', 'Przyjęcie przesyłki w oddziale DPD', 'ZZ1'], ['2026-07-03', '10:00:00', 'Przesłanie od innego oddziału za granicą', ''],
+      ['2026-07-02', '10:00:00', 'Przeładunek w sortowni za granicą', '']), NUMBER);
+    expect(polish).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Zwrot przesyłki exportowej' });
+    expect(polish.events?.map(event => event.stage)).toEqual(['returned', 'in_transit', 'in_transit', 'in_transit']);
+    for (const wording of ['Return of an export shipment', 'Zwrot przesyłki exportowej']) {
+      expect(statusMapAnswer({ carrier: 'dpd-pl', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'returned' });
+    }
   });
 
   it('keeps new wording unstaged and never derives an older delivery or a foreign clock', () => {
