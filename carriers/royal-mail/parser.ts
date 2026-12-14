@@ -11,7 +11,7 @@ import { isRoyalMailDomesticReference } from '../../core/detection/royalMail.js'
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { furtherAlong } from '../../core/status/progress.js';
 import type { Stage } from '../../core/status/index.js';
-import { royalMailEventStage, royalMailScanStage, royalMailSummaryStage, statusForStage } from './status.js';
+import { royalMailEventStage, royalMailScanStage, royalMailStage, royalMailSummaryStage, statusForStage } from './status.js';
 
 /** Read the response produced by Royal Mail's form and hCaptcha callback. */
 const TRACKING_BASE = 'https://www.royalmail.com/track-your-item';
@@ -314,7 +314,10 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
       || events.every(event => event.time) && cleanScalar(summary.lastEventCode, 64) === newest.provider_code);
   // "Delivery attempted" also covers the item then kept for collection or redelivery, which the scan says.
   const kept = summaryStage === 'failed_attempt' && newest?.stage === 'ready_for_pickup';
-  const stage = repeated && (kept || furtherAlong(summaryStage, newest.stage)) ? newest.stage as Stage : summaryStage;
+  // A summary filed as returned to sender whose own words name no return ("Sorry, we couldn't deliver your parcel"),
+  // over the round that could not deliver, is that missed delivery: such an item went out on a round again.
+  const missed = summaryStage === 'returned' && newest?.stage === 'failed_attempt' && royalMailStage(statusText) !== 'returned';
+  const stage = repeated && (kept || missed || furtherAlong(summaryStage, newest.stage)) ? newest.stage as Stage : summaryStage;
   const delivered = stage === 'delivered';
   // A summary that calls the item collected or delivered on a Customer Service Point's collection
   // makes that collection the recipient's: the delivery.

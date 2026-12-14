@@ -282,6 +282,23 @@ describe('Royal Mail structured response', () => {
     expect(attempted('EVKPD')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
   });
 
+  it('reads a round that could not deliver as a missed delivery when the summary files it as returned without saying so', () => {
+    const undelivered = (statusDescription: string, eventName = 'Couldn\'t deliver your parcel due to incorrect address') => parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: IN_TRANSIT_NUMBER,
+      summary: { statusCategory: 'Returned to sender', statusDescription, lastEventCode: 'EVKAI', lastEventDateTime: '2026-01-14T12:26:00Z' },
+      events: [
+        { eventCode: 'EVKAI', eventName, eventDateTime: '2026-01-14T12:26:00Z', locationName: 'Example DO' },
+        { eventCode: 'EVGPD', eventName: 'Due for delivery today', eventDateTime: '2026-01-14T07:17:00Z', locationName: 'Example DO' },
+      ],
+    } }, IN_TRANSIT_NUMBER);
+    // The item went out on a round again the next working day.
+    expect(undelivered('Sorry, we couldn\'t deliver your parcel')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    // A summary or a scan that says the item goes back to its sender is the return.
+    expect(undelivered('Sorry, your parcel is being returned to sender')).toMatchObject({ current_stage: 'returned' });
+    expect(undelivered('Sorry, we couldn\'t deliver your parcel', 'Incorrectly addressed. Returned to sender.'))
+      .toMatchObject({ current_stage: 'returned' });
+  });
+
   it('places a customs release and the redelivery after a missed delivery by their codes', () => {
     const result = parseRoyalMailTrackingResponse({ mailPieces: {
       mailPieceId: IN_TRANSIT_NUMBER,
