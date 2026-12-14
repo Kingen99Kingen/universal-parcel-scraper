@@ -215,6 +215,10 @@ describe('Lingdong International tracking adapter', () => {
     expect(result.events!.slice(0, 9).map(({ stage }) => stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'customs',
       'returned', 'in_transit', 'in_transit', 'in_transit']);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    // USPS's sentence can speak of the package rather than the item: the status before the arrow still decides.
+    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: 'In Transit, Arriving On Time -> Your package is moving within '
+      + 'the USPS network and is on track to be delivered by the expected delivery date. As of March 7, 2026 at 10:00 am, it is currently in '
+      + 'transit to the next facility.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {

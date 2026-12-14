@@ -80,8 +80,9 @@ function mapped(wording: string): Stage | undefined {
 }
 
 // USPS's status followed by its sentence, which names the facility, the day and the time: "Arrived at USPS Facility -> Your
-// item arrived at our USPS facility in … on … at …". The status before the arrow takes its own entry.
-const USPS_SENTENCE = /^([^>]{1,80}?) -> your item\b/;
+// item arrived at our USPS facility in … on … at …", "In Transit, Arriving On Time -> Your package is moving within the USPS
+// network …". The status before the arrow takes its own entry.
+const USPS_SENTENCE = /^([^>]{1,80}?) -> your (?:item|package)\b/;
 // UPS's category before its scan's description, as the tracker copies UPS's rows in English: "On the Way, Arrived at Facility".
 const UPS_CATEGORY = /^(?:label created|we have your package|on the way|out for delivery|delivered), (.+)$/;
 
