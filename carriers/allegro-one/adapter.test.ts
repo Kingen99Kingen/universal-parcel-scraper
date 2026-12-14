@@ -72,6 +72,22 @@ describe('Allegro One HTTP adapter', () => {
     }
   });
 
+  it('reads the uncollected parcel back with its sender as returned, in Polish as in English', () => {
+    for (const back of ['Uncollected parcel returned back to the sender', 'Nieodebrana przesyłka wróciła do nadawcy']) {
+      const payload = fixture('ready');
+      payload.status.unshift(
+        { eventTimestamp: '2026-10-14T11:35:38Z', description: back },
+        { eventTimestamp: '2026-10-14T07:09:27Z', description: 'Parcel has been released for delivery' },
+        { eventTimestamp: '2026-10-09T08:12:40Z', description: 'Parcel has been returned to the sender' },
+        { eventTimestamp: '2026-10-08T10:04:51Z', description: 'Parcel has been picked up from point by courier' },
+        { eventTimestamp: '2026-10-07T18:00:12Z', description: 'Time for parcel pick-up has expired' },
+      );
+      const result = parseAllegroOne(payload, READY);
+      expect(result, back).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: back });
+      expect(result.events!.slice(0, 3).map((event) => event.stage), back).toEqual(['returned', 'exception', 'exception']);
+    }
+  });
+
   it('lets a scan worded in the other language take over its stored row', () => {
     const policy = sameInstantIdentityPolicy('allegro-one', { supportsScanMatching: true });
     const english = { stage: 'ready_for_pickup', description: 'Parcel is awaiting pick-up', location: '', providerCode: '' };

@@ -117,6 +117,7 @@ export const ALLEGRO_ONE_POLISH: Readonly<Record<string, string>> = {
   'Brak przesyłki': 'No parcel',
   'Przesyłka została zagubiona': 'Parcel has been lost',
   'Przesyłka została zwrócona do nadawcy': 'Parcel has been returned to the sender',
+  'Nieodebrana przesyłka wróciła do nadawcy': 'Uncollected parcel returned back to the sender',
   'Przesyłka została doręczona': 'Parcel has been delivered',
 };
 
