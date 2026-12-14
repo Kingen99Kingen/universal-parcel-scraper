@@ -78,6 +78,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
       "note": "The customs declaration's data, the day after the order information and before any scan: a record, not the parcel."
+    },
+    {
+      "wording": "In transit along Poste Italiane’s logistic network",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "Code 101: moving through Poste Italiane's network after its first scan (100), towards the office that delivers."
+    },
+    {
+      "wording": "Out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "Code 200: Poste Italiane's courier has the parcel on the day's round."
+    },
+    {
+      "wording": "Delivered by post man",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "Code 300: Poste Italiane's courier delivered it."
     }
   ]
 }
