@@ -209,8 +209,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
 ## Numbers
 
 JS Express waybills are `JSE`, two capital letters, ten digits and `YQ`, the layout 17FEIA,
-WanbExpress, SFC and CJ Packet use with prefixes of their own. The `JSE` prefix is JS
-Express's own, so `js-express-1` claims the layout and the adapter takes nothing else. A
+WanbExpress, SFC and CJ Packet use with prefixes of their own. On its line to Amazon's
+warehouses, `FBA` comes before the two letters; the tracker answers those waybills whole and
+17TRACK names JS Express for them. The `JSE` prefix is JS Express's own, so `js-express-1`
+claims both layouts and the adapter takes nothing else. A
 letter O typed among the ten digits is a zero, and a zero typed for the second letter is the
 letter O: the tracker knows such a waybill only as JS Express writes it, and
 `normalizeTrackingNumber` reads it so. So is a waybill typed with `QY` for its last two letters,

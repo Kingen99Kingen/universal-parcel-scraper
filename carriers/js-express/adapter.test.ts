@@ -10,7 +10,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, JS_EXPRESS_PAGE, JS_EXPRESS_TRACKER, JsExpressTracker } from './adapter.js';
-import { jsExpressReceiver, jsExpressReply, jsExpressRowZones, jsExpressScan, normalizeJsExpressNumber, parseJsExpress } from './parser.js';
+import { jsExpressReceiver, jsExpressReply, jsExpressRowZones, jsExpressScan, normalizeJsExpressNumber, normalizeJsExpressRecognizable, parseJsExpress } from './parser.js';
 import { jsExpressMappedStage, jsExpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -1223,6 +1223,10 @@ describe('JS Express tracking adapter', () => {
     expect(normalizeJsExpressNumber('JSEZZOOOOOOOOO1YQ')).toBe(DELIVERED);
     // A zero typed for the second letter is the letter O, and the tracker is asked with the letter.
     expect(normalizeJsExpressNumber('JSEZ00000000001YQ')).toBe('JSEZO0000000001YQ');
+    // FBA comes before the two letters on the line to Amazon's warehouses; other letters there do not.
+    expect(normalizeJsExpressNumber('JSEFBAZZ9999999901YQ')).toBe('JSEFBAZZ9999999901YQ');
+    expect(normalizeJsExpressRecognizable('JSEFBAZZ9999999901YQ')).toBe('JSEFBAZZ9999999901YQ');
+    expect(() => normalizeJsExpressRecognizable('JSEABCZZ9999999901YQ')).toThrow(/recognizes/);
   });
 
   it('recognizes a known parcel and an unknown number from plain HTTP', async () => {
