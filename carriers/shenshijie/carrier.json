@@ -30,5 +30,11 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "shenshijie-1",
+      "pattern": "^SSJ\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

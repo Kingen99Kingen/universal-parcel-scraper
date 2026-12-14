@@ -1,5 +1,18 @@
 {
   "carrier": "shenshijie",
   "gap": "No public page shows a Shenshijie Logistics number.",
-  "records": []
+  "records": [
+    {
+      "number": "SSJ9999999981YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-14",
+      "expect": {
+        "carrier": "shenshijie",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of the parcels the app tracked, which 17TRACK filed under SSJ, its name for Shenshijie, and Shenshijie's own tracker answered with its scans: SSJ, ten digits and YQ. Its serial sits far beyond the range in use."
+    }
+  ]
 }
