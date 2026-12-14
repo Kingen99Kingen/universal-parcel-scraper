@@ -192,10 +192,15 @@ const UNLOCATED_LOCAL_CLOCKS = new Set(['ups', 'fedex']);
  * with no time at all ("2026-10-16"), as on BRT parcels while BRT's own
  * tracker is down, keeps its day whatever the carrier. So does DPD's "Parcel
  * picked up by DPD driver", which ParcelsApp gives at 00:00 with no place.
+ * DHL dates some histories by the day alone, at German midnight, with rows
+ * that name their day ("Ihre Sendung wurde am 17.11.2026 im Briefzentrum
+ * bearbeitet", "The item was posted on 17.11.2026."): a DHL row at 00:00 that
+ * names its own day keeps it, as DHL's own adapter keeps it.
  */
 const USPS_UNTIMED = /^(?:in\s+transit(?:\s+to\s+next\s+facility|,\s*arriving\s+(?:on\s+time|late))|pre-shipment\s+info\s+sent\s+to\s+usps(?:,\s*usps\s+awaiting\s+item)?)$/i;
 const SHIPPING_PARTNER_STEP = /\bshipping\s+partner\b/i;
 const DPD_DRIVER_PICKUP = /^parcel\s+picked\s+up\s+by\s+dpd\s+driver$/i;
+const DHL_NAMED_DAY = /\b(?:am|on) (\d{2})\.(\d{2})\.(\d{4})\b/;
 const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 function datedOnly(name: unknown, status: string, date: unknown): string | null {
   const wall = mislabeledWallTime(date);
@@ -205,7 +210,9 @@ function datedOnly(name: unknown, status: string, date: unknown): string | null 
   const step = key === 'fedex' ? /^picked\s+up$/i : key === 'usps' ? USPS_UNTIMED
     : typeof name === 'string' && carrierIdFromName(name) === 'brt' ? /^(?:for\s+delivery|in\s+consegna)$/i : null;
   const partner = (key === 'ups' || key === 'usps') && SHIPPING_PARTNER_STEP.test(status);
-  return step?.test(status.trim()) || partner || DPD_DRIVER_PICKUP.test(status.trim()) ? wall.slice(0, 10) : null;
+  const named = typeof name === 'string' && carrierIdFromName(name) === 'dhl' ? DHL_NAMED_DAY.exec(status) : null;
+  const ownDay = named !== null && wall.slice(0, 10) === `${named[3]}-${named[2]}-${named[1]}`;
+  return step?.test(status.trim()) || partner || ownDay || DPD_DRIVER_PICKUP.test(status.trim()) ? wall.slice(0, 10) : null;
 }
 
 /**

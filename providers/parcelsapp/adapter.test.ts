@@ -1149,6 +1149,17 @@ describe('ParcelsApp result parsing', () => {
     expect(time('Canada')).toEqual([['local 2026-11-14T03:29:00.000', undefined]]);
   });
 
+  it('keeps the day alone of a DHL row at midnight that names its own day', () => {
+    const rows = (date: string, status: string) => parseParcelsAppResponse({
+      carriers: ['Deutsche Post - DHL Paket'], states: [{ date, status, carrier: 0 }],
+    }, number, identity()).events?.map((scan) => scan.time ?? `local ${scan.local_time}`);
+    expect(rows('2026-11-17T00:00:00Z', 'Ihre Sendung wurde am 17.11.2026 im Briefzentrum bearbeitet')).toEqual(['local 2026-11-17']);
+    expect(rows('2026-11-17T00:00:00Z', 'The item was posted on 17.11.2026.')).toEqual(['local 2026-11-17']);
+    // Another day, or a minute of its own, is a scan's clock.
+    expect(rows('2026-11-18T00:00:00Z', 'Die Sendung wurde am 17.11.2026 eingeliefert.')).toEqual(['2026-11-17T23:00:00.000Z']);
+    expect(rows('2026-11-17T10:12:00Z', 'Die Sendung wurde am 17.11.2026 ausgeliefert.')).toEqual(['2026-11-17T09:12:00.000Z']);
+  });
+
   it("reads DHL Paket's record of the recipient's order on Germany's clock, whatever country it names", () => {
     const rows = parseParcelsAppResponse({
       carriers: ['Deutsche Post - DHL Paket'], destinationCode: 'IE',

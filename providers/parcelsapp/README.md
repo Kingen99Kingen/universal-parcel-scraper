@@ -261,6 +261,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   while BRT's own tracker was down, keeps its day the same way, whatever the carrier.
 - DPD's "Parcel picked up by DPD driver", which ParcelsApp gives at 00:00 with no place,
   keeps its day the same way: read at midnight, it took a time ParcelsApp does not give.
+- A DHL row at 00:00 that names its own day ("… wurde am <day> … bearbeitet", "The item
+  was posted on <day>.") keeps that day the same way: DHL dates such histories by the day
+  alone, at German midnight, and DHL's own adapter keeps them by the day.
 - A network whose every scan in the reply is at 00:00, at least three of them over two
   days or more, keeps their days in `local_time` the same way. ParcelsApp writes
   Shiprocket's scans so, while Shiprocket's own tracker gives each its minute. So does a
