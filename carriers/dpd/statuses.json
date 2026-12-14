@@ -458,6 +458,15 @@
       "note": "Scan code: DPD schedules the collection from the sender, seen on a German parcel after ENA and twelve hours before PKY, the driver's pickup; the parcel is not with DPD yet."
     },
     {
+      "code": "PKO",
+      "wording": "Your parcel will be collected soon",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "Scan code: the driver will collect the parcel soon, which is not yet with DPD when nothing moved it before. Seen on a Belgian parcel after the sender's hand-in at a pickup point (DOPKY) and before the driver's collection there (PKY): the parcel waits at the point, and the adapter keeps the stage it had."
+    },
+    {
       "code": "DOPKY",
       "wording": "Your parcel has been dropped off in the retrieval point",
       "language": "en",

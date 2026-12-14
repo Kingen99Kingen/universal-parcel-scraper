@@ -577,7 +577,8 @@ export function parseDPDTrackingApi(
   // that scan. It never becomes the summary. The origin depot's inbound scan, before anything
   // moved the parcel, is DPD taking it over; after a collection or an import it moves the parcel on.
   // So does the collection scan (PKY) after the sender's hand-in at a pickup point: it is the
-  // driver's collection from the point, beside DODEH. The parcel taken back to the depot (DLR) right
+  // driver's collection from the point, beside DODEH. The collection to come (PKO) once the parcel has moved, as after
+  // that hand-in, leaves it at the stage it had: it waits at the point for the driver. The parcel taken back to the depot (DLR) right
   // after a missed round is that round's end, not another attempt. SPL, worded like IN_TRANSIT, right
   // after the origin depot's inbound scan is the parcel leaving that depot, as DPD's own status then
   // says: kept at the depot's stage, it would leave the parcel's in-transit status without a scan.
@@ -592,6 +593,7 @@ export function parseDPDTrackingApi(
     else {
       if (event.provider_code === 'ORI' && !event.stage && previous === 'registered') event.stage = 'accepted';
       if (event.provider_code === 'PKY' && event.stage === 'accepted' && previous !== 'registered') event.stage = 'in_transit';
+      if (event.provider_code === 'PKO' && previous !== 'registered') event.stage = previous;
       if (event.provider_code === 'SPL' && !event.stage && previousScan === 'ORI') event.stage = 'in_transit';
       previous = (event.stage as Stage | undefined) ?? classifyWording(event.description ?? '').stage;
     }

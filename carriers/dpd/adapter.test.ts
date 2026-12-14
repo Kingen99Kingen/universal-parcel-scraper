@@ -534,6 +534,27 @@ describe('DPD verified guest payload', () => {
     expect(scheduled.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
       ['PKY', 'accepted', undefined], ['ENA', 'registered', 'none'], ['PKE', 'registered', undefined],
     ]);
+
+    // Nor is the collection DPD announces before it; after the sender's hand-in at a pickup point the parcel waits there for it.
+    const announced = parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      parcelHistory: [],
+      parcelEvents: [scan('08:51:00', 'PKO', 'Your parcel will be collected soon')],
+    }, TRACKING_NUMBER, true);
+    expect(announced.events?.map((event) => [event.provider_code, event.stage])).toEqual([['PKO', 'registered']]);
+    const waiting = parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      parcelHistory: [],
+      parcelEvents: [
+        scan('08:00:00', 'DOPKY', 'Your parcel has been dropped off in the retrieval point'),
+        scan('08:51:00', 'PKO', 'Your parcel will be collected soon'),
+        scan('10:39:00', 'PKY', 'We have collected your parcel'),
+      ],
+    }, TRACKING_NUMBER, true);
+    expect(waiting.current_stage).toBe('in_transit');
+    expect(waiting.events?.map((event) => [event.provider_code, event.stage])).toEqual([
+      ['PKY', 'in_transit'], ['PKO', 'accepted'], ['DOPKY', 'accepted'],
+    ]);
   });
 
   it('leaves unknown scan codes to the wording rules', () => {

@@ -99,6 +99,8 @@ export function apiStage(description: unknown): Stage | null {
  * it waits there, DODEY (twin DELIVERED) when the recipient collects it.
  * CRY confirms the collection the sender booked, before the driver comes for the parcel.
  * PKE schedules that collection, hours before PKY: read by its wording it moved the parcel, and the pickup after it was no acceptance.
+ * PKO says the driver will collect the parcel soon. After the sender's hand-in at a pickup point the parcel waits
+ * there for the driver, and the adapter keeps the stage it had.
  * CNA is DPD receiving the sender's parcel data, with the order data and before the parcel moves.
  * PKY is the driver collecting the parcel from its sender, before ENA's data
  * exchange ends and the parcel reaches the origin depot. A German parcel the
@@ -119,6 +121,7 @@ const SCAN_STAGES: Readonly<Record<string, Stage>> = {
   CNA: 'registered', // "We received your parcel data", the sender's data, before the parcel moves
   CRY: 'registered', // "Your collection request has been confirmed": booked, the parcel not yet with DPD
   PKE: 'registered', // "The collection of your parcel has been scheduled": a day set for the driver, the parcel not yet with DPD
+  PKO: 'registered', // "Your parcel will be collected soon": the driver's collection to come, the parcel not yet with DPD
   PKY: 'accepted', // "We have collected your parcel", the pickup from the sender
   DOPKY: 'accepted', // "Your parcel has been dropped off in the retrieval point", the sender's hand-in
   DODEH: 'in_transit', // "Your parcel has been collected by the driver from the retrieval point"
