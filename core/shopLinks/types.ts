@@ -6,7 +6,9 @@ import type { DetectionConfidence } from '../detection/types.js';
  * mailing tool's click redirect to a carrier's or such a platform's page, and `amazon`, Amazon's short link to a
  * parcel's Share tracking page.
  */
-export type ShopTrackingPlatform = 'parcellab' | 'narvar' | 'aftership' | 'sendcloud' | 'parcelpanel' | 'manhattan' | 'shopify' | 'redirect' | 'amazon';
+export type ShopTrackingPlatform =
+  | 'parcellab' | 'narvar' | 'aftership' | 'sendcloud' | 'parcelpanel' | 'manhattan' | 'shopify' | 'redirect' | 'amazon'
+  | 'shipup' | 'karla' | 'track123';
 
 /** A link to a shop's tracking page, which names a parcel without being a carrier's link. */
 export interface ShopTrackingLink {
@@ -40,7 +42,8 @@ export type ShopLinkFailure = 'not_found' | 'no_tracking_yet' | 'refused' | 'rat
 /**
  * A resolution's `session` is what the next resolution of the same link takes back as `options.session`, so that it
  * asks as the same browser: Shopify's order pages give a link's order to five browsers at most. `link` is the platform
- * page a click redirect led to, to be resolved again in its place: the redirect counts a click each time.
+ * page a click redirect, or Shipup's notification link, led to, to be resolved again in its place: the redirect counts
+ * a click each time.
  */
 export type ShopLinkResolution =
   | { platform: ShopTrackingPlatform; shop?: string; status: 'resolved'; parcels: ShopLinkParcel[]; session?: string }

@@ -2,23 +2,28 @@
  * Shop tracking-page links.
  *
  * What it is: recognizes the links shops put in shipping emails to their own tracking page, run by a platform
- * such as parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active Omni, Shopify's order pages, Amazon's
- * short links to a Share tracking page, and a mailing tool's click redirect worded like tracking or like viewing the
- * order, and resolves one to the carrier and tracking number of each parcel it names.
+ * such as parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel, Manhattan Active Omni, Shipup, Karla or Track123,
+ * Shopify's order pages, Amazon's short links to a Share tracking page, and a mailing tool's click redirect worded like
+ * tracking or like viewing the order, and resolves one to the carrier and tracking number of each parcel it names.
  * What it is not: no tracking. Recognition reads only the string. A link that carries its numbers resolves with no
  * request; parcelLab's order links take up to four bounded, anonymous, read-only requests to the platform (the shop's
  * page, two of the page's own scripts at most, then the order), Shopify's order pages the redirects that open the
- * order and two requests to the customer account API, an Amazon short link one, whose redirect is read, and a click
- * redirect a few to the mailing tool, through the caller's fetch. Nothing of the order but its parcels is read, and no address or name is kept.
+ * order and two requests to the customer account API, Shipup's links their redirect to the shop's page, the page and
+ * the order, Karla's and Track123's order links the shop's page and the order (the page once per shop), an Amazon short
+ * link one, whose redirect is read, and a click redirect a few to the mailing tool, through the caller's fetch. Nothing
+ * of the order but its parcels is read, and no address or name is kept.
  * Browser-safe: plain fetch, no Node APIs. A browser's fetch hides where a redirect leads and keeps no cookie of its
- * own answers, so click redirects, Amazon's short links and Shopify's order pages stay unresolved there.
+ * own answers, so click redirects, Amazon's and Shipup's short links and Shopify's order pages stay unresolved there.
  */
 import { amazonShortLink, resolveAmazonShortLink } from './amazon.js';
+import { karlaLink, resolveKarlaLink } from './karla.js';
 import { carrierLinkParcel } from './parcel.js';
 import { parcelLabLink, resolveParcelLabLink } from './parcellab.js';
 import { platformLink, resolvePlatformLink } from './platforms.js';
 import { carriedDestination, followRedirectLink, redirectLink } from './redirects.js';
+import { resolveShipupLink, shipupLink } from './shipup.js';
 import { resolveShopifyLink, shopifyLink } from './shopify.js';
+import { resolveTrack123Link, track123Link } from './track123.js';
 import type { ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 export type {
@@ -60,7 +65,8 @@ export function carriedLink(raw: string): string | undefined {
 
 /** The shop platform's page an address is, or Amazon's short link, which opens a Share tracking page. */
 function platformPage(url: URL): ShopTrackingLink | undefined {
-  return parcelLabLink(url) ?? shopifyLink(url) ?? platformLink(url) ?? amazonShortLink(url);
+  return parcelLabLink(url) ?? shopifyLink(url) ?? platformLink(url) ?? shipupLink(url) ?? karlaLink(url) ?? track123Link(url)
+    ?? amazonShortLink(url);
 }
 
 /**
@@ -95,7 +101,7 @@ export function shopTrackingLinks(text: string): ShopTrackingLink[] {
  * The parcels a shop tracking-page link names, or why it named none. A click redirect is followed to its destination,
  * which is never loaded: a carrier's link names its parcel, a shop platform's link is resolved as one, and any other
  * page stays unsupported. A platform's page that names no parcel yet comes back as the resolution's `link`, to be
- * resolved again later in the redirect's place.
+ * resolved again later in the redirect's place; a Shipup link that redirected to the shop's page gives that page.
  */
 export async function resolveShopTrackingLink(link: ShopTrackingLink | string, options: ShopLinkResolveOptions = {}): Promise<ShopLinkResolution> {
   const known = typeof link === 'string' ? shopTrackingLink(link) : link;
@@ -103,6 +109,9 @@ export async function resolveShopTrackingLink(link: ShopTrackingLink | string, o
   if (known.platform === 'parcellab') return resolveParcelLabLink(known, options);
   if (known.platform === 'shopify') return resolveShopifyLink(known, options);
   if (known.platform === 'amazon') return resolveAmazonShortLink(known, options);
+  if (known.platform === 'shipup') return resolveShipupLink(known, options);
+  if (known.platform === 'karla') return resolveKarlaLink(known, options);
+  if (known.platform === 'track123') return resolveTrack123Link(known, options);
   if (known.platform !== 'redirect') return resolvePlatformLink(known);
   const started = Date.now();
   const followed = await followRedirectLink(known, options);
@@ -113,5 +122,5 @@ export async function resolveShopTrackingLink(link: ShopTrackingLink | string, o
   if (!shop) return { platform: 'redirect', status: 'unresolved', reason: 'unsupported' };
   const timeoutMs = Math.max(1, (options.timeoutMs ?? 10_000) - (Date.now() - started));
   const resolved = await resolveShopTrackingLink(shop, { ...options, timeoutMs });
-  return resolved.status === 'unresolved' && resolved.reason !== 'unsupported' ? { ...resolved, link: shop } : resolved;
+  return resolved.status === 'unresolved' && resolved.reason !== 'unsupported' ? { ...resolved, link: resolved.link ?? shop } : resolved;
 }

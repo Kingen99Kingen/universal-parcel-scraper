@@ -534,8 +534,8 @@ and no rule of a named carrier takes the code (`namedOnlyCarriers`). The same co
 named stays unnamed.
 A shop's own tracking page, run by a platform such as parcelLab
 (`<shop>.delivery-status.com`, `versand-status.de`, or the shop's own page with parcelLab's
-plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active
-Omni's self-service page, is no carrier's link. `shopTrackingLinks` finds such links in a text or an HTML email and
+plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud, ParcelPanel, Manhattan Active
+Omni's self-service page, Shipup, Karla or Track123, is no carrier's link. `shopTrackingLinks` finds such links in a text or an HTML email and
 `resolveShopTrackingLink` reads each parcel's number and carrier from the link, or, for a
 parcelLab link that carries only an order and its hash, from parcelLab's anonymous API, with
 the shop's account read from its page or from a script the page loads from its own host. The
@@ -557,7 +557,16 @@ and carrier links only. Shopify shows them to such a visitor for three weeks in 
 two weeks in at most five, so the resolution's `session` (the cookies and the account's
 address) is what a later resolution of the same link takes back to ask as the same browser; it
 visits the link again only when the session's token is refused. Past that window the API
-refuses the tracking, read as not found. The resolver keeps no name or address. Links that carry their number also go through `parseTrackingInput`, with
+refuses the tracking, read as not found. The resolver keeps no name or address.
+Shipup's email and text links (`api.shipup.co/v1/notifications/tracking_link`, `shp.ai/…`) redirect to the shop's
+Shipup page, `<company>.shipup.co/?trackerUuid=…`; the page starts Shipup's script with the company's public key,
+which the resolver reads once per host and sends to Shipup's API with the tracker or order the page's query names.
+Karla's links carry the order and its trackpage token, which is the API's authentication, on the shop's own page or
+`app.gokarla.io/track/<slug>`; the shop's slug is read once per host from its page, which loads Karla's script with
+it. Track123's page on a Shopify shop, `/apps/track123`, writes the numbers searched (`nums`), read with no request,
+or the order and the buyer's email in base64, which its anonymous order query takes with the shop's myshopify domain,
+read once per host from the page. Each reply names the parcels' numbers, the platform's carrier code and the
+carrier's link; returns are left out, and an order with no shipment yet is `no_tracking_yet`. Links that carry their number also go through `parseTrackingInput`, with
 the carrier left to the number.
 A shipping email's tracking button often opens a mailing tool's click redirect instead (Emarsys'
 `nrd.php`, SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com`, Klaviyo's
