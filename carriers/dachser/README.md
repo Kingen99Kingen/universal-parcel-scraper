@@ -56,6 +56,20 @@ rule.
 - Needles are masculine singular ("registrado", "aceptado"): "expedición registrada" falls to
   the neutral update, and "expedición recogida" hits `ready_for_pickup` before `accepted`.
   Fixing it needs a real capture showing which forms Dachser sends.
+- A number alone has no direct answer, though universal providers follow Dachser's SSCCs.
+
+## Leads
+
+Dachser's European [shipmentpointer](https://elogistics.dachser.com/help/en/shp.html) finds a
+consignment by its SSCC (NVE), consignment, order or delivery-note number, without login or
+CAPTCHA. It is an Apache Wicket page on `https://elogistics.dachser.com/shp2s/`: load it, post its
+browser-info form (`wicket/page?1-1.-postback-postback`), then post the search form's Ajax action
+(`IndexPage?<page>-<render>.0-mainPanel-searchPanel-searchBox-form-search`, field
+`searchReference:unit:textfield`, headers `Wicket-Ajax: true` and `Wicket-Ajax-BaseURL`). The XML
+reply holds the current status, the transport, the consignment number, the order date, the
+consignee's masked postcode, the weight and the references; an unknown number answers "No
+consignments have been found for your entry". The shape of its history is unseen: only a
+consignment with "No status available" was looked up.
 
 ## Testing
 
