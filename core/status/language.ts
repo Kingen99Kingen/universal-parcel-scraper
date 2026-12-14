@@ -625,6 +625,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Left for the carrier to admit, not admitted yet: Correos's "Depositado para
   // admisión", a parcel the sender dropped in a CityPaq locker.
   if (/\bpara (?:su )?(?:admision|admissao)\b|\b(?:deposited|dropped off)\b(?: [\w']+){0,8}? for (?:admission|acceptance)\b/.test(text)) return 'registered';
+  // The sender's label made, the parcel not handed over yet: Allegro One's "Przesyłka została przygotowana przez nadawcę"
+  // as providers translate it.
+  if (/^the (?:package|parcel|shipment) (?:has been|was) prepared by the sender\.?$/.test(text)) return 'registered';
+  // Kazpost's acceptance of the item for sending ("Принято почтовое отправление для отправки") in ParcelsApp's machine
+  // translation.
+  if (/^adopted (?:mailing|postal item|item) (?:to|for) send(?:ing)?\.?$/.test(text)) return 'accepted';
   // The recipient collecting the parcel ends the delivery, ahead of the drop-off
   // at the pickup point the scan may also name; the courier's or the sender's
   // collection is an acceptance below.

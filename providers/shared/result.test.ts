@@ -109,6 +109,16 @@ describe('shared provider result', () => {
     }
   });
 
+  it("reads Allegro One's label by the sender and Kazpost's acceptance for sending as providers translate them, and leaves a near miss unread", () => {
+    for (const [wording, stage] of [
+      ['The package has been prepared by the sender', 'registered'], ['The parcel was prepared by the sender.', 'registered'],
+      ['Adopted mailing to send', 'accepted'], ['adopted mailing for sending.', 'accepted'],
+    ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:language' });
+    for (const wording of ['The package was sent', 'The package has been prepared', 'Adopted mailing']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });
+    }
+  });
+
   it("reads An Post's drop-off point, a courier sent to the sender and a hub's receipt as providers relay them whole, and leaves a near miss of each unread", () => {
     for (const [wording, stage] of [
       ['Received at drop-off point', 'accepted'], ['received at drop-off point.', 'accepted'],
