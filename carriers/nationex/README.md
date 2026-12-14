@@ -57,12 +57,15 @@ parcel in it and a parcel number only that parcel.
   scan stands until the shipment is delivered, returned or held. The scans decide when the state
   is unknown.
 - Clocks are wall clocks without an offset and are kept as local times.
-- The expected day is the latest of the parcels in view. It is shown only between the pickup and
-  the delivery, as on the tracker, and is dropped once a newer day's scan has come. A filled
-  `EstimatedDeliveryDateRangeStart`, `EstimatedDeliveryDateRangeEnd`,
-  `EstimatedDeliveryDateTimeStart`, `EstimatedDeliveryDateTimeEnd`,
-  `EstimatedDeliveryDateTimeExact` or `EstimatedDeliveryTime`, which the adapter does not read
-  yet, is named in `unread_estimates`.
+- The estimate is a parcel's range of days, `EstimatedDeliveryDateRangeStart` to
+  `EstimatedDeliveryDateRangeEnd`, as the tracker shows it, with the expected day standing in for a
+  missing end. A span of clock times within those days, `EstimatedDeliveryDateTimeStart` to
+  `EstimatedDeliveryDateTimeEnd`, narrows it to that slot, else `EstimatedDeliveryTime` on a single
+  day narrows it to that time. The tracker shows neither, and once the parcel is delivered the time
+  is the delivery's, as the public sample's reply shows. A shipment takes the estimate of its parcel
+  that ends last. It is shown only between the pickup and the delivery, as on the tracker, and is
+  dropped once a newer day's scan has come. Clock times with an offset, a time of another shape and
+  `EstimatedDeliveryDateTimeExact` are not read, and a filled one is named in `unread_estimates`.
 - The recipient's postcode and town are their address, as far as the reply gives them; a public
   reply gives the town alone. The delivery scan's contact is the signatory. Replies with scans also
   carry the recipient's map position, the handheld's position on each scan, photo and signature

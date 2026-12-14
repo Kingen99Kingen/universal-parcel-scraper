@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { unreadEstimates } from '../../core/result/unread.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -23,6 +24,7 @@ const NOT_FOUND = 'Sorry, no results.';
 const MISSING = 'Nationex API request failed.';
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,7})?$/;
 const DAY = /^(\d{4}-\d{2}-\d{2})(?:T00:00:00)?$/;
+const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const MAX_PARCELS = 300;
 const MAX_ROWS = 3000;
 const MAX_EVENTS = 100;
@@ -38,8 +40,8 @@ const PROBLEMS: ReadonlySet<Stage> = new Set(['failed_attempt', 'exception']);
 // States that end the shipment's journey; no scan overrides them.
 const SETTLED: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'exception']);
 // A parcel's estimate fields besides its expected day: a range of days, a span of clock
-// times, an exact time and a time. The adapter does not read them yet, so a filled one is
-// named in `unread_estimates`.
+// times, an exact time and a time. A filled one the adapter does not read is named in
+// `unread_estimates`.
 const UNREAD_ESTIMATES = ['EstimatedDeliveryDateRangeStart', 'EstimatedDeliveryDateRangeEnd', 'EstimatedDeliveryDateTimeStart',
   'EstimatedDeliveryDateTimeEnd', 'EstimatedDeliveryDateTimeExact', 'EstimatedDeliveryTime'] as const;
 
@@ -187,20 +189,70 @@ function destinationOf(payload: Record<string, unknown>): string {
   return [...streets, town].filter(Boolean).join('\n');
 }
 
-/** The latest expected day of the parcels in view, while the tracker would show one and no newer day's scan has come. */
-function expectedDay(parcels: readonly Record<string, unknown>[], stage: Stage | undefined, newest: string | undefined): string | null {
-  if (!stage || !ESTIMATED.has(stage)) return null;
-  let latest = '';
-  for (const parcel of parcels) {
-    const day = DAY.exec(text(parcel, 'EstimatedDeliveryDate', 40))?.[1] ?? '';
-    if (day && DateTime.fromISO(day, { zone: 'UTC' }).isValid && day > latest) latest = day;
-  }
-  return latest && (!newest || latest >= newest.slice(0, 10)) ? latest : null;
+/** A field's text, or nothing when it is not text: the estimate fields are read only when they hold their shape. */
+function plain(row: Record<string, unknown>, key: string): string {
+  const value = row[key];
+  return typeof value === 'string' && value.length <= 40 ? value.trim() : '';
 }
 
-/** The estimate fields the adapter does not read yet that a parcel in view fills, whatever its stage. */
-function unreadParcelEstimates(parcels: readonly Record<string, unknown>[]): Pick<CarrierResult, 'unread_estimates'> {
-  return unreadEstimates(Object.fromEntries(UNREAD_ESTIMATES.map((field) => [field, parcels.map((parcel) => parcel[field])])));
+/** A day field as its day: "2026-03-12" or "2026-03-12T00:00:00". */
+function dayOf(row: Record<string, unknown>, key: string): string {
+  const day = DAY.exec(plain(row, key))?.[1] ?? '';
+  return day && DateTime.fromISO(day, { zone: 'UTC' }).isValid ? day : '';
+}
+
+interface ParcelEstimate {
+  readonly window: WindowEstimate;
+  /** Where the estimate ends, to compare parcels: its last day and clock, a whole day last. */
+  readonly ends: string;
+}
+
+/**
+ * A parcel's estimate: its range of days, as the tracker shows it, its expected day standing in for
+ * a missing end, narrowed to its span of clock times when that falls within those days, else to
+ * its expected time on a single day. The fields it reads are added to `read`.
+ */
+function parcelEstimate(parcel: Record<string, unknown>, read: Set<string>): ParcelEstimate | null {
+  const expected = dayOf(parcel, 'EstimatedDeliveryDate');
+  const [start, end] = [dayOf(parcel, 'EstimatedDeliveryDateRangeStart'), dayOf(parcel, 'EstimatedDeliveryDateRangeEnd')];
+  if (start) read.add('EstimatedDeliveryDateRangeStart');
+  if (end) read.add('EstimatedDeliveryDateRangeEnd');
+  const [one, other] = [start || expected, end || expected];
+  if (!one || !other) return null;
+  // The tracker turns a range given backwards around.
+  const [first, last] = one <= other ? [one, other] : [other, one];
+  const [from, to] = [wallClock(plain(parcel, 'EstimatedDeliveryDateTimeStart')), wallClock(plain(parcel, 'EstimatedDeliveryDateTimeEnd'))];
+  if (from && to) read.add('EstimatedDeliveryDateTimeStart').add('EstimatedDeliveryDateTimeEnd');
+  const span = from && to && from <= to && from.slice(0, 10) >= first && to.slice(0, 10) <= last ? [from, to] as const : null;
+  // The expected time falls on the span's day, or on the single day of the range.
+  const day = span ? (span[0].slice(0, 10) === span[1].slice(0, 10) ? span[0].slice(0, 10) : '') : first === last ? first : '';
+  const time = plain(parcel, 'EstimatedDeliveryTime');
+  const timed = day && TIME.test(time);
+  if (timed) read.add('EstimatedDeliveryTime');
+  if (span) return { window: windowEstimate(span[0], span[1]), ends: `${span[1].slice(0, 10)} ${span[1].slice(11, 16)}` };
+  if (timed) return { window: { expected_delivery: `${day} ${time}` }, ends: `${day} ${time}` };
+  return { window: windowEstimate(first, last), ends: `${last} 99:99` };
+}
+
+/**
+ * The estimate of the parcel in view that ends last, while the tracker would show one and no newer
+ * day's scan has come, and the estimate fields the parcels in view fill that were read.
+ */
+function deliveryEstimate(parcels: readonly Record<string, unknown>[], stage: Stage | undefined, newest: string | undefined):
+  { readonly window: WindowEstimate | null; readonly read: ReadonlySet<string> } {
+  const read = new Set<string>();
+  let latest: ParcelEstimate | null = null;
+  for (const parcel of parcels) {
+    const estimate = parcelEstimate(parcel, read);
+    if (estimate && (!latest || estimate.ends > latest.ends)) latest = estimate;
+  }
+  const shown = latest && stage && ESTIMATED.has(stage) && (!newest || latest.ends.slice(0, 10) >= newest.slice(0, 10));
+  return { window: shown ? latest!.window : null, read };
+}
+
+/** The estimate fields that a parcel in view fills, whatever its stage, and that were not read. */
+function unreadParcelEstimates(parcels: readonly Record<string, unknown>[], read: ReadonlySet<string>): Pick<CarrierResult, 'unread_estimates'> {
+  return unreadEstimates(Object.fromEntries(UNREAD_ESTIMATES.map((field) => [field, read.has(field) ? null : parcels.map((parcel) => parcel[field])])));
 }
 
 /**
@@ -304,8 +356,10 @@ export function parseNationex(payload: unknown, raw: string): CarrierResult {
   const source = byScan ? moving?.stage_source : 'carrier_map';
   const events = scans.map((scan) => scan.event);
   const newest = events[0];
-  const expected = expectedDay(scope, stage, newest?.local_time);
-  const unread = unreadParcelEstimates(scope);
+  const estimate = deliveryEstimate(scope, stage, newest?.local_time);
+  const expected = { expected_delivery: estimate.window?.expected_delivery ?? null,
+    ...(estimate.window?.expected_delivery_from ? { expected_delivery_from: estimate.window.expected_delivery_from } : {}) };
+  const unread = unreadParcelEstimates(scope, estimate.read);
   const address = destinationOf(payload);
   const recipient = address ? { receiver_address: address } : {};
   const signer = stage === 'delivered' ? scans.find((scan) => scan.event.stage === 'delivered')?.contact : '';
@@ -313,7 +367,7 @@ export function parseNationex(payload: unknown, raw: string): CarrierResult {
   if (!newest) {
     if (!stateStage) throw new NoHistoryError(PROVIDER);
     return { status: languageStageStatus(stateStage), current_stage: stateStage, current_stage_source: 'carrier_map',
-      last_status_text: nationexStateLabel(state), last_update: null, expected_delivery: expected, ...unread, ...recipient, summary_only: true, events: [] };
+      last_status_text: nationexStateLabel(state), last_update: null, ...expected, ...unread, ...recipient, summary_only: true, events: [] };
   }
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -322,7 +376,7 @@ export function parseNationex(payload: unknown, raw: string): CarrierResult {
     last_status_text: !byScan && stage !== scanStage ? nationexStateLabel(state) : moving!.description,
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: expected,
+    ...expected,
     ...unread,
     ...recipient,
     ...(signer ? { signed_by: signer } : {}),

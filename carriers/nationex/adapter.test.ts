@@ -131,22 +131,61 @@ describe('Nationex tracking adapter', () => {
     }
   });
 
-  it('names the estimate fields the parcels in view fill that the adapter does not read yet', () => {
-    for (const [name, number] of [['transit', TRANSIT], ['delivered', DELIVERED], ['multi-parcel', SHIPMENT]]) {
+  it('reads the range of days, the span of clock times and the expected time as the estimate', () => {
+    const transitWithEstimate = (fields: Record<string, unknown>) => {
+      const shipment = fixture('transit');
+      Object.assign(shipment.Parcels[0], fields);
+      return parseNationex(shipment, TRANSIT);
+    };
+    const days = { EstimatedDeliveryDateRangeStart: '2026-03-12T00:00:00', EstimatedDeliveryDateRangeEnd: '2026-03-13T00:00:00' };
+    // A range of days runs from its first day to its last, as the tracker shows it, and is read in any order.
+    expect(transitWithEstimate(days)).toMatchObject({ expected_delivery_from: '2026-03-12', expected_delivery: '2026-03-13' });
+    expect(transitWithEstimate({ EstimatedDeliveryDateRangeStart: '2026-03-13T00:00:00', EstimatedDeliveryDateRangeEnd: '2026-03-12T00:00:00' }))
+      .toMatchObject({ expected_delivery_from: '2026-03-12', expected_delivery: '2026-03-13' });
+    // A missing end is the expected day.
+    expect(transitWithEstimate({ EstimatedDeliveryDateRangeEnd: '2026-03-14T00:00:00' }))
+      .toMatchObject({ expected_delivery_from: '2026-03-12', expected_delivery: '2026-03-14' });
+    // A span of clock times within those days narrows them, and so does the expected time on a single day.
+    const slot = { EstimatedDeliveryDateTimeStart: '2026-03-12T09:00:00', EstimatedDeliveryDateTimeEnd: '2026-03-12T12:00:00' };
+    const narrowed = transitWithEstimate({ ...days, ...slot, EstimatedDeliveryTime: '10:30' });
+    expect(narrowed).toMatchObject({ expected_delivery: '2026-03-12 09:00–12:00' });
+    expect(narrowed).not.toHaveProperty('expected_delivery_from');
+    expect(narrowed).not.toHaveProperty('unread_estimates');
+    expect(transitWithEstimate({ EstimatedDeliveryTime: '10:30' })).toMatchObject({ expected_delivery: '2026-03-12 10:30' });
+    // A span outside the days, or backwards, leaves the days.
+    expect(transitWithEstimate({ ...slot, EstimatedDeliveryDateTimeStart: '2026-03-11T09:00:00', EstimatedDeliveryDateTimeEnd: '2026-03-11T12:00:00' }))
+      .toMatchObject({ expected_delivery: '2026-03-12' });
+    expect(transitWithEstimate({ EstimatedDeliveryDateTimeStart: '2026-03-12T12:00:00', EstimatedDeliveryDateTimeEnd: '2026-03-12T09:00:00' }))
+      .toMatchObject({ expected_delivery: '2026-03-12' });
+    // An estimate whose days have passed is dropped, as the expected day is.
+    expect(transitWithEstimate({ EstimatedDeliveryDate: '2026-03-10', EstimatedDeliveryTime: '10:30' }).expected_delivery).toBeNull();
+    // The shipment's estimate is that of the parcel that ends last; a parcel number reads that parcel's.
+    const shipment = fixture('multi-parcel');
+    shipment.Parcels[1].EstimatedDeliveryTime = '13:00';
+    expect(parseNationex(shipment, SHIPMENT)).toMatchObject({ expected_delivery: '2026-03-25 13:00' });
+    expect(parseNationex(shipment, `${SHIPMENT}02`)).toMatchObject({ expected_delivery: '2026-03-25 13:00' });
+  });
+
+  it('names the estimate fields the parcels in view fill that the adapter cannot read', () => {
+    for (const [name, number] of [['transit', TRANSIT], ['delivered', DELIVERED], ['multi-parcel', SHIPMENT], ['public', PUBLIC]]) {
       expect(parseNationex(fixture(name!), number!), name).not.toHaveProperty('unread_estimates');
     }
-    const windowed = fixture('transit');
-    Object.assign(windowed.Parcels[0], { EstimatedDeliveryDateRangeStart: '2026-03-12T00:00:00', EstimatedDeliveryDateRangeEnd: '2026-03-13T00:00:00',
-      EstimatedDeliveryDateTimeStart: '2026-03-12T09:00:00', EstimatedDeliveryDateTimeEnd: '2026-03-12T12:00:00' });
-    expect(parseNationex(windowed, TRANSIT)).toMatchObject({ expected_delivery: '2026-03-12', unread_estimates: ['EstimatedDeliveryDateRangeStart',
-      'EstimatedDeliveryDateRangeEnd', 'EstimatedDeliveryDateTimeStart', 'EstimatedDeliveryDateTimeEnd'] });
     // A delivered parcel still shows the field's shape.
     const delivered = fixture('delivered');
     delivered.Parcels[0].EstimatedDeliveryDateTimeExact = '2026-03-04T14:00:00';
     expect(parseNationex(delivered, DELIVERED)).toMatchObject({ expected_delivery: null, unread_estimates: ['EstimatedDeliveryDateTimeExact'] });
+    // Clock times with an offset, a time of another shape, and a time over a range of days are not read.
+    const odd = fixture('transit');
+    Object.assign(odd.Parcels[0], { EstimatedDeliveryDateRangeEnd: '2026-03-13T00:00:00', EstimatedDeliveryTime: '10:30',
+      EstimatedDeliveryDateTimeStart: '2026-03-12T09:00:00-04:00', EstimatedDeliveryDateTimeEnd: '2026-03-12T12:00:00-04:00' });
+    expect(parseNationex(odd, TRANSIT)).toMatchObject({ expected_delivery_from: '2026-03-12', expected_delivery: '2026-03-13',
+      unread_estimates: ['EstimatedDeliveryDateTimeStart', 'EstimatedDeliveryDateTimeEnd', 'EstimatedDeliveryTime'] });
+    const span = fixture('transit');
+    span.Parcels[0].EstimatedDeliveryTime = '10:30 - 12:30';
+    expect(parseNationex(span, TRANSIT)).toMatchObject({ expected_delivery: '2026-03-12', unread_estimates: ['EstimatedDeliveryTime'] });
     // The shipment names what any of its parcels fills; a parcel number only that parcel's.
     const shipment = fixture('multi-parcel');
-    shipment.Parcels[1].EstimatedDeliveryTime = '13:00';
+    shipment.Parcels[1].EstimatedDeliveryTime = '13:00 - 15:00';
     expect(parseNationex(shipment, SHIPMENT).unread_estimates).toEqual(['EstimatedDeliveryTime']);
     expect(parseNationex(shipment, `${SHIPMENT}02`).unread_estimates).toEqual(['EstimatedDeliveryTime']);
     expect(parseNationex(shipment, `${SHIPMENT}01`)).not.toHaveProperty('unread_estimates');
