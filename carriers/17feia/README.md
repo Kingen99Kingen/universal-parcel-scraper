@@ -62,9 +62,12 @@ Tracked through the lookup its tracking page makes.
   country the truck reached ("Arrived in Belarus"), which becomes its place. Its clock stays a wall
   clock, as the other milestones' do.
 - The partner is handed over from an explicit table of 17FEIA's names: `DPD-DE` to `dpd-de`,
-  `DE-DHL` to `dhl` and `FEDEX-GROUND` to `fedex`, and only when the partner's detection accepts
-  the number. A DPD number is passed as the fourteen digits DPD's tracking takes, without a
-  label's check character. Other names give no hand-off.
+  `DPD-UK` to `dpd-uk`, `DE-DHL` to `dhl`, `FEDEX-GROUND` to `fedex`, `NL-FEDEX` to
+  `fedex-international-connect`, whose tracker answers the numbers it gives, `RoyalMail` to
+  `royal-mail` and `UPS` to `ups`, and only when the partner's detection accepts the number. A
+  DPD number is passed as the fourteen digits DPD's tracking takes, without a label's check
+  character. Other names give no hand-off; plain `DPD` does not say which national network
+  delivers.
 - A US row's state is read only for its clock. The rows' postcodes, the order id and the weight
   are never read.
 

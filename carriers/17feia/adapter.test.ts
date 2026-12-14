@@ -298,7 +298,8 @@ describe('17FEIA HTTP adapter', () => {
   });
 
   it('hands over to a partner only through the table, with a number of the partner’s own', () => {
-    expect(SEVENTEENFEIA_PARTNERS).toEqual({ 'DPD-DE': 'dpd-de', 'DE-DHL': 'dhl', 'FEDEX-GROUND': 'fedex' });
+    expect(SEVENTEENFEIA_PARTNERS).toEqual({ 'DPD-DE': 'dpd-de', 'DPD-UK': 'dpd-uk', 'DE-DHL': 'dhl', 'FEDEX-GROUND': 'fedex',
+      'NL-FEDEX': 'fedex-international-connect', ROYALMAIL: 'royal-mail', UPS: 'ups' });
     const handoff = (company: unknown, number: unknown) => {
       const result = parseSeventeenFeia(changed('dpd-at-warehouse', (order) => Object.assign(order, { deliveryCompany: company, deliveryNumber: number })), WAREHOUSE, LATER);
       return [result.delivery_carrier ?? null, result.delivery_tracking_number ?? null];
@@ -308,6 +309,13 @@ describe('17FEIA HTTP adapter', () => {
     expect(handoff('DPD-DE', '09990000000017X')).toEqual([null, null]);
     expect(handoff('DE-DHL', 'CE000000014DE')).toEqual(['dhl', 'CE000000014DE']);
     expect(handoff('FEDEX-GROUND', '999900000005')).toEqual(['fedex', '999900000005']);
+    expect(handoff('UPS', '1Z 999 AA1 01 2345 6784')).toEqual(['ups', '1Z999AA10123456784']);
+    expect(handoff('RoyalMail', 'TT000000014GB')).toEqual(['royal-mail', 'TT000000014GB']);
+    expect(handoff('DPD-UK', '15501234567890')).toEqual(['dpd-uk', '15501234567890']);
+    expect(handoff('NL-FEDEX', 'ZZZ0000GB99999999980')).toEqual(['fedex-international-connect', 'ZZZ0000GB99999999980']);
+    expect(handoff('UPS', 'CE000000014DE')).toEqual([null, null]);
+    // Plain "DPD" does not say which national network delivers.
+    expect(handoff('DPD', '09990000000017')).toEqual([null, null]);
     expect(handoff('DE-DHL', '09990000000017')).toEqual([null, null]);
     expect(handoff('GLS-DE', '09990000000017')).toEqual([null, null]);
     expect(handoff('toString', '09990000000017')).toEqual([null, null]);

@@ -43,8 +43,13 @@ const MAX_EVENTS = 100;
 /** 17FEIA's names for the carriers it hands parcels to, by the catalog id that tracks them. */
 export const SEVENTEENFEIA_PARTNERS: Readonly<Record<string, string>> = {
   'DPD-DE': 'dpd-de',
+  'DPD-UK': 'dpd-uk',
   'DE-DHL': 'dhl',
   'FEDEX-GROUND': 'fedex',
+  // FedEx International Connect's European hub: FIC's tracker answers the numbers it gives.
+  'NL-FEDEX': 'fedex-international-connect',
+  ROYALMAIL: 'royal-mail',
+  UPS: 'ups',
 };
 
 // The destination as the reply names it, in Chinese.
