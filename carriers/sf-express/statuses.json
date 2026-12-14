@@ -653,6 +653,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "Half a day after a round that found the receiver's number unreachable: SF keeps trying to arrange the delivery. A failed attempt, not yet a return."
+    },
+    {
+      "code": "33",
+      "wording": "The shipment has been abandoned",
+      "stage": "exception",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "Code 33 with this remark, a week after the collection with no scan between: the shipment was given up and will not be delivered, an exception."
     }
   ]
 }

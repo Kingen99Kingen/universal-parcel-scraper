@@ -1225,6 +1225,30 @@
       "note": "Relayed from China Post: left a processing centre abroad, its country in brackets."
     },
     {
+      "wording": "Departed Facility in <city>",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "A partner's facility in China sending the parcel on to the origin's airport, its city after the wording. Matched on its fixed words."
+    },
+    {
+      "wording": "Arrived at Sort Facility <facility>",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The same partner's sort facility at the origin's airport, named after the wording, hours after its departure from the city. Matched on its fixed words."
+    },
+    {
+      "wording": "Package left operation hub (Lastmile tracking number <number> )",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "A last mile's operation hub sending the parcel on, with the last mile's own number in brackets, or without it. Matched on its fixed words."
+    },
+    {
       "code": "10",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",

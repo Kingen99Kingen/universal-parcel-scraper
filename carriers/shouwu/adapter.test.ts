@@ -788,6 +788,13 @@ describe('Shouwu International status vocabulary', () => {
     for (const wording of ['Arrived at Origin Hub', 'Departed Origin Hub']) expect(shouwuStage(wording)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
+  it("reads iMile's rows in Germany under iMile's step labels by iMile's sentence, and a Mexican centre's dispatch to a hub as transit", () => {
+    for (const wording of ['Received, 【Example DC Center】Your order has been received.', 'Delivery, Your order has arrived at 【DEU D】',
+      'Delivery, Your order has been shipped from 【DEU D】.', 'Example Center,【Example Center】包裹已发往【Example.HUB】。']) {
+      expect(shouwuStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
+  });
+
   it('reads the last mile\'s return as on its way back, whatever reason it names', () => {
     expect(shouwuStage('Back to Sender for reason: refused by the recipient')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(statusMap.stage(null, 'back to sender for reason: sample reason')).toBe('exception');

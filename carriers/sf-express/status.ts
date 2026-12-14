@@ -96,8 +96,10 @@ const CLAIMED_REMARK = /^The shipment has been claimed successfully\.?$/i;
 
 // Code 33 is read by its remark when it says the parcel went back to SF's warehouse after a delivery that failed, to
 // wait for the customer's instructions, or that the receiver could not be reached and SF is trying again: a failed
-// attempt, not yet a return. Its queue for a flight is on its way.
+// attempt, not yet a return. Its queue for a flight is on its way. Its remark that the shipment has been abandoned,
+// a week after the collection with no scan between, ends the delivery: an exception.
 const UNDELIVERED_HELD = /^The shipment has been returned to SF warehouse due to unsuccessful delivery\b|^The receiver could not be reached\. We're trying to contact the receiver for delivery again\.?$/i;
+const ABANDONED = /^The shipment has been abandoned\.?$/i;
 
 /** Codes 8000 and 70 are ambiguous without their reason, 33, 70, 77, 99, 517, 657 and 658 without their remark; do not default them to signed. */
 export function sfExpressEventStatus(code: string, reason: string, remark = ''): ClassifiedStatus | undefined {
@@ -116,6 +118,7 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
   if (code === '658') return CLAIMED_REMARK.test(remark.trim()) ? DELIVERED : undefined;
   if (code === '33') {
     if (UNDELIVERED_HELD.test(remark.trim())) return { stage: 'failed_attempt', status: 'exception' };
+    if (ABANDONED.test(remark.trim())) return { stage: 'exception', status: 'exception' };
     return FLIGHT_QUEUE.test(remark.trim()) ? TRANSIT : undefined;
   }
   return CODES.get(code);

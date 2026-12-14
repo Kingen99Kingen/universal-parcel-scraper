@@ -216,6 +216,14 @@
       "language": "fr"
     },
     {
+      "code": "S",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "A collection that found no parcel to take, or none ready, written by the depot minutes after the pickup point handed the sender's parcel to the driver. It moves nothing: the scan keeps the stage the parcel already had.",
+      "wording": "Colis non collecté, aucun colis à remettre/colis non prêt",
+      "language": "fr"
+    },
+    {
       "code": "NN",
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",

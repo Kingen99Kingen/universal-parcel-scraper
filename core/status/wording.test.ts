@@ -1655,6 +1655,13 @@ describe('classifyWording', () => {
     }
   });
 
+  it("reads Kazpost's labels as Ship24 relays them without their codes", () => {
+    for (const [wording, stage] of [
+      ['Ожидает получателя в пункте выдачи', 'ready_for_pickup'], ['Ожидает адресата в пункте выдачи', 'ready_for_pickup'],
+      ['Pending the issuance of a destination', 'ready_for_pickup'], ['Sent from the collection center', 'in_transit'],
+    ] as const) expect(trackingLanguageStage(wording), wording).toBe(stage);
+  });
+
   it("reads China Post's hand-over to the carrier as Track123 relays it", () => {
     expect(trackingLanguageStage('送交承运商')).toBe('in_transit');
   });

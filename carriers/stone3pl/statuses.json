@@ -93,6 +93,14 @@
       "note": "A batch handed on to the last-mile carrier, after its pickup at the destination port."
     },
     {
+      "wording": "Shortage",
+      "stage": "exception",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-10-23",
+      "note": "The parcel missing from its batch, two hours after the local carrier picked the batch up at the destination port: an exception until a later scan finds it, as the batch delivery to the carrier did five days later."
+    },
+    {
       "wording": "Shipping inbound in sorting center",
       "stage": "in_transit",
       "language": "en",

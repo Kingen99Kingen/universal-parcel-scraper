@@ -184,6 +184,14 @@ describe('GLS Online', () => {
     ]);
     const box = parseGLSOnlinePage('GLS Czech Republic', page(['2026-11-06 10:00:00', '97-Uloženo do Parcel Boxu'], ['2026-11-06 06:14:48', '03-depo vstup']), '1000000001')!;
     expect(box[0]).toMatchObject({ provider_code: '97', stage: 'ready_for_pickup' });
+    // The sender's cash-on-delivery data, received with its parcel data, moves nothing: its locker drop is the acceptance.
+    const cod = parseGLSOnlinePage('GLS Hungary', page(
+      ['2026-12-10 10:00:00', '97-Placed in GLS Locker'], ['2026-12-09 14:09:40', '52-Ügyfeles utánvét adat fogadva'],
+      ['2026-12-09 14:09:40', '51-Ügyfeles adat fogadva'],
+    ), '1000000001')!;
+    expect(cod.map((scan) => [scan.provider_code, scan.stage, scan.stage_source])).toEqual([
+      ['97', 'accepted', 'carrier_map'], ['52', 'registered', 'carrier_map'], ['51', 'registered', 'carrier_map'],
+    ]);
   });
 
   it("reads the search form as a number it does not know, and another page as no answer", () => {

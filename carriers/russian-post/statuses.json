@@ -96,6 +96,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "8.15",
+      "wording": "Forwarded to the courier",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "Processing (operation type 8), attribute 15, \"Передано курьеру\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the item handed to a courier for its delivery, as 8.18 is to the postman. Seen in the destination country's leg, ahead of the courier's attempt and the delivery."
+    },
+    {
       "code": "8.20",
       "wording": "Departed from the place of return or redelivery",
       "stage": "in_transit",

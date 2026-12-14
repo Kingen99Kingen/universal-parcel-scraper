@@ -22,6 +22,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // The recipient will collect the parcel, which stays at the depot for them.
   ['ST48', 'ready_for_pickup'],
   ['ST52', 'in_transit'], // Redirected at the recipient's request.
+  ['ST54', 'ready_for_pickup'], // Left at a parcel shop for the recipient.
 ]);
 
 /** The stage M-ONE's codes give a scan code. */

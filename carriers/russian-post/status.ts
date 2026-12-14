@@ -13,6 +13,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['28.0', 'registered'],
   ['8.0', 'in_transit'], ['8.1', 'in_transit'], ['8.2', 'ready_for_pickup'], ['8.3', 'in_transit'],
   ['8.4', 'in_transit'], ['8.18', 'out_for_delivery'], ['8.20', 'in_transit'], ['4.5', 'exception'],
+  // Handed to a courier for delivery ("Передано курьеру"), as 8.18 is to the postman.
+  ['8.15', 'out_for_delivery'],
   // Processing under an attribute the operation list does not name, which the page labels "Sorting" as it does 8.0:
   // written before the item's acceptance (1.1), so read with it rather than as transit the acceptance would undo.
   ['8.83', 'accepted'],

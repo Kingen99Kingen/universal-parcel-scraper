@@ -446,6 +446,9 @@ describe('4PX result projection', () => {
     expect(statusMap.stage('FPX_O_IR', 'parcel arrival notified')).toBe('registered');
     expect(statusMap.stage('FPX_O_IR', 'shipment info received')).toBe('registered');
     expect(statusMap.stage('FPX_O_IR', 'order submited.')).toBe('registered');
+    // Landmark Global's pre-advice for bpost and its parcel ready for transport, in 4PX's words.
+    expect(statusMap.stage('FPX_O_IR', 'item deposited to local postal operator')).toBe('registered');
+    expect(statusMap.stage('FPX_O_IR', 'your international parcel is ready to be handled by bpost')).toBe('in_transit');
     expect(statusMap.stage(null, 'shipment info received')).toBe('registered');
     expect(statusMap.stage(null, 'export customs clearance started')).toBe('in_transit');
     expect(statusMap.stage(null, '货物电子信息已经收到')).toBe('registered');

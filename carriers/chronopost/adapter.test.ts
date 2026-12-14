@@ -374,7 +374,7 @@ describe('Chronopost direct tracking', () => {
     expect(parseChronopostTrackingXml(history(instruction('2026-06-27T10:07:00+02:00')), number))
       .toMatchObject({ current_stage: 'pending', current_stage_source: 'none' });
     expect(statusMap.stage('CL', normalizeStatusWording('Instruction de livraison reçue'))).toBeUndefined();
-    expect(statusMap.gaps.map(gap => gap.code)).toEqual(['SM', 'CL', 'PM', 'I', 'NN']);
+    expect(statusMap.gaps.map(gap => gap.code)).toEqual(['SM', 'CL', 'PM', 'I', 'NN', 'S']);
   });
 
   it('keeps the stage the parcel already had through a payment notice', () => {
@@ -415,6 +415,11 @@ describe('Chronopost direct tracking', () => {
     expect(parseChronopostTrackingXml(history(sorted, onward, held), number).events?.[0])
       .toMatchObject({ provider_code: 'I', stage: 'in_transit', stage_source: 'none' });
     const accepted = scan('PC', '2026-06-27T15:00:00+02:00', 'Colis pris en charge par le transporteur');
+    // A collection that found nothing to take, minutes after the carrier took the parcel, keeps its stage.
+    const empty = scan('S', '2026-06-27T15:24:00+02:00', 'Colis non collecté, aucun colis à remettre/colis non prêt');
+    expect(parseChronopostTrackingXml(history(accepted, empty), number)).toMatchObject({ current_stage: 'accepted' });
+    expect(parseChronopostTrackingXml(history(accepted, empty), number).events?.[0])
+      .toMatchObject({ provider_code: 'S', stage: 'accepted', stage_source: 'none' });
     expect(parseChronopostTrackingXml(history(accepted, announced), number)).toMatchObject({ current_stage: 'accepted' });
   });
 

@@ -92,11 +92,15 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
 // Italy is "Order submited.", as iMile's own map reads it, and a partner's number given to the
 // order "Tracking number allocated & order ready", in the minute of 4PX's pickup. A partner's order, as its first row,
 // can read "Shipping order created.". Colissimo's record of its label for the last mile in France comes under these codes too.
+// Landmark Global's rows for bpost come under them in 4PX's words: its pre-advice "Item deposited to local postal operator",
+// beside Landmark's "Item is announced", and its "Your international parcel is ready to be handled by bpost", beside
+// Landmark's "Item is ready for transport".
 const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
   ['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
   ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
-  ['shipping order created.', 'registered'], ['shipment information received', 'registered']]);
+  ['shipping order created.', 'registered'], ['shipment information received', 'registered'],
+  ['item deposited to local postal operator', 'registered'], ['your international parcel is ready to be handled by bpost', 'in_transit']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
   ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move and keeps the stage of the scan before it."],

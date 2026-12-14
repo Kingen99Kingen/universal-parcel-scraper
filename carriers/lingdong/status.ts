@@ -37,12 +37,16 @@ const LINE_DAY = String.raw`[a-z]{3}\.?[?？]? ?\d{1,2}(?:st|nd|rd|th)?`;
 // Its flight's estimated departure before it flies.
 const FLIGHT_ETD = new RegExp(`^flight etd ${LINE_DAY}\\.?$`);
 
-const FLIGHT_BOOKED = [FLIGHT_DAY, FLIGHT_DATE, ENGLISH_FLIGHT_DAY, ENGLISH_FLIGHT_DATE, FLIGHT_ETD];
+// The booked flight's day in Chinese alone, as month.day, month and day run together, or the day: "预计12.01号航班", "预计1201号航班".
+const CHINESE_FLIGHT_DAY = /^预计(?:\d{1,2}\.)?\d{1,4}号航班$/;
+
+const FLIGHT_BOOKED = [FLIGHT_DAY, FLIGHT_DATE, ENGLISH_FLIGHT_DAY, ENGLISH_FLIGHT_DATE, FLIGHT_ETD, CHINESE_FLIGHT_DAY];
 // The flight's expected landing once it has taken off, on the day of the month at the destination, after a delay to
 // the flight's schedule when there is one: "There is a delay in the flight schedule. It is expected to arrive at the
 // local time on the 21st", or the line's estimated arrival, "Flight ETA Dec? 10.".
+// Or, in Chinese alone, the second leg's expected landing on a day of the month: "二程飞预计4号落地".
 const ARRIVAL_FORECASTS = [/^(?:there is a delay in the flight schedule\. )?it is expected to arrive at the local time on the \d{1,2}(?:st|nd|rd|th)\.?$/,
-  new RegExp(`^flight eta ${LINE_DAY}\\.?$`)];
+  new RegExp(`^flight eta ${LINE_DAY}\\.?$`), /^二程飞预计\d{1,2}号落地$/];
 // The flight's take-off on the line's day, a scan: "The flight has departed Dec? 10.".
 const FLIGHT_DEPARTED = new RegExp(`^(the flight has departed )${LINE_DAY}\\.?$`);
 // The flight's arrival names the airport, "Arrived at <town> Airport".

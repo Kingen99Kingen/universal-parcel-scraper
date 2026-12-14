@@ -391,6 +391,11 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
   [/^shipment information received ?[，,] ?[a-z][a-z' -]{0,30} is waiting for shipment\.?$/, { status: 'pending', stage: 'registered' }],
   // The departure from a processing centre abroad, its country in 【】.
   [/^离开【[^【】]+】处理中心$/, { status: 'in_transit', stage: 'in_transit' }],
+  // A partner's sort facility on the way to the origin's airport, named after the wording: "Departed Facility in SHENZHEN",
+  // "Arrived at Sort Facility HONG KONG INTERNATIONAL AIRPORT".
+  [/^(?:departed facility in|arrived at sort facility) [^\d,:;()…]{2,60}$/, { status: 'in_transit', stage: 'in_transit' }],
+  // A last mile's operation hub sending the parcel on, with the last mile's own number in brackets.
+  [/^package left operation hub(?: \(lastmile tracking number [^\s()]{4,40} ?\))?$/, { status: 'in_transit', stage: 'in_transit' }],
 ];
 
 // China Post's arrival at an office or departure from one names the office in 【】 right after

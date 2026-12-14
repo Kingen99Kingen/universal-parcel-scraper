@@ -1,7 +1,7 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { SUB_STAGES } from '../../providers/seventeentrack/status.js';
-import { imileRelayedStage } from '../imile/status.js';
+import { imileLabelledStage, imileRelayedStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly code?: string; readonly wording?: string; readonly stage?: string | null }
@@ -75,8 +75,9 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // sentence: "Example DC Center,Received,【Example DC Center】Your order has been received.".
   [/^[^,【】]{1,60},received,【[^【】]{1,60}】your order has been received\.?$/, 'in_transit'],
   // The line into Mexico's depots in the same shape with a Chinese sentence, after the clearance: one receiving the parcel
-  // ("HQ-MEX.DS,【HQ-MEX.DS】已收到货物。") and a centre's arrival ("Mexico Center,【Mexico Center】已到达。").
-  [/^[^,【】]{1,60},【[^【】]{1,60}】(?:已收到货物|已到达)。?$/, 'in_transit'],
+  // ("HQ-MEX.DS,【HQ-MEX.DS】已收到货物。"), a centre's arrival ("Mexico Center,【Mexico Center】已到达。") and its
+  // dispatch to the hub it names ("Mexico Center,【Mexico Center】包裹已发往【Example.HUB】。").
+  [/^[^,【】]{1,60},【[^【】]{1,60}】(?:已收到货物|已到达|包裹已发往【[^【】]{1,60}】)。?$/, 'in_transit'],
   // A last mile in France naming its town, the milestone and a sentence for it ("Mions, Sorting Center Inbound, Your
   // shipment has arrived at sorting center"); its delivery opens with Shouwu's 签收. The line into Mexico gives the
   // town and the sentence alone ("Example,Your shipment has arrived at sorting center"). The delivery carrier
@@ -109,11 +110,13 @@ const FEDEX_PLACE = /^[a-z][a-z .'-]{1,60}, [a-z]{2}, us, \d{5}(?:-\d{4})?, (pic
 /**
  * A wording's stage in Shouwu's map, the wording in `normalizeStatusWording` form. On the line into
  * Italy the delivering partner is iMile, whose rows open with its centre in 【】 ("【Milan center】Received."):
- * iMile's sentences read them.
+ * iMile's sentences read them. In Germany the line gives iMile's step label before its sentence ("Received,
+ * 【Example DC Center】Your order has been received.", "Delivery, Your order has been shipped from 【…】."),
+ * which iMile's labels read as other lines relaying iMile do.
  */
 function mappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? wording)) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
-    ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording);
+    ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording) ?? imileLabelledStage(wording) ?? undefined;
 }
 
 function withoutCarrierNote(wording: string): Stage | undefined {

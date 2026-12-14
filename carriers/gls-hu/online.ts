@@ -54,7 +54,7 @@ function stageScans(scans: CarrierEvent[]): CarrierEvent[] {
   const staged = [...scans].reverse().map((scan): CarrierEvent => {
     const code = String(scan.provider_code);
     const stage = STAGES.get(code) ?? (code === LOCKER ? (moved ? 'ready_for_pickup' : 'accepted') : undefined);
-    moved ||= STAGES.has(code) && code !== '51';
+    moved ||= STAGES.has(code) && STAGES.get(code) !== 'registered';
     if (stage) {
       before = stage;
       return { ...scan, stage, stage_source: 'carrier_map' };

@@ -133,6 +133,8 @@ describe('Stone3PL', () => {
       'Port of destination - Arrival', 'International shipment release - Import', 'Pick up by local carrier at destination port',
       'Batch delivery to carrier'].map(stone3plStage)).toEqual(Array(8).fill('in_transit'));
     expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description: 'Arrival Scan' })).toMatchObject({ kind: 'mapped', stage: 'in_transit' });
+    // The parcel missing from its batch at the destination port.
+    expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description: 'Shortage' })).toMatchObject({ kind: 'mapped', stage: 'exception' });
   });
 
   it('reads a scan by the map after the place it names first, not after a head the wording rules read', () => {

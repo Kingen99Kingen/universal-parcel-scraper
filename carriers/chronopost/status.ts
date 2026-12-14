@@ -126,15 +126,18 @@ const PAYMENT = 'Information paiement';
 const HOLD = 'Colis en attente';
 // A second parcel number given to a parcel on its way back, at the returns centre that takes it in.
 const EXTRA_NUMBER = "Attribution d'un numéro de colis complémentaire";
+// A collection that found no parcel to take, or none ready, filed under S: the parcel stays where it was.
+const NOT_COLLECTED = 'Colis non collecté, aucun colis à remettre/colis non prêt';
 /** Chronopost's notice to the recipient, which providers relay as it is. */
 export const CHRONOPOST_NOTIFICATION = NOTIFICATION;
 
 /**
  * A notice to the recipient, a payment notice, the recipient's own delivery instruction, a return's
- * second number or a hold at an agency: none moves the parcel.
+ * second number, a hold at an agency or a collection that found nothing to take: none moves the parcel.
  */
 export function isChronopostNotification(label: string): boolean {
-  return label === NOTIFICATION || label === INSTRUCTION || label === PAYMENT || label === EXTRA_NUMBER || label === HOLD;
+  return label === NOTIFICATION || label === INSTRUCTION || label === PAYMENT || label === EXTRA_NUMBER || label === HOLD
+    || label === NOT_COLLECTED;
 }
 
 /** The scan that sends the parcel back to its sender. */
@@ -198,5 +201,8 @@ export const statusMap: CarrierStatusMap = {
   }, {
     code: 'NN', wording: normalizeStatusWording(EXTRA_NUMBER),
     note: 'A second parcel number for the return, which moves nothing: it keeps the stage the parcel already had.',
+  }, {
+    code: 'S', wording: normalizeStatusWording(NOT_COLLECTED),
+    note: 'A collection that found no parcel to take, or none ready, which moves nothing: it keeps the stage the parcel already had.',
   }],
 };

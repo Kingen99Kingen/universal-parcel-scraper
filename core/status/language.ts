@@ -183,6 +183,18 @@ const RUSSIAN_POST_LABELS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
  */
 const RUSSIAN_POST_BORDER = /^(?:подготовлено к отправке из|прошло регистрацию в) [а-я]+(?: [а-я]+)?$/;
 
+/**
+ * Kazpost's labels as Ship24 relays them for an item it delivers, without their codes: the wait at the pickup point in
+ * its page's Russian (STR, STRSC, SM_STR, EDF), the same scan at the same second in the English Ship24 gives beside it,
+ * and the departure from a sorting centre beside the postal union's "Item out of sorting centre". Kazpost's own map
+ * leaves one code worded as the wait (RETSCSTR) stageless; the label alone reads as what it tells the recipient.
+ */
+const KAZPOST_LABELS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
+  ['ожидает получателя в пункте выдачи', 'ready_for_pickup'], ['ожидает получателя в пункте выдачи страны назначения', 'ready_for_pickup'],
+  ['ожидает адресата в пункте выдачи', 'ready_for_pickup'], ['pending the issuance of a destination', 'ready_for_pickup'],
+  ['sent from the collection center', 'in_transit'],
+]);
+
 function russianPostRelayStage(text: string): Stage | undefined {
   const bare = RUSSIAN_POST_LABELS.get(text);
   if (bare) return bare;
@@ -1267,7 +1279,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Accepted by a post, the whole scan, in Ukrainian ("Прийнято") or Russian ("Принято").
   if (/^(?:приинято|принято)$/.test(text)) return 'accepted';
   if (CYRILLIC_MOVED.test(text)) return 'in_transit';
-  const relayed = russianPostRelayStage(text);
+  const relayed = russianPostRelayStage(text) ?? KAZPOST_LABELS.get(text);
   if (relayed) return relayed;
   // Russian Post's import or export of international mail as a provider translates it: "International mail import: …".
   if (/^international mail (?:import|export)\b/.test(text)) return 'in_transit';

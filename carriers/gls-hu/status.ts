@@ -10,6 +10,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 export const STAGES: ReadonlyMap<string, Stage> = new Map([
   // The sender's parcel data received ("Customer data received").
   ['51', 'registered'],
+  // Its cash-on-delivery data, received with it ("Ügyfeles utánvét adat fogadva").
+  ['52', 'registered'],
   // GLS collecting the parcel from its sender ("Parcel picked up").
   ['86', 'accepted'],
   // The arrival at a hub, routed and weighed ("APL registration"), and at the delivering depot.
