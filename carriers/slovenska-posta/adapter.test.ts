@@ -307,6 +307,9 @@ describe('Slovenská pošta status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'slovenska-posta', providerCode: 'IPS_EMI_BACK', description: 'Delivered to addressee' }))
       .toEqual({ kind: 'mapped', stage: 'returned' });
+    // Delivered on the round against a PIN.
+    expect(statusMapAnswer({ carrier: 'slovenska-posta', providerCode: 'OKPIN', description: 'Delivered to addressee' }))
+      .toEqual({ kind: 'mapped', stage: 'delivered' });
     for (const code of ['ZDD', 'POD', 'REKL', 'IPS_EDA']) {
       expect(statusMapAnswer({ carrier: 'slovenska-posta', providerCode: code, description: 'Any wording' }), code).toMatchObject({ kind: 'intentional_gap' });
     }

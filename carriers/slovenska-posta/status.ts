@@ -98,6 +98,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   OKB: 'delivered',
   OKP: 'delivered',
   OKPPIN: 'delivered',
+  // Delivered to the addressee on the round, against a PIN.
+  OKPIN: 'delivered',
   ZVRA: 'returned',
   ZVRAC: 'returned',
   // Addressee unknown, refused, damaged, data to check, force majeure,
