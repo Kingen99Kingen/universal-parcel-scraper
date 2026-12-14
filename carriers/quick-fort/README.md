@@ -17,6 +17,17 @@ A number the tracker does not hold gets the site's notice that no order was foun
 (`未查询到对应订单`), with HTTP 200; that notice is the only not-found. Another notice, a block
 page and a changed page keep their failure kinds.
 
+## Certificate
+
+www.quick-fort.com still sends a certificate that has expired, which Node refuses. The adapter
+reads the tracker through
+[trustingExpiredCertificate](../../core/transport/expiredCertificate.ts) with that certificate's
+SHA-256 fingerprint: it is trusted past its expiry for this host only, and only while its chain
+otherwise reaches one of Node's roots. A renewed certificate verifies as usual. A different expired
+certificate fails as a transport error until its fingerprint replaces the one in
+[adapter.ts](adapter.ts). The canary cannot read the site, so it lists the carrier without probing
+it.
+
 ## Notes
 
 - A history with more than 100 distinct scans returns the newest 100 and sets `history_truncated`.

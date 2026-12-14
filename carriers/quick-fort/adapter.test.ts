@@ -226,6 +226,8 @@ describe('Quick Fort adapter', () => {
     const fetcher = (async (url: string | URL, init?: RequestInit) => {
       asked.push(String(url));
       expect(new Headers(init?.headers).get('Accept-Language')).toBe('zh-CN');
+      // The host's fetcher reads the tracker through a dispatcher that trusts its expired certificate.
+      expect((init as { dispatcher?: unknown }).dispatcher).toBeDefined();
       return new Response(fixture('found'), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     }) as typeof fetch;
     const result = await new QuickFortTracker({ fetcher }).fetch(' qft 900000000017 ');
