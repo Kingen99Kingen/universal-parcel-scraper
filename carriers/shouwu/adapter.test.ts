@@ -552,6 +552,28 @@ describe('Shouwu International HTTP adapter', () => {
     ]);
   });
 
+  it('keeps the epoch as the instant of an agent’s milestones without a place, however late it wrote them', async () => {
+    // Live shapes: an agent's arrival, clearances and round out for delivery, an hour or two apart on their epochs. Written
+    // minutes after their epochs, the first three cannot be Madrid's wall clocks; the round, written hours later, would have
+    // come seven hours after them on Madrid's clock. A batch written a day later was read on the destination's clock whole.
+    const milestones = [[1775950200, 'Shipment is out for delivery'], [1775944800, 'Shipment completed the customs clearance process at destination'],
+      [1775939400, 'Shipment started the customs clearance process at destination'], [1775934000, 'Shipment arrived in the destination country']] as const;
+    const read = async (written: (epoch: number, index: number) => number) => {
+      const late = changed((traces, order) => {
+        order.countryCodeTwo = 'ES';
+        traces.splice(0, traces.length, ...milestones.map(([epoch, wording], index) => ({ ...trace(epoch, wording, null), createTs: written(epoch, index) * 1000 })));
+      });
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === SHOUWU_API
+        ? reply(JSON.stringify(late)) : new Response('', { status: 503 })));
+      const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'shouwu' }, { budgetMs: 3000 });
+      return answer.result.events.map((event) => [event.time, event.time_zone, event.time_zone_basis]);
+    };
+    const onEpochs = [['2026-04-12T07:30:00+08:00', 'Asia/Shanghai', 'carrier'], ['2026-04-12T06:00:00+08:00', 'Asia/Shanghai', 'carrier'],
+      ['2026-04-12T04:30:00+08:00', 'Asia/Shanghai', 'carrier'], ['2026-04-12T03:00:00+08:00', 'Asia/Shanghai', 'carrier']];
+    expect(await read((epoch, index) => epoch + (index === 0 ? 47_000 : 1200))).toEqual(onEpochs);
+    expect(await read(() => 1775950200 + 86_400)).toEqual(onEpochs);
+  });
+
   it("reads Yanwen's line to the United States, and dates Yanwen's label on Yanwen's clock, not the last mile's label before it", async () => {
     // Live shape: Shouwu's receipt in Yiwu, USPS's label in the United States, then Yanwen's pickup and its own data
     // and label rows, seconds apart, before its facility sends the parcel on.

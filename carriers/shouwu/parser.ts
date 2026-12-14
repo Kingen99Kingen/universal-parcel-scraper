@@ -36,6 +36,8 @@ const IMILE_CENTRE = /^【[^】]+】/u;
 const REASON = /^<[^<>]+>$/;
 // The Spanish last mile's wording in the agent's feed: capitals, as "MANIFESTED OR RECORDED" and "IN DELIVERY".
 const SPANISH_LAST_MILE = /^[A-Z][A-Z ]*$/;
+// An agent's own milestones abroad in its template's words, written without a place.
+const AGENT_MILESTONE = /^Shipment (?:arrived in the destination country|(?:started|completed) the customs clearance process at destination|is out for delivery)$/;
 const MAX_ENTRIES = 20;
 // How far a write time may stray from the clocks it is compared with.
 const CLOCK_SLACK_S = 600;
@@ -94,11 +96,13 @@ function scanClock(row: Record<string, unknown>): { seconds: number; wall: strin
 /**
  * Whether a scan's epoch is its instant though its place is abroad: a note an
  * agent writes in China under the destination's code, iMile's rows, which iMile
- * dates with their offset, and an agent's own rows under an airport's code.
+ * dates with their offset, an agent's own rows under an airport's code and its
+ * milestones without a place.
  */
 function onEpoch(row: Record<string, unknown>, description: string, location: string): boolean {
   if (IMILE_CENTRE.test(description)) return true;
   if (COUNTRY_CODE.test(location)) return CHINESE_NOTE.test(description) || REASON.test(description);
+  if (!location) return AGENT_MILESTONE.test(description) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
   return AIRPORT_CODE.test(location) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
 }
 

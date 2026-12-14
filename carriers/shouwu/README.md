@@ -76,8 +76,11 @@ numbers `shouwu-1` offers.
   hand-over rows under an airport's code in the agent's feed (`TRACE_TYPE_TAIL`). Their write time
   (`createTs`) falls minutes or a few hours after the epoch, hours before their place's clock
   would put them. The notes an agent writes in Chinese under the destination's code, as a delay at
-  a Chinese port filed under GB, are written in China and read the same way. These rows give
-  `time` on Beijing's clock. The airline's rows under an airport's code (`TRACE_TYPE_HEAD`) and the
+  a Chinese port filed under GB, are written in China and read the same way. So are an agent's
+  milestones without a place, in its template's words ("Shipment is out for delivery"): it writes
+  the arrival and the clearances minutes after their epochs, hours before the destination's clock
+  would put them, and the round out for delivery an hour or two after them on that clock however
+  late it writes it. These rows give `time` on Beijing's clock. The airline's rows under an airport's code (`TRACE_TYPE_HEAD`) and the
   delivering partners' rows are wall clocks: a flight from Shanghai to Amsterdam would otherwise
   last five hours, and La Poste's and DHL's rounds would start at night.
 - The Spanish last mile's rows in the agent's feed, in capitals and without a place, as "IN
