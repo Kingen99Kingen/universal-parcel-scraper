@@ -89,6 +89,14 @@ it("reads the last mile's pickup from the line after the import release as trans
   }
 });
 
+it("reads J&T Express Australia's round with its customer service line as out for delivery, and a British route before the round as transit", () => {
+  for (const description of ['Your parcel is out for delivery. If you have any questions, please call customer service:, Thank you for your patience.',
+    'Your parcel is out for delivery. If you have any questions, please call customer service: 0000 000 000, Thank you for your patience.']) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+  }
+  expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Scheduled for delivery' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+});
+
 it("leaves Australia Post's record of a customer's enquiry unstaged, on purpose", () => {
   expect(statusMap.stage(null, normalizeStatusWording('Customer enquiry lodged'))).toBeUndefined();
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Customer enquiry lodged' })).toMatchObject({ kind: 'intentional_gap' });

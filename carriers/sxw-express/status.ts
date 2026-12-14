@@ -22,7 +22,8 @@ export function sxwStage(_code: string | null, wording: string): Stage | undefin
 // the reference: Packeta's depots and branches, PPL's depot, the delivering carrier's waybill, GOFO's delivery
 // with where it left the parcel and its support contact, which the platform can cut short, and the line's processing
 // centre before the flight, its place in brackets or after the step ("… (Hong Kong)", "… shipment Hong Kong"),
-// InPost's driver's round with the hours it is due between, and the origin port's receipt with its flight's schedule.
+// InPost's driver's round with the hours it is due between, the origin port's receipt with its flight's schedule, and
+// J&T Express Australia's round with its customer service number.
 const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^your parcel is with one of our drivers for delivery \(due between \d{1,2}:\d{2} ?- ?\d{1,2}:\d{2}\)$/,
     'your parcel is with one of our drivers for delivery (due between … - …)'],
@@ -39,6 +40,9 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
   // codes: "Origin port warehouse receive，Flight Schedule ETD【HKG】2026-12-07 10:00:00, ETA【AMS】2026-12-07 17:00:00.".
   [/^origin port warehouse receive，flight schedule etd【[a-z]{3}】\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}, eta【[a-z]{3}】\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.?$/,
     'origin port warehouse receive，flight schedule etd【…】…, eta【…】….'],
+  // J&T Express Australia's round with its customer service line, whose number the platform can leave out.
+  [/^your parcel is out for delivery\. if you have any questions, please call customer service: ?(?:\d[\d -]*\d)?, thank you for your patience\.?$/,
+    'your parcel is out for delivery. if you have any questions, please call customer service: …, thank you for your patience.'],
 ];
 
 // A last-mile partner's site in brackets, as the platform copies iMile's "【iMile … DC Center】Received." or J&T
