@@ -549,6 +549,12 @@ describe('Chronopost direct tracking', () => {
     // Without a round before it, the parcel on its way to the point is in transit.
     expect(parseChronopostTrackingXml(history(prepared, missed, held), number)).toMatchObject({
       current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    // It can also come alone, hours after the point's arrival scan: the parcel waits there, and the scan keeps that stage
+    // without a source of its own, as RB does.
+    const heldLater = scan('IP', '2026-06-27T10:30:37+02:00', 'Colis en instance au point de retrait');
+    const kept = parseChronopostTrackingXml(history(prepared, round, received, available, heldLater), number);
+    expect(kept).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
+    expect(kept.events?.[0]).toMatchObject({ provider_code: 'IP', stage: 'ready_for_pickup', stage_source: 'none' });
   });
 
   it("reads a pickup point's scan at another point than planned, before the parcel moves, as the sender's drop-off", () => {

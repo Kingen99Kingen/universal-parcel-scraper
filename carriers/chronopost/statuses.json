@@ -524,7 +524,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-18",
-      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. After a missed delivery the depot sends the parcel to a pickup point, written with the round (TA) that carries it there. Like RB, it keeps the round's stage, and ready_for_pickup when it follows the arrival scan.",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. After a missed delivery the depot sends the parcel to a pickup point to wait there, written with the round (TA) that carries it there; it can also come alone, hours after the point's arrival scan. Like RB, it keeps the round's stage, and ready_for_pickup when it follows the arrival scan, without a source of its own.",
       "wording": "Colis en instance au point de retrait",
       "language": "fr"
     },
