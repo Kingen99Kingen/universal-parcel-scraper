@@ -1054,6 +1054,15 @@ describe('17TRACK result parsing', () => {
       .events?.[0]?.stage;
     expect(round('OUT FOR DELIVERY')).toBe('out_for_delivery');
     expect(round('Package handed to an unknown partner')).toBe('in_transit');
+    // The providers' map, which cannot tell the line apart, reads its notes by JS Express's map too, never as the round,
+    // and its forecasts as gaps.
+    const answer = (description: string) => statusMapAnswer({ carrier: 'unknown', providerCode: 'OutForDelivery_Other', description });
+    for (const description of ['已于当地2026/12/02到港。', '于2026/11/18已开船，预计到达时间2026/12/02，实际以官网更新为准。']) {
+      expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    for (const description of ['官网最新更新：预计2026/11/15开船。', '官网最新更新预计美国时间2026/12/02到港。']) {
+      expect(answer(description).kind, description).toBe('intentional_gap');
+    }
   });
 
   it("reads Juxi Express's copies of a local carrier's scans abroad on their place's clock, and its own rows as labeled", () => {

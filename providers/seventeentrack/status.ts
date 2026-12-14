@@ -1,4 +1,5 @@
 import type { Stage } from '../../generated/catalog.js';
+import { isJsExpressGap, isJsExpressSeaNote, jsExpressMappedStage } from '../../carriers/js-express/status.js';
 
 // Official v2 status vocabulary, plus TransportArrived/Departed observed in
 // public China Post histories, and LocalPickedUp, the destination's last mile
@@ -74,6 +75,20 @@ export function deliveryCodeAtPickupPoint(code: string, description = ''): boole
 }
 
 /**
+ * Whether a scan filed under the delivery round's code is one of the notes JS Express writes in Chinese on its sea line to
+ * the US, which its feed files under that code from its warehouse on: the container's loading, sailing and arrival at the
+ * port, in transit, and the line's forecasts of a sailing or an arrival, which move nothing. JS Express's map reads them.
+ */
+export function seaNoteOnRoundCode(code: string, description = ''): boolean {
+  return SUB_STAGES[code] === 'out_for_delivery' && isJsExpressSeaNote(description);
+}
+
+/** Whether such a note is one of the line's forecasts, which keeps the stage the parcel already had. */
+export function seaForecastOnRoundCode(code: string, description = ''): boolean {
+  return seaNoteOnRoundCode(code, description) && isJsExpressGap(description);
+}
+
+/**
  * Whether a scan 17TRACK files under the return's code is worded as a leg in transit: a leg of the return, such
  * as DHL's arrival at a parcel centre on the parcel's way back, which 17TRACK files under the code of the return.
  */
@@ -110,5 +125,7 @@ export function subStatusStage(code: string, worded: Stage, description = ''): S
   // A round that ended with the parcel kept at a pickup point, as its wording says ("…送达菜鸟驿站暂存").
   if (mapped === 'out_for_delivery' && worded === 'ready_for_pickup') return undefined;
   if (mapped === 'out_for_delivery' && (worded === 'customs' || (worded === 'in_transit' && CUSTOMS.test(description)))) return undefined;
+  // JS Express's notes on its sea line take the stage its map gives them, none for a forecast.
+  if (seaNoteOnRoundCode(code, description)) return jsExpressMappedStage(description);
   return mapped !== 'delivered' || worded === 'delivered' ? mapped : undefined;
 }

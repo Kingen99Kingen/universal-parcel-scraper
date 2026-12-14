@@ -13,7 +13,7 @@
  */
 import { CHRONOPOST_NOTIFICATION } from '../carriers/chronopost/status.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../core/status/statusMap.js';
-import { returnLeg, roundCodeOnLineHaul, subStatusStage } from './seventeentrack/status.js';
+import { returnLeg, roundCodeOnLineHaul, seaForecastOnRoundCode, subStatusStage } from './seventeentrack/status.js';
 import { classifyEvent, eventStage, LOCAL_POST_NUMBER, relayedRowLeftOut } from './shared/result.js';
 
 /** Relayed wording that names no step of its own, and why: the app's review closes it as left out. */
@@ -116,6 +116,8 @@ const RECEIVED_BY_CARRIER = /^received by carrier[.!]?$/;
 
 /** Why a leg of a return is a gap (`returnLegsInTransit`). */
 const RETURN_LEG = "A leg of a return 17TRACK files under the return's code, such as DHL's arrival at a parcel centre on the way back: in transit once a scan of the answer told the return, else the return itself, so its stage depends on the rest of the answer.";
+/** Why a JS Express forecast 17TRACK files under the round's code is a gap (`seaForecastOnRoundCode`). */
+const SEA_FORECAST = "JS Express's forecast of a sailing or an arrival at the port, filed by 17TRACK under the round's code: it moves nothing, so the parcel keeps the stage it already had.";
 
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
@@ -211,6 +213,7 @@ export const statusMap: CarrierStatusMap = {
   }, ...NO_STEP.map(([wording, note]) => ({ wording, note }))],
   // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.
   gapNote: (code, wording) => {
+    if (code !== null && seaForecastOnRoundCode(code, wording)) return SEA_FORECAST;
     if (code !== null) return returnLeg(code, eventStage(wording)) ? RETURN_LEG : undefined;
     if (/^package research case closed(?:, [^,]{1,60}){0,2}$/.test(wording)) {
       return "USPS's closing of a customer's missing-mail search, as ParcelsApp relays it with a place: not a scan, so it keeps the stage the parcel already had.";
