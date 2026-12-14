@@ -115,6 +115,16 @@ describe('SpeedPAK response projection', () => {
     }
   });
 
+  it("reads the freight station's pick-up notice and the parcel's recovery from the airline, after the landing, as in transit", () => {
+    for (const description of ['The freight station has issued a pick-up notice', 'Your parcel had been recovery from Airline']) {
+      const payload = fixture();
+      payload.result.waybills[0].traces[0] = { eventDesc: description, oprTimestamp: 1767362400000 };
+      payload.result.waybills[0].lastStatus = description;
+      expect(parseSpeedpak(payload, NUMBER).events?.[0], description).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'speedpak', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+  });
+
   it("reads a partner's scan SpeedPAK relays under a zero offset on its country's clock, and stated offsets as given", () => {
     const payload = fixture();
     const trace = (oprTime: string, oprTimeZone: string, oprTimestamp: number, eventDesc: string, oprCity: string, oprCountry: string) =>

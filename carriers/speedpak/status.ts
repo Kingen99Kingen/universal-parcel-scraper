@@ -17,6 +17,10 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   '货物运输中': { status: 'in_transit', stage: 'in_transit' },
   'In transit': { status: 'in_transit', stage: 'in_transit' },
   'Arrival scan': { status: 'in_transit', stage: 'in_transit' },
+  // After the landing: the airline's freight station telling the handler the cargo can be collected, and the parcel
+  // recovered from the airline, minutes apart and before the import clearance.
+  'The freight station has issued a pick-up notice': { status: 'in_transit', stage: 'in_transit' },
+  'Your parcel had been recovery from Airline': { status: 'in_transit', stage: 'in_transit' },
   'The freight handler collected the shipment at the airport': { status: 'in_transit', stage: 'in_transit' },
   'The item is received by PostNL': { status: 'in_transit', stage: 'in_transit' },
   'The item is at the PostNL sorting center': { status: 'in_transit', stage: 'in_transit' },
