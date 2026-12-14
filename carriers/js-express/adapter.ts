@@ -5,6 +5,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { HoldKind } from '../../core/runner/holds.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import { isNetworkFailure } from '../../core/runner/networkRetry.js';
+import { paused } from '../../core/runner/pause.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
@@ -26,6 +27,14 @@ const WEB_PAGE = /^\s*<(?:!doctype|html)\b/i;
 const TOO_MANY = /<title>\s*429 Too Many Requests\s*<\/title>/i;
 /** That web page: the tracker failing for a moment, which the next lookup gets past. */
 class TrackerPage extends TransportError {}
+/**
+ * The gateway's 429 page often passes within seconds, whatever our own pace, the first lookup after a quiet spell
+ * included: a lookup a few seconds later answers more often than not. So one more is sent after a pause, when the
+ * budget leaves it time to answer, and only a second refusal starts the rest.
+ */
+const REFUSAL_PAUSE_MS = 3_000;
+const AFTER_PAUSE_MS = 5_000;
+class GatewayRefusal extends RateLimitedError {}
 
 /**
  * The rest after that 429 page. The gateway refuses lookups with it for hours around midday in China, 03:00 to
@@ -97,7 +106,7 @@ export class JsExpressTracker {
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeJsExpressNumber(raw);
-    const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+    const read = async (signal: AbortSignal, timeoutMs: number, deadline?: number): Promise<CarrierResult> => {
       const { response, bytes } = await fetchBounded(JS_EXPRESS_TRACKER, { method: 'POST', signal, headers: {
         Accept: 'application/json, text/javascript, */*; q=0.01', 'Content-Type': 'application/x-www-form-urlencoded',
         // The lookup refuses a request whose referrer is not the tracking page, and then answers anyway.
@@ -112,6 +121,9 @@ export class JsExpressTracker {
         // Now and then the lookup answers HTTP 200 with a web page, the tracker or a gateway before it failing, and the
         // next lookup answers again: the tracker is unavailable, its JSON has not changed.
         if (error instanceof SchemaError && WEB_PAGE.test(body) && TOO_MANY.test(body)) {
+          if (deadline !== undefined && deadline - performance.now() >= REFUSAL_PAUSE_MS + AFTER_PAUSE_MS) {
+            throw new GatewayRefusal(PROVIDER, REFUSAL_PAUSE_MS, 'JS Express refused the lookup for a moment', { cause: error });
+          }
           throw new RateLimitedError(PROVIDER, this.refused(), 'JS Express is rate limiting its lookup', { cause: error });
         }
         if (error instanceof SchemaError && WEB_PAGE.test(body)) {
@@ -125,17 +137,22 @@ export class JsExpressTracker {
     // Each request may take as long as the tracker takes to answer, within the budget: a shorter
     // first attempt times out before a slow answer. One that fails to reach the tracker, hangs or
     // gets that web page gets one more try in the time left, and a challenge leaves the rest to the browser.
-    const lookup = ({ signal, remainingMs }: StepContext) => {
+    // One refused by the gateway's 429 page gets one more after a pause.
+    const lookup = ({ signal, remainingMs }: StepContext, last = false) => {
       const left = this.resting();
       if (left > 0) {
         throw new RateLimitedError(PROVIDER, left, 'JS Express refused a lookup moments ago; no lookup until its rest ends', { reason: 'self_paced' });
       }
-      return read(signal, Math.min(LOOKUP_MS, remainingMs));
+      return read(signal, Math.min(LOOKUP_MS, remainingMs), last ? undefined : performance.now() + remainingMs);
     };
     return runSteps({ carrier: 'js-express', budgetMs: context.budgetMs ?? (this.options.trawl ? 60_000 : 2 * LOOKUP_MS), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: lookup },
-      { id: 'retry', recovers: error => error instanceof TrackerPage || isNetworkFailure(error), run: lookup },
+      { id: 'direct', run: context => lookup(context) },
+      { id: 'retry', recovers: error => error instanceof TrackerPage || error instanceof GatewayRefusal || isNetworkFailure(error),
+        run: async context => {
+          if (context.previousError instanceof GatewayRefusal && !await paused(REFUSAL_PAUSE_MS, context.signal)) throw context.previousError;
+          return lookup({ ...context, remainingMs: context.remainingMs - (context.previousError instanceof GatewayRefusal ? REFUSAL_PAUSE_MS : 0) }, true);
+        } },
       // The same guest lookup accepts a whole-number GET, without a form or token.
       trawlPageStep({ ...this.options, provider: PROVIDER,
         url: `${JS_EXPRESS_TRACKER}&card_num=${encodeURIComponent(number)}`, maxBytes: JS_EXPRESS_MAX_BYTES,

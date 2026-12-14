@@ -24,12 +24,13 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   waybill without scans, which the page's script shows as "暂无轨迹数据", has no history. An
   empty reply is inconclusive. A 403, a Cloudflare check, a captcha prompt or the lookup's
   refusal alone in place of the answer is a challenge. A 404 or a redirect is a moved route.
-  nginx's "429 Too Many Requests" page, which also comes under HTTP 200 when lookups follow
-  each other within seconds, is a rate limit and is not tried again at once. The gateway sends
-  it for hours around midday in China, however seldom the lookups come, so after one the
-  lookups through the same transport rest for five minutes: they send nothing and fail as our
-  own pacing with the wait. Each refusal after a rest doubles the next, up to 40 minutes, and
-  a reply ends the spell.
+  nginx's "429 Too Many Requests" page, which also comes under HTTP 200, is a rate limit. It
+  often passes within seconds, the first lookup after a quiet spell included, so when the
+  budget leaves time the lookup is sent once more three seconds later. The gateway also sends
+  it for hours around midday in China, however seldom the lookups come, so after a second
+  refusal the lookups through the same transport rest for five minutes: they send nothing and
+  fail as our own pacing with the wait. Each refusal after a rest doubles the next, up to 40
+  minutes, and a reply ends the spell.
   Another web page under HTTP 200, which the lookup sends now and then, is the tracker
   failing, so the lookup is tried again, and is unavailable rather than its reply changed when
   the page comes back.
