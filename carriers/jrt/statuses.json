@@ -610,6 +610,14 @@
       "note": "The flight booked at the airport, whose day is read as an ellipsis. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
     },
     {
+      "wording": "Flight is expected to depart on …",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The flight booked at the airport in other words, naming its month and day, read as an ellipsis: \"Flight is expected to depart on May 3\". A forecast, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
       "wording": "Flight has flown",
       "language": "en",
       "stage": "in_transit",
