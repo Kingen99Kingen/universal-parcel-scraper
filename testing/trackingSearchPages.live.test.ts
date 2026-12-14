@@ -3,7 +3,7 @@ import { chromium, devices, type Browser, type Frame, type Page, type Response }
 import { CARRIERS } from '../core/catalog/index.js';
 import type { CarrierId } from '../generated/catalog.js';
 import { landedAddress, searchPageVerdict } from './trackingLinkProbe.js';
-import { countNumberFields, FIELD_SELECTOR, searchFieldReveals, uncheckedSearchPages } from './trackingSearchPages.js';
+import { countNumberFields, FIELD_SELECTOR, NUMBER_FIELD_SCRIPT, searchFieldReveals, uncheckedSearchPages } from './trackingSearchPages.js';
 
 const RENDER_WINDOW_MS = 15_000;
 
@@ -19,7 +19,9 @@ const searchPages = [...Object.values(CARRIERS).reduce((pages, carrier) => {
 
 /** Visible, enabled fields that are neither a sign-in field nor the site's own search. */
 function frameFields(frame: Frame): Promise<number> {
-  const counted = frame.locator(FIELD_SELECTOR).evaluateAll(countNumberFields);
+  const counted = frame.locator(FIELD_SELECTOR).evaluateAll(countNumberFields)
+    // Locators throw on a page that replaced a builtin they need (AirZeta's own Map).
+    .catch(() => frame.evaluate<number>(NUMBER_FIELD_SCRIPT));
   // A frame whose host never answers would hold the check forever.
   return Promise.race([counted, new Promise<number>((resolve) => setTimeout(() => resolve(0), 5000))]).catch(() => 0);
 }

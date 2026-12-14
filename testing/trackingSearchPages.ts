@@ -26,14 +26,37 @@ export function countNumberFields(elements: Element[]): number {
     if (box.width === 0 || box.height === 0 || getComputedStyle(field).visibility === 'hidden' || field.disabled) return false;
     // A text field marked new-password only turns autofill off (Integraa); it is no sign-in clue.
     const autocomplete = field.getAttribute('autocomplete') ?? '';
-    const label = [field.name, field.id, field.getAttribute('placeholder'), field.getAttribute('aria-label'),
+    const placeholder = field.getAttribute('placeholder') ?? '';
+    const label = [field.name, field.id, placeholder, field.getAttribute('aria-label'),
       /^\s*new-password\s*$/i.test(autocomplete) ? '' : autocomplete].join(' ');
-    if (/e-?mail|user ?(?:name|id)|login|password|passwort|mot de passe/i.test(label)) return false;
+    const signIn = /e-?mail|user ?(?:name|id)|login|password|passwort|mot de passe/i;
+    const numberWords = /track|suivi|sendung|colis|parcel|package|shipment|waybill|consignment|number|numéro|nummer|número|numero|трек|номер|дугаар|លេខ|运单|運單|单号|單號/i;
+    // A placeholder asking for a number outweighs a template's leftover label (Jet Cargo's
+    // "Recipient's username"), unless it names a sign-in too or its form takes a password.
+    const asksForNumber = numberWords.test(placeholder) && !signIn.test(placeholder)
+      && !field.closest('form')?.querySelector('input[type="password"]');
+    if (signIn.test(label) && !asksForNumber) return false;
     const siteSearch = /^(?:q|query|s|search|keywords?)$/i.test(field.name)
       || /^\s*(?:search|rechercher|suchen|buscar|cerca|szukaj)\b/i.test(field.getAttribute('placeholder') || field.getAttribute('aria-label') || '');
-    return !siteSearch || /track|suivi|sendung|colis|parcel|package|shipment|waybill|consignment|number|numéro|nummer|número|numero|трек|номер|дугаар|លេខ|运单|運單|单号|單號/i.test(label);
+    return !siteSearch || numberWords.test(label);
   }).length;
 }
+
+/**
+ * The same count as a script for the page, finding the fields with the page's own DOM in the
+ * document and its open shadow roots. Playwright's locators need builtins the page may have
+ * replaced: AirZeta's and Asiana Cargo's portal defines its own global Map, so every locator there
+ * throws. The check falls back to this script then.
+ */
+export const NUMBER_FIELD_SCRIPT = `(() => {
+  const fields = [];
+  const visit = (root) => {
+    fields.push(...root.querySelectorAll(${JSON.stringify(FIELD_SELECTOR)}));
+    for (const element of root.querySelectorAll('*')) if (element.shadowRoot) visit(element.shadowRoot);
+  };
+  visit(document);
+  return (${countNumberFields.toString()})(fields);
+})()`;
 
 /**
  * Carriers that link a parcel but have no public page to type its number in.

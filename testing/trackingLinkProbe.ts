@@ -11,7 +11,8 @@ export type TrackingPageVerdict = 'tracking-page' | 'blocked' | 'broken' | 'unve
 // Amazon's storefront bot check answers 200 in place of the requested page,
 // with a button or, in its older form, an image to read. LogoiX answers
 // datacenter networks on its tracker's address with a reCAPTCHA checkbox.
-const CHALLENGE = /just a moment|un instant|access denied|attention required|verify you are human|vérification de sécurité|complete the captcha|captcha required|checking your browser|click the button below to continue shopping|enter the characters you see below|dass sie kein bot sind/i;
+// Royale International's firewall answers a headless browser with HTTP 405 and a CAPTCHA.
+const CHALLENGE = /just a moment|un instant|access denied|attention required|verify you are human|confirm you are human|vérification de sécurité|complete the captcha|captcha required|checking your browser|click the button below to continue shopping|enter the characters you see below|dass sie kein bot sind/i;
 // Europochta answers the canary's cloud runners with a bot check titled "Verification" in place of its page.
 const CHALLENGE_TITLE = /^\s*verification\s*$/i;
 // SafeLine's firewall answers its browser check with HTTP 468 (Togo Post, Liccardi).

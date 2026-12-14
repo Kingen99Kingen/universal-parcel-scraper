@@ -1,8 +1,11 @@
+import { runInNewContext } from 'node:vm';
 import { parseHTML } from 'linkedom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CARRIERS } from '../core/catalog/index.js';
 import type { CarrierId } from '../generated/catalog.js';
-import { carriersWithoutSearchPage, countNumberFields, FIELD_SELECTOR, searchFieldReveals, uncheckedSearchPages } from './trackingSearchPages.js';
+import {
+  carriersWithoutSearchPage, countNumberFields, FIELD_SELECTOR, NUMBER_FIELD_SCRIPT, searchFieldReveals, uncheckedSearchPages,
+} from './trackingSearchPages.js';
 
 /** The fields the check counts in a page body. A field is laid out unless it is marked hidden. */
 function numberFields(body: string): number {
@@ -50,6 +53,24 @@ describe('carrier search pages', () => {
     expect(numberFields('<input type="text" name="keyword" placeholder="请输入运单号查询快件信息">')).toBe(1);
     // Cambodia Post names its field search and asks for the code number in Khmer.
     expect(numberFields('<input type="text" name="search" placeholder="បំពេញលេខកូដ">')).toBe(1);
+  });
+
+  it('counts a field whose placeholder asks for a number over a leftover sign-in label, outside a sign-in form', () => {
+    // Jet Cargo Service's tracker keeps its template's aria-label.
+    expect(numberFields('<input type="text" placeholder="Ingrese aquí su número de órden" aria-label="Recipient\'s username">')).toBe(1);
+    expect(numberFields('<form><input type="text" name="username" placeholder="Customer number"><input type="password"></form>')).toBe(0);
+    expect(numberFields('<input type="text" name="login" placeholder="Login or tracking number">')).toBe(0);
+  });
+
+  it('counts the same fields with the page script, in open shadow roots too, where locators fail', () => {
+    const { document } = parseHTML('<html><body><input type="text" name="email"><div id="widget"></div>'
+      + '<input type="text" placeholder="Air Waybill No."></body></html>');
+    document.getElementById('widget')!.attachShadow({ mode: 'open' }).innerHTML = '<textarea></textarea><input type="text" data-hidden>';
+    for (const element of [document, document.getElementById('widget')!.shadowRoot!].flatMap((root) => [...root.querySelectorAll('input, textarea')])) {
+      const size = element.hasAttribute('data-hidden') ? 0 : 40;
+      element.getBoundingClientRect = () => ({ width: size * 5, height: size }) as DOMRect;
+    }
+    expect(runInNewContext(NUMBER_FIELD_SCRIPT, { document, getComputedStyle: () => ({ visibility: 'visible' }) })).toBe(2);
   });
 
   it('names a search page for every carrier with a tracking link, or says why it has none', () => {
