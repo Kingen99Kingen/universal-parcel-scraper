@@ -2,6 +2,8 @@
 
 KEC parcels use enabled universal providers. There is no dedicated adapter.
 
+KEC is the short name of [KEC eCommerce](../kec-ecommerce/README.md), the cross-border e-commerce arm of the Hong Kong logistics group KLN, which has its own adapter.
+
 AfterShip lists it as KEC.
 
 ## Numbers

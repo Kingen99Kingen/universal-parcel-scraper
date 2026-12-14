@@ -2,6 +2,8 @@
 
 Parca Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
+Parca is an Australian last-mile courier for big and bulky online orders. Its site no longer answers.
+
 AfterShip lists it as Parca Logistics.
 
 ## Numbers

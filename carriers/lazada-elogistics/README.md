@@ -2,6 +2,8 @@
 
 Lazada eLogistics parcels use enabled universal providers. There is no dedicated adapter.
 
+Lazada eLogistics was the logistics arm of the Southeast Asian marketplace Lazada, which now runs as LEX: [LEX Malaysia](../lex-my/README.md), [LEX Thailand](../lex-th/README.md), [LEX Indonesia](../lex-id/README.md) and [LEX Vietnam](../lex-vn/README.md).
+
 Ship24 lists it as Lazada Elogistics.
 
 ## Numbers

@@ -3,7 +3,10 @@
   "displayName": "KedaEX",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "CN",
+      "PE"
+    ]
   },
   "brand": {
     "color": "#333333"

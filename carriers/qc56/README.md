@@ -2,6 +2,8 @@
 
 QC56 parcels use enabled universal providers. There is no dedicated adapter.
 
+Qicheng International Logistics (启承国际物流) is a Yiwu forwarder selling cross-border small-parcel lines. Its site no longer answers.
+
 ParcelsApp lists it as QC56.
 
 ## Numbers

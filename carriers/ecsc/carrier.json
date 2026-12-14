@@ -3,13 +3,15 @@
   "displayName": "ECSC",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "HU"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Europe/Budapest",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

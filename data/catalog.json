@@ -6398,8 +6398,12 @@
   "1express": {
     "displayName": "1Express",
     "color": "#333333",
+    "countries": [
+      "CN",
+      "MY"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -7143,6 +7147,9 @@
   "5string-solutions": {
     "displayName": "5String Solutions",
     "color": "#333333",
+    "countries": [
+      "US"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -9041,8 +9048,11 @@
   "aeroflash": {
     "displayName": "Aeroflash",
     "color": "#333333",
+    "countries": [
+      "MX"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -9236,8 +9246,11 @@
   "aersure": {
     "displayName": "Aersure",
     "color": "#333333",
+    "countries": [
+      "SG"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Singapore",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -15746,8 +15759,11 @@
   "argents-express-group": {
     "displayName": "Argents Express Group",
     "color": "#333333",
+    "countries": [
+      "US"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -16571,8 +16587,11 @@
   "atainters": {
     "displayName": "ATA",
     "color": "#333333",
+    "countries": [
+      "TR"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Istanbul",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -16855,8 +16874,12 @@
   "atlantis-air-link": {
     "displayName": "Atlantis Air-Link",
     "color": "#333333",
+    "countries": [
+      "CA",
+      "US"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -21085,8 +21108,11 @@
   "biocair": {
     "displayName": "BioCair",
     "color": "#333333",
+    "countries": [
+      "GB"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -21425,8 +21451,11 @@
   "black-arrow-express": {
     "displayName": "Black Arrow Express",
     "color": "#333333",
+    "countries": [
+      "PH"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Manila",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -22575,6 +22604,13 @@
   "bomi": {
     "displayName": "Bomi",
     "color": "#333333",
+    "countries": [
+      "IT",
+      "BR",
+      "CO",
+      "EC",
+      "CL"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -22808,6 +22844,9 @@
   "borderfree": {
     "displayName": "Borderfree",
     "color": "#333333",
+    "countries": [
+      "US"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -22821,8 +22860,11 @@
   "borderless-360": {
     "displayName": "Borderless 360",
     "color": "#333333",
+    "countries": [
+      "HK"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -23853,6 +23895,9 @@
   "brokers-worldwide": {
     "displayName": "Brokers Worldwide",
     "color": "#333333",
+    "countries": [
+      "US"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -26774,6 +26819,10 @@
   "cdecls": {
     "displayName": "CDECLS",
     "color": "#333333",
+    "countries": [
+      "CN",
+      "RU"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -30675,8 +30724,11 @@
   "cla": {
     "displayName": "CLA",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -30792,8 +30844,11 @@
   "clicklink": {
     "displayName": "ClickLink",
     "color": "#333333",
+    "countries": [
+      "GB"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -31939,8 +31994,11 @@
   "consero": {
     "displayName": "Consero",
     "color": "#333333",
+    "countries": [
+      "GB"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -34296,6 +34354,10 @@
   "cryopdp": {
     "displayName": "CryoPDP",
     "color": "#333333",
+    "countries": [
+      "FR",
+      "US"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -37382,8 +37444,11 @@
   "derider-courier": {
     "displayName": "Derider Courier",
     "color": "#333333",
+    "countries": [
+      "PH"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Manila",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -37803,8 +37868,11 @@
   "dh-city-express": {
     "displayName": "DH City Express",
     "color": "#333333",
+    "countries": [
+      "CA"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -39427,8 +39495,11 @@
   "dlvd": {
     "displayName": "DLVD",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -39543,8 +39614,11 @@
   "dml-express": {
     "displayName": "DML Express",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -42262,8 +42336,12 @@
   "dtd-express": {
     "displayName": "DTD Express",
     "color": "#333333",
+    "countries": [
+      "MX",
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -42901,8 +42979,11 @@
   "e-courier-mds": {
     "displayName": "e-courier (MDS)",
     "color": "#333333",
+    "countries": [
+      "US"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -44188,8 +44269,11 @@
   "ecsc": {
     "displayName": "ECSC",
     "color": "#333333",
+    "countries": [
+      "HU"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Budapest",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -44544,8 +44628,11 @@
   "egoint": {
     "displayName": "Egoint",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -47544,8 +47631,13 @@
   "europacket": {
     "displayName": "Europacket+",
     "color": "#333333",
+    "countries": [
+      "DE",
+      "NL",
+      "ES"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Berlin",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -59002,8 +59094,11 @@
   "goi": {
     "displayName": "GOI",
     "color": "#333333",
+    "countries": [
+      "ES"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -60353,8 +60448,11 @@
     "aliases": [
       "GCLG"
     ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -64456,8 +64554,11 @@
   "hn-lidi": {
     "displayName": "HN Lidi",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -74130,8 +74231,13 @@
   "jet-ship": {
     "displayName": "Jet Ship",
     "color": "#333333",
+    "countries": [
+      "SG",
+      "MY",
+      "PH"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Singapore",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -77897,8 +78003,11 @@
   "jrmt": {
     "displayName": "JRMT",
     "color": "#333333",
+    "countries": [
+      "PH"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Manila",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -80086,8 +80195,12 @@
   "kec": {
     "displayName": "KEC",
     "color": "#333333",
+    "countries": [
+      "HK",
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -80137,6 +80250,10 @@
   "kedaex": {
     "displayName": "KedaEX",
     "color": "#333333",
+    "countries": [
+      "CN",
+      "PE"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -80435,8 +80552,11 @@
   "keythus": {
     "displayName": "Keythus",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -84108,6 +84228,14 @@
   "lazada-elogistics": {
     "displayName": "Lazada eLogistics",
     "color": "#333333",
+    "countries": [
+      "SG",
+      "MY",
+      "TH",
+      "VN",
+      "PH",
+      "ID"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -95737,8 +95865,11 @@
   "movianto": {
     "displayName": "Movianto",
     "color": "#333333",
+    "countries": [
+      "NL"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Amsterdam",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -96761,8 +96892,11 @@
   "naeko-logistics": {
     "displayName": "Naeko Logistics",
     "color": "#333333",
+    "countries": [
+      "ES"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -97611,8 +97745,11 @@
   "new-asia": {
     "displayName": "New Asia",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -100095,8 +100232,11 @@
   "omest": {
     "displayName": "Omest",
     "color": "#333333",
+    "countries": [
+      "IT"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -102744,8 +102884,11 @@
   "paktrac": {
     "displayName": "PakTrac",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -103560,6 +103703,9 @@
   "parca-logistics": {
     "displayName": "Parca Logistics",
     "color": "#333333",
+    "countries": [
+      "AU"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -109134,6 +109280,13 @@
   "printway-express": {
     "displayName": "Printway Express",
     "color": "#333333",
+    "countries": [
+      "VN",
+      "US",
+      "GB",
+      "AU",
+      "CN"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -109811,8 +109964,11 @@
     "aliases": [
       "普尔满拖"
     ],
+    "countries": [
+      "ES"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -110231,8 +110387,11 @@
   "qc56": {
     "displayName": "QC56",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -111458,8 +111617,12 @@
   "quanchenhui": {
     "displayName": "Quanchenhui",
     "color": "#333333",
+    "countries": [
+      "CN",
+      "HK"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -112125,8 +112288,11 @@
   "quiposte": {
     "displayName": "QuiPoste",
     "color": "#333333",
+    "countries": [
+      "IT"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -114583,8 +114749,11 @@
   "rocketparcel": {
     "displayName": "Rocketparcel",
     "color": "#333333",
+    "countries": [
+      "KR"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -114809,6 +114978,11 @@
   "romano-logistics": {
     "displayName": "Romano Logistics",
     "color": "#333333",
+    "countries": [
+      "HK",
+      "CN",
+      "IL"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -116326,8 +116500,11 @@
   "runteck": {
     "displayName": "Cross Border Runteck",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -118192,8 +118369,11 @@
   "sby-express": {
     "displayName": "SBY Express",
     "color": "#333333",
+    "countries": [
+      "TR"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Istanbul",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -118459,6 +118639,9 @@
   "scm-paqueteria": {
     "displayName": "SCM Paqueteria",
     "color": "#333333",
+    "countries": [
+      "MX"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -118520,8 +118703,11 @@
   "scudex-express": {
     "displayName": "Scudex Express",
     "color": "#333333",
+    "countries": [
+      "IN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -119600,8 +119786,11 @@
   "servidis": {
     "displayName": "Servidis Online",
     "color": "#333333",
+    "countries": [
+      "FR"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Paris",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -120512,8 +120701,11 @@
   "she-express": {
     "displayName": "SHE Express",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -128350,8 +128542,11 @@
   "staron": {
     "displayName": "Staron",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -134846,8 +135041,11 @@
   "tjgj": {
     "displayName": "TJGJ",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -139047,8 +139245,11 @@
   "ttk-delivery": {
     "displayName": "TTK Delivery",
     "color": "#333333",
+    "countries": [
+      "QA"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Qatar",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -141054,8 +141255,11 @@
   "united-broker": {
     "displayName": "United Broker",
     "color": "#333333",
+    "countries": [
+      "DK"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Copenhagen",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -143891,8 +144095,11 @@
   "viva-xpress": {
     "displayName": "Viva Xpress",
     "color": "#333333",
+    "countries": [
+      "GB"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -145563,8 +145770,11 @@
   "wbd": {
     "displayName": "WBD",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -146296,6 +146506,9 @@
   "west-bank-courier": {
     "displayName": "West Bank",
     "color": "#333333",
+    "countries": [
+      "US"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -148921,8 +149134,11 @@
   "xiaoya": {
     "displayName": "Xiaoya",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -151092,8 +151308,11 @@
   "xpresso": {
     "displayName": "Xpresso",
     "color": "#333333",
+    "countries": [
+      "TH"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Bangkok",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -152549,8 +152768,11 @@
   "ydyt": {
     "displayName": "YDYT",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -158523,8 +158745,11 @@
   "zepto-express": {
     "displayName": "Zepto Express",
     "color": "#333333",
+    "countries": [
+      "MY"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Kuala_Lumpur",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -158695,8 +158920,11 @@
   "zgl": {
     "displayName": "ZGL",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -160688,8 +160916,11 @@
     "aliases": [
       "卓庆物流"
     ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"

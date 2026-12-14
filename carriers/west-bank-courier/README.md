@@ -2,6 +2,8 @@
 
 West Bank parcels use enabled universal providers. There is no dedicated adapter.
 
+West Bank Courier was a US last-mile courier for small parcels. Its site no longer shows the service.
+
 17TRACK, Ship24 and Track123 list it as West Bank.
 
 ## Numbers

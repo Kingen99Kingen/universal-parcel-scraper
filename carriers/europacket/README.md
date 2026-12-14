@@ -2,6 +2,8 @@
 
 Europacket+ parcels use enabled universal providers. There is no dedicated adapter.
 
+europaket+ was a Bielefeld cross-border parcel service that shipped e-commerce parcels across Europe through partner carriers. Its site no longer answers.
+
 AfterShip lists it as Europacket+.
 
 ## Numbers

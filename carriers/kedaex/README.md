@@ -2,6 +2,8 @@
 
 KedaEX parcels use enabled universal providers. There is no dedicated adapter.
 
+KedaEX carried online orders from China to Peru, with a team in Lima for customs, warehousing and cash on delivery. Its site no longer answers.
+
 AfterShip lists it as KedaEX.
 
 ## Numbers

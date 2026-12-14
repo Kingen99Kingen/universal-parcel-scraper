@@ -2,6 +2,8 @@
 
 1Express parcels use enabled universal providers. There is no dedicated adapter.
 
+The 1express that TrackingMore lists is [ComOne Express](../comone-express/README.md) (商壹国际物流), a Shenzhen cross-border forwarder with a Malaysian branch, which has its own adapter.
+
 TrackingMore lists it as 1express.
 
 ## Numbers

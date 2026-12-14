@@ -2,6 +2,8 @@
 
 BioCair parcels use enabled universal providers. There is no dedicated adapter.
 
+Biocair is a Cambridge courier for life-science and pharmaceutical shipments, including temperature-controlled ones.
+
 AfterShip lists it as BioCair.
 
 ## Numbers

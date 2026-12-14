@@ -2,6 +2,8 @@
 
 HN Lidi parcels use enabled universal providers. There is no dedicated adapter.
 
+Lidi Logistics (利滴物流) is a cross-border shipper in Henan selling ePacket, EMS and dedicated lines; its site now carries the name Henan Zhengbo E-commerce.
+
 Track123 lists it as HN Lidi.
 
 ## Numbers

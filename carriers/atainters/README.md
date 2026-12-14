@@ -2,6 +2,8 @@
 
 ATA parcels use enabled universal providers. There is no dedicated adapter.
 
+ATA is a Turkish logistics company. Its site now shows unrelated content.
+
 AfterShip lists it as ATA.
 
 ## Numbers

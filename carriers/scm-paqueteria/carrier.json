@@ -3,7 +3,9 @@
   "displayName": "SCM Paqueteria",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "MX"
+    ]
   },
   "brand": {
     "color": "#333333"

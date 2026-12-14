@@ -2,6 +2,8 @@
 
 TTK Delivery parcels use enabled universal providers. There is no dedicated adapter.
 
+TTK Delivery is a Doha courier and freight forwarder. Its site no longer answers.
+
 Ship24 lists it as TTK Delivery.
 
 ## Numbers

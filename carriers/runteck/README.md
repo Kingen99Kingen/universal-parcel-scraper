@@ -2,6 +2,8 @@
 
 Cross Border Runteck parcels use enabled universal providers. There is no dedicated adapter.
 
+Cross Border Runteck is a Shenzhen forwarder selling air-freight lines. Its site now shows unrelated content.
+
 ParcelsApp lists it as Cross Border Runteck.
 
 ## Numbers

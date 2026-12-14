@@ -2,6 +2,8 @@
 
 TJGJ parcels use enabled universal providers. There is no dedicated adapter.
 
+Tengjia International (腾嘉国际) is a Shenzhen cross-border parcel forwarder. Its site now shows unrelated content.
+
 Track123 lists it as TJGJ.
 
 ## Numbers

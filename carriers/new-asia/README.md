@@ -2,6 +2,8 @@
 
 New Asia parcels use enabled universal providers. There is no dedicated adapter.
 
+New Asia (新细亚) is a Shenzhen freight forwarder for sea, air and Amazon FBA freight.
+
 Track123 lists it as NEW ASIA.
 
 ## Numbers

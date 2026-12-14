@@ -3,7 +3,9 @@
   "displayName": "Brokers Worldwide",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "US"
+    ]
   },
   "brand": {
     "color": "#333333"

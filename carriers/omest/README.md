@@ -2,6 +2,8 @@
 
 Omest parcels use enabled universal providers. There is no dedicated adapter.
 
+OMEST is a logistics company in Bolzano for online shops and business shippers.
+
 Track123 lists it as OMEST.
 
 ## Numbers

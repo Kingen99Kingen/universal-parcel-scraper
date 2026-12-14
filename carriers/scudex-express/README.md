@@ -2,6 +2,8 @@
 
 Scudex Express parcels use enabled universal providers. There is no dedicated adapter.
 
+ScuDeX Express is a Delhi courier for online orders.
+
 Ship24 lists it as Scudex Express.
 
 ## Numbers

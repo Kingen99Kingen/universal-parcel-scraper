@@ -2,6 +2,8 @@
 
 SCM Paqueteria parcels use enabled universal providers. There is no dedicated adapter.
 
+SCM Paquetería is a Mexican parcel courier. Its site now shows unrelated content.
+
 Ship24 lists it as SCM Paqueteria.
 
 ## Numbers

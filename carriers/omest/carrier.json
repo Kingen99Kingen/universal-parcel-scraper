@@ -3,13 +3,15 @@
   "displayName": "Omest",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "IT"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

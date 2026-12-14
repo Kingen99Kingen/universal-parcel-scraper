@@ -3,7 +3,9 @@
   "displayName": "West Bank",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "US"
+    ]
   },
   "brand": {
     "color": "#333333"

@@ -2,6 +2,8 @@
 
 Staron parcels use enabled universal providers. There is no dedicated adapter.
 
+Staron (星橙物流) is a Shenzhen cross-border forwarder. Its site no longer answers.
+
 Track123 lists it as Staron.
 
 ## Numbers

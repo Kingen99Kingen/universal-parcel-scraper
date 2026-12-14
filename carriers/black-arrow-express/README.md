@@ -2,6 +2,8 @@
 
 Black Arrow Express parcels use enabled universal providers. There is no dedicated adapter.
 
+Black Arrow Express is a Manila courier of the AAI group. Its site no longer answers.
+
 17TRACK, ParcelsApp, Ship24 and Track123 list it as Black Arrow Express.
 
 ## Numbers

@@ -3,7 +3,10 @@
   "displayName": "CryoPDP",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "FR",
+      "US"
+    ]
   },
   "brand": {
     "color": "#333333"

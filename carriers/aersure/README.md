@@ -2,6 +2,8 @@
 
 Aersure parcels use enabled universal providers. There is no dedicated adapter.
 
+Aersure was a Singapore e-commerce logistics company. Its site now shows unrelated content.
+
 Ship24 lists it as Aersure.
 
 ## Numbers

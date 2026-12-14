@@ -2,6 +2,8 @@
 
 Borderfree parcels use enabled universal providers. There is no dedicated adapter.
 
+Borderfree handles international checkout and shipping for online shops in the United States; the carriers it books deliver the parcels.
+
 ParcelsApp lists it as Borderfree.
 
 ## Numbers

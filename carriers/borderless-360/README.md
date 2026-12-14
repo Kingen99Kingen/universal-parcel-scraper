@@ -2,6 +2,8 @@
 
 Borderless 360 parcels use enabled universal providers. There is no dedicated adapter.
 
+Borderless360 is a Hong Kong fulfilment and multi-carrier shipping platform for online shops.
+
 AfterShip lists it as Borderless 360.
 
 ## Numbers

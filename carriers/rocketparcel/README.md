@@ -2,6 +2,8 @@
 
 Rocketparcel parcels use enabled universal providers. There is no dedicated adapter.
 
+Rocket Parcel International is a Korean small-parcel express and fulfilment service for online sellers. Its site no longer shows the service.
+
 Ship24 lists it as Rocketparcel.
 
 ## Numbers

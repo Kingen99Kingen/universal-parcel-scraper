@@ -2,6 +2,8 @@
 
 Zepto Express parcels use enabled universal providers. There is no dedicated adapter.
 
+Zepto Express was a Kuala Lumpur same-day delivery service. Its site is parked.
+
 Ship24 lists it as Zepto Express.
 
 ## Numbers

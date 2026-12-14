@@ -3,13 +3,16 @@
   "displayName": "Quanchenhui",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "CN",
+      "HK"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

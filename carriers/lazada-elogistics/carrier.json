@@ -3,7 +3,14 @@
   "displayName": "Lazada eLogistics",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "SG",
+      "MY",
+      "TH",
+      "VN",
+      "PH",
+      "ID"
+    ]
   },
   "brand": {
     "color": "#333333"

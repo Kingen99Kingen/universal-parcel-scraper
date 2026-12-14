@@ -2,6 +2,8 @@
 
 QuiPoste parcels use enabled universal providers. There is no dedicated adapter.
 
+QuiPoste is an Italian franchise network of private postal and parcel shops.
+
 ParcelsApp lists it as QuiPoste.
 
 ## Numbers

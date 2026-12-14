@@ -2,6 +2,8 @@
 
 5String Solutions parcels use enabled universal providers. There is no dedicated adapter.
 
+5String Solutions makes Shipstore, shipping software for pack-and-ship stores in the United States; it is not a carrier, and its parcels travel with the carriers its stores book.
+
 AfterShip lists it as 5Stringsolutions.
 
 ## Numbers

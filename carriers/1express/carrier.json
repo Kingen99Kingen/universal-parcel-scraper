@@ -3,13 +3,16 @@
   "displayName": "1Express",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "CN",
+      "MY"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

@@ -3,7 +3,9 @@
   "displayName": "5String Solutions",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "US"
+    ]
   },
   "brand": {
     "color": "#333333"

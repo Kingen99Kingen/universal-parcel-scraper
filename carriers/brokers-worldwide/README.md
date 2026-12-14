@@ -2,6 +2,8 @@
 
 Brokers Worldwide parcels use enabled universal providers. There is no dedicated adapter.
 
+Brokers Worldwide was a US international mail and parcel consolidator, which became Asendia USA.
+
 ParcelsApp lists it as Brokers Worldwide.
 
 ## Numbers

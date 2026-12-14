@@ -2,6 +2,8 @@
 
 Xiaoya parcels use enabled universal providers. There is no dedicated adapter.
 
+Xiaoya (温州小丫) is a Wenzhou cross-border parcel forwarder. Its site no longer answers.
+
 Track123 lists it as XIAOYA.
 
 ## Numbers

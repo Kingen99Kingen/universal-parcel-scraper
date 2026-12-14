@@ -3,7 +3,13 @@
   "displayName": "Printway Express",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "VN",
+      "US",
+      "GB",
+      "AU",
+      "CN"
+    ]
   },
   "brand": {
     "color": "#333333"

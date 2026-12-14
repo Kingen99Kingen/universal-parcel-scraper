@@ -2,6 +2,8 @@
 
 Zhuoqing Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
+Zhuoqing Logistics (卓庆物流) is a Shenzhen forwarder selling small-parcel lines to Europe, the United States and Australia. Its site no longer answers.
+
 TrackingMore lists it as 卓庆物流.
 
 ## Numbers

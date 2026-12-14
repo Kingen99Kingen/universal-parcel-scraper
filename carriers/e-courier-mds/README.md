@@ -2,6 +2,8 @@
 
 e-courier (MDS) parcels use enabled universal providers. There is no dedicated adapter.
 
+Medical Delivery Services is a Tampa medical courier that dispatches and tracks on the e-Courier platform.
+
 AfterShip lists it as e-courier (MDS).
 
 ## Numbers

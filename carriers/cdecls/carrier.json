@@ -3,7 +3,10 @@
   "displayName": "CDECLS",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "CN",
+      "RU"
+    ]
   },
   "brand": {
     "color": "#333333"

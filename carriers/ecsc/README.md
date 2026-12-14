@@ -2,6 +2,8 @@
 
 ECSC parcels use enabled universal providers. There is no dedicated adapter.
 
+ECSC Logistics is a Budapest company that clears and delivers e-commerce shipments from Asia into Europe.
+
 ParcelsApp lists it as ECSC.
 
 ## Numbers

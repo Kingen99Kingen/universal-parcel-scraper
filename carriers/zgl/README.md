@@ -2,6 +2,8 @@
 
 ZGL parcels use enabled universal providers. There is no dedicated adapter.
 
+Zhigu (智谷特货) is a Shenzhen forwarder for special and sensitive goods. Its site now shows unrelated content.
+
 Track123 lists it as ZGL.
 
 ## Numbers

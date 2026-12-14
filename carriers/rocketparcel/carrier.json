@@ -3,13 +3,15 @@
   "displayName": "Rocketparcel",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "KR"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Seoul",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

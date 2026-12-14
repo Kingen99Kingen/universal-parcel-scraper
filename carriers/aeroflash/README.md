@@ -2,6 +2,8 @@
 
 Aeroflash parcels use enabled universal providers. There is no dedicated adapter.
 
+AeroFlash is a Mexican courier and parcel service run by the security company Servicio Pan Americano de Protección. Its site is for sale.
+
 Ship24 lists it as Aeroflash.
 
 ## Numbers

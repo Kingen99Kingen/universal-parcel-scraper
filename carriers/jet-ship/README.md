@@ -2,6 +2,8 @@
 
 Jet Ship parcels use enabled universal providers. There is no dedicated adapter.
 
+Jet Ship is an international express service for online sellers in Singapore, Malaysia and the Philippines. Its site now shows unrelated content.
+
 Ship24 lists it as Jet Ship.
 
 ## Numbers

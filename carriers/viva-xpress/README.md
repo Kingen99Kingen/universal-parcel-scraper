@@ -2,6 +2,8 @@
 
 Viva Xpress parcels use enabled universal providers. There is no dedicated adapter.
 
+Viva Xpress Logistics is an express, e-commerce and freight company near Heathrow. Its site refuses every visitor.
+
 ParcelsApp lists it as Viva Xpress.
 
 ## Numbers

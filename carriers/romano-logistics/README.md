@@ -2,6 +2,8 @@
 
 Romano Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
+Romano Logistics was a China fulfilment and Israel last-mile delivery company with a Hong Kong office. Its site no longer answers.
+
 Track123 lists it as ROMANO LOGISTICS.
 
 ## Numbers

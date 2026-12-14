@@ -2,6 +2,8 @@
 
 CryoPDP parcels use enabled universal providers. There is no dedicated adapter.
 
+CRYOPDP, a Cryoport company, is a specialty courier for clinical-trial and other healthcare shipments.
+
 AfterShip lists it as CryoPDP.
 
 ## Numbers

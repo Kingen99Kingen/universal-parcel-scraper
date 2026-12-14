@@ -2,6 +2,8 @@
 
 Xpresso parcels use enabled universal providers. There is no dedicated adapter.
 
+X-Presso is a Thai parcel and cash-on-delivery service for online sellers. Its site is parked.
+
 Ship24 lists it as Xpresso.
 
 ## Numbers

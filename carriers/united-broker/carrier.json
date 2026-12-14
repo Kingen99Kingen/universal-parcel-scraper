@@ -3,13 +3,15 @@
   "displayName": "United Broker",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "DK"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Europe/Copenhagen",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

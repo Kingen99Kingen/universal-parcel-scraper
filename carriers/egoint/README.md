@@ -2,6 +2,8 @@
 
 Egoint parcels use enabled universal providers. There is no dedicated adapter.
 
+Egoint is a Chengdu foreign-trade services platform whose services include international logistics.
+
 ParcelsApp lists it as Egoint.
 
 ## Numbers

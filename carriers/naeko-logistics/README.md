@@ -2,6 +2,8 @@
 
 Naeko Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
+Naeko Logistics is a contract logistics and warehousing company in Sant Boi de Llobregat, with hubs in Barcelona and Madrid.
+
 AfterShip lists it as Naeko Logistics.
 
 ## Numbers

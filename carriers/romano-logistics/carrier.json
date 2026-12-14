@@ -3,7 +3,11 @@
   "displayName": "Romano Logistics",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "HK",
+      "CN",
+      "IL"
+    ]
   },
   "brand": {
     "color": "#333333"

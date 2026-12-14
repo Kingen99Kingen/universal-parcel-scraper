@@ -2,6 +2,8 @@
 
 WBD parcels use enabled universal providers. There is no dedicated adapter.
 
+Wubida (务必达) is a Guangzhou cross-border parcel forwarder. Its site no longer answers.
+
 ParcelsApp lists it as WBD.
 
 ## Numbers

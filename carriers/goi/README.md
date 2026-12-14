@@ -2,6 +2,8 @@
 
 GOI parcels use enabled universal providers. There is no dedicated adapter.
 
+GOI is a Spanish last-mile operator for bulky goods such as furniture and appliances, with assembly and installation. Its old tracking domain is for sale.
+
 Ship24 lists it as GOI.
 
 ## Numbers

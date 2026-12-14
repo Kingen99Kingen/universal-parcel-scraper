@@ -2,6 +2,8 @@
 
 JRMT parcels use enabled universal providers. There is no dedicated adapter.
 
+JRMT Express is a freight forwarder and customs broker in Davao City.
+
 ParcelsApp lists it as JRMT.
 
 ## Numbers

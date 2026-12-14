@@ -2,6 +2,8 @@
 
 CDECLS parcels use enabled universal providers. There is no dedicated adapter.
 
+CDECLS ran a China–Russia parcel line from Heilongjiang with CDEK and SPSR as partners. Its site has been empty for years.
+
 ParcelsApp lists it as CDECLS.
 
 ## Numbers

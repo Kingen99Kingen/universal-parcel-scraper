@@ -2,6 +2,8 @@
 
 PakTrac parcels use enabled universal providers. There is no dedicated adapter.
 
+PakTrac, with its cross-border arm eTotal, is a Guangzhou e-commerce logistics company for overseas warehousing and postal and express parcels. Its site now shows unrelated content.
+
 Ship24 lists it as PakTrac.
 
 ## Numbers

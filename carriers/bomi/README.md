@@ -2,6 +2,8 @@
 
 Bomi parcels use enabled universal providers. There is no dedicated adapter.
 
+Bomi is an Italian healthcare logistics group with Latin American subsidiaries, now part of UPS Healthcare.
+
 AfterShip lists it as Bomi.
 
 ## Numbers

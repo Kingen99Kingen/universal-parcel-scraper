@@ -2,6 +2,8 @@
 
 United Broker parcels use enabled universal providers. There is no dedicated adapter.
 
+United Broker was a Copenhagen platform for booking and paying for shipments. Its site no longer answers.
+
 ParcelsApp lists it as United Broker.
 
 ## Numbers

@@ -2,6 +2,8 @@
 
 CLA parcels use enabled universal providers. There is no dedicated adapter.
 
+CLA Express is a Chinese cross-border logistics platform.
+
 ParcelsApp lists it as CLA.
 
 ## Numbers

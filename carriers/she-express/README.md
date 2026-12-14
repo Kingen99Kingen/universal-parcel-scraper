@@ -2,6 +2,8 @@
 
 SHE Express parcels use enabled universal providers. There is no dedicated adapter.
 
+SHE Express (六匹马) is a Chinese forwarder selling small-parcel lines to Mexico, Chile, Brazil and Colombia, sharing its site with [Tclogx](../tclogx/README.md).
+
 Track123 lists it as SHE EXPRESS.
 
 ## Numbers

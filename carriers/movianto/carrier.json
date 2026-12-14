@@ -3,13 +3,15 @@
   "displayName": "Movianto",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "NL"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Europe/Amsterdam",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

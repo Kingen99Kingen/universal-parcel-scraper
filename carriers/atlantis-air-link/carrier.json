@@ -3,13 +3,16 @@
   "displayName": "Atlantis Air-Link",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "CA",
+      "US"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "America/Toronto",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

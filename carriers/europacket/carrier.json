@@ -3,13 +3,17 @@
   "displayName": "Europacket+",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "DE",
+      "NL",
+      "ES"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Europe/Berlin",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

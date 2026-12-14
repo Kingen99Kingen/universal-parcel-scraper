@@ -2,6 +2,8 @@
 
 Derider Courier parcels use enabled universal providers. There is no dedicated adapter.
 
+De Rider Courier is a Philippine courier with cash on delivery. Its site no longer answers.
+
 TrackingMore lists it as derider-courier.
 
 ## Numbers

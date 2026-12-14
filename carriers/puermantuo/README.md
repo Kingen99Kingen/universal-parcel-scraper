@@ -2,6 +2,8 @@
 
 Puermantuo parcels use enabled universal providers. There is no dedicated adapter.
 
+普尔满拖 (Pullmantur) is Wamos Air, a Madrid charter airline that also carries cargo, formerly Pullmantur Air.
+
 Track123 lists it as 普尔满拖.
 
 ## Numbers

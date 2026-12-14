@@ -2,6 +2,8 @@
 
 ClickLink parcels use enabled universal providers. There is no dedicated adapter.
 
+Clicklink is the UK click-and-collect and returns network GXO runs, begun as a joint venture with the John Lewis Partnership.
+
 AfterShip lists it as ClickLink.
 
 ## Numbers

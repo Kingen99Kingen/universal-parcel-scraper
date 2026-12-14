@@ -2,6 +2,8 @@
 
 SBY Express parcels use enabled universal providers. There is no dedicated adapter.
 
+SBY Express is the Istanbul courier brand of Sabay Lojistik.
+
 ParcelsApp lists it as SBY Express.
 
 ## Numbers

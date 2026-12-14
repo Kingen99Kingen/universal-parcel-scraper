@@ -2,6 +2,8 @@
 
 Quanchenhui parcels use enabled universal providers. There is no dedicated adapter.
 
+Quanchenhui (全成汇, SHIPLIVES) is a Chinese export forwarder selling air-freight and express lines. Its site is for sale.
+
 Track123 lists it as QUANCHENHUI.
 
 ## Numbers

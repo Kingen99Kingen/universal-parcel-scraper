@@ -2,6 +2,8 @@
 
 Dole Ocean Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
+Dole Ocean Cargo Express is the container shipping line of the Dole group.
+
 ParcelsApp lists it as Dole Ocean Cargo.
 
 ## Numbers

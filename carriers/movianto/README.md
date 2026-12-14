@@ -2,6 +2,8 @@
 
 Movianto parcels use enabled universal providers. There is no dedicated adapter.
 
+Movianto is a European healthcare logistics company based in Oss.
+
 AfterShip lists it as Movianto.
 
 ## Numbers

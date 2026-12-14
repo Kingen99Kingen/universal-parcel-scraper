@@ -2,6 +2,8 @@
 
 Argents Express Group parcels use enabled universal providers. There is no dedicated adapter.
 
+Argents Express Group is a South Carolina logistics provider for freight forwarding, customs brokerage and e-commerce fulfilment.
+
 AfterShip lists it as Argents Express Group.
 
 ## Numbers

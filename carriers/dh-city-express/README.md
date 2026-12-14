@@ -2,6 +2,8 @@
 
 DH City Express parcels use enabled universal providers. There is no dedicated adapter.
 
+DH City Express was an Ontario courier that delivered with Canadian partners. Its site now shows unrelated content.
+
 Track123 lists it as DH CITY EXPRESS.
 
 ## Numbers

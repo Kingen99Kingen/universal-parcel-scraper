@@ -2,6 +2,8 @@
 
 Keythus parcels use enabled universal providers. There is no dedicated adapter.
 
+Keythus is a Shenzhen maker of software for cross-border sellers, logistics companies and overseas warehouses.
+
 ParcelsApp lists it as Keythus.
 
 ## Numbers

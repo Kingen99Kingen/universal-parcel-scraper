@@ -2,6 +2,8 @@
 
 DLVD parcels use enabled universal providers. There is no dedicated adapter.
 
+DLVD was the tracking site of [Fleetan](../fleetan/README.md) (飞坦数字物流), a Chinese logistics company with air and sea lines to the Middle East.
+
 TrackingMore lists it as DLVD.
 
 ## Numbers

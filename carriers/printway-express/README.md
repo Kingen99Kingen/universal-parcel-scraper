@@ -2,6 +2,8 @@
 
 Printway Express parcels use enabled universal providers. There is no dedicated adapter.
 
+Printway Express is the shipping service of Printway, a print-on-demand platform with factories in Vietnam, the United States, the United Kingdom, Australia and China.
+
 Track123 lists it as Printway Express.
 
 ## Numbers

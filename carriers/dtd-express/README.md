@@ -2,6 +2,8 @@
 
 DTD Express parcels use enabled universal providers. There is no dedicated adapter.
 
+DTD Express carries parcels from China to Mexico, with offices in Mexico City, Shenzhen and Hong Kong.
+
 AfterShip lists it as DTD Express.
 
 ## Numbers

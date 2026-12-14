@@ -2,6 +2,8 @@
 
 YDYT parcels use enabled universal providers. There is no dedicated adapter.
 
+Yida Yuntong (易达运通) is a Shenzhen cross-border forwarder. Its site no longer answers.
+
 Track123 lists it as YDYT.
 
 ## Numbers

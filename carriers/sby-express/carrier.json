@@ -3,13 +3,15 @@
   "displayName": "SBY Express",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "TR"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Europe/Istanbul",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

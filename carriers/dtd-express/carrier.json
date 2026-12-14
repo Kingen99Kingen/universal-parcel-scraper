@@ -3,13 +3,16 @@
   "displayName": "DTD Express",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "MX",
+      "CN"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "America/Mexico_City",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

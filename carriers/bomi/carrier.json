@@ -3,7 +3,13 @@
   "displayName": "Bomi",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "IT",
+      "BR",
+      "CO",
+      "EC",
+      "CL"
+    ]
   },
   "brand": {
     "color": "#333333"
