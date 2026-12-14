@@ -63,6 +63,11 @@ Correos de Chile (`correos-chile`) are separate carriers.
   and by wording only for `G01L020V`, which the queue held before events kept their code. It
   leaves `A1234568`, a row whose only text is that placeholder-like code, without a stage on
   purpose: the parcel keeps the stage of the scan before it.
+- A parcel held for an incorrect address goes through `M01E020R` (held after the round, a failed
+  attempt), `M01E320R` (on hold awaiting the sender's instructions, an exception), `M01E330V`
+  (instructions received, left without a stage so the hold's stage stays) and `M02E360V` (hold
+  lifted, which Correos explains as awaiting return). With `L03D100R` at the same minute, the
+  return for the incorrect address, both read `returned`, like the other return codes.
 - The localizador words its scans in the language `codIdioma` names, whatever `Accept-Language`
   says: English, Spanish, Portuguese or French, and Spanish for any other code, Catalan, Galician
   and Basque included. Codes and clocks are the same in each. A scan stored in one language takes

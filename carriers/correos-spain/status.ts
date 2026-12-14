@@ -66,7 +66,10 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'X090100R': { status: 'exception', stage: 'failed_attempt' },
   'X090060R': { status: 'exception', stage: 'failed_attempt' },
   'X130000R': { status: 'exception', stage: 'failed_attempt' },
+  // "Envío a estacionar": after the round, held for an incorrect address until the sender says what to do.
   'M01E020R': { status: 'exception', stage: 'failed_attempt' },
+  // "Estacionado": held at the delivery unit, waiting for the sender's instructions.
+  'M01E320R': { status: 'exception', stage: 'exception' },
   'EOL.9001': { status: 'exception', stage: 'failed_attempt' },
   'O140000V': { status: 'exception', stage: 'returned' },
   // Observed live on public parcels in the number corpus.
@@ -129,6 +132,10 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'O130000V': { status: 'exception', stage: 'returned' },
   'L031070R': { status: 'exception', stage: 'returned' },
   'L03D240R': { status: 'exception', stage: 'returned' },
+  // "Dirección incorrecta": sent back for an incorrect address, and the hold lifted at the same minute for that
+  // return ("Desestacionado", which Correos explains as awaiting return).
+  'L03D100R': { status: 'exception', stage: 'returned' },
+  'M02E360V': { status: 'exception', stage: 'returned' },
 };
 
 // Codes the English reply leaves without a summary, worded from the Spanish one.
@@ -162,6 +169,8 @@ export const statusMap: CarrierStatusMap = {
     return key ? classifyCorreosSpainStatus(key)?.stage : undefined;
   },
   gaps: [
+    { code: 'M01E330V', note: 'The sender\'s instructions for a held parcel received ("Recibidas instrucciones"): no movement, so the '
+      + 'parcel keeps the stage of the hold before it until the scan that lifts it.' },
     { code: 'A1234568', note: 'A row whose only text is its placeholder-like code, written beside the scans of an item from abroad and '
       + 'again before its round: no scan wording and no step, so the parcel keeps the stage of the scan before it.' },
   ],

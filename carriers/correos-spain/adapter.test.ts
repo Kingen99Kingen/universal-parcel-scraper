@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy, statusMapAnswer } from '../../app.js';
 import { IndeterminateError, NotFoundError, SchemaError, InvalidInputError } from '../../core/errors/index.js';
+import { readNewestStage } from '../../core/result/unstaged.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
   normalizeCorreosSpainTrackingNumber,
@@ -165,6 +166,32 @@ describe('Correos Spain response parsing', () => {
       last_status_text: 'In delivery', pickup_point: 'OFICINA EXAMPLE' });
     expect(statusMap.stage('H01C120V', 'In delivery')).toBe('ready_for_pickup');
     expect(statusMap.stage('H020000V', 'In delivery')).toBe('out_for_delivery');
+  });
+
+  it('reads a hold for an incorrect address as a problem, the sender\'s instructions as no step, and its lifting for the return as returned', () => {
+    const hold = [
+      event('H020000V', '30/11/2026', '14:16:04', 'En reparto'),
+      event('M01E020R', '30/11/2026', '15:54:33', 'Envío a estacionar'),
+      event('M01E320R', '01/12/2026', '07:27:15', 'Estacionado'),
+      event('M01E330V', '06/12/2026', '02:06:40', 'Recibidas instrucciones'),
+    ];
+    const returned = parseCorreosSpainTrackingResponse([envelope({ eventos: [...hold,
+      event('M02E360V', '07/12/2026', '07:23:00', 'Desestacionado'),
+      event('L03D100R', '07/12/2026', '07:23:00', 'Dirección incorrecta')] })], TRACKING_NUMBER);
+    expect(returned.events?.map((item) => [item.provider_code, item.stage])).toEqual([
+      ['L03D100R', 'returned'], ['M02E360V', 'returned'], ['M01E330V', undefined], ['M01E320R', 'exception'],
+      ['M01E020R', 'failed_attempt'], ['H020000V', 'out_for_delivery'],
+    ]);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Dirección incorrecta' });
+    // Instructions received move nothing: the parcel keeps the hold's stage.
+    const instructed = readNewestStage(parseCorreosSpainTrackingResponse([envelope({ eventos: hold })], TRACKING_NUMBER));
+    expect(instructed).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Recibidas instrucciones' });
+    expect(statusMapAnswer({ carrier: 'correos-spain', providerCode: 'M01E330V', description: 'instructions reçues' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the hold/) });
+    for (const [code, description, stage] of [['M01E320R', 'immobilisé', 'exception'], ['M02E360V', 'immobilisation levée', 'returned'],
+      ['L03D100R', 'adresse incorrecte', 'returned']] as const) {
+      expect(statusMapAnswer({ carrier: 'correos-spain', providerCode: code, description }), code).toEqual({ kind: 'mapped', stage });
+    }
   });
 
   it('reads an admission after Correos sorted the parcel as its take-over on the way, not its acceptance', () => {
