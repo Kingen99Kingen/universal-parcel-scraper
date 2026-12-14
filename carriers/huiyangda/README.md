@@ -26,6 +26,10 @@ tracking page on `api.szhydo.cn`, which answers over HTTPS.
 - Rows keep their wall clocks with no instant: the replies with scans do not say which clock their
   rows use. Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared
   wording rules; a row neither reads has no stage.
+- The tracker can write the destination's town in lower case at the start of a last-mile row
+  ("Arrive …, at the sorting and distribution center", "…, package is on the way"). The parser takes
+  only a capitalised town for a place, so the town stays in the wording, and the map
+  ([status.ts](status.ts)) reads the row by the system's wording after it.
 
 ## Limitations
 

@@ -461,6 +461,7 @@ const NOTICES = new Map([
   ['EXPECTED DELIVERY DATE UPDATED', "A delivering post's new delivery estimate, relayed with its hub as the place while Yanwen still has the parcel in China: not a scan, so it keeps the stage the parcel already had."],
   ['We are aware of your parcel and are waiting for the sender to hand it over to us.', "A last mile's record of the parcel's data, relayed in the minute of Yanwen's data entry after its pickup: not a scan, so it keeps the stage the parcel already had."],
   ['DELIVERY MAY BE DELAYED', "A delivering partner's warning that the delivery may be late, relayed between its scans: it moves nothing, so it keeps the stage the parcel already had."],
+  ['DELIVERY MAY BE DELAYED DUE TO TRANSPORTATION DELAY', "Canada Post's warning that a transportation delay may make the delivery late, relayed with its new delivery estimate days after its last scan: it moves nothing, so it keeps the stage the parcel already had."],
 ].map(([wording, note]) => [normalizeStatusWording(wording!), note!]));
 
 /** Whether a scan is its country's code alone ("UA."), without words: it names no stage. */

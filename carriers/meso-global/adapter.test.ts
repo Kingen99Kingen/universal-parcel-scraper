@@ -129,5 +129,8 @@ describe('Meso-global tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'meso-global', providerCode: null, description: '到达收货点' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'meso-global', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
+    // The line's Hong Kong centre before the flight.
+    expect(statusMapAnswer({ carrier: 'meso-global', providerCode: null, description: 'Arrived at HK CENTER' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });

@@ -80,6 +80,15 @@ it('keeps a parcel in transit when the delivering partner\'s warehouse takes it 
   }
 });
 
+it("reads the last mile's pickup from the line after the import release as transit, and its sorting centre and depot", () => {
+  for (const description of ['The parcel has been successfully picked up and is being prepared for transportation. Customer service',
+    'The parcel is dispatched from the transit center to the next destination',
+    'The parcel arrives at the distribution center and is prepared for transport to the next destination.',
+    'Arrived at the sorting center', 'Departed from the sorting center', 'Arrived at the local depot']) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  }
+});
+
 it("leaves Australia Post's record of a customer's enquiry unstaged, on purpose", () => {
   expect(statusMap.stage(null, normalizeStatusWording('Customer enquiry lodged'))).toBeUndefined();
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Customer enquiry lodged' })).toMatchObject({ kind: 'intentional_gap' });

@@ -275,6 +275,9 @@ describe('Slovak Parcel Service status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'returned' });
     expect(statusMapAnswer({ carrier: 'slovak-parcel-service', providerCode: '41', description: 'Editor hotovosti' }))
       .toMatchObject({ kind: 'intentional_gap' });
+    // The recipient's delivery instructions given on the website move nothing.
+    expect(statusMapAnswer({ carrier: 'slovak-parcel-service', providerCode: '38', description: 'upresnenie doručenia (cez web)' }))
+      .toMatchObject({ kind: 'intentional_gap' });
     expect(statusMap.stage('50', 'neznámy krok')).toBeUndefined();
     expect(statusMap.stage('40 ', 'doručenie')).toBeUndefined();
   });

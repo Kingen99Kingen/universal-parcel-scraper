@@ -292,7 +292,9 @@ describe('Lingdong International tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description })).toEqual({ kind: 'mapped', stage });
     }
     // The line's rows in Chinese with the same Chinese in brackets: at the airport, handed to the airline, the flight taken off.
-    for (const description of ['包裹已抵达机场报关中(中文:包裹已抵达机场报关中)', '包裹已交航等待起飞(中文:包裹已交航等待起飞)', '包裹已经起飞(中文:包裹已经起飞)']) {
+    // Then, after the destination's customs, the hand-over to the post office that delivers and USPS's acceptance, the same words in brackets.
+    for (const description of ['包裹已抵达机场报关中(中文:包裹已抵达机场报关中)', '包裹已交航等待起飞(中文:包裹已交航等待起飞)', '包裹已经起飞(中文:包裹已经起飞)',
+      '包裹已交付邮局(中文:包裹已交付邮局)', 'Accepted at USPS Facility(中文:Accepted at USPS Facility)']) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     // The line's own English: its export declaration is on the way, its flight's estimated departure and landing on its day

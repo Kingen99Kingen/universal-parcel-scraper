@@ -732,6 +732,11 @@ describe('DHLink status vocabulary', () => {
     // step once the last-mile partner has the parcel, before that partner's own round.
     expect(dhlinkStage('ZZ001', 'Pending delivery', 'Synthetic note')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(dhlinkStage('DE002', 'Pending delivery', 'Out for delivery')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    // PostNord's pre-advice before DHLink's warehouse scan, with or without its full stop.
+    for (const description of ['We have received a notification from your shipper that they are preparing an item for you. The tracking information will be updated when the parcel is handed over to PostNord',
+      'We have received a notification from your shipper that they are preparing an item for you. The tracking information will be updated when the parcel is handed over to PostNord.']) {
+      expect(statusMapAnswer({ carrier: 'dhlink', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'registered' });
+    }
     // The partners' relayed English goes through the shared rules.
     expect(dhlinkStage('', '', 'Out for Delivery SAMPLETOWN NY')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     expect(dhlinkStage('', '', 'Synthetic note')).toBeNull();

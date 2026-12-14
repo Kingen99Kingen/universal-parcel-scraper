@@ -319,6 +319,8 @@ describe('Suhu Express status vocabulary', () => {
   });
 
   it('leaves an unknown code to the shared rules', () => {
+    // The last mile's hand-over being prepared is read by its code, whatever the wording.
+    expect(statusMap.stage('3041', 'sample wording')).toBe('in_transit');
     expect(statusMap.stage('3999', 'delivered')).toBeUndefined();
     expect(suhuMappedStage(null)).toBeUndefined();
     expect(suhuStage('3999', 'Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });

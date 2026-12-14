@@ -499,6 +499,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^left the hub$|^delivery booked in$/.test(text)) return 'in_transit';
   // A line's parcel found again after it went missing, the line chasing the delivering carrier to handle it: on its way.
   if (/^missing (?:item|parcel|package) found urging the carrier to process the goods$/.test(text)) return 'in_transit';
+  // DHL's air leg of a parcel sent abroad, as ParcelsApp relays it beside the parcel's preparation for air transport
+  // and its flight: the shipment booked onto an aircraft is on its way.
+  if (/^the shipment was booked onto an aircraft$/.test(text)) return 'in_transit';
+  // A network's record of a shipment the sender created, waiting for the carrier that brings it, as ParcelsApp relays
+  // it for a GLS parcel before the first sorting scan.
+  if (/^shipment was created\. waiting for (?:the )?carrier to deliver (?:it )?to our network$/.test(text)) return 'registered';
   // InPost's lines on a UK parcel, as universal providers relay them without their codes: the parcel on its way to
   // InPost, before InPost or the sender's first carrier has it, then the parcel in InPost's hands.
   if (/^your parcel is on its way to inpost\. please check back for updates$/.test(text)) return 'registered';

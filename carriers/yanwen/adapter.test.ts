@@ -519,7 +519,8 @@ describe('Yanwen result projection', () => {
     ], '运输途中', 'CR');
     expect(result.events?.[1]).toMatchObject({ description: 'EXPECTED DELIVERY DATE UPDATED', stage: 'in_transit', stage_source: 'none', location: '' });
     expect(result.events?.[2]).toMatchObject({ description: 'Initial item information received', stage: 'in_transit', stage_source: 'none', location: '' });
-    for (const wording of ['Initial item information received', 'EXPECTED DELIVERY DATE UPDATED']) {
+    for (const wording of ['Initial item information received', 'EXPECTED DELIVERY DATE UPDATED', 'DELIVERY MAY BE DELAYED DUE TO TRANSPORTATION DELAY']) {
+      expect(yanwenStatus(wording), wording).toBeUndefined();
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBeUndefined();
       expect(statusMap.gaps?.map((gap) => gap.wording), wording).toContain(normalizeStatusWording(wording));
     }

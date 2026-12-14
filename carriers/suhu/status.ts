@@ -23,6 +23,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // Arrive at the destination and clear the customs: the clearance has started.
   ['2008', 'customs'],
   ['3099', 'in_transit'], // Delivery to local courier.
+  ['3041', 'in_transit'], // Prepared for the last mile's hand-over, minutes after the destination's clearance started.
   ['3001', 'in_transit'], // Accepted by last-mile carrier.
 ]);
 

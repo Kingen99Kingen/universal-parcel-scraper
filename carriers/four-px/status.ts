@@ -12,6 +12,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The partner could not deliver to the address given and is checking it, before 4PX's "Delivery failed".
   ['FPX_D_FDIA', { status: 'exception', stage: 'failed_attempt' }],
   ['FPX_D_BH', { status: 'exception', stage: 'failed_attempt' }], // Outside the recipient's business hours.
+  // The partner's delivery failed, the recipient unavailable, after its round started: the parcel goes on the next day.
+  ['FPX_D_FDNC', { status: 'exception', stage: 'failed_attempt' }],
   // The partner's decision to send the parcel back for that address: the return is under way, not yet with the sender.
   ['FPX_M_PRTS', { status: 'exception', stage: 'exception' }],
   // The returned parcel is back at 4PX in the country it left.
@@ -94,13 +96,15 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
 // can read "Shipping order created.". Colissimo's record of its label for the last mile in France comes under these codes too.
 // Landmark Global's rows for bpost come under them in 4PX's words: its pre-advice "Item deposited to local postal operator",
 // beside Landmark's "Item is announced", and its "Your international parcel is ready to be handled by bpost", beside
-// Landmark's "Item is ready for transport".
+// Landmark's "Item is ready for transport". Others come in Landmark's own words, as bpost's map reads them: "Shipment
+// ready for transport", and "Arrival at facilities" between the flight's departure and its landing.
 const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
   ['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
   ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
   ['shipping order created.', 'registered'], ['shipment information received', 'registered'],
-  ['item deposited to local postal operator', 'registered'], ['your international parcel is ready to be handled by bpost', 'in_transit']]);
+  ['item deposited to local postal operator', 'registered'], ['your international parcel is ready to be handled by bpost', 'in_transit'],
+  ['shipment ready for transport', 'in_transit'], ['arrival at facilities', 'in_transit']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
   ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move and keeps the stage of the scan before it."],
@@ -121,6 +125,11 @@ const NOTICES: readonly IntentionalStatusGap[] = [
   { wording: 'common pracel status',
     note: "A partner's placeholder relayed without a code, which names no step: the parcel keeps the stage of the scan before it." },  { wording: 'we are exchanging data internally',
     note: "A Swedish partner's notice relayed without a code that it is passing the parcel's data between its systems: the parcel keeps the stage of the scan before it." },
+  // A line's flight estimates, relayed without a code beside the flight's own departure (FPX_M_DFOA) and arrival (FPX_M_ATA).
+  { wording: 'estimated time of departure',
+    note: "The flight's estimated departure, relayed without a code: a forecast, not a movement, so the parcel keeps the stage of the scan before it." },
+  { wording: 'estimated time of arrival',
+    note: "The flight's estimated arrival, relayed without a code: a forecast, not a movement, so the parcel keeps the stage of the scan before it." },
 ];
 const LABEL_FOR = /^waybill generated for [a-z0-9]+$|^order information has been transmitted to [a-z][a-z .-]{0,30}$/;
 // Scans a partner relays without a code, by `normalizeStatusWording` wording.
@@ -162,6 +171,8 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   // A Swedish partner's parcel at its facility, then at the depot its round leaves from (FPX_D_FAD).
   ['your parcel is on our premises', 'in_transit'],
   ['your parcel arrived at our delivery depot', 'in_transit'],
+  // The goods loaded for the flight, after the hand-over to the airline (FPX_M_HA) and before the departure (FPX_M_DFOA).
+  ['goods have been loaded', 'in_transit'],
 ]);
 
 // A partner's systems holding the shipment's data before the parcel reaches it, relayed without a code:

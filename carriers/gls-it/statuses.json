@@ -202,6 +202,14 @@
       "note": "The receiving depot books the delivery for the next business day, a day after its area notice; the shipment waits there."
     },
     {
+      "wording": "Delivery date agreed with recipient.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The receiving depot agreed a delivery day with the recipient, hours after the round's morning scan (\"Delivery scheduled during the day.\"): the parcel waits at the depot for that day."
+    },
+    {
       "wording": "La spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione.",
       "language": "it",
       "english": "The shipment has been created by the sender, we are waiting for it to be entrusted to us for dispatch to its destination.",

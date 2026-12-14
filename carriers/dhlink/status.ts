@@ -164,6 +164,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['linehaul transit; parcel has entered the linehaul network.', 'in_transit'],
   // Pactic's record of the parcel's data: a registration before DHLink's scans, no step back after them.
   ['data received; data transferred and received by carrier', 'registered'],
+  // PostNord's pre-advice on a line to Sweden, with or without its full stop, the day before DHLink's warehouse scan:
+  // the shipper's data, as PostNord's own map reads it.
+  ['we have received a notification from your shipper that they are preparing an item for you. the tracking information will be updated when the parcel is handed over to postnord', 'registered'],
+  ['we have received a notification from your shipper that they are preparing an item for you. the tracking information will be updated when the parcel is handed over to postnord.', 'registered'],
   // A line's rows in English without a node, before its flight: the receiving point, as its longer
   // wording says, the transfer to the airport, the airport terminal holding the mail, and China's
   // export clearance.

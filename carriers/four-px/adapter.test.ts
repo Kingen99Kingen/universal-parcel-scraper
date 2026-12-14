@@ -449,6 +449,10 @@ describe('4PX result projection', () => {
     // Landmark Global's pre-advice for bpost and its parcel ready for transport, in 4PX's words.
     expect(statusMap.stage('FPX_O_IR', 'item deposited to local postal operator')).toBe('registered');
     expect(statusMap.stage('FPX_O_IR', 'your international parcel is ready to be handled by bpost')).toBe('in_transit');
+    // Landmark Global's own words for its parcel ready for transport and its arrival at a facility.
+    expect(statusMap.stage('FPX_O_IR', 'shipment ready for transport')).toBe('in_transit');
+    expect(statusMap.stage('FPX_O_IR', 'arrival at facilities')).toBe('in_transit');
+    expect(statusMap.stage(null, 'goods have been loaded')).toBe('in_transit');
     expect(statusMap.stage(null, 'shipment info received')).toBe('registered');
     expect(statusMap.stage(null, 'export customs clearance started')).toBe('in_transit');
     expect(statusMap.stage(null, '货物电子信息已经收到')).toBe('registered');
@@ -479,6 +483,33 @@ describe('4PX result projection', () => {
       expect(statusMapAnswer({ carrier: 'four-px', providerCode, description }), providerCode)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     }
+  });
+
+  it("keeps the stage before a flight's estimates relayed without a code, and reads the loading as transit", () => {
+    const payload = fixture();
+    const track = (code: string) => payload.data[0].tracks.find((raw: { tkCode: string }) => raw.tkCode === code);
+    payload.data[0].tracks = [
+      { ...track('FPX_C_ADFF'), tkCode: '', tkDesc: 'Estimated time of arrival', tkDateStr: '2026-03-12 20:00:00' },
+      { ...track('FPX_C_ADFF'), tkCode: '', tkDesc: 'Estimated time of departure', tkDateStr: '2026-03-12 00:10:00' },
+      { ...track('FPX_C_ADFF'), tkCode: '', tkDesc: 'Goods have been loaded', tkDateStr: '2026-03-11 13:00:00' },
+      track('FPX_C_ADFF'), track('FPX_C_AAF'), track('FPX_L_RPIF')];
+    const events = parse(payload, NUMBER).events!;
+    expect(events.slice(0, 3).map((event) => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Estimated time of arrival', undefined, undefined], ['Estimated time of departure', undefined, undefined],
+      ['Goods have been loaded', 'in_transit', 'carrier_map']]);
+    for (const description of ['Estimated time of departure', 'Estimated time of arrival']) {
+      expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/a forecast, not a movement/) });
+    }
+    // Under a code, the same words are not the line's notice.
+    expect(statusMapAnswer({ carrier: 'four-px', providerCode: 'FPX_NEW', description: 'Estimated time of arrival' })).toEqual({ kind: 'unknown' });
+  });
+
+  it("reads a partner's failed delivery with the recipient unavailable as a failed attempt", () => {
+    const payload = fixture(); Object.assign(payload.data[0].tracks[0], { tkCode: 'FPX_D_FDNC', tkDesc: 'Delivery failed-cnee unavaiable' });
+    expect(parse(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'four-px', providerCode: 'FPX_D_FDNC', description: 'Delivery failed-sample reason' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
   it('reads a pickup listed after the facility sent the parcel to the partner as the partner collecting it', () => {
