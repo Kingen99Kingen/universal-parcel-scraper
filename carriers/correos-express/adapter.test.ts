@@ -631,6 +631,19 @@ describe('Correos Express retrieval', () => {
     }
   });
 
+  it('answers from the localizador when the form hangs, before the budget ends', async () => {
+    const steps: StepRecord[] = [];
+    const recorder = { step: (step: StepRecord) => steps.push(step), lookup() {} };
+    const hanging = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      if (!String(url).startsWith(FORM)) return json(feedPayload());
+      await new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true }));
+      return response();
+    }) as unknown as typeof fetch;
+    const recovered = await new CorreosExpressTracker({ fetcher: hanging, recorder }).fetch(NUMBER, { budgetMs: 500 });
+    expect(recovered).toMatchObject({ status: 'in_transit', last_status_text: 'NUEVO REPARTO. Concertación entrega flexible.' });
+    expect(steps.map(({ step, outcome }) => [step, outcome])).toEqual([['direct', 'transport'], ['correos', 'ok']]);
+  });
+
   it('recognizes matching history and a confirmed negative, ranks only dated scans and never converts failure to absence', async () => {
     const fetcher = routed(() => response());
     const instance = adapter(environment(fetcher));

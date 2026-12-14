@@ -22,7 +22,8 @@ second and a situation code such as `X060000V`, but no locality. The form stays
 the primary source: the localizador adds codes and missing explanations to its
 rows. When the form fails, or answers for a shipment it has
 forgotten, the localizador's history answers alone, without localities or
-instants.
+instants. The form gives up a moment before the lookup's budget ends, so one
+that hangs still leaves the localizador time to answer.
 
 The form (`s.correosexpress.com/SeguimientoSinCP/search`) words its scans in
 Spanish, and in Portuguese at `search-pt`, where correosexpress.pt's tracking

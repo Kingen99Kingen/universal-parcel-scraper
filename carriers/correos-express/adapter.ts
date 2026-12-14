@@ -19,6 +19,9 @@ const FORM_ENDPOINTS: Readonly<Record<CorreosExpressLanguage, string>> = {
 const FEED_ENDPOINT = 'https://localizador.correos.es/canonico/eventos_envio_servicio';
 /** The localizador answers within a second; the form's answer does not wait longer for it. */
 const FEED_TIMEOUT_MS = 5_000;
+// The form gives up this much before the budget ends, at most a fifth of it, so that when it hangs the
+// localizador, read alongside it, still answers in its place.
+const FEED_RESERVE_MS = 1_500;
 const MAX_BYTES = 1_000_000;
 
 /** The localizador's history, null when it has no trace of the number, or why it could not be read. */
@@ -42,7 +45,7 @@ export class CorreosExpressTracker {
     };
     const lookup = async (lang: CorreosExpressLanguage, signal: AbortSignal, remainingMs: number): Promise<CorreosExpressRead> => {
       const pending = localizador(lang, signal, remainingMs);
-      const page = await this.form(number, lang, signal, remainingMs);
+      const page = await this.form(number, lang, signal, remainingMs - Math.min(FEED_RESERVE_MS, remainingMs / 5));
       const outcome = await pending;
       try {
         return readCorreosExpress(page, number, 'feed' in outcome ? outcome.feed : undefined);
