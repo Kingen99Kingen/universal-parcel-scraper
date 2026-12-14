@@ -678,6 +678,14 @@ function sunyouDestinationZone(location: string, destination: string | null): st
   return town?.country === country && town.precision === 'city' ? placeTimeZone(town) ?? undefined : undefined;
 }
 /**
+ * Yanwen's own feed states the destination's offset on the rows of its destination leg, from the arrival at the
+ * destination's airport or port to the batch handed to the delivering carrier (carriers/yanwen). ParcelsApp files them
+ * under "Yanwen Logistics" at those digits: read on Yanwen's Chinese clock, a parcel's arrival and clearance in Britain
+ * came eight hours before Yanwen's own instants of them, and an arrival at an Australian airport two hours after. They
+ * take the destination's clock when it keeps one, and otherwise keep their wall clock.
+ */
+const YANWEN_DESTINATION_LEG = /^(?:arrived at destination airport|port of destination - arrival|pick up by local carrier at destination port|international shipment release - import|batch delivery to carrier)$/i;
+/**
  * Speedaf's own feed dates each scan on its site's clock: China's up to the
  * departing flight ("Cargo flight departured"), then the destination's.
  * ParcelsApp keeps the digits under a UTC label, and its Cainiao copies of the
@@ -1753,6 +1761,18 @@ function airlineFeedRow(payload: Record<string, unknown>, state: Record<string, 
   return stateStatuses(payload).some((other) => / Flight [A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(other.trim()) && AIRLINE_FEED_STATUS.test(other.trim()));
 }
 
+/**
+ * Whether a state is Cainiao's copy of JS Express's feed: on a parcel ParcelsApp files under JS Express and Cainiao, it
+ * gives JS Express's rows under Cainiao, from the warehouse in China to the destination courier. Those without a place
+ * are the destination courier's, on its clock, or JS Express's own steps, on China's, as JS Express's own feed states
+ * them. No neighbour tells which: borrowed from the airport scan abroad before them, a destination courier's scans came
+ * an hour late, and from the warehouse in China, that courier's record of the order's data six hours early.
+ */
+function jsExpressFeedCopy(payload: Record<string, unknown>, name: unknown): boolean {
+  return nameKey(name) === 'cainiao' && Array.isArray(payload.carriers)
+    && payload.carriers.some((carrier: unknown) => typeof carrier === 'string' && carrierIdFromName(carrier) === 'js-express');
+}
+
 /** The wording of each state in a reply. */
 function stateStatuses(payload: Record<string, unknown>): string[] {
   return (Array.isArray(payload.states) ? payload.states : []).flatMap((raw: unknown) =>
@@ -1825,6 +1845,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
     if (zone) return zone;
   }
   if (key === 'sunyousytrack' && SUNYOU_DESTINATION_LEG.test(status.trim())) return sunyouDestinationZone(scanLocation(name, state.location), destination);
+  if (carrier === 'yanwen' && YANWEN_DESTINATION_LEG.test(status.trim())) return countryTimeZone(destination);
   if (carrier === 'imile') {
     const country = countryCode(destination);
     return IMILE_FORWARDER_COPY.test(status.trim()) ? 'Asia/Shanghai' : country ? imileCountryClock(country) : null;
@@ -1870,6 +1891,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // JS Express relays Emile's scans on the clock Emile's feed states, Toronto's, whatever depot they name.
   if (carrier === 'js-express' && isEmileScan(status) && relaysEmile(stateStatuses(payload))) return EMILE_ZONE;
   if (carrier && PLACE_CLOCK_LINES.has(carrier)) return placeClockLine(carrier, status, scanLocation(name, state.location), state.date);
+  // Cainiao's copy of JS Express's feed at a place in China is on Beijing's clock, as JS Express's own rows there.
+  const jsChina = jsExpressFeedCopy(payload, name) ? jsExpressChinaClock(status, scanLocation(name, state.location)) : undefined;
+  if (jsChina !== undefined) return jsChina;
   // Juxi Express relays the scans of the carrier that delivers abroad at the facility's wall clock: its
   // place's clock, or null for its wall clock in a country of several. Its own rows are Beijing's.
   const juxi = carrier === 'juxi-express' ? juxiExpressAbroadZone(scanLocation(name, state.location), status, destination) : undefined;
@@ -2208,13 +2232,14 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // copies of the destination post's scans (`chinaPostAbroad`), Croatia Post's scan without an
   // office or at a facility abroad whose office code names no single clock, Correos's and a relaying
   // post's copies of an origin post's scan from a country of several clocks, Juxi Express's copy of a
-  // local carrier's scan there (`juxiExpressAbroadZone`), SFC's of a destination scan (`sfcAbroadZone`), a scan of a
+  // local carrier's scan there (`juxiExpressAbroadZone`), SFC's of a destination scan (`sfcAbroadZone`), Yanwen's
+  // destination leg bound for a country of several clocks (`YANWEN_DESTINATION_LEG`), a scan of a
   // line on its place's clock that its place does not date (`PLACE_CLOCK_LINES`), and Pitney
   // Bowes's relay of a destination post's scan on a parcel bound for no single clock (`pitneyBowesClock`).
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
-      'sxw-express', 'sfc'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+      'sxw-express', 'sfc', 'yanwen'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;
@@ -2225,21 +2250,23 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const zone = placed !== undefined ? placed
     : wallClock || office || destinationCode ? null : guessedZone(payload, raw, routing, number, destination, origin, filed);
   const known = wallClock ? knownClock(name, status, destination, origin) : null;
+  // Cainiao's copy of JS Express's feed borrows no neighbour's clock and no routing zone (`jsExpressFeedCopy`).
+  const jsFeed = wallClock && jsExpressFeedCopy(payload, name);
   // A local clock that nothing places, in the US or Canada alone ("US 12345").
   const country = countryCode(lastPlace(location));
   const nationwide = placed === undefined && zone === null && LOCAL_CLOCK_CARRIERS.has(nameKey(name)) && (country === 'US' || country === 'CA');
   return { name, date: relay?.date ?? labeled?.date ?? raw.date, zone, placed: placed ?? null, sited: sited ?? null, guessed: placed === undefined && !wallClock,
-    offset, location, wallClock, nationwide, office,
+    offset, location, wallClock, nationwide, office, borrows: !jsFeed,
     // How the zone was chosen (`zoneBasis`), and whether the date is an instant the carrier stated.
     basis: partner !== null && relay === partner ? partner.basis : (nova !== null && relay === nova) || (own === undefined && sited !== undefined)
       ? 'place' as const : 'carrier' as const,
     instant: own === null,
     local: zone !== null && zone === regionScanZone(name, location, inNorthAmerica, distrusted)?.zone,
-    fallback: wallClock || office ? routing : null, known: known?.zone ?? null, arrival: known?.country ?? null,
+    fallback: (wallClock && !jsFeed) || office ? routing : null, known: known?.zone ?? null, arrival: known?.country ?? null,
     // With no zone, a scan whose label nothing vouches for keeps its wall clock, as does one on a clock its place cannot
-    // tell (`siteZone`) or at a port of entry no row names (`knownClock`).
+    // tell (`siteZone`), at a port of entry no row names (`knownClock`), or in JS Express's feed with no known clock.
     wallOnly: !stamp && (unplacedWall || sited === null || destinationCode || unknownNetwork(name) || localClockBrand(name) || militaryPostOffice(location)
-      || known?.port === true) };
+      || known?.port === true || (jsFeed && known === null)) };
 }
 
 type ZoneStep = 'carrier' | 'place' | 'copy' | 'borrowed' | 'routing' | 'known' | 'labeled';
@@ -2298,10 +2325,14 @@ function zoneBasis(entry: { basis: 'place' | 'carrier' | 'neighbour'; instant: b
  * A postal feed's posting in Australia that only its office's capital places
  * (`postingOffice`) borrows as in step 3 too, and takes that capital's clock
  * after any known clock, before routing's.
+ *
+ * Cainiao's copy of JS Express's feed (`jsExpressFeedCopy`) skips steps 3 and
+ * 5: without a known clock, it keeps its wall clock.
  */
 function wallClockZones(entries: readonly {
   name: unknown; date: unknown; location: string; zone: string | null; placed: string | null; copy: string | undefined;
   wallClock: boolean; nationwide: boolean; office: string | null; fallback: string | null; known: string | null; arrival: string | null;
+  borrows: boolean;
 }[]): { zone: string | null; step: ZoneStep }[] {
   const found = entries.map((entry): { zone: string | null; step: ZoneStep } | null => !entry.wallClock
     ? entry.zone || !(entry.nationwide || entry.office) ? { zone: entry.zone, step: 'carrier' } : null
@@ -2314,7 +2345,7 @@ function wallClockZones(entries: readonly {
     const wall = walls[index]!;
     let before: { wall: string; zone: string } | undefined;
     let after: { wall: string; zone: string } | undefined;
-    if (!entry.known || entry.arrival) {
+    if (entry.borrows && (!entry.known || entry.arrival)) {
       entries.forEach((other, at) => {
         const zone = other.wallClock !== entry.wallClock ? null : entry.wallClock ? found[at]?.zone : other.placed;
         const near = { wall: walls[at]!, zone: zone ?? '' };

@@ -1706,6 +1706,32 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads Cainiao's copy of JS Express's feed as JS Express's rows, borrowing no neighbour's clock", () => {
+    // JS Express's own feed states the destination courier's offset for these scans, and China's for its own step "Local
+    // courier has received the parcel": borrowed from the airport scan before them, they came an hour late, and borrowed
+    // from the warehouse in China, the courier's record of the order's data six hours early.
+    const result = parseParcelsAppResponse({ carriers: ['JS Express', 'Cainiao'], originCode: 'CN', destinationCode: 'RO', states: [
+      { date: '2026-11-17T15:03:27Z', status: 'Shipment arrived to sorting centre', carrier: 1 },
+      { date: '2026-11-11T13:20:00Z', status: 'Arrived to hub', carrier: 1 },
+      { date: '2026-11-09T02:05:00Z', status: 'Local courier has received the parcel', carrier: 1 },
+      { date: '2026-11-06T18:45:00Z', status: 'Delivery to local courier', carrier: 1, location: 'Example Airport (EXA), Example Town, Netherlands' },
+      { date: '2026-11-04T12:30:00Z', status: 'Item Flight departure', carrier: 1, location: 'China' },
+      { date: '2026-11-03T08:12:50Z', status: 'Item departed from origin.', carrier: 1, location: 'South China Transit Center' },
+      { date: '2026-11-02T16:40:05Z', status: 'Data Received', carrier: 1 },
+    ] }, number, identity(), 'Asia/Shanghai');
+    expect(Object.fromEntries(result.events!.map((scan) => [scan.description, scan.time ?? `local ${scan.local_time}`]))).toEqual({
+      // Without a place, they keep their wall clock, as JS Express's own rows do under its name.
+      'Shipment arrived to sorting centre': 'local 2026-11-17T15:03:27.000',
+      'Arrived to hub': 'local 2026-11-11T13:20:00.000',
+      'Local courier has received the parcel': 'local 2026-11-09T02:05:00.000',
+      'Delivery to local courier': '2026-11-06T17:45:00.000Z',
+      // A flight's departure filed in China keeps its wall clock, and JS Express's other rows there are on Beijing's.
+      'Item Flight departure': 'local 2026-11-04T12:30:00.000',
+      'Item departed from origin.': '2026-11-03T00:12:50.000Z',
+      'Data Received': 'local 2026-11-02T16:40:05.000',
+    });
+  });
+
   it("reads Rincos's rows in the US on the clock of the state they name, not on Seoul's", () => {
     // Rincos gives its rows abroad at their place's wall clock: on Seoul's, its catalog zone, they came fifteen hours early.
     const result = parseParcelsAppResponse({ carriers: ['Rincos'], originCode: 'KR', destinationCode: 'US', states: [
@@ -3633,9 +3659,22 @@ describe('ParcelsApp result parsing', () => {
       states: [{ date: '2026-11-09T11:53:00Z', status: 'Doręczona', carrier: 0, location: 'UP Example 9' },
         { date: '2026-11-09T11:53:00+01:00', status: 'Delivered', carrier: 1, location: 'UP Example 9, Example, 00-000' },
         { date: '2026-11-03T18:38:00Z', status: 'International shipment release - Import', carrier: 0 }] }, number, identity()).events;
+    // Its own row of the import release is on the destination's clock too, as Yanwen's own feed states it.
     expect(relayed?.map((event) => [event.description, event.time, event.stage])).toEqual([
       ['Doręczona', '2026-11-09T10:53:00.000Z', 'delivered'],
-      ['International shipment release - Import', '2026-11-03T10:38:00.000Z', 'in_transit']]);
+      ['International shipment release - Import', '2026-11-03T17:38:00.000Z', 'in_transit']]);
+    // Yanwen states its destination leg at the destination's offset, and its legs in China +08:00. Read on China's clock,
+    // ParcelsApp's copies of a parcel's arrival and clearance in Britain came eight hours before Yanwen's own instants of
+    // them. Bound for a country of several clocks, they keep their wall clock: read on China's, an arrival at an
+    // Australian airport came two hours after Yanwen's own row of it, stated +10:00.
+    const leg = (destinationCode: string, location?: string) => parseParcelsAppResponse({ carriers: ['Yanwen Logistics'], destinationCode,
+      states: [{ date: '2026-11-20T09:12:00Z', status: 'International shipment release - Import', carrier: 0 },
+        { date: '2026-11-19T22:47:00Z', status: 'Port of destination - Arrival', carrier: 0 },
+        { date: '2026-11-19T15:05:00Z', status: 'Arrived at destination airport', carrier: 0, ...(location ? { location } : {}) },
+        { date: '2026-11-17T06:33:00Z', status: 'Departed from origin airport', carrier: 0 }] }, number, identity()).events
+      ?.map((event) => event.time ?? event.local_time);
+    expect(leg('GB')).toEqual(['2026-11-20T09:12:00.000Z', '2026-11-19T22:47:00.000Z', '2026-11-19T15:05:00.000Z', '2026-11-16T22:33:00.000Z']);
+    expect(leg('AU', 'EXA')).toEqual(['2026-11-20T09:12:00.000', '2026-11-19T22:47:00.000', '2026-11-19T15:05:00.000', '2026-11-16T22:33:00.000Z']);
     // FAR's tracker states each scan's offset, China's or the last-mile carrier's abroad, and ParcelsApp
     // keeps the digits alone: read on FAR's Chinese clock, an Argentine scan came 11 hours early.
     const far = parseParcelsAppResponse({ carriers: ['FAR'], states: [scan('2026-11-06T06:39:05Z'), scan('2026-11-04T13:19:00Z', 'Example City')] },

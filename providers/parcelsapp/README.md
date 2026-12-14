@@ -535,7 +535,12 @@ Node alone is enough. The browser step exists for future protocol changes.
   (Argentina's, under several names); one with no place, only a town or a country of
   several clocks keeps its wall clock. JS Express's copies of Emile's scans, in a reply that
   holds one of Emile's own steps, are on Toronto's clock whatever depot they name, as in JS
-  Express's own adapter. This is no rule for
+  Express's own adapter. ParcelsApp files some JS Express parcels under JS Express and Cainiao,
+  with JS Express's rows under Cainiao. Those take a known clock of Cainiao's wording, and are
+  otherwise read as JS Express's own, borrowing no neighbour's clock nor routing's: without a
+  place, a row is the destination courier's, on its clock, or one of JS Express's own steps, on
+  China's, and keeps its wall clock. Borrowed from the airport scan before them, a destination
+  courier's scans came an hour late. This is no rule for
   every line on China's clock: Hualei's tenants (Mayi Yinfu) and DHLink date their scans
   abroad on Beijing time.
 - Juxi Express relays the scans of the carrier that delivers abroad at the facility's wall
@@ -630,7 +635,11 @@ Node alone is enough. The browser step exists for future protocol changes.
   the minute of Yanwen's own row, stated +08:00. Yanwen files its own rows without a place, so
   one with a place no step locates is its copy of the delivering post's scan, on the
   destination's clock where that keeps one: Poczta Polska's own words at a Polish office had
-  the digits of Poland Post's scans, stated +01:00. So was "Japan Post" (2026-10-11): Japan Post's portal gives local
+  the digits of Poland Post's scans, stated +01:00. Yanwen states its destination leg, from the
+  arrival at the destination's airport or port to the batch handed to the delivering carrier, at
+  the destination's offset, so ParcelsApp's copies of those rows take the destination's clock, or
+  keep their wall clock when it keeps several: read on China's, a parcel's arrival and clearance
+  in Britain came eight hours before Yanwen's own rows of them. So was "Japan Post" (2026-10-11): Japan Post's portal gives local
   times, 10:27 for a delivery in Japan that Cainiao dates 10:27 GMT+9 and Ship24 01:27Z.
   So were "Yodel" and "InPost UK", InPost's UK network, and "Collect+", PayPoint's
   shop network, on London time: InPost's own offsets give the same instants. So was "XZG", a
