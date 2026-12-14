@@ -4,6 +4,7 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { ClassifiedStatus } from '../../core/status/index.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -24,6 +25,8 @@ const EURODIS_BARCODE = /^\d{24}$/;
 // The public read keeps a daily call quota for each address. Spent, it answers HTTP 403 with the time left until the
 // quota renews: "Out of call volume quota. Quota will be replenished in 06:08:17.", days first when there are any.
 const SPENT_QUOTA = /Out of call volume quota\.\s*Quota will be replenished in (?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})\b/;
+// Where a scan after the round leaves the parcel while the summary still reads in delivery (IZ).
+const AFTER_ROUND: ReadonlySet<string> = new Set(['failed_attempt', 'ready_for_pickup', 'in_transit']);
 
 /** The time until the address's quota renews, when the refusal says it is spent. */
 function quotaWaitMs(error: UpstreamHttpError): number | undefined {
@@ -102,7 +105,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     throw new SchemaError(PROVIDER, 'Austrian Post returned a different shipment');
   }
   if (!Array.isArray(parcel.sendungsEvents) || parcel.sendungsEvents.length > 500) throw new SchemaError(PROVIDER, 'Austrian Post returned invalid tracking history');
-  const parsed: Array<{ event: CarrierEvent; timestamp: number; index: number }> = [];
+  const parsed: Array<{ event: CarrierEvent; timestamp: number; index: number; mapped?: ClassifiedStatus }> = [];
   const seen = new Set<string>();
   // The tracking page takes the newest scan's reason from the feed's order, oldest first.
   let newestReason = '';
@@ -133,12 +136,17 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     parsed.push({ event: {
       time: time.iso, ...(description ? { description } : {}), ...(location ? { location } : {}),
       ...(mapped ? { stage: mapped.stage } : {}), ...(providerCode ? { provider_code: providerCode } : {}),
-    }, timestamp: time.timestamp, index });
+    }, timestamp: time.timestamp, index, ...(mapped ? { mapped } : {}) });
   });
   parsed.sort((a, b) => b.timestamp - a.timestamp || b.index - a.index);
   const events = parsed.slice(0, 100).map(({ event }) => event);
   const summary = clean(parcel.status, 32);
-  const mapped = austrianPostSummaryStatus(summary);
+  // The summary IZ is the page's whole delivery phase, the round and what follows it. The newest scan after a round,
+  // when the map reads it as a missed delivery, a hold for collection or a delivery put off, says where the parcel is.
+  const newest = parsed[0]?.mapped;
+  const afterRound = summary === 'IZ' && newest && AFTER_ROUND.has(newest.stage)
+    && parsed.slice(1).some((scan) => scan.mapped?.stage === 'out_for_delivery') ? newest : undefined;
+  const mapped = afterRound ?? austrianPostSummaryStatus(summary);
   if (!events.length) throw new NoHistoryError(PROVIDER, 'Austrian Post lists the shipment without scans', { reason: 'listed' });
   const estimate = austrianPostShowsEstimate(summary, newestReason) ? estimateOf(parcel.estimatedDelivery) : null;
   // A later scan than the estimate's end leaves it stale.

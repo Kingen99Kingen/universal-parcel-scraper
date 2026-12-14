@@ -78,6 +78,10 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'sendung konnte nicht zugestellt werden, weil empfänger∗in unbekannt/verzogen ist. sendung geht zurück an versender∗in': SUMMARY.RE,
   // A notice (RU) of a delay from an unforeseen obstacle to the delivery, with no attempt at the door: the parcel goes on.
   'verzögerung - unvorhersehbares zustellhindernis': SUMMARY.IV,
+  // A notice (RU, reason TV) after the round that the parcel will be delivered on an appointment with the recipient, in
+  // German and in the page's English: it is off that round and waits for the agreed delivery.
+  'zustellung nach terminvereinbarung': SUMMARY.IV,
+  'item will be delivered on appointment': SUMMARY.IV,
   // Customs cleared an item from abroad (CUS), which goes on to its delivery.
   'zollprozess ist abgeschlossen. in folge wird die sendung zugestellt': SUMMARY.IV,
 };

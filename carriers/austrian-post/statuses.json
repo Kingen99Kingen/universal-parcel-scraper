@@ -373,6 +373,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "A notice of a delay from an unforeseen obstacle to the delivery, with no attempt at the door; the parcel reached a post office a minute later."
+    },
+    {
+      "code": "RU",
+      "wording": "Zustellung nach Terminvereinbarung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "A notice, with reason TV, hours after the round went out, that the parcel will be delivered on an appointment with the recipient: it is off that round and waits for the agreed delivery. The page files it under its delivery phase (IZ)."
+    },
+    {
+      "code": "RU",
+      "wording": "Item will be delivered on appointment",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-14",
+      "note": "The page's English for \"Zustellung nach Terminvereinbarung\" (reason TV), asked with Accept-Language: en."
     }
   ]
 }

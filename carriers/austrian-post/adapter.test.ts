@@ -39,6 +39,31 @@ describe('Austrian Post public tracking', () => {
     expect(result.events?.[0]).toMatchObject({ location: 'Synthetic destination' });
   });
 
+  it('follows the newest scan after the round while the summary still reads in delivery', () => {
+    // The round (AZT), then a notice under the summary IZ, the page's whole delivery phase.
+    const afterRound = (reason: string, wording: string, summary = 'IZ') => {
+      const payload = fixture();
+      payload.data.einzelsendung.status = summary;
+      payload.data.einzelsendung.sendungsEvents = [...payload.data.einzelsendung.sendungsEvents.slice(0, 3),
+        { timestamp: '2026-03-28T14:30:00+00:00', status: 'RU', reasontypecode: reason, trackingDesc: wording, eventPlaceName: '' }];
+      return parseAustrianPostResponse(payload, NUMBER);
+    };
+    // A delivery put off to an appointment with the recipient (TV), in German and in the page's English.
+    for (const wording of ['Zustellung nach Terminvereinbarung', 'Item will be delivered on appointment']) {
+      expect(afterRound('TV', wording)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: wording });
+    }
+    expect(afterRound('HB', 'Empfänger nicht angetroffen - brieflich benachrichtigt')).toMatchObject({ current_stage: 'failed_attempt' });
+    expect(afterRound('HS', 'Sendung zur Selbstabholung hinterlegt')).toMatchObject({ current_stage: 'ready_for_pickup' });
+    // A notice the map does not read leaves the summary's stage, and so does another summary.
+    expect(afterRound('XX', 'Synthetic notice')).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    expect(afterRound('TV', 'Zustellung nach Terminvereinbarung', 'ZU')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // Without a round before it, a scan in transit is no outcome of one.
+    const early = fixture();
+    early.data.einzelsendung.status = 'IZ';
+    early.data.einzelsendung.sendungsEvents = early.data.einzelsendung.sendungsEvents.slice(0, 2);
+    expect(parseAustrianPostResponse(early, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery' });
+  });
+
   it('reads the measured size, the delivery time and scan codes, and never a shipper', () => {
     const payload = fixture();
     payload.data.einzelsendung.dimensions = { length: 35, width: 31, height: 7 };
@@ -419,6 +444,10 @@ describe('Austrian Post public tracking', () => {
     // The parcel sent on to the recipient's new address.
     expect(austrianPostEventStatus('RU', '', 'Sendung wird an Ihre neue Adresse nachgesendet')?.stage).toBe('in_transit');
     expect(statusMap.stage('RU', 'sendung wird an ihre neue adresse nachgesendet')).toBe('in_transit');
+    // The delivery put off to an appointment with the recipient, after the round.
+    expect(austrianPostEventStatus('RU', 'TV', 'Zustellung nach Terminvereinbarung')?.stage).toBe('in_transit');
+    expect(statusMap.stage('RU', 'zustellung nach terminvereinbarung')).toBe('in_transit');
+    expect(statusMap.stage('RU', 'item will be delivered on appointment')).toBe('in_transit');
     // The parcel undeliverable, its recipient unknown or moved, and going back to its sender: the return under way.
     const back = 'Sendung konnte nicht zugestellt werden, weil Empfänger∗in unbekannt/verzogen ist. Sendung geht zurück an Versender∗in.';
     expect(austrianPostEventStatus('RU', '', back)?.stage).toBe('returned');

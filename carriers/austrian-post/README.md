@@ -29,7 +29,8 @@ post.at's own page asks another public query, `shipment` on
 `/sendungen/sv/graphql/public` with the header `X-Client-Type: postweb`. It
 gives each scan as a wall clock to the minute ("26.09.2026 15:23 Uhr"), with no
 offset, so the adapter keeps `einzelsendung`, whose timestamps state their
-offset.
+offset. Both word scans in German, or in English with `Accept-Language: en`;
+the adapter asks in German.
 
 The public read keeps a daily call quota for each address, renewed at midnight
 UTC. Once it is spent, the read answers HTTP 403 with the time left, and the
@@ -51,8 +52,13 @@ scan "Zum Transport erhalten", which the summary reads as accepted (`AN`).
 A parcel sent abroad goes from the export hub's consolidation to a logistics
 partner, whose processing and the breaking up of that dispatch (`TRA`) are
 transit. The partner's notice that it keeps the parcel for its recipient to
-collect (`RU`, reason `HS`) is ready for collection, while the page's summary,
-which the status follows, can still read out for delivery.
+collect (`RU`, reason `HS`) is ready for collection.
+The summary `IZ` is the page's whole delivery phase: the round and what follows
+it. The newest scan after a round says where the parcel is when the map reads it
+as a missed delivery, a hold for collection or a parcel in transit again, as the
+notice that it will be delivered on an appointment with the recipient (`RU`,
+reason `TV`): the result follows that scan while the summary still reads in
+delivery.
 Timestamps carry explicit offsets, which are preserved. A scan place given
 only as `PLZ` and a postcode, or as `PLZ` and a country code with or without
 part of a postcode (`PLZ DE`), is the delivery area and is dropped, also when a
