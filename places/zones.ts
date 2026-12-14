@@ -57,8 +57,6 @@ const COUNTRY_CLOCKS: Readonly<Record<string, readonly Clock[]>> = {
   ID: [['Asia/Jakarta', -6.2, 106.8], ['Asia/Pontianak', 0, 109.3], ['Asia/Makassar', -5.1, 119.4],
     ['Asia/Jayapura', -2.5, 140.7]],
   KI: [['Pacific/Tarawa', 1.4, 173], ['Pacific/Kanton', -2.8, -171.7], ['Pacific/Kiritimati', 1.9, -157.3]],
-  KZ: [['Asia/Almaty', 43.2, 77], ['Asia/Qyzylorda', 44.8, 65.5], ['Asia/Qostanay', 53.2, 63.6],
-    ['Asia/Aqtobe', 50.3, 57.2], ['Asia/Aqtau', 44.5, 50.3], ['Asia/Atyrau', 47.1, 51.9], ['Asia/Oral', 51.2, 51.4]],
   MH: [['Pacific/Majuro', 7.2, 171.2], ['Pacific/Kwajalein', 9.1, 167.3]],
   MN: [['Asia/Ulaanbaatar', 47.9, 106.9], ['Asia/Hovd', 48, 91.7]],
   MX: [['America/Mexico_City', 19.4, -99.2], ['America/Cancun', 21.1, -86.8], ['America/Merida', 21, -89.6],
@@ -100,7 +98,7 @@ const COUNTRY_CLOCKS: Readonly<Record<string, readonly Clock[]>> = {
 const MAIN_CLOCKS: Readonly<Record<string, string>> = {
   AR: 'America/Argentina/Buenos_Aires', AU: 'Australia/Sydney', BR: 'America/Sao_Paulo', CA: 'America/Toronto',
   CD: 'Africa/Kinshasa', CL: 'America/Santiago', EC: 'America/Guayaquil', ES: 'Europe/Madrid', FM: 'Pacific/Pohnpei',
-  GL: 'America/Nuuk', ID: 'Asia/Jakarta', KI: 'Pacific/Tarawa', KZ: 'Asia/Almaty', MH: 'Pacific/Majuro',
+  GL: 'America/Nuuk', ID: 'Asia/Jakarta', KI: 'Pacific/Tarawa', MH: 'Pacific/Majuro',
   MN: 'Asia/Ulaanbaatar', MX: 'America/Mexico_City', NZ: 'Pacific/Auckland', PF: 'Pacific/Tahiti',
   PG: 'Pacific/Port_Moresby', PS: 'Asia/Hebron', PT: 'Europe/Lisbon', RU: 'Europe/Moscow', US: 'America/New_York',
   UZ: 'Asia/Tashkent',

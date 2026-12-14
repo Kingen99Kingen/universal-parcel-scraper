@@ -5323,3 +5323,10 @@ it('keeps a Moroccan pickup beside an unrelated Australian registration', () => 
   ] }, number, identity());
   expect(result.events?.map(event => event.description)).toContain('Shipment picked up');
 });
+
+it("reads a scan placed in Kazakhstan alone on Kazakhstan's one clock", () => {
+  // USPS's copy of Kazpost's acceptance at its Astana wall clock under ParcelsApp's UTC label: Kazpost dates it 10:46 UTC.
+  const result = parseParcelsAppResponse({ carriers: ['Kazpost', 'USPS'], states: [
+    { date: '2026-11-24T15:46:00Z', status: 'Acceptance', carrier: 1, location: 'KAZAKHSTAN' }] }, number, identity());
+  expect(result.events?.[0]).toMatchObject({ time: '2026-11-24T10:46:00.000Z', time_zone: 'Asia/Almaty', time_zone_basis: 'place' });
+});

@@ -145,6 +145,9 @@ describe('time policies', () => {
     expect(countryTimeZone('Marokko')).toBe('Africa/Casablanca');
     expect(countryTimeZone('Panama')).toBe('America/Panama');
     expect(countryTimeZone('Argentina')).toBe('America/Argentina/Buenos_Aires');
+    // Kazakhstan's zones have all kept +05:00 since March 2024.
+    expect(countryTimeZone('KZ')).toBe('Asia/Almaty');
+    expect(countryTimeZone('KAZAKHSTAN')).toBe('Asia/Almaty');
     expect(countryTimeZone(undefined)).toBeNull();
   });
 

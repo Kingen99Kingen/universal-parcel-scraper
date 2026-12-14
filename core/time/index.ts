@@ -160,7 +160,8 @@ export function settleGuessedClocks(scans: readonly FeedClock[], readAt: number)
 // also uses (GA, PA, TN...), read by name only (`NAMED_COUNTRY_ZONES`), and
 // Georgia, whose name a state has: "Atlanta, GA"
 // and "Atlanta, Georgia" are in the US. CO, DE, IL, IN, MT, NL and SK keep
-// town lists that tell the two apart (`regionHasTown`).
+// town lists that tell the two apart (`regionHasTown`). Kazakhstan's zones have
+// all kept +05:00 since March 2024.
 const COUNTRY_ZONES: Record<string, string> = {
   AT: 'Europe/Vienna', BE: 'Europe/Brussels', BG: 'Europe/Sofia', CH: 'Europe/Zurich',
   CY: 'Asia/Nicosia', CZ: 'Europe/Prague', DE: 'Europe/Berlin', DK: 'Europe/Copenhagen',
@@ -203,6 +204,7 @@ const COUNTRY_ZONES: Record<string, string> = {
   TO: 'Pacific/Tongatapu', TT: 'America/Port_of_Spain', TV: 'Pacific/Funafuti', TZ: 'Africa/Dar_es_Salaam', UG: 'Africa/Kampala',
   UY: 'America/Montevideo', VC: 'America/St_Vincent', VE: 'America/Caracas', VG: 'America/Tortola', VU: 'Pacific/Efate',
   WF: 'Pacific/Wallis', WS: 'Pacific/Apia', YE: 'Asia/Aden', ZA: 'Africa/Johannesburg', ZM: 'Africa/Lusaka', ZW: 'Africa/Harare',
+  KZ: 'Asia/Almaty',
 };
 // Single-zone countries and territories whose code a US state, territory or Canadian province
 // also uses: "Phoenix, AZ" is in Arizona, so they are read by their name alone ("Azerbaijan").

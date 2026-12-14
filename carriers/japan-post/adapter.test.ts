@@ -128,6 +128,7 @@ describe('Japan Post result projection', () => {
     ['ITALY', '2026-09-04T09:43:00Z'],
     ['UNITED KINGDOM', '2026-09-04T10:43:00Z'],
     ['BELARUS', '2026-09-04T08:43:00Z'],
+    ['KAZAKHSTAN', '2026-09-04T06:43:00Z'],
     ['THAILAND', '2026-09-04T04:43:00Z'],
     ['SINGAPORE', '2026-09-04T03:43:00Z'],
     ['KOREA REP', '2026-09-04T02:43:00Z'],
@@ -143,7 +144,7 @@ describe('Japan Post result projection', () => {
     expect(result.events?.[1]!.time).toBe('2026-09-04T05:45:00Z');
   });
 
-  it.each(['UNITED STATES OF AMERICA', 'CANADA', 'KAZAKHSTAN', 'GEORGIA', 'SPAIN', 'PORTUGAL', 'FRANCE', 'UNKNOWN', ''])(
+  it.each(['UNITED STATES OF AMERICA', 'CANADA', 'GEORGIA', 'SPAIN', 'PORTUGAL', 'FRANCE', 'UNKNOWN', ''])(
     'retains %s wall time without a guessed timezone', (region) => {
       const $ = load(fixture());
       $('table[summary="履歴情報"] tr').eq(-2).children('td').eq(4).text(region);
