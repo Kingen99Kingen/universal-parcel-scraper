@@ -51,7 +51,8 @@ const firstCases: TrackingLinkCase[] = [
     marker: /Nema podataka za uneseni prijemni broj/ },
   { carrier: 'rika-express', number: '1000000000199',
     route: /^https:\/\/home\.courierexe\.ru\/350\/tracking\?orderno=1000000000199&submit=1&singlebutton=submit$/,
-    marker: /Ничего не найдено/ },
+    // MEASoft answers in the browser's language.
+    marker: /Ничего не найдено|No results found/ },
   { carrier: 'world-package', number: 'WPL0000000199',
     route: /^https:\/\/wpl-uk\.couriernavigator-secure\.com\/tracking\?consign_note=WPL0000000199$/,
     marker: /It has not been possible to find a matching consignment/ },

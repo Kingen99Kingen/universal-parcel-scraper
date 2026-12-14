@@ -33,6 +33,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read
+      checks: read
     outputs:
       run: ${{ steps.gate.outputs.run }}
       weekly: ${{ steps.gate.outputs.weekly }}
@@ -72,11 +73,25 @@ jobs:
               exit 1
             fi
             # A start cancelled while it waited for a running canary never
-            # reached its gate.
-            earlier=$(jq -r --arg start "$start" --argjson number "$RUN_NUMBER" '.workflow_runs[]
+            # reached its gate, and a superseded run never finished. A run
+            # cancelled because one of its jobs ran out of time did its work:
+            # only that job's annotation tells it apart.
+            ran_out_of_time() {
+              local job
+              for job in $(gh api "repos/$GH_REPO/actions/runs/$1/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "cancelled") | .id'); do
+                if gh api "repos/$GH_REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q 'exceeded the maximum execution time'; then
+                  return 0
+                fi
+              done
+              return 1
+            }
+            earlier=
+            while IFS=$'\t' read -r id conclusion summary; do
+              if [ "$conclusion" != cancelled ] || ran_out_of_time "$id"; then earlier+="$summary"$'\n'; fi
+            done < <(jq -r --arg start "$start" --argjson number "$RUN_NUMBER" '.workflow_runs[]
               | select(.event == "schedule" or .event == "workflow_run")
-              | select(.created_at >= $start and .run_number < $number and .conclusion != "cancelled")
-              | "#\(.run_number), started by \(.event) at \(.created_at): \(.conclusion // .status)"' <<<"$runs")
+              | select(.created_at >= $start and .run_number < $number)
+              | [.id, (.conclusion // ""), "#\(.run_number), started by \(.event) at \(.created_at): \(.conclusion // .status)"] | @tsv' <<<"$runs")
             if [ -n "$earlier" ]; then
               run=false
               echo "Automatic runs already started today:"
@@ -95,7 +110,8 @@ jobs:
     # jobs below exercise what tracking uses.
     if: ${{ needs.gate.outputs.run == 'true' && needs.gate.outputs.weekly == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Nearly 4,000 front doors, six at a time, then rechecks after pauses.
+    timeout-minutes: 40
     outputs:
       failures: ${{ steps.probe.outputs.failures }}
     steps:

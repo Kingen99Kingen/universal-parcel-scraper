@@ -63,10 +63,11 @@ test('keeps the record of a job that said nothing about its checks', () => {
   assert.equal(broken.checks.probe['The job'].days, 2);
   const passed = nextState(broken, needsWith({ probe: { result: 'success' } }), '2026-11-23');
   assert.equal(passed.checks.probe, undefined);
-  const flood = Array.from({ length: 81 }, (_, index) => [link(`carrier-${index}`), timeout]);
+  // The tracking links and search pages keep each of 81 failures, and flood only past 250.
+  const flood = Array.from({ length: 251 }, (_, index) => [link(`carrier-${index}`), timeout]);
+  assert.equal(Object.keys(nextState(weekly, linksFailing(...flood.slice(0, 81)), '2026-11-04').checks['tracking-links']).length, 81);
   const network = nextState(weekly, linksFailing(...flood), '2026-11-04');
   assert.deepEqual(Object.keys(network.checks['tracking-links']), ['The job']);
-  // The weekly search pages keep each of as many failures, and flood only past 250.
   const pages = count => needsWith({ 'search-pages': { result: 'failure', outputs: { failures: lines(Array.from({ length: count },
     (_, index) => [`carrier search pages (rendered at phone size) > carrier-${index} shows a field for the number`, changed])) } } });
   assert.equal(Object.keys(nextState(empty, pages(81), '2026-11-09').checks['search-pages']).length, 81);

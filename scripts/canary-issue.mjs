@@ -21,8 +21,9 @@ export const TITLE = 'Daily carrier canary failures';
 /** A carrier down this many days is asked about: keep checking it or not. */
 export const LONG_DOWN_DAYS = 14;
 // More failures than this in one job is the runner's network, not the carriers.
-// The weekly search pages, nearly 1,900 a week apart, drift more between looks.
-const MASS_FAILURE = { default: 80, 'search-pages': 250 };
+// Nearly 2,000 tracking links and search pages always count more broken pages
+// than the adapters count failing lookups.
+const MASS_FAILURE = { default: 80, 'tracking-links': 250, 'search-pages': 250 };
 // GitHub refuses an issue body over 65,536 characters.
 const BODY_LIMIT = 65_000;
 const STATE = /<!-- canary-state\n([\s\S]*?)\n-->/;
