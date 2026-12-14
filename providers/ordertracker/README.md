@@ -53,7 +53,8 @@ number. The adapter reads the copies of a scan as one, on the clock of the first
 with the first wording the shared rules read and the first place. A wall clock is dated by its
 place, then by the scans around it ([places/clocks.ts](../../places/clocks.ts)). A copy can keep
 only the place; a scan with no wording in any copy helps date its neighbours and is then left
-out. When the newest scan is such a scan, an older one cannot say where the parcel is, and the
+out. Pitney Bowes gives such a scan abroad its town alone ("New York City"): a lone line the
+shared rules do not read and the places know is that place, not a wording. When the newest scan is such a scan, an older one cannot say where the parcel is, and the
 lookup gives no history with reason `incomplete_history`. Pitney Bowes's copy of USPS scans does
 this to some deliveries.
 

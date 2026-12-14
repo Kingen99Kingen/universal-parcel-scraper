@@ -87,6 +87,25 @@ describe('Ordertracker replies', () => {
       time: '2026-07-22T07:52:00-04:00', location: 'PHILADELPHIA PA DISTRIBUTION CENTER', time_zone_basis: 'place' });
   });
 
+  it('reads a lone town Pitney Bowes gives a scan abroad that lost its wording as its place, never as its wording', () => {
+    const scan = (time: string, ...lines: string[]) => ({ time, lines: lines.map((original) => ({ original })), carrier: { name: 'PITNEY BOWES' } });
+    const payload = { ...fixture('usps-LS020782045US'), events: [
+      scan('2026-11-24T11:20:00.004Z', 'Delivered to Postal Agent', 'Milan'),
+      scan('2026-11-23T19:48:00.003Z', 'New York City'),
+      scan('2026-11-21T15:35:00.002Z', 'Origin Airline Carrier Departed/Uplift'),
+      scan('2026-11-21T09:15:00.001Z', 'Accepted by origin carrier', 'Los Angeles'),
+    ] };
+    const { events } = parseOrdertrackerResponse(payload, 'usps', Date.parse('2026-11-25T00:00:00Z'));
+    expect(events!.map((event) => event.description)).toEqual(['Delivered to Postal Agent', 'Origin Airline Carrier Departed/Uplift',
+      'Accepted by origin carrier']);
+    // The town dates the scans beside it; one beside a wording, which names no country, is left out.
+    expect(events![0]).toMatchObject({ local_time: '2026-11-24T11:20:00', time_zone: 'America/New_York', time_zone_basis: 'neighbour' });
+    expect(events!.every((event) => !event.location)).toBe(true);
+    // A lone line the shared rules read stays the scan's wording.
+    const worded = parseOrdertrackerResponse({ ...payload, events: [scan('2026-11-24T11:20:00.001Z', 'Departed')] }, 'usps', Date.parse('2026-11-25T00:00:00Z'));
+    expect(worded.events!.map((event) => [event.description, event.stage])).toEqual([['Departed', 'in_transit']]);
+  });
+
   it('gives no history when the newest scan kept only its place', () => {
     // The delivery, relayed as "ISLAND PARK, NY": an older scan must not stand for where the parcel is.
     expect(() => parse('usps-LS020782045US', 'usps')).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'incomplete_history' }));

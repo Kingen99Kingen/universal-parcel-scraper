@@ -7,6 +7,7 @@ import { countryCode } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { locatePlace } from '../../places/index.js';
 import { USPS_FACILITY_KIND } from '../../carriers/usps/clock.js';
 import { classifyEvent, event, eventStage, localEvent, numberOf, place, result, text } from '../shared/result.js';
 import { ordertrackerFeeds, type OrdertrackerFeed } from './feeds.js';
@@ -77,6 +78,8 @@ function stillReading(waitMs: number, cause?: unknown): IndeterminateError {
     { reason: STILL_READING, retryAfterMs: Math.max(0, Math.ceil(waitMs)), ...(cause === undefined ? {} : { cause }) });
 }
 
+const readable = (wording: string) => classifyEvent(wording).stage_source !== 'none';
+
 /** The wording and place of a scan, as its feed writes them; empty wording when the feed lost it. */
 function readLines(lines: string[], feed: OrdertrackerFeed): Scan {
   if (feed.lines === 'wording') return { wording: lines[0] ?? '', location: '' };
@@ -97,7 +100,11 @@ function readLines(lines: string[], feed: OrdertrackerFeed): Scan {
       return match ? place(match[1] ?? match[2]) : null;
     }
     // Without the delivery office's postcode before the country ("10001,USA").
-    return PLACE_LINES.some((pattern) => pattern.test(line)) ? place(line.replace(/^\d{3,6}(?:-\d{4})?,\s?/, '')) : null;
+    if (PLACE_LINES.some((pattern) => pattern.test(line))) return place(line.replace(/^\d{3,6}(?:-\d{4})?,\s?/, ''));
+    // The town alone of a scan that lost its wording, as Pitney Bowes writes an international scan's ("New York City"):
+    // a lone line the shared rules do not read and the places know. Beside a wording, such a town names no country
+    // and is left out.
+    return lines.length === 1 && !readable(line) && locatePlace(line) ? place(line) : null;
   };
   let scan: Scan = { wording: '', location: '' };
   for (const line of lines) {
@@ -120,8 +127,6 @@ function oneScan(a: Copy, b: Copy): boolean {
   const gap = Math.abs(minuteOf(a.wall) - minuteOf(b.wall));
   return a.feed !== b.feed && (a.feed.clock === b.feed.clock ? gap === 0 : gap <= 15 * 60 && gap % 15 === 0);
 }
-
-const readable = (wording: string) => classifyEvent(wording).stage_source !== 'none';
 
 /**
  * Reads Ordertracker's reply for a number of `carrier`, keeping the scans of the carrier's
