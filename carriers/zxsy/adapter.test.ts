@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -24,8 +25,12 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const row = (clock: string, content: string, location = '', code = '') => ({ clock, content, location, code });
 
 describe('ZXSY numbers', () => {
-  it('claims no number by its shape and reads the number out of a link to its tracker', () => {
-    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+  it('offers itself for its own layout and reads the number out of a link to its tracker', () => {
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['zxsy'] });
+    expect(recognitionAskedCarriers(NUMBER)).toContain('zxsy');
+    for (const number of ['ZXSY0005547CN', 'ZXSY000554751CN', 'ZXSY00055475CX', 'ZXSA00055475CN']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('zxsy');
+    }
     expect(parseTrackingInput(`http://www.zxsywl.cn:8082/trackIndex.htm?documentCode=${NUMBER}`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'zxsy' });
   });

@@ -58,9 +58,11 @@ across Central and Eastern Europe. Tracked through the lookup its myRaben tracki
 
 Raben's tracking box asks for the shipment number. Raben Austria's customer guide shows
 fifteen-digit shipment numbers opening with 27, and myRaben finds shipments under numbers of that
-shape. Fifteen-digit runs are printed by several parcel carriers, BRT's parcel IDs among them, so
-`raben-1` claims only 27 and thirteen digits, with low confidence, and recognition asks myRaben
-about them. Other fifteen-digit numbers are not offered to Raben. The samples and their sources
+shape. It also found parcels delivered in Austria under fifteen digits opening with 94.
+Fifteen-digit runs are printed by several parcel carriers, BRT's parcel IDs among them, so
+`raben-1` claims only 27 and thirteen digits and `raben-2` 94 and thirteen digits, with low
+confidence, and recognition asks myRaben about them. Other fifteen-digit numbers are not offered to
+Raben. The samples and their sources
 are in [`numbers.json`](numbers.json).
 
 ## Links

@@ -1,5 +1,21 @@
 {
   "carrier": "huiyangda",
   "gap": "No public page shows a Huiyangda number.",
-  "records": []
+  "records": [
+    {
+      "number": "HYD9999999998QN",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-14",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "huiyangda"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked, which 17TRACK reported from Huiyangda and Huiyangda's tracker answered with its scans to the delivery: HYD, ten digits and two letters. Its serial sits far beyond the range in use."
+    }
+  ]
 }

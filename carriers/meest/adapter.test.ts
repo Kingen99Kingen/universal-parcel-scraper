@@ -285,10 +285,12 @@ describe('Meest HTTP adapter', () => {
     for (const number of ['IHB000000001', 'IHB00000000012', 'IHC0000000001']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
     }
-    // In the shape of a parcel the app tracked that Meest's tracker answered: ANS, thirteen digits and UA.
-    expect(detectCarrierMatch('ANS8000000000046UA')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['meest'] });
-    expect(recognitionAskedCarriers('ANS8000000000046UA')).toContain('meest');
-    for (const number of ['ANS800000000046UA', 'ANS80000000000046UA', 'ANS8000000000046PL', 'ANT8000000000046UA']) {
+    // In the shapes of parcels the app tracked that Meest's tracker answered: three letters, thirteen digits and UA.
+    for (const number of ['ANS8000000000046UA', 'LPP8000000000053UA', 'RTZ8000000000060UA', 'CCC8000000000077UA']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['meest'] });
+      expect(recognitionAskedCarriers(number), number).toContain('meest');
+    }
+    for (const number of ['ANS800000000046UA', 'ANS80000000000046UA', 'ANS8000000000046PL', 'AN8000000000046UA', 'ANSA8000000000046UA']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
     }
     // In the shape of a parcel the app tracked that Meest's tracker answered: MGR, two letters, ten digits and YQ.
@@ -296,12 +298,6 @@ describe('Meest HTTP adapter', () => {
     expect(detectCarrierMatch('MGRAE8000000046YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress', 'meest'] });
     expect(recognitionAskedCarriers('MGRAE8000000046YQ')).toContain('meest');
     for (const number of ['MGRAE800000046YQ', 'MGRAE80000000046YQ', 'MGRAE8000000046YX', 'MGSAE8000000046YQ']) {
-      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
-    }
-    // In the shape of a parcel the app tracked that Meest's tracker answered: LPP, thirteen digits and UA.
-    expect(detectCarrierMatch('LPP8000000000053UA')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['meest'] });
-    expect(recognitionAskedCarriers('LPP8000000000053UA')).toContain('meest');
-    for (const number of ['LPP800000000053UA', 'LPP80000000000053UA', 'LPP8000000000053PL', 'LPR8000000000053UA']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
     }
     // Senders' S10 numbers and partners' references stay with their own routing.

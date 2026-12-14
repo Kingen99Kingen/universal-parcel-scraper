@@ -16,7 +16,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "zxsy"
+        ]
       },
       "note": "The example tracking number a tracking directory's ZXSY page shows. ZXSY's tracker answers it with a parcel flown to Oslo and delivered by Helthjem in Norway, under Helthjem's number."
     }

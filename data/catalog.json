@@ -68487,6 +68487,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "huiyangda",
+      "recognitionRank": 302,
       "localClocks": true
     },
     "canaryUrl": "https://api.szhydo.cn/index/tracknumber/track",
@@ -68503,7 +68504,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HYD\\d{10}[A-Z]{2}$",
+        "confidence": "low"
+      }
+    ]
   },
   "huiying-supply-chain": {
     "displayName": "Huiying Supply Chain",
@@ -92842,15 +92848,11 @@
         "confidence": "low"
       },
       {
-        "pattern": "^ANS\\d{13}UA$",
+        "pattern": "^[A-Z]{3}\\d{13}UA$",
         "confidence": "low"
       },
       {
         "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
-        "confidence": "low"
-      },
-      {
-        "pattern": "^LPP\\d{13}UA$",
         "confidence": "low"
       }
     ]
@@ -112673,6 +112675,10 @@
     "detectionRules": [
       {
         "pattern": "^27\\d{13}$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^94\\d{13}$",
         "confidence": "low"
       }
     ]
@@ -152527,6 +152533,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "yatatong",
+      "recognitionRank": 303,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://www.yttgj.com:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -152542,7 +152549,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^YTTGJ\\d{10}[A-Z]{2}$",
+        "confidence": "low"
+      }
+    ]
   },
   "yayu-international": {
     "displayName": "Yayu International",
@@ -162052,7 +162064,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "zxsy"
+      "adapter": "zxsy",
+      "recognitionRank": 304
     },
     "trackingUrlTemplate": "http://www.zxsywl.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.zxsywl.cn:8082/trackIndex.htm",
@@ -162068,7 +162081,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^ZXSY\\d{8}CN$",
+        "confidence": "low"
+      }
+    ]
   },
   "zyd": {
     "displayName": "ZYD",

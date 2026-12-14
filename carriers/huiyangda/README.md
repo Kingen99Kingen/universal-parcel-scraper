@@ -23,21 +23,24 @@ tracking page on `api.szhydo.cn`, which answers over HTTPS.
 
 ## Notes
 
-- Rows keep their wall clocks with no instant: no reply with scans has shown which clock its rows
-  use. Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared wording
-  rules; a row neither reads has no stage.
+- Rows keep their wall clocks with no instant: the replies with scans do not say which clock their
+  rows use. Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared
+  wording rules; a row neither reads has no stage.
 
 ## Limitations
 
-- No parcel has been seen found, and the carrier's own wordings have not been seen: the found reply
-  is read as the system's layout, which CTTYEX's and its other tenants' trackers show. The live check
-  covers the request and the not-found answer.
+- The found reply has the system's layout, which CTTYEX's and its other tenants' trackers show, and
+  no fixture holds one of this host's: the tests read the system's layout from CTTYEX's. The live
+  check covers the request and the not-found answer.
 - No delivery estimate, weight, delivery partner or partner number.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier, its tracking link or a universal provider's carrier name.
+A parcel the app tracked was numbered `HYD`, ten digits and two letters. 17TRACK reported it from
+Huiyangda, and Huiyangda's tracker answered it. No public page shows a whole number, so the rule
+offering Huiyangda for that layout is low and recognition asks its tracker. Other parcels reach it by
+an explicit carrier, its tracking link or a universal provider's carrier name. The synthetic sample is
+in [`numbers.json`](numbers.json), and the tests use made-up numbers.
 
 ## Links
 

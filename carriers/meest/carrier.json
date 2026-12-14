@@ -137,17 +137,12 @@
     },
     {
       "id": "meest-3",
-      "pattern": "^ANS\\d{13}UA$",
+      "pattern": "^[A-Z]{3}\\d{13}UA$",
       "confidence": "low"
     },
     {
       "id": "meest-4",
       "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
-      "confidence": "low"
-    },
-    {
-      "id": "meest-5",
-      "pattern": "^LPP\\d{13}UA$",
       "confidence": "low"
     }
   ]

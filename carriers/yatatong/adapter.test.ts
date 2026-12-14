@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -22,8 +23,14 @@ describe('Yatatong International Logistics numbers', () => {
     for (const name of ['Yatatong International Logistics', 'YTTGJ', '亚塔通国际', '深圳市亚塔通国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('yatatong');
   });
 
-  it('claims no shape, and reads the number out of a link to its tracker', () => {
+  it('offers itself for its own layout, and reads the number out of a link to its tracker', () => {
     expect(detectCarrierMatch(NUMBER).candidates ?? []).not.toContain('yatatong');
+    // In the shape of a parcel the app tracked that Yatatong's tracker answered: YTTGJ, ten digits and two letters.
+    expect(detectCarrierMatch('YTTGJ9999999998LU')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['yatatong'] });
+    expect(recognitionAskedCarriers('YTTGJ9999999998LU')).toContain('yatatong');
+    for (const number of ['YTTGJ999999998LU', 'YTTGJ99999999998LU', 'YTTGJ9999999998L1', 'YTTGK9999999998LU']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('yatatong');
+    }
     expect(parseTrackingInput(`http://www.yttgj.com:8082/trackIndex.htm?documentCode=${NUMBER}`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'yatatong' });
   });

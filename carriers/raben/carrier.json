@@ -120,6 +120,11 @@
       "id": "raben-1",
       "pattern": "^27\\d{13}$",
       "confidence": "low"
+    },
+    {
+      "id": "raben-2",
+      "pattern": "^94\\d{13}$",
+      "confidence": "low"
     }
   ]
 }

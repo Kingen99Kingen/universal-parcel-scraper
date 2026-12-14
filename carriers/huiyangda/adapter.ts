@@ -9,8 +9,8 @@ export const API = 'https://api.szhydo.cn/index/tracknumber/getTrackingByNos';
 const normalize = (raw: string): string => normalizeTrackingByNosNumber(raw, 'Huiyangda International Logistics');
 
 /**
- * Huiyangda International Logistics's tracker, CTTYEX's system on its own host. No Huiyangda International Logistics reply with scans has been seen: its
- * rows keep their wall clocks and are staged by the system's wording, and its array is read whether it
+ * Huiyangda International Logistics's tracker, CTTYEX's system on its own host. Its replies with scans do not say which clock their
+ * rows use: they keep their wall clocks and are staged by the system's wording, and its array is read whether it
  * comes as it is or encoded once more, as the system's trackers send it.
  */
 export const TENANT: TrackingByNosTenant = { carrier: 'huiyangda', provider: 'Huiyangda International Logistics', api: API, normalize,

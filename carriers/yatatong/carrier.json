@@ -23,6 +23,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 303
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -95,5 +98,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "yatatong-1",
+      "pattern": "^YTTGJ\\d{10}[A-Z]{2}$",
+      "confidence": "low"
+    }
+  ]
 }

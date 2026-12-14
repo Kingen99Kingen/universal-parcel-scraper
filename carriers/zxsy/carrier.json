@@ -22,7 +22,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 304
+    }
   },
   "capabilities": [
     "history",
@@ -95,5 +98,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "zxsy-1",
+      "pattern": "^ZXSY\\d{8}CN$",
+      "confidence": "low"
+    }
+  ]
 }

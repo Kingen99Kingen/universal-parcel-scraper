@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
@@ -11,9 +12,15 @@ const reply = (body: string, status = 200) => new Response(body, { status, heade
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Huiyangda International Logistics', () => {
-  it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
+  it('takes the forwarder’s names, offers itself for its own layout and reads the number out of a link to its tracker', () => {
     for (const name of ['Huiyangda International Logistics', 'HYD', 'HYD Logistics', '汇洋达物流', '汇洋达国际物流', '深圳市汇洋达国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('huiyangda');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('huiyangda');
+    // In the shape of a parcel the app tracked that Huiyangda's tracker answered: HYD, ten digits and two letters.
+    expect(detectCarrierMatch('HYD9999999998QN')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['huiyangda'] });
+    expect(recognitionAskedCarriers('HYD9999999998QN')).toContain('huiyangda');
+    for (const number of ['HYD999999998QN', 'HYD99999999998QN', 'HYD9999999998Q1', 'HYE9999999998QN']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('huiyangda');
+    }
     expect(parseTrackingInput(`https://api.szhydo.cn/index/tracknumber/track?nos=${UNKNOWN}`)).toMatchObject({ trackingNumber: UNKNOWN, carrier: 'huiyangda' });
   });
 

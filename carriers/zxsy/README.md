@@ -45,7 +45,10 @@ wall clock without an instant. No delivery estimate or weight.
 
 ## Numbers
 
-The sample comes from a tracking directory's ZXSY page. No detection rule claims ZXSY's layout yet.
+ZXSY's own numbers are `ZXSY`, eight digits and `CN`: a tracking directory's ZXSY page shows one,
+and ZXSY's tracker answered a parcel the app tracked in that layout, which DHLink's tracker also
+followed. A low-confidence rule offers ZXSY for it, and recognition asks its tracker. The sample is in
+[`numbers.json`](numbers.json).
 
 ## Links
 

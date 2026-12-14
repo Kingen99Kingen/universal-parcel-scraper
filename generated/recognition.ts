@@ -282,6 +282,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "hovership": 687,
   "hr-parcel": 887,
   "hrvatska-posta": 160,
+  "huiyangda": 302,
   "huiyu": 24,
   "hywl": 993,
   "icc-worldwide": 628,
@@ -614,6 +615,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "xlcourier": 841,
   "xpo-ltl": 25,
   "yamato": 14,
+  "yatatong": 303,
   "ycs-logistics": 718,
   "yitu": 54,
   "youbang-express": 39,
@@ -631,4 +633,5 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "zr-express": 801,
   "zsda56": 44,
   "zto-international": 998,
+  "zxsy": 304,
 };
