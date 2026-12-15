@@ -12,6 +12,8 @@
     {"wording": "The package is being submitted for customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Import clearance under way at the destination, after the landing."},
     {"wording": "Custom clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The destination's customs releasing the parcel, a day after the clearance began: on its way, held by no customs."},
     {"wording": "Last Mile Tracking Number: …", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The line names the delivering carrier's number, read as an ellipsis: a notice, not a movement."},
-    {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the destination's courier after the import clearance."}
+    {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the destination's courier after the import clearance."},
+    {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The local courier's first hub, days after the hand-over to it: its origin, not the parcel's."},
+    {"wording": "Departed Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The local courier's first hub sending the parcel on."}
   ]
 }
