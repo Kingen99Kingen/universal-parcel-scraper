@@ -22,6 +22,10 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'The freight station has issued a pick-up notice': { status: 'in_transit', stage: 'in_transit' },
   'Your parcel had been recovery from Airline': { status: 'in_transit', stage: 'in_transit' },
   'The freight handler collected the shipment at the airport': { status: 'in_transit', stage: 'in_transit' },
+  // After the import clearance: the hand-over to the last-mile carrier, the "courier supplier" (SpeedPAK's 尾程供应商),
+  // and the parcel at that carrier's local facility minutes later, before its round.
+  'Your package has been handed over to the courier supplier': { status: 'in_transit', stage: 'in_transit' },
+  'Delivered to Local Facility': { status: 'in_transit', stage: 'in_transit' },
   'The item is received by PostNL': { status: 'in_transit', stage: 'in_transit' },
   'The item is at the PostNL sorting center': { status: 'in_transit', stage: 'in_transit' },
   // The destination post's steps in the UPU's English on PostNL's international line: customs' release, the delivery
