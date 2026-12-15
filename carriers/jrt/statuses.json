@@ -1918,6 +1918,14 @@
       "note": "On JRT's road line to Europe, after the Russian border and before the destination's customs release: the parcel entering the European Union, naming the country and town in Chinese."
     },
     {
+      "wording": "哈萨克斯坦…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "On JRT's road line to Europe, days after the exit from China: a row naming only the town in Kazakhstan the parcel has reached, after the country, in Chinese; its pattern covers any town, shown as written."
+    },
+    {
       "wording": "Shipment Announced",
       "language": "en",
       "stage": "registered",

@@ -812,6 +812,12 @@ describe('JRT tracking adapter', () => {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
       expect(jrtEnglish(null, normalizeStatusWording(description)), description).toBeUndefined();
     }
+    // Before that, a row naming only the town in Kazakhstan the parcel reached, whatever town; shown as written.
+    for (const description of ['哈萨克斯坦示例', '哈萨克斯坦样例市']) {
+      expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(jrtEnglish(null, normalizeStatusWording(description)), description).toBeUndefined();
+    }
+    expect(answer('哈萨克斯坦')).not.toEqual({ kind: 'mapped', stage: 'in_transit' });
     // The destination's customs release reads alike whatever day it expects the hand-over to the warehouse.
     for (const description of ['已清关放行，预计11/27号交仓', '已清关放行,预计12/3号交仓']) {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
