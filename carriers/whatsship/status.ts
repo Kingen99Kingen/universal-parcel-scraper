@@ -96,6 +96,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['in transit at the destination', 'in_transit'],
   ['processing at sub facility', 'in_transit'],
   ['delivery outside', 'out_for_delivery'],
+  // A round that did not deliver, the day after it went out.
+  ['delivery failed', 'failed_attempt'],
   // A line's warehouse rows after its forecast, before its departure scan, as First Line's and Meitongda's trackers word
   // them: the warehouse's first scan of the parcel, then its packing.
   ['barcode scanning', 'accepted'],
@@ -113,6 +115,10 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
 // The place a row of the feed numbered G26 and 950 names in brackets before its wording.
 const BRACKETED_PLACE = /^\[[^\]]{0,120}\] /;
 
+// The same feed's return after a failed round, with the delivering courier's own row in brackets, which names its
+// town, its site and its phone: "Returning to seller(【…】【…】 El envío será devuelto al origen. …)".
+const RETURNING_TO_SELLER = /^returning to seller(?:\(.*\))?$/;
+
 // The same feed's check of the parcel's weight against the sender's declaration, at the warehouse: a notice, no step.
 const WEIGHT_CHECK = normalizeStatusWording("Due to the Difference between the Weighing Weight and the Customer's Reporting Weight, "
   + 'Further Processing is Required.');
@@ -124,7 +130,10 @@ const NODE_CODE = /^[A-Z][A-Z_ ]*$/;
 
 /** The scan code, with explicit delivery wording where the code is ambiguous; a code-less scan by its wording. */
 export function whatsShipStage(code: string | null, wording: string): Stage | undefined {
-  if (!code || !NODE_CODE.test(code)) return CODELESS.get(normalizeStatusWording(wording).replace(BRACKETED_PLACE, '[…] '));
+  if (!code || !NODE_CODE.test(code)) {
+    const key = normalizeStatusWording(wording);
+    return CODELESS.get(key.replace(BRACKETED_PLACE, '[…] ')) ?? (RETURNING_TO_SELLER.test(key) ? 'returned' : undefined);
+  }
   const text = wording.trim();
   if (code === 'OTHER') return OTHER_WORDINGS.get(normalizeStatusWording(text));
   if (code === 'DELIVERY_ATTEMPT') {
