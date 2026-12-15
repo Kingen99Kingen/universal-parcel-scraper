@@ -120222,7 +120222,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^SFYD\\d{11}$",
+        "confidence": "high"
+      }
+    ]
   },
   "sgk-home-delivery": {
     "displayName": "SGK Home Delivery",

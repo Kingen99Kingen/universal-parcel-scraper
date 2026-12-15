@@ -37,9 +37,9 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 
 ## Numbers
 
-The only public waybill is SFYD and eleven digits. One sample is too few to tell its series from
-other carriers' numbers, so no rule claims it and the adapter answers explicit selection. The
-sample and its source are in [`numbers.json`](numbers.json).
+A waybill is SFYD and eleven digits, and detection names SFYD Express for that shape: the prefix
+is the line's own name, and no other carrier's series starts with it. The public sample and its
+source are in [`numbers.json`](numbers.json).
 
 ## Testing
 

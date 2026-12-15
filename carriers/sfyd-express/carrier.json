@@ -73,5 +73,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "sfyd-express-1",
+      "pattern": "^SFYD\\d{11}$",
+      "confidence": "high"
+    }
+  ]
 }

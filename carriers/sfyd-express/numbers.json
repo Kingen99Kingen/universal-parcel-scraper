@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "sfyd-express",
+        "confidence": "high"
       },
       "note": "The example tracking number on a tracking directory's SFYD Express page. SFYD's lookup answers it with a parcel from Shenzhen handed to USPS in the United States."
     }
