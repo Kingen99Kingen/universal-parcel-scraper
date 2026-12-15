@@ -665,6 +665,14 @@
       "note": "The import declaration lodged after the arrival at the destination port, before the import release."
     },
     {
+      "wording": "customs.cleared",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The import clearance, minutes after customs.declared and before the batch handover: released, no longer held in customs."
+    },
+    {
       "wording": "lastmile.released",
       "language": "en",
       "stage": "in_transit",

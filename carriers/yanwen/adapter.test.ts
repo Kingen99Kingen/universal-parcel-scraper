@@ -350,6 +350,13 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("reads a destination agent's dotted codes: its import declaration as customs, the clearance and the release to the last mile as transit", () => {
+    for (const [wording, stage] of [['customs.declared', 'customs'], ['customs.cleared', 'in_transit'], ['lastmile.released', 'in_transit']] as const) {
+      expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
+      expect(statusMap.stage(null, wording), wording).toBe(stage);
+    }
+  });
+
   it("reads a partner's hand-over at a pickup point as the round's end and the shop's check-in as ready for pickup, as their coded copies", () => {
     for (const [wording, stage] of [
       ['Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.', 'out_for_delivery'],

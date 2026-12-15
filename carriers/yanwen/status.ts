@@ -53,8 +53,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // A South African courier's scan, which ends with the site that wrote it ("Site: … JHB"), read without it.
   ['Your parcel is currently intransit.', { status: 'in_transit', stage: 'in_transit' }],
   // A destination agent's own steps written as dotted codes: the import declaration lodged after the arrival at the
-  // destination port, and the release to the last mile after the batch handover.
+  // destination port, its clearance minutes later, and the release to the last mile after the batch handover.
   ['customs.declared', { status: 'in_transit', stage: 'customs' }],
+  ['customs.cleared', { status: 'in_transit', stage: 'in_transit' }],
   ['lastmile.released', { status: 'in_transit', stage: 'in_transit' }],
   ['International shipment release - Export', { status: 'in_transit', stage: 'in_transit' }],
   ['Port of destination - Arrival', { status: 'in_transit', stage: 'in_transit' }],
