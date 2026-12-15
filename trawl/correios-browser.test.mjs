@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { correiosBrowserNumber, runCorreiosBrowser } from './correios-browser.mjs';
 
 const number = 'AA000000005BR';
@@ -64,7 +66,8 @@ test('searches once the token is there, binds the request and keeps only the fie
   assert.equal(active.state.diagnostics.length, 1);
   const diagnostic = active.state.diagnostics[0];
   assert.deepEqual({ ...diagnostic, loadMs: 0, tokenMs: 0, replyMs: 0, durationMs: 0 }, { nativeOutcome: 'token_received', searched: true,
-    responses: 1, pending: 0, pageStatus: 200, apiStatus: 200, outcome: 'http_response', clicks: 0, loadMs: 0, tokenMs: 0, replyMs: 0, durationMs: 0 });
+    responses: 1, pending: 0, pageStatus: 200, apiStatus: 200, outcome: 'http_response', clicks: 0, proxied: false, loadMs: 0, tokenMs: 0, replyMs: 0,
+    durationMs: 0 });
   assert.ok(diagnostic.loadMs <= diagnostic.tokenMs && diagnostic.tokenMs <= diagnostic.replyMs && diagnostic.replyMs <= diagnostic.durationMs);
   // A reply that returned its JSON ends the lookup without a further wait.
   assert.deepEqual(active.state.waits, []);
@@ -219,6 +222,42 @@ test('default diagnostics contain only fixed labels, counts and statuses', async
   assert.equal(diagnostic.outcome, 'http_response');
   assert.equal(typeof diagnostic.durationMs, 'number');
   for (const privateValue of [number, 'PRIVATE', 'Sampletown', endpoint]) assert.equal(logs[0].includes(privateValue), false);
+});
+
+test('through a request proxy, searches from the context opened there and never from the service\'s own', async () => {
+  const active = fixture(); let opened = 0;
+  const own = active.options.handle.browser.newContext;
+  active.options.handle.browser.newContext = async () => { throw new Error('unproxied context'); };
+  const result = await runCorreiosBrowser({ ...active.options, openContext: async () => { opened++; return own(); } });
+  assert.equal(opened, 1); assert.equal(active.state.searches, 1); assert.equal(active.state.closed, 1);
+  assert.equal(result.capturedResponses.length, 1); assert.equal(active.state.diagnostics[0].proxied, true);
+  const refused = fixture(); let unproxied = 0;
+  refused.options.handle.browser.newContext = async () => { unproxied++; throw new Error('unproxied context'); };
+  const failed = await runCorreiosBrowser({ ...refused.options, openContext: async () => { throw new Error('proxy unavailable'); } });
+  assert.equal(unproxied, 0); assert.equal(refused.state.searches, 0); assert.equal(failed.status, 'error');
+});
+
+test('the installer runs Correios through a request proxy from a fresh context there, and unproxied without one', async () => {
+  const source = readFileSync(new URL('./install.mjs', import.meta.url), 'utf8');
+  const start = source.indexOf("  // Through a proxy Correios' helper");
+  const end = source.indexOf('\n  if (carrierPage && daoBrowserNumber', start);
+  assert.ok(start >= 0 && end > start);
+  const block = vm.runInNewContext('`' + source.slice(start, end) + '`', {});
+  const opens = [], runs = [];
+  const dispatch = vm.runInNewContext(`(async function({ proxyUrl, carrierRequest = true }) {
+    const carrierRun = { url, capture, handle, tier: 3, maxTimeout: 1000 };
+    ${block}
+    return 'generic';
+  })`, { url, capture, handle: { browser: 'browser', noteTemporaryContext: 'note', requestBrowserReplacement: 'replace' },
+    correiosBrowserNumber, runCorreiosBrowser: async options => { runs.push(options); return options.openContext ? options.openContext() : 'direct'; },
+    newWanbContext: async (browser, options) => { opens.push({ browser, options }); return 'context'; } });
+  assert.equal(await dispatch({ proxyUrl: 'http://fixture:opaque@proxy.invalid:8080' }), 'context');
+  assert.deepEqual(JSON.parse(JSON.stringify(opens)), [{ browser: 'browser', options: { proxy: 'http://fixture:opaque@proxy.invalid:8080', onCreated: 'note',
+    requestReplacement: 'replace' } }]);
+  assert.equal(await dispatch({}), 'direct');
+  assert.equal(runs[1].openContext, undefined);
+  assert.equal(opens.length, 1);
+  assert.equal(await dispatch({ carrierRequest: false }), 'generic');
 });
 
 test('a failed diagnostic sink cannot change the answer or cleanup', async () => {

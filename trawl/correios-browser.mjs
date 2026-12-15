@@ -43,7 +43,7 @@ export function correiosBrowserNumber(rawUrl, capture = {}) {
 }
 
 /** Search through the tracker's form once Turnstile has given the page its token. */
-export async function runCorreiosBrowser({ url, capture, handle, tier, maxTimeout, installPolicy, onVerification = reportVerification }) {
+export async function runCorreiosBrowser({ url, capture, handle, tier, maxTimeout, installPolicy, openContext, onVerification = reportVerification }) {
   const number = correiosBrowserNumber(url, capture);
   if (!number) return undefined;
   const start = Date.now();
@@ -65,7 +65,8 @@ export async function runCorreiosBrowser({ url, capture, handle, tier, maxTimeou
   };
   try {
     if (!Number.isFinite(maxTimeout) || maxTimeout < 1) return failed();
-    return await withHelperContext({ handle, label: 'Correios', timeoutMs: maxTimeout, installPolicy,
+    // A request's proxy opens the whole context there (`openContext`), never falling back to the service's own address.
+    return await withHelperContext({ handle, label: 'Correios', timeoutMs: maxTimeout, installPolicy, openContext,
       onExpire: () => { timedOut = expired = true; }, onFailure: failed,
       onStop: () => {
         accepting = false;
@@ -171,7 +172,7 @@ export async function runCorreiosBrowser({ url, capture, handle, tier, maxTimeou
         outcome: !last ? timedOut ? 'timeout' : 'not_submitted'
           : [400, 401, 403].includes(last.status) ? 'challenge' : last.status === 429 ? 'rate_limited'
             : last.error || last.truncated || last.status === 200 && (!last.body || last.body === 'null') ? 'incomplete' : 'http_response',
-        clicks, ...marks, durationMs: Date.now() - start });
+        clicks, proxied: Boolean(openContext), ...marks, durationMs: Date.now() - start });
     } catch { /* Diagnostics must not change the tracking result or cleanup. */ }
   }
 }

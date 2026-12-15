@@ -75,7 +75,10 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
   if (carrierPage && kuwaitPostBrowserNumber(url, capture)) return await runKuwaitPostBrowser({ ...carrierRun, signal: budget.signal,
     solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
-  if (carrierPage && correiosBrowserNumber(url, capture)) return await runCorreiosBrowser(carrierRun)
+  // Through a proxy Correios' helper opens its whole context there, a second address with a read window of its own.
+  if (carrierRequest && correiosBrowserNumber(url, capture)) return await runCorreiosBrowser({ ...carrierRun, ...(proxyUrl ? {
+    openContext: () => newWanbContext(handle.browser, { proxy: proxyUrl, onCreated: handle.noteTemporaryContext,
+      requestReplacement: handle.requestBrowserReplacement }) } : {}) })
   if (carrierPage && daoBrowserNumber(url, capture)) return await runDaoBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && skypostalBrowserNumber(url, capture)) return await runSkypostalBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && inpostUkBrowserNumber(url, capture)) return await runInpostUkBrowser({ ...carrierRun, signal: budget.signal })
