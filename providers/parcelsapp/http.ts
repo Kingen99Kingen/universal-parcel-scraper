@@ -1,5 +1,5 @@
 
-import { decodeText, fetchBounded, parseJsonBytes, type Egress } from '../../core/transport/index.js';
+import { decodeText, fetchBounded, parseJsonBytes, UpstreamHttpError, type Egress } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { numberOf } from '../shared/result.js';
 
@@ -139,30 +139,71 @@ export function parcelsAppRequest(trackingNumber: string, postcode?: string | nu
 const ticketRefused = (payload: unknown): boolean => isRecord(payload) && (payload.error === 'TICKET'
   || payload.error === 'RELOAD' || (payload.error === 'NO_DATA' && Object.keys(payload).length === 1));
 
+// The API's refusal of the address that asks, whatever it sends: the website's block, or a bare NO_DATA.
+const addressRefused = (payload: unknown): boolean => isRecord(payload)
+  && (payload.error === 'IP_BLOCKED' || (payload.error === 'NO_DATA' && Object.keys(payload).length === 1));
+
+// An answer that ParcelsApp has no data for the number, which names what it checked.
+const withoutData = (payload: unknown): boolean => isRecord(payload) && (payload.error === 'NO_DATA' || payload.error === 'NO_TRACKER');
+
 /**
- * The routes of one read, which a caller passes to `fetch` to learn them: the API is always asked on the lookup's own
- * route. `page` is the route of the page whose ticket it was asked with, and `egressTicketRefused` says the API first
- * refused a ticket an egress fetched.
+ * What one address may ask the API. ParcelsApp refused an address for about six hours once it drew some forty
+ * answers without data in half an hour, whatever else it asked. So an egress that drew `EGRESS_MISSES` of them
+ * in the window only fetches pages until the window moves on, an egress the API refuses rests for as long as
+ * that refusal lasted, and one that fails a request rests for a moment.
+ */
+const EGRESS_MISS_WINDOW_MS = 30 * 60_000;
+export const PARCELSAPP_EGRESS_MISSES = 24;
+const EGRESS_REFUSED_REST_MS = 6 * 3_600_000;
+const EGRESS_FAILED_REST_MS = 5 * 60_000;
+
+interface EgressUse { missesAt: number[]; restUntil: number; turn: number }
+/** Each egress's turns and rests, kept for its fetcher: the clients of a process share them, and a restart forgets them. */
+const EGRESS_USE = new WeakMap<object, EgressUse>();
+let turns = 0;
+
+function useOf(egress: Egress): EgressUse {
+  let use = EGRESS_USE.get(egress.fetcher);
+  if (!use) EGRESS_USE.set(egress.fetcher, use = { missesAt: [], restUntil: 0, turn: 0 });
+  return use;
+}
+
+/** Whether a request failed by reaching its own cap rather than by a failure of its route. */
+function timedOut(error: unknown): boolean {
+  for (let cause = error, depth = 0; cause && depth < 8; cause = (cause as { cause?: unknown }).cause, depth++) {
+    if (cause instanceof DOMException && cause.name === 'TimeoutError') return true;
+  }
+  return false;
+}
+
+/**
+ * The routes of one read, which a caller passes to `fetch` to learn them. `page` is the route of the page whose
+ * ticket the API was last asked with, and `api` the route it was last asked on: `datacenter` for an egress,
+ * `default` for the lookup's own. `egressRefused` says the API refused an egress's own request before the
+ * lookup's route asked, and `egressTicketRefused` that it refused, on the lookup's route, a ticket an egress fetched.
  */
 export interface ParcelsAppRoutes {
   page?: 'datacenter' | 'default';
+  api?: 'datacenter' | 'default';
+  egressRefused?: boolean;
   egressTicketRefused?: boolean;
 }
 
 export class ParcelsAppHttpClient {
-  private turn = 0;
-
   /**
-   * `pageEgresses` are a host's cheaper egresses, such as datacenter proxies. The tracking page carries most of
-   * a lookup's bytes and no shipment, so they take turns fetching it; the API keeps the lookup's own route.
+   * `pageEgresses` are a host's cheaper egresses with an address of their own, such as datacenter proxies. One of
+   * them reads a lookup whole, the tracking page and then the API with the page's ticket, as a visitor's browser
+   * does from one address; the lookup's own route takes over whenever the egress fails or is refused.
    */
   constructor(readonly fetcher?: typeof fetch, readonly pageEgresses: readonly Egress[] = []) {}
 
   /**
    * Opens the number's tracking page for its ticket, as the website does, then asks the API
    * with it. A page without a ticket leaves the API to answer, with its refusal if it needs one.
-   * A page an egress fails to bring or brings without a ticket, and a ticket the API refuses from
-   * it, leave the lookup to its own route for both, as without the egress.
+   * An egress that has a turn does both. When the API refuses the egress or the egress fails the
+   * request, the lookup's own route asks with the same ticket; a page the egress fails to bring or
+   * brings without a ticket, and a ticket the API refuses from the lookup's route, leave the lookup
+   * to its own route for both, as without the egress.
    */
   async fetch(trackingNumber: string, timeoutMs: number, postcode?: string | null, signal?: AbortSignal, routes: ParcelsAppRoutes = {}): Promise<unknown> {
     const number = numberOf(trackingNumber);
@@ -170,20 +211,64 @@ export class ParcelsAppHttpClient {
     const deadline = performance.now() + timeoutMs;
     const now = Date.now();
     const browser = { 'User-Agent': parcelsAppUserAgent(now), ...parcelsAppClientHints(now) };
-    const egress = this.pageEgresses.length ? this.pageEgresses[this.turn++ % this.pageEgresses.length] : undefined;
-    if (egress) {
+    const turn = this.turn(now);
+    if (turn) {
+      const { egress, use } = turn;
       const ticket = await this.ticket(number, browser, egress.fetcher, Math.min(PAGE_TIMEOUT_MS, timeoutMs / 2), signal)
         .catch((error: unknown) => { if (signal?.aborted) throw error; return undefined; });
-      if (ticket) {
+      if (!ticket) use.restUntil = Date.now() + EGRESS_FAILED_REST_MS;
+      else {
         routes.page = 'datacenter';
+        if (turn.api) {
+          routes.api = 'datacenter';
+          let payload: unknown;
+          let answered = true;
+          try {
+            payload = await this.ask(number, postcode, ticket, browser, deadline, signal, egress.fetcher);
+          } catch (error) {
+            // A request ParcelsApp held to its cap has no time left for another route, and a caller's abort wants none.
+            if (signal?.aborted || timedOut(error)) throw error;
+            const status = error instanceof UpstreamHttpError ? error.status : 0;
+            const refused = status === 403 || status === 429;
+            use.restUntil = Date.now() + (refused ? EGRESS_REFUSED_REST_MS : EGRESS_FAILED_REST_MS);
+            if (refused) routes.egressRefused = true;
+            answered = false;
+          }
+          if (answered) {
+            if (!addressRefused(payload) && !ticketRefused(payload)) {
+              if (withoutData(payload)) use.missesAt.push(Date.now());
+              return payload;
+            }
+            use.restUntil = Date.now() + (addressRefused(payload) ? EGRESS_REFUSED_REST_MS : EGRESS_FAILED_REST_MS);
+            routes.egressRefused = true;
+          }
+        }
+        routes.api = 'default';
         const payload = await this.ask(number, postcode, ticket, browser, deadline, signal);
         if (!ticketRefused(payload)) return payload;
         routes.egressTicketRefused = true;
       }
     }
-    routes.page = 'default';
+    routes.page = routes.api = 'default';
     const ticket = await this.ticket(number, browser, this.fetcher, Math.min(PAGE_TIMEOUT_MS, deadline - performance.now()), signal);
     return this.ask(number, postcode, ticket, browser, deadline, signal);
+  }
+
+  /**
+   * The egress that reads this lookup, if one has a turn: among those not resting, one that may still ask the API
+   * before one that only fetches pages, and among equals the one that waited longest.
+   */
+  private turn(now: number): { egress: Egress; use: EgressUse; api: boolean } | undefined {
+    let best: { egress: Egress; use: EgressUse; api: boolean } | undefined;
+    for (const egress of this.pageEgresses) {
+      const use = useOf(egress);
+      if (use.restUntil > now) continue;
+      use.missesAt = use.missesAt.filter(at => now - at < EGRESS_MISS_WINDOW_MS);
+      const api = use.missesAt.length < PARCELSAPP_EGRESS_MISSES;
+      if (!best || (api && !best.api) || (api === best.api && use.turn < best.use.turn)) best = { egress, use, api };
+    }
+    if (best) best.use.turn = ++turns;
+    return best;
   }
 
   private async ticket(number: string, browser: Record<string, string>, fetcher: typeof fetch | undefined, timeoutMs: number,
@@ -195,7 +280,7 @@ export class ParcelsAppHttpClient {
   }
 
   private async ask(number: string, postcode: string | null | undefined, ticket: string | undefined, browser: Record<string, string>,
-    deadline: number, signal?: AbortSignal): Promise<unknown> {
+    deadline: number, signal?: AbortSignal, fetcher: typeof fetch | undefined = this.fetcher): Promise<unknown> {
     const { bytes } = await fetchBounded(PARCELSAPP_API, {
       method: 'POST', signal,
       headers: {
@@ -205,7 +290,7 @@ export class ParcelsAppHttpClient {
         Accept: 'application/json, text/javascript, */*; q=0.01', ...PARCELSAPP_API_FETCH_METADATA,
       },
       body: parcelsAppRequest(number, postcode, ticket),
-    }, { provider: 'ParcelsApp', fetcher: this.fetcher, timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), maxBytes: 2_000_000 });
+    }, { provider: 'ParcelsApp', fetcher, timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), maxBytes: 2_000_000 });
     return parseJsonBytes(bytes, 'ParcelsApp');
   }
 }

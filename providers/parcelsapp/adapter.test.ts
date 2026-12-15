@@ -5299,6 +5299,20 @@ describe('ParcelsApp direct lookup', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it("records the egress route of a lookup a datacenter egress read whole, and the own route of one it left to it", async () => {
+    const steps: StepRecord[] = [];
+    const recorder: StepRecorder = { step: (record) => { steps.push(record); }, lookup: () => {} };
+    const own = vi.fn<typeof fetch>().mockImplementation(async () => reply({ error: 'NO_DATA' }));
+    const egress = vi.fn<typeof fetch>().mockResolvedValueOnce(reply({ states: [] })).mockResolvedValueOnce(reply({ error: 'IP_BLOCKED' }));
+    const tracker = new ParcelsAppTracker({ fetcher: withParcelsAppPage(own), recorder, pageEgresses: [{ id: 'dc-1', fetcher: withParcelsAppPage(egress) }] });
+    await expect(tracker.fetch(number)).rejects.toBeInstanceOf(NoHistoryError);
+    expect(own).not.toHaveBeenCalled();
+    // Refused on the egress, then on the lookup's own route: the refusal names both.
+    await expect(tracker.fetch(number)).rejects.toMatchObject({ reason: 'guest_refused',
+      message: "ParcelsApp refused the lookup: its API answered NO_DATA alone on the lookup's own route, asked with a ticket from the page on the lookup's own route, after refusing a datacenter egress that asked it and a datacenter egress's ticket" });
+    expect(steps).toMatchObject([{ step: 'direct', networkRoute: 'datacenter' }, { step: 'direct', networkRoute: 'default' }]);
+  });
+
   it("reads its check of the number's form as an incomplete number, not a scan", async () => {
     const notice = { date: '2026-11-09T13:52:03+00:00', status: 'One digit is missing from the tracking number.' };
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply({ states: [notice], status: 'transit' }));

@@ -19,11 +19,20 @@ deadline still wins.
    capped at 2 MB.
    It uses no cookies, cache or redirects. A stored postcode goes in
    `extra[zipcode]`, trimmed, with leading zeros, spaces and letters kept. When the host
-   offers a `datacenter` egress pool, its egresses take turns fetching the page, which
-   carries most of a lookup's bytes and no shipment, within 10 s, while the API
-   keeps the lookup's own route: the API takes a ticket fetched from another network. A page
-   the egress fails or brings without a ticket, and a ticket the API refuses (`TICKET`,
-   `RELOAD` or a bare `NO_DATA`), leave the lookup to its own route for both.
+   offers a `datacenter` egress pool, one of its egresses reads the lookup whole, the page
+   within 10 s and then the API with the page's ticket, as a visitor's browser does from one
+   address. The egress that waited longest takes the next lookup. ParcelsApp refuses an
+   address for hours once it drew about forty answers without data in half an hour, so an
+   egress that drew 24 of them in 30 minutes only fetches pages until the window moves on,
+   and the lookup's own route asks the API with its ticket: the API takes a ticket fetched
+   from another network. The lookup's own route also asks, with the same ticket, when the
+   API refuses the egress (a bare `NO_DATA`, `IP_BLOCKED`, `TICKET`, `RELOAD`, HTTP 403 or
+   429) or the egress fails the request. An egress the API refused rests for 6 hours, the
+   length of the refusal production met, and one that failed a page or a request for 5
+   minutes; while every egress rests, lookups read as without the pool. A page the egress
+   fails or brings without a ticket, and a ticket the API refuses on the lookup's own route,
+   leave the lookup to its own route for both. A process keeps each egress's turns and
+   rests for all its lookups; a restart forgets them.
 2. `retry`: after a network failure or cut-off body, one more direct attempt after 2 s,
    with the same input. The public frontend retries the same way, within the remaining
    budget. The retry is skipped if the backoff does not fit. Two network failures end the
@@ -54,10 +63,12 @@ Other outcomes:
   `IP_BLOCKED`, the website's block of the requesting network, is read the same way.
   Requests from some data-centre networks get these refusals whatever they send, the
   ticket included, in a browser as well. A consumer whose address is refused can route
-  `parcelsapp.com` through another exit. A refusal over HTTP says which: its message names
-  the answer and the route of the page whose ticket the API refused, and the step's record
-  carries that route as `networkRoute` (`datacenter` for an egress's page, `default` for the
-  lookup's own route, on which the API is always asked).
+  `parcelsapp.com` through another exit, or offer a `datacenter` pool of addresses that
+  are not: a pool may hold refused ones, which rest after their first lookup. A refusal over
+  HTTP is the answer on the lookup's own route, the last asked. Its message names the answer,
+  the route of the page whose ticket the API refused, and what it refused before on an
+  egress. The step's record carries the route the API was last asked on as `networkRoute`:
+  `datacenter` for an egress, `default` for the lookup's own route.
 - `DOWN`, `BUSY`, `PARSER`, `CAPTCHA` and `MAINTENANCE` mean ParcelsApp's own lookup at
   the carrier failed: its page says the carrier's website is down, busy, unreadable,
   refusing automated tracking or under maintenance. They are inconclusive (reason

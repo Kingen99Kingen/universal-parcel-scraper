@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   parcelsAppChecksum, parcelsAppClientHints, parcelsAppNonce, parcelsAppPage, parcelsAppRequest, parcelsAppSensor, parcelsAppTicket, parcelsAppUserAgent,
-  ParcelsAppHttpClient, PARCELSAPP_API,
+  ParcelsAppHttpClient, PARCELSAPP_API, PARCELSAPP_EGRESS_MISSES,
 } from './http.js';
 
 describe('ParcelsApp public request protocol', () => {
@@ -115,53 +115,160 @@ describe('ParcelsApp public request protocol', () => {
     expect(headers.has('cookie')).toBe(false);
   });
 
-  it("fetches the page through the host's egresses in turn and asks the API on the lookup's own route", async () => {
-    const ticket = 'MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.egress';
-    const page = (body = `<script>window.parcelsTicket = "${ticket}";</script>`) => new Response(body, { headers: { 'Content-Type': 'text/html' } });
-    const own = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ states: [] }));
-    const first = vi.fn<typeof fetch>().mockImplementation(async () => page());
-    const second = vi.fn<typeof fetch>().mockImplementation(async () => page());
+  const egressTicket = 'MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.egress';
+  const ticketPage = (ticket = egressTicket) => new Response(`<script>window.parcelsTicket = "${ticket}";</script>`, { headers: { 'Content-Type': 'text/html' } });
+  const urlsOf = (fetcher: ReturnType<typeof vi.fn<typeof fetch>>) => fetcher.mock.calls.map(([url]) => String(url));
+  /** An egress that brings the page with a ticket and answers the API with `answer`. */
+  const egressOf = (answer: () => Promise<Response> = async () => Response.json({ states: [] })) => vi.fn<typeof fetch>()
+    .mockImplementation(async (url) => (String(url) === PARCELSAPP_API ? answer() : ticketPage()));
+
+  it("reads a lookup whole through one of the host's egresses, page then API, each in turn", async () => {
+    const own = vi.fn<typeof fetch>();
+    const first = egressOf(), second = egressOf();
     const http = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: first }, { id: 'dc-2', fetcher: second }]);
     const routes = {};
-    await http.fetch('ZZ1234567XX', 1000, null, undefined, routes);
-    expect(routes).toEqual({ page: 'datacenter' });
+    await expect(http.fetch('ZZ1234567XX', 1000, '01234', undefined, routes)).resolves.toEqual({ states: [] });
+    expect(routes).toEqual({ page: 'datacenter', api: 'datacenter' });
     await http.fetch('ZZ1234567XX', 1000);
-    expect([first.mock.calls.length, second.mock.calls.length]).toEqual([1, 1]);
-    expect(own.mock.calls.map(([url]) => String(url))).toEqual([PARCELSAPP_API, PARCELSAPP_API]);
-    expect(new URLSearchParams(String(own.mock.calls[0]![1]!.body)).get('pt')).toBe(ticket);
+    await http.fetch('ZZ1234567XX', 1000);
+    // The egress that waited longest reads the next lookup, and the lookup's own route sends nothing.
+    expect([urlsOf(first), urlsOf(second)]).toEqual([
+      [parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API, parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API], [parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]]);
+    expect(own).not.toHaveBeenCalled();
+    // The egress asks as the lookup's own route does: the page's ticket, the postcode, a browser's headers.
+    const [, init] = first.mock.calls[1]!;
+    const form = new URLSearchParams(String(init!.body));
+    expect([form.get('pt'), form.get('extra[zipcode]')]).toEqual([egressTicket, '01234']);
+    expect(new Headers(init!.headers).get('Sec-Fetch-Site')).toBe('same-origin');
+    // Another client of the process shares the egresses' turns.
+    await new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: first }, { id: 'dc-2', fetcher: second }]).fetch('ZZ1234567XX', 1000);
+    expect([first.mock.calls.length, second.mock.calls.length]).toEqual([4, 4]);
   });
 
-  it("leaves the page to the lookup's own route when an egress fails it, brings no ticket, or the API refuses its ticket", async () => {
+  it("asks on the lookup's own route with the egress's ticket when the API refuses the egress, and rests that egress", async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 1, 12) });
+    try {
+      // The answer, how long the egress rests after it, and whether the API refused the egress rather than failed.
+      for (const [refusal, restMs, refusedEgress] of [
+        [async () => Response.json({ error: 'NO_DATA' }), 6 * 3_600_000, true], [async () => Response.json({ error: 'IP_BLOCKED' }), 6 * 3_600_000, true],
+        [async () => new Response('', { status: 403 }), 6 * 3_600_000, true], [async () => new Response('', { status: 429 }), 6 * 3_600_000, true],
+        [async () => Response.json({ error: 'TICKET' }), 5 * 60_000, true], [async () => new Response('<html>Challenge</html>'), 5 * 60_000, false],
+        [() => Promise.reject(new TypeError('fetch failed')), 5 * 60_000, false],
+      ] as const) {
+        const own = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === PARCELSAPP_API ? Response.json({ states: [] }) : ticketPage('MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.own')));
+        const refused = egressOf(refusal), healthy = egressOf();
+        const http = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: refused }, { id: 'dc-2', fetcher: healthy }]);
+        const routes: Record<string, unknown> = {};
+        await expect(http.fetch('ZZ1234567XX', 1000, null, undefined, routes)).resolves.toEqual({ states: [] });
+        // The own route asks the API once, with the ticket the egress fetched, and opens no page.
+        expect(urlsOf(own)).toEqual([PARCELSAPP_API]);
+        expect(new URLSearchParams(String(own.mock.calls[0]![1]!.body)).get('pt')).toBe(egressTicket);
+        expect(routes).toMatchObject({ page: 'datacenter', api: 'default' });
+        expect(routes.egressRefused === true).toBe(refusedEgress);
+        // While it rests the other egress reads every lookup; then it is asked again.
+        for (let lookup = 0; lookup < 3; lookup += 1) await http.fetch('ZZ1234567XX', 1000);
+        expect([refused.mock.calls.length, healthy.mock.calls.length]).toEqual([2, 6]);
+        vi.setSystemTime(Date.now() + restMs - 1000);
+        await http.fetch('ZZ1234567XX', 1000);
+        expect(refused.mock.calls.length).toBe(2);
+        vi.setSystemTime(Date.now() + 2000);
+        await http.fetch('ZZ1234567XX', 1000);
+        expect(refused.mock.calls.length).toBe(4);
+      }
+      // With every egress resting, the lookup reads as without the pool.
+      const own = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === PARCELSAPP_API ? Response.json({ states: [] }) : ticketPage()));
+      const only = egressOf(async () => Response.json({ error: 'NO_DATA' }));
+      const http = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: only }]);
+      await http.fetch('ZZ1234567XX', 1000);
+      const routes = {};
+      await http.fetch('ZZ1234567XX', 1000, null, undefined, routes);
+      expect(routes).toEqual({ page: 'default', api: 'default' });
+      expect(urlsOf(own)).toEqual([PARCELSAPP_API, parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]);
+      expect(only).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('keeps each egress under the answers without data ParcelsApp allows an address, then lets it fetch pages only', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 1, 12) });
+    try {
+      const own = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ error: 'NO_DATA', carriers: ['Example Post'] }));
+      const missing = egressOf(async () => Response.json({ error: 'NO_DATA', carriers: ['Example Post'] }));
+      const http = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: missing }]);
+      // An answer without data is an answer, whichever address asked: it is not asked again.
+      for (let lookup = 0; lookup < PARCELSAPP_EGRESS_MISSES; lookup += 1) await expect(http.fetch('ZZ1234567XX', 1000)).resolves.toMatchObject({ error: 'NO_DATA' });
+      expect(own).not.toHaveBeenCalled();
+      expect(missing).toHaveBeenCalledTimes(2 * PARCELSAPP_EGRESS_MISSES);
+      // Its allowance spent, the egress still brings the page, and the lookup's own route asks the API with its ticket.
+      const routes = {};
+      await http.fetch('ZZ1234567XX', 1000, null, undefined, routes);
+      expect(routes).toEqual({ page: 'datacenter', api: 'default' });
+      expect(urlsOf(own)).toEqual([PARCELSAPP_API]);
+      expect(urlsOf(missing).filter(url => url === PARCELSAPP_API)).toHaveLength(PARCELSAPP_EGRESS_MISSES);
+      // An egress with allowance left goes first.
+      const fresh = egressOf();
+      const both = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: missing }, { id: 'dc-2', fetcher: fresh }]);
+      await both.fetch('ZZ1234567XX', 1000);
+      await both.fetch('ZZ1234567XX', 1000);
+      expect(fresh).toHaveBeenCalledTimes(4);
+      // Half an hour on, the egress asks the API again.
+      vi.setSystemTime(Date.now() + 30 * 60_000);
+      await http.fetch('ZZ1234567XX', 1000);
+      expect(urlsOf(missing).filter(url => url === PARCELSAPP_API)).toHaveLength(PARCELSAPP_EGRESS_MISSES + 1);
+      // Answers with a history spend none of it.
+      const answering = egressOf();
+      const answered = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: answering }]);
+      for (let lookup = 0; lookup < PARCELSAPP_EGRESS_MISSES + 5; lookup += 1) await answered.fetch('ZZ1234567XX', 1000);
+      expect(urlsOf(answering).filter(url => url === PARCELSAPP_API)).toHaveLength(PARCELSAPP_EGRESS_MISSES + 5);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("leaves the lookup to its own route when an egress fails the page or brings no ticket, or the API refuses its ticket there", async () => {
     const ticket = 'MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.ownroute';
-    const page = (body = `<script>window.parcelsTicket = "${ticket}";</script>`) => new Response(body, { headers: { 'Content-Type': 'text/html' } });
-    const urls = (fetcher: ReturnType<typeof vi.fn<typeof fetch>>) => fetcher.mock.calls.map(([url]) => String(url));
     for (const egressAnswer of [() => Promise.reject(new TypeError('fetch failed')), async () => new Response('', { status: 403 }),
-      async () => page('<html>Tracking</html>')]) {
-      const own = vi.fn<typeof fetch>().mockResolvedValueOnce(page()).mockResolvedValueOnce(Response.json({ states: [] }));
-      await new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: vi.fn<typeof fetch>().mockImplementation(egressAnswer) }]).fetch('ZZ1234567XX', 1000);
-      expect(urls(own)).toEqual([parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]);
+      async () => new Response('<html>Tracking</html>')]) {
+      const own = vi.fn<typeof fetch>().mockResolvedValueOnce(ticketPage(ticket)).mockResolvedValueOnce(Response.json({ states: [] }))
+        .mockResolvedValueOnce(ticketPage(ticket)).mockResolvedValueOnce(Response.json({ states: [] }));
+      const egress = vi.fn<typeof fetch>().mockImplementation(egressAnswer);
+      const http = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: egress }]);
+      const routes = {};
+      await http.fetch('ZZ1234567XX', 1000, null, undefined, routes);
+      expect(routes).toEqual({ page: 'default', api: 'default' });
+      expect(urlsOf(own)).toEqual([parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]);
       expect(new URLSearchParams(String(own.mock.calls[1]![1]!.body)).get('pt')).toBe(ticket);
+      // The egress rests after it, so the next lookup does not wait for it.
+      await http.fetch('ZZ1234567XX', 1000);
+      expect(egress).toHaveBeenCalledTimes(1);
     }
-    const own = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ error: 'NO_DATA' })).mockResolvedValueOnce(page())
+    // The API refuses the egress, then, on the lookup's own route, the ticket the egress fetched.
+    const own = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ error: 'NO_DATA' })).mockResolvedValueOnce(ticketPage(ticket))
       .mockResolvedValueOnce(Response.json({ states: [] }));
-    const egress = vi.fn<typeof fetch>().mockResolvedValueOnce(page('<script>window.parcelsTicket = "MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.refused";</script>'));
     const routes = {};
-    await expect(new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: egress }]).fetch('ZZ1234567XX', 1000, null, undefined, routes))
-      .resolves.toEqual({ states: [] });
-    expect(urls(own)).toEqual([PARCELSAPP_API, parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]);
+    await expect(new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: egressOf(async () => Response.json({ error: 'NO_DATA' })) }])
+      .fetch('ZZ1234567XX', 1000, null, undefined, routes)).resolves.toEqual({ states: [] });
+    expect(urlsOf(own)).toEqual([PARCELSAPP_API, parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]);
+    expect(new URLSearchParams(String(own.mock.calls[2]![1]!.body)).get('pt')).toBe(ticket);
     // The read says which routes it went through.
-    expect(routes).toEqual({ page: 'default', egressTicketRefused: true });
-    // A number ParcelsApp has no data for is an answer, whichever network fetched the ticket.
-    const answered = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ error: 'NO_DATA', carriers: ['Example Post'] }));
-    await expect(new ParcelsAppHttpClient(answered, [{ id: 'dc-1', fetcher: vi.fn<typeof fetch>().mockResolvedValueOnce(page()) }])
-      .fetch('ZZ1234567XX', 1000)).resolves.toMatchObject({ error: 'NO_DATA' });
-    expect(answered).toHaveBeenCalledTimes(1);
-    // A caller's abort is not left to the own route.
-    const controller = new AbortController();
-    const aborting = vi.fn<typeof fetch>().mockImplementation(async () => { controller.abort(); throw new DOMException('aborted', 'AbortError'); });
-    const untouched = vi.fn<typeof fetch>();
-    await expect(new ParcelsAppHttpClient(untouched, [{ id: 'dc-1', fetcher: aborting }]).fetch('ZZ1234567XX', 1000, null, controller.signal)).rejects.toThrow();
-    expect(untouched).not.toHaveBeenCalled();
+    expect(routes).toEqual({ page: 'default', api: 'default', egressRefused: true, egressTicketRefused: true });
+    // A caller's abort is not left to the own route, on the page or on the API.
+    for (const abortsOn of ['page', 'api']) {
+      const controller = new AbortController();
+      const aborting = vi.fn<typeof fetch>().mockImplementation(async (url) => {
+        if ((String(url) === PARCELSAPP_API) !== (abortsOn === 'api')) return ticketPage();
+        controller.abort();
+        throw new DOMException('aborted', 'AbortError');
+      });
+      const untouched = vi.fn<typeof fetch>();
+      await expect(new ParcelsAppHttpClient(untouched, [{ id: 'dc-1', fetcher: aborting }]).fetch('ZZ1234567XX', 1000, null, controller.signal)).rejects.toThrow();
+      expect(untouched).not.toHaveBeenCalled();
+    }
+    // A request the API holds to the lookup's cap through an egress ends the lookup: no time is left for another route.
+    const held = vi.fn<typeof fetch>().mockImplementation((url, init) => (String(url) === PARCELSAPP_API
+      ? new Promise<Response>((_, reject) => { init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason)); }) : Promise.resolve(ticketPage())));
+    const idle = vi.fn<typeof fetch>();
+    const heldRoutes = {};
+    await expect(new ParcelsAppHttpClient(idle, [{ id: 'dc-1', fetcher: held }]).fetch('ZZ1234567XX', 60, null, undefined, heldRoutes)).rejects.toThrow('unreachable');
+    expect(idle).not.toHaveBeenCalled();
+    expect(heldRoutes).toEqual({ page: 'datacenter', api: 'datacenter' });
   });
 
   it('rejects invalid input before reaching the network', async () => {
