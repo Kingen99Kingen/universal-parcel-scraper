@@ -325,6 +325,8 @@ describe('BYT tracking adapter', () => {
     }
     expect(statusMapAnswer({ carrier: 'byt', providerCode: 'ARRIVAL', description: 'Package received & scanned at warehouse' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: 'Shipment is in transit to next facility' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: 'Origin Post is Preparing Shipment -> '
       + 'We have received notice that the originating post is preparing to dispatch this mail piece.' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
