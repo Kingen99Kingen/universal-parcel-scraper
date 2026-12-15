@@ -305,5 +305,7 @@ describe('PTT status vocabulary', () => {
     expect(pttScanStage('Receive item at collection point for pick-up (Inb)')).toBe('ready_for_pickup');
     expect(statusMap.stage('7', 'teslim edildi')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'ptt', description: 'PTT İŞYERİNDE' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    // The item signed over to whoever carries it on to the next office.
+    expect(statusMapAnswer({ carrier: 'ptt', description: 'Zimmet Edildi' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });
