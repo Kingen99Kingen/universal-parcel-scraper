@@ -99,6 +99,12 @@ describe('Metropolitan Warehouse HTTP adapter', () => {
         ['2026-03-10T13:17:00', 'Pickup scheduled for 03/15/2026', null, '10', 'registered'],
         ['2026-03-08T01:21:00', 'Order registered', null, '1', 'registered'],
       ]);
+    // The crew at the address finding nobody to take the delivery, which then waits for a new appointment.
+    const missed = parseMetropolitanWarehouse(page('delivered', (rows) => [
+      { Event: 'Missed Delivery Appointment', ID: 8000099, EventID: 48, Date: '04/09/2026 10:55 AM', Location: 'Sampleville, ZZ' },
+      ...rows.filter((row) => row.EventID !== 54)]), DELIVERED);
+    expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
+      last_status_text: 'Missed Delivery Appointment' });
     // An unknown code with wording the shared rules know gets their stage.
     const worded = parseMetropolitanWarehouse(page('delivered', (rows) => [{ ...rows[8], Event: 'Out for delivery' }, ...rows.slice(9)]), DELIVERED);
     expect(worded).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: expect.stringMatching(/^wording:/) });

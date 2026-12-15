@@ -18,6 +18,8 @@ const EVENTS: Readonly<Record<string, Stage>> = {
   // Departed Delivery Hub: the truck leaving the hub that delivers, in the morning of the day the delivery is scheduled for.
   108: 'out_for_delivery',
   86: 'out_for_delivery', // Arrived at Delivery Location
+  // Missed Delivery Appointment: the crew at the address found nobody to take the delivery.
+  48: 'failed_attempt',
   54: 'delivered', // Delivery Completed, No Exceptions
 };
 
