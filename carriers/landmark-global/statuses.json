@@ -193,6 +193,14 @@
       "note": "Landmark hands the parcel to the destination's postal operator for the last mile, as a provider relayed it. Not a delivery."
     },
     {
+      "wording": "Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Landmark's notice that the destination's postal operator has the parcel, seen after that post's own scans: the hand-over for the last mile, with the delivery still to come."
+    },
+    {
       "wording": "Package scanned at carrier facility",
       "language": "en",
       "stage": "in_transit",

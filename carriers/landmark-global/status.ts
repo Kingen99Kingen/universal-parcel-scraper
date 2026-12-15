@@ -39,8 +39,10 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Parcel received at HUB', 'Received at Hermes hub',
     // Evri's depot handing the parcel to its courier, who confirms receipt before delivering.
     'Out For Delivery To Courier',
-    // The hand-over to the destination's postal operator for the last mile, which the shared rules read as a delivery.
+    // The hand-over to the destination's postal operator for the last mile, which the shared rules read as a delivery,
+    // and Landmark's own notice of it, whose delivery "in the coming days" is still to come.
     'Item deposited to local postal operator',
+    'Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days.',
     // A carrier's facility, seen after Landmark's processing, and a facility's arrival in bpost's words, between the
     // depot's departure and the outgoing scan.
     'Package scanned at carrier facility', 'Arrival at facilities',
