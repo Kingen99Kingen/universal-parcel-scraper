@@ -43,6 +43,11 @@ for the last mile. This folder covers the journey up to that handoff.
 - `delivered_at` is the time of the newest scan when that scan is a delivery.
 - Numbers are `SY` and eleven digits, `SY`, two letters and nine digits (`SYUS`, `SYGB`, `SYRM`,
   `SYAE` and others), or `SY`, three letters and eight digits. `SYMY` numbers seen in archives answer not found.
+  `UG`, nine digits and `MV`, which fail the postal check digit, are SunYou's too: its tracker holds
+  parcels under them. Detection suggests SunYou alone, and recognition makes the same lookup.
+- Parcels to Chile carry a Correos Chile item number, `SX`, nine digits and `CL`. Detection names
+  Correos Chile and lists SunYou among its `origins`, since SunYou's tracker follows such a parcel
+  from China to the Correos Chile office that holds it.
 
 ## Limitations
 

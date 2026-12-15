@@ -13,7 +13,7 @@
  */
 import { randomInt } from 'node:crypto';
 import { DateTime } from 'luxon';
-import { lookupBudget, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
@@ -252,5 +252,6 @@ export const adapter: AdapterFactory = (environment) => {
     // One keyless GET, and a second for the S10 number a number typed with a letter after it holds.
     steps: ['direct', 'serial'],
     track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context)),
   };
 };

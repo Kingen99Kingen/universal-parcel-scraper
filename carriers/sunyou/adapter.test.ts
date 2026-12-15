@@ -5,8 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CarrierResult } from '../../core/result/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
-import { isValidS10TrackingNumber } from '../../core/detection/index.js';
-import { fetchSunYou, parseSunYouTrackingResponse, SunYouTracker } from './adapter.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch, isValidS10TrackingNumber } from '../../core/detection/index.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter, fetchSunYou, parseSunYouTrackingResponse, SunYouTracker } from './adapter.js';
 import { statusMap } from './status.js';
 
 const folder = path.dirname(fileURLToPath(import.meta.url));
@@ -105,6 +107,34 @@ describe('SunYou numbers typed with a letter after an S10 number', () => {
       await expect(new SunYouTracker({ fetcher: once }).fetch(number)).rejects.toMatchObject({ kind: 'not_found' });
       expect(once, number).toHaveBeenCalledTimes(1);
     }
+  });
+});
+
+describe('SunYou layouts in detection and recognition', () => {
+  // Made-up numbers: UG, nine digits and MV fail the postal check digit; SX, nine digits and CL pass it.
+  const OWN = 'UG000000001MV';
+  const CHILE = 'SX000000005CL';
+  const answer = (has: boolean) => jsonpResponse({ data: [{ orderNo: OWN, displayStatus: has ? '1' : '0', has }] });
+
+  it('suggests SunYou alone for UG, nine digits and MV, and recognition asks it', async () => {
+    expect(isValidS10TrackingNumber(OWN)).toBe(false);
+    expect(detectCarrierMatch(OWN)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['sunyou'] });
+    expect(recognitionAskedCarriers(OWN)).toEqual(['sunyou']);
+    for (const near of ['UG00000001MV', 'UG0000000001MV', 'UA000000001MV', 'UG000000001MX', 'XUG000000001MV']) {
+      expect(detectCarrierMatch(near).candidates ?? [], near).not.toContain('sunyou');
+    }
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(answer(true)).mockResolvedValueOnce(answer(false));
+    const made = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(made.recognize!(OWN)).resolves.toMatchObject({ known: true });
+    await expect(made.recognize!(OWN)).resolves.toMatchObject({ known: false });
+  });
+
+  it('keeps Correos Chile for its item numbers to Chile and lists SunYou as their origin', () => {
+    expect(detectCarrierMatch(CHILE)).toMatchObject({ carrier: 'correos-chile', confidence: 'high', candidates: ['correos-chile'], origins: ['sunyou'] });
+    expect(detectCarrierMatch('SX000000005AR').origins).toBeUndefined();
+    expect(detectCarrierMatch('RX000000005CL').origins).toBeUndefined();
+    // A check digit that fails is no Correos Chile number, and no SunYou one either.
+    expect(detectCarrierMatch('SX000000006CL').candidates ?? []).not.toContain('sunyou');
   });
 });
 

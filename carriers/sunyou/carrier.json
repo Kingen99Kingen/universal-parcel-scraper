@@ -21,7 +21,10 @@
     "steps": [
       "direct",
       "serial"
-    ]
+    ],
+    "recognition": {
+      "rank": 305
+    }
   },
   "capabilities": [
     "history",
@@ -78,6 +81,17 @@
       "id": "sunyou-4",
       "pattern": "^SY[A-Z]{3}\\d{8}$",
       "confidence": "high"
+    },
+    {
+      "id": "sunyou-5",
+      "pattern": "^UG\\d{9}MV$",
+      "confidence": "low"
+    },
+    {
+      "id": "sunyou-6",
+      "pattern": "^SX\\d{9}CL$",
+      "confidence": "low",
+      "checksum": "s10"
     }
   ]
 }

@@ -454,7 +454,8 @@
     "timezone": "UTC",
     "tracking": {
       "mode": "automatic",
-      "adapter": "sunyou"
+      "adapter": "sunyou",
+      "recognitionRank": 305
     },
     "canaryUrl": "https://sypost.net/",
     "trackingUrlTemplate": "https://sypost.net/search?orderNo={trackingNumber}",
@@ -486,6 +487,15 @@
       {
         "pattern": "^SY[A-Z]{3}\\d{8}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^UG\\d{9}MV$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^SX\\d{9}CL$",
+        "confidence": "low",
+        "checksum": "s10"
       }
     ]
   },

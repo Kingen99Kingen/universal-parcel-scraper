@@ -129101,6 +129101,14 @@
     ]
   },
   {
+    "input": "SX000000014CL",
+    "carrier": "correos-chile",
+    "confidence": "high",
+    "candidates": [
+      "correos-chile"
+    ]
+  },
+  {
     "input": "SX446838689IE",
     "carrier": "an-post",
     "confidence": "high",
@@ -131181,6 +131189,17 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "UG000000001MV",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "sunyou"
+    ],
+    "asked": [
+      "sunyou"
+    ]
   },
   {
     "input": "UH015319935DO",

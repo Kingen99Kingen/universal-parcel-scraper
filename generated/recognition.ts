@@ -540,6 +540,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "straightship": 764,
   "suhu": 721,
   "sunson": 47,
+  "sunyou": 305,
   "surat-kargo": 784,
   "sutongst": 96,
   "swiss-post-cargo": 550,
