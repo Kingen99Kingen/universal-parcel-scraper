@@ -22316,7 +22316,8 @@
     "timezone": "Africa/Johannesburg",
     "tracking": {
       "mode": "automatic",
-      "adapter": "bob-go"
+      "adapter": "bob-go",
+      "recognitionRank": 666
     },
     "canaryUrl": "https://track.bobgo.co.za/",
     "trackingUrlTemplate": "https://track.bobgo.co.za/{trackingNumber}",
@@ -22330,7 +22331,12 @@
         "path": "^/([A-Za-z0-9]{6,30})/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^BOB[A-Z][A-Z0-9]{6,7}$",
+        "confidence": "low"
+      }
+    ]
   },
   "bocheng-cross-border": {
     "displayName": "Bocheng Cross-border",

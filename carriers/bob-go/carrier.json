@@ -20,7 +20,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 666
+    }
   },
   "capabilities": [
     "history",
@@ -75,5 +78,11 @@
       "path": "^/([A-Za-z0-9]{6,30})/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "bob-go-1",
+      "pattern": "^BOB[A-Z][A-Z0-9]{6,7}$",
+      "confidence": "low"
+    }
+  ]
 }

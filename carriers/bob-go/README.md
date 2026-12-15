@@ -38,8 +38,11 @@ reference. Tracked through the service behind that tracker.
 ## Numbers
 
 The one public reference is `UA` and six capitals or digits. No rule claims it, so recognition
-never asks Bob Go and a lookup reaches it when the carrier is chosen. The adapter takes six to
-thirty capitals or digits.
+never asks Bob Go for it and a lookup reaches it when the carrier is chosen. References that
+open with `BOB`, a letter and six or seven capitals or digits are Bob Go's as well: readers
+tracked them as RAM's or Fastway's parcels, and Bob Go's tracker answered each one asked,
+among them one Fastway's own tracker did not know. `bob-go-1` offers Bob Go for them with low confidence, so
+recognition asks its tracker. The adapter takes six to thirty capitals or digits.
 
 ## Links
 

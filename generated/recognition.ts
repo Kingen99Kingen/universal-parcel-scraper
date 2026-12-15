@@ -65,6 +65,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "blue-dart": 599,
   "blue-express": 971,
   "blueex": 747,
+  "bob-go": 666,
   "bombino": 836,
   "bosta": 951,
   "box-now": 250,
