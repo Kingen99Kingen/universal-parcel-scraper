@@ -23,7 +23,7 @@ export function sxwStage(_code: string | null, wording: string): Stage | undefin
 // with where it left the parcel and its support contact, which the platform can cut short, and the line's processing
 // centre before the flight, its place in brackets or after the step ("… (Hong Kong)", "… shipment Hong Kong"),
 // InPost's driver's round with the hours it is due between, the origin port's receipt with its flight's schedule, and
-// J&T Express Australia's round with its customer service number.
+// J&T Express Australia's round and delivery with its customer service number.
 const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^your parcel is with one of our drivers for delivery \(due between \d{1,2}:\d{2} ?- ?\d{1,2}:\d{2}\)$/,
     'your parcel is with one of our drivers for delivery (due between … - …)'],
@@ -43,6 +43,8 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
   // J&T Express Australia's round with its customer service line, whose number the platform can leave out.
   [/^your parcel is out for delivery\. if you have any questions, please call customer service: ?(?:\d[\d -]*\d)?, thank you for your patience\.?$/,
     'your parcel is out for delivery. if you have any questions, please call customer service: …, thank you for your patience.'],
+  [/^your parcel has been delivered\. ?if you have any questions, ?please call customer service: ?(?:\d[\d -]*\d)?\. ?we look forward to serving you again\.?$/,
+    'your parcel has been delivered.if you have any questions,please call customer service:…. we look forward to serving you again.'],
 ];
 
 // A last-mile partner's site in brackets, as the platform copies iMile's "【iMile … DC Center】Received." or J&T

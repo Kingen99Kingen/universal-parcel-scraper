@@ -97,6 +97,20 @@ it("reads J&T Express Australia's round with its customer service line as out fo
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Scheduled for delivery' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
 });
 
+it("reads J&T Express Australia's delivery with its customer service line as delivered, with its number or without", () => {
+  for (const description of ['Your parcel has been delivered.If you have any questions,please call customer service:. We look forward to serving you again.',
+    'Your parcel has been delivered.If you have any questions,please call customer service:0000 000 000. We look forward to serving you again.']) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'delivered' });
+  }
+});
+
+it("reads New Zealand Post's depot and PostNord's transport as transit, and New Zealand Post's courier with the parcel as out for delivery", () => {
+  for (const [description, stage] of [['Your parcel has been processed', 'in_transit'], ['The shipment item is under transportation.', 'in_transit'],
+    ['Your item is with our courier for delivery. It should be with you today', 'out_for_delivery']] as const) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+  }
+});
+
 it("leaves Australia Post's record of a customer's enquiry unstaged, on purpose", () => {
   expect(statusMap.stage(null, normalizeStatusWording('Customer enquiry lodged'))).toBeUndefined();
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Customer enquiry lodged' })).toMatchObject({ kind: 'intentional_gap' });
