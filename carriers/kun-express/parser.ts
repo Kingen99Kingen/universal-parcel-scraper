@@ -9,6 +9,8 @@ export const KUN_EXPRESS_ORIGIN = 'http://1.117.249.36:8082';
 // USPS's explanation of a row, which the tracker copies after an arrow. It repeats the
 // place, and on a delivery the recipient's town and ZIP code.
 const EXPLANATION = /\s+->(?:\s[\s\S]*)?$/u;
+// The explanation itself, after the arrow.
+const EXPLAINED = /->\s+([\s\S]+)$/u;
 // A ZIP code ending a place, with or without its four-digit add-on.
 const ZIP = /\s+\d{5}(?:-\d{4})?$/u;
 
@@ -16,12 +18,16 @@ const ZIP = /\s+\d{5}(?:-\d{4})?$/u;
  * A row copied from USPS can lead with its place and end with USPS's
  * explanation after an arrow. Both are cut, and the place's commas are spaced
  * one way, so the copies of one scan read alike. The place's ZIP code is dropped.
+ * A row copied without USPS's status before the arrow (", -> Your item could
+ * not be delivered …") reads as its explanation, the only words it has.
  */
 export function splitKunExpressRow(content: string, location: string): { content: string; location: string } {
   const parts = location.split(',').map((part) => part.trim()).filter(Boolean);
   const text = content.replace(EXPLANATION, '').trim();
   const lead = parts.length ? new RegExp(`^${parts.map(escapeRegExp).join('\\s*,\\s*')}\\s*,\\s*`, 'u') : null;
-  return { content: lead ? text.replace(lead, '') : text, location: parts.join(', ').replace(ZIP, '') };
+  const status = lead ? text.replace(lead, '') : text;
+  const wording = /\p{L}/u.test(status) ? status : EXPLAINED.exec(content)?.[1]?.trim() ?? status;
+  return { content: wording, location: parts.join(', ').replace(ZIP, '') };
 }
 
 /**

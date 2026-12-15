@@ -47,12 +47,12 @@ describe('Kun Express tracking adapter', () => {
   it('reads its own rows on Beijing time and the USPS rows it copies as wall clocks, each once, without the parties', () => {
     const result = parseKunExpressTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
-      status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', last_status_text: 'Delivered, In/At Mailbox',
+      status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered, In/At Mailbox',
       last_update: null, last_update_local: '2026-03-10T11:55:00', service_name: 'KUN US Line', destination_country: 'US',
     });
     expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
-      ['2026-03-10T11:55:00', 'Delivered, In/At Mailbox', 'SAMPLETOWN, NY', undefined, 'delivered', 'wording:language'],
+      ['2026-03-10T11:55:00', 'Delivered, In/At Mailbox', 'SAMPLETOWN, NY', undefined, 'delivered', 'carrier_map'],
       ['2026-03-10T08:30:00', 'Out for Delivery', 'SAMPLETOWN, NY', undefined, 'out_for_delivery', 'carrier_map'],
       ['2026-03-09', 'In Transit to Next Facility', undefined, undefined, 'in_transit', 'wording:language'],
       ['2026-03-08T21:07:00', 'Arrived at USPS Regional Facility', 'EXAMPLE NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
@@ -107,6 +107,20 @@ describe('Kun Express tracking adapter', () => {
     expect(splitKunExpressRow('U.S. Postal Service, The goods are in transit', 'JFK'))
       .toEqual({ content: 'U.S. Postal Service, The goods are in transit', location: 'JFK' });
     expect(splitKunExpressRow('', 'KUN Warehouse')).toEqual({ content: '', location: 'KUN Warehouse' });
+    // A row copied without USPS's status reads as its explanation, with its place or without.
+    const explanation = 'Your item could not be delivered or returned to sender. As of 9:00 am on March 9, 2026, it is being forwarded to the USPS Mail Recovery Center where it will be processed. Please initiate a missing mail search on your item.';
+    expect(splitKunExpressRow(`, -> ${explanation}`, 'US')).toEqual({ content: explanation, location: 'US' });
+    expect(splitKunExpressRow(`SAMPLETOWN, NY 00001, -> ${explanation}`, 'SAMPLETOWN, NY 00001')).toEqual({ content: explanation, location: 'SAMPLETOWN, NY' });
+  });
+
+  it('reads USPS’s explanation of a row copied without its status, the item sent to the Mail Recovery Center, as an exception', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const explanation = 'Your item could not be delivered or returned to sender. As of 9:00 am on March 9, 2026, it is being forwarded to the USPS Mail Recovery Center where it will be processed. Please initiate a missing mail search on your item.';
+    record.trackDetails.unshift({ ...record.trackDetails[5], track_id: '2000098', track_date: '2026-03-09 09:00:00', track_createdate: '2026-03-09 09:00:00',
+      track_location: 'US', track_content: `, -> ${explanation}` });
+    const event = parseKunExpressTrack(payload, NUMBER, READ_AT)!.events!.find((scan) => scan.local_time === '2026-03-09T09:00:00');
+    expect(event).toMatchObject({ description: explanation, location: 'US', stage: 'exception', stage_source: 'carrier_map' });
   });
 
   it('takes a wording that ends with another after a comma as that scan again, at one clock and place only', () => {
@@ -135,7 +149,9 @@ describe('Kun Express tracking adapter', () => {
   });
 
   it('maps every wording it lists by wording alone, and the app reads the map', () => {
-    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
+    // The country's code alone, a copied row whose status and explanation earlier releases cut, keeps the stage it had.
+    expect(statusMapAnswer({ carrier: 'kun-express', providerCode: null, description: 'US' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'kun-express', providerCode: 'ARRIVAL', description: 'Arrived at the receiving point' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     // The warehouse's departure, followed by its place.

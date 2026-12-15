@@ -2,7 +2,12 @@ import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+const WORDINGS = new Map<string, Stage>(statuses.entries.filter((entry) => entry.stage)
+  .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+
+// USPS's explanation of a row copied without its status, which names the time: "Your item could not be delivered or
+// returned to sender. As of … it is being forwarded to the USPS Mail Recovery Center …".
+const MAIL_RECOVERY = /^your item could not be delivered or returned to sender\b.*\bforwarded to the usps mail recovery center\b/;
 
 /**
  * The stage Kun Express's map gives one of its own rows, by its `normalizeStatusWording`
@@ -12,7 +17,10 @@ const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normali
  * are left to the shared wording rules.
  */
 export function kunExpressStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(wording) ?? (wording.startsWith('货物离开') ? 'in_transit' : undefined);
+  return WORDINGS.get(wording) ?? (wording.startsWith('货物离开') ? 'in_transit' : MAIL_RECOVERY.test(wording) ? 'exception' : undefined);
 }
 
-export const statusMap: CarrierStatusMap = { stage: kunExpressStage, gaps: [] };
+// Rows the map lists without a stage: a copied row left with its place alone.
+const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
+
+export const statusMap: CarrierStatusMap = { stage: kunExpressStage, gaps: GAPS };
