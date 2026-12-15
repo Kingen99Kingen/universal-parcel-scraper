@@ -148,6 +148,11 @@
       "confidence": "low"
     },
     {
+      "id": "dhl-ecommerce-asia-shipment-id",
+      "pattern": "^[A-Z]{5}\\d{26}$",
+      "confidence": "low"
+    },
+    {
       "id": "dhl-ecommerce-9",
       "pattern": "^EEUS\\d{9}[A-Z]{2}\\d$",
       "confidence": "low"

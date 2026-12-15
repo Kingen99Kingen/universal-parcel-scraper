@@ -107,6 +107,11 @@ S10 numbers starting `UU` and ending `DE` are a low suggestion too. The `U` rang
 letter-post items with goods and no customer tracking, and Deutsche Post's offices abroad,
 such as DHL eCommerce's in Chicago, issue them under `DE`, so the series is not DHL
 eCommerce's alone. Detection keeps the postal answer, and recognition asks Webtrack first.
+DHL eCommerce Asia's shipment id is a low suggestion too: five capitals, the first two a country's code,
+then twenty-six digits. A shop's email prints it as the tracking number and DHL eCommerce's own email as
+the Shipment Id. Its prefix is the one DHL gives the shipper's account
+([API credentials](https://support.aftership.com/en/shipping/articles/15380685-dhl-ecommerce-asia-api-credentials)),
+and no other carrier's rule fits the shape.
 
 Webtrack has regional coverage. The global route needs local Chromium because
 UTAPI challenges direct requests; the page passes the challenge and repeats the

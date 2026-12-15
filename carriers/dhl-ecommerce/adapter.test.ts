@@ -4,6 +4,8 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { UpstreamHttpError } from '../../core/transport/index.js';
 import { IndeterminateError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import * as trackingBrowser from '../../core/transport/browser.js';
+import { detectCarrierMatch, keywordNumberMatchInText } from '../../core/detection/index.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { stageFor } from './status.js';
 import { uspsStage } from '../usps/status.js';
 import {
@@ -731,5 +733,28 @@ describe('DHL eCommerce USPS routing barcodes', () => {
     }
     expect(fetcher).not.toHaveBeenCalled();
     expect(browser).not.toHaveBeenCalled();
+  });
+});
+
+describe('DHL eCommerce Asia shipment ids', () => {
+  // Five capitals, the first two a country's code, then twenty-six digits: the id a shop's email prints for a
+  // DHL eCommerce Asia parcel, and DHL eCommerce's own email calls the Shipment Id.
+  const SHIPMENT_ID = `MYQZX${'9'.repeat(24)}01`;
+
+  it('suggests DHL eCommerce alone, asks it in recognition and names it when a label does', () => {
+    expect(detectCarrierMatch(SHIPMENT_ID)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhl-ecommerce'] });
+    expect(recognitionAskedCarriers(SHIPMENT_ID, {})).toEqual(['dhl-ecommerce']);
+    expect(keywordNumberMatchInText(`Tracking number: ${SHIPMENT_ID}\nCarrier: DHL eCommerce Asia`))
+      .toMatchObject({ trackingNumber: SHIPMENT_ID, confidence: 'low', candidates: ['dhl-ecommerce'] });
+    expect(keywordNumberMatchInText(`Shipment Id: ${SHIPMENT_ID}`)).toMatchObject({ trackingNumber: SHIPMENT_ID, candidates: ['dhl-ecommerce'] });
+    expect(keywordNumberMatchInText(`DHL eCommerce tracking number: ${SHIPMENT_ID}`))
+      .toMatchObject({ trackingNumber: SHIPMENT_ID, carrier: 'dhl-ecommerce', confidence: 'high' });
+    expect(normalizeDHLEcommerceNumber(SHIPMENT_ID)).toBe(SHIPMENT_ID);
+  });
+
+  it('leaves other lengths and layouts alone', () => {
+    for (const number of [`MYQZ${'9'.repeat(25)}01`, `MYQZX${'9'.repeat(25)}01`, `MYQZX${'9'.repeat(23)}01`, `MY0ZX${'9'.repeat(24)}01`]) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('dhl-ecommerce');
+    }
   });
 });

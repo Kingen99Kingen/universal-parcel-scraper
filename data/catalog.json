@@ -925,6 +925,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^[A-Z]{5}\\d{26}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^EEUS\\d{9}[A-Z]{2}\\d$",
         "confidence": "low"
       },
