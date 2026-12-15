@@ -549,6 +549,37 @@ describe('ParcelsApp YTO scans', () => {
     }
   });
 
+  it("reads ZTO International's lines on a parcel to Hong Kong by the steps its tracker files them under, in ParcelsApp's English", () => {
+    const states = [
+      { date: '2026-11-21T12:30:00Z', status: 'Self-pickup shelf', carrier: 0 },
+      { date: '2026-11-21T10:15:00Z', status: 'Out for delivery', carrier: 0 },
+      { date: '2026-11-21T05:00:00Z', status: 'Arrived at distribution center', carrier: 0 },
+      { date: '2026-11-21T03:00:00Z', status: 'The package has been shipped', carrier: 0 },
+      { date: '2026-11-21T01:30:00Z', status: 'Your package has been received', carrier: 0 },
+      { date: '2026-11-20T17:00:00Z', status: 'Arrival', carrier: 0 },
+      { date: '2026-11-20T11:00:00Z', status: 'Pre-order notification', carrier: 0 },
+    ];
+    const result = parseParcelsAppResponse({ carriers: ['ZTO International'], states }, number, identity());
+    // The parcel waits on a pickup point's shelf, two hours after the round: ZTO International's own tracker words it 自提上架.
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', discovered_carrier: 'zto-international' });
+    expect(result.events?.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      ['Self-pickup shelf', 'ready_for_pickup', 'carrier_map'],
+      ['Out for delivery', 'out_for_delivery', expect.any(String)],
+      ['Arrived at distribution center', 'in_transit', expect.any(String)],
+      ['The package has been shipped', 'in_transit', 'carrier_map'],
+      ['Your package has been received', 'accepted', 'carrier_map'],
+      ['Arrival', 'in_transit', expect.any(String)],
+      ['Pre-order notification', 'registered', 'carrier_map'],
+    ]);
+    // ZTO International dates its scans on Shanghai's clock.
+    expect(result.events?.[0]).toMatchObject({ time: '2026-11-21T04:30:00.000Z', time_zone: 'Asia/Shanghai' });
+    // The rendered page names the carrier under each line; another carrier's same words take no stage from ZTO's.
+    const page = parseParcelsAppHtml(rendered(carrierRow('21 Nov 2026', '12:30', 'Self-pickup shelf', 'ZTO International')), number, null);
+    expect(page.events?.[0]).toMatchObject({ stage: 'ready_for_pickup', stage_source: 'carrier_map' });
+    const other = parseParcelsAppResponse({ carriers: ['Example Express'], states: states.slice(0, 1) }, number, identity());
+    expect(other.events?.[0]?.stage_source).not.toBe('carrier_map');
+  });
+
   it("drops the flight a forwarder books on a GOFO parcel's Chinese leg, which is still to come", () => {
     const result = parseParcelsAppResponse({ carriers: ['GOFO'], originCode: 'CN', destinationCode: 'US', states: [
       { date: '2026-11-04T10:16:00Z', status: 'The flight has departed / Package in transit to destination country', carrier: 0 },

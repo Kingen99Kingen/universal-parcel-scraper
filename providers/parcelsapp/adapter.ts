@@ -2957,6 +2957,26 @@ function airportHandOver(carrier: string | undefined, status: string, location: 
 }
 
 /**
+ * ZTO International's lines on a consolidated parcel to Hong Kong that the shared rules leave open, in Chinese as its
+ * own tracker writes them and in ParcelsApp's English: the order filed before the warehouse has the parcel (预报下单,
+ * code 30), the warehouse receiving it (您的包裹已入库, 150) and sending it out (包裹已出库, 190), and the parcel put
+ * on a pickup point's shelf for the recipient two hours after the round (自提上架, 173). Each takes the stage of the
+ * step its tracker's code names, and keeps ParcelsApp's words.
+ */
+const ZTO_INTERNATIONAL_LINES: ReadonlyMap<string, CarrierScan['stage']> = new Map([
+  ['pre-order notification', 'registered'], ['预报下单', 'registered'],
+  ['your package has been received', 'accepted'], ['您的包裹已入库', 'accepted'],
+  ['the package has been shipped', 'in_transit'], ['包裹已出库', 'in_transit'],
+  ['self-pickup shelf', 'ready_for_pickup'], ['自提上架', 'ready_for_pickup'],
+]);
+
+function ztoInternationalLine(carrier: string | undefined, status: string): CarrierScan | undefined {
+  const stage = carrier === 'zto-international'
+    ? ZTO_INTERNATIONAL_LINES.get(status.replace(/\s+/g, ' ').trim().replace(/[.。!]+$/u, '').toLowerCase()) : undefined;
+  return stage ? { stage, wording: status } : undefined;
+}
+
+/**
  * The dates among a reply's that stand for none: 1 January at 00:00, more
  * than PLACEHOLDER_LEAD_DAYS before every other dated scan. ParcelsApp relays
  * the steps of DPD's progress bar and gives that date to those DPD leaves
@@ -3193,7 +3213,7 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
     const state = readState(payload, raw, status, timezone, number, inNorthAmerica, destination, origin, distrustedAt(raw.date), filed);
     const carrier = typeof state.name === 'string' ? carrierIdFromName(state.name) : undefined;
     if (carrierEstimate(carrier, status)) continue;
-    const scan = carrierScan(carrier, status) ?? airportHandOver(carrier, status, state.location, destination);
+    const scan = carrierScan(carrier, status) ?? airportHandOver(carrier, status, state.location, destination) ?? ztoInternationalLine(carrier, status);
     entries.push({ ...state, raw, scan, wording: scan?.wording ?? status });
   }
   if (destination === 'US') dropDhlinkCopies(entries);
@@ -3431,7 +3451,7 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
       description, timezone, numberOf(trackingNumber), false, replyDestination({}, numberOf(trackingNumber)), null, NO_CODES, filed);
     const carrier = name ? carrierIdFromName(name) : undefined;
     if (carrierEstimate(carrier, description)) return;
-    const scan = carrierScan(carrier, description);
+    const scan = carrierScan(carrier, description) ?? ztoInternationalLine(carrier, description);
     rows.push({ name, description, state, scan });
   });
   // A placeholder date is counted, as in the JSON reply.

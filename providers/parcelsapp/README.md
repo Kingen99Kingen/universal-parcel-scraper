@@ -1011,6 +1011,13 @@ Node alone is enough. The browser step exists for future protocol changes.
 - MailAmericas' hand-overs in the destination country read as in transit in English and
   in Spanish ("Entregado por Aerolínea", "Entregado a Distribuidor"); only its finished
   process is the delivery.
+- ZTO International's lines on a consolidated parcel to Hong Kong come in ParcelsApp's English
+  for its tracker's Chinese, words the shared rules leave open. Each takes the stage of the
+  step its tracker files the line under, and keeps ParcelsApp's
+  words: "Pre-order notification" (预报下单) is the order, "Your package has been received"
+  (您的包裹已入库) and "The package has been shipped" (包裹已出库) the warehouse taking the parcel in
+  and sending it out, and "Self-pickup shelf" (自提上架), two hours after the round, the parcel
+  waiting at a pickup point.
 - Cross-border replies stay uncertain: scans can be filed under the wrong operator (an
   India-to-France parcel listed La Poste scans under India Post).
 - Notices are skipped, not events: `require_fields` rows, postcode, sign-in and
