@@ -497,6 +497,19 @@ describe('HuaHan status map', () => {
       'Votre Colissimo est en cours de traitement sur le site de tri local.']) {
       expect(huahanStage('IA', description), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
+    // La Poste's scans of a letter-post item, relayed without their apostrophes, read as La Poste reads them: its own delay
+    // is no attempt at the door, the notice left by the postman is one.
+    for (const [code, description, stage] of [
+      ['IA', 'Votre envoi vient darriver en France.', 'in_transit'],
+      ['IA', 'Votre envoi est en transit sur nos plateformes logistiques.', 'in_transit'],
+      [null, 'Votre envoi est en cours de traitement sur le site de tri local.', 'in_transit'],
+      ['CA', 'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
+      [null, 'Votre envoi na pas pu être distribué ce jour en raison dune situation indépendante de notre volonté. Il sera remis en distribution au plus tôt.', 'in_transit'],
+      [null, 'Votre envoi na pas pu être distribué ce jour. Un avis de passage a été déposé par le facteur dans votre boîte aux lettres.', 'failed_attempt'],
+    ] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
+      expect(huahanStage(code ?? '', description), description).toEqual({ stage, source: 'carrier_map' });
+    }
     // DPD's depot scans under CA are read by their words, like IA's.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'CA', description: 'In Transit, Scanned By DPD At parcel delivery centre.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

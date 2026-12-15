@@ -177,6 +177,16 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // copy of the scan.
   ['votre colis est en transit sur nos plateformes logistiques.', 'in_transit'],
   ['votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit'],
+  // La Poste's own scans of a letter-post item ("Votre envoi"), relayed without their apostrophes, each beside La Poste's
+  // copy and read as La Poste reads it: its arrival in France and its logistics platforms, under IA; its local sorting
+  // site; its delivery site sorting it into the round, under CA (MD1); La Poste's own delay, which brings the round back
+  // as soon as it can, not an attempt at the door (PB1); and the postman's notice left after a missed delivery (MD3).
+  ['votre envoi vient darriver en france.', 'in_transit'],
+  ['votre envoi est en transit sur nos plateformes logistiques.', 'in_transit'],
+  ['votre envoi est en cours de traitement sur le site de tri local.', 'in_transit'],
+  ['votre envoi est sur son site de distribution. nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
+  ['votre envoi na pas pu être distribué ce jour en raison dune situation indépendante de notre volonté. il sera remis en distribution au plus tôt.', 'in_transit'],
+  ['votre envoi na pas pu être distribué ce jour. un avis de passage a été déposé par le facteur dans votre boîte aux lettres.', 'failed_attempt'],
   // The last mile planning the parcel on a courier's round, relayed without a code before the courier takes it out, in DHL
   // eCommerce's words, which its own map reads as transit.
   ['delivery planned in the route of the courier', 'in_transit'],
