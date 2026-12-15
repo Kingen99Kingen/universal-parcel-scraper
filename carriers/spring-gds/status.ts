@@ -134,6 +134,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // Observation code X07: sorted in the destination country, days after the arrival there (X02).
   ['shipment sorted in country of destination', 'in_transit'],
   ["your parcel's at a sorting centre in the destination country", 'in_transit'],
+  // Observation code X52: hours after that sorting (X07), waiting there for the destination's rounds.
+  ['your parcel is awaiting delivery in the destination country', 'in_transit'],
   ['your shipment is on its way to the recipient', 'out_for_delivery'],
   ["we missed you; we'll try again", 'failed_attempt'],
   // Observation code Y01: the round ended without a delivery, the address being wrong.
