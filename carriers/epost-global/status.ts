@@ -141,6 +141,9 @@ const OSM_CODE = /^OSM\d{2}$/;
 const MAILAMERICAS_CODE = /^(?:OC|WH|HB|TD|AR|AD|WI|RC|LM|DV|PF|RT)-\d{1,2}$/;
 // MailAmericas' label for its leg, relayed when ePost Global ships the parcel to it: data, not a scan.
 const MAILAMERICAS_LABEL = 'OC-1';
+// MailAmericas' checks of the buyer's details, such as SM-2 "Incorrect CUIL", and its notices, relayed under its codes:
+// the parcel moves on whatever they say, as MailAmericas' own map reads them.
+const MAILAMERICAS_NOTICE = /^(?:SM|AV)-\d{1,2}$/;
 
 // ePost Global's own rows: its data, label, processing centers and handover. Every other row is a partner's.
 const OWN = new Set(['data received', 'shipment in transit to the epost global processing center', 'parcel received and processing',
@@ -204,10 +207,15 @@ const NOTICES: ReadonlyMap<string, string> = new Map([
 ]);
 
 const LABEL_NOTE = "MailAmericas' label for its leg, relayed when ePost Global ships the parcel to it: data, not a scan, so it keeps the stage of the row before it.";
+const CHECK_NOTE = "MailAmericas' check of the buyer's details or its notice, relayed under its code: the parcel moves on whatever it says, so it keeps the stage of the row before it.";
+
+/** The note for a relayed MailAmericas row that moves nothing, by its code. */
+const mailamericasNote = (code: string | null): string | undefined => (code === MAILAMERICAS_LABEL ? LABEL_NOTE
+  : code && MAILAMERICAS_NOTICE.test(code) ? CHECK_NOTE : undefined);
 
 /** A partner's record that moves nothing: it keeps the stage of the row before it and names no place. */
 export function epostGlobalNotice(wording: string, code = ''): boolean {
-  return code === MAILAMERICAS_LABEL || NOTICES.has(normalizeStatusWording(wording));
+  return mailamericasNote(code) !== undefined || NOTICES.has(normalizeStatusWording(wording));
 }
 
 /** A scan at one of ePost Global's processing centers. */
@@ -228,10 +236,11 @@ export function epostGlobalStage(wording: string, code = ''): ClassifiedWording 
 
 /**
  * Codes are shared with the partners' own, so only OSM Worldwide's, MailAmericas' and the wording are read. A
- * partner's notice keeps the stage before it with its code (USPS's MA, MailAmericas' OC-1) or without one.
+ * partner's notice keeps the stage before it with its code (USPS's MA, MailAmericas' OC-1 and its checks of the
+ * buyer's details) or without one.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => epostGlobalScanStage(wording, code ?? ''),
   gaps: [...[...NOTICES].map(([wording, note]) => ({ wording, note })), { code: MAILAMERICAS_LABEL, note: LABEL_NOTE }],
-  gapNote: (code, wording) => (code === MAILAMERICAS_LABEL ? LABEL_NOTE : NOTICES.get(wording)),
+  gapNote: (code, wording) => mailamericasNote(code) ?? NOTICES.get(wording),
 };

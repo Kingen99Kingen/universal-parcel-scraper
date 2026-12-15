@@ -222,6 +222,25 @@ describe('ePost Global HTTP adapter', () => {
     expect(result).toMatchObject({ current_stage: 'failed_attempt' });
   });
 
+  it("keeps MailAmericas' check of the buyer's details, relayed under its code, on the stage before it", () => {
+    const row = (ECode: string, Event: string, EventDT: string, Loc = '') => ({ ECode, Event, EventDT, Loc });
+    const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
+      details.Events.splice(0, 0,
+        row('TD-1', 'In transit to destination country - In transit to the airport.', '2026-07-15T09:00:00'),
+        row('SM-2', 'Incorrect CUIL', '2026-07-14T00:01:00', 'Sampleton'),
+        row('OC-1', 'Order created - Label generated.', '2026-07-14T00:00:00'));
+    }), ROYAL);
+    const before = result.events![3]!.stage;
+    expect(result.events!.slice(0, 3).map((event) => [event.provider_code, event.stage, event.stage_source, event.location ?? null])).toEqual([
+      ['TD-1', 'in_transit', 'carrier_map', null], ['SM-2', before, 'none', null], ['OC-1', before, 'none', null]]);
+    for (const code of ['SM-2', 'SM-7', 'AV-1']) {
+      expect(statusMapAnswer({ carrier: 'epost-global', providerCode: code, description: 'Incorrect CUIL' }), code)
+        .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the row before it') });
+    }
+    // A code longer than MailAmericas' names no such check.
+    expect(statusMapAnswer({ carrier: 'epost-global', providerCode: 'SM-200', description: 'Incorrect CUIL' })).toEqual({ kind: 'unknown' });
+  });
+
   it('reads MailAmericas’ drop-off at its branch after a round, relayed under DV-1, as a failed round, as MailAmericas does', () => {
     const row = (ECode: string, Event: string, EventDT: string) => ({ ECode, Event, EventDT, Loc: '' });
     const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
