@@ -72,6 +72,16 @@ describe('PTT tracking adapter', () => {
     }
   });
 
+  it("keeps a centre's unit once when its name ends with it, and leaves out a district PTT writes as null", () => {
+    const places = (...offices: string[]) => parsePtt(edited('delivered', payload => {
+      payload.dongu = offices.map((office, index) => ({ IMERK: office, ISAAT: `10:0${index}:00`, ISLEM: ' TRANSFER SÜRECİNDE  ', ITARIH: '05/03/2026', siraNo: index + 1 }));
+    }), DELIVERED).events!.map(event => event.location).reverse();
+    expect(places('ÖRNEKİL BATI KİM BATI KİM ÖRNEKİL(BATI)-YENİİLÇE', 'ÖRNEKİL BATI KİM ÖRNEK KOZMETİK-DEPO ÖRNEKİL(BATI)-YENİİLÇE',
+      'DEMO KİM DEMOİL-null', 'ÖRNEKİL PDM - ÖRNEKİL-MERKEZ', 'GÖLKÖY DEMOİL-GÖLKÖY')).toEqual([
+      'ÖRNEKİL BATI KİM ÖRNEKİL(BATI)-YENİİLÇE', 'ÖRNEKİL BATI KİM ÖRNEK KOZMETİK-DEPO ÖRNEKİL(BATI)-YENİİLÇE',
+      'DEMO KİM DEMOİL', 'ÖRNEKİL PDM - ÖRNEKİL-MERKEZ', 'GÖLKÖY DEMOİL-GÖLKÖY']);
+  });
+
   it('names the office a parcel was collected from, and the one it waits at', () => {
     const collected = parsePtt(fixture('collected'), COLLECTED);
     expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', pickup_point: 'ÖRNEKKÖY ŞUBE ÖRNEKİL-MERKEZ',

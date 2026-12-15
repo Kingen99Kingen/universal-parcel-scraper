@@ -59,6 +59,10 @@ and the app gives them three hours after that post's wall clock: it reads the wa
 as PTT sends its own scans to the postal union, and gives it on Turkey's clock. Kazpost's own
 copies of its scans and PTT's website give the wall clock, which the adapter keeps.
 
+A scan's place names the office, its unit, the province and the district. A centre's own scans
+give the centre as their unit, whose name ends the centre's, and a district PTT does not have
+reads "null": the unit is kept once and the "null" left out.
+
 The pickup point is the office named by "PTT İŞYERİNDE", where an item waits after a failed
 delivery, while it waits there or once it was collected there. An office holding an item nobody
 collected, "(MEVKUF)", is an exception. The weight is given in grams and kept in kilograms.

@@ -71,9 +71,16 @@ function stageWording(description: string): string {
   return clean(text.replace(/[\s/:-]+$/, ''), 300);
 }
 
-/** The office, its province and district, or the country abroad, without empty separators. */
+// A part PTT does not have, written "null": the district of "ÖRNEKİL KİM ÖRNEKİL-null".
+const NULL_PART = /(?<=^|[\s-])null(?=$|[\s-])/giu;
+// The office's name, then its unit: a centre's own scans give the centre as their unit, which its name ends with
+// ("ÖRNEKİL BATI KİM BATI KİM ÖRNEKİL-MERKEZ"), so the unit is kept once.
+const REPEATED_UNIT = /(?<!\S)(\S+(?:\s+\S+){0,5})\s+\1(?!\S)/gu;
+
+/** The office, its unit, its province and district, or the country abroad, without empty parts or the unit told twice. */
 function place(raw: unknown): string {
   return clean(typeof raw === 'string' ? raw.replace(ABROAD, ' ') : raw, 200)
+    .replace(NULL_PART, '').replace(REPEATED_UNIT, '$1')
     .replace(/^[\s-]+|[\s-]+$/g, '').replace(/\s+-(?:\s+-)+\s+/g, ' - ');
 }
 
