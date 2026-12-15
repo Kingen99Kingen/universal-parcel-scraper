@@ -30,5 +30,11 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "australian-regional-xpress-1",
+      "pattern": "^ARX\\d{10}$",
+      "confidence": "high"
+    }
+  ]
 }

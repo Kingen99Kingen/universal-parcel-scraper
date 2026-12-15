@@ -6,11 +6,17 @@ Australian Regional Xpress parcels use enabled universal providers. There is no 
 
 ## Numbers
 
-No public page shows one of its tracking numbers or states their layout, so there is no rule.
+The tracking form on its own site, arxp.com.au, gave as its example `ARX` followed by ten
+digits, which `australian-regional-xpress-1` claims. The prefix is the carrier's own short name
+and no other carrier prints the layout, so the rule is high confidence.
 
 ## Why there is no adapter
 
 The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its archived tracking form sent the numbers as a JSON list in a `PUT` to `/v1/jpd/api/arx/trackParcels`
+on the same host, which answered each with its `articleId` and `trackingEvents`, with no
+account. The host no longer accepts connections. The site called D2Z's API for its other forms;
+D2Z's own `/v1/d2z/trackParcels` answers but does not know the example.
 
 ## Testing
 

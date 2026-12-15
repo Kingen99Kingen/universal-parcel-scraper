@@ -1,5 +1,24 @@
 {
   "carrier": "australian-regional-xpress",
-  "gap": "No public page shows an Australian Regional Xpress number.",
-  "records": []
+  "records": [
+    {
+      "number": "ARX0000128000",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://web.archive.org/web/20250923220223/https://www.arxp.com.au/main.774800d43c3bf5f1.js",
+        "date": "2025-09-23",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "australian-regional-xpress",
+        "confidence": "high"
+      },
+      "note": "The example the tracking form on Australian Regional Xpress's own site printed in its search box, in the site's archived script. Whether a parcel holds it is unknown."
+    }
+  ]
 }
