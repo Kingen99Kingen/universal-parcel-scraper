@@ -105,6 +105,19 @@ describe('Techlink HTTP adapter', () => {
     expect(result.events![0]!.local_time).toBeUndefined();
   });
 
+  it('reads the delivering carrier’s acceptance after the flight, and Techlink’s copy of it under the transit family, as the hand-off', () => {
+    const handedOff = changed((scans) => {
+      const accepted = { ...scans[0], track_name: '', actual_time: '2026-01-11 20:33:41', create_date: '2026-01-11 20:33:41', location: 'Example Town',
+        description: 'Your shipment has been accepted by delivery carrier' };
+      scans.unshift({ ...accepted, track_code: 'InfoReceived', track_sub_code: 'InfoReceived_Online', track_name: '已上网' },
+        { ...accepted, track_code: 'InTransit', track_sub_code: 'InTransit_Other', track_name: '运输途中' });
+    });
+    const result = parseTechlink(handedOff, IN_TRANSIT);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.slice(0, 2).map((event) => [event.provider_code, event.stage, event.stage_source]))
+      .toEqual([['InfoReceived_Online', 'in_transit', 'carrier_map'], ['InTransit_Other', 'in_transit', 'carrier_map']]);
+  });
+
   it('dates SwiftX’s scans at its own sites in the United States on the site airport’s clock', () => {
     const swiftx = (location: string, clock: string, description: string, change: Scan = {}) => (scans: Scan[]) => scans.unshift({ ...scans[0],
       track_code: 'InTransit', track_sub_code: 'InTransit_Other', track_name: '', actual_time: clock, create_date: clock, location, description,
