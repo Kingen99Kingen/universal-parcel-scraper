@@ -322,6 +322,29 @@ describe('UPS structured response', () => {
     });
   });
 
+  it("reads a UPS Mobile shipment's record after the drop-off as a notice, and a refusal of a product not ordered as KR's refusal", () => {
+    const dropped = parseUPSTrackingResponse(withScans([
+      scan('ZO', 'The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.', '20261110 10:00:01'),
+      scan('9C', 'A UPS Mobile shipment was created and is linked to this tracking number.', '20261110 10:00:01'),
+      scan('XD', 'Drop-Off', '20261110 10:00:00'),
+      scan('MP', 'Shipper created a label, UPS has not received the package yet. ', '20261110 08:00:00', 'United States'),
+    ], { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY);
+    expect(dropped.events?.map((event) => [event.provider_code, event.stage, event.stage_source]))
+      .toEqual([['ZO', 'accepted', 'carrier_map'], ['9C', 'accepted', 'none'], ['XD', 'accepted', 'carrier_map'], ['MP', 'registered', 'carrier_map']]);
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: '9C', description: 'a ups mobile shipment was created and is linked to this tracking number.' }))
+      .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    for (const description of ['The receiver states the product was not ordered and has refused the delivery.',
+      'The package was refused and will be returned to the sender.']) {
+      expect(statusMapAnswer({ carrier: 'ups', providerCode: 'KS', description }), description).toEqual({ kind: 'mapped', stage: 'exception' });
+    }
+    const refused = parseUPSTrackingResponse(withScans([
+      scan('KS', 'The package was refused and will be returned to the sender.', '20261110 17:00:00'),
+      scan('KS', 'The receiver states the product was not ordered and has refused the delivery.', '20261110 15:00:00'),
+      scan('OT', 'Out For Delivery Today', '20261110 08:00:00'),
+    ], { progressBarType: 'Exception' }), TRACKING_NUMBER, TODAY);
+    expect(refused).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+  });
+
   it("reads the receiver's delivery instructions as a notice, so the newest other scan decides", () => {
     // Seen weeks after the label, while UPS had only the label: the progress token still read in transit.
     const instructed = parseUPSTrackingResponse(withScans([

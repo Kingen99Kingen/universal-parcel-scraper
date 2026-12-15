@@ -157,8 +157,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // (A9) or security access to it (95), which holds the delivery until UPS has the right name, the new address, the
   // directions or the access (A7's later wording, once it has the address, is in transit).
   ['AD', 'exception'], ['A7', 'exception'], ['A9', 'exception'], ['95', 'exception'],
-  // The receiver refused the parcel, which goes back to the sender.
-  ['KR', 'exception'],
+  // The receiver refused the parcel, which goes back to the sender: at the door (KR), or saying it was not ordered (KS),
+  // whose return UPS then words under KS too.
+  ['KR', 'exception'], ['KS', 'exception'],
   // UPS's search for a package it cannot find, opened here the day after a delivered scan: the delivery is in doubt.
   ['UP', 'exception'],
   // Delivered to an access point, held there, and UPS's reminder to collect a parcel it holds
@@ -217,12 +218,13 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
 /**
  * Codes of notices that are no scan: the receiver's delivery instructions,
  * under either code, seen while UPS had only the label and between the
- * round out for delivery and the delivery, and the warehouse scan, which UPS
+ * round out for delivery and the delivery, the warehouse scan, which UPS
  * writes minutes after a customs hold as the held parcel goes into its
- * warehouse. A notice keeps the stage of the scan before it, and the newest
- * other scan decides the parcel's.
+ * warehouse, and the record of a UPS Mobile shipment linked to the number (9C),
+ * in the second after the drop-off. A notice keeps the stage of the scan before
+ * it, and the newest other scan decides the parcel's.
  */
-const NOTICE_CODES = new Set(['L0', 'L8', 'WH']);
+const NOTICE_CODES = new Set(['L0', 'L8', 'WH', '9C']);
 
 /**
  * Requests the map reads in transit because the parcel goes on after them: an address correction, the receiver's
@@ -290,6 +292,7 @@ export const statusMap: CarrierStatusMap = {
   gaps: [
     ...['L0', 'L8'].map((code) => ({ code, note: "The receiver's delivery instructions, a notice and no scan: it keeps the stage of the scan before it, and the newest other scan decides the parcel's." })),
     { code: 'WH', note: "A warehouse scan, minutes after a customs hold: the held parcel goes into UPS's warehouse and moves nothing, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
+    { code: '9C', note: "The record of a UPS Mobile shipment linked to the tracking number, in the second after the drop-off: data, not a scan, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
     ...['VK', '1U'].map((code) => ({ code, note: "A government agency holding the parcel, or releasing it: the code says neither, so the shared rules read the wording, a hold as customs and a release as in transit." })),
     { code: 'DB', note: "UPS preparing the parcel for clearance, or a hold resolved: the code says neither, so the shared rules read the wording, the preparation as customs and the resolved hold as in transit." },
     { code: 'EU', note: "Customs waiting for the customer's documents, or a hold resolved: the code says neither, so the shared rules read the wording, the wait as customs and the resolved hold as in transit." },
