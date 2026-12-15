@@ -49,6 +49,8 @@
     {"wording": "PRE-ADVICE", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The shipment's data sent ahead, hours before the first facility's arrival (AF): a record of data, not a movement."},
     {"wording": "Depart from facility to service provider", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The warehouse in China sending the packed parcel to the airline's agent, after it was packaged."},
     {"wording": "Arrived at the International airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The airport in China, before the flight."},
-    {"wording": "The next stop is … Airport in …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight's next stop, the destination's airport and its place, a day after the airport's arrival in China: on the way there. Read by its pattern."}
+    {"wording": "The next stop is … Airport in …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight's next stop, the destination's airport and its place, a day after the airport's arrival in China: on the way there. Read by its pattern."},
+    {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The air leg loaded onto its flight at the transshipment hub in Hong Kong, after the airport in China: on the way."},
+    {"wording": "DEPART ORIGIN AIRPORT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight leaving the airport of origin, in the air leg's capitals, at the minute of the uplift: on the way."}
   ]
 }

@@ -118,7 +118,8 @@ describe('SFYD Express tracking lookup', () => {
     expect(statusMap.stage('DF', 'Shipment departed from facility')).toBe('in_transit');
     expect(statusMap.stage(null, 'Packaged')).toBe('in_transit');
     for (const [wording, stage] of [['PRE-ADVICE', 'registered'], ['Depart from facility to service provider', 'in_transit'],
-      ['Arrived at the International airport', 'in_transit'], ['The next stop is Example Airport in Sample City, ZZ', 'in_transit']] as const) {
+      ['Arrived at the International airport', 'in_transit'], ['The next stop is Example Airport in Sample City, ZZ', 'in_transit'],
+      ['UPLIFTED FROM TRANSSHIPMENT HUB', 'in_transit'], ['DEPART ORIGIN AIRPORT', 'in_transit']] as const) {
       expect(sfydStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
     }
