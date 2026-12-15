@@ -400,7 +400,12 @@ const COLLECTED_BY_CARRIER = new RegExp(String.raw`\b(?:by|from|par|de|du|vom|vo
  * "AWB created"), from the start of the scan: the sender's paperwork, not the
  * parcel.
  */
-const WAYBILL_CREATED = /^(?:the |your |a |new )?(?:(?:air ?|e )?way ?bill|awb|(?:shipping |shipment )?label(?: for (?:the |your |this )?(?:parcel|package|shipment|item|order))?)(?: (?:number|no\.?|#))? (?:(?:has been|have been|was|is) )?(?:successfully )?(?:generated|created|issued|printed)(?: successfully)?(?: for [a-z0-9#&./]+)?(?=$|[\s,;:.!?])/;
+const WAYBILL_CREATED = /^(?:the |your |a |new )?(?:(?:air ?|e )?way ?bill|awb|(?:shipping |shipment )?label(?: for (?:the |your |this )?(?:parcel|package|shipment|item|order))?)(?: (?:number|no\.?|#))? (?:(?:has (?:now )?been|have (?:now )?been|was|is) )?(?:successfully )?(?:generated|created|issued|printed)(?: successfully)?(?: for [a-z0-9#&./]+)?(?=$|[\s,;:.!?])/;
+/**
+ * The parcel ready for the courier to collect or the sender to post, after its label ("… and the package is ready for
+ * collection or mailing"): still with the sender, not at a counter for the recipient.
+ */
+const SENDER_READY = /^and (?:the |your )?(?:package|parcel|shipment|item) is (?:now )?ready for (?:collection|pick-?up) or (?:mailing|posting|drop-?off)$/;
 /**
  * A shipment, order or label cancelled, and nothing else in the scan, in each
  * language and Turkish ("İptal Edildi"). A cancelled return, pickup or hold,
@@ -557,7 +562,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   const paperwork = WAYBILL_CREATED.exec(text);
   if (paperwork) {
     const rest = text.slice(paperwork[0].length).replace(/^[\s,;:.!?]+/, '');
-    return (rest ? trackingLanguageStage(rest) : undefined) ?? 'registered';
+    return (rest && !SENDER_READY.test(rest) ? trackingLanguageStage(rest) : undefined) ?? 'registered';
   }
 
   // Specific negatives, future steps and handoffs precede broad delivery words.
