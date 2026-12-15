@@ -70,6 +70,14 @@
       "note": "The departure from the origin office."
     },
     {
+      "wording": "The shipment has left the Aramex transit office and is on its way to our Aramex destination office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The departure from a transit office towards the destination office, before the delivery round."
+    },
+    {
       "wording": "We've attempted to deliver the shipment",
       "language": "en",
       "stage": "failed_attempt",

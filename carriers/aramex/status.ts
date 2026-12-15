@@ -24,6 +24,8 @@ const wording: Record<string, ClassifiedStatus> = {
   'The shipment has been x-ray scanned at our Aramex origin facility': { status: 'in_transit', stage: 'in_transit' },
   // The departure from the origin office.
   'The shipment has left the Aramex origin office and is on its way to the destination office': { status: 'in_transit', stage: 'in_transit' },
+  // The departure from a transit office towards the destination office.
+  'The shipment has left the Aramex transit office and is on its way to our Aramex destination office': { status: 'in_transit', stage: 'in_transit' },
   // The last-mile carrier's label, put on while the parcel moves between Aramex's offices.
   'Label added to shipment, shipment now waiting to be handed to the last mile courier.': { status: 'in_transit', stage: 'in_transit' },
   // Collection or delivery is still to come.

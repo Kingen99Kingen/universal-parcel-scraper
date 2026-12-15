@@ -47,6 +47,10 @@ describe('Aramex direct tracking', () => {
       "We've attempted to deliver the shipment",
     ].map((wording) => classifyAramexStatus(wording)?.stage)).toEqual(['accepted', 'in_transit', 'failed_attempt']);
   });
+  it('stages the departure from a transit office towards the destination office in transit', () => {
+    expect(classifyAramexStatus('The shipment has left the Aramex transit office and is on its way to our Aramex destination office')?.stage)
+      .toBe('in_transit');
+  });
   it("keeps the customer's delivery instructions a note that stages nothing", () => {
     const wording = 'The customer has shared new delivery instructions and the status will be updated once shipment is out for delivery';
     expect(isAramexNote(wording)).toBe(true);
