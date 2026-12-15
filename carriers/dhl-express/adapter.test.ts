@@ -204,9 +204,10 @@ describe('DHL Express projection', () => {
         .toEqual({ stage: 'exception', source: 'carrier_map' });
     }
     expect(dhlExpressStage('Synthetic missort wording', 'MS')).toEqual({ stage: 'exception', source: 'carrier_map' });
-    // A wait for collection, a missed delivery and a return, coded or not.
+    // A wait for collection, a missed delivery, a call for the consignee's details and a return, coded or not.
     for (const [description, code, stage] of [
       ['Awaiting collection by the consignee', 'CC', 'ready_for_pickup'],
+      ['Further consignee information needed', 'BA', 'exception'],
       ['Delivery attempt could not be completed', 'ND', 'failed_attempt'],
       ['Returned to shipper', 'RT', 'returned'],
     ] as const) {

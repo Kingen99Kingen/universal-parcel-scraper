@@ -226,6 +226,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
       "note": "The unified feed codes it RT, which stages it in any wording."
+    },
+    {
+      "code": "BA",
+      "wording": "Further consignee information needed",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "DHL needs more of the consignee's details before it can deliver, days after the delivery was scheduled; the parcel moved on between facilities afterwards. The unified feed codes it BA, which stages it in any wording."
     }
   ]
 }
