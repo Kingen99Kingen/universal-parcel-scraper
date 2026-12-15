@@ -234,5 +234,7 @@ describe('Maersk eCommerce status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'maersk-ecommerce', providerCode: '77996', description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
     for (const code of ['constructor', 'toString', '77996']) expect(maerskStage(code, 'Sample Group', false), code).toBeNull();
+    // A re-scheduled delivery sits in the out-for-delivery group but is no round.
+    expect(maerskStage('77561', 'Out for Delivery', false)).toBeNull();
   });
 });

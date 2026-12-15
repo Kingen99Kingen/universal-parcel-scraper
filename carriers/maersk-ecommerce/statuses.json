@@ -131,6 +131,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-30",
       "note": "The last-mile carrier's record of a change to the parcel's data, after its shipping data and before Maersk's facility scans: a notice that moves nothing, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "code": "77561",
+      "wording": "Delivery Re-scheduled",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The last-mile carrier setting the delivery's day, under the tracker's out-for-delivery group: seen with its shipping data, days before any scan, and in the minute of a failed attempt. A notice, not a round, so the parcel keeps the stage of the scan before it."
     }
   ]
 }
