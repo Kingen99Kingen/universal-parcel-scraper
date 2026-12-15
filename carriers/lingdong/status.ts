@@ -81,8 +81,9 @@ function mapped(wording: string): Stage | undefined {
 
 // USPS's status followed by its sentence, which names the facility, the day and the time: "Arrived at USPS Facility -> Your
 // item arrived at our USPS facility in … on … at …", "In Transit, Arriving On Time -> Your package is moving within the USPS
-// network …". The status before the arrow takes its own entry.
-const USPS_SENTENCE = /^([^>]{1,80}?) -> your (?:item|package)\b/;
+// network …", or USPS's label, "Shipping Label Created -> A shipping label has been prepared for your item …". The status
+// before the arrow takes its own entry.
+const USPS_SENTENCE = /^([^>]{1,80}?) -> (?:your (?:item|package)|a shipping label)\b/;
 // UPS's category before its scan's description, as the tracker copies UPS's rows in English: "On the Way, Arrived at Facility".
 const UPS_CATEGORY = /^(?:label created|we have your package|on the way|out for delivery|delivered), (.+)$/;
 
@@ -99,6 +100,27 @@ export function lingdongStage(_code: string | null, wording: string): Stage | un
   const scan = UPS_CATEGORY.exec(wording)?.[1];
   return mapped(wording) ?? (english === undefined ? undefined : mapped(english)) ?? (status === undefined ? undefined : mapped(status))
     ?? (scan === undefined ? undefined : mapped(scan));
+}
+
+// USPS's sentence for its move to the next facility, after the status it gives the parcel's schedule: "In Transit, Arriving On
+// Time -> Your package is moving within the USPS network … it is currently in transit to the next facility."
+const NEXT_FACILITY_SENTENCE = / -> your (?:item|package)\b.*\bcurrently in transit to the next facility\.?$/;
+
+/**
+ * The tracker can list a delivery partner's scan twice at one clock and place: its headline alone
+ * and with the partner's sentence after a comma ("In transito" and "In transito, la spedizione è in
+ * transito") or an arrow ("Departed USPS Facility" and "Departed USPS Facility -> Your item departed
+ * …"), or after the partner's category ("Arrived at Facility" and "On the Way, Arrived at Facility").
+ * USPS's "In Transit to Next Facility" comes with USPS's sentence after its status for the parcel's
+ * schedule, which names the move. The headline alone is that scan again when both give one stage;
+ * the fuller row stays. Two statuses alone are two rows.
+ */
+export function repeatsLingdongRow(wording: string, other: string): boolean {
+  const [headline, fuller] = [normalizeStatusWording(wording), normalizeStatusWording(other)];
+  const stage = lingdongStage(null, headline);
+  return stage !== undefined && lingdongStage(null, fuller) === stage && (fuller.startsWith(`${headline}, `)
+    || fuller.endsWith(`, ${headline}`) || fuller.startsWith(`${headline} -> `)
+    || headline === 'in transit to next facility' && NEXT_FACILITY_SENTENCE.test(fuller));
 }
 
 const FLIGHT_BOOKED_NOTE = 'The flight booked for the parcel, before it flies: a forecast, so the parcel keeps the stage of the scan before it.';

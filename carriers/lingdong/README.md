@@ -33,12 +33,23 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   after an arrow ("Arrived at USPS Facility -> Your item arrived …"), read by the status. After a
   return to the sender, the parcel's way back and its delivery to the original sender read as
   the return, not as a delivery.
+- The tracker lists a USPS scan once for each time the platform wrote it, as its status alone or
+  with its sentence: when both come at one clock and place, only the fuller row is kept. USPS's
+  "In Transit to Next Facility" comes with its status for the parcel's schedule, whose sentence
+  names that move ("In Transit, Arriving On Time -> … currently in transit to the next
+  facility."), and folds into it too. Two statuses alone stay two rows.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back. Poste Italiane's relayed scans are on it too: the platform wrote one hours after its
-  Beijing clock, and before the same clock read on Rome's.
+  Beijing clock, and before the same clock read on Rome's. So are USPS's scans, written from
+  the facility's zone, its label among them, under the town, its state and ZIP code. Some of the
+  platform's writes take Eastern time for every facility, so a Chicago facility's scan comes again
+  an hour early, and the USPS rows it echoes after their English ("Accepted at USPS
+  Facility(中文:Accepted at USPS Facility)") keep the facility's wall clock, half a day early on
+  Beijing time. A row whose clock, on Eastern time or, echoed, on Beijing time, shows the wall clock
+  another write's row of that status at that place shows on the place's zone is that copy, and goes.
 - GOFO's scans are not. The tracker copies them in GOFO's English under the town and its state's
-  code ("EXAMPLE TOWN,IL"), and GOFO's label ("Shipping Label Created") without a place, on GOFO's
+  code ("EXAMPLE TOWN,IL"), and GOFO's label ("Shipping Label Created") without a place, unlike USPS's, on GOFO's
   clocks, as [JRT's](../jrt/README.md) tracker does: a station GOFO dates on its zone takes that
   zone and the label Pacific time ([GOFO](../gofo/README.md)). A row at another US town and state
   keeps its wall clock, which the state dates. Read on Beijing time, an Illinois hub scan came 14

@@ -7,8 +7,9 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, LingdongTracker } from './adapter.js';
-import { LINGDONG_ORIGIN, parseLingdongPage, parseLingdongTrack, repeatsLingdongRow } from './parser.js';
-import { lingdongEnglish, statusMap } from './status.js';
+import { LINGDONG_ORIGIN, parseLingdongPage, parseLingdongTrack } from './parser.js';
+import { sameInstantIdentityPolicy } from './identity.js';
+import { lingdongEnglish, repeatsLingdongRow, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import carrier from './carrier.json' with { type: 'json' };
 
@@ -18,6 +19,9 @@ const UNKNOWN = 'SZLD9900000009';
 const PARTNER = '9900000000000000000001';
 // Noon in Beijing on 5 March, after the fixture's rows.
 const READ_AT = Date.parse('2026-03-05T04:00:00Z');
+// USPS's sentence for its move to the next facility, after its status for the parcel's schedule.
+const NEXT_FACILITY = 'Your package is moving within the USPS network and is on track to be delivered by the expected delivery date. '
+  + 'As of March 7, 2026 at 9:48 am, it is currently in transit to the next facility.';
 const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
@@ -93,6 +97,27 @@ describe('Lingdong International tracking adapter', () => {
     // A headline whose fuller row gives another stage, or a headline the map does not know, stays its own row.
     expect(repeatsLingdongRow('In consegna', 'In consegna, la spedizione è stata consegnata')).toBe(false);
     expect(repeatsLingdongRow('Synthetic', 'Synthetic, the same')).toBe(false);
+    // USPS's status alone repeats it with USPS's sentence after the arrow, and its move to the next facility the status for
+    // the parcel's schedule whose sentence names that move. Two statuses alone are two rows, as on Huahai's tracker.
+    expect(repeatsLingdongRow('Departed USPS Facility', 'Departed USPS Facility -> Your item departed our USPS facility in EXAMPLE '
+      + 'DISTRIBUTION CENTER on March 7, 2026 at 5:58 am. The item is currently in transit to the destination.')).toBe(true);
+    expect(repeatsLingdongRow('Shipping Label Created', 'Shipping Label Created -> A shipping label has been prepared for your item. '
+      + 'A delivery date will be provided when USPS receives the package.')).toBe(true);
+    expect(repeatsLingdongRow('In Transit to Next Facility', `In Transit, Arriving On Time -> ${NEXT_FACILITY}`)).toBe(true);
+    expect(repeatsLingdongRow(`In Transit, Arriving On Time -> ${NEXT_FACILITY}`, 'In Transit to Next Facility')).toBe(false);
+    expect(repeatsLingdongRow('In Transit to Next Facility', 'In Transit, Arriving On Time')).toBe(false);
+    expect(repeatsLingdongRow('Arrived at USPS Facility', 'Departed USPS Facility -> Your item departed our USPS facility.')).toBe(false);
+  });
+
+  it('lets the fuller row take over the scan stored as its headline alone', () => {
+    const scan = (description: string, location = '') => ({ stage: 'in_transit', description, location, providerCode: '' });
+    const { matches } = sameInstantIdentityPolicy;
+    expect(matches!(scan(`In Transit, Arriving On Time -> ${NEXT_FACILITY}`), scan('In Transit to Next Facility'))).toBe(true);
+    expect(matches!(scan('Departed USPS Facility -> Your item departed our USPS facility.', 'EXAMPLE DISTRIBUTION CENTER'),
+      scan('Departed USPS Facility', 'EXAMPLE DISTRIBUTION CENTER'))).toBe(true);
+    expect(matches!(scan('In Transit to Next Facility'), scan(`In Transit, Arriving On Time -> ${NEXT_FACILITY}`))).toBe(false);
+    expect(matches!(scan('Departed USPS Facility -> Your item departed our USPS facility.', 'EXAMPLE DISTRIBUTION CENTER'),
+      scan('Departed USPS Facility', 'SAMPLE DISTRIBUTION CENTER'))).toBe(false);
   });
 
   it('shows the English half of a row worded in Chinese and then in English, staged by the whole row', () => {
@@ -219,6 +244,54 @@ describe('Lingdong International tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: 'In Transit, Arriving On Time -> Your package is moving within '
       + 'the USPS network and is on track to be delivered by the expected delivery date. As of March 7, 2026 at 10:00 am, it is currently in '
       + 'transit to the next facility.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
+  it('keeps each USPS scan once, on the facility’s clock, whichever of the platform’s writes listed it', () => {
+    const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+    const details = payload[0]!.data[0]!.trackDetails;
+    const row = (content: string, location: string, date: string, written: string) => ({ ...details[0]!, track_content: content,
+      track_kind: '', track_location: location, track_date: date, track_createdate: written });
+    const label = 'Shipping Label Created -> A shipping label has been prepared for your item. A delivery date will be provided when USPS '
+      + 'receives the package; contact the shipper or shipping partner with any inquiries.';
+    const departed = 'Departed USPS Facility -> Your item departed our USPS facility in SAMPLE CITY NY DISTRIBUTION CENTER on March 7, 2026 '
+      + 'at 5:58 am. The item is currently in transit to the destination.';
+    // Newest first. The platform writes USPS's wall clocks on Beijing time from the facility's zone, a scan as its status
+    // alone and with its sentence; some writes take Eastern time for every facility, an hour early at a Chicago facility,
+    // and the rows it echoes after their English keep the facility's wall clock.
+    details.unshift(
+      row('In Transit to Next Facility', '', '2026-03-07 22:48:00', '2026-03-08 09:40:11'),
+      row(`In Transit, Arriving On Time -> ${NEXT_FACILITY}`, '', '2026-03-07 22:48:00', '2026-03-07 23:35:18'),
+      row(departed, 'SAMPLE CITY NY DISTRIBUTION CENTER', '2026-03-07 18:58:00', '2026-03-08 04:04:10'),
+      row('Departed USPS Facility', 'SAMPLE CITY NY DISTRIBUTION CENTER', '2026-03-07 18:58:00', '2026-03-07 23:35:18'),
+      row('Arrived at USPS Facility', 'SAMPLE CITY NY DISTRIBUTION CENTER', '2026-03-07 15:51:00', '2026-03-07 23:35:18'),
+      row('Arrived at USPS Facility(中文:Arrived at USPS Facility)', 'SAMPLE CITY NY DISTRIBUTION CENTER', '2026-03-07 02:51:00', '2026-03-07 09:22:32'),
+      // Two arrivals an hour apart that one write lists are two scans.
+      row('Arrived at USPS Facility', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', '2026-03-07 03:58:00', '2026-03-07 14:11:40'),
+      row('Arrived at USPS Facility', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', '2026-03-07 02:58:00', '2026-03-07 14:11:40'),
+      row('Accepted at USPS Facility', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', '2026-03-07 01:43:00', '2026-03-07 14:11:40'),
+      row('Accepted at USPS Facility', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', '2026-03-07 00:43:00', '2026-03-07 04:08:47'),
+      // USPS's label, under the town, its state and ZIP code, is on Beijing time too: GOFO's comes without a place.
+      row(label, 'EXAMPLE TOWN, IL 00000', '2026-03-05 18:36:00', '2026-03-06 17:16:41'),
+      row('Shipping Label Created', 'EXAMPLE TOWN, IL 00000', '2026-03-05 18:36:00', '2026-03-09 23:35:18'),
+      row('Shipping Label Created', 'EXAMPLE TOWN, IL 00000', '2026-03-05 17:36:00', '2026-03-10 14:15:26'),
+      row(label, 'EXAMPLE TOWN, IL 00000', '2026-03-05 17:36:00', '2026-03-08 22:52:41'));
+    const result = dateLocalClocks('lingdong', parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-11T00:00:00Z'))!);
+    expect(result.events!.map(({ time, location, description, stage, stage_source }) => [time, location, description, stage, stage_source])).toEqual([
+      ['2026-03-07T22:48:00+08:00', undefined, `In Transit, Arriving On Time -> ${NEXT_FACILITY}`, 'in_transit', 'carrier_map'],
+      ['2026-03-07T18:58:00+08:00', 'SAMPLE CITY NY DISTRIBUTION CENTER', departed, 'in_transit', 'carrier_map'],
+      ['2026-03-07T15:51:00+08:00', 'SAMPLE CITY NY DISTRIBUTION CENTER', 'Arrived at USPS Facility', 'in_transit', 'carrier_map'],
+      ['2026-03-07T03:58:00+08:00', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', 'Arrived at USPS Facility', 'in_transit', 'carrier_map'],
+      ['2026-03-07T02:58:00+08:00', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', 'Arrived at USPS Facility', 'in_transit', 'carrier_map'],
+      ['2026-03-07T01:43:00+08:00', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', 'Accepted at USPS Facility', 'in_transit', 'carrier_map'],
+      ['2026-03-05T18:36:00+08:00', 'EXAMPLE TOWN, IL', label, 'registered', 'carrier_map'],
+      ['2026-03-04T21:58:03+08:00', 'SHENZHEN', 'Shipment departed from facility', 'in_transit', 'carrier_map'],
+      ['2026-03-03T07:58:04+08:00', 'SHENZHEN', 'Shipment arrived at facility', 'accepted', 'carrier_map'],
+    ]);
+    // USPS's label alone stays on Beijing time.
+    details.splice(0, details.length - 2, row('Shipping Label Created', 'EXAMPLE TOWN, IL 00000', '2026-03-05 18:36:00', '2026-03-09 23:35:18'));
+    const [alone] = dateLocalClocks('lingdong', parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-11T00:00:00Z'))!).events!.slice(-3);
+    expect(alone).toMatchObject({ time: '2026-03-05T18:36:00+08:00', description: 'Shipping Label Created', stage: 'registered' });
+    expect(alone!.time_zone).toBeUndefined();
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {
