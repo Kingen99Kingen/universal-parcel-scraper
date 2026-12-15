@@ -16,6 +16,8 @@ export const ELTA_SCANS: Readonly<Record<string, Stage>> = {
   // At Athens airport's hub, then readied there to leave Greece.
   'Arrival at the airport': 'in_transit',
   'For dispatch abroad': 'in_transit',
+  // The destination post sending the item on into its own network, after its arrival there.
+  'Departure for domestic network of destination country': 'in_transit',
   'With Courier for delivery': 'out_for_delivery',
   // The courier's attempt: the notice left and its reason, at the same minute.
   'Notification of attempted delivery': 'failed_attempt',

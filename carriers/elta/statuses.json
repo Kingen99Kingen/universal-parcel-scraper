@@ -9,6 +9,7 @@
     {"wording": "Consignment received from abroad", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "An item from abroad taken in by ELTA, minutes before its first transit scan."},
     {"wording": "Shipment in transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Sent on from the station the scan names, from the sender's agency onwards."},
     {"wording": "Arrival in", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The tracker follows it with the name of the station the scan names; the map reads the opening words."},
+    {"wording": "Departure for domestic network of destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The destination post sending the item on into its own network, half an hour after its arrival in the destination country."},
     {"wording": "With Courier for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Notification of attempted delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The notice the courier leaves; it comes at the same minute as the reason the delivery failed."},
     {"wording": "ADDRESSEE NOT AVAILABLE AT TIME OF DELIVERY", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},

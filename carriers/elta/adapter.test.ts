@@ -90,6 +90,8 @@ describe('ELTA tracking adapter', () => {
       ['2026-01-08T12:12:00', undefined, undefined],
     ]);
     expect(result).toMatchObject({ last_update: '2026-01-15T10:49:00+03:00', last_update_local: '2026-01-15T10:49:00' });
+    // The destination post sending the item on into its network is ELTA's own wording for transit.
+    expect(result.events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     // A reading that would put a row after the read leaves its wall clock alone.
     expect(parseElta(abroad, COLLECTED, Date.parse('2026-01-15T07:30:00Z')).events!.slice(0, 2).map(event => event.time))
       .toEqual([undefined, '2026-01-15T10:20:00+03:00']);
