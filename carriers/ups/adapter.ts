@@ -536,6 +536,19 @@ function apiActivityClock(activity: JsonObject): ScanClock {
     placeZone(cleanScalar(address.countryCode || address.country, 8), cleanScalar(address.stateProvince, 8)));
 }
 
+/** A whole hour on the scan's place's clock: its wall clock, or a time with the place's offset. */
+const WHOLE_HOUR = /^(\d{4}-\d{2}-\d{2})T\d{2}:00:00(?:[+-]\d{2}:\d{2})?$/;
+
+/**
+ * The clock of a scan under `code`. UPS stamps a delivery it records under `F4` at a whole hour that
+ * ends the delivery day, such as 19:00 or 23:00, and lists it hours before that hour: the delivery
+ * keeps its day alone. An `F4` at another time keeps it.
+ */
+function codedClock(clock: ScanClock, code: string): ScanClock {
+  const day = code === 'F4' ? WHOLE_HOUR.exec(clock.local_time ?? clock.time ?? '')?.[1] : undefined;
+  return day ? { local_time: day } : clock;
+}
+
 const MONTHS: Record<string, number> = {
   jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
   jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
@@ -614,7 +627,7 @@ export function parseUPSTrackingResponse(
       const stage = code ? upsActivityStage(code, description) : upsUncodedScanStage(description);
       const action = upsRecipientAction(code);
       events.push({
-        ...activityClock(raw, text(raw.location)),
+        ...codedClock(activityClock(raw, text(raw.location)), code),
         location: pagePlace(text(raw.location)),
         description,
         ...(/^[A-Z0-9]{1,4}$/.test(code) ? { provider_code: code } : {}),
@@ -833,7 +846,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     const stage = code ? upsActivityStage(code, description) : upsUncodedScanStage(description);
     const action = upsRecipientAction(code);
     events.push({
-      ...apiActivityClock(raw),
+      ...codedClock(apiActivityClock(raw), code),
       location: apiPlace(raw.location),
       description,
       ...(/^[A-Z0-9]{1,4}$/.test(code) ? { provider_code: code } : {}),

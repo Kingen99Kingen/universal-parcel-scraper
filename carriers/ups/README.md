@@ -187,6 +187,10 @@ first, over HTTP.
 - UPS enters some departures and loadings on the delivery vehicle at their planned time,
   before they happen. A scan dated more than five minutes after the lookup is held back until
   it is due (`plannedScans`).
+- UPS stamps some deliveries it records under `F4` at a whole hour that ends the delivery day,
+  such as 19:00 or 23:00, and lists them hours before that hour. That hour is not when the
+  parcel was delivered, so such a scan keeps only its day as `local_time`: it is not held back,
+  and gives no `delivered_at`. An `F4` at another time keeps that time.
 - The scheduled delivery date has no year. The adapter picks the year that puts it within
   the last week or in the future.
 - The API's rescheduled day (`RDD`), else its scheduled day (`SDD`), is the estimate. A

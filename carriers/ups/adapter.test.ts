@@ -242,6 +242,29 @@ describe('UPS structured response', () => {
     ]);
   });
 
+  it('keeps the day alone of a delivery UPS stamps under F4 at the whole hour that ends the delivery day', () => {
+    const f4 = (date: string, time: string, gmtDate: string, gmtTime: string) => ({
+      actCode: 'F4', activityScan: 'DELIVERED', location: 'SAMPLE CITY, KY, US', date, time, gmtDate, gmtTime, gmtOffset: '-05:00',
+    });
+    const transit = { actCode: 'SX', activityScan: "Your package is in transit. We're updating plans to schedule your delivery.",
+      location: 'SAMPLE CITY, KY, US', date: '12/15/2026', time: '9:00 A.M.', gmtDate: '20261215', gmtTime: '14:00:00', gmtOffset: '-05:00' };
+    // UPS lists the delivery hours before 7 P.M.
+    const delivered = parseUPSTrackingResponse(withScans([f4('12/15/2026', '7:00 P.M.', '20261216', '00:00:00'), transit],
+      { progressBarType: 'Delivered' }), TRACKING_NUMBER, new Date('2026-12-15T19:30:00Z'));
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'DELIVERED' });
+    expect(delivered.delivered_at).toBeUndefined();
+    expect(delivered.events?.map(({ time, local_time, stage }) => ({ time, local_time, stage }))).toEqual([
+      { time: undefined, local_time: '2026-12-15', stage: 'delivered' },
+      { time: '2026-12-15T09:00:00-05:00', local_time: undefined, stage: 'in_transit' },
+    ]);
+    // At another time the scan keeps it, and so does a delivery under another code at a whole hour.
+    const timed = parseUPSTrackingResponse(withScans([f4('12/15/2026', '2:59 P.M.', '20261215', '19:59:00'), transit]), TRACKING_NUMBER, TODAY);
+    expect(timed).toMatchObject({ delivered_at: '2026-12-15T14:59:00-05:00', events: [{ time: '2026-12-15T14:59:00-05:00' }, {}] });
+    const driver = parseUPSTrackingResponse(withScans([{ ...f4('12/15/2026', '7:00 P.M.', '20261216', '00:00:00'), actCode: 'FS' }, transit]),
+      TRACKING_NUMBER, TODAY);
+    expect(driver).toMatchObject({ delivered_at: '2026-12-15T19:00:00-05:00' });
+  });
+
   it('lets the newest scan code outrank the progress token', () => {
     // A Ground Saver delay: UPS's token reads Exception, the parcel is moving.
     const delayed = parseUPSTrackingResponse(withScans([

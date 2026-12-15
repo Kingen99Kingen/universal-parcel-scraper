@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import type { CarrierEvent } from '../../core/result/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -315,6 +316,29 @@ describe('UPS API reply', () => {
       { time: undefined, local_time: '2026-08-04', provider_time_text: undefined },
       { time: undefined, local_time: undefined, provider_time_text: '20260230' },
     ]);
+  });
+
+  it('reads a delivery UPS stamps under F4 at the whole hour that ends the delivery day as delivered that day, not held until that hour', () => {
+    const place = { location: { address: { city: 'SAMPLE CITY', stateProvince: 'KY', countryCode: 'US' } }, date: '20261215' };
+    const reply = parseUPSApiResponse(apiFixture((item) => {
+      item.activity = [
+        activity('F4', 'DELIVERED ', { ...place, time: '190000', gmtDate: '20261216', gmtTime: '00:00:00', gmtOffset: '-05:00' }, 'D'),
+        activity('SX', "Your package is in transit. We're updating plans to schedule your delivery.",
+          { ...place, time: '090000', gmtDate: '20261215', gmtTime: '14:00:00', gmtOffset: '-05:00' }),
+      ];
+      item.deliveryInformation = { receivedBy: 'SAMPLE NAME' };
+    }), TRACKING_NUMBER);
+    // UPS lists the delivery hours before 7 P.M.
+    vi.useFakeTimers({ now: new Date('2026-12-15T19:30:00Z'), toFake: ['Date'] });
+    try {
+      const answer = finishAdapterAnswer('ups', reply, true);
+      expect(answer).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: 'SAMPLE NAME',
+        events: [{ local_time: '2026-12-15', provider_code: 'F4', stage: 'delivered' }, { time: '2026-12-15T09:00:00-05:00' }] });
+      expect(answer.delivered_at).toBeUndefined();
+      expect(answer.events?.[0]?.time).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('writes US places with their state, and a town UPS capitalises as its page does', () => {
