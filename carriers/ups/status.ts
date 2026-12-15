@@ -77,11 +77,12 @@ export const UPS_STATUS_TYPE: Readonly<Record<string, CarrierStatus>> = {
 const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Shipper created a label; UPS does not have the parcel yet.
   ['MP', 'registered'],
-  // Drop-off at an access point, the access point readying it for UPS, a
-  // pickup scan, the RFID-confirmed collection from the access point or the sender, the
+  // Drop-off at an access point, the access point readying it for UPS, the label printed and applied to the parcel there
+  // or by UPS at its pickup (9K, 9D), a pickup scan, the RFID-confirmed collection from the access point or the sender, the
   // parcel on its way to its first UPS facility, and the origin scan there.
   // The adapter reads these as transit after a facility scan or the parcel's delivery leg.
-  ['XD', 'accepted'], ['ZO', 'accepted'], ['PU', 'accepted'], ['PC', 'accepted'], ['PT', 'accepted'], ['AG', 'accepted'], ['OR', 'accepted'],
+  ['XD', 'accepted'], ['ZO', 'accepted'], ['9K', 'accepted'], ['9D', 'accepted'], ['PU', 'accepted'], ['PC', 'accepted'],
+  ['PT', 'accepted'], ['AG', 'accepted'], ['OR', 'accepted'],
   // Facility scans, export and import scans. OC is worded "Arrived at Facility" too, ZT "Package processed" and ZU
   // "Departed UPS Facility".
   ['ZT', 'in_transit'], ['ZU', 'in_transit'],
@@ -155,10 +156,11 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // again at the second attempt, a final one the next business day (KX).
   ['48', 'failed_attempt'], ['49', 'failed_attempt'], ['G3', 'failed_attempt'], ['51', 'failed_attempt'], ['5R', 'failed_attempt'],
   ['7A', 'failed_attempt'], ['KX', 'failed_attempt'],
-  // The receiver's or company's name is wrong, the receiver has moved, the driver needs directions to the address
-  // (A9) or security access to it (95), which holds the delivery until UPS has the right name, the new address, the
-  // directions or the access (A7's later wording, once it has the address, is in transit).
-  ['AD', 'exception'], ['A7', 'exception'], ['A9', 'exception'], ['95', 'exception'],
+  // The receiver's or company's name is wrong, the address is incomplete (H5), the receiver has moved, the driver needs
+  // directions to the address (A9) or security access to it (95), which holds the delivery until UPS has the right name,
+  // the full address, the new address, the directions or the access (A7's later wording, once it has the address, is in
+  // transit).
+  ['AD', 'exception'], ['H5', 'exception'], ['A7', 'exception'], ['A9', 'exception'], ['95', 'exception'],
   // The receiver refused the parcel, which goes back to the sender: at the door (KR), or saying it was not ordered (KS),
   // whose return UPS then words under KS too.
   ['KR', 'exception'], ['KS', 'exception'],

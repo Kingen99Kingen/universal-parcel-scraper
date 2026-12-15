@@ -322,6 +322,24 @@ describe('UPS structured response', () => {
     });
   });
 
+  it('reads the label a UPS retail location or UPS prints for a dropped-off parcel as its acceptance, and an incomplete address as an exception', () => {
+    const labelled = parseUPSTrackingResponse(withScans([
+      scan('PU', 'Pickup Scan', '20261111 14:46:00'),
+      scan('9K', 'A UPS retail location printed and applied the shipping label.', '20261110 10:00:02'),
+      scan('ZO', 'The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.', '20261110 10:00:01'),
+      scan('XD', 'Drop-Off', '20261110 10:00:00'),
+      scan('MP', 'Shipper created a label, UPS has not received the package yet. ', '20261110 08:00:00', 'United States'),
+    ], { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY);
+    expect(labelled.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['PU', 'accepted', 'carrier_map'], ['9K', 'accepted', 'carrier_map'], ['ZO', 'accepted', 'carrier_map'],
+      ['XD', 'accepted', 'carrier_map'], ['MP', 'registered', 'carrier_map']]);
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: '9D', description: 'ups printed and applied the shipping label.' }))
+      .toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: 'H5',
+      description: 'incomplete address information may delay delivery. we are attempting to update this information.' }))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
+  });
+
   it("reads a UPS Mobile shipment's record after the drop-off as a notice, and a refusal of a product not ordered as KR's refusal", () => {
     const dropped = parseUPSTrackingResponse(withScans([
       scan('ZO', 'The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.', '20261110 10:00:01'),
