@@ -184,6 +184,15 @@ describe('DPD Portugal tracking adapter', () => {
     expect(parseDpdPt(history(['998', '5-1-2026', '9:00', 'SAMPLE EVENT']), DELIVERED).last_update_local).toBe('2026-01-05T09:00:00');
   });
 
+  it("reads an operational problem of DPD's own at a depot or a hub as an exception, until later scans move the parcel on", () => {
+    const stopped = history(['413', '20-10-2026', '07:00', 'ANOMALIA OPERACIONAL'], ['PEC', '20-10-2026', '07:00', 'ENTRADA EM ARMAZÉM']);
+    expect(parseDpdPt(stopped, DELIVERED)).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    const moved = history(['PEC', '23-10-2026', '20:00', 'ENTRADA EM ARMAZÉM'], ['420', '21-10-2026', '02:00', 'ANOMALIA OPERACIONAL', 'ZZ'],
+      ['HUB', '21-10-2026', '02:00', 'PASSAGEM POR HUB', 'ZZ'], ['COL', '20-10-2026', '09:00', 'ENCOMENDA RECOLHIDA']);
+    expect(stages(moved)).toEqual([['PEC', 'in_transit'], ['420', 'exception'], ['HUB', 'in_transit'], ['COL', 'accepted']]);
+    expect(parseDpdPt(moved, DELIVERED)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('reads a proof of delivery later scans take back as no step, and a parcel sent back as a return under way', () => {
     const returning = [
       ['611', '30-10-2026', '08:40', 'ENCOMENDA DEVOLVIDA AO EXPEDIDOR'], ['410', '23-10-2026', '09:00', 'ENVIO EM ARMAZÉM'],
