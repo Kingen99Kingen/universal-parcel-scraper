@@ -838,6 +838,10 @@ describe('Shouwu International status vocabulary', () => {
     expect(statusMap.stage(null, 'back to sender for reason: sample reason')).toBe('exception');
     expect(shouwuStage('Failed delivery for reason: recipient was not at home')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     expect(statusMap.stage(null, 'failed delivery for reason: sample reason')).toBe('failed_attempt');
+    // SwiftX's failed round, whatever note and support line follow it.
+    expect(shouwuStage('Delivery failed Note: Delivery address could not be located. Please verify and provide correct address information. For assistance, Contact SwiftX at +1 000 000-0000'))
+      .toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: 'Delivery failed Note: Sample reason' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     // The Spanish last mile's failed round, in its own words.
     expect(shouwuStage('Reparto fallido')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     // DHL's failed round, then its way to the outlet that keeps it, whichever outlet it names.

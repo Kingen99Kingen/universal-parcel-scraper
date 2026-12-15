@@ -94,6 +94,8 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^back to sender for reason: \S/, 'exception'],
   // Its attempt that found no one or could not deliver, whatever the reason it names: tried again.
   [/^failed delivery for reason: \S/, 'failed_attempt'],
+  // SwiftX's round in the United States that could not deliver, its note with the reason and its support line after it.
+  [/^delivery failed note: \S/, 'failed_attempt'],
   // DHL's parcel on its way to the outlet that keeps it after a failed attempt, naming the outlet:
   // the card the recipient got says when it can be picked up, so it is not there yet.
   [/^the shipment is being brought to \[[^\]]{1,120}\]\. ?the earliest time when it can be picked up can be found on the notification card\.?$/, 'in_transit'],
