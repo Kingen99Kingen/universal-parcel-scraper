@@ -26,7 +26,7 @@ const EURODIS_BARCODE = /^\d{24}$/;
 // quota renews: "Out of call volume quota. Quota will be replenished in 06:08:17.", days first when there are any.
 const SPENT_QUOTA = /Out of call volume quota\.\s*Quota will be replenished in (?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})\b/;
 // Where a scan after the round leaves the parcel while the summary still reads in delivery (IZ).
-const AFTER_ROUND: ReadonlySet<string> = new Set(['failed_attempt', 'ready_for_pickup', 'in_transit']);
+const AFTER_ROUND: ReadonlySet<string> = new Set(['failed_attempt', 'exception', 'ready_for_pickup', 'in_transit']);
 // The summary's stages before the parcel moves: announced (AV) and accepted (AN).
 const BEFORE_TRANSPORT: ReadonlySet<string> = new Set(['registered', 'accepted']);
 // The read's placeholder for a scan it has no wording for.

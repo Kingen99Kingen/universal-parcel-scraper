@@ -387,10 +387,19 @@
       "code": "RU",
       "wording": "Sendung kann wegen eines Adressfehlers aktuell nicht zugestellt werden. Weitere Info folgt.",
       "language": "de",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-11",
+      "note": "A notice, hours after the round went out (AZT), that an address error keeps the parcel from being delivered. It reports no attempt at the door: the address is the problem. A new round followed the next day."
+    },
+    {
+      "code": "RU",
+      "wording": "Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.",
+      "language": "de",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-15",
-      "note": "A notice, hours after the round went out (AZT), that an address error kept the parcel from being delivered: the round's failed attempt. A new round followed the next day."
+      "firstSeen": "2026-11-17",
+      "note": "A notice after the round that the parcel could not be delivered at the delivery address: a failed attempt, read by its wording whatever its reason."
     },
     {
       "code": "RU",

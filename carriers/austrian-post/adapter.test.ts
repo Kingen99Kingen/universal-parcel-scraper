@@ -53,8 +53,11 @@ describe('Austrian Post public tracking', () => {
       expect(afterRound('TV', wording)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: wording });
     }
     expect(afterRound('HB', 'Empfänger nicht angetroffen - brieflich benachrichtigt')).toMatchObject({ current_stage: 'failed_attempt' });
-    // An address error that kept the round from delivering, with no reason the map reads.
+    // An address error that keeps the round from delivering, with no attempt at the door and no reason the map reads.
     expect(afterRound('XX', 'Sendung kann wegen eines Adressfehlers aktuell nicht zugestellt werden. Weitere Info folgt.'))
+      .toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // A delivery that failed at the address, read by its wording whatever its reason, never as a delivery.
+    expect(afterRound('XX', 'Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.'))
       .toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     expect(afterRound('HS', 'Sendung zur Selbstabholung hinterlegt')).toMatchObject({ current_stage: 'ready_for_pickup' });
     // A notice the map does not read leaves the summary's stage, and so does another summary.
@@ -595,4 +598,8 @@ it('keeps an unsuccessful recipient handover out of delivered', () => {
   const text = 'Sendung konnte nicht an Empfänger∗in übergeben werden';
   expect(austrianPostEventStatus('IZ', 'BH', text)?.stage).toBe('failed_attempt');
   expect(statusMap.stage('IZ', text)).not.toBe('delivered');
+  for (const failed of ['Sendung konnte nicht an Kolleg∗in an Lieferadresse zugestellt werden', 'Sendung konnte nicht an der Lieferadresse zugestellt werden']) {
+    expect(austrianPostEventStatus('IZ', '', failed)?.stage).not.toBe('delivered');
+    expect(statusMap.stage('IZ', failed)).not.toBe('delivered');
+  }
 });
