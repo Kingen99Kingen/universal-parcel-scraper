@@ -822,6 +822,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // abroad and its own map reads them. ParcelsApp repeats the scan's place after USPS's wording.
   if (/^collect for pick ?up(?:, [^,]{1,80})?$/i.test(value)) return 'ready_for_pickup';
   if (/^payment of charges - item being held, addressee being notified(?:, [^,]{1,80})?$/i.test(value)) return 'customs';
+  // USPS's round that found no such house number at the address, and its round ended for a redelivery the next business
+  // day, as an aggregator relays them with the scan's town and state after a comma and as USPS's own map reads them.
+  if (/^(?:no such number|redelivery scheduled for next business day)(?:, [^,]{1,80}){0,2}$/i.test(value)) return 'failed_attempt';
   // USPS's acceptance at its destination facility of a parcel a shipping partner brought there ("Accepted at USPS
   // Facility"), as an aggregator words it with the facility after a comma, and an inbound line's acceptance at
   // destination, as Joom Logistics' and International Bridge's maps read it: a hand-over on the way, not the acceptance.

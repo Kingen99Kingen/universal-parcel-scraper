@@ -544,6 +544,12 @@ describe('status map answers', () => {
     expect(answer('unknown', null, 'Arrived in Spain')).toEqual(mapped('in_transit'));
   });
 
+  it("answers USPS's missed rounds as an aggregator relays them with the scan's place", () => {
+    expect(answer('unknown', null, 'No Such Number, SAMPLE CITY, CA 90000')).toEqual(mapped('failed_attempt'));
+    expect(answer('unknown', null, 'Redelivery Scheduled for Next Business Day, SAMPLE CITY, CA 90000')).toEqual(mapped('failed_attempt'));
+    expect(answer('unknown', null, 'No Such Number')).toEqual(mapped('failed_attempt'));
+  });
+
   it("answers Thailand Post's scan codes, and leaves its call and COD payment out on purpose", () => {
     expect(answer('thailand-post', '3', 'Posting/Collection [ EXAMPLE Posting Center ]')).toEqual(mapped('accepted'));
     expect(answer('thailand-post', '31', 'Out for delivery [ EXAMPLE Post Office ]')).toEqual(mapped('out_for_delivery'));

@@ -72,6 +72,13 @@ describe('USPS status vocabulary', () => {
     // A Post Office counter's receipt for an item handed in, before "Departed Post Office".
     expect(uspsStage('USPS electronic receipt of item for mailing')).toBe('accepted');
     expect(uspsStage('Insufficient Address')).toBe('failed_attempt');
+    // An address whose house number does not exist, and a round ended for a redelivery the next business day, also with
+    // the place an aggregator repeats after them.
+    expect(uspsStage('No Such Number')).toBe('failed_attempt');
+    expect(uspsStage('Redelivery Scheduled for Next Business Day')).toBe('failed_attempt');
+    expect(statusMapAnswer({ carrier: 'usps', description: 'No Such Number, SAMPLE CITY, CA 90000' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'usps', description: 'Redelivery Scheduled for Next Business Day, SAMPLE CITY, CA 90000' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     // A round closed at the end of the day without an attempt, as Awaiting Delivery is.
     expect(uspsStage('Rescheduled to Next Delivery Day')).toBe('in_transit');
     // International mail: the destination post's unsuccessful delivery.
