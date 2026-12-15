@@ -876,11 +876,16 @@ const CTT_HOME_OFFICE = /^PT[A-Z0-9]{4}\s+-\s/;
  * border: an office or a CTT site names its own clock; on mail from abroad, a
  * scan before the first at a Portuguese office is the origin post's, and on a
  * parcel bound abroad, one after the last is the destination post's; any
- * other is on Portugal's clock.
+ * other is on Portugal's clock. A parcel under a number that is no postal
+ * item's is a private line's, which hands it to CTT with no post's scans: its
+ * notices are CTT's own, on Portugal's clock, or Madrid's for one CTT places
+ * there. Read as the origin post's, a line's parcel from China had CTT's
+ * notices eight hours early.
  */
 function cttZone(payload: Record<string, unknown>, location: string, date: unknown, number: string, destination: string | null): string | undefined {
   const origin = replyOrigin(payload, number);
-  const site = cttSiteZone(location, [origin, destination]);
+  const sender = /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(number) ? origin : null;
+  const site = cttSiteZone(location, [sender, destination]);
   if (site) return site;
   const wall = mislabeledWallTime(date);
   const home = (Array.isArray(payload.states) ? payload.states : []).flatMap((raw: unknown) => {
@@ -888,7 +893,7 @@ function cttZone(payload: Record<string, unknown>, location: string, date: unkno
     return isRecord(raw) && typeof name === 'string' && carrierIdFromName(name) === 'ctt' && typeof raw.location === 'string'
       && CTT_HOME_OFFICE.test(raw.location.trim()) ? [mislabeledWallTime(raw.date) ?? ''] : [];
   }).filter(Boolean).sort();
-  const partner = !wall ? null : origin && origin !== 'PT' && (!home.length || wall < home[0]!) ? origin
+  const partner = !wall ? null : sender && sender !== 'PT' && (!home.length || wall < home[0]!) ? sender
     : origin === 'PT' && destination && destination !== 'PT' && home.length && wall > home.at(-1)! ? destination : null;
   return (partner ? countryTimeZone(partner) : portugalZone(location)) ?? undefined;
 }
@@ -2607,13 +2612,22 @@ function yunExpressAirportZones(items: readonly { name: unknown; location: strin
  * The clock of YunExpress's scans with no place on China's leg, up to the flight out: China's, or
  * Hong Kong's, when its nearest scan with a place, the older one first, is there, as YunExpress's
  * own adapter dates them (`yunExpressOriginLeg`). Its flight out came at China's digits: as labeled, it left eight
- * hours late, after the import clearance its destination's town dated.
+ * hours late, after the import clearance its destination's town dated. When no row of the leg has a place, the
+ * reply's origin in mainland China or Hong Kong places them: a parcel's whole leg came without one, and as labeled,
+ * its flight out left eight hours late.
  */
 function yunExpressOriginZones(items: readonly { name: unknown; date: unknown; location: string; offset: string | null | undefined; wording: string;
-  guessed: boolean }[], zones: readonly { zone: string | null; step: ZoneStep }[]): (string | null)[] {
+  guessed: boolean }[], zones: readonly { zone: string | null; step: ZoneStep }[], origin: string | null): (string | null)[] {
   const rows = items.flatMap((item, index) => nameKey(item.name) === 'yunexpress' ? [{ item, index, wall: mislabeledWallTime(item.date) ?? '' }] : [])
     .sort((a, b) => (a.wall < b.wall ? 1 : a.wall > b.wall ? -1 : 0));
-  const leg = yunExpressOriginLeg(rows.map(({ item }) => ({ location: item.location.trim(), wording: item.wording })));
+  const places = rows.map(({ item }) => ({ location: item.location.trim(), wording: item.wording }));
+  let leg = yunExpressOriginLeg(places);
+  if ((origin === 'CN' || origin === 'HK') && !leg.some(Boolean)) {
+    // The origin as the oldest row's place: the leg's rows take its clock when none from the flight out on has a place.
+    const unplaced = yunExpressOriginLeg([...places, { location: origin, wording: '' }]).slice(0, -1);
+    const first = unplaced.findIndex(Boolean);
+    if (first >= 0 && places.slice(first).every(({ location }) => !location)) leg = unplaced;
+  }
   const found = items.map((): string | null => null);
   // A guessed zone, routing's among them, gives way: routing passes another network's for a parcel filed under it, and on
   // iMile's Dubai clock, for a parcel iMile delivers in Germany, YunExpress's export clearance came four hours after its
@@ -3267,7 +3281,7 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
   cainiaoLineZones(entries, zones).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'copy' }; });
   postalTwinZones(entries, zones, origin).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'copy' }; });
   yunExpressDestinationZones(entries, zones, destination).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'borrowed' }; });
-  yunExpressOriginZones(entries, zones).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'borrowed' }; });
+  yunExpressOriginZones(entries, zones, origin).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'borrowed' }; });
   uspsLabelZones(entries.map((entry, index) => ({ name: entry.name, status: relayedLabel(entry.raw.status), date: entry.date, zone: zones[index]!.zone })),
     readAt).forEach((zone, index) => { if (!zone && zones[index]!.zone) zones[index] = { zone: null, step: 'labeled' }; });
   const relayed = relayCopies(entries);

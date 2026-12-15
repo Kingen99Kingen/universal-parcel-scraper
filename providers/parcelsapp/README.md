@@ -755,7 +755,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   CTT's event codes, so the Portuguese offices of exchange tell the side of the border: on
   mail from abroad, a scan before the first of them is on the origin's clock; bound
   abroad, one after the last is on the destination's; any other is on Portugal's. Read as
-  UTC, a UK parcel's scans came an hour late in summer.
+  UTC, a UK parcel's scans came an hour late in summer. A parcel under a number that is no
+  postal item's is a private line's, handed to CTT with no post's scans: CTT's notices on it
+  are on Portugal's clock, or Madrid's for one placed there.
 - bpost's copies ("Bpost Belgium") of an office of exchange abroad, which name the office
   and its country, are on that office's clock, and step 2 reads them so: Landmark's page
   relays a London office's departure at that instant, and bpost's unplaced "Item has passed
@@ -951,7 +953,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   with no place after its first scan in the destination, take the zone its scans there
   share. Its scans with no place on China's leg, up to the flight out, are on China's clock
   when its nearest scan with a place, the older one first, is in China, and on Hong Kong's when
-  it is there, as in YunExpress's adapter: as labeled, its flight out left eight hours late. That
+  it is there, as in YunExpress's adapter: as labeled, its flight out left eight hours late.
+  When no scan of that leg has a place, they take the clock of the reply's origin in China or
+  Hong Kong. That
   clock beats a guess, routing's too: on iMile's Dubai clock, for a parcel filed under iMile that
   iMile delivers in Germany, its export clearance came four hours after its own row of it. Other carriers keep their readings: OnTrac's dates are UTC. A scan of these carriers that its location
   places only in the US or Canada

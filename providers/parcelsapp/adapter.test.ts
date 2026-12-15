@@ -1886,6 +1886,31 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads YunExpress's unplaced rows up to the flight out on China's clock when nothing places them, and CTT's notices on a line's parcel on Portugal's", () => {
+    // A line's parcel from China that CTT takes over: no YunExpress row has a place, and CTT's notices are its own.
+    const states = [
+      { date: '2026-11-20T23:59:59Z', status: 'Accepted. The shipment has been accepted.', carrier: 1 },
+      { date: '2026-11-19T09:00:00Z', status: 'Delivered to local carrier', carrier: 0 },
+      { date: '2026-11-18T07:00:00Z', status: 'International flight has arrived', carrier: 0 },
+      { date: '2026-11-17T22:00:00Z', status: 'International flight has departed', carrier: 0 },
+      { date: '2026-11-17T18:00:00Z', status: 'Arrived at the origin international airport', carrier: 0 },
+      { date: '2026-11-16T15:00:00Z', status: 'Waiting for entry at CTT. The information about the shipment has been received.', carrier: 1, location: 'Madrid' },
+      { date: '2026-11-16T14:30:00Z', status: 'Waiting for entry at CTT. The information about the shipment has been received.', carrier: 1 },
+      { date: '2026-11-15T10:00:00Z', status: 'Shipment information received', carrier: 0 },
+    ];
+    const read = (value: string, originCode?: string) => parseParcelsAppResponse({ carriers: ['YunExpress', 'CTT Portugal'], originCode,
+      destinationCode: 'PT', states }, value, identity(value), null, Date.parse('2026-11-22T00:00:00Z')).events?.map((scan) => [scan.time, scan.time_zone]);
+    expect(read(number, 'CN')).toEqual([
+      ['2026-11-20T23:59:59.000Z', 'Europe/Lisbon'], ['2026-11-19T09:00:00.000Z', 'UTC'], ['2026-11-18T07:00:00.000Z', 'UTC'],
+      ['2026-11-17T14:00:00.000Z', 'Asia/Shanghai'], ['2026-11-17T10:00:00.000Z', 'Asia/Shanghai'],
+      ['2026-11-16T14:30:00.000Z', 'Europe/Lisbon'], ['2026-11-16T14:00:00.000Z', 'Europe/Madrid'], ['2026-11-15T02:00:00.000Z', 'Asia/Shanghai'],
+    ]);
+    // With no origin named, YunExpress's rows keep the label.
+    expect(read(number)?.find(([time]) => time?.startsWith('2026-11-17T22'))?.[1]).toBe('UTC');
+    // On a postal item from China, CTT's rows before its office of exchange are the origin post's.
+    expect(read('RR000000000CN', 'CN')?.find(([time]) => time?.startsWith('2026-11-16T06:30'))?.[1]).toBe('Asia/Shanghai');
+  });
+
   it("reads Joom Logistics' relays of scans abroad on their place's clock, and its rows in China on Hong Kong's", () => {
     // Joom gives the scans it relays at their place's wall clock: on Hong Kong's, a clearance at Liège came seven hours
     // before YunExpress's own row of it, stated +01:00.
