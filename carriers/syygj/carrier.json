@@ -1,15 +1,19 @@
 {
   "id": "syygj",
   "displayName": "SYYGJ",
-  "aliases": [],
+  "aliases": [
+    "晟云游国际"
+  ],
   "region": {
-    "countries": []
+    "countries": [
+      "CN"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

@@ -1,15 +1,19 @@
 {
   "id": "yuanda",
   "displayName": "Yuanda",
-  "aliases": [],
+  "aliases": [
+    "北京远大捷通"
+  ],
   "region": {
-    "countries": []
+    "countries": [
+      "CN"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

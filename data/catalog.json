@@ -11785,8 +11785,14 @@
   "albatros-logistics": {
     "displayName": "Albatros Logistics",
     "color": "#333333",
+    "aliases": [
+      "Albatros Logistic"
+    ],
+    "countries": [
+      "ES"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -71429,8 +71435,11 @@
     "aliases": [
       "Intersmarttrans & Solutions SL"
     ],
+    "countries": [
+      "ES"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -109959,8 +109968,14 @@
   "pse": {
     "displayName": "PSE",
     "color": "#333333",
+    "aliases": [
+      "派送翼"
+    ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -116258,8 +116273,11 @@
     "aliases": [
       "锐联"
     ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -131147,8 +131165,14 @@
   "syygj": {
     "displayName": "SYYGJ",
     "color": "#333333",
+    "aliases": [
+      "晟云游国际"
+    ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -142525,8 +142549,11 @@
     "aliases": [
       "乌兹仓CIS线路"
     ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -147713,8 +147740,11 @@
     "aliases": [
       "WOO YOUNG LOGISTICS CO.,LTD."
     ],
+    "countries": [
+      "KR"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -149074,8 +149104,11 @@
     "aliases": [
       "向美&中达云"
     ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -156446,8 +156479,14 @@
   "yuanda": {
     "displayName": "Yuanda",
     "color": "#333333",
+    "aliases": [
+      "北京远大捷通"
+    ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -159733,8 +159772,11 @@
     "aliases": [
       "智联达"
     ],
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"

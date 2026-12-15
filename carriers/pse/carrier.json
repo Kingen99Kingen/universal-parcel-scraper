@@ -1,15 +1,19 @@
 {
   "id": "pse",
   "displayName": "PSE",
-  "aliases": [],
+  "aliases": [
+    "派送翼"
+  ],
   "region": {
-    "countries": []
+    "countries": [
+      "CN"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",
