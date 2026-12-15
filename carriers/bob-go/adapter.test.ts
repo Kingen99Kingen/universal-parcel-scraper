@@ -29,8 +29,8 @@ const json = (body: unknown, init: ResponseInit = {}) => new Response(typeof bod
   { ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const answering = (answer: () => Response) => vi.fn<typeof fetch>().mockImplementation(async () => answer());
-const missing = (reference: string) => json(JSON.stringify({ message: JSON.stringify({ success: false,
-  data: { message: `Shipment with reference ${reference} not found`, code: 500 } }) }), { status: 500 });
+const missing = (reference: string, status = 500) => json(JSON.stringify({ message: JSON.stringify({ success: false,
+  data: { message: `Shipment with reference ${reference} not found`, code: status } }) }), { status });
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
 
 describe('Bob Go HTTP adapter', () => {
@@ -122,12 +122,14 @@ describe('Bob Go HTTP adapter', () => {
       .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
   });
 
-  it('reads the HTTP 500 naming the reference as not found, and nothing else', async () => {
+  it('reads the HTTP 404 or 500 naming the reference as not found, and nothing else', async () => {
     expect(bobGoMissing(text('not-found'), UNKNOWN)).toBe(true);
     expect(bobGoMissing(text('not-found'), DELIVERED)).toBe(false);
     expect(bobGoMissing('{"message":"Internal server error"}', UNKNOWN)).toBe(false);
     expect(bobGoMissing('', UNKNOWN)).toBe(false);
     await expect(carrier(answering(() => json(text('not-found'), { status: 500 }))).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(carrier(answering(() => missing(UNKNOWN, 404))).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(carrier(answering(() => missing('UA000001', 404))).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'transport', status: 404 });
     await expect(carrier(answering(() => missing('UA000001'))).track({ number: UNKNOWN })).rejects.toMatchObject({ name: 'UpstreamHttpError', status: 500 });
     await expect(carrier(answering(() => json('{"message":"Internal server error"}', { status: 500 }))).track({ number: UNKNOWN }))
       .rejects.toMatchObject({ name: 'UpstreamHttpError', status: 500 });

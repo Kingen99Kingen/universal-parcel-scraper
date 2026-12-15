@@ -13,9 +13,9 @@ reference. Tracked through the service behind that tracker.
 
 - The answer lists shipments, each with its state, merchant, courier, service and checkpoints.
   Only the shipment filed under the whole reference asked is read.
-- A reference Bob Go does not hold gets HTTP 500 with a message naming it, read as not found.
-  Any other 500 stays an upstream error. A 403 or a bot check is a challenge; a redirect is a
-  changed service; a 404 or a 410 means it moved.
+- A reference Bob Go does not hold gets HTTP 404, or HTTP 500 as it once did, with a message
+  naming it, read as not found. Any other 500 stays an upstream error. A 403 or a bot check is a
+  challenge; a redirect is a changed service; any other 404, or a 410, means it moved.
 - Recognition makes the same request.
 
 ## Notes

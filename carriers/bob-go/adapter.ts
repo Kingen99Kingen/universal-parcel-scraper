@@ -23,15 +23,13 @@ export class BobGoTracker {
       Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
     } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: BOB_GO_MAX_BYTES, redirect: 'manual',
       fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, ...GONE, 403, 500] });
+    const body = decodeText(bytes);
+    // Bob Go answers a reference it does not hold with HTTP 404, or HTTP 500 as it once did, and a message naming it.
+    if ((response.status === 404 || response.status === 500) && bobGoMissing(body, number)) throw new NotFoundError(PROVIDER);
     if (GONE.includes(response.status)) throw new TransportError(PROVIDER, 'Bob Go tracking service is unavailable', { status: response.status });
     if (response.status === 403) throw new ChallengeError(PROVIDER, 'Bob Go refused the lookup', { status: 403 });
     if (REDIRECTS.includes(response.status)) throw new SchemaError(PROVIDER, 'Bob Go redirected its tracking service', { status: response.status });
-    const body = decodeText(bytes);
-    if (response.status === 500) {
-      // Bob Go answers a reference it does not hold with HTTP 500 and a message naming it.
-      if (bobGoMissing(body, number)) throw new NotFoundError(PROVIDER);
-      throw new UpstreamHttpError(PROVIDER, 500);
-    }
+    if (response.status === 500) throw new UpstreamHttpError(PROVIDER, 500);
     return parseBobGo(body, number);
   }
 
