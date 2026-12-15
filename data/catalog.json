@@ -214,7 +214,10 @@
       "Cainiao",
       "AliExpress",
       "Cainiao Heavy Parcel Line",
-      "Cainiao Super Economy"
+      "Cainiao Super Economy",
+      "Cainiao Logistics",
+      "菜鸟",
+      "菜鸟物流"
     ],
     "countries": [
       "CN"
@@ -5049,7 +5052,8 @@
     "displayName": "ZTO Express",
     "color": "#0279ff",
     "aliases": [
-      "中通快递"
+      "中通快递",
+      "中通"
     ],
     "countries": [
       "CN"
@@ -5326,7 +5330,8 @@
     "color": "#dc1928",
     "aliases": [
       "StarTrack",
-      "Star Track Express"
+      "Star Track Express",
+      "AusPost"
     ],
     "countries": [
       "AU"
