@@ -75,6 +75,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['package shipped', "A dispatch that does not say whether the seller or a carrier sent the parcel on. ParcelsApp's relay of Morocco Post's under that name is read by Barid Al-Maghrib's map."],
   ['released', 'A release that does not say from customs or from a hold.'],
   ['driver assigned', 'A driver assigned, to a collection or to a delivery round: the wording does not say which.'],
+  ['pickup', "A bare pickup: a carrier collecting from the sender, a recipient collecting, or a container picked up at its place of receipt, as ParcelsApp relays an ocean line's: the wording alone does not say which."],
   ['the pick-up task has been cancelled.', "iMile's cancelled collection task, between two pickup-driver assignments, as Ship24 relays it: iMile's own map leaves it without a stage, since the collection follows."],
   ['from one of our operators', "Poste Italiane's acceptance (\"Presa in carico da un nostro operatore\") as ParcelsApp relays it, without its verb: the wording alone names no step."],
   ['da un nostro operatore', "The same acceptance in Poste Italiane's Italian, as Ship24 relays it without the label before it: the wording alone names no step."],

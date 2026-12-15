@@ -3052,7 +3052,7 @@ describe('declared status maps', () => {
       ['Unload from vessel (Voyage: XX000A)', 'in_transit'],
     ] as const) expect(answer('unknown', null, normalizeStatusWording(wording)), wording).toEqual(mapped(stage));
     // A bare pickup can be the sender's collection, a recipient's or a container's: the wording alone does not say which.
-    expect(answer('unknown', null, 'pickup')).toEqual(unknown);
+    expect(answer('unknown', null, 'pickup')).toEqual(gap);
   });
 
   it("answers the posts' and partners' rows CMT Express, Onlog, Shiprocket, JS Express, AliExpress, JETSPEED, SingPost, YunExpress, Take Send, YDH and ECMS relay, and PostNL's intake check", () => {
