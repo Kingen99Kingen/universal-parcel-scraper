@@ -101,6 +101,34 @@ describe('RAM HTTP adapter', () => {
     expect(ramLine('Synthetic note')).toEqual({ description: 'Synthetic note' });
   });
 
+  it('reads a collection as the order RAM waits on until the courier collects it, a failed one included', () => {
+    const result = parseRam({ waybillNo: IN_TRANSIT, groups: [
+      { date: '8 June 2026', events: [
+        { time: '09:00', description: 'CONSIGNED IN Client Site.' },
+        { time: '09:00', description: 'COLLECTION REQUESTED BY SAMPLE SENDER (SAMPLE ESTATE )' },
+        { time: '09:05', description: 'COLLECTION ASSIGNED TO SAMPLE, COURIER (XX00XXXX)' },
+        { time: '16:00', description: 'COLLECTION NOT COLLECTED: Postponed - Sender Not Available' },
+      ] },
+      { date: '9 June 2026', events: [
+        { time: '11:00', description: 'RAMMobile Collected by SAMPLE, COURIER' },
+        { time: '16:00', description: 'ITEMS SCANNED INTO HUB FROM COLLECTION IN Exampleville Hub, Sampleton.' },
+      ] },
+    ] }, IN_TRANSIT);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.map((event) => [event.description, event.location ?? null, event.stage ?? null, event.stage_source ?? null])).toEqual([
+      ['ITEMS SCANNED INTO HUB FROM COLLECTION', 'Exampleville Hub, Sampleton', 'in_transit', 'carrier_map'],
+      ['RAMMobile Collected by SAMPLE, COURIER', null, 'accepted', 'carrier_map'],
+      // Not a delivery attempt: the sender still has the parcel.
+      ['COLLECTION NOT COLLECTED: Postponed - Sender Not Available', null, 'registered', 'carrier_map'],
+      ['COLLECTION ASSIGNED TO SAMPLE, COURIER (XX00XXXX)', null, 'registered', 'carrier_map'],
+      ['COLLECTION REQUESTED BY SAMPLE SENDER (SAMPLE ESTATE )', null, 'registered', 'carrier_map'],
+      ['CONSIGNED', null, 'accepted', 'carrier_map'],
+    ]);
+    // The wording alone, without the names that follow it, is no collection.
+    expect(ramMappedStage('COLLECTION REQUESTED BY ')).toBeUndefined();
+    expect(ramMappedStage('RAMMobile Collected')).toBeUndefined();
+  });
+
   it('reads the not-found line as not found, with or without its clock, and a reply without lines as no history', () => {
     expect(() => parseRam(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     // A short number's answer comes without a day or a time.

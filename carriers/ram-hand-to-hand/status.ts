@@ -10,6 +10,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Taken from the sender's premises, or handed in at a branch.
   ['consigned', 'accepted'],
+  // The collected parcel's first scan at the hub.
+  ['items scanned into hub from collection', 'in_transit'],
   // Loaded into, and taken out of, a container at a hub.
   ['into container', 'in_transit'],
   ['out of container', 'in_transit'],
@@ -19,10 +21,21 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['rammobile delivered', 'delivered'],
 ]);
 
-/** Wording followed by the other end of a road leg, such as `departed by road to Isando, Johannesburg`. */
+/**
+ * Wording followed by the other end of a road leg, such as `departed by road to Isando, Johannesburg`,
+ * or by the names of a collection's sender and courier, or by why a collection was not made.
+ */
 const PREFIXES: readonly (readonly [string, Stage])[] = [
   ['departed by road to ', 'in_transit'],
   ['arrived by road from ', 'in_transit'],
+  // A collection the sender asked for and the courier it went to: RAM does not have the parcel yet.
+  ['collection requested by ', 'registered'],
+  ['collection assigned to ', 'registered'],
+  // A collection the courier could not make, such as `postponed - sender not available`: still the
+  // order RAM waits on, not a delivery attempt.
+  ['collection not collected: ', 'registered'],
+  // The driver's app recording the collection: the parcel is taken from the sender.
+  ['rammobile collected by ', 'accepted'],
 ];
 
 /** A failed delivery, alone or followed by ` - ` and the reason; the parcel goes out again. */

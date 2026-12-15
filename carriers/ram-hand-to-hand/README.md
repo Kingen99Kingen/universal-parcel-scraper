@@ -33,6 +33,9 @@ makes.
   staff type after a call's subject, which can hold the recipient's address, and the sender's
   reference are not kept.
 - Text, e-mail and call records and the proof of delivery filed after a delivery move nothing.
+- A collection's lines name the sender and the courier, so the map reads them by their opening
+  words: the request and the courier's assignment are registered, the courier's app recording the
+  collection is the acceptance, and a collection the courier could not make is no delivery attempt.
 - The page's two-part path, `/track/{account}/{reference}`, first turns a sender's reference into
   a waybill through `/api/track/resolve/`. The adapter reads the waybill alone.
 
