@@ -94,6 +94,8 @@ describe('shared provider result', () => {
       ['Origin Distribution Center In', 'in_transit'], ['Origin Distribution Center Out', 'in_transit'], ['Origin Onboard', 'in_transit'],
       ['Package waiting for export declaration', 'in_transit'], ['The package is waiting for the flight to load.', 'in_transit'],
       ['Freight on Hand', 'in_transit'], ['Consignee Notified. Flight KE0313', 'in_transit'], ['Cargo Delivered. Flight KE0313', 'in_transit'],
+      // The same receipt in an airline's status line with its code, flight and pieces.
+      ['Received from shipper (RCS). Flight: XX0000. Pieces: 1', 'in_transit'], ['Cargo received (FOH). Flight: XX0000. Pieces: 12.', 'in_transit'],
       ['Site scan', 'in_transit'], ['site scan.', 'in_transit'], ['HUB Storage', 'in_transit'], ['Registered by last mile carrier', 'in_transit'],
       ['Placed in Parcelshop/Parcel locker', 'ready_for_pickup'],
     ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
@@ -103,6 +105,7 @@ describe('shared provider result', () => {
       'Destination Onboard', 'Package waiting for import declaration', 'The package is waiting for the flight', 'Freight on Hand at destination',
       'Consignee Notified', 'Consignee Notified. Flight', 'Site scan pending', 'HUB Storage fee', 'Registered by carrier', 'Placed in Parcelshop',
       'Waiting for pick up', 'Shipment picked', 'Order Shipped', 'Last mile label is printed',
+      'Received from shipper (RCS)', 'Cargo received (FOH). Flight: XX0000', 'Received from shipper. Flight: XX0000. Pieces: 1',
       // An airline's booking of the forwarder's master bill can come days before the parcel's own label.
       'Booked. Flight KE0313']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });
@@ -375,6 +378,20 @@ describe('shared provider result', () => {
     expect(result([scan('2026-12-09T17:42:00.000Z', 'Arrived', 'in_transit', 'label'), delivery, out], 'ParcelsApp').current_stage).toBe('in_transit');
     expect(result([scan('2026-12-09T05:42:00.000Z', 'Returned to sender', 'returned', 'label'), delivery, out], 'ParcelsApp').current_stage)
       .toBe('returned');
+  });
+
+  it("keeps a delivery against FedEx's delivery option requested after it, and reads the request before one as today", () => {
+    const requested = event('2026-12-09T11:00:00Z', 'Delivery option requested')!;
+    const delivered = event('2026-12-09T10:00:00Z', 'Delivered')!;
+    const transit = event('2026-12-08T10:00:00Z', 'Departed FedEx hub')!;
+    expect(requested).toMatchObject({ stage: 'in_transit' });
+    expect(result([requested, delivered, transit], '17TRACK'))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivery option requested' });
+    expect(result([event('2026-12-09T11:00:00Z', 'Delivery option requested.')!, delivered, transit], '17TRACK').current_stage).toBe('delivered');
+    expect(result([event('2026-12-08T11:00:00Z', 'Delivery option requested')!, transit], '17TRACK'))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // Another scan after the delivery still takes the parcel's stage.
+    expect(result([event('2026-12-09T12:00:00Z', 'Departed FedEx hub')!, requested, delivered], '17TRACK').current_stage).toBe('in_transit');
   });
 
   it('puts a step dated by its day alone above the newest scan of its day at an earlier stage', () => {

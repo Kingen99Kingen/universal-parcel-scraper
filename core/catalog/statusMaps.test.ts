@@ -2165,6 +2165,9 @@ describe("universal providers' answers", () => {
       ['启运【示例】', 'in_transit'], ['干线中转', 'in_transit'],
       ['邮件已乘机由Example City, Example Province飞往Sample City', 'in_transit'], ['您的邮件正途经Example City, Example Province', 'in_transit'],
       ['您的快件正途经【示例市】', 'in_transit'],
+      // The same steps and China Post's others in the English its own map gives them, as 17TRACK relays them.
+      ['Passing through', 'in_transit'], ['Left on a flight', 'in_transit'], ['Closed into an export dispatch', 'in_transit'],
+      ['Left the border port', 'in_transit'], ['Held at the import office of exchange abroad', 'customs'],
       ['集荷', 'in_transit'], ['輸送中', 'in_transit'],
       ['KABUL EDİLDİ', 'accepted'], ['kabul edi̇ldi̇', 'accepted'], ['TRANSFER SÜRECİNDE', 'in_transit'], ['transfer süreci̇nde', 'in_transit'],
       ['Shipment being prepared by the postman', 'out_for_delivery'], ['Item in distribution phase', 'out_for_delivery'],
@@ -2215,7 +2218,7 @@ describe("universal providers' answers", () => {
       ['Broker picked up Shipment and delivered to warehouse., 清关行提货到仓', 'customs'],
       // A customs agent's step, as ParcelsApp relays it after PostNL's pre-advice: the parcel waits for the agent.
       ['customs agent: ready for pickup', 'customs'], ['customs agent: item received in warehouse', 'customs'],
-      ['Manifested - Out for Pickup', 'registered'], ['Manifested', 'registered'],
+      ['Manifested - Out for Pickup', 'registered'], ['Manifested', 'registered'], ['Manifest Allocated', 'registered'],
       ['Awaiting your Vinted parcel', 'registered'], ['Expecting Your Parcel', 'registered'],
       ['Parcel received by Relay', 'accepted'], ['Received Your Parcel', 'accepted'], ['Collection Complete', 'delivered'],
       ['Export Scan', 'in_transit'],
@@ -2317,7 +2320,8 @@ describe("universal providers' answers", () => {
     // Each is matched whole: the same words in another scan, and the report's open wording, stay unread.
     for (const wording of ['Sending the package to the sender', 'Item held at outward office of exchange for inspection', 'Dispatch from outward office of exchange delayed', 'Virtual Manifest pending',
       'Parcel received by the recipient', 'Sent to the delivery point of another carrier',
-      'Office of exchange pre-alert/posting cancelled', 'Left the city warehouse', 'Example transfer center, security scanning, security check failed']) {
+      'Office of exchange pre-alert/posting cancelled', 'Left the city warehouse', 'Example transfer center, security scanning, security check failed',
+      'Passing through Example City', 'Held at the import office of exchange abroad for inspection']) {
       expect(answer('unknown', null, wording), wording).toEqual(unknown);
     }
     for (const wording of ['Order received from retailer, awaiting stock', 'Warehouse receipt pending', 'Order confirmed., pending',
@@ -2544,8 +2548,11 @@ describe('declared status maps', () => {
       .toEqual(mapped('registered'));
     expect(answer('unknown', null, 'Shipment Booked. 12 Pieces/120.5 kg. Flight XX6102 BBB -> CCC. ETD 3-Jan-2030 04:10. ETA 3-Jan-2030 14:10.'))
       .toEqual(mapped('registered'));
+    // The same booking in an airline's status line with its code, flight and pieces.
+    expect(answer('unknown', null, 'Shipment booked (BKD). Flight: XX0000. Pieces: 1')).toEqual(mapped('registered'));
     // A booking without its flight or schedule says nothing of the waybill's leg.
     expect(answer('unknown', null, 'Shipment Booked.')).not.toEqual(mapped('registered'));
+    expect(answer('unknown', null, 'Shipment booked (BKD)')).not.toEqual(mapped('registered'));
   });
 
   it("answers BH Pošta's item and háček-less import rows, DHL Freight's export preparation and JRT's airline hand-over by their own maps", () => {

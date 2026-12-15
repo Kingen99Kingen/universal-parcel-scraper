@@ -462,11 +462,17 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
     .test(description)) return 'in_transit';
   // An airline's receipt of the freight and its arrival notice to the forwarder, naming the flight: an air leg, no acceptance or pickup.
   if (/^(?:freight on hand|consignee notified\. flight [a-z0-9]{2}\d{1,4}[a-z]?)\.?$/i.test(description)) return 'in_transit';
+  // The same receipt in an airline's status line with its code, flight and pieces, from the shipper (RCS) or as freight on
+  // hand (FOH): "Received from shipper (RCS). Flight: XX0000. Pieces: 1".
+  if (/^(?:received from shipper \(rcs\)|cargo received \(foh\))\. flight: [a-z0-9]{2}\d{1,4}[a-z]?\. pieces: \d{1,4}\.?$/i
+    .test(description)) return 'in_transit';
   // An airline's booking of the air waybill on a flight, with its pieces, weight and schedule: "Shipment Booked. 1 Pieces/2 kg.
   // Flight XX0000 AAA → BBB. ETD 01-Jan-2030 01:00:00. ETA …". The shipment's data before the airline has the freight, as the
   // airlines' own maps read their BKD; a booking of a later leg after the freight moved reads as transit, like any late registration.
   if (/^shipment booked\. \d{1,4} pieces?\/\d{1,6}(?:[.,]\d{1,3})? ?kgs?\. flight [a-z0-9]{2}\d{1,4}[a-z]? [a-z]{3} (?:→|->) [a-z]{3}\. etd \d{1,2}-[a-z]{3}-\d{4} \d{1,2}:\d{2}(?::\d{2})?\. eta \d{1,2}-[a-z]{3}-\d{4} \d{1,2}:\d{2}(?::\d{2})?\.?$/i
     .test(description)) return 'registered';
+  // The same booking in that status line: "Shipment booked (BKD). Flight: XX0000. Pieces: 1".
+  if (/^shipment booked \(bkd\)\. flight: [a-z0-9]{2}\d{1,4}[a-z]?\. pieces: \d{1,4}\.?$/i.test(description)) return 'registered';
   // A site's scan (FedEx International Connect's 217), a hub's storage (Pactic's 15) and a last mile's registration of the parcel: on the way.
   if (/^(?:site scan|hub storage|registered by last mile carrier)\.?$/i.test(description)) return 'in_transit';
   // A parcel shop or locker holding the parcel for the recipient, as Pactic's 30 and WanbExpress's partner read it.
@@ -718,8 +724,8 @@ function providerWordingStage(description: string): Stage | undefined {
   // ("picked up at the destination port"), and its order data sent to the last-mile carrier.
   if (/^(?:目的港已提货\s*)?delivery has been made at the destination port[.!]?$|^目的港已提货$/iu.test(value)) return 'in_transit';
   if (/^order information has been sent to [a-z][a-z .-]{1,30}$/i.test(value)) return 'registered';
-  // A shipment manifested, with a courier on the way to collect it from the sender: not in hand yet.
-  if (/^manifested(?: - out for pick-?up)?[.!]?$/i.test(value)) return 'registered';
+  // A shipment manifested or allocated to a manifest, with a courier on the way to collect it from the sender: not in hand yet.
+  if (/^(?:manifested(?: - out for pick-?up)?|manifest allocated)[.!]?$/i.test(value)) return 'registered';
   // GZYL's destination processing centre taking the cleared parcel and sending it on, in GZYL's own spelling,
   // and a line's scan leaving the named city's centre after import clearance.
   if (/^internationall?i?y package received at processing cent(?:er|re)[.!]?$|^leave the (?:e?mail|[a-z][a-z .'-]{1,30}?) processing cent(?:er|re)[.!]?$/i.test(value)
@@ -878,6 +884,11 @@ function providerWordingStage(description: string): Stage | undefined {
   // from one city to another, the mail or parcel passing through one, landed in one and bound for an office, and its
   // forecast to reach one.
   if (/^邮件已乘机由.{1,60}飞往|^您的(?:邮件|快件)正途经|^邮件到达[^，,]{1,60}[，,]\s*准备发往|^预计【[^】]{1,20}】到达.{1,60}两地距离/u.test(value)) return 'in_transit';
+  // China Post's flight and passage, the closing of an export dispatch and the departure from the border port, and the
+  // hold at the import office of exchange abroad, in the English China Post's own map gives them, as 17TRACK relays them
+  // for a parcel it files under no carrier.
+  if (/^(?:passing through|left on a flight|closed into an export dispatch|left the border port)[.!]?$/i.test(value)) return 'in_transit';
+  if (/^held at the import office of exchange abroad[.!]?$/i.test(value)) return 'customs';
   // Sagawa's pickup and transfer between its branches, the bare words aggregators relay without the carrier: after the
   // landing for the last leg, as YunExpress's, LJS's and Lindao's maps read the pickup, or after 4PX's operation point
   // in Japan packed the order.
@@ -1385,14 +1396,21 @@ function receiptScan(value: CarrierEvent, events: readonly CarrierEvent[]): Carr
 // the destination's clock.
 const LABEL_SPAN_MS = 14 * 3_600_000;
 const ON_THE_WAY: ReadonlySet<string> = new Set(['registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery']);
+// FedEx's record of a delivery option the recipient asked for (RR), which can come after a delivery FedEx posted late:
+// a request, not a step on the way.
+const DELIVERY_OPTION_REQUEST = /^delivery option requested\.?$/i;
 
-/** The scan that gives the parcel's stage: the newest with one, unless only unplaced scans on the way follow a delivery. */
+/**
+ * The scan that gives the parcel's stage: the newest with one, unless only unplaced scans on the way, or delivery
+ * options requested, follow a delivery.
+ */
 function deliveryKept(events: readonly CarrierEvent[]): CarrierEvent | undefined {
   const staged = events.filter((event) => event.stage && event.stage !== 'pending');
   const delivered = staged.findIndex((event) => event.stage === 'delivered');
   const at = delivered > 0 ? instantOf(staged[delivered]!) : null;
   if (at === null) return staged[0];
   const unsure = staged.slice(0, delivered).every((event) => {
+    if (DELIVERY_OPTION_REQUEST.test(event.description?.trim() ?? '')) return true;
     const when = instantOf(event);
     return event.time_zone_basis === 'label' && ON_THE_WAY.has(event.stage!) && when !== null && when - at < LABEL_SPAN_MS;
   });
