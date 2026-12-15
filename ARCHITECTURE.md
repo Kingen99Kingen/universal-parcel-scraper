@@ -128,7 +128,12 @@ carrier only answers a browser keeps its own. `testing/adapterContext.test.ts` h
 driving every registered adapter and provider against a transport that never answers.
 `testing/adapterContextSource.test.ts` checks that each later request and wait takes the
 signal too. Lookups that need the local Chromium share one browser, and each waits its turn
-inside its own budget.
+inside its own budget. A browser that runs elsewhere, reached at a Playwright or DevTools
+address, usually leaves through a metered address, and each lookup's fresh context would
+download a site's static files again: its contexts share the scripts, styles, fonts and
+pictures they load, for as long as their headers let a cache shared across sites keep them
+([assetCache](core/transport/assetCache.ts)). A route an adapter adds reaches that cache with
+`route.fallback()`; `route.continue()` goes to the network.
 
 Browser and image dependencies load only when the step that needs them runs. Packaged
 workers, models and geographic data resolve against their own module, never the caller's

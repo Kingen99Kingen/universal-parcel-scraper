@@ -50,7 +50,7 @@ export async function scrapeUniversalPage(
           const allowed = url.protocol === 'https:' && (url.hostname === provider || url.hostname.endsWith(`.${provider}`)
             || url.hostname.endsWith('.challenges.cloudflare.com')
             || ['challenges.cloudflare.com', 'www.google.com', 'www.gstatic.com', 'www.recaptcha.net'].includes(url.hostname));
-          await (allowed ? route.continue() : route.abort());
+          await (allowed ? route.fallback() : route.abort());
         });
         const page = await context.newPage();
         page.setDefaultTimeout(remaining);

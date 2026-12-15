@@ -51,7 +51,7 @@ describe('Forza private browser recovery', () => {
       [`${FORZA_ORIGIN}/login`, 'POST', '', false], [FORZA_API + '?other=1', 'POST', forzaLookupBody(number), false],
     ] as const) {
       const proceed = vi.fn(), abort = vi.fn();
-      await handle({ request: () => ({ url: () => url, method: () => method, postData: () => body }), continue: proceed, abort });
+      await handle({ request: () => ({ url: () => url, method: () => method, postData: () => body }), fallback: proceed, abort });
       expect(allowed ? proceed : abort).toHaveBeenCalledOnce();
     }
   });

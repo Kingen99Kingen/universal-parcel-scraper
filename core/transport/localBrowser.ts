@@ -6,6 +6,7 @@
  */
 import type { Browser } from 'playwright-core';
 import { BudgetExceededError, carrierErrorKind, SchemaError, TransportError } from '../errors/index.js';
+import { shareAssets } from './assetCache.js';
 import { loadChromium } from './optional.js';
 
 export interface LocalBrowserOptions {
@@ -97,6 +98,20 @@ export async function remoteChromeUserAgent(browser: Browser, provider: string):
   } finally { await cdp.detach(); }
 }
 
+/**
+ * A browser that runs elsewhere reaches carriers through a metered address, and each lookup's
+ * fresh context would download a site's static files again: its contexts share them.
+ */
+function sharingAssets(browser: Browser): void {
+  if (typeof browser.newContext !== 'function') return;
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await open(options);
+    await shareAssets(context);
+    return context;
+  };
+}
+
 async function withBrowser<T>(options: LocalBrowserOptions, run: (session: LocalBrowserSession) => Promise<T>, endpoint?: string): Promise<T> {
   const { provider, timeoutMs } = options;
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 60_000) {
@@ -162,6 +177,7 @@ async function withBrowser<T>(options: LocalBrowserOptions, run: (session: Local
       }
       throw error;
     }
+    if (endpoint || devtools) sharingAssets(browser);
     return await unlessStopped(run({ browser, signal, remainingMs }));
   } catch (error) {
     // Playwright is handed the remaining budget as its own timeout, and its timer can fire a moment before this one:

@@ -58,7 +58,7 @@ export function fetchForzaInBrowser(number: string, endpoint: string, signal: Ab
       const request = route.request(), url = new URL(request.url());
       const allowed = url.origin === FORZA_ORIGIN && !url.username && !url.password
         && (request.method() === 'GET' || (url.href === FORZA_API && request.method() === 'POST' && request.postData() === body));
-      return allowed ? route.continue() : route.abort();
+      return allowed ? route.fallback() : route.abort();
     });
     const page = await context.newPage();
     const navigation = await page.goto(`${FORZA_ORIGIN}/`, { waitUntil: 'domcontentloaded', timeout: left() });

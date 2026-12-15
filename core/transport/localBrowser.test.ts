@@ -26,6 +26,24 @@ afterEach(() => {
 describe('private remote browser', () => {
   const remote = { provider: 'Synthetic', endpoint: 'ws://browser.invalid/PRIVATE_CAPABILITY', timeoutMs: 5_000 };
 
+  it("shares static files across a remote browser's contexts, not a local one's", async () => {
+    const contexts = () => {
+      const context = { route: vi.fn(async () => {}), on: vi.fn() };
+      return { context, instance: { close: vi.fn(async () => {}), newContext: vi.fn(async () => context) } };
+    };
+    const remoteBrowser = contexts();
+    vi.mocked(chromium.connect).mockResolvedValue(remoteBrowser.instance as never);
+    await withRemoteBrowser(remote, async ({ browser }) => {
+      await expect(browser.newContext({ locale: 'en-GB' })).resolves.toBe(remoteBrowser.context);
+    });
+    expect(remoteBrowser.context.route).toHaveBeenCalledWith('**/*', expect.any(Function));
+    expect(remoteBrowser.context.on).toHaveBeenCalledWith('response', expect.any(Function));
+    const localBrowser = contexts();
+    vi.mocked(chromium.launch).mockResolvedValue(localBrowser.instance as never);
+    await withLocalBrowser(options, async ({ browser }) => { await browser.newContext(); });
+    expect(localBrowser.context.route).not.toHaveBeenCalled();
+  });
+
   it('connects without launching locally, then disconnects after the work', async () => {
     const instance = { close: vi.fn(async () => {}) };
     vi.mocked(chromium.connect).mockResolvedValue(instance as never);
