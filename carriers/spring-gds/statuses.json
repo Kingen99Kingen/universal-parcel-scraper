@@ -431,6 +431,15 @@
       "note": "A label of PostNL's domestic tracker, with observation code X08, on a parcel it delivers abroad."
     },
     {
+      "code": "X07",
+      "wording": "Shipment sorted in country of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad: sorted in the destination country, days after its arrival there (X02)."
+    },
+    {
       "wording": "Your shipment is on its way to the recipient",
       "language": "en",
       "stage": "out_for_delivery",

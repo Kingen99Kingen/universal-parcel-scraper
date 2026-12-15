@@ -131,6 +131,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // Observation codes X03 and X04: the destination's customs at work on the parcel, then its release to the post there.
   ['arrived in destination country, customs clearance in progress', 'customs'],
   ['shipment has been released from customs and forwarded to the addressee', 'in_transit'],
+  // Observation code X07: sorted in the destination country, days after the arrival there (X02).
+  ['shipment sorted in country of destination', 'in_transit'],
   ["your parcel's at a sorting centre in the destination country", 'in_transit'],
   ['your shipment is on its way to the recipient', 'out_for_delivery'],
   ["we missed you; we'll try again", 'failed_attempt'],

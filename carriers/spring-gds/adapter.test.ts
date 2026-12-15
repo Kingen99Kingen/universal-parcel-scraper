@@ -853,6 +853,7 @@ describe('PostNL domestic tracker', () => {
     // A parcel PostNL delivers abroad: the border, the destination's sorting centre, a round and a missed delivery.
     expect(statusMap.stage('Q12', 'Your parcel has crossed the border')).toBe('in_transit');
     expect(statusMap.stage('X08', "Your parcel's at a sorting centre in the destination country")).toBe('in_transit');
+    expect(statusMap.stage('X07', 'shipment sorted in country of destination')).toBe('in_transit');
     // The destination's customs at work on the parcel, then its release to the post there.
     expect(statusMap.stage('X03', 'Arrived in destination country, customs clearance in progress')).toBe('customs');
     expect(statusMap.stage('X04', 'Shipment has been released from customs and forwarded to the addressee')).toBe('in_transit');
