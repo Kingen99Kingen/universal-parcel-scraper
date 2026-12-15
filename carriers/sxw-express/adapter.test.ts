@@ -111,6 +111,14 @@ it("reads New Zealand Post's depot and PostNord's transport as transit, and New 
   }
 });
 
+it("reads Early Bird's hand-over and its terminal, whatever terminal it names, as transit", () => {
+  for (const description of ['Early Bird has received your package.', 'Your package has arrived at the terminal in Early Bird Example.',
+    'Your package has arrived at the terminal in Early Bird Sampl?.']) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  }
+  expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Your package has arrived at the terminal' })).toEqual({ kind: 'unknown' });
+});
+
 it("leaves Australia Post's record of a customer's enquiry unstaged, on purpose", () => {
   expect(statusMap.stage(null, normalizeStatusWording('Customer enquiry lodged'))).toBeUndefined();
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Customer enquiry lodged' })).toMatchObject({ kind: 'intentional_gap' });

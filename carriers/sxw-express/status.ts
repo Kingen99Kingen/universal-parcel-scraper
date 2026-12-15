@@ -45,6 +45,8 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
     'your parcel is out for delivery. if you have any questions, please call customer service: …, thank you for your patience.'],
   [/^your parcel has been delivered\. ?if you have any questions, ?please call customer service: ?(?:\d[\d -]*\d)?\. ?we look forward to serving you again\.?$/,
     'your parcel has been delivered.if you have any questions,please call customer service:…. we look forward to serving you again.'],
+  // Early Bird's terminal in Sweden taking the parcel in, by its name: "Your package has arrived at the terminal in Early Bird Example.".
+  [/^your package has arrived at the terminal in .{1,80}?\.?$/, 'your package has arrived at the terminal in ….'],
 ];
 
 // A last-mile partner's site in brackets, as the platform copies iMile's "【iMile … DC Center】Received." or J&T
