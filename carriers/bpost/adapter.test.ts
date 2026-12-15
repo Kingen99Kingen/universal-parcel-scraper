@@ -123,6 +123,18 @@ describe('bpost direct history', () => {
     expect(abroad[0]).toMatchObject({ local_time: '2026-01-04T12:00:00', location: 'PTLISL, Portugal' });
     expect(abroad.slice(1, 3).map((event) => event.time)).toEqual(['2026-01-03T12:00:00+01:00', '2026-01-03T10:00:00+01:00']);
     expect(abroad[3]).toMatchObject({ local_time: '2026-01-02T12:00:00', location: 'Example hub, NL' });
+    // The partner's scan under its office of exchange's code alone keeps its wall clock too; another
+    // country's code there is no office of the partner.
+    const exchange = payload();
+    exchange.items[0].countryOfDepurture = 'BE';
+    exchange.items[0].receiver = { countryCode: 'HK' };
+    exchange.items[0].events[0].location = { locationName: 'HKHKGA', countryCode: 'HK' };
+    exchange.items[0].events[1].location = { locationName: '', countryCode: 'HK' };
+    exchange.items[0].events[2].location = { locationName: 'PTLISL', countryCode: 'HK' };
+    const exchanged = parseBpost(exchange, NUMBER).events ?? [];
+    expect(exchanged[0]).toMatchObject({ local_time: '2026-01-04T12:00:00', location: 'HKHKGA, HK' });
+    expect(exchanged[0]).not.toHaveProperty('time');
+    expect(exchanged.slice(1, 3).map((event) => event.time)).toEqual(['2026-01-03T12:00:00+01:00', '2026-01-03T10:00:00+01:00']);
     // The office's name already gives its country twice, padded in columns. An office of exchange keeps its code;
     // another code, a number or another country's office, does not. A name that is not the country's keeps the code after it.
     const offices = payload();

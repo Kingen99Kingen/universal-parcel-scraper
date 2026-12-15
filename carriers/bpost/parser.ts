@@ -162,8 +162,10 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     const location = isRecord(raw.location) ? bpostPlace(name, clean(raw.location.countryCode, 2)) : '';
     // A scan that names no place at all, or a country alone, is bpost's own record, on Brussels time
     // wherever the parcel is. So is one of a parcel sent abroad in the destination country, unless
-    // it is the partner's scan relayed under its office ("PTLISL Portugal PT"), on the partner's clock.
-    const partner = destination !== 'BE' && country === destination && !name.endsWith(` ${country}`);
+    // it is the partner's scan relayed under its office ("PTLISL Portugal PT") or under its office
+    // of exchange's code alone ("HKHKGA"), on the partner's clock.
+    const office = name.endsWith(` ${country}`) || (EXCHANGE_OFFICE.test(name) && name.startsWith(country));
+    const partner = destination !== 'BE' && country === destination && !office;
     const time = country === 'BE' || !location || !name || (national && !country) || partner ? brusselsTime(local) : '';
     const dedup = `${local}\u0000${description}\u0000${location}`;
     if (seen.has(dedup)) continue;

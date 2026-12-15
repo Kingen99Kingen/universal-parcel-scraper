@@ -84,7 +84,10 @@ country alone, and, on a parcel sent abroad, a scan in the destination country
 that does not name the partner's office: these are bpost's own records of the
 partner's steps. On a parcel delivered in Portugal they matched CTT's instants on
 Brussels time, while the partner's scans relayed under its office, such as
-`PTLISL Portugal PT`, kept Lisbon's wall clock. Other scans keep their local digits, as
+`PTLISL Portugal PT`, kept Lisbon's wall clock. So does a scan under the code
+of the partner's office of exchange alone, such as `HKHKGA`: it keeps the
+office's wall clock, as bpost's own record of the same step, naming the country
+alone, shows on Brussels time. Other scans keep their local digits, as
 does a clock the change to summer time skips, and the provider's order is kept;
 see [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md) for unresolved
 history handling. Weight and dimensions have explicit units. Recipient and
