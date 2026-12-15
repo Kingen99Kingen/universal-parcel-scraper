@@ -168,6 +168,11 @@ describe('Austrian Post public tracking', () => {
       // Put in the letterbox, under IZ; the round itself stays out for delivery.
       expect(austrianPostEventStatus('IZ', '', 'Sendung in Postkasten zugestellt')?.stage).toBe('delivered');
       expect(statusMap.stage('IZ', 'sendung in postkasten zugestellt')).toBe('delivered');
+      // Handed to a colleague at the delivery address, under IZ.
+      expect(austrianPostEventStatus('IZ', '', 'Sendung wurde an Kolleg∗in an Lieferadresse zugestellt')?.stage).toBe('delivered');
+      expect(statusMap.stage('IZ', 'sendung wurde an kolleg*in an lieferadresse zugestellt')).toBe('delivered');
+      expect(austrianPostEventStatus('RU', '', 'Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.')?.stage)
+        .not.toBe('delivered');
       expect(austrianPostEventStatus('IZ', '', 'Sendung in Zustellung')?.stage).toBe('out_for_delivery');
       // An item sent abroad at Vienna airport, its sentence's full stop and all.
       expect(austrianPostEventStatus('EXP', 'R24', 'Sendung ist am Flughafen angekommen und ins Zielland unterwegs.')?.stage).toBe('in_transit');

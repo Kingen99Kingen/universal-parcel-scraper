@@ -98,6 +98,15 @@
       "note": "Put in the letterbox, under status IZ, which otherwise reads as out for delivery."
     },
     {
+      "code": "IZ",
+      "wording": "Sendung wurde an Kolleg∗in an Lieferadresse zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Handed to a colleague at the delivery address, under status IZ, which otherwise reads as out for delivery; the summary reads it as delivered."
+    },
+    {
       "code": "IMP",
       "stage": "in_transit",
       "confirmedBy": "live",

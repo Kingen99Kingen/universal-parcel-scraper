@@ -43,9 +43,10 @@ export function austrianPostShowsEstimate(summary: string, newestReason: string)
 // although the scan carries status IZ; putting it in the box (UPB or 2034)
 // made it ready for collection, as the page's summary EB then says. Taking it
 // out of a Poststation (ZAW), after EAW put it there, is a delivery too. So is the
-// parcel handed to the recipient, "an Empfänger∗in übergeben", and the one put
-// in the letterbox, "in Postkasten zugestellt", both also under IZ.
-const DELIVERED = /\b(?:wurde zugestellt|sendung in [a-zäöüß]*kasten zugestellt|aus post(?:empfangsbox|station) abgeholt|successfully delivered|^(?:sendung (?:wurde )?)?an empfänger(?:[∗*:_/]?in)? übergeben)\b/i;
+// parcel handed to the recipient, "an Empfänger∗in übergeben", the one handed to
+// a colleague at the delivery address, "an Kolleg∗in an Lieferadresse zugestellt",
+// and the one put in the letterbox, "in Postkasten zugestellt", all also under IZ.
+const DELIVERED = /\b(?:wurde zugestellt|wurde an kolleg(?:[∗*:_/]?in)? an (?:der )?lieferadresse zugestellt|sendung in [a-zäöüß]*kasten zugestellt|aus post(?:empfangsbox|station) abgeholt|successfully delivered|^(?:sendung (?:wurde )?)?an empfänger(?:[∗*:_/]?in)? übergeben)\b/i;
 
 // Scans of an item another post sends to Austria: the sending post's posting
 // (BNT) or acceptance (ANI) and dispatch, as Austrian Post relays them, then its
