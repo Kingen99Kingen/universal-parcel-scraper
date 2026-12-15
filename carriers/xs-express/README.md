@@ -36,8 +36,8 @@ USPS's rows keep their wall clock without an instant. No delivery estimate or we
 
 ## Numbers
 
-The sample comes from a tracking directory's Xin Shu Logistics page. No detection rule claims the
-layout yet.
+The sample comes from a tracking directory's Xin Shu Logistics page. `XSECN`, ten digits and `YQ`
+is the line's own layout, so the rule claims it with high confidence.
 
 ## Links
 

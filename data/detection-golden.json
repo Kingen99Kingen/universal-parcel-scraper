@@ -134389,9 +134389,11 @@
   },
   {
     "input": "XSECN2201403703YQ",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "xs-express",
+    "confidence": "high",
+    "candidates": [
+      "xs-express"
+    ]
   },
   {
     "input": "XSO000001356184",

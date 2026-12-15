@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "xs-express",
+        "confidence": "high"
       },
       "note": "The example tracking number a tracking directory's Xin Shu Logistics page shows. Xinshu Logistics's tracker answers it with a parcel sorted in Shenzhen and delivered by USPS in the United States."
     }

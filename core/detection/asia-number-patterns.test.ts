@@ -282,6 +282,15 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('names Xinshu Logistics for XSECN, ten digits and YQ, and only that layout', () => {
+    for (const number of ['XSECN0000000017YQ', 'xsecn 00000 00017 yq']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'xs-express', confidence: 'high', candidates: ['xs-express'] });
+    }
+    for (const number of ['XSECN000000017YQ', 'XSECN00000000017YQ', 'XSEHK0000000017YQ', 'XSECN0000000017', 'XSECN0000000017YT']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('xs-express');
+    }
+  });
+
   it('suggests KTD after DHLink for KTDWE and ten digits, and only that layout', () => {
     for (const number of ['KTDWE0000000017', 'ktdwe 00000 00017']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink', 'ktd'] });

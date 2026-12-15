@@ -24,8 +24,8 @@ const html = (body: string, status = 200) => new Response(body, { status, header
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Xinshu Logistics numbers', () => {
-  it('claims no number by its shape and reads the number out of a link to its tracker', () => {
-    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+  it('claims its own layout and reads the number out of a link to its tracker', () => {
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'xs-express', confidence: 'high' });
     expect(parseTrackingInput(`http://tms.xs-exp.com:8082/trackIndex.htm?documentCode=${NUMBER}`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'xs-express' });
   });

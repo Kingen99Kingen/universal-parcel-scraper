@@ -96,5 +96,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "xs-express-1",
+      "pattern": "^XSECN\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

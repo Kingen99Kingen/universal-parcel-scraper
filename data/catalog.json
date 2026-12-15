@@ -151540,7 +151540,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^XSECN\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "xsb56": {
     "displayName": "Xinshengbang Logistics",
