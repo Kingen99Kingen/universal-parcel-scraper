@@ -11,6 +11,7 @@ import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { jAndTWording } from '../j-and-t-au/official.js';
 import { jAndTCnStage, statusMap } from './status.js';
+import { jAndTCnSentence } from './wording.js';
 
 export const PROVIDER = 'J&T Express China';
 // A long history is a few dozen kilobytes.
@@ -99,9 +100,11 @@ function scanInstant(row: Record<string, unknown>): { iso: string; timestamp: nu
 }
 
 /**
- * One scan: its instant and the status the page heads it with, such as
- * 运送中. A scan without one has its sentence without the people, phones and
- * bracketed text it can name; a sentence left with nothing is no scan.
+ * One scan: its instant, its sentence in a form the tracker writes, with the hub or site it
+ * names as its place (`jAndTCnSentence`), and the status the page heads it with, such as 运送中,
+ * which stages it and is its code. A sentence in no known form gives way to the status. A scan
+ * without a status has its sentence without the people, phones and bracketed text it can name;
+ * a sentence left with nothing is no scan.
  */
 function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent } | null {
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
@@ -109,16 +112,21 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
   }
   const { iso, timestamp } = scanInstant(row);
   const label = textFromHtml(row.status, 120);
+  const sentence = clean(row.customerTracking, 1000);
+  const told = jAndTCnSentence(sentence);
   // Text cut out of a Chinese sentence leaves no space between the characters around it.
-  const description = label || jAndTWording(clean(row.customerTracking, 1000)).replace(/(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu, '').slice(0, 300);
+  const description = told?.description || label
+    || jAndTWording(sentence).replace(/(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu, '').slice(0, 300);
   if (!description) return null;
-  const staged = jAndTCnStage(description);
+  const staged = jAndTCnStage(label || description);
   const event: CarrierEvent = {
     time: iso,
     description,
+    ...(told?.location ? { location: told.location } : {}),
+    ...(label ? { provider_code: label } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([timestamp, description]), timestamp, event };
+  return { key: JSON.stringify([timestamp, description, label]), timestamp, event };
 }
 
 /** The scans of the waybill's answer, newest first, as the page lists them. */

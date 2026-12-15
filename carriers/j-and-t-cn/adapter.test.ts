@@ -66,28 +66,71 @@ describe('J&T Express China HTTP adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('reads each scan’s Beijing time as an instant and its status, once, without the people, phones, places or pictures', () => {
+  it('reads each scan’s Beijing time as an instant, its sentence with its hub or site as its place, and its status as its stage and code, once, without the people, phones or pictures', () => {
     const result = parsed(fixture('delivered'));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '已签收', last_update: '2026-05-14T16:42:10+08:00', delivered_at: '2026-05-14T16:42:10+08:00', expected_delivery: null });
-    expect(result.events!.map((event) => [event.time, event.description, event.stage, event.stage_source])).toEqual([
-      ['2026-05-14T16:42:10+08:00', '已签收', 'delivered', 'carrier_map'],
-      ['2026-05-14T09:05:33+08:00', '派件中', 'out_for_delivery', 'carrier_map'],
+      last_status_text: '您的快件已送达', last_update: '2026-05-14T16:42:10+08:00', delivered_at: '2026-05-14T16:42:10+08:00', expected_delivery: null });
+    expect(result.events!.map((event) => [event.time, event.description, event.location, event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['2026-05-14T16:42:10+08:00', '您的快件已送达', undefined, '已签收', 'delivered', 'carrier_map'],
+      ['2026-05-14T09:05:33+08:00', '【样本南网点】的兔兔快递员正在为您派送', '样本南网点', '派件中', 'out_for_delivery', 'carrier_map'],
       // The repeated arrival is kept once.
-      ['2026-05-13T22:18:02+08:00', '运送中', 'in_transit', 'carrier_map'],
-      ['2026-05-12T19:47:51+08:00', '运送中', 'in_transit', 'carrier_map'],
-      ['2026-05-12T11:30:00+08:00', '已揽件', 'accepted', 'carrier_map'],
+      ['2026-05-13T22:18:02+08:00', '快件到达【样本南转运中心】', '样本南转运中心', '运送中', 'in_transit', 'carrier_map'],
+      ['2026-05-12T19:47:51+08:00', '您的快件已离开【样本北转运中心】，正发往【样本南转运中心】', '样本北转运中心', '运送中', 'in_transit', 'carrier_map'],
+      ['2026-05-12T11:30:00+08:00', '【样本北网点】已取件', '样本北网点', '已揽件', 'accepted', 'carrier_map'],
     ]);
-    expect(result.events!.every((event) => event.location === undefined && event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/示例|样本|13000000000|example\.invalid|SYNTHETIC/);
+    expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
+    expect(JSON.stringify(result)).not.toMatch(/示例|13000000000|0000|example\.invalid|SYNTHETIC|物流问题|客服/);
+  });
+
+  it.each([
+    ['快件离开【样本北转运中心】已发往【样本南转运中心】物流问题请联系00000为您解决', '快件离开【样本北转运中心】已发往【样本南转运中心】', '样本北转运中心'],
+    ['您的快件已抵达【样本南网点】，正在积极为您安排派送（物流问题无需找商家或平台，请联系专属客服电话：【13000000000】，更快解决！）',
+      '您的快件已抵达【样本南网点】，正在积极为您安排派送', '样本南网点'],
+    ['【样本南网点】的示例快递员已取件,物流问题请联系：0000-0000000为您解决', '【样本南网点】已取件', '样本南网点'],
+    ['快件已由兔兔快递员示例快递员送达菜鸟驿站暂存,取件地址:示例路1号示例驿站,请及时取件。代理点,投诉电话：0000-0000000',
+      '快件已由兔兔快递员送达菜鸟驿站暂存，请及时取件', undefined],
+    ['快件已由兔兔快递员示例快递员送达示例小店暂存,取件地址:示例路1号,请及时取件。', '快件已由兔兔快递员送达代收点暂存，请及时取件', undefined],
+    ['您的包裹已等候多时，暂由【示例驿站】为您代为保管，记得早点来【示例驿站】取它回家吧!', '您的包裹已等候多时，暂由驿站为您代为保管', undefined],
+    ['您的包裹已从【示例驿站】重新取出，兔兔快递员（示例快递员）将继续为您派件，请保持电话畅通', '您的包裹已从驿站重新取出，兔兔快递员将继续为您派件', undefined],
+    ['包裹已签收！（凭取件码）如有问题请电联：示例驿站/示例快递员，投诉电话：0000-0000000', '包裹已签收！（凭取件码）', undefined],
+    ['包裹已按址投递！收件人是示例收件人。有事优先联系兔兔快递员：示例快递员投诉电话（0000-0000000/）', '包裹已按址投递！', undefined],
+    ['快件已签收，签收方式【示例】，已由【示例驿站】送达，如有问题请联系：驿站，投诉电话：0000-0000000', '快件已签收', undefined],
+    // The forms J&T's own reply writes beside those its copies elsewhere keep.
+    ['您的快件已抵达【样本南转运中心】，正在分拣处理中，即将发往下一站（物流问题请致电官方客服热线00000，我们将尽快为您处理 ）',
+      '您的快件已抵达【样本南转运中心】，正在分拣处理中，即将发往下一站', '样本南转运中心'],
+    ['您的快件在【样本北网点】已揽收，如有疑问请联系兔兔快递员示例快递员【13000000000）】', '您的快件在【样本北网点】已揽收', '样本北网点'],
+    ['您的快件已暂存于【示例小区代收点】，取件地址:示例路1号【示例超市】，请凭取件码及时领取，取件码可在短信/平台APP查看。',
+      '您的快件已暂存于代收点，请凭取件码及时领取', undefined],
+    ['您的快件已从【示例小区菜鸟驿站】取出（凭取件码），如有疑问请联系兔兔快递员示例快递员【13000000000）】', '您的快件已从菜鸟驿站取出（凭取件码）', undefined],
+  ])('keeps a sentence in its known form without the people, stations and phones it names: %s', (customerTracking, description, location) => {
+    const result = parsed(changed('delivered', (body) => {
+      body.data[0]!.details = [{ scanTime: '2026-05-14 16:42:10', status: '运送中', customerTracking }];
+    }));
+    expect(result.events!.map((event) => [event.description, event.location])).toEqual([[description, location]]);
+    expect(JSON.stringify(result)).not.toMatch(/示例|0000|1300/);
+  });
+
+  it('gives way to the status for a sentence in no known form, or naming a phone where a hub goes', () => {
+    for (const customerTracking of ['示例快递员说了些新话 13000000000', '快件到达【13000000000】', '']) {
+      const result = parsed(changed('delivered', (body) => {
+        body.data[0]!.details = [{ scanTime: '2026-05-13 22:18:02', status: '运送中', customerTracking }];
+      }));
+      expect(result.events!.map((event) => [event.description, event.location, event.provider_code, event.stage])).toEqual([['运送中', undefined, '运送中', 'in_transit']]);
+    }
   });
 
   it('reads a scan without a status by its sentence, without the people, phones or bracketed text it names', () => {
     const result = parsed(changed('delivered', (body) => {
       body.data[0]!.details = body.data[0]!.details.slice(0, 2).map((row) => ({ ...row, status: null }));
     }));
-    expect(result.events!.map((event) => event.description)).toEqual(['您的快件已签收，签收人。如有疑问请电联快递员', '的快递员正在为您派件']);
-    expect(JSON.stringify(result)).not.toMatch(/示例|样本|13000000000/);
+    expect(result.events!.map((event) => [event.description, event.provider_code, event.stage])).toEqual([
+      ['您的快件已送达', undefined, 'delivered'], ['【样本南网点】的兔兔快递员正在为您派送', undefined, 'out_for_delivery'],
+    ]);
+    expect(JSON.stringify(result)).not.toMatch(/示例|13000000000/);
+    // In no known form, the sentence loses its brackets, people and phones.
+    expect(parsed(changed('delivered', (body) => {
+      body.data[0]!.details = [{ scanTime: '2026-05-14 16:42:10', status: null, customerTracking: '快件由【示例快递员 13000000000】保管中' }];
+    })).events!.map((event) => event.description)).toEqual(['快件由保管中']);
     // A sentence left with nothing is no scan.
     expect(() => parsed(changed('delivered', (body) => {
       body.data[0]!.details = [{ scanTime: '2026-05-14 16:42:10', status: null, customerTracking: '【示例快递员 13000000000】' }];
@@ -97,8 +140,8 @@ describe('J&T Express China HTTP adapter', () => {
   it('asks the second stage, with the answer’s code, for the scans of an answer that lists none, and keeps the code in diagnostics', async () => {
     const fetcher = site(() => reply(fixture('without-scans')));
     const result = await carrier(fetcher).track({ number: NUMBER, phoneDigits: DIGITS });
-    expect(result.events!.map((event) => [event.time, event.description])).toEqual([
-      ['2026-07-01T17:03:09+08:00', '运送中'], ['2026-07-01T09:00:00+08:00', '已揽件'],
+    expect(result.events!.map((event) => [event.time, event.description, event.provider_code])).toEqual([
+      ['2026-07-01T17:03:09+08:00', '快件离开【样本北转运中心】已发往【样本南转运中心】', '运送中'], ['2026-07-01T09:00:00+08:00', '【样本北网点】已取件', '已揽件'],
     ]);
     expect(fetcher).toHaveBeenCalledTimes(2);
     const asked = new URL(String(fetcher.mock.calls[1]![0]));
@@ -211,6 +254,9 @@ describe('J&T Express China HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'j-and-t-cn', providerCode: null, description: '已代收' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     // The return scan starts the way back; the parcel is returned only on arrival.
     expect(statusMapAnswer({ carrier: 'j-and-t-cn', providerCode: null, description: '已进行退件扫描' })).toEqual({ kind: 'mapped', stage: 'exception' });
+    // A scan's status is its code, beside its sentence.
+    expect(statusMapAnswer({ carrier: 'j-and-t-cn', providerCode: '派件中', description: '【样本南网点】的兔兔快递员正在为您派送' }))
+      .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
 
   it('lets no newer unstaged scan keep an older delivery', () => {

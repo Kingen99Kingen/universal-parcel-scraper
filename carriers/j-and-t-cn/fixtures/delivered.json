@@ -7,49 +7,49 @@
     {
       "keyword": "JT9000000000017",
       "code": "SYNTHETICSTAGECODE",
-      "senderCityName": "示例市",
-      "receiverCityName": "样本市",
+      "senderCityName": "样本北市",
+      "receiverCityName": "样本南市",
       "exceptionToast": null,
       "details": [
         {
           "scanTime": "2026-05-14 16:42:10",
           "status": "已签收",
-          "customerTracking": "您的快件已签收，签收人：示例收件人。如有疑问请电联快递员：示例快递员【13000000000】",
+          "customerTracking": "您的快件已送达，签收人：示例收件人。如有疑问请联系兔兔快递员【示例快递员 13000000000】（物流问题无需找商家或平台，请联系专属客服电话：【13000000000】，更快解决！）感谢使用极兔速递，期待下次为您服务！",
           "sigPicUrl": "https://example.invalid/signature.jpg",
           "isSignPicturePush": 1
         },
         {
           "scanTime": "2026-05-14 09:05:33",
           "status": "派件中",
-          "customerTracking": "【样本市示例网点】的快递员【示例快递员 13000000000】正在为您派件",
+          "customerTracking": "【样本南网点】的兔兔快递员【示例快递员 13000000000】正在为您派送（物流问题无需找商家或平台，请联系专属客服电话：【13000000000】，更快解决！）",
           "sigPicUrl": null,
           "isSignPicturePush": 0
         },
         {
           "scanTime": "2026-05-13 22:18:02",
           "status": "运送中",
-          "customerTracking": "快件已到达【样本市转运中心】",
+          "customerTracking": "快件到达【样本南转运中心】物流问题请联系00000为您解决",
           "sigPicUrl": null,
           "isSignPicturePush": 0
         },
         {
           "scanTime": "2026-05-13 22:18:02",
           "status": "运送中",
-          "customerTracking": "快件已到达【样本市转运中心】",
+          "customerTracking": "快件到达【样本南转运中心】物流问题请联系00000为您解决",
           "sigPicUrl": null,
           "isSignPicturePush": 0
         },
         {
           "scanTime": "2026-05-12 19:47:51",
           "status": "运送中",
-          "customerTracking": "快件离开【示例市转运中心】，发往【样本市转运中心】",
+          "customerTracking": "您的快件已离开【样本北转运中心】，正发往【样本南转运中心】（物流问题无需找商家或平台，请致电官方客服热线00000为您解决 ）。极兔速递全程守护，让每一份期待安心抵达。",
           "sigPicUrl": null,
           "isSignPicturePush": 0
         },
         {
           "scanTime": "2026-05-12 11:30:00",
           "status": "已揽件",
-          "customerTracking": "【示例市示例网点】的快递员【示例快递员】已揽收",
+          "customerTracking": "【样本北网点】的示例快递员已取件,物流问题请联系：0000-0000000为您解决",
           "sigPicUrl": null,
           "isSignPicturePush": 0
         }

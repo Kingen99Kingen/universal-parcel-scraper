@@ -22,7 +22,8 @@ export function jAndTCnStage(label: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+// A scan's status is its code; a scan stored with its status as its words has none.
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => jAndTCnMappedStage(wording),
+  stage: (code, wording) => jAndTCnMappedStage(code ?? wording),
   gaps: [],
 };

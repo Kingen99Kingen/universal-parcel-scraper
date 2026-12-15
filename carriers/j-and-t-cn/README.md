@@ -38,15 +38,22 @@ failure, and a network failure gets one retry.
 
 ## Notes
 
-- A scan's description is its status, such as `运送中`, staged through `statuses.json`. A scan
-  without one has its sentence without the people, phones and bracketed text it names.
-- The sentences name couriers, signers and their phones; the reply also has delivery pictures
-  and the courier's details. None of these is read, and scans have no location.
+- A scan's description is its sentence (`customerTracking`) in one of the forms the tracker
+  writes ([wording.ts](wording.ts)), rebuilt from the form's own words and the hubs and sites it
+  names in 【】. The first of these is the scan's location. Couriers, signers, recipients,
+  pickup stations with their addresses, phones and service lines stay out because the rebuilt
+  words never include them: some are written bare, such as a courier's name before `已取件`,
+  which stripping would miss. A sentence in no known form, or with a phone where a hub goes,
+  gives way to the status.
+- The status the page heads a scan with, such as `运送中`, is its code and stages it through
+  `statuses.json`. A scan without one has its sentence in a known form, or else the sentence
+  without the people, phones and bracketed text it names.
+- The reply also has delivery pictures and the courier's details; neither is read.
 - Scan times are Beijing time, without an offset, and read as instants at `+08:00`.
 
 ## Limitations
 
-- No ETA, weight or location.
+- No ETA or weight. A pickup station's name and address are left out.
 - A lookup needs the phone digits; without them the history comes from universal providers.
 - A history longer than 100 scans keeps the newest 100.
 
