@@ -434,5 +434,7 @@ describe('SMSA Express status vocabulary', () => {
     expect(statusMap.stage('DL', 'synthetic notice')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'smsa-express', description: 'Customs Released' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'smsa-express', providerCode: 'CR', description: 'Customs Released' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The courier's call the recipient's phone did not take, written with the missed delivery at the same minute.
+    expect(statusMapAnswer({ carrier: 'smsa-express', providerCode: 'VEX03-2', description: 'Call attempt - Consignee mobile off' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 });
