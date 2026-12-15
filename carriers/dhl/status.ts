@@ -173,6 +173,9 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   // zugestellt") is also worded "has been sent directly from the parcel center to the business customer" in English,
   // with DHL's delivered flag: the delivery, not a move.
   if (/\bsent directly from the parcel cent(?:er|re) to the business customer\b/.test(value)) return 'delivered';
+  // "Pickup from Packstation / DeinFach locker", the English of "Abholung aus Packstation": the recipient took the parcel
+  // out, its delivery, which the shared rules would read as a collection on the way.
+  if (/^pickup from (?:the )?packstation\b/.test(value)) return 'delivered';
   const translated = trackingLanguageStage(text);
   if (translated) return translated;
   if (/ready for (?:pickup|collection)|ready to (?:collect|pick up)|awaiting collection|abholbereit|zur abholung bereit|liegt zur abholung\b[^.]*\bbereit/.test(value)) return 'ready_for_pickup';

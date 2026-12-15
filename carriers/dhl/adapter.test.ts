@@ -7,7 +7,7 @@ import { TrawlClient } from '../../core/transport/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, DHLSessionError, DHLTracker, dhlTrackingUrl, normalizeDHLTrackingNumber, parseDHLTrackingResponse } from './adapter.js';
-import { statusMap } from './status.js';
+import { stageForText, statusMap } from './status.js';
 
 const NUMBER = 'LF999999987DE';
 const CONFIG = 'https://www.dhl.de/int-verfolgen/data/config?domain=de&language=en';
@@ -205,6 +205,11 @@ describe('DHL public tracking normalization', () => {
     const result = parseDHLTrackingResponse(payload, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(result.events?.slice(0, 2).map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup']);
+  });
+
+  it("reads the English of the recipient's collection from a Packstation as the delivery", () => {
+    expect(stageForText('Pickup from Packstation / DeinFach locker')).toBe('delivered');
+    expect(stageForText('Shipment ready for collection from Packstation / DeinFach locker')).toBe('ready_for_pickup');
   });
 
   it('dates a delivery booked at the parcel center for a business customer by its scan, in either English wording', () => {
