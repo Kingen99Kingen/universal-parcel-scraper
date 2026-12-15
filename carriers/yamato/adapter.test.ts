@@ -31,7 +31,18 @@ describe('Yamato parser', () => {
     expect(result.events?.slice(1).every((event) => event.time === undefined)).toBe(true);
   });
 
-  it.each(['02月30日 10:00', '13月01日 10:00', '01月01日 25:00', '2025年02月29日 10:00', 'unknown'])('rejects invalid date %s', (date) => {
+  it('reads a shipper instruction dated by its day alone', () => {
+    const $ = load(fixture());
+    $('.tracking-invoice-block-detail > ol').prepend('<li><div class="item">出荷指示</div><div class="date">12月31日</div><div class="name">Example shop</div></li>');
+    const result = parse($.html(), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events?.at(-1)).toEqual({ description: '出荷指示', stage: 'registered', location: 'Example shop', provider_time_text: '12月31日' });
+    $('.tracking-invoice-block-detail li').first().find('.date').text('2025年12月31日');
+    expect(parse($.html(), NUMBER).events?.at(-1)).toMatchObject({ local_time: '2025-12-31', provider_time_text: '2025年12月31日' });
+    expect(parse($.html(), NUMBER).events?.at(-1)).not.toHaveProperty('time');
+  });
+
+  it.each(['02月30日 10:00', '13月01日 10:00', '01月01日 25:00', '2025年02月29日 10:00', '02月30日', '12月31日 10', 'unknown'])('rejects invalid date %s', (date) => {
     expect(() => parse(fixture().replace('01月01日 18:48', date), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 

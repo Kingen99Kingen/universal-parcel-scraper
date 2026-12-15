@@ -2,6 +2,8 @@ import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 const STATUS = new Map<string, ClassifiedStatus>([
+  // The shipper's instruction, recorded before Yamato takes the parcel in.
+  ['出荷指示', { status: 'pending', stage: 'registered' }],
   ['荷物受付', { status: 'in_transit', stage: 'accepted' }],
   ['発送済み', { status: 'in_transit', stage: 'in_transit' }],
   // A parcel that crosses a border: taken in abroad, then sent on between countries.

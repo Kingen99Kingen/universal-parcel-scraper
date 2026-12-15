@@ -23,16 +23,19 @@ export function normalizeYamatoNumber(raw: string): string {
   return number;
 }
 
-function eventDate(raw: string): Pick<CarrierEvent, 'time'> & { provider_time_text: string } {
-  const match = /^(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日 (\d{2}):(\d{2})$/.exec(raw);
+function eventDate(raw: string): Pick<CarrierEvent, 'time' | 'local_time'> & { provider_time_text: string } {
+  // A shipper's instruction (出荷指示) is dated by its day alone.
+  const match = /^(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日(?: (\d{2}):(\d{2}))?$/.exec(raw);
   if (!match) throw new SchemaError(PROVIDER, 'Yamato returned an invalid event date');
   const [, year, month, day, hour, minute] = match;
   // A leap year validates month/day even when the carrier leaves the year out.
   // It is never used as an event year or as a freshness watermark.
   const date = firstOccurrence(DateTime.fromObject({ year: year ? Number(year) : 2000,
-    month: Number(month), day: Number(day), hour: Number(hour), minute: Number(minute) }, { zone: ZONE }));
+    month: Number(month), day: Number(day), hour: Number(hour ?? 0), minute: Number(minute ?? 0) }, { zone: ZONE }));
   if (!date.isValid) throw new SchemaError(PROVIDER, 'Yamato returned an invalid event date');
-  return { provider_time_text: raw, ...(year ? { time: date.toUTC().toISO({ suppressMilliseconds: true }) } : {}) };
+  if (!year) return { provider_time_text: raw };
+  return { provider_time_text: raw,
+    ...(hour ? { time: date.toUTC().toISO({ suppressMilliseconds: true }) } : { local_time: date.toISODate() }) };
 }
 
 export function parse(html: string, trackingNumber: string): CarrierResult {

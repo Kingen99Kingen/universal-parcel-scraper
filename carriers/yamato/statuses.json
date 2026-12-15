@@ -2,6 +2,13 @@
   "carrier": "yamato",
   "entries": [
     {
+      "wording": "出荷指示",
+      "language": "ja",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "Exact label the public tracking form shows, dated by its day alone, for the shipper's instruction recorded before Yamato takes the parcel in."
+    },
+    {
       "wording": "荷物受付",
       "language": "ja",
       "stage": "accepted",
