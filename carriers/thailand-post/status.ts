@@ -22,9 +22,10 @@ const CODES: Readonly<Record<string, Stage>> = {
   '31': 'out_for_delivery',
   '32': 'ready_for_pickup',
   // Not in the site's table: after the departure from the outward office of exchange (15), the item handed to the
-  // carrier that flies it abroad (39), then that carrier's receipt (40).
+  // carrier that flies it abroad (39), then that carrier's receipt (40) and the item in transit with it (41).
   '39': 'in_transit',
   '40': 'in_transit',
+  '41': 'in_transit',
 };
 
 /**
