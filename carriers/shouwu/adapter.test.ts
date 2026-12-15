@@ -346,6 +346,21 @@ describe('Shouwu International HTTP adapter', () => {
     expect(read).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Estimated time of take-off' });
   });
 
+  it('reads the inspection at the border with Hong Kong as customs, and its release with the flight booked again as transit', () => {
+    const read = parseShouwu(changed((rows, order) => {
+      order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';
+      rows.splice(0, rows.length, trace(1777540000, '中港查验放行 重新安排1月2日航班'), trace(1777450000, '中港查验清关中'),
+        trace(1777370000, 'Export Clearance'));
+    }), DELIVERED);
+    expect(read.events!.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'carrier_map'], ['customs', 'carrier_map'], ['in_transit', 'carrier_map']]);
+    expect(read).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    for (const description of ['中港查验放行', '中港查验放行，重新安排12月3日航班']) {
+      expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: '中港查验放行 重新安排航班' })).toEqual({ kind: 'unknown' });
+  });
+
   it('reads a status without scans as a summary, and a parcel with neither as no history', () => {
     expect(parseShouwu(changed((traces, order) => { order.traceStatus = 'TRACE_STATUS_READY'; traces.splice(0); }), DELIVERED)).toEqual({
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', provider_code: 'TRACE_STATUS_READY',

@@ -47,6 +47,9 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^[a-z0-9]{1,12}[，,] ?申报过港中$/, 'in_transit'],
   // The line's hand-over to the airport its flight leaves from, named in Chinese: "货件转运-交…机场".
   [/^货件转运[-－—] ?交\p{Script=Han}{1,10}机场$/u, 'in_transit'],
+  // The release from the inspection at the mainland and Hong Kong border, with the flight booked again for the day
+  // it names: "中港查验放行 重新安排1月2日航班".
+  [/^中港查验放行(?:[，, ] ?重新安排(?:\d{1,2}|…)月(?:\d{1,2}|…)日航班)?$/, 'in_transit'],
   // The line repeats the milestone before a pipe and appends information about the same scan.
   [/^goods leaving the operation center \| (?:the outbound scan at the operation center is complete|the shipment has been loaded onto the transport vehicle)\.?$/, 'in_transit'],
   [/^shipment started the customs clearance process at origin \| (?:export declaration data has been prepared|the export declaration has been submitted|origin customs has accepted the declaration)\.?$/, 'in_transit'],
