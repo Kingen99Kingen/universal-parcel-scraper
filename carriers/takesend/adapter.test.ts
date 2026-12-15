@@ -228,6 +228,9 @@ describe('Take Send status vocabulary', () => {
     // transit facility on the way are transit, the first in the tracker's spelling.
     expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: 'The package is being submitted for customs clearance' }))
       .toEqual({ kind: 'mapped', stage: 'customs' });
+    // The collection from the shipper, before the distribution centre takes the parcel in, is its hand-over.
+    expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: 'Your package has been collected' }))
+      .toEqual({ kind: 'mapped', stage: 'accepted' });
     for (const description of ['Arrive attransit country or district.', 'Arrived processing center', 'Parcel outbound from transit facility']) {
       expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }

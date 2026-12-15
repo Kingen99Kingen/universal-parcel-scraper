@@ -116,6 +116,7 @@
       "confirmedBy": "live",
       "note": "The shipper's forecast of the parcel reaching Take Send, minutes after the order's first row and before its distribution centre takes the parcel in."
     },
+    {"wording": "Your package has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel collected from the shipper, hours after the shipper's warehouse row and before Take Send's distribution centre takes it in."},
     {
       "wording": "Enter the distribution center",
       "stage": "accepted",
