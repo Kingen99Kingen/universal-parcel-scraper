@@ -19,11 +19,13 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 const RETURNED_TERMS = ['return to sender', 'returned to sender', 'returning to sender', 'refused'];
 // An address the carrier could not deliver to ("Insufficient Address", "No Such Number", "Addressee Unknown") ends the round;
 // the item can go out again once the address is resolved. A destination post abroad reports its own
-// unsuccessful delivery as "Attempted Delivery Abroad".
+// unsuccessful delivery as "Attempted Delivery Abroad", or its round finding nobody as "Addressee not available - Will
+// attempt delivery on next working day".
 const FAILED_ATTEMPT_TERMS = [
   'delivery attempted', 'delivery attempt', 'attempted delivery', 'notice left', 'no access',
   'receptacle blocked', 'business closed', 'no secure location', 'no authorized recipient',
   'missed delivery', 'redelivery', 'unclaimed', 'vacant', 'no such number', 'insufficient address', 'addressee unknown',
+  'addressee not available',
 ];
 const EXCEPTION_TERMS = ['alert', 'exception', 'damaged', 'lost', 'seized', 'dispute', 'held for pickup'];
 const DELIVERED_TERMS = ['delivered'];

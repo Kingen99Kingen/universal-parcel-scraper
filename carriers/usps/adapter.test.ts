@@ -72,6 +72,7 @@ describe('USPS status vocabulary', () => {
     // A Post Office counter's receipt for an item handed in, before "Departed Post Office".
     expect(uspsStage('USPS electronic receipt of item for mailing')).toBe('accepted');
     expect(uspsStage('Insufficient Address')).toBe('failed_attempt');
+    expect(uspsStage('Addressee not available - Will attempt delivery on next working day')).toBe('failed_attempt');
     // An address whose house number does not exist, and a round ended for a redelivery the next business day, also with
     // the place an aggregator repeats after them.
     expect(uspsStage('No Such Number')).toBe('failed_attempt');
