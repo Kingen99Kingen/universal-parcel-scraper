@@ -1911,6 +1911,34 @@ describe('ParcelsApp result parsing', () => {
     expect(read('RR000000000CN', 'CN')?.find(([time]) => time?.startsWith('2026-11-16T06:30'))?.[1]).toBe('Asia/Shanghai');
   });
 
+  it("reads HuaHan's relays of the delivering carrier's scans abroad on their place's clock, and its rows after the hand-off on the destination's", () => {
+    // HuaHan relays them at each facility's wall clock: on its catalog's Beijing clock a Dutch airport's scans came seven hours early.
+    const read = (destinationCode: string, states: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['HuaHan Logistics'],
+      originCode: 'CN', destinationCode, states }, number, identity(), null, Date.parse('2026-12-12T00:00:00Z')).events
+      ?.map((event) => event.time ?? `local ${event.local_time}`);
+    expect(read('HU', [
+      { date: '2026-12-10T18:00:00Z', status: 'Shipped', carrier: 0 },
+      { date: '2026-12-08T14:00:00Z', status: 'Has been given to local carrier', carrier: 0, location: 'NL' },
+      { date: '2026-12-06T13:00:00Z', status: 'Arrived at destination airport', carrier: 0, location: 'NL' },
+      { date: '2026-12-05T23:00:00Z', status: 'Departed from airport of Origin', carrier: 0, location: 'HK' },
+      { date: '2026-11-30T09:00:00Z', status: 'Arrived at origin facility', carrier: 0, location: 'Example City, China' },
+      { date: '2026-11-25T09:00:00Z', status: 'Shipment information received', carrier: 0 },
+    ])).toEqual([
+      '2026-12-10T17:00:00.000Z', '2026-12-08T13:00:00.000Z', '2026-12-06T12:00:00.000Z', '2026-12-05T15:00:00.000Z',
+      '2026-11-30T01:00:00.000Z', '2026-11-25T01:00:00.000Z',
+    ]);
+    // The United States alone keeps several clocks: the wall clock stays.
+    expect(read('US', [{ date: '2026-11-21T10:00:00Z', status: 'Parcel received by local Facility.', carrier: 0, location: 'US' }]))
+      .toEqual(['local 2026-11-21T10:00:00.000']);
+    // USPS's sentence states the facility's clock; HuaHan relays the row on Beijing's.
+    expect(read('US', [{ date: '2026-12-05T00:48:00Z', status: 'Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLE CITY OH '
+      + 'DISTRIBUTION CENTER on December 4, 2026 at 11:48 am.', carrier: 0, location: 'EXAMPLE CITY OH DISTRIBUTION CENTER, US' }]))
+      .toEqual(['2026-12-04T16:48:00.000Z']);
+    // CTT Express's notice, relayed with no place, keeps Madrid's clock.
+    expect(read('PT', [{ date: '2026-11-26T11:49:00Z', status: 'Pendiente de recepción en CTT Express', carrier: 0 }]))
+      .toEqual(['2026-11-26T10:49:00.000Z']);
+  });
+
   it("reads Joom Logistics' relays of scans abroad on their place's clock, and its rows in China on Hong Kong's", () => {
     // Joom gives the scans it relays at their place's wall clock: on Hong Kong's, a clearance at Liège came seven hours
     // before YunExpress's own row of it, stated +01:00.

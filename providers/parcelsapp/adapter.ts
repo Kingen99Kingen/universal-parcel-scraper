@@ -55,6 +55,9 @@ import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
 import { sfcAbroadZone } from '../../carriers/sfc/clock.js';
 import { sxwAbroadZone } from '../../carriers/sxw-express/parser.js';
 import { HAYPOST_ZONE, haypostEdiReceived } from '../../carriers/haypost/clock.js';
+import {
+  huahanAbroadZone, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, huahanStatedWall, huahanUspsFeed, huahanUspsRow,
+} from '../../carriers/huahan/clock.js';
 import { hrvatskaPostaForeignZone } from '../../carriers/hrvatska-posta/parser.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
 import { EMILE_ZONE, isEmileScan, jsExpressChinaClock, relaysEmile } from '../../carriers/js-express/clock.js';
@@ -1949,6 +1952,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // place's clock, or null for its wall clock in a country of several. Its own rows are Beijing's.
   const juxi = carrier === 'juxi-express' ? juxiExpressAbroadZone(scanLocation(name, state.location), status, destination) : undefined;
   if (juxi !== undefined) return juxi;
+  // HuaHan relays the delivering carrier's rows abroad and after its hand-off on their own clocks (`huahanZone`).
+  const huahan = carrier === 'huahan' ? huahanZone(payload, state, status.trim(), scanLocation(name, state.location).trim(), destination) : undefined;
+  if (huahan !== undefined) return huahan;
   // SFC files the destination's airport, customs and courier rows at the destination's wall clock; its own are Beijing's.
   const sfc = carrier === 'sfc' ? sfcAbroadZone(scanLocation(name, state.location), status, destination) : undefined;
   if (sfc !== undefined) return sfc;
@@ -2015,6 +2021,33 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // A country-qualified routing name can identify a branch rather than the
   // scan location. Keep its clock as a guess even when the alias is catalogued.
   return zone !== 'UTC' && !(typeof name === 'string' && carrierNameCountryZone(name)) ? zone : undefined;
+}
+
+const huahanHistories = new WeakMap<Record<string, unknown>, { rows: unknown[]; relayed: (string | null)[]; usps: boolean }>();
+/**
+ * The clock of a row of HuaHan's, as its own adapter and 17TRACK's copies read them (carriers/huahan/clock.ts). HuaHan
+ * relays the carrier delivering the parcel abroad at each facility's wall clock: a row placed abroad is on its place's
+ * clock, or keeps its wall clock (null) in a country of several, and after the hand-off a row with no place is on the
+ * destination's clock where it keeps one. A partner's row it relays with no place keeps the partner's clock. USPS's rows
+ * in a copy of its feed and a row whose wording states the facility's clock come on Beijing's, as do HuaHan's own rows:
+ * undefined leaves those to its catalog clock. Read on Beijing's, a Dutch airport's scans came seven hours early.
+ */
+function huahanZone(payload: Record<string, unknown>, state: Record<string, unknown>, status: string, location: string,
+  destination: string | null): string | null | undefined {
+  let history = huahanHistories.get(payload);
+  if (!history) {
+    const rows = (Array.isArray(payload.states) ? payload.states : []).filter((raw: unknown) => {
+      const name = isRecord(raw) ? stateCarrierName(payload, raw) : undefined;
+      return typeof name === 'string' && carrierIdFromName(name) === 'huahan';
+    });
+    const described = rows.map((raw) => ({ description: relayedLabel((raw as Record<string, unknown>).status) }));
+    history = { rows, relayed: huahanLandmarkRelay(described) ? [] : huahanRelayZones(described, destination),
+      usps: huahanUspsFeed(described.map(({ description }) => description)) };
+    huahanHistories.set(payload, history);
+  }
+  if (huahanStatedWall(status) || (history.usps && huahanUspsRow(status))) return undefined;
+  if (location) return huahanAbroadZone(location, destination);
+  return huahanPartnerZone(status) ?? history.relayed[history.rows.indexOf(state)] ?? undefined;
 }
 
 /** Whether a scan's place is found outside mainland China, Hong Kong and Macau. */
@@ -2285,14 +2318,14 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // copies of the destination post's scans (`chinaPostAbroad`), Croatia Post's scan without an
   // office or at a facility abroad whose office code names no single clock, Correos's and a relaying
   // post's copies of an origin post's scan from a country of several clocks, Juxi Express's copy of a
-  // local carrier's scan there (`juxiExpressAbroadZone`), SFC's of a destination scan (`sfcAbroadZone`), Yanwen's
+  // local carrier's scan there (`juxiExpressAbroadZone`) and HuaHan's (`huahanZone`), SFC's of a destination scan (`sfcAbroadZone`), Yanwen's
   // destination leg bound for a country of several clocks (`YANWEN_DESTINATION_LEG`), a scan of a
   // line on its place's clock that its place does not date (`PLACE_CLOCK_LINES`), and Pitney
   // Bowes's relay of a destination post's scan on a parcel bound for no single clock (`pitneyBowesClock`).
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
-      'sxw-express', 'sfc', 'yanwen'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+      'sxw-express', 'sfc', 'yanwen', 'huahan'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;

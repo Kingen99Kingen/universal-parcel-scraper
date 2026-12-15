@@ -581,6 +581,14 @@ Node alone is enough. The browser step exists for future protocol changes.
   a clearance at Liège came seven hours before YunExpress's own row of it. Such a scan, placed
   outside China and Hong Kong, takes its place's clock; Joom's scans in China or with no place
   keep Hong Kong's.
+- HuaHan Logistics relays the carrier delivering abroad at each facility's wall clock, as its
+  own adapter and 17TRACK's copies read it. On Beijing's clock, the catalog's, a Dutch airport's
+  scans came seven hours early. A row placed abroad takes its place's clock, or keeps its wall
+  clock in a country of several; after the hand-off ("Has been given to local carrier"), a row
+  with no place takes the destination's single clock, unless Landmark Global relays the leg. A
+  partner's row it relays with no place keeps the partner's clock (CTT Express's notice, Madrid's).
+  USPS's rows in its copy of USPS's feed, a row whose wording states the facility's clock, and
+  HuaHan's own rows keep Beijing's.
 - Rincos relays the airline's, customs' and delivering carrier's rows abroad at their place's
   wall clock, as its own adapter reads them. On Seoul's clock, the catalog's, its arrival and
   clearance in Chicago came fifteen hours early. Such a row takes the clock of the state or
