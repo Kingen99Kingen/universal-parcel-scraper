@@ -166,6 +166,8 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['KR', 'exception'], ['KS', 'exception'],
   // UPS's search for a package it cannot find, opened here the day after a delivered scan: the delivery is in doubt.
   ['UP', 'exception'],
+  // The package damaged, between a facility's arrival and its warehouse scan.
+  ['45', 'exception'],
   // Delivered to an access point, held there, and UPS's reminder to collect a parcel it holds
   // before the hold ends: it is returned only if no one collects it.
   ['2Q', 'ready_for_pickup'], ['ZP', 'ready_for_pickup'], ['5G', 'ready_for_pickup'],
@@ -210,12 +212,22 @@ const TO_UPS = /^order processed: in transit to ups\b/i;
 // UPS's later scan under A7 once it has the moved receiver's new address: the delivery goes on there.
 const NEW_ADDRESS = /\bwe will deliver (?:the |this |your )?package to the receiver(?:['’]|&#39;)s new address\b/i;
 
+// XZ and X9 carry several customs steps, so their wording decides. A government agency's release, and a clearance that
+// came after the transport it was booked on left, move the parcel on.
+const CUSTOMS_MOVED_ON = /^your package (?:has been released by a government agency\.?|was cleared after the scheduled transport departure\b.*)$/i;
+// The customer asked UPS to contact them before UPS submits the parcel to customs: held until they are reached.
+const CUSTOMS_CONTACT = /^the customer requested ups contact them before submitting to customs\b/i;
+
 /** The stage a scan's `actCode` stands for, or undefined when the code is not mapped. */
 export function upsActivityStage(code: string, description = ''): Stage | undefined {
   if (isUpsReturnStart(code, description)) return 'exception';
   const normalized = code.trim().toUpperCase();
   if (normalized === 'DP' && TO_UPS.test(description.trim())) return 'accepted';
   if (normalized === 'A7' && NEW_ADDRESS.test(description)) return 'in_transit';
+  if (normalized === 'XZ' || normalized === 'X9') {
+    const text = description.trim();
+    return CUSTOMS_MOVED_ON.test(text) ? 'in_transit' : CUSTOMS_CONTACT.test(text) ? 'customs' : undefined;
+  }
   return ACTIVITY_STAGES.get(normalized);
 }
 

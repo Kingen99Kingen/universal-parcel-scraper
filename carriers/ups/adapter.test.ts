@@ -406,6 +406,19 @@ describe('UPS structured response', () => {
       expect(parseUPSTrackingResponse(withScans([scan('VK', description, '20260905 10:55:00'), scan('EP', 'Export Scan', '20260905 06:47:00')],
         { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY).events?.[0], description).not.toHaveProperty('stage');
     }
+    // XZ and X9 carry several customs steps, so their wording decides: a release, or a clearance after the booked
+    // transport left, moves the parcel on; the customer's request to be contacted first holds it; other notes stay open.
+    for (const [code, description, stage] of [
+      ['XZ', 'Your package has been released by a government agency.', 'in_transit'],
+      ['XZ', 'Your package was cleared after the scheduled transport departure. We will reschedule for the next available departure.', 'in_transit'],
+      ['X9', 'The customer requested UPS contact them before submitting to Customs. Once contact is made, processing will continue.', 'customs'],
+    ] as const) {
+      expect(statusMapAnswer({ carrier: 'ups', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
+      expect(parseUPSTrackingResponse(withScans([scan(code, description, '20260905 10:55:00'), scan('IP', 'Import Scan', '20260905 06:47:00')],
+        { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY).events?.[0], description).toMatchObject({ stage, stage_source: 'carrier_map' });
+    }
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: 'XZ', description: 'Wording UPS has not used before' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: '45', description: 'The package has been damaged.' })).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'OC', description: 'Arrived at Facility' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // A location scan the same minute as that arrival, and the forwarding to the destination city's facility after one.
     for (const [code, description] of [['LM', 'Location Scan'], ['77', 'The package will be forwarded to a UPS facility in the destination city.']]) {
