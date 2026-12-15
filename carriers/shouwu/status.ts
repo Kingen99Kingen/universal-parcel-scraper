@@ -35,6 +35,10 @@ const FLIGHT_BOOKED = /^estimated time of take-off$|^scheduled flights$|^(?:二�
 /** Whether a scan is the flight booked for the parcel, a notice on the stage of the scan before it. */
 export const isShouwuFlightBooked = (wording: string): boolean => FLIGHT_BOOKED.test(normalizeStatusWording(wording));
 
+// DHL's note that the recipient booked a delivery day, naming the day: "The preferred day delivery on 01.02.2026 was
+// ordered by Recipient..". A wish, not a movement.
+const PREFERRED_DAY = /^the preferred day delivery on (?:\d{2}\.\d{2}\.\d{4}|…) was ordered by recipient\.{0,2}$/;
+
 /**
  * Rows whose wording carries a variable part: Shouwu's own that name a batch, "1013C，申报过港中"
  * for a batch declared for the road to Hong Kong, and the last mile's return with its reason.
@@ -201,5 +205,7 @@ export const statusMap: CarrierStatusMap = {
     note: "A last mile's e-mail to the recipient: it moves nothing, so the parcel keeps the stage of the scan before it." }],
   gapNote: (_code, wording) => (FLIGHT_BOOKED.test(wording)
     ? 'The flight booked for the parcel, before it flies: a forecast, so the parcel keeps the stage of the scan before it.'
-    : undefined),
+    : PREFERRED_DAY.test(wording)
+      ? "DHL's note that the recipient booked a delivery day: a wish, not a movement, so the parcel keeps the stage of the scan before it."
+      : undefined),
 };

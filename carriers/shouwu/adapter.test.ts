@@ -840,6 +840,15 @@ describe('Shouwu International status vocabulary', () => {
     }
   });
 
+  it("reads USPS's pickup from the line after the import release as transit, and DHL's booked delivery day as a notice", () => {
+    for (const wording of ['USPS picked up item', 'Departed Post Office', 'Processing at USPS Facility', 'In Transit, Arriving On Time']) {
+      expect(shouwuStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
+    const booked = 'The preferred day delivery on 01.02.2026 was ordered by Recipient..';
+    expect(shouwuStage(booked)).toBeNull();
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: booked })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it('reads the last mile\'s return as on its way back, whatever reason it names', () => {
     expect(shouwuStage('Back to Sender for reason: refused by the recipient')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(statusMap.stage(null, 'back to sender for reason: sample reason')).toBe('exception');
