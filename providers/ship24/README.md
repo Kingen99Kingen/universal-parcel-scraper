@@ -101,6 +101,12 @@ No account, cookie, fingerprint or issued token is used.
   need not name Italy. `gls-tracking` relays the same scans with Italy's offset, and
   [GLS Italy](../../carriers/gls-it/README.md) reads every scan on Italy's clock, so they are
   read on it rather than on the parcel's clock or GLS's catalog clock, Zurich's.
+- `wndirect-tracking` (Asendia UK) gives every row on London's clock with no offset, rows at
+  Asendia's US sites and its partners' receipts abroad too: La Poste and Hermes Germany date the
+  same steps at those minutes with their offsets. They are read on it before any other reading:
+  Ship24 can call a parcel handed to La Poste French from end to end, and France's clock read
+  them an hour early. Its message rows come by their heading alone, "Information", and are left
+  out: the heading names nothing.
 - `dhl-express-tracking` relays the rows of DHL's German parcel network with no offset, and
   without a place for the steps of the delivery base and vehicle and the sender's data. Its
   offsets stand where it gives them; its unplaced wall clocks borrow a zone as the relabelling
@@ -196,10 +202,8 @@ No account, cookie, fingerprint or issued token is used.
   in China.
 
   Then, for a parcel not known to cross a border: the clock of the courier the scan names,
-  or the one clock the parts of a joined name keep ("WnDirect/Asendia UK", London's), else
-  the clock every courier the reply names keeps at that moment, else the zone routing passes
-  for the parcel's carrier. wnDirect's scans of a parcel it hands to Hermes Germany carry no
-  offset, and the destination's clock read them an hour off.
+  or the one clock the parts of a joined name keep, else the clock every courier the reply
+  names keeps at that moment, else the zone routing passes for the parcel's carrier.
   Last, a GOFO scan at a town the stations do not list, in a reply where no GOFO scan is
   placed, is read on Pacific time, Ship24's own label: three hours late in the East, but
   the reply keeps the instants it had.

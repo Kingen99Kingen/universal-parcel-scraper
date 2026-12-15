@@ -244,6 +244,10 @@ const RELABELLED_FEEDS: Readonly<Record<string, Omit<Feed, 'code'>>> = {
   // DHL's feed relays the rows of DHL's German parcel network with no offset and no place for the
   // delivery base's and the delivery vehicle's steps ("loaded onto the delivery vehicle").
   'dhl-express-tracking': { keepsOffsets: true },
+  // wnDirect (Asendia UK) gives every row on London's clock with no offset, Asendia's sites in the US and its
+  // partners' receipts abroad too: the minutes La Poste and Hermes Germany date the same steps with their offsets.
+  // Ship24 can call a parcel handed to La Poste French from end to end, whose clock read them an hour early.
+  'wndirect-tracking': { clock: () => 'Europe/London', keepsOffsets: true },
   // Its UTC instants (below) are the epochs LM Parcel makes by reading each scan's wall clock on China's, abroad too
   // (carriers/lm-parcel): read back on China's clock, they give the wall clock.
   'lm-parcel-tracking': { shift: 'Asia/Shanghai' },
@@ -269,6 +273,16 @@ const HISTORY_FEEDS: ReadonlyMap<string, (statuses: readonly string[], journey: 
  */
 const RECORDER_FEEDS: ReadonlyMap<string, { zone: (recorder: string) => string | null; relay: string }> =
   new Map([['dpd-uk-tracking', { zone: dpdNetworkZone, relay: 'dpd-tracking' }]]);
+
+/**
+ * wnDirect's message rows, which Ship24 relays by their heading alone, "Information": one at the minute the parcel is
+ * processed down the packet line, beside the delivering carrier's pre-advice, and one at the minute Asendia sends the
+ * customs data, as ParcelsApp words it. The heading names nothing, so the row is no scan.
+ */
+function headingAlone(scan: Record<string, unknown>): boolean {
+  return isRecord(scan.courier) && scan.courier.crawler_code === 'wndirect-tracking'
+    && typeof scan.status === 'string' && scan.status.trim().toLowerCase() === 'information';
+}
 
 /** A scan's offset-less wall clock to the minute. */
 const wallMinute = (timestamp: unknown): string | null => typeof timestamp === 'string' && !EXPLICIT_OFFSET_PATTERN.test(timestamp)
@@ -523,10 +537,8 @@ const carrierZone = (zone: string | null | undefined): Placed | null => zone ? {
 
 /**
  * For a parcel not known to cross a border, the clock of the courier the scan
- * itself names, when it has one: wnDirect's scans of a parcel it hands to
- * Hermes Germany give Hermes's scans at Hermes's UTC digits, on London's clock
- * in November, where Hermes's own carry their offset. A name joining two
- * ("WnDirect/Asendia UK") keeps the clock its parts share.
+ * itself names, when it has one. A name joining two ("WnDirect/Asendia UK")
+ * keeps the clock its parts share.
  */
 function scanCourierZone(journey: Journey, scan: Record<string, unknown>, wall: string): string | null {
   if (journey.international) return null;
@@ -720,6 +732,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
   for (const raw of data.events) {
     if (!isRecord(raw)) throw new SchemaError(SOURCE, 'Ship24 returned an invalid event');
     if (anotherShipment(raw, numbers, named)) continue;
+    if (headingAlone(raw)) continue;
     // A scan dated without a time (GLS Italy's announcement) has no place
     // among the others; it is left out rather than failing the history.
     if (typeof raw.timestamp === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.timestamp)) continue;

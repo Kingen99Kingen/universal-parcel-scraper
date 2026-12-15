@@ -311,6 +311,26 @@ describe('Ship24 result parsing', () => {
         ['2026-11-17T08:10:00.000Z', undefined], ['2026-11-16T22:13:00.000Z', 'Europe/London'], ['2026-11-15T10:00:00.000Z', 'Europe/London']]);
     });
 
+    it("keeps London's clock on a parcel Ship24 calls French from end to end, and leaves out the rows it gives by their heading alone", () => {
+      const laPoste = { crawler_code: 'la-poste-colissimo-tracking', country_code: 'FR', translation: { name: 'La Poste' } };
+      const events = [
+        { timestamp: '2026-12-14T22:14:25+01:00', status: 'Votre colis est en transit sur nos plateformes logistiques.', location: 'FR', courier: laPoste },
+        { timestamp: '2026-12-14T21:14:00', status: 'Received at carrier facility', courier: wnDirect },
+        { timestamp: '2026-12-09T15:59:00', status: 'Information', courier: wnDirect },
+        { timestamp: '2026-12-09T12:01:37+01:00', status: 'Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.', location: 'FR', courier: laPoste },
+        { timestamp: '2026-12-09T11:01:00', status: 'Processed down packet line', courier: { ...wnDirect, country_code: null } },
+        { timestamp: '2026-12-09T11:01:00', status: 'Information', courier: wnDirect },
+      ];
+      const read = parseShip24Response({ data: { tracking_number: number, origin_country_code: 'FR', destination_country_code: 'FR',
+        couriers: [laPoste, wnDirect], events } }, number);
+      // wnDirect's receipt and its processing at La Poste's own minutes, not an hour before them.
+      expect(read.events!.map(({ description, time, time_zone }) => [description, time, time_zone])).toEqual([
+        ['Votre colis est en transit sur nos plateformes logistiques.', '2026-12-14T21:14:25.000Z', undefined],
+        ['Received at carrier facility', '2026-12-14T21:14:00.000Z', 'Europe/London'],
+        ['Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.', '2026-12-09T11:01:37.000Z', undefined],
+        ['Processed down packet line', '2026-12-09T11:01:00.000Z', 'Europe/London']]);
+    });
+
     it('names Hermes and the barcode Ship24 lists for it as the delivery partner, while Hermes has the newest scan', () => {
       expect(parse()).toMatchObject({ delivery_carrier: 'hermes-de', delivery_tracking_number: barcode });
       const partner = (events: unknown[], listed?: unknown[]) => {
