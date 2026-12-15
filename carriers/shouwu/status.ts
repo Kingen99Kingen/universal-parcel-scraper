@@ -78,6 +78,11 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // ("HQ-MEX.DS,【HQ-MEX.DS】已收到货物。"), a centre's arrival ("Mexico Center,【Mexico Center】已到达。") and its
   // dispatch to the hub it names ("Mexico Center,【Mexico Center】包裹已发往【Example.HUB】。").
   [/^[^,【】]{1,60},【[^【】]{1,60}】(?:已收到货物|已到达|包裹已发往【[^【】]{1,60}】)。?$/, 'in_transit'],
+  // Then its last mile at the depot: the delivery task given to a courier, which only books the round, the round at
+  // the same minute ("包裹正在派送中") and the signed delivery with how the goods were paid for ("签收成功 货款支付方式<预付>").
+  [/^[^,【】]{1,60},【[^【】]{1,60}】派送任务已分配给派件员。?$/, 'in_transit'],
+  [/^[^,【】]{1,60},【[^【】]{1,60}】包裹正在派送中。?$/, 'out_for_delivery'],
+  [/^[^,【】]{1,60},【[^【】]{1,60}】签收成功(?: ?货款支付方式<[^<>]{1,12}>)?。?$/, 'delivered'],
   // A last mile in France naming its town, the milestone and a sentence for it ("Mions, Sorting Center Inbound, Your
   // shipment has arrived at sorting center"); its delivery opens with Shouwu's 签收. The line into Mexico gives the
   // town and the sentence alone ("Example,Your shipment has arrived at sorting center"). The delivery carrier

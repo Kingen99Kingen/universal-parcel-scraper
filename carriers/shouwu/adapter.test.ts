@@ -833,6 +833,13 @@ describe('Shouwu International status vocabulary', () => {
     }
   });
 
+  it("reads the Mexican depot's delivery task as transit, its round and its signed delivery, whatever it was paid with", () => {
+    for (const [wording, stage] of [['Example.DS,【Example.DS】派送任务已分配给派件员', 'in_transit'], ['Example.DS,【Example.DS】包裹正在派送中。', 'out_for_delivery'],
+      ['Example.DS,【Example.DS】签收成功 货款支付方式<预付>。', 'delivered'], ['Example.DS,【Example.DS】签收成功 货款支付方式<到付>。', 'delivered']] as const) {
+      expect(shouwuStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+    }
+  });
+
   it('reads the last mile\'s return as on its way back, whatever reason it names', () => {
     expect(shouwuStage('Back to Sender for reason: refused by the recipient')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(statusMap.stage(null, 'back to sender for reason: sample reason')).toBe('exception');
