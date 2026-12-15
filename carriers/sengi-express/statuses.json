@@ -96,6 +96,14 @@
       "note": "Code 200: Poste Italiane's courier has the parcel on the day's round."
     },
     {
+      "wording": "Back to Sender for reason: wrong recipient address or address related problem",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Code 400, hours after the round (200): Poste Italiane sending back a parcel it could not deliver to the address, on its way back and not yet with the sender, as Shouwu's map reads the same line. Kept by its wording: the code may carry other reasons."
+    },
+    {
       "wording": "Delivered by post man",
       "language": "en",
       "stage": "delivered",

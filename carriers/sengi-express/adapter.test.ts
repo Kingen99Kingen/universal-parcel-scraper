@@ -165,6 +165,9 @@ describe('Sengi Express status map', () => {
     const answer = (providerCode: string | null, description: string) => statusMapAnswer({ carrier: 'sengi-express', providerCode, description });
     expect(answer('10', 'Order information received.')).toEqual({ kind: 'mapped', stage: 'registered' });
     expect(answer(null, 'Ready for transit to last mile operator')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // Sent back for a wrong address after the round: on its way back, read by its wording whatever the code.
+    expect(answer('400', 'Back to Sender for reason: wrong recipient address or address related problem'))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
   });
 
   it('stages every recorded status as statuses.json says', () => {
