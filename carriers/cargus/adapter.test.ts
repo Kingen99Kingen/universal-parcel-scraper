@@ -116,6 +116,7 @@ describe('Cargus app history', () => {
     }
     expect(statusMap.stage('1', 'delivered')).toBeUndefined();
     expect(statusMap.stage(null, 'received in warehouse cluj [depozit]')).toBe('in_transit');
+    expect(cargusScanStage('Redirected to')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 });
 

@@ -7,6 +7,7 @@
     { "wording": "Received in warehouse Cluj [Depozit]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "The warehouse's town varies; the map matches the wording's beginning." },
     { "wording": "Consolidation scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11" },
     { "wording": "Automatic parcel sorting", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11" },
+    { "wording": "Redirected to", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Written at the same minute as a round that found nobody home: the parcel sent on elsewhere, which the row leaves unnamed. A warehouse's scan follows." },
     { "wording": "With courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-11" },
     { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Also the summary's status of a delivered parcel." },
     { "wording": "New", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Summary status, kept after the first scan; it speaks only for a parcel without scans." },

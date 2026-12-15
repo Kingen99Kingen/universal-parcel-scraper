@@ -13,6 +13,9 @@ const SCANS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['drop off at delivery location by sender', 'accepted'],
   ['consolidation scan', 'in_transit'],
   ['automatic parcel sorting', 'in_transit'],
+  // After a round that found nobody home, the parcel sent on elsewhere, which the row leaves unnamed; a warehouse's
+  // scan follows.
+  ['redirected to', 'in_transit'],
   ['with courier', 'out_for_delivery'],
   ['delivered', 'delivered'],
 ]);
