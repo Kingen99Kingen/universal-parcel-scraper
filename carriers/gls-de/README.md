@@ -11,13 +11,16 @@ and [GLS Austria](../gls-at/README.md), whose pages ask the same service, point
 
 ## How it works
 
-`direct`, always two requests, because the postcode is required here: the
-`rstt029` overview, then `rstt028` with the parcel number, postcode and
-`REQUEST` owner code. The overview's identity is validated before the postcode
-is sent, so a wrong or expired number never transmits it. A request that fails
-to reach GLS, or hangs, is sent once more, as in gls-ch. GLS Poland and Austria leave the
-postcode optional: without one, the overview's status is the whole answer, marked
-`summary_only`.
+`direct`: the `rstt029` overview, then, with the delivery postcode, `rstt028` with the parcel
+number, postcode and `REQUEST` owner code. The overview's identity is validated before the
+postcode is sent, so a wrong or expired number never transmits it. A request that fails to reach
+GLS, or hangs, is sent once more, as in gls-ch. Without a postcode, the overview's status is the
+whole answer, marked `summary_only`, which a fuller history from an enabled universal provider
+replaces; an overview without a status asks for the postcode. GLS's page shows the overview to
+anyone, so a Track ID needs no postcode: a parcel recognition files here by one is tracked from
+the overview until the postcode is given. A parcel number still requires it, so that its scans
+come with the first lookup. GLS Poland and Austria, which read the same service, leave it
+optional for theirs.
 
 ## Notes
 
@@ -56,7 +59,7 @@ postcode optional: without one, the overview's status is the whole answer, marke
   the `/DE/en/` variant. It returns false only for a clean not-found and
   rethrows everything else, so an outage never reads as "not GLS". It never
   sends a postcode. Carrier recognition uses it, and the user is then asked for
-  the postcode (see [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md)).
+  the postcode of a parcel number (see [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md)).
 - `GLSGermanyTrackingError` keeps its name because
   `testing/expandedCarriers.live.test.ts` asserts it. The constructor also
   accepts a positional timeout.
@@ -85,6 +88,7 @@ postcode optional: without one, the overview's status is the whole answer, marke
   through a `/CH/` link or by picking it. GLS France still comes first when it
   knows the number, whatever the caller's country: its own tracker answers only
   French parcels, with the history and no postcode.
+- No scans for a Track ID given without the delivery postcode.
 
 ## Testing
 

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import type { JsonObject } from '../../core/types.js';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { GLSGermanyTracker } from './adapter.js';
 
 const NUMBER = '12345678901';
@@ -103,12 +104,22 @@ describe('GLS Germany', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('answers without a postcode with the overview alone, as a summary', async () => {
+  it.each([NUMBER, 'AB12CD34'])('answers %s without a postcode with the overview alone, as a summary', async (number) => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ tuStatus: [parcel()] }));
-    const result = await new GLSGermanyTracker({ fetcher }).fetch(NUMBER, ' ');
+    const result = await new GLSGermanyTracker({ fetcher }).fetch(number, ' ');
     expect(result).toMatchObject({ status: 'delivered', summary_only: true, timezone: 'Europe/Berlin' });
     expect(fetcher).toHaveBeenCalledOnce();
     expect(new URL(String(fetcher.mock.calls[0]![0])).pathname).toMatch(/\/rstt029$/);
+  });
+
+  it('is filed by recognition without a postcode for a Track ID, wherever the caller is, and asks it for a parcel number', () => {
+    const glsGermany = (number: string, countryHint?: string) =>
+      recognitionCandidates(number, { countryHint }).find((candidate) => candidate.carrier === 'gls-de');
+    for (const countryHint of ['BE', 'CH', 'DE', undefined]) {
+      expect(glsGermany('AB12CD34', countryHint)).toMatchObject({ needsInput: null });
+      expect(glsGermany('ABCDEF', countryHint)).toMatchObject({ needsInput: null });
+      expect(glsGermany('12345678901', countryHint)).toMatchObject({ needsInput: 'postcode' });
+    }
   });
 
   it('resolves a printed 12-digit number to its matching 11-digit parcel and preserves the Swiss postcode', async () => {

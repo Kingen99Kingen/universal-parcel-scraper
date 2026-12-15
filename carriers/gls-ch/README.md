@@ -133,9 +133,10 @@ upstream error.
 - No history without the postcode, which is why the carrier declares it as a
   required input.
 - GLS Germany recognizes the same numbers through the same overview.
-  Recognition chooses this network when the caller's country is Switzerland or
+  Recognition chooses this network for a parcel number when the caller's country is Switzerland or
   Liechtenstein, and otherwise GLS Germany, whose tracker also takes postcodes
-  outside Switzerland. Group-wide `/EU/` and `/GROUP/` links go there too,
+  outside Switzerland. A Track ID goes to GLS Germany wherever the caller is: it needs no
+  postcode there. Group-wide `/EU/` and `/GROUP/` links go there too,
   this carrier's own portal links included. A Swiss parcel also lands here
   through a `/CH/` link or by picking it.
 

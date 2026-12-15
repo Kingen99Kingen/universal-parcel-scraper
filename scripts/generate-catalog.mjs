@@ -150,13 +150,16 @@ function validateCarrierSemantics(carrier, adapterFolders) {
       throw new Error(`${where} must define an HTTPS portal.${field}, unless scripts/plain-http-front-doors.mjs lists its carrier`);
     }
   }
-  const fields = new Set();
+  // One requirement per field, or several that each name the numbers they apply to.
+  const fields = new Map();
   for (const requirement of tracking.requirements ?? []) {
     const validators = carrierInputValidators[requirement.field];
-    if (!validators || fields.has(requirement.field) || !validators.has(requirement.validator)) {
+    const earlier = fields.get(requirement.field);
+    const shared = earlier && !(earlier.whenTrackingNumber && requirement.whenTrackingNumber);
+    if (!validators || shared || !validators.has(requirement.validator)) {
       throw new Error(`${where} has an invalid input requirement`);
     }
-    fields.add(requirement.field);
+    fields.set(requirement.field, requirement);
     if (requirement.showsMore && !requirement.optional) throw new Error(`${where} shows more only with an optional input`);
     if (requirement.readsCountry && requirement.field !== 'postcode') throw new Error(`${where} reads a country only with a postcode`);
     if (requirement.whenTrackingNumber) new RegExp(requirement.whenTrackingNumber);

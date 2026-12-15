@@ -794,7 +794,7 @@
     },
     {
       "carrier": "gls-de",
-      "direct": "Yes (postcode)",
+      "direct": "Yes (postcode; optional for Track IDs)",
       "sample": "Not tested (postcode)",
       "references": [
         {

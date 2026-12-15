@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { plainHttpFrontDoors } from '../../scripts/plain-http-front-doors.mjs';
 import {
@@ -18,6 +19,7 @@ import {
   tracksAutomatically,
   trackingNumberForLink,
 } from './index.js';
+import type { CarrierId } from '../../generated/catalog.js';
 import { parcelTrackingLinks } from './parcel.js';
 
 /**
@@ -213,6 +215,8 @@ describe('the catalog lookups the server reads', () => {
     expect(rule?.showsMore).toBe(true);
     // Paack's numbers for Evri International parcels track without one.
     expect(activeRequirements('paack', 'PAACK12345')).toMatchObject([{ field: 'postcode', optional: true }]);
+    // GLS shows its overview to anyone: a Track ID's postcode adds the scans.
+    expect(activeRequirements('gls-de', 'AB12CD34')).toMatchObject([{ field: 'postcode', optional: true, showsMore: true }]);
     for (const [carrier, number] of [
       ['gls-ch', '999999999916'],
       ['gls-de', '123456789018'],
@@ -220,6 +224,25 @@ describe('the catalog lookups the server reads', () => {
       ['mondial-relay', '12345678'],
     ] as const) {
       expect(activeRequirements(carrier, number).map((item) => item.optional), carrier).toEqual([undefined]);
+    }
+  });
+
+  it('asks each field once for a number, where a field has requirements for different numbers', () => {
+    const split = Object.keys(CARRIERS).filter((carrier) => {
+      const fields = (carrierDefinition(carrier as CarrierId).tracking.requirements ?? []).map(({ field }) => field);
+      return new Set(fields).size < fields.length;
+    }) as CarrierId[];
+    expect(split).toEqual(['gls-de']);
+    for (const carrier of split) {
+      const { records } = JSON.parse(readFileSync(new URL(`../../carriers/${carrier}/numbers.json`, import.meta.url), 'utf8')) as {
+        records: Array<{ number: string }>;
+      };
+      for (const number of ['', ...records.map((record) => record.number)]) {
+        for (const asked of [carrierRequirements(carrier, number), activeRequirements(carrier, number)]) {
+          const fields = asked.map(({ field }) => field);
+          expect(new Set(fields).size, `${carrier} ${number}`).toBe(fields.length);
+        }
+      }
     }
   });
 });

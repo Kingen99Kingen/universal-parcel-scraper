@@ -65,6 +65,18 @@ describe.each([
   });
 });
 
+it('GLS Germany takes a Track ID without the postcode, which adds the scans, and requires it for a parcel number', () => {
+  for (const number of ['AB12CD34', 'ABCDEF']) {
+    expect(carrierRequirements('gls-de', number)).toMatchObject([{ field: 'postcode', optional: true, showsMore: true }]);
+    expect(normalizeCarrierInputs('gls-de', number, '', '')).toEqual({ trackingUrl: null, postcode: null, phoneDigits: null, houseNumber: null });
+    expect(normalizeCarrierInputs('gls-de', number, '', ' 1012 ab ').postcode).toBe('1012 AB');
+  }
+  // Eight digits, or a letter short of six, are no Track ID.
+  for (const number of ['12345678', '12345678901', '123456789018', 'ABCDE1']) {
+    expect(carrierRequirements('gls-de', number).map(({ optional }) => optional), number).toEqual([undefined]);
+  }
+});
+
 describe('Mondial Relay numbers that need no postcode', () => {
   it.each(['1212345678', '121234567801', '12123456780102'])('asks no postcode for the brand form %s, and keeps one an older client sends', (number) => {
     expect(carrierRequirements('mondial-relay', number)).toEqual([]);
