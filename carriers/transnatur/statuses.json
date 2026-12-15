@@ -8,6 +8,7 @@
     {"wording": "TRANSNATUR TERMINAL DEPARTURE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: departure from one of TransNatur's terminals."},
     {"wording": "AGENT'S TERMINAL ARRIVAL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: arrival at the delivering agent's terminal, abroad."},
     {"wording": "AGENT'S TERMINAL DEPARTURE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: departure from the delivering agent's terminal."},
-    {"wording": "SCHEDULED FOR DELIVERY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: a delivery booked, without a van on its round."}
+    {"wording": "SCHEDULED FOR DELIVERY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: a delivery booked, without a van on its round."},
+    {"wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "A step in the tracker's history: the delivery to the recipient, days after the last terminal's departure."}
   ]
 }

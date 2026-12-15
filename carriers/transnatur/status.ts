@@ -18,6 +18,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ["agent's terminal departure", 'in_transit'],
   // A delivery booked, not a van on its round.
   ['scheduled for delivery', 'in_transit'],
+  // The delivery to the recipient, in capitals.
+  ['delivered', 'delivered'],
 ]);
 
 /** The stage TransNatur's own wording gives a step, its apostrophe straight or curly. */
