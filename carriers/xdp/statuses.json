@@ -28,6 +28,15 @@
       "note": "The collection depot has the parcel from the sender. The page wraps it in its depot system's name, Spirit Status: \"At Collection Depot\"; older rows have the plain wording."
     },
     {
+      "code": "IRISH MANIFEST",
+      "wording": "Consignment added to Irish Manifest: …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The consignment put on the manifest of a crossing to Ireland, after the collection and days before the delivery depot; the manifest's number follows the colon, and a later crossing writes it again."
+    },
+    {
       "code": "DELIVERY",
       "wording": "At Delivery Depot",
       "language": "en",

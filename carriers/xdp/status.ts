@@ -9,6 +9,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 const TYPES = new Map<string, Stage>([
   ['CREATE', 'registered'],
   ['COLLECT', 'accepted'],
+  // The consignment put on the manifest of a crossing to Ireland, after the collection and before the delivery depot.
+  ['IRISH MANIFEST', 'in_transit'],
   ['NEXT STOP', 'out_for_delivery'],
   ['DELIVERED', 'delivered'],
   ['EXCEPTION', 'exception'],

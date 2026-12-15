@@ -173,6 +173,8 @@ describe('XDP direct tracking', () => {
     }
     expect(statusMapAnswer({ carrier: 'xdp', providerCode: 'DELIVERY', description: 'Scheduled for Delivery - Route 40 - ETA: 9:00am to 11:00am' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'xdp', providerCode: 'IRISH MANIFEST', description: 'Consignment added to Irish Manifest: 1234567' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'xdp', providerCode: 'DELIVERY', description: 'Delivery attempted' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'xdp', providerCode: null, description: 'Delivered' })).toEqual({ kind: 'unknown' });
     for (const code of ['constructor', 'toString', 'EMAIL']) expect(xdpStage(code, ''), code).toBeUndefined();
