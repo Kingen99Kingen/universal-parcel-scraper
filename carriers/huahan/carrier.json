@@ -37,6 +37,7 @@
   ],
   "portal": {
     "searchUrl": "https://www.hh-exp.cn/WebTrack/CargoTrack.html",
+    "helpUrl": "https://www.hh-exp.com/lxwm",
     "canaryUrl": "https://www.hh-exp.cn/WebTrack/CargoTrack.html",
     "shows": [
       "status",

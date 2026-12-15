@@ -6349,6 +6349,7 @@
     "canaryUrl": "https://www.17feia.com/",
     "trackingUrlTemplate": "https://www.17feia.com/tracking?orderNumber={trackingNumber}",
     "trackingSearchUrl": "https://www.17feia.com/",
+    "helpUrl": "https://www.17feia.com/about",
     "linkRules": [
       {
         "domains": [
@@ -13821,6 +13822,7 @@
     "canaryUrl": "https://anjuntrack.com/trajectory",
     "trackingUrlTemplate": "https://anjuntrack.com/trackQuery?t={trackingNumber}",
     "trackingSearchUrl": "https://anjuntrack.com/trajectory",
+    "helpUrl": "https://www.anjunexpress.com/courier",
     "linkRules": [
       {
         "domains": [
@@ -38344,6 +38346,7 @@
     "canaryUrl": "https://www.dhlink.com/trackQuery",
     "trackingUrlTemplate": "https://www.dhlink.com/trackQuery?intlExpressNo={trackingNumber}&lang=en",
     "trackingSearchUrl": "https://www.dhlink.com/trackQuery",
+    "helpUrl": "https://www.dhlink.com/about/connect",
     "linkRules": [],
     "detectionRules": [
       {
@@ -52212,6 +52215,9 @@
       "adapter": "first-line",
       "localClocks": true
     },
+    "trackingUrlTemplate": "http://www.firstline56.com/track.php?number={trackingNumber}",
+    "trackingSearchUrl": "http://www.firstline56.com/track.php",
+    "helpUrl": "http://www.firstline56.com/contact.php",
     "linkRules": [],
     "detectionRules": [
       {
@@ -56425,6 +56431,7 @@
     "canaryUrl": "https://strefaklienta.pekaes.geodis.pl/en/",
     "trackingUrlTemplate": "https://strefaklienta.pekaes.geodis.pl/en/?ShNumber={trackingNumber}",
     "trackingSearchUrl": "https://strefaklienta.pekaes.geodis.pl/en/",
+    "helpUrl": "https://geodis.com/pl-pl/skontaktuj-sie-z-nami",
     "linkRules": [
       {
         "domains": [
@@ -66959,6 +66966,7 @@
     },
     "canaryUrl": "https://www.hh-exp.cn/WebTrack/CargoTrack.html",
     "trackingSearchUrl": "https://www.hh-exp.cn/WebTrack/CargoTrack.html",
+    "helpUrl": "https://www.hh-exp.com/lxwm",
     "linkRules": [],
     "detectionRules": [
       {
@@ -72833,6 +72841,7 @@
     "canaryUrl": "https://www.jtexpress.mx/trajectoryQuery",
     "trackingUrlTemplate": "https://www.jtexpress.mx/trajectoryQuery?waybillNo={trackingNumber}&flag=1",
     "trackingSearchUrl": "https://www.jtexpress.mx/trajectoryQuery",
+    "helpUrl": "https://www.jtexpress.mx/aboutNew?flag=6",
     "linkRules": [
       {
         "domains": [
@@ -73005,6 +73014,7 @@
     },
     "canaryUrl": "https://www.jadlog.com.br/jadlog/home",
     "trackingSearchUrl": "https://www.jadlog.com.br/jadlog/home",
+    "helpUrl": "https://www.jadlog.com.br/jadlog/atendimento",
     "linkRules": [
       {
         "domains": [
@@ -75958,6 +75968,7 @@
     "canaryUrl": "https://www.szjf56.cn/",
     "trackingUrlTemplate": "https://www.szjf56.cn/index/tracknumber/track?nos={trackingNumber}",
     "trackingSearchUrl": "https://www.szjf56.cn/",
+    "helpUrl": "https://www.szjf56.cn/#concat",
     "linkRules": [
       {
         "domains": [
@@ -78187,6 +78198,7 @@
       "browser": true
     },
     "canaryUrl": "https://www.js-exp.com/",
+    "trackingUrlTemplate": "https://www.js-exp.com/EN/index.php?page=19&card_num={trackingNumber}",
     "trackingSearchUrl": "https://www.js-exp.com/index.php?catid=19",
     "helpUrl": "https://www.js-exp.com/EN/index.php?page=35",
     "linkRules": [],
@@ -78913,6 +78925,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://juxiex.com/",
+    "helpUrl": "https://juxiex.com/contact.php",
     "linkRules": [],
     "detectionRules": [
       {
@@ -96286,6 +96299,7 @@
     },
     "trackingUrlTemplate": "http://182.254.194.208:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://182.254.194.208:8082/trackIndex.htm",
+    "helpUrl": "http://www.mtswl.com.cn/?contact/",
     "linkRules": [
       {
         "domains": [
@@ -133144,6 +133158,7 @@
       "adapter": "techlink",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.techlinksz.cn/trajectory",
     "linkRules": [],
     "detectionRules": [
       {
@@ -136481,6 +136496,7 @@
     "canaryUrl": "https://track.szty56.com/",
     "trackingUrlTemplate": "https://track.szty56.com/",
     "trackingSearchUrl": "https://track.szty56.com/",
+    "helpUrl": "https://szty56.com/view?path=about/about",
     "linkRules": [],
     "detectionRules": [
       {
@@ -145050,6 +145066,8 @@
       "browser": true
     },
     "canaryUrl": "https://tracking.wanbexpress.com/",
+    "trackingUrlTemplate": "https://tracking.wanbexpress.com/?trackingNumbers={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.wanbexpress.com/",
     "linkRules": [],
     "detectionRules": [
       {

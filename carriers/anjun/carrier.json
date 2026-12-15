@@ -44,6 +44,7 @@
   "portal": {
     "url": "https://anjuntrack.com/trackQuery?t={trackingNumber}",
     "searchUrl": "https://anjuntrack.com/trajectory",
+    "helpUrl": "https://www.anjunexpress.com/courier",
     "canaryUrl": "https://anjuntrack.com/trajectory",
     "shows": [
       "status",

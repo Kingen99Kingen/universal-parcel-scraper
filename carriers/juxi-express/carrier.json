@@ -26,6 +26,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://juxiex.com/contact.php",
     "canaryUrl": "https://juxiex.com/",
     "shows": [],
     "scraped": [],

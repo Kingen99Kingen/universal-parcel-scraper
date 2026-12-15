@@ -63,8 +63,9 @@ too, under its own CJ Packet number, so CJ Packet's adapter does not take it.
 
 ## Links
 
-The site's tracking page takes no number in its address, and the site is HTTP only, so neither
-a link nor a search page is recorded.
+The search page is the site's tracking page, over plain HTTP as the site serves no HTTPS. It takes
+no number in its address, so no link is recorded. The site gives no contact details beyond the
+company's name, so no help page is linked.
 
 ## Testing
 

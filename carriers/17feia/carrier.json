@@ -42,6 +42,7 @@
   "portal": {
     "url": "https://www.17feia.com/tracking?orderNumber={trackingNumber}",
     "searchUrl": "https://www.17feia.com/",
+    "helpUrl": "https://www.17feia.com/about",
     "canaryUrl": "https://www.17feia.com/",
     "shows": [
       "status",

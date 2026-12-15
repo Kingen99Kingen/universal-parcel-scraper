@@ -48,6 +48,7 @@
   "portal": {
     "url": "https://www.jtexpress.mx/trajectoryQuery?waybillNo={trackingNumber}&flag=1",
     "searchUrl": "https://www.jtexpress.mx/trajectoryQuery",
+    "helpUrl": "https://www.jtexpress.mx/aboutNew?flag=6",
     "canaryUrl": "https://www.jtexpress.mx/trajectoryQuery",
     "shows": [
       "status",

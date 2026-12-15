@@ -35,6 +35,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.techlinksz.cn/trajectory",
     "shows": [
       "status",
       "history",

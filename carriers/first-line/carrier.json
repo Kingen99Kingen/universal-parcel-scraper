@@ -43,6 +43,9 @@
     "eta"
   ],
   "portal": {
+    "url": "http://www.firstline56.com/track.php?number={trackingNumber}",
+    "searchUrl": "http://www.firstline56.com/track.php",
+    "helpUrl": "http://www.firstline56.com/contact.php",
     "shows": [
       "status",
       "history",

@@ -68,8 +68,9 @@ tracker answers waybills of the same layout.
 
 ## Links
 
-The tracking page has no address that opens one waybill, and it is plain HTTP, so no portal
-link is published.
+The home page's search box opens `track.php?number={number}`, which puts the waybill in the
+tracking page's field and looks it up on load, so tracking links open that address. The site
+serves plain HTTP only, and so do its links.
 
 ## Testing
 

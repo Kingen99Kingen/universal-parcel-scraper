@@ -35,6 +35,7 @@
   ],
   "portal": {
     "searchUrl": "https://www.jadlog.com.br/jadlog/home",
+    "helpUrl": "https://www.jadlog.com.br/jadlog/atendimento",
     "canaryUrl": "https://www.jadlog.com.br/jadlog/home",
     "shows": [],
     "scraped": [

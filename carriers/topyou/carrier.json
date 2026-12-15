@@ -44,6 +44,7 @@
   "portal": {
     "url": "https://track.szty56.com/",
     "searchUrl": "https://track.szty56.com/",
+    "helpUrl": "https://szty56.com/view?path=about/about",
     "canaryUrl": "https://track.szty56.com/",
     "shows": [
       "status",

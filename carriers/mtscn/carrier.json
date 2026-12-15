@@ -42,6 +42,7 @@
   "portal": {
     "url": "http://182.254.194.208:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://182.254.194.208:8082/trackIndex.htm",
+    "helpUrl": "http://www.mtswl.com.cn/?contact/",
     "shows": [
       "status",
       "history",

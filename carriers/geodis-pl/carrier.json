@@ -38,6 +38,7 @@
   "portal": {
     "url": "https://strefaklienta.pekaes.geodis.pl/en/?ShNumber={trackingNumber}",
     "searchUrl": "https://strefaklienta.pekaes.geodis.pl/en/",
+    "helpUrl": "https://geodis.com/pl-pl/skontaktuj-sie-z-nami",
     "canaryUrl": "https://strefaklienta.pekaes.geodis.pl/en/",
     "shows": [
       "status",

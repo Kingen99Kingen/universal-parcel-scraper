@@ -34,6 +34,7 @@
   "portal": {
     "url": "https://www.szjf56.cn/index/tracknumber/track?nos={trackingNumber}",
     "searchUrl": "https://www.szjf56.cn/",
+    "helpUrl": "https://www.szjf56.cn/#concat",
     "canaryUrl": "https://www.szjf56.cn/",
     "shows": [
       "status",

@@ -42,6 +42,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "url": "https://tracking.wanbexpress.com/?trackingNumbers={trackingNumber}",
+    "searchUrl": "https://tracking.wanbexpress.com/",
     "canaryUrl": "https://tracking.wanbexpress.com/",
     "shows": [
       "status",

@@ -45,6 +45,7 @@
   "portal": {
     "url": "https://www.dhlink.com/trackQuery?intlExpressNo={trackingNumber}&lang=en",
     "searchUrl": "https://www.dhlink.com/trackQuery",
+    "helpUrl": "https://www.dhlink.com/about/connect",
     "canaryUrl": "https://www.dhlink.com/trackQuery",
     "shows": [
       "status",
