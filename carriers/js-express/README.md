@@ -125,8 +125,9 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   in Poland or Hungary in winter, and fourteen on Chicago's, after a notice at O'Hare.
 - Its sea and rail line to the US writes its own notes in Chinese: the order, the warehouses in
   Shanghai and Yiwu, the loading, the export declaration, the sailing, the arrival and unloading at
-  the US port, the clearance, the container's pick-up and the rail leg inland, with the line's
-  forecasts of a sailing, an arrival or a delivery, which move nothing. The notes are on Beijing's
+  the US port, the clearance, the container's pick-up, the rail leg inland and the delivery to the
+  warehouse the shipment is booked into, with the line's forecasts of a sailing, an arrival or a
+  delivery, which move nothing. The notes are on Beijing's
   clock, whether they name the port of loading, the US port, the rail terminal or no place, and
   whatever offset they carry: so read, each note that names a local day falls on that day at the
   port or terminal, where the +01:00 17TRACK gives them puts most on the next day and put the rail

@@ -50,15 +50,16 @@ const SEA_FORECAST = new RegExp([
 ].join('|'), 'u');
 const SEA_FORECAST_NOTE = "The line's forecast of a loading, a sailing, an arrival or a delivery, as its website updates it: it moves nothing, so the parcel keeps the stage of the scan before it.";
 // The line's other notes, which statuses.json maps: the order, its warehouses' receipt and dispatch, the loading, the
-// export declaration and the import clearance, a container held at the export declaration or rolled to a later vessel.
-const SEA_NOTE = /^(?:已下单(?: last mile tracking number: ?[a-z0-9]{6,40})?|(?:上海|义乌)仓 已(?:收货|发出)|货已装柜|(?:已装柜，)?始发仓出仓。?|已完成(?:报关|清关)|船司爆仓甩柜，待配载新船后同步更新~?|对应货柜其中货件单证报关卡审结，放行后配载好船期另行通知~?)$/u;
+// export declaration and the import clearance, a container held at the export declaration or rolled to a later vessel,
+// and the delivery to the warehouse the shipment is booked into, with its proof of delivery.
+const SEA_NOTE = /^(?:已下单(?: last mile tracking number: ?[a-z0-9]{6,40})?|(?:上海|义乌)仓 已(?:收货|发出)|货已装柜|(?:已装柜，)?始发仓出仓。?|已完成(?:报关|清关)|船司爆仓甩柜，待配载新船后同步更新~?|对应货柜其中货件单证报关卡审结，放行后配载好船期另行通知~?|已送仓，pod已上传，请及时下载~?)$/u;
 // The order a sea-line note may name the last mile's number in: "已下单 Last mile tracking number:…".
 const ORDER_PLACED = /^已下单 last mile tracking number: ?[a-z0-9]{6,40}$/u;
 
 /**
  * Whether a row is one of the notes JS Express writes in Chinese on its sea and rail line to the US: the order, the
- * warehouses, the container's loading, sailing, arrival, clearance and pick-up, the rail leg inland and the line's
- * forecasts.
+ * warehouses, the container's loading, sailing, arrival, clearance and pick-up, the rail leg inland, the delivery to the
+ * booked warehouse and the line's forecasts.
  */
 export function isJsExpressSeaNote(wording: string): boolean {
   const normalized = normalizeStatusWording(wording);

@@ -1025,6 +1025,19 @@ describe('JS Express tracking adapter', () => {
     ]);
   });
 
+  it("reads the line's delivery to the booked warehouse, with its proof of delivery, as the delivery on Beijing's clock", () => {
+    // Read on the place's clock, the note came hours after the lookup that found it.
+    const delivered = parseJsExpress(waybill([
+      { ...row('2026-11-27 09:14:30', 'LAX,US', '已送仓，POD已上传，请及时下载~'), timeZone: '+01:00' },
+      { ...row('2026-11-25 16:02:10', '', '计划当地11/26送仓~'), timeZone: '+01:00' },
+    ], { country: 'United States' }), DELIVERED);
+    expect(delivered.events?.map((event) => [event.time ?? `local ${event.local_time}`, event.stage])).toEqual([
+      ['2026-11-27T09:14:30+08:00', 'delivered'],
+      ['2026-11-25T16:02:10+08:00', undefined],
+    ]);
+    expect(delivered.current_stage).toBe('delivered');
+  });
+
   it("dates the rows JS Express adds itself without a place at the offset they state, hours after a real scan", () => {
     // Synthetic history shaped like JS Express's: the hand-over at the airport on Budapest's clock, then the steps JS
     // Express adds for the destination courier (`is_add`), placeless at China's offset, each 72 hours after the last.
