@@ -18,8 +18,10 @@ follows Kuaidi100's code.
 
 ## Notes
 
-- The company id holds `+` and `/`. The site's link writes them bare, the catalog's portal links
-  percent-encode them, and the link rules accept both.
+- The company id holds `+` and `/`. The site's link writes them bare, the catalog's search page
+  percent-encodes them, and the link rules accept both.
+- The platform's waybill page sends a browser outside WeChat to WeChat's sign-in under the firm's
+  company id, so no tracking link is published; the search page still opens.
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - The row with the expected arrival ends with the destination site's phone; the platform reader
   drops the phone and its label.

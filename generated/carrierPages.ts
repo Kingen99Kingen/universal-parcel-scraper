@@ -421,7 +421,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"avianca-cargo-mexico":{"trackingSearchUrl":"https://www.aviancacargomexico.com/icargoauportal/portal/loginFlow"}',
   '"avis-logistics":{"trackingSearchUrl":"https://avislogistics.kz/","helpUrl":"https://avislogistics.kz/pages/contacts/"}',
   '"axis-global-freight":{"trackingSearchUrl":"https://axis-uk.couriernavigator-secure.com/tracking","helpUrl":"https://agfs.world/"}',
-  '"aymakan":{"trackingSearchUrl":"https://aymakan.com/tracking","helpUrl":"https://aymakan.com/faqs"}',
+  '"aymakan":{"trackingSearchUrl":"https://aymakan.com/en/tracking","helpUrl":"https://aymakan.com/faqs"}',
   '"az-traders":{"trackingSearchUrl":"https://www.azbusinesssolution.com/track-your-shipment/"}',
   '"azems":{"trackingSearchUrl":"https://www.azems.az/az/gonderis-izle","helpUrl":"https://www.azems.az/az/elaqe"}',
   '"azerbaijan-airlines-cargo":{"trackingSearchUrl":"https://track.champ.aero/J2"}',

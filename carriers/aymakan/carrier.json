@@ -32,8 +32,8 @@
     "history"
   ],
   "portal": {
-    "url": "https://aymakan.com/tracking/{trackingNumber}",
-    "searchUrl": "https://aymakan.com/tracking",
+    "url": "https://aymakan.com/en/tracking/{trackingNumber}",
+    "searchUrl": "https://aymakan.com/en/tracking",
     "helpUrl": "https://aymakan.com/faqs",
     "canaryUrl": "https://aymakan.com/tracking",
     "shows": [

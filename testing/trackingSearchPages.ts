@@ -179,6 +179,7 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'intime-bg': 'intime.bg keeps its shipment-number fields in its header search panel and phone menu, both closed on load, so the check finds no field',
   'israel-post': 'israelpost.co.il answers 403 to many networks outside Israel; an archived copy shows its item-number field',
   jcex: 'track.jcex.com\'s CDN refuses connections from Europe, the Americas and most of Asia; reached through the origin server behind it, the page shows its number box',
+  'jordan-post': '212.35.69.84 answers only Jordanian networks; to a Jordanian network it shows its item code form',
   'jiaying-express': 'the tracker answers plain HTTP only, on a bare IP address, which the catalog does not link; the help page links to it',
   'kenya-airways-cargo': 'cargotrack.kenya-airways.com is a Flutter app that draws its form on a canvas, with no field in the page until one is tapped',
   'kiwi-express': 'www.kiwiexpress.co.nz keeps its tracking fields in a pop-up and a closed tab panel, so the check finds no field on load',

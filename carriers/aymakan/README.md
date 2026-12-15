@@ -51,7 +51,8 @@ carriers print short digit runs.
 ## Links
 
 AyMakan's tracking form sends one number, or several separated by commas, to
-`aymakan.com/tracking/{number}`, which opens the shipment. Archived lookups use the former
+`aymakan.com/tracking/{number}`, which opens the shipment in Arabic; tracking links open
+`aymakan.com/en/tracking/{number}`, the same page in English. Archived lookups use the former
 `aymakan.com.sa/en/tracking/{number}` and `aymakan.com.sa/ar/tracking/{number}` addresses.
 
 ## Testing

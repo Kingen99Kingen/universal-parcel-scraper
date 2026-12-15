@@ -31,6 +31,7 @@ export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'iran-post': 'tracking.post.ir answers only Iranian networks',
   'jet-logistic': 'jetlogistic.kz, on rika.kz\'s server, lets Node\'s connections from the runner\'s network time out; a browser there and French, German and American networks get its home page',
   jcex: 'track.jcex.com\'s CDN refuses connections from Europe, the Americas and most of Asia',
+  'jordan-post': 'Jordan Post\'s tracking servers, 212.35.69.84 and .85, answer only Jordanian networks',
   'kerry-tj': 'www.kerrytj.com answers only Taiwanese networks',
   'kyrgyz-post': 'post.kg answers only Kyrgyz networks',
   'la-poste-tunisienne': 'www.poste.tn answers only Tunisian networks',

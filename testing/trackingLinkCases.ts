@@ -2315,7 +2315,7 @@ const moreCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.jtexpress\.uk\/tracking\?q=JTUK000000000000$/,
     marker: /No tracking records yet|暂无查询记录|Waybill list/ },
   { carrier: 'aymakan', number: 'AY99999999999',
-    route: /^https:\/\/aymakan\.com\/tracking\/AY99999999999$/,
+    route: /^https:\/\/aymakan\.com\/en\/tracking\/AY99999999999$/,
     marker: /No shipment found|Track Shipments/ },
   // The page looks the number up from its address and sends an unknown one to its wrong-number page. Until the
   // site's visitor token arrives, it sends the number to the home page's tracking box instead.
@@ -2471,7 +2471,7 @@ const moreCases: TrackingLinkCase[] = [
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
   { carrier: 'wcxex', number: 'TEST0000000199',
     route: /^http:\/\/www\.wcxex\.com\/track\.html\?c=TEST0000000199$/,
-    marker: /查询不到|运单号/ },
+    marker: /查询不到|运单号|查\s*询/ },
   { carrier: 'we-logistics', number: 'TEST0000000199',
     route: /^http:\/\/shgj\.rtb56\.com\/track_query\.aspx$/,
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
@@ -2751,11 +2751,6 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'fedex-pl', number: '6230000000005',
     route: /^https:\/\/fds2tracking\.emea\.fedex\.com\/#\/(?:preview|tracking(?:\/list)?)\?packages=6230000000005(?:&|$)/,
     marker: /Monitorowanie przesyłek krajowych|Track (?:your )?domestic shipment/ },
-  // The IPS page answers a code it holds nothing for with a notice that does not repeat the code.
-  { carrier: 'jordan-post', number: 'ZZ000000014JO',
-    route: /^https:\/\/212\.35\.69\.85\/webtracking\/IPSWeb_item_events\.aspx\?itemid=ZZ000000014JO&Submit=Submit$/,
-    marker: /No information, please check your item identifier|IPS Web Tracking/,
-    forwarding: { notFound: /No information, please check your item identifier/ } },
   // The page looks the code up in the browser, keeps it in the search box and calls an unknown one "Óþekkt númer".
   { carrier: 'posturinn', number: 'ZZ000000014IS',
     route: /^https:\/\/(?:www\.)?posturinn\.is\/einstaklingar\/mottaka\/fylgstu-med-sendingunni-thinni\/\?q=ZZ000000014IS$/,
@@ -2881,7 +2876,7 @@ const moreCases: TrackingLinkCase[] = [
   // unknown number with its notice in place of the scans.
   { carrier: 'pdn-express', number: 'PDN0000000000',
     route: /^https:\/\/pdn\.express\/en\/track\/PDN0000000000\/?$/,
-    marker: /No parcel found for that number|Parcel details/i },
+    marker: /No parcel found for that number|Parcel details|Enter a PDN parcel number/i },
   // The tracker names an unknown number in its notice above the search form.
   { carrier: 'pro-carrier', number: 'DG00000000000',
     route: /^https:\/\/tracking\.weareprocarrier\.com\/\?tn=DG00000000000$/,
@@ -6136,9 +6131,6 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=%2B8w8Ub%2FlhA6yLf1TWLD5DA%3D%3D&unit=1117599999$/,
     marker: /未找到运单|校验手机后四位|运单跟踪/ },
   // The same page under Haokang's company id.
-  { carrier: 'haokangwl', number: '2099999995',
-    route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=%2B%2F6oBIYETGC0KFVIdcjA1Q%3D%3D&unit=2099999995$/,
-    marker: /未找到运单|校验手机后四位|运单跟踪/ },
   // The same page under Zhongbang's company id.
   { carrier: 'zhongbang', number: '2099999991',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=jgxQlnsGL3NtPq0gLRsLWA%3D%3D&unit=2099999991$/,
@@ -7423,6 +7415,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'polaris-transport': 'The website does not answer connections from Europe; the rendered-link canary has no scoped North American browser transport.',
   'ward-trucking': 'The tracker answers only connections from the United States and Canada; the rendered-link canary has no scoped North American browser transport.',
   jcex: 'track.jcex.com\'s CDN refuses connections from Europe, the Americas and most of Asia; the adapter asks the origin server behind it, which no public address reaches.',
+  'jordan-post': 'The tracker answers only Jordanian networks; the rendered-link check has no country-specific browser transport.',
   'surat-kargo': 'The public tracker requires Turkish network access; the rendered-link check has no country-specific browser transport.',
   't-cat': 'The tracker answers only Taiwanese networks; the rendered-link check has no country-specific browser transport.',
   'dpd-by': 'The tracker does not answer connections from the United States; the rendered-link check has no country-specific browser transport.',

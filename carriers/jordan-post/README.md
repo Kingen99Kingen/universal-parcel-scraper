@@ -41,6 +41,8 @@ reaches by IP address.
 
 ## Limitations
 
+- Both tracking servers answer only Jordanian networks; from elsewhere a lookup times out, so the
+  adapter needs a Jordanian route to reach them.
 - No ETA, weight, service or proof of delivery.
 - No item from the domestic records has been seen, so the reading of the form's table follows
   the columns its view state names after a search.

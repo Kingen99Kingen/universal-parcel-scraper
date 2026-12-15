@@ -17645,8 +17645,8 @@
       "dateOnlyScans": true
     },
     "canaryUrl": "https://aymakan.com/tracking",
-    "trackingUrlTemplate": "https://aymakan.com/tracking/{trackingNumber}",
-    "trackingSearchUrl": "https://aymakan.com/tracking",
+    "trackingUrlTemplate": "https://aymakan.com/en/tracking/{trackingNumber}",
+    "trackingSearchUrl": "https://aymakan.com/en/tracking",
     "helpUrl": "https://aymakan.com/faqs",
     "linkRules": [
       {
@@ -62117,7 +62117,6 @@
       "localClocks": true
     },
     "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
-    "trackingUrlTemplate": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=%2B%2F6oBIYETGC0KFVIdcjA1Q%3D%3D&unit={trackingNumber}",
     "trackingSearchUrl": "https://wx.lqfast.com/Pub/UnitCheck?CompanyId=%2B%2F6oBIYETGC0KFVIdcjA1Q%3D%3D",
     "linkRules": [
       {
