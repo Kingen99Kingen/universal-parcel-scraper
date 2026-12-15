@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { finishAdapterAnswer } from '../../core/adapter/run.js';
+import { relayedWordingStage } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { adapter, GLSItalyTracker, glsItalyLookupUrl } from './adapter.js';
@@ -150,6 +151,9 @@ describe('GLS Italy direct tracking', () => {
       ['Handing over the parcel to the recipient at the GLS ParcelShop.', 'delivered'],
       ['Your parcel was delivered with an electric vehicle.', 'delivered'],
     ] as const) expect(statusMapAnswer({ carrier: 'gls-it', description }), description).toEqual({ kind: 'mapped', stage });
+    // Postal Ninja's copies under GLS Italy's name take the map's stage, its English for the round included.
+    expect(relayedWordingStage('gls-it', 'Delivery expected today')).toBe('out_for_delivery');
+    expect(relayedWordingStage('gls-it', 'Delivered')).toBeUndefined();
   });
 
   it('shows the English locale sentence for an Italian one', () => {

@@ -39,7 +39,9 @@ numbers, so this adapter does not share their route.
   stored in Italian at the same instant and place. A request that names a language with
   `Accept-Language` gets an internal error instead. When the newest sentence gives no stage, the
   current step of the page's progress rail stands in. GLS's return flag makes the shipment
-  returned.
+  returned. The map reads a sentence whole, so a provider that names GLS Italy behind a scan,
+  as Postal Ninja does, stages its copy by it; Postal Ninja writes some sentences in its own
+  English, recorded beside the English locale's.
 - A shipment sent on to another GLS country gets that country's GLS group sentences too. Its
   handover to GLS there is that country's receipt from GLS Italy, so it reads as in transit:
   GLS Italy's own first movement is the sending depot's dispatch. A parcel the group's sentences

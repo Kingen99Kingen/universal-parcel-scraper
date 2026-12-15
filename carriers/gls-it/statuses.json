@@ -58,6 +58,22 @@
       "note": "The morning scan of the delivery round; the delivery or a failed attempt follows the same day. The rail's step is In delivery."
     },
     {
+      "wording": "Delivery expected today",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The round's morning scan as Postal Ninja relays it under GLS Italy's name, in its own English for \"Consegna prevista nel corso della giornata odierna.\": its copy of the tracker's \"Delivery scheduled during the day.\"."
+    },
+    {
+      "wording": "The shipment was created by the sender, we are waiting for it to be entrusted to us for sending to its destination",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The sender's booking as Postal Ninja relays it under GLS Italy's name, in its own English for the Italian sentence: the tracker's first scan."
+    },
+    {
       "wording": "Available for collection at GLS POINT.",
       "language": "en",
       "stage": "ready_for_pickup",

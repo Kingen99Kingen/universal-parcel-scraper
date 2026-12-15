@@ -67,6 +67,17 @@ const GLS_ITALY_ITALIAN: Readonly<Record<string, string>> = {
 };
 
 /**
+ * The sentences Postal Ninja relays under GLS Italy's name in its own English for the Italian ones, and the English
+ * locale's sentence each one is: the round's "Consegna prevista nel corso della giornata odierna." comes as "Delivery
+ * expected today".
+ */
+const GLS_ITALY_RELAYED: Readonly<Record<string, string>> = {
+  'Delivery expected today': 'Delivery scheduled during the day.',
+  'The shipment was created by the sender, we are waiting for it to be entrusted to us for sending to its destination':
+    'The shipment has been created by the sender, we are waiting for it to be entrusted to us for dispatch to its destination.',
+};
+
+/**
  * The progress rail's current step, a GLS group code. It has five steps and no
  * room for a failed attempt, a pickup point or a return, so it only stands in
  * when the newest scan's sentence gives no stage.
@@ -83,6 +94,8 @@ export const GLS_ITALY_RAIL: Readonly<Record<string, Stage>> = {
 const ENGLISH = new Map(Object.entries(GLS_ITALY_ITALIAN).map(([italian, english]) => [normalizeStatusWording(italian), english]));
 const SCANS = new Map(Object.entries(GLS_ITALY_SCANS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 for (const [italian, english] of ENGLISH) SCANS.set(italian, SCANS.get(normalizeStatusWording(english))!);
+// A relayed sentence has its English's stage too.
+for (const [relayed, english] of Object.entries(GLS_ITALY_RELAYED)) SCANS.set(normalizeStatusWording(relayed), SCANS.get(normalizeStatusWording(english))!);
 
 /** The English locale's sentence for an Italian one. */
 export function glsItalyEnglish(sentence: string): string | undefined {
@@ -123,8 +136,12 @@ export function glsItalyRailStage(code: string): Stage | undefined {
   return Object.hasOwn(GLS_ITALY_RAIL, code) ? GLS_ITALY_RAIL[code] : undefined;
 }
 
-/** The scans carry a sentence and no code. */
+/**
+ * The scans carry a sentence and no code, read whole, so a provider that names GLS Italy behind a scan, as Postal Ninja
+ * does, stages its copy by this map.
+ */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => code ? undefined : mappedStage(wording),
   gaps: [],
+  wholeWording: true,
 };
