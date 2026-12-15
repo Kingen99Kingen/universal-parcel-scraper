@@ -6,8 +6,8 @@ import statuses from './statuses.json' with { type: 'json' };
 const WORDINGS = statusWordings(statuses.entries);
 // The row of the flight the parcel is loaded for names its day in both halves: "预计配载航班11月11日,Expected flight on November 11th".
 const LOADED_FLIGHT = /^(预计配载航班)\d{1,2}月\d{1,2}日[,，] ?(expected flight on )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
-// The same row in its Chinese half alone: "预计配载航班12月8日".
-const LOADED_FLIGHT_CHINESE = /^(预计配载航班)\d{1,2}月\d{1,2}日$/;
+// The same row in its Chinese half alone, "预计配载航班12月8日", sometimes without "loaded": "预计航班3月11日".
+const LOADED_FLIGHT_CHINESE = /^(预计(?:配载)?航班)\d{1,2}月\d{1,2}日$/;
 
 /**
  * The stage PWB's map gives a row, by its `normalizeStatusWording` wording, a booked flight's day as an ellipsis.
