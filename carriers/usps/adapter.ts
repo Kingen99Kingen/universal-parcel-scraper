@@ -54,15 +54,24 @@ function outageRedirect(error: unknown): boolean {
  * is configured, the datacenter one first and the fallback one after it. Redirects come in runs on a
  * datacenter address too, so the datacenter proxy pauses after three in a row as the own route does,
  * and reads through an isolated one. The fallback one is paid by the byte, so it rests until the own
- * route's pause ends as soon as USPS sends one of its reads to the outage page. A lookup redirected
- * on any route is not read through a proxy again. Lookups that cannot read end before any read, as the adapter's own
- * pacing (`self_paced`) with the wait, so a consumer can hold its checks until then rather than
- * count a failure of USPS. The next read after the pause pauses the own route again if it is
- * redirected too; a loaded page ends the run. A host that keeps adapters' holds
- * (`keepAdapterHolds`) keeps the pauses across restarts.
+ * route's pause ends as soon as USPS sends one of its reads to the outage page. USPS sends single
+ * sessions there, not every read: the datacenter proxy loads three reads in four straight after one of
+ * its redirects, and nearly every read after a redirect on the own route. So a lookup redirected on the
+ * own route or the datacenter proxy is read again through the datacenter proxy while it is not paused,
+ * and on the own route only without it; never through the fallback one. Lookups that cannot read end
+ * before any read, as the adapter's own pacing (`self_paced`) with the wait until a route can read
+ * again, so a consumer can hold its checks until then rather than count a failure of USPS. The next
+ * read after the pause pauses the own route again if it is redirected too; a loaded page ends the
+ * run. A host that keeps adapters' holds (`keepAdapterHolds`) keeps the pauses across restarts.
  */
 const OUTAGE_RUN = 3;
 const OUTAGE_PAUSE_MS = 5 * 60_000;
+/**
+ * The browser service keeps one session through a proxy and prepares the next once USPS turns it away,
+ * which takes it under a minute. So a datacenter proxy with none ready rests for a minute, not for the
+ * rest of the own route's pause. The fallback one, paid by the byte, still rests until that pause ends.
+ */
+const UNSERVED_DATACENTER_REST_MS = 60_000;
 interface OutageRun { key: string; redirects: number; pausedUntil: number }
 const outageRuns = new Map<string, OutageRun>();
 const outageHolds = new HoldKind('usps-outage', (key, until) => {
@@ -185,8 +194,9 @@ interface ProxyRoute { route: 'datacenter' | 'residential'; url: string }
 const FALLBACK_READ_BYTES = 4_000_000;
 const FALLBACK_DAILY_BYTES = 60_000_000;
 
-/** One lookup's reads: the latest one's route, or null when it made none, and whether it returned dated history. */
-interface ReadRoute { route: Route | null; reads: number; history: boolean }
+/** One lookup's reads: the latest one's route, or null when it made none, whether it returned dated history, and
+ * whether USPS sent one of them to its outage page. */
+interface ReadRoute { route: Route | null; reads: number; history: boolean; redirected: boolean }
 
 function pausedMs(run: OutageRun): number {
   return Math.max(0, run.pausedUntil - Date.now());
@@ -579,7 +589,7 @@ export class USPSTracker {
       );
     }
     // Each read's record names the route it took; a lookup paused before reading names none.
-    const read: ReadRoute = { route: null, reads: 0, history: false };
+    const read: ReadRoute = { route: null, reads: 0, history: false, redirected: false };
     const recorder: StepRecorder = {
       step: record => this.#recorder.step(read.route && record.step === 'trawl' ? { ...record, networkRoute: read.route,
         networkAttempt: read.reads > 1 ? 'retry' : 'initial', historyAvailable: read.history } : record),
@@ -621,10 +631,10 @@ export class USPSTracker {
           resting.restingReadAt = Date.now();
           return browser.run(context);
         } }] : []),
-      // A read straight after a redirect loads tracking more often than not, and one after two still
-      // about half the time, within seconds. So a redirect on the service's own route is read again
-      // there, up to three reads, until three redirects in a row pause it; a redirect is never read
-      // again through the proxy.
+      // A read straight after a redirect loads tracking more often than not, within seconds, and
+      // through the datacenter proxy three times in four. So a redirected lookup is read again, up
+      // to three reads, through the datacenter proxy while it reads and on the own route without it,
+      // until three redirects in a row pause the route; never through the fallback proxy.
       { id: 'trawl', enabled: !!trawl, recovers: error => read.reads > 0
         && ((error instanceof ChallengeError && RECOVERABLE_PAGES.has(error.reason ?? '')) || again(error)),
         run },
@@ -640,18 +650,28 @@ export class USPSTracker {
   }
 
   /**
-   * The proxy a lookup reads through while the service's own route is paused: the first that is not resting,
-   * the fallback one only within its daily share. Null while the own route is not paused or no proxy reads.
+   * The proxy a lookup reads through while the service's own route is paused, or once USPS has sent this
+   * lookup to its outage page: the first that is not resting, the fallback one only within its daily share
+   * and never for a redirected lookup. Null when the own route reads instead, or no proxy can.
    */
-  #proxyRoute(trawl: TrawlClient): ProxyRoute | null {
-    if (pausedMs(outageRun(trawl)) === 0) return null;
+  #proxyRoute(trawl: TrawlClient, redirected = false): ProxyRoute | null {
+    if (pausedMs(outageRun(trawl)) === 0 && !redirected) return null;
     return this.#proxies.find(proxy => pausedMs(outageRun(trawl, proxy.url)) === 0
-      && (proxy.route !== 'residential' || this.#share.affords())) ?? null;
+      && (proxy.route !== 'residential' || (!redirected && this.#share.affords()))) ?? null;
   }
 
-  /** Whether a read the service's own route sent to the outage page is read again there. */
+  /** How long until a route can read the lookup: the own route's pause, or a proxy's shorter rest. */
+  #waitMs(trawl: TrawlClient, redirected: boolean): number {
+    return Math.min(pausedMs(outageRun(trawl)), ...this.#proxies
+      .filter(proxy => proxy.route !== 'residential' || (!redirected && this.#share.affords()))
+      .map(proxy => pausedMs(outageRun(trawl, proxy.url))));
+  }
+
+  /** Whether a read USPS sent to the outage page is read again: through the datacenter proxy, or the own route
+   * while it is not paused. A read through the fallback proxy is not. */
   #readsAgain(error: unknown, read: ReadRoute, trawl: TrawlClient): boolean {
-    return outageRedirect(error) && read.route === 'default' && pausedMs(outageRun(trawl)) === 0;
+    return outageRedirect(error) && (read.route === 'default' || read.route === 'datacenter')
+      && (pausedMs(outageRun(trawl)) === 0 || this.#proxyRoute(trawl, true) !== null);
   }
 
   /** Reads the page a private Chrome with a window rendered. */
@@ -682,9 +702,9 @@ export class USPSTracker {
     read.route = null;
     read.history = false;
     const own = outageRun(trawl);
-    const proxy = this.#proxyRoute(trawl);
+    const proxy = this.#proxyRoute(trawl, read.redirected);
     if (pausedMs(own) > 0 && !proxy) {
-      throw new RateLimitedError('USPS', pausedMs(own),
+      throw new RateLimitedError('USPS', this.#waitMs(trawl, read.redirected),
         'USPS sent the last reads to its service outage page; no read until the pause ends', { reason: 'self_paced' });
     }
     const run = proxy ? outageRun(trawl, proxy.url) : own;
@@ -709,11 +729,12 @@ export class USPSTracker {
       signal,
     });
     // No session USPS let through on the service's own address: USPS is turning that address away, so
-    // lookups read through a proxy until the pause ends, when the own route is asked again. A proxy with
-    // none rests for the rest of that pause.
+    // lookups read through a proxy until the pause ends, when the own route is asked again. The datacenter
+    // proxy with none rests a minute, while the service prepares its next one; the fallback one rests for
+    // the rest of that pause.
     const page = await reading.catch((error: unknown) => {
       if (!unserved(error)) throw error;
-      if (proxy) pauseRun(run, own.pausedUntil);
+      if (proxy) pauseRun(run, proxy.route === 'datacenter' ? Date.now() + UNSERVED_DATACENTER_REST_MS : own.pausedUntil);
       else if (this.#proxies.length) pauseRun(own, Date.now() + OUTAGE_PAUSE_MS);
       throw new TransportError('USPS', 'The browser service holds no USPS session ready', { cause: error, reason: NO_SESSION_READY });
     });
@@ -731,6 +752,7 @@ export class USPSTracker {
         if (proxy?.route === 'residential') pauseRun(run, own.pausedUntil);
         else if (++run.redirects >= OUTAGE_RUN) pauseRun(run, Date.now() + OUTAGE_PAUSE_MS);
         // This lookup was redirected; it does not prove every USPS lookup is down.
+        read.redirected = true;
         throw new IndeterminateError('USPS', 'USPS sent the lookup to its service outage page', { reason: 'maintenance_page' });
       }
       // A page that loaded, even without the parcel or with another one, ends a run of redirects.

@@ -97,15 +97,20 @@ fallback one if the datacenter one has no session either. A lookup that ends the
 `transport` with the reason `no_session_ready` and the service's HTTP reply as its cause, since the
 service could not help and USPS announced no maintenance. The browser service carries the whole
 context through the proxy, in sessions it prepares there, and never falls back to its own address.
-Outside a pause no proxy carries anything. A refusal of the service's address leaves the proxies'
-sessions loading tracking; USPS's own outage sends all of them to its outage page. A lookup that met
-the outage page is never read again through a proxy: USPS's outage pages follow its own hours, and
-reads through a proxy met them too. A datacenter address gets isolated redirects among loaded pages as
-the service's own does, so the datacenter proxy pauses for five minutes only after three in a row. The
-fallback proxy rests until the own route's pause ends once USPS sends one of its reads to the outage
-page, and either proxy rests until then when the service has no session there; with no proxy left,
-lookups until then end as `self_paced`. Each read's step record names its route, `default`,
-`datacenter` or `residential`, without the proxy's address.
+Outside a pause only a redirected lookup reads through a proxy. A refusal of the service's address
+leaves the proxies' sessions loading tracking; USPS's own outage sends all of them to its outage page.
+USPS sends single sessions there rather than every read, so a lookup redirected on the service's own
+address or through the datacenter proxy is read again through the datacenter proxy, which loads the
+next read after a redirect three times in four, and on the own address only while the datacenter
+proxy is paused. It is never read again through the fallback proxy. A datacenter address gets
+isolated redirects among loaded pages as the service's own does, so the datacenter proxy pauses for
+five minutes only after three in a row. The fallback proxy rests until the own route's pause ends once
+USPS sends one of its reads to the outage page or the service has no session there. The service keeps
+one session through each proxy and prepares the next within a minute once USPS turns it away, so the
+datacenter proxy with none ready rests for a minute. With no proxy left, lookups end as `self_paced`,
+with the wait until the first route can read again.
+Each read's step record names its route, `default`, `datacenter` or `residential`, without the
+proxy's address.
 
 The fallback proxy is paid by the byte and shared with other carriers. A tracking read through a
 proxy measures about 2 MB, a redirected one about 0.6 MB, whether or not images, fonts and styles

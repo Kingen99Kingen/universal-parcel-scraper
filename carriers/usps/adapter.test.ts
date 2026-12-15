@@ -1093,26 +1093,67 @@ describe('USPS lookup steps', () => {
       expect(proxies(fetcher)).toEqual(['own', DATACENTER, DATACENTER, PROXY]);
     });
 
-    it('reads through the datacenter proxy past an isolated redirect, and pauses it after three in a row', async () => {
+    it('reads a redirected lookup again through the datacenter proxy, and pauses it after three redirects in a row', async () => {
       const DATACENTER = 'http://datacenter.internal:3128';
       const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => redirected());
       const { recorder, records } = routeRecorder();
       const tracker = new USPSTracker({ trawl: ownTrawl(), datacenterProxy: DATACENTER, recorder });
-      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ reason: 'maintenance_page' });
-      // A redirect between loaded pages leaves the datacenter proxy reading.
-      fetcher.mockResolvedValueOnce(trawlReply(TIMELINE_PAGE)).mockImplementationOnce(async () => redirected())
+      // A redirect on the own route is read again through the datacenter proxy, which loads.
+      fetcher.mockImplementationOnce(async () => redirected()).mockResolvedValueOnce(trawlReply(TIMELINE_PAGE));
+      expect((await tracker.fetch(DELIVERED_NUMBER)).events).toHaveLength(5);
+      expect(records).toEqual(['trawl:indeterminate:default', 'trawl:ok:datacenter', 'lookup:ok']);
+      // A redirect through the datacenter proxy is read again there.
+      records.length = 0;
+      fetcher.mockImplementationOnce(async () => redirected()).mockImplementationOnce(async () => redirected())
         .mockResolvedValueOnce(trawlReply(TIMELINE_PAGE));
       expect((await tracker.fetch(DELIVERED_NUMBER)).events).toHaveLength(5);
+      expect(records).toEqual(['trawl:indeterminate:default', 'trawl:indeterminate:datacenter', 'trawl:ok:datacenter', 'lookup:ok']);
+      // The own route's third redirect in a row pauses it; the lookup goes on through the datacenter proxy.
       await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ reason: 'maintenance_page' });
-      expect((await tracker.fetch(DELIVERED_NUMBER)).events).toHaveLength(5);
-      // Three in a row pause it, and with no fallback proxy the next lookup waits.
-      for (let lookup = 0; lookup < 3; lookup++) {
-        await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ reason: 'maintenance_page' });
-      }
+      // Its third pauses it too, and nothing reads the lookup again.
+      records.length = 0;
+      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ reason: 'maintenance_page' });
+      expect(records).toEqual(['trawl:indeterminate:datacenter', 'lookup:indeterminate']);
+      // With no fallback proxy the next lookup waits.
       records.length = 0;
       await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
       expect(records).toEqual(['trawl:rate_limited:none', 'lookup:rate_limited']);
-      expect(proxies(fetcher)).toEqual(['own', 'own', 'own', ...Array<string>(6).fill(DATACENTER)]);
+      expect(proxies(fetcher)).toEqual(['own', DATACENTER, 'own', DATACENTER, DATACENTER, 'own', DATACENTER, DATACENTER, DATACENTER]);
+    });
+
+    it('reads a redirected lookup again on the own route while the datacenter proxy is paused, and never through the fallback one', async () => {
+      const DATACENTER = 'http://datacenter.internal:3128';
+      const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => redirected());
+      const tracker = new USPSTracker({ trawl: ownTrawl(), fallbackProxy: PROXY, datacenterProxy: DATACENTER, fallbackDailyBytes: Infinity });
+      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ reason: 'maintenance_page' });
+      // The datacenter proxy's third redirect in a row pauses it, and the lookup is read on the own route.
+      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ reason: 'maintenance_page' });
+      expect(proxies(fetcher)).toEqual(['own', DATACENTER, DATACENTER, 'own', DATACENTER, 'own']);
+      // With both paused, a lookup that was not redirected reads through the fallback proxy.
+      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ reason: 'maintenance_page' });
+      expect(proxies(fetcher).slice(6)).toEqual([PROXY]);
+    });
+
+    it('rests the datacenter proxy a minute when the service has no session ready there, and the fallback one until the own pause ends', async () => {
+      const DATACENTER = 'http://datacenter.internal:3128';
+      const unready = () => Response.json({ error: 'No USPS browser session is ready' }, { status: 503 });
+      const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => unready());
+      const { recorder, records } = routeRecorder();
+      const tracker = new USPSTracker({ trawl: ownTrawl(), fallbackProxy: PROXY, datacenterProxy: DATACENTER,
+        fallbackDailyBytes: Infinity, recorder });
+      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ kind: 'transport', reason: 'no_session_ready' });
+      expect(records).toEqual(['trawl:transport:default', 'trawl:transport:datacenter', 'trawl:transport:residential', 'lookup:transport']);
+      // The paced lookup gives the datacenter proxy's wait, not the own route's.
+      records.length = 0;
+      const paced = await tracker.fetch(DELIVERED_NUMBER).catch((error: unknown) => error);
+      expect(paced).toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
+      expect((paced as { retryAfterMs: number }).retryAfterMs).toBeLessThanOrEqual(60_000);
+      expect(records).toEqual(['trawl:rate_limited:none', 'lookup:rate_limited']);
+      // A minute on the service has prepared its next datacenter session, while the own pause lasts.
+      vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000 + 1);
+      fetcher.mockResolvedValueOnce(trawlReply(TIMELINE_PAGE));
+      expect((await tracker.fetch(DELIVERED_NUMBER)).events).toHaveLength(5);
+      expect(proxies(fetcher)).toEqual(['own', DATACENTER, PROXY, DATACENTER]);
     });
 
     it('keeps the fallback proxy to its daily share, and waits past it', async () => {
@@ -1154,12 +1195,12 @@ describe('USPS lookup steps', () => {
       const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => redirected());
       const usps = adapter({ trawl: ownTrawl(), recorder: NOOP_RECORDER, browserExecutablePath: null,
         env: { USPS_FALLBACK_PROXY_URL: PROXY, USPS_DATACENTER_PROXY_URL: DATACENTER, USPS_FALLBACK_PROXY_DAILY_BYTES: '1' } });
-      for (let lookup = 0; lookup < 6; lookup++) {
-        await expect(usps.track({ number: DELIVERED_NUMBER }, {})).rejects.toMatchObject({ kind: lookup < 5 ? 'indeterminate' : 'rate_limited' });
+      for (let lookup = 0; lookup < 5; lookup++) {
+        await expect(usps.track({ number: DELIVERED_NUMBER }, {})).rejects.toMatchObject({ kind: lookup < 3 ? 'indeterminate' : 'rate_limited' });
       }
-      // The datacenter proxy until its third redirect in a row, then the fallback one's first read; a share
-      // of 1 byte a day refills no other.
-      expect(proxies(fetcher)).toEqual(['own', 'own', 'own', DATACENTER, DATACENTER, DATACENTER, PROXY]);
+      // Redirected lookups read again through the datacenter proxy until its third redirect in a row, then on
+      // the own route until its third; then the fallback one's first read. A share of 1 byte a day refills no other.
+      expect(proxies(fetcher)).toEqual(['own', DATACENTER, DATACENTER, 'own', DATACENTER, 'own', PROXY]);
     });
   });
 
