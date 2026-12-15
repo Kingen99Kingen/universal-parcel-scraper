@@ -869,6 +869,8 @@ describe('classifyWording', () => {
     ['Votre colis est en cours de livraison, il sera livré avant 13 h', 'out_for_delivery'],
     ['Die Sendung ist im Paketzentrum angekommen und wird voraussichtlich am 06.10.2026 zugestellt', 'in_transit'],
     ['Die Sendung wird heute nicht zugestellt', 'failed_attempt'],
+    ['Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.', 'failed_attempt'],
+    ['Die Sendung wurde nicht erfolgreich zugestellt.', 'failed_attempt'],
     ['Não será entregue hoje', 'failed_attempt'],
     ['Delivery attempt failed. Your parcel will be delivered again tomorrow', 'failed_attempt'],
     ['Your parcel cannot be delivered', 'failed_attempt'],
