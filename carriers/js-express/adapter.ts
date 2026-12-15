@@ -1,9 +1,9 @@
 import { load } from 'cheerio';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { IndeterminateError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { BudgetExceededError, IndeterminateError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { HoldKind } from '../../core/runner/holds.js';
-import { runSteps, type StepContext } from '../../core/runner/index.js';
+import { runSteps, singleFlight, type StepContext } from '../../core/runner/index.js';
 import { isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { paused } from '../../core/runner/pause.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -29,12 +29,19 @@ const TOO_MANY = /<title>\s*429 Too Many Requests\s*<\/title>/i;
 class TrackerPage extends TransportError {}
 /**
  * The gateway's 429 page often passes within seconds, whatever our own pace, the first lookup after a quiet spell
- * included: a lookup a few seconds later answers more often than not. So one more is sent after a pause, when the
- * budget leaves it time to answer, and only a second refusal starts the rest.
+ * included: a lookup a few seconds later answers more often than not. So up to two more are sent, each after a
+ * pause, when the budget leaves it time to answer, and only the last refusal starts the rest.
  */
 const REFUSAL_PAUSE_MS = 3_000;
 const AFTER_PAUSE_MS = 5_000;
+const REFUSAL_RETRIES = 2;
 class GatewayRefusal extends RateLimitedError {}
+
+/**
+ * Lookups sent together meet the 429 page far more often than lookups sent one after another, so each transport
+ * sends one at a time.
+ */
+const turns = new WeakMap<object, ReturnType<typeof singleFlight>>();
 
 /**
  * The rest after that 429 page. The gateway refuses lookups with it for hours around midday in China, 03:00 to
@@ -42,7 +49,7 @@ class GatewayRefusal extends RateLimitedError {}
  * same transport rest: they send nothing and fail as our own pacing, with the wait, so the caller asks again
  * once the rest ends. Each refusal that follows doubles the rest, up to the longest; a reply ends the spell.
  */
-const FIRST_REST_MS = 5 * 60_000;
+const FIRST_REST_MS = 60_000;
 const LONGEST_REST_MS = 40 * 60_000;
 interface Spell { until: number; restMs: number }
 /** Each transport's spell, by the fetcher the host gives every tracker. */
@@ -78,6 +85,13 @@ export class JsExpressTracker {
     let spell = spells.get(transport);
     if (!spell) spells.set(transport, spell = { until: 0, restMs: 0 });
     return spell;
+  }
+
+  private get turn(): ReturnType<typeof singleFlight> {
+    const transport = this.options.fetcher ?? globalThis.fetch;
+    let turn = turns.get(transport);
+    if (!turn) turns.set(transport, turn = singleFlight());
+    return turn;
   }
 
   /** How long the lookups rest still, in milliseconds; zero when they may ask. */
@@ -137,21 +151,36 @@ export class JsExpressTracker {
     // Each request may take as long as the tracker takes to answer, within the budget: a shorter
     // first attempt times out before a slow answer. One that fails to reach the tracker, hangs or
     // gets that web page gets one more try in the time left, and a challenge leaves the rest to the browser.
-    // One refused by the gateway's 429 page gets one more after a pause.
+    // One refused by the gateway's 429 page gets up to two more, each after a pause. Waiting for the transport's
+    // turn spends the step's time.
     const lookup = ({ signal, remainingMs }: StepContext, last = false) => {
-      const left = this.resting();
-      if (left > 0) {
-        throw new RateLimitedError(PROVIDER, left, 'JS Express refused a lookup moments ago; no lookup until its rest ends', { reason: 'self_paced' });
-      }
-      return read(signal, Math.min(LOOKUP_MS, remainingMs), last ? undefined : performance.now() + remainingMs);
+      const deadline = performance.now() + remainingMs;
+      return this.turn(() => {
+        const left = this.resting();
+        if (left > 0) {
+          throw new RateLimitedError(PROVIDER, left, 'JS Express refused a lookup moments ago; no lookup until its rest ends', { reason: 'self_paced' });
+        }
+        const remaining = deadline - performance.now();
+        if (remaining < 1) throw new BudgetExceededError(PROVIDER, remainingMs);
+        return read(signal, Math.min(LOOKUP_MS, remaining), last ? undefined : deadline);
+      }, signal);
     };
     return runSteps({ carrier: 'js-express', budgetMs: context.budgetMs ?? (this.options.trawl ? 60_000 : 2 * LOOKUP_MS), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: context => lookup(context) },
       { id: 'retry', recovers: error => error instanceof TrackerPage || error instanceof GatewayRefusal || isNetworkFailure(error),
         run: async context => {
-          if (context.previousError instanceof GatewayRefusal && !await paused(REFUSAL_PAUSE_MS, context.signal)) throw context.previousError;
-          return lookup({ ...context, remainingMs: context.remainingMs - (context.previousError instanceof GatewayRefusal ? REFUSAL_PAUSE_MS : 0) }, true);
+          const deadline = performance.now() + context.remainingMs;
+          let previous = context.previousError;
+          for (let tries = 1; ; tries += 1) {
+            if (previous instanceof GatewayRefusal && !await paused(REFUSAL_PAUSE_MS, context.signal)) throw previous;
+            try {
+              return await lookup({ ...context, remainingMs: deadline - performance.now() }, tries === REFUSAL_RETRIES);
+            } catch (error) {
+              if (!(error instanceof GatewayRefusal) || tries === REFUSAL_RETRIES) throw error;
+              previous = error;
+            }
+          }
         } },
       // The same guest lookup accepts a whole-number GET, without a form or token.
       trawlPageStep({ ...this.options, provider: PROVIDER,

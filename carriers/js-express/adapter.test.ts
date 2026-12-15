@@ -1270,16 +1270,16 @@ describe('JS Express tracking adapter', () => {
 
   describe("the gateway's 429 page", () => {
     const TOO_MANY = '<html>\r\n<head><title>429 Too Many Requests</title></head>\r\n<body>\r\n<center><h1>429 Too Many Requests</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n';
-    // A lookup, with the pause after a refusal run at once.
+    // A lookup, with the pauses after its refusals run at once.
     const settled = async <T>(lookup: Promise<T>) => {
       const outcome = lookup.then((value) => ({ value }), (error: unknown) => ({ error }));
-      await vi.advanceTimersByTimeAsync(3_000);
+      await vi.advanceTimersByTimeAsync(6_000);
       const done = await outcome;
       if ('error' in done) throw done.error;
       return done.value;
     };
 
-    it('gets one more lookup after a pause, which often answers, and is a rate limit when refused again', async () => {
+    it('gets up to two more lookups after pauses, which often answer, and is a rate limit when refused a third time', async () => {
       vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
       try {
         vi.setSystemTime(new Date('2026-05-02T04:00:00Z'));
@@ -1289,47 +1289,75 @@ describe('JS Express tracking adapter', () => {
         // The refusal it got past starts no rest.
         passing.mockResolvedValueOnce(reply(page('delivered')));
         await expect(carrier(passing).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+        const twice = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(TOO_MANY)).mockResolvedValueOnce(reply(TOO_MANY))
+          .mockResolvedValueOnce(reply(page('delivered')));
+        await expect(settled(carrier(twice).track({ number: DELIVERED }))).resolves.toMatchObject({ status: 'delivered' });
+        expect(twice).toHaveBeenCalledTimes(3);
         const limited = vi.fn<typeof fetch>(async () => reply(TOO_MANY));
-        await expect(settled(carrier(limited).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 300_000 });
-        expect(limited).toHaveBeenCalledTimes(2);
+        await expect(settled(carrier(limited).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
+        expect(limited).toHaveBeenCalledTimes(3);
         // A budget without room for the pause and an answer after it keeps the refusal.
         const short = vi.fn<typeof fetch>(async () => reply(TOO_MANY));
-        await expect(carrier(short).track({ number: DELIVERED }, { budgetMs: 6_000 })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 300_000 });
+        await expect(carrier(short).track({ number: DELIVERED }, { budgetMs: 6_000 })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
         expect(short).toHaveBeenCalledTimes(1);
       } finally {
         vi.useRealTimers();
       }
     });
 
-    it('rests after a second refusal, longer while the refusals go on, until a reply ends the spell', async () => {
+    it('rests after a third refusal, longer while the refusals go on, until a reply ends the spell', async () => {
       vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
       try {
         vi.setSystemTime(new Date('2026-05-02T04:00:00Z'));
         const fetcher = vi.fn<typeof fetch>(async () => reply(TOO_MANY));
-        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 300_000 });
+        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
         // Meanwhile the lookups through the same transport, recognition's included, send nothing and say how long they wait:
-        // the rest began with the second refusal, after the pause.
-        vi.setSystemTime(new Date('2026-05-02T04:03:00Z'));
-        await expect(carrier(fetcher).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 123_000 });
+        // the rest began with the third refusal, after the pauses.
+        vi.setSystemTime(new Date('2026-05-02T04:00:30Z'));
+        await expect(carrier(fetcher).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 36_000 });
         await expect(carrier(fetcher).recognize!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
-        expect(fetcher).toHaveBeenCalledTimes(2);
+        expect(fetcher).toHaveBeenCalledTimes(3);
         // Another transport is another address: it asks.
         const other = vi.fn<typeof fetch>(async () => reply(page('delivered')));
         await expect(carrier(other).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
         // Refused again after the rest, the next one is twice as long.
-        vi.setSystemTime(new Date('2026-05-02T04:05:05Z'));
-        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 600_000 });
-        expect(fetcher).toHaveBeenCalledTimes(4);
+        vi.setSystemTime(new Date('2026-05-02T04:01:10Z'));
+        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 120_000 });
+        expect(fetcher).toHaveBeenCalledTimes(6);
         // A reply after it ends the spell: the next refusal starts over.
-        vi.setSystemTime(new Date('2026-05-02T04:16:00Z'));
+        vi.setSystemTime(new Date('2026-05-02T04:03:30Z'));
         fetcher.mockResolvedValueOnce(reply(page('delivered')));
         await expect(carrier(fetcher).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
-        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 300_000 });
-        expect(fetcher).toHaveBeenCalledTimes(7);
+        await expect(settled(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 60_000 });
+        expect(fetcher).toHaveBeenCalledTimes(10);
       } finally {
         vi.useRealTimers();
       }
     });
+  });
+
+  it('sends the lookups through one transport one at a time, recognition included, and another transport alongside', async () => {
+    let answer!: (response: Response) => void;
+    const fetcher = vi.fn<typeof fetch>().mockImplementationOnce(() => new Promise<Response>((resolve) => { answer = resolve; }))
+      .mockImplementation(async () => reply(page('delivered')));
+    const first = carrier(fetcher).track({ number: DELIVERED });
+    const second = carrier(fetcher).recognize!(DELIVERED);
+    const other = vi.fn<typeof fetch>(async () => reply(page('delivered')));
+    await expect(carrier(other).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    answer(reply(page('delivered')));
+    await expect(first).resolves.toMatchObject({ status: 'delivered' });
+    await expect(second).resolves.toMatchObject({ known: true });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    // Waiting for the turn spends the caller's budget.
+    let hold!: (response: Response) => void;
+    const slow = vi.fn<typeof fetch>().mockImplementationOnce(() => new Promise<Response>((resolve) => { hold = resolve; }))
+      .mockImplementation(async () => reply(page('delivered')));
+    const ahead = carrier(slow).track({ number: DELIVERED });
+    await expect(carrier(slow).track({ number: IN_TRANSIT }, { budgetMs: 20 })).rejects.toMatchObject({ kind: 'budget' });
+    hold(reply(page('delivered')));
+    await expect(ahead).resolves.toMatchObject({ status: 'delivered' });
+    expect(slow).toHaveBeenCalledTimes(1);
   });
 
   it.each([[403, 'challenge'], [429, 'rate_limited'], [302, 'indeterminate'], [404, 'transport'], [410, 'transport'],

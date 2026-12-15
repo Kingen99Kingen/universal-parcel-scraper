@@ -26,11 +26,12 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   refusal alone in place of the answer is a challenge. A 404 or a redirect is a moved route.
   nginx's "429 Too Many Requests" page, which also comes under HTTP 200, is a rate limit. It
   often passes within seconds, the first lookup after a quiet spell included, so when the
-  budget leaves time the lookup is sent once more three seconds later. The gateway also sends
-  it for hours around midday in China, however seldom the lookups come, so after a second
-  refusal the lookups through the same transport rest for five minutes: they send nothing and
-  fail as our own pacing with the wait. Each refusal after a rest doubles the next, up to 40
-  minutes, and a reply ends the spell.
+  budget leaves time the lookup is sent up to twice more, three seconds apart. Lookups sent
+  together get it far more often than lookups sent one after another, so each transport sends
+  one at a time. The gateway also sends it for hours around midday in China, however seldom
+  the lookups come, so after a third refusal the lookups through the same transport rest for a
+  minute: they send nothing and fail as our own pacing with the wait. Each refusal after a
+  rest doubles the next, up to 40 minutes, and a reply ends the spell.
   Another web page under HTTP 200, which the lookup sends now and then, is the tracker
   failing, so the lookup is tried again, and is unavailable rather than its reply changed when
   the page comes back.
