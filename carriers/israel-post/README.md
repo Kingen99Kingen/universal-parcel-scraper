@@ -7,7 +7,8 @@ with the shared application subscription key. The app builds the doubled slash;
 the read needs neither an account token nor the app's bundled client certificate.
 
 The response must name the whole item and contain dated `Maslul` events. Empty
-responses echo the identifier with a default category, so they remain inconclusive.
+responses echo the identifier with a default category, so they remain inconclusive,
+with the reason `portal_not_found`: the service shows nothing under the identifier.
 Dates stay as days without invented times or offsets. Repeated scans count once;
 sender, recipient, address and payment fields are discarded. Registered-item tracking
 covers the carrier's domestic leg, so enabled providers can supplement its history.

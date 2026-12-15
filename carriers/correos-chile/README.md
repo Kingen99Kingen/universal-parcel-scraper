@@ -32,8 +32,8 @@ give them without one. The parcel app's review (`statusMap`) reads the same and 
 the neutral update a deliberate gap, whatever code comes with it. A direct answer
 with no staged scan would read to a consumer as lost progress. A missing shipment response may also mean its
 history expired, so it remains inconclusive.
-Its not-found notice carries the reason `portal_not_found`, so a consumer can
-tell the carrier's answer from an outage.
+Its not-found notice and a shipment detail with an empty history carry the reason
+`portal_not_found`, so a consumer can tell the carrier's answer from an outage.
 
 Radware's bot check stops every plain read of the page, sending it to its
 validation host. Set `CORREOS_CHILE_BROWSER_WS_ENDPOINT` to a private Playwright

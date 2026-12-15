@@ -255,8 +255,8 @@ describe('DayOne HTTP adapter', () => {
     const erp = () => JSON.parse(text('erp')) as Reply;
     const changedErp = (change: (item: Item) => void) => { const body = erp(); change(body.data[0]!); return JSON.stringify(body); };
     // The ERP answers nothing for numbers it holds nothing under, and did for numbers it later answered.
-    await expect(lookup('')).rejects.toMatchObject({ kind: 'indeterminate' });
-    await expect(lookup(' \n')).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup('')).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    await expect(lookup(' \n')).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
     await expect(lookup(JSON.stringify(fixture('not-found')))).rejects.toMatchObject({ kind: 'not_found' });
     await expect(lookup('<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>'))
       .rejects.toMatchObject({ kind: 'challenge' });

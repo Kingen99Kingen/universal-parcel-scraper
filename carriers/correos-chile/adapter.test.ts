@@ -82,7 +82,7 @@ describe('Correos de Chile anonymous tracking', () => {
       expect(() => parseCorreosChileTracking(withDetail(change), NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     }
     expect(() => parseCorreosChileTracking(withDetail({ historial: [] }), NUMBER))
-      .toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+      .toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     for (const body of [null, [], {}, payload({ seguimiento: '{}' }), payload({ seguimiento: '{' })]) {
       expect(() => parseCorreosChileTracking(body, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     }

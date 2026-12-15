@@ -45,7 +45,7 @@ export class DayoneTracker {
       if (response.status !== 200) throw new TransportError(PROVIDER, 'DayOne tracking lookup moved', { status: response.status });
       const body = decodeText(bytes);
       // The ERP answers an empty body for a number it holds nothing under, and has for numbers it later answered.
-      if (erp && !body.trim()) throw new IndeterminateError(PROVIDER, 'DayOne’s ERP answered nothing for this number');
+      if (erp && !body.trim()) throw new IndeterminateError(PROVIDER, 'DayOne’s ERP answered nothing for this number', { reason: 'portal_not_found' });
       return parseDayone(rtb56Json(body, DAYONE_CALLBACK, PROVIDER), number, { erp });
     };
     // A read that fails to reach the site, or hangs, gets one more: the first gets half of the budget.

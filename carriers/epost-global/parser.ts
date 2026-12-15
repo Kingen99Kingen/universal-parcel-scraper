@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { carrierIdFromName, carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
@@ -195,7 +195,8 @@ export function parseEpostGlobal(html: string, raw: string): CarrierResult {
     seen.add(scan.key);
     events.push(scan.event);
   }
-  if (!events.length) throw new IndeterminateError(PROVIDER, 'ePost Global has no scans for the shipment yet');
+  // The details are the shipment's label data: ePost Global holds the shipment before its first scan.
+  if (!events.length) throw new NoHistoryError(PROVIDER, 'ePost Global has no scans for the shipment yet', { reason: 'listed' });
 
   // The reply lists scans newest first by their stamps. Partner clocks are not
   // instants, so its order stands. A receipt after the parcel moved on is the

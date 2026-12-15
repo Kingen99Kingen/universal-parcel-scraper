@@ -57,11 +57,11 @@ describe('Israel Post guest tracking', () => {
     }
   });
 
-  it('keeps the echoed empty shell inconclusive in tracking and recognition', async () => {
+  it('keeps the echoed empty shell inconclusive in tracking, as the service showing nothing, and unknown to recognition', async () => {
     const empty = JSON.stringify({ ...payload(), Maslul: [], CategoryCode: 9, CategoryName: 'מיועד להישלח אליך' });
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(empty));
-    await expect(carrier(fetcher).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'indeterminate' });
-    await expect(carrier(fetcher).recognize!(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(carrier(fetcher).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    await expect(carrier(fetcher).recognize!(NUMBER)).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 

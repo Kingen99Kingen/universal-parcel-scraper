@@ -91,7 +91,7 @@ export function parseCorreosChileTracking(payload: unknown, raw: string): Carrie
     || detail.historial.length > 500 || !detail.historial.every(isRecord)) {
     throw new SchemaError('Correos de Chile', 'Tracking response does not identify one requested shipment');
   }
-  if (!detail.historial.length) throw new IndeterminateError('Correos de Chile', 'Shipment history is empty');
+  if (!detail.historial.length) throw new IndeterminateError('Correos de Chile', 'Shipment history is empty', { reason: 'portal_not_found' });
 
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();

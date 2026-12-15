@@ -42,7 +42,7 @@ export function parseIsraelPost(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Israel Post returned an invalid history');
   // The service echoes unknown identifiers with a default category. That shell
   // establishes neither a shipment nor definite absence from the postal network.
-  if (!rows.length) throw new NoHistoryError(PROVIDER);
+  if (!rows.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'portal_not_found' });
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const row of rows) {

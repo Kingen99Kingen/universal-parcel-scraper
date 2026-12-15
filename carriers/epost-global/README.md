@@ -18,8 +18,9 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   echoes the number asked and its details' own number is that number.
 - An empty card with "We haven't received any tracking updates" is the unknown-number answer;
   the tracker gives the same for expired numbers and for anything that is not a number. A card
-  without details or a shipment without scans is inconclusive, and a page without a card is a
-  changed reply.
+  without details is inconclusive, and a page without a card is a changed reply. A shipment
+  without scans is inconclusive with the reason `listed`: its details are the label's, so
+  ePost Global holds it.
 - Recognition makes the same request.
 
 ## Notes

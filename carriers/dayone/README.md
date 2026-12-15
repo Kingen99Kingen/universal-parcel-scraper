@@ -45,7 +45,7 @@ also without a cookie or account. Its JSON has the same shape as `Service.ashx`'
   clocks: the same scans from other sources stand eight hours earlier in UTC. They are kept as
   wall clocks.
 - The ERP answers an empty body for a number it holds nothing under, and has for numbers it
-  later answered, so an empty answer is inconclusive.
+  later answered, so an empty answer is inconclusive, with the reason `portal_not_found`.
 - A delivered parcel's `signatory_name` is read as who signed for it. The merchant's order
   reference and the proof-of-delivery link are not read. The rtb56 scan reader shared with
   YYpost cuts who signed from a scan's wording.

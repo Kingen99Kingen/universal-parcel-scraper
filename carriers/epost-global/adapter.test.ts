@@ -323,7 +323,7 @@ describe('ePost Global HTTP adapter', () => {
     await expect(lookup(text('not-found'))).rejects.toMatchObject({ kind: 'not_found' });
     await expect(lookup(text('not-found').replaceAll("We haven't received any tracking updates", 'Please try again later')))
       .rejects.toMatchObject({ kind: 'indeterminate' });
-    await expect(lookup(rewrite('spring-delivered', (details) => { details.Events = []; }), SPRING)).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup(rewrite('spring-delivered', (details) => { details.Events = []; }), SPRING)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'listed' });
     await expect(lookup('<html><title>Just a moment...</title></html>')).rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup('<html><title>EPG Track | Track your Shipments</title></html>')).rejects.toMatchObject({ kind: 'schema' });
   });
@@ -342,6 +342,9 @@ describe('ePost Global HTTP adapter', () => {
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('LX000000005NL')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
+    // A shipment without scans is a label ePost Global holds.
+    const label = vi.fn<typeof fetch>().mockResolvedValue(reply(rewrite('spring-delivered', (details) => { details.Events = []; })));
+    await expect(carrier(label).recognize!(SPRING)).resolves.toEqual({ known: true, lastActivityAt: null });
   });
 
   it('rejects numbers ePost Global does not issue and pre-aborted lookups without a request', async () => {
