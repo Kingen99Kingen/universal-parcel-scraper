@@ -40,6 +40,9 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/\b(?:transfer surecinde|il ici aktarmada|araca yuklendi|ptt isyerine geldi)\b/, 'in_transit'],
   // Its delivery list at the exchange service, after it entered a centre; entering alone stays unread.
   [/\bmubadele servisine geldi\b/, 'in_transit'],
+  // "PTT İşyerine Girdi Yurtdışı Kabul Geliş Kaydı Yapıldı": an item from abroad entering the PTT office that records its
+  // arrival in Türkiye, before it is sent to customs.
+  [/\byurtdisi kabul gelis kaydi yapildi\b/, 'in_transit'],
   // Put in a bag, the bag closed, its arrival recorded and opened at the receiving centre, or sent on from one office to another.
   [/\b(?:torbaya eklendi|torba kapandi|torba gelis kaydi yapildi|torbayi acti|isyerine sevk edildi)\b/, 'in_transit'],
   // "PTT İşyerinden Çıktı … Merkezine Sevk İşlemi Gerçekleşti.": left the office, sent on to the sorting centre it names.

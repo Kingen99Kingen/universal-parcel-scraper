@@ -311,6 +311,10 @@ describe('PTT status vocabulary', () => {
     expect(pttScanStage('PTT İşyerinden Çıktı ÖRNEK KİM Merkezine Sevk İşlemi Gerçekleşti.')).toBe('in_transit');
     expect(pttScanStage('CİHET HAZIRLAMA LİSTESİNE EKLENDİ')).toBe('in_transit');
     expect(pttScanStage('İADE TESLİM EDİLDİ')).toBe('returned');
+    // Entering an office stays unread alone; recording an item's arrival from abroad there, it is transit.
+    expect(pttScanStage('PTT İŞYERİNE GİRDİ YURTDIŞI KABUL GELİŞ KAYDI YAPILDI')).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'ptt', description: 'ptt i̇şyerine girdi yurtdışı kabul geliş kaydı yapıldı' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     // A foreign post's item waiting at the recipient's collection point (the UPU's EDH), with or without PTT's words.
     expect(pttScanStage('Receive item at collection point for pick-up (Inb)')).toBe('ready_for_pickup');
     expect(statusMap.stage('7', 'teslim edildi')).toBeUndefined();
