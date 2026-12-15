@@ -37,7 +37,9 @@ adapter four to nine. Other shapes are invalid without a request.
 The service also matches shippers' references and answers with the parcels they belong to. Rows
 count only when their tracking code, or their guía, is the number asked; any other parcel is
 inconclusive. A guía covers every parcel on it, and a delivered parcel does not settle one still
-on its way.
+on its way. Asked a guía whose sequence starts with a zero, the service answers with the rows of
+the guía it stores without that zero: that is the same guía, and the answer names it as the
+canonical number.
 
 ## Notes
 

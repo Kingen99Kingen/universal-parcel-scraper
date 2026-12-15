@@ -182,6 +182,18 @@ describe('Paquetexpress tracking adapter', () => {
     expect(parsePaquetexpress(mixed, PICKUP).events).toHaveLength(3);
   });
 
+  it('reads a guía typed with a leading zero in its sequence as the guía the service answers with, and says so', () => {
+    // Asked SYN01WE0100002, the service answers with the rows of SYN01WE100002.
+    const padded = parsePaquetexpress(fixture('two-parcels'), 'syn01we0100002');
+    expect(padded).toMatchObject({ current_stage: 'in_transit', canonical_tracking_number: GUIA });
+    expect(padded.events).toEqual(parsePaquetexpress(fixture('two-parcels'), GUIA).events);
+    expect(parsePaquetexpress(fixture('two-parcels'), GUIA).canonical_tracking_number).toBeUndefined();
+    // Another sequence, or the same digits under another branch, is still another guía.
+    for (const number of ['SYN01WE0100003', 'SYN01WE1000020', 'SYN02WE0100002', 'SYN01WF0100002']) {
+      expect(() => parsePaquetexpress(fixture('two-parcels'), number), number).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+  });
+
   it('reads an empty list as not found and a refused token as inconclusive', () => {
     expect(() => parsePaquetexpress([], ABSENT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parsePaquetexpress(ACCESS_ERROR, ABSENT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

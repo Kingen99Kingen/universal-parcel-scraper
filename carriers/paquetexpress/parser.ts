@@ -16,6 +16,7 @@ export const PAQUETEXPRESS_MAX_BYTES = 1_000_000;
 // shippers' references, which the adapter does not look up.
 const TRACKING = /^\d{10,14}$/;
 const GUIA = /^[A-Z]{3}\d{2}[A-Z]{2}\d{4,9}$/;
+const GUIA_PARTS = /^([A-Z]{3}\d{2}[A-Z]{2})0*(\d+)$/;
 // The clock the backend keeps scans on: central Mexico's wall clock, which it
 // now turns into `fechahora` at a fixed six hours behind UTC.
 const STORED = FixedOffsetZone.instance(-360);
@@ -46,6 +47,15 @@ export function normalizePaquetexpressNumber(raw: string): string {
     throw new InvalidInputError(PROVIDER, 'Paquetexpress tracks its tracking codes and guías');
   }
   return number;
+}
+
+/**
+ * A guía as the service matches it: its sequence without leading zeros. Asked a guía whose sequence
+ * has one, the service answers with the rows of the guía it stores without it.
+ */
+function guiaKey(value: string): string {
+  const parts = GUIA_PARTS.exec(value);
+  return parts ? `${parts[1]}${parts[2]}` : value;
 }
 
 /** An optional text or number field; an object, array or other value is a changed reply. */
@@ -161,9 +171,12 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
     throw new IndeterminateError(PROVIDER, 'Paquetexpress refused the tracking request');
   }
   const byCode = TRACKING.test(number);
-  const rows = payload.filter((row) => (byCode ? text(row, 'rastreo', 40) : text(row, 'guia', 40).toUpperCase()) === number);
+  const asked = byCode ? number : guiaKey(number);
+  const rows = payload.filter((row) => (byCode ? text(row, 'rastreo', 40) : guiaKey(text(row, 'guia', 40).toUpperCase())) === asked);
   // The number is another shipment's reference.
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'Paquetexpress answered with a shipment the number does not identify');
+  // The guía as the service writes it, when the number asked carried a leading zero in its sequence.
+  const stored = byCode ? number : text(rows[0]!, 'guia', 40).toUpperCase();
 
   // The parcels of one guía can repeat the rows they share; identical rows are kept once.
   const seen = new Map<string, Scan>();
@@ -208,6 +221,7 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
     last_update: newest.event.time,
     expected_delivery: expected,
     ...(stage === 'delivered' ? { delivered_at: moving!.event.time } : {}),
+    ...(stored !== number ? { canonical_tracking_number: stored } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
