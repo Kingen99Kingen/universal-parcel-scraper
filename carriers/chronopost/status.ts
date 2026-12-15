@@ -97,6 +97,11 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['SK', "Colis en attente d'informations complémentaires de votre part", 'exception'],
   // A damaged parcel or one packed too poorly to travel is held until Chronopost deals with it.
   ['S', 'Colis bloqué : colis endommagé ou emballage insuffisant', 'exception'],
+  // A parcel held over its customs documents, missing or wrong, until they are supplied: a customs problem.
+  ['S', 'Colis bloqué : documents manquants (facture ou documents douaniers)', 'exception'],
+  ['S', 'Colis bloqué : documents incorrects (valeur, description marchandise..)', 'exception'],
+  // Written with such a hold: the parcel waits for the information asked for before it goes on.
+  ['AV', "En attente d'informations complémentaires pour nouvelle livraison", 'exception'],
   // The parcel missed its connection at a hub and goes on with a later transport.
   ['S', 'Colis non connecté', 'in_transit'],
   // A depot expects the parcel to be late, between transit scans: it moves on by itself.

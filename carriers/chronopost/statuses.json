@@ -467,6 +467,9 @@
     },
     {"code": "S", "wording": "Retard probable", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "A depot expects the parcel to be late, between transit scans: it moves on by itself, as the transit scans after it show."},
     {"code": "S", "wording": "Colis non connecté : retard probable de 24h", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The missed connection and the expected delay in one scan, after the hub's transit scans: the parcel goes on with a later transport."},
+    {"code": "S", "wording": "Colis bloqué : documents manquants (facture ou documents douaniers)", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "An export parcel held at the hub because its invoice or customs documents are missing: a customs problem, until they are supplied."},
+    {"code": "S", "wording": "Colis bloqué : documents incorrects (valeur, description marchandise..)", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "An export parcel held because its documents give a wrong value or description of the goods: a customs problem, until they are corrected."},
+    {"code": "AV", "wording": "En attente d'informations complémentaires pour nouvelle livraison", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Written in the second of a hold over the parcel's documents: the parcel waits for the information asked for before it goes on."},
     {
       "code": "R",
       "stage": "exception",
