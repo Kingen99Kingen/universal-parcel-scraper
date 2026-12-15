@@ -189,6 +189,25 @@ describe('Pošta Slovenije tracking adapter', () => {
     expect(parsePostaSlovenije(fixture('delivered'), DELIVERED).pickup_point).toBeUndefined();
   });
 
+  it('keeps the service’s record of a status change on the stage before it, and lets the newest other scan decide', () => {
+    const notice = (time: string): Row => ({ ...collection(time), code: 'X', codeDescriptionSI: 'Status pošiljke je bil posodobljen',
+      codeDetailedDescriptionSI: '', codeDescriptionEN: 'The status has been updated', codeDetailedDescriptionEN: '', subCode: '', statusId: 2,
+      statusName: 'Na poti' });
+    const updated = parsePostaSlovenije(edited('waiting', payload => {
+      payload.result.statuses.push(collection('2026-03-12T11:00:00Z'), notice('2026-03-12T11:00:20Z'));
+    }), WAITING);
+    expect(updated).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', pickup_point: 'Poskusno',
+      delivered_at: '2026-03-12T11:00:00Z', last_update: '2026-03-12T11:00:00Z',
+      last_status_text: 'The item has been picked up. The item was picked up at the post office' });
+    expect(updated.events![0]).toMatchObject({ provider_code: 'X', description: 'The status has been updated', stage: 'delivered', stage_source: 'none' });
+    // Alone, it names no stage.
+    const alone = parsePostaSlovenije(edited('waiting', payload => { payload.result.statuses = [notice('2026-03-12T11:00:20Z')]; }), WAITING);
+    expect(alone).toMatchObject({ status: 'unknown', last_status_text: 'The status has been updated' });
+    expect(alone.current_stage).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'posta-slovenije', providerCode: 'X', description: 'The status has been updated' }))
+      .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+  });
+
   it('orders scans by clock, keeps equal clocks in the service’s order and drops repeated rows', () => {
     const result = parsePostaSlovenije(fixture('waiting'), WAITING);
     const shuffled = edited('waiting', payload => { payload.result.statuses.reverse(); });

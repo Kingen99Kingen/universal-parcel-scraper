@@ -8,7 +8,7 @@ import { countryCode, countryTimeZone, explicitOffsetTime, isoTime, type ParsedT
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { hasSeveralClocks } from '../../places/zones.js';
-import { postaSlovenijeStage, startsReturn } from './status.js';
+import { isPostaSlovenijeNotice, postaSlovenijeStage, startsReturn } from './status.js';
 
 export const PROVIDER = 'Pošta Slovenije';
 // A long history is a few kilobytes.
@@ -165,20 +165,28 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
   // tracker orders them; scans at the same clock follow the reply's order, reversed.
   scans.sort((left, right) => right.at - left.at || right.index - left.index);
 
-  // Oldest first: a delivery after the item was sent back reaches its sender.
+  // Oldest first: a delivery after the item was sent back reaches its sender, and a notice keeps the stage of the
+  // scan before it.
   let returning = false;
+  let previous: Stage | undefined;
   for (const scan of [...scans].reverse()) {
     const description = scan.event.description!;
+    if (isPostaSlovenijeNotice(scan.code)) {
+      if (previous) Object.assign(scan.event, { stage: previous, stage_source: 'none' });
+      continue;
+    }
     const classified = postaSlovenijeStage(scan.code, description);
     if (startsReturn(scan.code, description)) returning = true;
     if (!classified) continue;
     const stage: Stage = classified.stage === 'delivered' && returning ? 'returned' : classified.stage;
     Object.assign(scan.event, { stage, stage_source: classified.source });
+    previous = stage;
   }
   const events = scans.map(scan => scan.event);
 
   if (!scans.length) return summaryOf(parcel);
-  const decider = scans[0]!;
+  // A notice moves nothing: the newest other scan decides.
+  const decider = scans.find(scan => !isPostaSlovenijeNotice(scan.code)) ?? scans[0]!;
   const stage = decider.event.stage as Stage | undefined;
 
   // The post office an item waits at is its pickup point. A delivered item

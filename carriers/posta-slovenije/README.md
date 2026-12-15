@@ -33,7 +33,9 @@ preflight ask Pošta Slovenije about them.
 Each scan has a code of Pošta Slovenije's own, Slovenian and English wording, a detail line and,
 after a failed delivery, the next step. The adapter maps the codes, keeps the code and reads the
 English wording, else the Slovenian. A failed pickup whose next step sends the item back to its
-sender is an exception, and a delivery after it reaches the sender, so it reads as returned.
+sender is an exception, and a delivery after it reaches the sender, so it reads as returned. The
+service's record that it updated the item's status (`X`) moves nothing: it keeps the stage of the
+scan before it, and the newest other scan decides.
 
 Pošta Slovenije's own scans carry UTC instants. A foreign post's events reach it as UPU events
 with that post's wall clock, which the service reads as Ljubljana time before labelling it UTC.

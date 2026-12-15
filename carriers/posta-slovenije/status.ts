@@ -57,6 +57,19 @@ const CODES: Readonly<Record<string, Stage>> = {
   VR: 'delivered',
 };
 
+/**
+ * Records that move nothing: "Status pošiljke je bil posodobljen", written seconds after a collection the service
+ * then cancelled, before the collection is recorded again. Each keeps the stage of the scan before it.
+ */
+const NOTICES: Readonly<Record<string, string>> = {
+  X: "\"The status has been updated\": the service's record that it changed the item's status, as between a cancelled collection and the collection recorded again. It moves nothing, so it keeps the stage of the scan before it.",
+};
+
+/** Whether a scan's code is a notice, which keeps the stage of the scan before it. */
+export function isPostaSlovenijeNotice(code: string): boolean {
+  return Object.hasOwn(NOTICES, code);
+}
+
 /** The next step a failed delivery names when the item goes back to its sender. */
 const RETURNING = /\breturned to the sender\b/i;
 
@@ -78,12 +91,13 @@ export function postaSlovenijeCodeStage(code: string, wording: string): Stage | 
 export function postaSlovenijeStage(code: string, wording: string): ClassifiedWording | null {
   const mapped = postaSlovenijeCodeStage(code, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (isPostaSlovenijeNotice(code)) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 
-/** Every scan carries a code; V reads its next step from the wording. */
+/** Every scan carries a code; V reads its next step from the wording. Notices are left without a stage on purpose. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? postaSlovenijeCodeStage(code, wording) : undefined),
-  gaps: [],
+  gaps: Object.entries(NOTICES).map(([code, note]) => ({ code, note })),
 };
