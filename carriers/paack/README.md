@@ -110,8 +110,9 @@ them, so that shape only suggests Paack as well.
   corrections do not. The history keeps its own per-event stages.
 - Event descriptions are our own English wording. Unknown identifiers read "Shipment update" with no stage, so they are no step, and
   keep the identifier as the provider code so the next one can be mapped.
-- Aggregators relay the page's English labels instead of identifiers. `paackScan` maps those
-  exact labels for them and stores the same wording as the direct lookup.
+- Aggregators relay the page's English labels instead of identifiers, or ParcelsApp's French
+  ones for a French lookup. `paackScan` maps those exact labels, accents dropped, and stores
+  the same wording as the direct lookup.
 - Event times are parsed locally, not with `core/time`: the loader mixes epoch seconds,
   epoch milliseconds and ISO strings with offsets in one field, and the result keeps
   millisecond precision.

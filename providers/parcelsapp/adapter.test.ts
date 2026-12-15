@@ -1393,6 +1393,26 @@ describe('ParcelsApp result parsing', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', discovered_carrier: 'paack' });
   });
 
+  it("reads the French labels ParcelsApp relays for Paack in a French lookup as Paack's own lookup does", () => {
+    const states = [
+      { date: '2026-07-04T15:20:00Z', status: 'Livré', carrier: 0, location: 'FR' },
+      { date: '2026-07-04T08:30:00Z', status: 'Conducteur assigné', carrier: 0, location: 'FR' },
+      { date: '2026-07-04T06:10:00Z', status: 'En cours', carrier: 0, location: 'FR' },
+      { date: '2026-07-03T00:40:00Z', status: 'A été reprogrammé', carrier: 0, location: 'FR' },
+      { date: '2026-07-02T15:40:00Z', status: 'Dans le centre de distribution de Paack', carrier: 0, location: 'FR' },
+      { date: '2026-07-02T09:15:00Z', status: 'Détails de la commande reçus', carrier: 0, location: 'FR' },
+    ];
+    const result = parseParcelsAppResponse({ carriers: ['Paack'], states }, number, identity(), 'Europe/Paris');
+    expect(result.events?.map((scan) => [scan.description, scan.stage, scan.stage_source])).toEqual([
+      ['Delivered', 'delivered', 'carrier_map'],
+      ['Courier assigned', 'out_for_delivery', 'carrier_map'],
+      ['In transit', 'in_transit', 'carrier_map'],
+      ['Delivery issue', 'failed_attempt', 'carrier_map'],
+      ['Shipment accepted', 'accepted', 'carrier_map'],
+      ['Shipment registered', 'registered', 'carrier_map'],
+    ]);
+  });
+
   it('reads the new attempt ParcelsApp relays at a Paack failed attempt’s instant as part of it', () => {
     const states = (reason: string) => [
       { date: '2026-07-02T13:29:03Z', status: 'We scheduled a new delivery attempt.', carrier: 0, location: 'ES' },

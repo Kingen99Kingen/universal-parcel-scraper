@@ -227,6 +227,19 @@ describe('Paack status vocabulary', () => {
     // ParcelsApp's words for driverAssigned and inProgress.
     expect(paackScan('Driver assigned')).toEqual({ stage: 'out_for_delivery', wording: 'Courier assigned' });
     expect(paackScan('In progress')).toEqual({ stage: 'in_transit', wording: 'In transit' });
+    // The French labels of a French lookup, with or without their accents.
+    expect(carrierScan('paack', 'Détails de la commande reçus')).toEqual({ stage: 'registered', wording: 'Shipment registered' });
+    expect(paackScan('Dans le centre de distribution de Paack')).toEqual({ stage: 'accepted', wording: 'Shipment accepted' });
+    expect(paackScan('Conducteur assigné')).toEqual({ stage: 'out_for_delivery', wording: 'Courier assigned' });
+    expect(paackScan('Conducteur assigne')).toEqual(paackScan('Conducteur assigné'));
+    expect(paackScan('En cours')).toEqual({ stage: 'in_transit', wording: 'In transit' });
+    expect(paackScan('En cours de livraison')).toEqual({ stage: 'out_for_delivery', wording: 'Out for delivery' });
+    expect(paackScan('Livré')).toEqual({ stage: 'delivered', wording: 'Delivered' });
+    expect(paackScan('A été reprogrammé')).toEqual({ stage: 'failed_attempt', wording: 'Delivery issue' });
+    expect(paackScan('Livraison reprogrammée')).toEqual({ stage: 'registered', wording: 'Shipment registered' });
+    expect(paackScan('Votre date de livraison a été avancée.')).toEqual({ stage: 'registered', wording: 'Shipment registered' });
+    // A retailer's hand-over that has not happened is no step.
+    expect(paackScan('Non reçu du détaillant')).toBeUndefined();
     // Exact labels only: free text is left to the shared wording rules.
     expect(paackScan('Order details received by the depot')).toBeUndefined();
     expect(paackScan('Not delivered')).toBeUndefined();

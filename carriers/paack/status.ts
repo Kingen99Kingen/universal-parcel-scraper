@@ -24,9 +24,9 @@
  * English description we display.
  *
  * Aggregators relay the English text of Paack's timeline instead of its
- * identifiers. `paackScan` maps those labels exactly, never by substring, and
- * stores the same description as the direct lookup so both copies of a scan
- * read alike.
+ * identifiers, or its French text for a French lookup. `paackScan` maps those
+ * labels exactly, never by substring, and stores the same description as the
+ * direct lookup so both copies of a scan read alike.
  */
 import type { CarrierStatus } from '../../core/result/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -94,7 +94,25 @@ const RELAYED = new Map<string, ClassifiedPaackStatus>([
   ['inprogress', IN_TRANSIT],
   // ParcelsApp's words for additionalDeliveryAttemptScheduled.
   ['wescheduledanewdeliveryattempt', NEW_ATTEMPT],
+  // The French labels ParcelsApp relays for a French lookup, accents dropped.
+  ['detailsdelacommanderecus', REGISTERED], // manifested
+  ['danslecentrededistributiondepaack', ACCEPTED], // scannedAtOrigin
+  ['encoursdelivraison', OUT_FOR_DELIVERY], // inDelivery
+  ['livre', DELIVERED], // delivered
+  ['conducteurassigne', COURIER_ASSIGNED], // driverAssigned
+  ['encours', IN_TRANSIT], // inProgress
+  // Paack's label for logisticIssueOpen and for a PaackGo Point that was closed, full or refused the parcel.
+  ['aetereprogramme', DELIVERY_ISSUE],
+  // A delivery day rescheduled or brought forward (appointmentRescheduled, appointmentBroughtForward), registrations
+  // as the direct lookup reads them: once the parcel has moved, each repeats the registration and is a notice.
+  ['livraisonreprogrammee', REGISTERED],
+  ['votredatedelivraisonaeteavancee', REGISTERED],
 ]);
+
+/** A relayed label keyed like `statusKey`, with its accents dropped first. */
+function labelKey(label: string): string {
+  return statusKey(label.normalize('NFD').replace(/\p{M}/gu, ''));
+}
 
 /**
  * The stage and stored wording of a Paack timeline label an aggregator relays.
@@ -102,7 +120,7 @@ const RELAYED = new Map<string, ClassifiedPaackStatus>([
  * and is part of that step.
  */
 export function paackScan(label: string): { stage: Stage; wording: string; partOf?: Stage } | undefined {
-  const entry = RELAYED.get(statusKey(label));
+  const entry = RELAYED.get(labelKey(label));
   return entry && { stage: entry.stage, wording: entry.description, ...(entry === NEW_ATTEMPT ? { partOf: entry.stage } : {}) };
 }
 

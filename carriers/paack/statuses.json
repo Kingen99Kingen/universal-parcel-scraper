@@ -545,6 +545,78 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
       "note": "ParcelsApp's words for Paack's inProgress label, after the origin scan and between rounds; stored as \"In transit\"."
+    },
+    {
+      "wording": "Détails de la commande reçus",
+      "language": "fr",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "ParcelsApp's French for Paack's manifested label, relayed for a French lookup; stored as \"Shipment registered\"."
+    },
+    {
+      "wording": "Dans le centre de distribution de Paack",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "ParcelsApp's French for Paack's scannedAtOrigin label; stored as \"Shipment accepted\"."
+    },
+    {
+      "wording": "En cours de livraison",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "ParcelsApp's French for Paack's inDelivery label; stored as \"Out for delivery\"."
+    },
+    {
+      "wording": "Livré",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "ParcelsApp's French for Paack's delivered label; stored as \"Delivered\"."
+    },
+    {
+      "wording": "Conducteur assigné",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "ParcelsApp's French for Paack's driverAssigned step, before the round; stored as \"Courier assigned\", as the direct lookup reads it."
+    },
+    {
+      "wording": "En cours",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "ParcelsApp's French for Paack's inProgress label, on the morning of the round; stored as \"In transit\"."
+    },
+    {
+      "wording": "A été reprogrammé",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Paack's French label for logisticIssueOpen and for a PaackGo Point closed, full or refusing the parcel, all delivery issues in the direct lookup; stored as \"Delivery issue\"."
+    },
+    {
+      "wording": "Livraison reprogrammée",
+      "language": "fr",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "ParcelsApp's French for a delivery day rescheduled, after the parcel reached Paack's centre: a registration as the direct lookup reads appointmentRescheduled, so the repeated registration is a notice."
+    },
+    {
+      "wording": "Votre date de livraison a été avancée.",
+      "language": "fr",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Paack's French text for appointmentBroughtForward, a delivery day brought forward: a registration as the direct lookup reads it, so the repeated registration is a notice."
     }
   ]
 }
