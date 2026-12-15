@@ -1631,6 +1631,8 @@
     {"wording": "Dispatched", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's dispatch from that warehouse, minutes after receiving the parcel."},
     {"wording": "In transit to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's road to the departure airport, repeated over the day before the flight."},
     {"wording": "Flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's flight, under Yanwen's LH20 milestone."},
-    {"wording": "Warehouse Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "A forwarder's warehouse scan after Yanwen's batch hand-over and the bagging, before the departure to the service provider: the parcel is already on its way."}
+    {"wording": "Warehouse Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "A forwarder's warehouse scan after Yanwen's batch hand-over and the bagging, before the departure to the service provider: the parcel is already on its way."},
+    {"wording": "Entered w/h - assigned to pickup point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "GAASH's warehouse in Israel taking the parcel in after its pickup from the line and giving it the pickup point it will go to, as GAASH's own map reads it: not yet ready to collect."},
+    {"wording": "Package Received By IB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "International Bridge taking the parcel in, in the United States, days after Yanwen's batch delivery to it: a hand-over on the way, not the parcel's acceptance."}
   ]
 }

@@ -226,6 +226,12 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // The last mile collecting the parcel after the batch delivery, the destination port's pickup and the customs release:
   // a hand-over on the way, not the parcel's acceptance.
   ['Picked up by last mile carrier', { status: 'in_transit', stage: 'in_transit' }],
+  // That last mile's warehouse taking the parcel in and giving it the pickup point it will go to, as GAASH's own map
+  // reads it: on the way, not yet ready to collect.
+  ['Entered w/h - assigned to pickup point', { status: 'in_transit', stage: 'in_transit' }],
+  // International Bridge's receipt in the United States after the batch delivery to it: a hand-over on the way, not
+  // the parcel's acceptance, which International Bridge's own map reads it as.
+  ['Package Received By IB', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at Destinated Airport', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at customs clearance warehouse', { status: 'in_transit', stage: 'customs' }],
   // A destination's bonded warehouse taking the parcel in a day after the arrival at the destination port, then the
