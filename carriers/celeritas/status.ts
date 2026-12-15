@@ -15,7 +15,8 @@ function key(wording: string): string {
  * Point did not happen; after a failed attempt the parcel waits at the
  * transport agency for seven days. An agreed delivery date leaves it waiting
  * at the depot, and a round postponed by an incident on the route, with no
- * attempt at the door, leaves it on its way. A return on its way to, or at,
+ * attempt at the door, leaves it on its way. A parcel available at a
+ * Celeritas Point waits there for collection. A return on its way to, or at,
  * the returns warehouse is returned.
  */
 const SCANS: ReadonlyMap<string, Stage> = new Map([
@@ -33,6 +34,7 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['entrega concertada', 'in_transit'],
   ['reparto pospuesto hasta proximo dia laborable', 'in_transit'],
   ['disponible para recoger en agencia de transporte', 'ready_for_pickup'],
+  ['pedido disponible en punto celeritas', 'ready_for_pickup'],
   ['devolucion preparada en plataforma local', 'returned'],
   ['devolucion entregada en almacen de destino', 'returned'],
 ]);

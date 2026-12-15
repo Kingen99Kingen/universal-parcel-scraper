@@ -243,6 +243,8 @@ describe('Celeritas status vocabulary', () => {
     // A round postponed by an incident on the route is a delay, not a failed attempt.
     expect(statusMapAnswer({ carrier: 'celeritas', description: 'reparto pospuesto hasta próximo día laborable' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'celeritas', description: 'pedido disponible en punto celeritas' }))
+      .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     // The sending warehouse's rows: the order received and prepared there is pending, its departure transit.
     for (const [description, stage] of [['Pedido recibido por almacén', 'registered'], ['Pedido en preparación', 'registered'],
       ['Salida de almacén origen', 'in_transit'], ['Envío entregado', 'delivered']] as const) {
