@@ -558,10 +558,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   const reported = deliveryForecastRemainder(text);
   if (reported !== undefined) return reported ? trackingLanguageStage(reported) : undefined;
   // A waybill or label generated is registration, unless the rest of the scan
-  // reports more: "Waybill generated, departed facility" is in transit.
-  const paperwork = WAYBILL_CREATED.exec(text);
+  // reports more: "Waybill generated, departed facility" is in transit. Postal Ninja opens Melhor Envio's label row
+  // with "Added to the system.".
+  const label = text.replace(/^added to (?:the )?system\. /, '');
+  const paperwork = WAYBILL_CREATED.exec(label);
   if (paperwork) {
-    const rest = text.slice(paperwork[0].length).replace(/^[\s,;:.!?]+/, '');
+    const rest = label.slice(paperwork[0].length).replace(/^[\s,;:.!?]+/, '');
     return (rest && !SENDER_READY.test(rest) ? trackingLanguageStage(rest) : undefined) ?? 'registered';
   }
 

@@ -1613,7 +1613,8 @@ describe('classifyWording', () => {
       'Waybill created', 'Waybill has been created', 'E-waybill generated', 'Air waybill created', 'AWB created at origin',
       'Waybill number generated', 'Shipping label generated', 'Label created for EXAMPLESHOP',
       'Waybill created. Shipment has not been received from the retailer',
-      'The shipping label has now been created and the package is ready for collection or mailing']) {
+      'The shipping label has now been created and the package is ready for collection or mailing',
+      'Added to the system. The shipping label has now been created and the package is ready for collection or mailing']) {
       expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'registered', source: 'wording:language' });
     }
     for (const [wording, stage] of [
