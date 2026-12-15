@@ -32,7 +32,8 @@
         "help": "The tracking link from 7 Hours Express's message keeps the letter case of your order id, which its tracker needs. Without it, other sources are asked."
       }
     ],
-    "localClocks": true
+    "localClocks": true,
+    "linkToken": true
   },
   "capabilities": [
     "history"

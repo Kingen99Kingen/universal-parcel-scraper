@@ -15,8 +15,9 @@ request in English and reads the order's rows: a date, a time, a wording and a n
   it only in capitals, which the service answers as an invalid tracking number. So the adapter
   needs the tracking link (`trackingUrl`) and reads the id from it. A pasted link gives both, an
   id of letters alone included, which the link vouches for (`lettersOnlyIds`). For an id typed
-  bare, `capabilityUrlFromTyped` builds the link from the id as typed. Without the link, other
-  sources are asked.
+  bare, `capabilityUrlFromTyped` builds the link from the id as typed. The id opens the order to
+  whoever holds the link and no provider tracks it, so it is the link's token (`linkToken`): no
+  universal provider is sent it, and without the link the parcel is not looked up.
 - The catalog has no tracking link template, since a link built from the tracking number names
   the id in capitals. A saved tracking link opens the order.
 - The function answers an id it holds no order under, in any letter case, with HTTP 400,
@@ -44,7 +45,8 @@ request in English and reads the order's rows: a date, a time, a wording and a n
 
 The order id is six to 32 letters and digits, ten in the one known, the shape of any Parse
 record id. Nothing in it is 7 Hours Express's own, so there is no detection rule; the link names
-the carrier, or the reader picks it.
+the carrier, or the reader picks it. As a link's token, its shape is no gap in detection for a
+host to report.
 
 ## Testing
 
