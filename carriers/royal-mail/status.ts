@@ -22,7 +22,9 @@ const READY_FOR_PICKUP_TERMS = ['ready for collection', 'ready to collect', 'ava
 const REGISTERED_TERMS = ['manifest', 'label created', 'information received', 'order received', 'sender preparing'];
 const ACCEPTED_TERMS = ['accepted', 'received', 'item received', 'collected', 'posted', 'handed over'];
 const CUSTOMS_TERMS = ['customs', 'clearance'];
-const IN_TRANSIT_TERMS = ['despatched', 'dispatched', 'redirected', 'in transit', 'on its way', 'in-transit', 'arrived', 'departed', 'processing', 'distribution centre', 'distribution center', 'mail centre', 'delivery office'];
+// "Departure" as postal-union lines word it, such as "Departure for domestic network of destination country", which an
+// origin post sends for an item that has reached the UK and a universal provider relays under Royal Mail.
+const IN_TRANSIT_TERMS = ['despatched', 'dispatched', 'redirected', 'in transit', 'on its way', 'in-transit', 'arrived', 'departed', 'departure', 'processing', 'distribution centre', 'distribution center', 'mail centre', 'delivery office'];
 
 // Codes present in the public tracking application's full-history response.
 // Several movement scans share "Item Received", which alone cannot place them.

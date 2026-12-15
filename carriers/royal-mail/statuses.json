@@ -534,6 +534,7 @@
       "note": "The same departure as EVHOE, named by the country rather than the office of exchange, minutes before it."
     },
     {"code": "AORXS", "wording": "Item due for Redelivery", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A redelivery booked after a failed attempt: a notice, not a scan of the parcel."},
-    {"code": "ANRXS", "wording": "Item due for Redelivery to neighbour", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "A redelivery to a neighbour booked during the delivery round, hours after the item was due for delivery that day: a notice, not a scan of the parcel."}
+    {"code": "ANRXS", "wording": "Item due for Redelivery to neighbour", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "A redelivery to a neighbour booked during the delivery round, hours after the item was due for delivery that day: a notice, not a scan of the parcel."},
+    {"wording": "Departure for domestic network of destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The origin post's word, as a universal provider relays it under Royal Mail, that an item it sent has reached the UK and gone on into Royal Mail's network, half an hour after its arrival in the country."}
   ]
 }

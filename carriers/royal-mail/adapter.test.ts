@@ -64,6 +64,8 @@ describe('Royal Mail status vocabulary', () => {
     expect(royalMailStage('Item held by customs')).toBe('customs');
     expect(royalMailStage('Redirected')).toBe('in_transit');
     expect(royalMailStage('Ready for collection')).toBe('ready_for_pickup');
+    // A postal-union line an origin post sends once the item has reached the UK, as a universal provider relays it.
+    expect(statusMap.stage(null, 'departure for domestic network of destination country')).toBe('in_transit');
     expect(royalMailStatus('Delivered')).toBe('delivered');
     // Unknown wording does not establish movement.
     expect(royalMailStatus('Wording Royal Mail has not used before')).toBe('unknown');
