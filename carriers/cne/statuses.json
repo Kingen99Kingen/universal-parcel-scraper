@@ -181,6 +181,14 @@
       "note": "DHL's letter centre in Germany processing the parcel, relayed after the import release, coded 2 (Shipping): Deutsche Post's own row says it in German, \"Die Sendung wurde im Briefzentrum bearbeitet\"."
     },
     {
+      "wording": "The shipment has been loaded onto the delivery vehicle.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "DHL's round in Germany relayed after its letter centre, coded 2 (Shipping): Deutsche Post's own row says it in German in the same minute, \"Die Sendung wurde in das Zustellfahrzeug geladen\"."
+    },
+    {
       "wording": "Parcel departed from Facility.",
       "language": "en",
       "stage": "in_transit",

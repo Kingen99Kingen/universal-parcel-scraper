@@ -39,6 +39,8 @@ const WORDING: Readonly<Record<string, Stage>> = {
   // ("Briefzentrum") processing a small parcel after the import release.
   'The shipment has been processed in the parcel center of origin.': 'in_transit',
   'The shipment has been processed in the mail center.': 'in_transit',
+  // DHL's round in Germany as CNE relays it, coded 2 (Shipping): the parcel loaded onto the delivery vehicle.
+  'The shipment has been loaded onto the delivery vehicle.': 'out_for_delivery',
   // DHL's notice that the recipient redirected the parcel to a Packstation, as CNE relays it: the parcel travels on.
   'A Packstation was selected as the new delivery address.': 'in_transit',
   // YWE's depot sending the parcel on after receiving it, as CNE relays it under its shipping code and YWE's own map

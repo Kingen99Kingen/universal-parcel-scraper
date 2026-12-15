@@ -104,6 +104,10 @@ describe('CNE response projection', () => {
       payload.trackingEventList.push({ date: '2026-02-11 09:00:00', details, place: 'Example City', state: '2' });
       expect(parseCne(payload, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     }
+    // DHL's round as CNE relays it, under the same shipping code.
+    const round = handoffFixture();
+    round.trackingEventList.push({ date: '2026-02-11 09:00:00', details: 'The shipment has been loaded onto the delivery vehicle.', place: 'Example City', state: '2' });
+    expect(parseCne(round, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage: 'out_for_delivery', stage_source: 'carrier_map' });
     // CTT Express's statuses in Spain, "label,explanation", whose explanation the shared rules must not read.
     for (const [details, state, stage] of [
       ['Pendiente de recepción en CTT Express,Ya tenemos todos los detalles de tu envío. Te lo entregaremos muy pronto.', '', 'registered'],
