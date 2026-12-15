@@ -490,6 +490,28 @@ describe('DHL eCommerce Webtrack', () => {
     ]);
   });
 
+  it('reads the first mile through USPS before the facility, and its return to the customer', () => {
+    const scan = (primaryEventDescription: string, time: string) =>
+      ({ primaryEventDescription, date: '2026-07-08', time, timeZone: 'CT', location: 'Sampleton, IL, US' });
+    const payload = handedToUsps(); payload.packages[0]!.events = [
+      scan('PACKAGE SCREENED SUCCESSFULLY', '15:00:00'),
+      scan('PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', '13:00:00'),
+      scan('ENROUTE', '11:00:00'),
+      scan('RECEIVED BY USPS', '09:00:00'),
+      scan('LABEL CREATED', '07:00:00'),
+    ];
+    const result = parseDHLEcommerceWebtrackResponse(payload, NUMBER);
+    expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'in_transit', 'accepted', 'registered']);
+    // USPS carrying the first mile is no last-mile partner.
+    expect(result).not.toHaveProperty('delivery_carrier');
+    for (const description of ['RETURNED TO CUSTOMER', 'Returned to customer [parcels strapped]']) {
+      expect(stageFor({ description }), description).toBe('returned');
+    }
+    for (const description of ['NOT RETURNED TO CUSTOMER', 'RETURNED TO CUSTOMER SERVICE']) {
+      expect(stageFor({ description }), description).not.toBe('returned');
+    }
+  });
+
   it('reads the service, weight and last-mile partner Webtrack declares', () => {
     expect(parseDHLEcommerceWebtrackResponse(handedToUsps(), NUMBER)).toMatchObject({ service_name: 'DHL Parcel Ground',
       weight_kg: 0.68, delivery_carrier: 'usps', delivery_tracking_number: '9261299999999999999999' });

@@ -30,6 +30,10 @@
     { "wording": "ARRIVAL AT POST OFFICE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-10", "note": "A USPS scan relayed by Webtrack." },
     { "wording": "POSSIBLE DELAY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "A last-mile partner's delay notice, without a place, that names no hold." },
     { "wording": "EN ROUTE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-10", "note": "Webtrack adds it without a place, stamped with the time of each request. The parser skips the row: it echoes the status and is not a scan." },
+    { "wording": "RECEIVED BY USPS", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "USPS taking the parcel from the sender on its first mile, before DHL eCommerce's facility." },
+    { "wording": "ENROUTE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "A first-mile leg on the way to DHL eCommerce's facility, with its place." },
+    { "wording": "PACKAGE SCREENED SUCCESSFULLY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The security screening at the facility before the export." },
+    { "wording": "RETURNED TO CUSTOMER", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The facility's return of the parcel to the customer that shipped it, also with the reason in brackets." },
     { "code": "delivered", "wording": "DELIVERED - Signed by …", "language": "en", "stage": "delivered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "The signatory is never retained: a delivered event's description is replaced by \"Delivered\"." }
   ]
 }

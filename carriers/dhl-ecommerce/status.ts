@@ -33,6 +33,8 @@ export function partnerHasParcel(description: unknown): boolean {
 export function stageFor(event: JsonObject): string {
   const text = clean(event.description).toLowerCase();
   if (/return(?:ed|ing)? to (?:the )?sender/.test(text)) return 'returned';
+  // The facility's return of a parcel to the customer that shipped it, with or without the reason in brackets.
+  if (/^returned to (?:the )?customer(?: \[[^\]]{1,40}\])?$/.test(text)) return 'returned';
   // USPS's scans after the handover, which DHL relays in USPS's words, end a round as USPS's map reads them: an
   // address USPS could not deliver to ("Insufficient Address", "No Such Number") is a missed delivery, as on USPS's own row.
   if (/not delivered|unable to deliver|delivery attempt|delivery failed/.test(text) || uspsStage(text) === 'failed_attempt') return 'failed_attempt';
@@ -51,6 +53,10 @@ export function stageFor(event: JsonObject): string {
   if (/label created|manifest data received|en route to dhl ecommerce or awaiting processing|currently awaiting shipment|electronic|information received/.test(text)) return 'registered';
   // USPS taking the parcel after DHL's handover is a step in transit, not its acceptance.
   if (USPS_ACCEPTANCE.test(text)) return 'in_transit';
+  // The first mile through USPS: USPS taking the parcel from the sender, its legs on the way to DHL eCommerce's
+  // facility and the security screening there before the export.
+  if (/^received by usps$/.test(text)) return 'accepted';
+  if (/^(?:enroute|package screened successfully)$/.test(text)) return 'in_transit';
   if (/package received at dhl|picked up|accepted/.test(text)) return 'accepted';
   if (/^(?:close bag|scanned into sack\/container)$/.test(text)) return 'in_transit';
   if (PARTNER_HANDOVER.test(text)) return 'in_transit';
