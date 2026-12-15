@@ -504,6 +504,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
       "note": "The last mile's local agency taking the parcel in: the delivery is still to be prepared."
+    },
+    {
+      "wording": "The courier will deliver the parcel soon. Additional details are available in the SAMEDAY App, email or SMS.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Sameday's round in Bulgaria, as Sameday's own map reads its code 4/33, after its local agency took the parcel in."
     }
   ]
 }
