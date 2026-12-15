@@ -121578,6 +121578,14 @@
     "candidates": []
   },
   {
+    "input": "POST999999999990",
+    "carrier": "postplus",
+    "confidence": "high",
+    "candidates": [
+      "postplus"
+    ]
+  },
+  {
     "input": "PP023977837SG",
     "carrier": "singapore-post",
     "confidence": "high",

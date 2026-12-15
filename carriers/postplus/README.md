@@ -9,7 +9,9 @@ cross-border small packets and parcels and hands them to postal operators and ot
 companies. Its tracking page says its numbers are UPU S10 numbers, two letters, nine digits and two
 letters; its examples are issued by Lithuania Post and Uzbekistan Post. Postal detection names the
 issuing post for S10 numbers, so no rule claims them. The tracker also finds a parcel by the
-sender's number.
+sender's number. Its own shipment numbers are `POST` and twelve digits: universal providers name
+PostPlus for them and its tracker follows them to delivery, and no other carrier's rule takes the
+layout, so `postplus-1` claims it with high confidence.
 
 ## How it works
 

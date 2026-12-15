@@ -76,5 +76,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "postplus-1",
+      "pattern": "^POST\\d{12}$",
+      "confidence": "high"
+    }
+  ]
 }

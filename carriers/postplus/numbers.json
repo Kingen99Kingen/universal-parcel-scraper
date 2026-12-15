@@ -38,6 +38,18 @@
         "confidence": "high"
       },
       "note": "The example the tracking form's script falls back to; a UPU S10 number issued by Uzbekistan Post. PostPlus's tracker shows it delivered in Bosnia and Herzegovina."
+    },
+    {
+      "number": "POST999999999990",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-15",
+      "expect": {
+        "carrier": "postplus",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of two readers' PostPlus shipments, POST and twelve digits, which universal providers named PostPlus and PostPlus's tracker followed to delivery."
     }
   ]
 }

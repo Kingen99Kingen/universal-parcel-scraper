@@ -1496,3 +1496,14 @@ describe('Fastway South Africa labels', () => {
     }
   });
 });
+
+describe('PostPlus shipment numbers', () => {
+  it('names PostPlus for POST and twelve digits, and only that layout', () => {
+    for (const number of ['POST999999999990', 'post 9999 9999 9990']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'postplus', confidence: 'high', candidates: ['postplus'] });
+    }
+    for (const number of ['POST99999999990', 'POST9999999999990', 'POSTA99999999990', 'PST999999999990', 'POST99999999999X']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('postplus');
+    }
+  });
+});

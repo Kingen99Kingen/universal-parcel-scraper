@@ -108898,7 +108898,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^POST\\d{12}$",
+        "confidence": "high"
+      }
+    ]
   },
   "posturinn": {
     "displayName": "Pósturinn",
