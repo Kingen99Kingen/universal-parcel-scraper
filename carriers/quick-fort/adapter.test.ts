@@ -136,7 +136,8 @@ describe('Quick Fort parser', () => {
     for (const [wording, stage] of [['consignment received at the local warehouse in on,ca,x0x 0x0,sampleton.', 'accepted'],
       ['out for delivery in sampleburg,00000,de', 'out_for_delivery'], ['parcel arrived at the local delivery station, serving sampleburg,00000.', 'in_transit'],
       ['delivered examplestraße8/1', 'delivered'], ['shipment arrived at the de destination processing facility.', 'in_transit'],
-      ['shipment information has been received for destination processing. sampleburg.', 'in_transit']] as const) {
+      ['shipment information has been received for destination processing. sampleburg.', 'in_transit'],
+      ['arrived at the delivery station sampleburg,west exampleshire,xx1 0xx', 'in_transit']] as const) {
       expect(statusMap.stage(null, wording), wording).toBe(stage);
     }
     expect(statusMap.stage(null, 'delivered to the sender')).toBeUndefined();
