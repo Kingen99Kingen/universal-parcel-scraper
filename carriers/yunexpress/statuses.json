@@ -1473,6 +1473,8 @@
     {"wording": "This parcel is on its way to the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri sending the parcel to the courier that delivers it, before the round."},
     {"wording": "In Transit, Arriving On Time", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status between its facilities."},
     {"wording": "International connecting flight departure delay", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The connecting flight's departure delayed, days after the international flight left the origin: the parcel is still on its way."},
-    {"wording": "Origin Scan", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "OnTrac's first scan in the United States, the day after the hand-over to the local carrier: its origin, not the parcel's acceptance."}
+    {"wording": "Origin Scan", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "OnTrac's first scan in the United States, the day after the hand-over to the local carrier: its origin, not the parcel's acceptance."},
+    {"wording": "Processed", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Relayed from the destination partner, with its facility at the destination airport, hours before the origin facility's first scan in China: a record of the parcel, not a scan, so it has no stage and no place, and the parcel keeps the stage it had."},
+    {"wording": "Grouped at partner facility", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same partner grouping the parcel's record an hour later, still before the origin facility's first scan: no stage and no place, so the parcel keeps the stage it had."}
   ]
 }

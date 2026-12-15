@@ -469,6 +469,10 @@ const NOTICES = new Map(([
   ['POD available', "DPD's proof of the scan before it, a delivery or a failed attempt: the parcel keeps the stage it had."],
   ['The recipient has selected a retail outlet as the new delivery address.', "DHL Paket's record of the recipient's choice of an outlet, not a movement: the parcel keeps the stage it had."],
   ['Status updated', "A relayed row that names no step, beside the last mile's label and the sea leg: not a movement, so the parcel keeps the stage it had."],
+  // The destination's partner recording the parcel, relayed with its place at the destination airport while the parcel
+  // is still in China, before the origin facility's first scan.
+  ['Processed', "The destination partner's record of the parcel, written while the parcel is still in China: not a movement, so the parcel keeps the stage it had."],
+  ['Grouped at partner facility', "The destination partner's grouping of the parcel's record, written while the parcel is still in China: not a movement, so the parcel keeps the stage it had."],
 ] as const).map(([wording, note]) => [normalizeStatusWording(wording), note] as const));
 
 const IMPORT_CLEARED = new Set(['Clearance processing completed - Import', 'Customs released - Import'].map(normalizeStatusWording));
@@ -516,8 +520,10 @@ export function readDhlRoundLoading(events: readonly CarrierEvent[]): Set<Carrie
   return changed;
 }
 
-// DPD's data records, relayed with the depot that will receive the parcel while it is still in China: no place it has been.
-const DATA_RECORDS = new Set(['Sender goods issue', 'Parcel data transmitted'].map(normalizeStatusWording));
+// DPD's data records, relayed with the depot that will receive the parcel while it is still in China, and the
+// destination partner's, with its facility at the destination airport: no place it has been.
+const DATA_RECORDS = new Set(['Sender goods issue', 'Parcel data transmitted', 'Processed', 'Grouped at partner facility']
+  .map(normalizeStatusWording));
 
 /** Whether the wording is a last-mile carrier's data record, whose place the parcel has not reached. */
 export function isYunExpressDataRecord(description: string): boolean {

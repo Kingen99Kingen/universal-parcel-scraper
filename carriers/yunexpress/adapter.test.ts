@@ -9,7 +9,7 @@ import { adapter, normalizeYunExpressNumber, parse, parseCaptured, YunExpressTra
 import { InvalidInputError } from '../../core/errors/index.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { statusMap, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
+import { isYunExpressDataRecord, isYunExpressNotice, statusMap, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const NUMBER = 'YT0000000000000001';
 const API = 'https://services.yuntrack.com/Track/Query';
@@ -216,6 +216,14 @@ describe('YunExpress captured response projection', () => {
     const result = parse(reply, NUMBER);
     expect(result.events![0]).toMatchObject({ description: 'Sender goods issue', location: '' });
     expect(result.events!.slice(1).some((event) => event.location)).toBe(true);
+  });
+
+  it("reads the destination partner's records, written while the parcel is still in China, as notices with no place", () => {
+    for (const wording of ['Processed', 'Grouped at partner facility']) {
+      expect(yunExpressStatus(wording), wording).toBeUndefined();
+      expect(isYunExpressNotice(wording) && isYunExpressDataRecord(wording), wording).toBe(true);
+      expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording(wording)), wording).toBe(true);
+    }
   });
 
   it('stages the destination leg, and a hand-over to the local carrier is no delivery', () => {
