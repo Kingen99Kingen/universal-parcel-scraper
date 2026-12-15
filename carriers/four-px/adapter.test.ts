@@ -518,6 +518,21 @@ describe('4PX result projection', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
+  it("reads Ecoscooting's last mile relayed without a code, and DHL's way to DHL under FPX_O_TD", () => {
+    for (const [tkDesc, stage] of [['Your shipment has been processed at sorting center and ready for shipping', 'in_transit'],
+      ['Your shipment has been accepted by delivery carrier', 'in_transit'], ['Your shipment is out for delivery', 'out_for_delivery'],
+      ['Your shipment delivery attempt failed [Sample reason]', 'failed_attempt']] as const) {
+      const payload = fixture(); Object.assign(payload.data[0].tracks[0], { tkCode: '', tkDesc });
+      expect(parse(payload, NUMBER).events?.[0]?.stage, tkDesc).toBe(stage);
+      expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description: tkDesc }), tkDesc).toEqual({ kind: 'mapped', stage });
+    }
+    expect(statusMap.stage(null, 'your shipment delivery attempt failed')).toBeUndefined();
+    expect(statusMap.stage('FPX_O_TD', 'the shipment is in transit to dhl')).toBe('in_transit');
+    expect(statusMap.stage('FPX_O_TD', 'synthetic partner step')).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description: 'Customs data received – Shipment on route to destination country' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+  });
+
   it('reads a pickup listed after the facility sent the parcel to the partner as the partner collecting it', () => {
     const payload = fixture();
     const track = (code: string) => payload.data[0].tracks.find((raw: { tkCode: string }) => raw.tkCode === code);

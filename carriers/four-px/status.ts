@@ -72,10 +72,10 @@ const CODES = new Map<string, ClassifiedStatus>([
 // `normalizeStatusWording` wording: a partner can word a move between its sorting centre and the office that
 // delivers as "In transit" under 4PX's delivery code, days before the round. Sagawa's round in Japan, "配達中"
 // from the branch that delivers, comes under FPX_D_FAD, and so does a Swedish partner's round in English. DHL's
-// record of the parcel on its way to DHL, relayed without a code beside it, also comes under FPX_O_MSCAN.
+// record of the parcel on its way to DHL, relayed without a code beside it, also comes under FPX_O_MSCAN and FPX_O_TD.
 const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit'],
   ['FPX_D_FAD\u0000配達中', 'out_for_delivery'], ['FPX_D_FAD\u0000your parcel is out for delivery', 'out_for_delivery'],
-  ['FPX_O_MSCAN\u0000the shipment is in transit to dhl', 'in_transit']]);
+  ['FPX_O_MSCAN\u0000the shipment is in transit to dhl', 'in_transit'], ['FPX_O_TD\u0000the shipment is in transit to dhl', 'in_transit']]);
 // Colissimo's record of the label for the last mile in France, copied hours before 4PX's pickup: the parcel is still
 // with the sender. 4PX writes the ô as "?". It comes without a code, or under a code that relays a partner's step.
 const COLISSIMO_LABEL = ['votre colissimo va bientôt nous être confié ! il est en cours de préparation chez votre expéditeur.',
@@ -120,6 +120,8 @@ const DPD_DAY_NOTE = "DPD's delivery day relayed without a code, its estimate or
 const NOTICES: readonly IntentionalStatusGap[] = [
   { code: 'FPX_I_DRR', wording: 'customs data processed– shipment on route to destination country',
     note: "NZ Post's customs data processed for the import, before the release: administrative, so the parcel keeps the stage of the scan before it." },
+  { wording: 'customs data received – shipment on route to destination country',
+    note: "The destination's customs data received for the import, relayed without a code while the flight is in the air, seconds before 4PX's coded \"Customs data processed\" (FPX_I_DRR): administrative, so the parcel keeps the stage of the scan before it." },
   // Correios's rows on a parcel to Brazil, relayed while the parcel is still at 4PX's facility in China.
   { code: 'FPX_I_DR', wording: 'informações enviadas para análise da autoridade aduaneira/órgãos anuentes',
     note: "Correios's declaration sent to Brazil's customs ahead of the import, relayed before the flight: data, not a customs hold, so the parcel keeps the stage of the scan before it, as Correios's own adapter reads it before the item reaches Brazil." },
@@ -178,13 +180,22 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   ['your parcel arrived at our delivery depot', 'in_transit'],
   // The goods loaded for the flight, after the hand-over to the airline (FPX_M_HA) and before the departure (FPX_M_DFOA).
   ['goods have been loaded', 'in_transit'],
+  // Ecoscooting's last mile, beside Ecoscooting's own coded copies of the same scans: its sorting centre sending the
+  // parcel on (SC_OUTBOUND), its delivering partner taking it over days after 4PX's pickup (SL_ACCEPT), and its round
+  // (LM_DELIVERY_DEPART).
+  ['your shipment has been processed at sorting center and ready for shipping', 'in_transit'],
+  ['your shipment has been accepted by delivery carrier', 'in_transit'],
+  ['your shipment is out for delivery', 'out_for_delivery'],
 ]);
 
 // A partner's systems holding the shipment's data before the parcel reaches it, relayed without a code:
 // "Shipment received in … systems (not arrive in …)". A pre-advice before the pickup; when 4PX hands the
 // parcel on and the next partner's systems get it, the shared result reads that late registration as transit.
 const PRE_ADVICE = /^shipment received in \S+ systems \(not arrive in [^)]+\)$/;
-const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording) ?? (PRE_ADVICE.test(wording) ? 'registered' : undefined);
+// Ecoscooting's missed delivery (LM_DELIVERY_FAILURE), its reason in brackets: "[Recipient not at home]".
+const FAILED_ATTEMPT = /^your shipment delivery attempt failed \[[^\]]+\]$/;
+const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording)
+  ?? (PRE_ADVICE.test(wording) ? 'registered' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : undefined);
 
 export interface FourPxStatus extends ClassifiedStatus {
   source: string;
