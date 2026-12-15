@@ -394,8 +394,55 @@ describe('DHL public tracking normalization', () => {
     ]);
   });
 
-  it("keeps the wall clock of a row under Germany's offset that would come after the read, as China Post's relayed export return", () => {
-    // Live shape: DHL relays China Post's export return without a place, at China's wall clock under Germany's offset.
+  it("reads China Post's steps in China, which DHL relays without a place under Germany's offset, on Beijing's clock", () => {
+    // Live shape: each row is China Post's own scan to the minute, on Beijing's wall clock under Germany's offset.
+    const number = 'RR123456785CN';
+    const payload = shipment({ zielland: 'Deutschland' });
+    const [record] = payload.sendungen;
+    Object.assign(record!, { id: number, sendungsinfo: { ...record!.sendungsinfo, gesuchteSendungsnummer: number } });
+    record!.sendungsdetails.sendungsnummern = { sendungsnummer: number };
+    const timeline = record!.sendungsdetails.sendungsverlauf;
+    const returned = '2026-12-15T15:58:00+01:00';
+    timeline.datumAktuellerStatus = returned;
+    timeline.events = [
+      { datum: '2026-11-24T15:20:00+01:00', status: 'The shipment has arrived at the parcel center of origin' },
+      { datum: '2026-11-25T06:04:00+01:00', status: 'An additional inspection of the shipment is taking place in the country of origin.' },
+      { datum: '2026-11-27T05:30:00+01:00', status: 'The shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.' },
+      { datum: returned, status: 'The shipment cannot be exported to the destination country/region and is returned to the sender.' },
+    ];
+    for (const readAt of ['2026-12-15T09:00:00Z', '2026-12-15T16:00:00Z']) {
+      const result = parseDHLTrackingResponse(payload, number, Date.parse(readAt));
+      expect(result.events?.map(({ time, local_time, time_zone }) => ({ time, local_time, time_zone }))).toEqual([
+        { time: '2026-12-15T15:58:00+08:00', local_time: '2026-12-15T15:58:00', time_zone: 'Asia/Shanghai' },
+        { time: '2026-11-27T05:30:00+08:00', local_time: '2026-11-27T05:30:00', time_zone: 'Asia/Shanghai' },
+        { time: '2026-11-25T06:04:00+08:00', local_time: '2026-11-25T06:04:00', time_zone: 'Asia/Shanghai' },
+        { time: '2026-11-24T15:20:00+08:00', local_time: '2026-11-24T15:20:00', time_zone: 'Asia/Shanghai' },
+      ]);
+      expect(result).toMatchObject({ current_stage: 'returned', last_update: '2026-12-15T15:58:00+08:00' });
+      expect(result).not.toHaveProperty('last_update_local');
+    }
+    // Once DHL tells the item's arrival in Germany, its rows are its own.
+    timeline.datumAktuellerStatus = '2026-12-03T09:10:00+01:00';
+    timeline.events = [
+      ...timeline.events.slice(0, 3),
+      { datum: '2026-12-02T14:54:00+01:00', status: 'The shipment has arrived in the destination country/destination area.' },
+      { datum: '2026-12-03T09:10:00+01:00', status: 'The shipment cannot be delivered in the destination country/region.' },
+    ];
+    const arrived = parseDHLTrackingResponse(payload, number, Date.parse('2026-12-15T16:00:00Z'));
+    expect(arrived.events?.map((event) => event.time)).toEqual([
+      '2026-12-03T09:10:00+01:00', '2026-12-02T14:54:00+01:00',
+      '2026-11-27T05:30:00+08:00', '2026-11-25T06:04:00+08:00', '2026-11-24T15:20:00+08:00',
+    ]);
+    expect(arrived).toMatchObject({ last_update: '2026-12-03T09:10:00+01:00' });
+    // An item from another post keeps the time DHL states.
+    const german = shipment({ zielland: 'Deutschland' });
+    german.sendungen[0]!.sendungsdetails.sendungsverlauf.events = timeline.events.slice(0, 3);
+    expect(parseDHLTrackingResponse(german, NUMBER, Date.parse('2026-12-15T16:00:00Z')).events?.map((event) => event.time))
+      .toEqual(['2026-11-27T05:30:00+01:00', '2026-11-25T06:04:00+01:00', '2026-11-24T15:20:00+01:00']);
+  });
+
+  it("keeps the wall clock of a row under Germany's offset that would come after the read, as a post's relayed export return", () => {
+    // Live shape: DHL relays an origin post's export return without a place, at that post's wall clock under Germany's offset.
     const payload = shipment({ zielland: 'Deutschland' });
     const timeline = payload.sendungen[0]!.sendungsdetails.sendungsverlauf;
     const returned = '2026-12-14T15:30:00+01:00';

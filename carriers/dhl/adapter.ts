@@ -35,10 +35,11 @@ import { carrierIdFromPartnerLinks } from '../../core/catalog/hints.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ruleFits } from '../../core/detection/rules.js';
+import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
 import { runSteps, singleFlight, takeTurn } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime, firstOccurrence, isoTime } from '../../core/time/index.js';
 import {
   clean as cleanText, fetchBounded, parseJsonBytes, type TrawlClient, UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/transport/index.js';
@@ -142,15 +143,44 @@ function millis(value: unknown): number {
  * that country's wall clock under Germany's offset: Cargus, Canada Post and
  * CTT give the same scans the same wall clocks in their own zones. It keeps the
  * wall clock alone, for the country to date it. So does a scan under Germany's
- * offset that would come after the read, wherever it is: DHL relays China
- * Post's export return without a place at China's wall clock. An offset that is
- * not Germany's stays as DHL states it.
+ * offset that would come after the read, wherever it is, as an origin post's
+ * relayed scan can. An offset that is not Germany's stays as DHL states it.
  */
 function clock(time: string, country: string | null | undefined, readAt: number): Pick<CarrierEvent, 'time' | 'local_time'> {
   const stated = /T.*[+-]\d{2}:\d{2}$/.test(time) ? DateTime.fromISO(time, { setZone: true }) : null;
   if (!stated?.isValid || stated.offset !== stated.setZone(TIMEZONE).offset) return { time };
   const abroad = country && country !== 'DE';
   return abroad || stated.toMillis() > readAt + CLOCK_SKEW_MS ? { local_time: stated.toFormat("yyyy-MM-dd'T'HH:mm:ss") } : { time };
+}
+
+// DHL relays the origin post's steps in the country of origin without a place,
+// on that post's wall clock under Germany's offset. China Post's own scans of
+// its items confirm it to the minute; items from other posts keep DHL's time.
+const ORIGIN_POST_ZONES: Readonly<Record<string, string>> = { CN: 'Asia/Shanghai' };
+/** The origin post's steps as DHL words them, in English and in German, up to the item's export or return. */
+const ORIGIN_STEP = new RegExp([
+  /\bparcel cent(?:er|re) of origin\b/, /\bexport parcel cent(?:er|re)\b/, /\bexport customs\b/, /\bcountry of origin\b/,
+  /\bwill be transported to the destination country\b/, /\bbooked for transport on an aircraft\b/, /\bprepared for air transport\b/,
+  /\bcannot be (?:exported to|delivered in) the destination country\b/,
+  /\bstart-paketzentrum\b/, /\bexport-paketzentrum\b/, /\bexportverzollung\b/, /\bursprungsland\b/,
+  /\bwird ins zielland\/zielgebiet transportiert\b/, /\blufttransport\b/, /\bauf ein flugzeug gebucht\b/,
+].map((pattern) => pattern.source).join('|'), 'i');
+/** DHL's own scans once the item reached Germany. */
+const ARRIVED = /\barrived in the destination country\b|\bim zielland\/zielgebiet eingetroffen\b|\bimport into the destination country\b|\bimport parcel cent(?:er|re)\b/i;
+
+/** The zone of the post that sent an S10 item, when its own scans confirm DHL's copies on its clock. */
+function originPostZone(number: string): string | undefined {
+  return isValidS10TrackingNumber(number) ? ORIGIN_POST_ZONES[number.slice(-2)] : undefined;
+}
+
+/** An origin post's step DHL relays under Germany's offset, read on that post's clock; null when DHL states another offset. */
+function originClock(time: string, zone: string): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> | null {
+  const stated = /T.*[+-]\d{2}:\d{2}$/.test(time) ? DateTime.fromISO(time, { setZone: true }) : null;
+  if (!stated?.isValid || stated.offset !== stated.setZone(TIMEZONE).offset) return null;
+  const wall = stated.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+  const read = firstOccurrence(DateTime.fromISO(wall, { zone }));
+  const iso = read.isValid ? read.toISO({ suppressMilliseconds: true }) : null;
+  return iso ? { time: iso, local_time: wall, time_zone: zone, time_zone_basis: 'place' } : null;
 }
 
 /** The German day of a time at German midnight, the time DHL gives a row it dates by its day alone. */
@@ -319,9 +349,14 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const countries = clockCountries(kept.map((scan, index) => (ordered[index] ? '' : scan.location)), destination(details).destination_country);
   // In a history DHL dates by the day, a row at midnight keeps its day alone, not a midnight scan.
   const byDay = datedByDay(kept);
+  // The origin post's steps come before DHL's own arrival in Germany.
+  const originZone = originPostZone(trackingNumber);
+  const arrived = Math.min(...kept.filter((scan) => ARRIVED.test(scan.description)).map((scan) => millis(scan.time)));
   const events: CarrierEvent[] = kept.map(({ time, ...event }, index) => {
     const day = byDay ? midnightDay(time) : null;
-    return { ...event, ...(day ? { local_time: day } : clock(time, ordered[index] ? null : countries[index], readAt)) };
+    const origin = originZone && !day && !event.location && ORIGIN_STEP.test(event.description) && millis(time) < arrived
+      ? originClock(time, originZone) : null;
+    return { ...event, ...(day ? { local_time: day } : origin ?? clock(time, ordered[index] ? null : countries[index], readAt)) };
   });
   // A refused redirect, a Packstation as the address or the recipient's order is a notice: it keeps the stage of the scan before it.
   events.forEach((event, index) => {
@@ -379,14 +414,16 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const planned = window.expected_delivery ?? (finished ? null : booked);
   const putOff = missedOn && !(planned && planned.slice(0, 10) > missedOn) ? nextWorkingDay(missedOn) : null;
   // The status DHL dates as its newest scan abroad keeps that scan's wall clock, and in a history dated
-  // by the day, that scan's day.
-  const local = newest?.local_time && (!stated || clock(stated, countries[0], readAt).local_time === newest.local_time
+  // by the day, that scan's day. One DHL dates as the origin post's newest step takes that step's time.
+  const relayed = newest?.time_zone && stated && DateTime.fromISO(stated, { setZone: true }).toFormat("yyyy-MM-dd'T'HH:mm:ss") === newest.local_time
+    ? newest.time : undefined;
+  const local = !relayed && newest?.local_time && (!stated || clock(stated, countries[0], readAt).local_time === newest.local_time
     || (byDay && midnightDay(stated) === newest.local_time))
     ? newest.local_time : undefined;
   return {
     status: statusForStage(stage), current_stage: stage,
     last_status_text: currentText,
-    last_update: local ? null : stated || newest?.time || null,
+    last_update: relayed ?? (local ? null : stated || newest?.time || null),
     ...(local ? { last_update_local: local } : {}),
     expected_delivery: putOff ?? planned,
     ...(!putOff && window.expected_delivery_from ? { expected_delivery_from: window.expected_delivery_from } : {}),

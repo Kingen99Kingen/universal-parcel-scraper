@@ -194,7 +194,11 @@ how a consumer learns that DHL holds one behind a postcode.
   DHL can list such a scan again without its place: a scan without a place between
   scans in one other country, or older than them on a parcel not bound there, keeps
   its wall clock too. So does a scan under Germany's offset that would come after the
-  read: DHL relays China Post's export return without a place, at China's wall clock.
+  read, as an origin post's relayed export return can.
+  For a China Post item (an S10 number ending in CN), DHL can relay China Post's steps in
+  China without a place: its arrival at the parcel center of origin, export customs, the
+  dispatch and flight booking, and the export return. Up to DHL's own arrival in Germany,
+  such a row is read on Beijing's clock, as China Post's own scans confirm to the minute.
   Some histories DHL dates by the day alone: each row comes at midnight in Germany, and
   rows name their day ("Die Sendung wurde am <day> ausgeliefert.", in English "The item was
   posted on <day>."). When a row at midnight
