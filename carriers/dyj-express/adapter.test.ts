@@ -165,7 +165,10 @@ describe('DYJ Express tracking adapter', () => {
   it('reads USPS’s status before its sentence, with USPS’s category or without', () => {
     for (const description of ['On the Way, Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLE CITY DISTRIBUTION CENTER on '
       + 'September 1, 2026 at 1:00 pm. The item is currently in transit to the destination.',
-    'Departed USPS Facility -> Your item departed our USPS facility in EXAMPLE CITY DISTRIBUTION CENTER on September 1, 2026 at 1:00 pm.']) {
+    'Departed USPS Facility -> Your item departed our USPS facility in EXAMPLE CITY DISTRIBUTION CENTER on September 1, 2026 at 1:00 pm.',
+    // The category without its comma.
+    'On the Way In Transit, Arriving On Time -> Your package is moving within the USPS network and is on track to be delivered by the '
+      + 'expected delivery date. As of September 1, 2026 at 1:00 pm, it is currently in transit to the next facility.']) {
       expect(statusMapAnswer({ carrier: 'dyj-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'dyj-express', providerCode: null, description: 'On the Way, Synthetic status -> Your item moved.' }))
