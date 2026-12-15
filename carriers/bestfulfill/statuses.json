@@ -171,6 +171,8 @@
     {"code": "InTransit_Other", "wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14"},
     {"wording": "Parcel information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The parcel's data, here without a sub-status."},
     {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14"},
-    {"code": "InTransit_CustomsProcessing", "wording": "Clearance processing completed - Import", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The destination's import clearance done, filed under customs processing."}
+    {"code": "InTransit_CustomsProcessing", "wording": "Clearance processing completed - Import", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The destination's import clearance done, filed under customs processing."},
+    {"code": "InTransit_Other", "wording": "Flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight landed, a day and a half after \"Flight Departed\", under the generic transit sub-status."},
+    {"code": "OutForDelivery_Other", "wording": "Item accepted from customs office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The destination post taking the item back from customs at its office of exchange, in the same minute as its arrival in the country and before its sorting: customs is done and no round has started, whatever the sub-status says."}
   ]
 }
