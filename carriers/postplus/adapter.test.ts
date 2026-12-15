@@ -66,6 +66,22 @@ describe('PostPlus', () => {
     expect(unknownCode).toMatchObject({ current_stage: 'registered', last_status_text: 'NEW_CODE' });
   });
 
+  it("reads the flight's notice of arrival and the customs clearance by their codes, as movements", () => {
+    const result = parsePostPlusReply(withParcel({ events: [
+      scan('OFFICE_OF_EXCHANGE_PREALERT', 'Terminal', '2026-05-01T08:00:00Z', 'Office of exchange pre-alert/posting', 'PPLUS'),
+      scan('NOTICE_OF_ARRIVAL', 'AirTransport', '2026-05-03T19:00:00+01:00', 'Notice of Arrival', 'AMS'),
+      scan('RECORD_ITEM_CUSTOMS_INFO_INB', 'Customs', '2026-05-05T10:56:07Z', 'Item presentation notification sent', 'NLD'),
+      scan('RELEASED_FROM_CUSTOMS', 'Customs', '2026-05-05T10:57:15Z', 'Customs clearance completed', 'NLD'),
+    ] }), asked);
+    expect(result.events!.map(({ provider_code, stage, stage_source }) => [provider_code, stage, stage_source])).toEqual([
+      ['RELEASED_FROM_CUSTOMS', 'in_transit', 'carrier_map'],
+      ['RECORD_ITEM_CUSTOMS_INFO_INB', 'customs', 'carrier_map'],
+      ['NOTICE_OF_ARRIVAL', 'in_transit', 'carrier_map'],
+      ['OFFICE_OF_EXCHANGE_PREALERT', 'registered', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Customs clearance completed' });
+  });
+
   it('reads the movements after a return as the trip back to the sender', () => {
     const result = parsePostPlusReply(withParcel({ events: [
       scan('IN_DELIVERY', 'LastMileDelivery', '2026-05-04T08:00:00Z', 'Out for delivery'),
