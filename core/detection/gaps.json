@@ -864,12 +864,6 @@
     "reason": "Eleven digits are shared by several carriers and nothing in the number points to Chilexpress."
   },
   {
-    "carrier": "chilexpress",
-    "pattern": "^\\d{12}$",
-    "kind": "by_design",
-    "reason": "Twelve digits are shared by several carriers and nothing in the number points to Chilexpress."
-  },
-  {
     "carrier": "chit-chats",
     "pattern": "^[0-9A-Z]{10}$",
     "kind": "by_design",

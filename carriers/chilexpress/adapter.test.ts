@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -315,5 +317,18 @@ describe('Chilexpress status vocabulary', () => {
     expect(chilexpressStage('999', 'Envío en CIUDAD EJEMPLO')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'chilexpress', providerCode: '14', description: 'Envío entregado al destinatario' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
+  });
+});
+
+describe('Chilexpress transport orders in recognition', () => {
+  it('asks Chilexpress about twelve digits looked up from Chile only', () => {
+    expect(detectCarrierMatch(DELIVERED).candidates).toContain('chilexpress');
+    expect(recognitionAskedCarriers(DELIVERED, { countryHint: 'CL' })[0]).toBe('chilexpress');
+    for (const hint of ['AR', 'US', null]) {
+      expect(recognitionAskedCarriers(DELIVERED, { countryHint: hint }), String(hint)).not.toContain('chilexpress');
+    }
+    for (const near of [MOVING, '9900000001010', '99000000010A']) {
+      expect(detectCarrierMatch(near).candidates ?? [], near).not.toContain('chilexpress');
+    }
   });
 });

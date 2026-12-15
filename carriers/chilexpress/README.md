@@ -58,8 +58,10 @@ Tracked through the lookup its help centre's tracking page makes.
 
 Chilexpress tracks a shipment by its transport order number (orden de transporte, OT), which
 the help centre checks as ten to twelve digits. Other inputs are invalid without a request.
-Bare digit runs of these lengths are printed by many carriers and nothing in the number points
-to Chilexpress, so no detection rule claims them and preflight does not ask this adapter. The
+Current orders have twelve digits. Many carriers print bare runs of digits of these lengths and
+nothing in the number points to Chilexpress, so its rule for twelve digits is
+`servedCountryLookupsOnly`: recognition asks Chilexpress about them only for a lookup from Chile,
+with the same request as a lookup. Ten and eleven digits offer no rule. The
 samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Live test

@@ -28912,7 +28912,13 @@
         "path": "^/(?:pre-)?seguimiento/([^/?#]+)/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{12}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "china-airlines-cargo": {
     "displayName": "China Airlines Cargo",

@@ -94,5 +94,12 @@
       "path": "^/(?:pre-)?seguimiento/([^/?#]+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "chilexpress-1",
+      "pattern": "^\\d{12}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }
