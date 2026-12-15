@@ -399,6 +399,15 @@
       "note": "A label of PostNL's domestic tracker, with observation code Q12, on a parcel it delivers abroad: after sorting in the Netherlands, before the destination's sorting centre."
     },
     {
+      "code": "X09",
+      "wording": "Shipment expected, but not yet in sorting process",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "A label of PostNL's domestic tracker, with observation code X09, on a parcel it delivers abroad: in the second of the border's crossing (Q12), the destination expects the parcel and has not sorted it yet. The parcel is on its way, unlike the pre-advice before PostNL has it."
+    },
+    {
       "wording": "Yes! Your shipment has arrived in the destination country",
       "language": "en",
       "stage": "in_transit",

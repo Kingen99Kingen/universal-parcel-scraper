@@ -126,6 +126,9 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['package in depot, goes enroute to country of destination', 'in_transit'],
   // A parcel PostNL delivers abroad: the border, the destination's sorting centre, then its rounds.
   ['your parcel has crossed the border', 'in_transit'],
+  // Observation code X09, in the second of the border's crossing: the destination expects the parcel, which it has not
+  // sorted yet. The parcel is on its way, not back at the sender's pre-advice.
+  ['shipment expected, but not yet in sorting process', 'in_transit'],
   // Observation code X02: the parcel in its destination country, before the sorting centre there.
   ['yes! your shipment has arrived in the destination country', 'in_transit'],
   // Observation codes X03 and X04: the destination's customs at work on the parcel, then its release to the post there.

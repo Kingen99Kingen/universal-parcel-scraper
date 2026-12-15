@@ -852,6 +852,8 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage('C02', 'Scanned at PostNL self-service point')).toBe('accepted');
     // A parcel PostNL delivers abroad: the border, the destination's sorting centre, a round and a missed delivery.
     expect(statusMap.stage('Q12', 'Your parcel has crossed the border')).toBe('in_transit');
+    // The destination expecting the parcel, in the second of that crossing, before it sorts it: on its way, not a pre-advice.
+    expect(statusMap.stage('X09', 'Shipment expected, but not yet in sorting process')).toBe('in_transit');
     expect(statusMap.stage('X08', "Your parcel's at a sorting centre in the destination country")).toBe('in_transit');
     expect(statusMap.stage('X07', 'shipment sorted in country of destination')).toBe('in_transit');
     expect(statusMap.stage('X52', 'Your parcel is awaiting delivery in the destination country')).toBe('in_transit');
