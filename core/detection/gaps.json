@@ -5085,12 +5085,6 @@
     "reason": "The native portal confirms the full numeric guide. Its length is shared by other carriers and remains an explicit choice."
   },
   {
-    "carrier": "trendyol-express",
-    "pattern": "^\\d{16}$",
-    "kind": "by_design",
-    "reason": "Sixteen digits are shared by several carriers and two prefixes seen in a handful of reports are too few to claim for Trendyol Express."
-  },
-  {
     "carrier": "trunkrs",
     "pattern": "^\\d{9}$",
     "kind": "by_design",

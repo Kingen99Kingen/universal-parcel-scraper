@@ -18,7 +18,14 @@ not its separate marketplace order reference.
 The page renders its entire history inside a collapsed section. Expanding it only changes
 its height, so no click or custom TRAWL helper is needed. The progress rail contains future
 steps and is not used to stage the shipment. Scans use the existing wording map, retain their
-wall clocks and read only the town field. No HTTP recognition is offered.
+wall clocks and read only the town field.
+
+## Recognition
+
+Shipment numbers are sixteen digits, from 101 or 733 in the public samples. Other carriers print
+sixteen digits too, so the rule is `servedCountryLookupsOnly`: only a lookup from Turkey asks
+Trendyol Express. No HTTP recognition is offered; browser recognition
+makes the same page lookup.
 
 ## Limitations
 

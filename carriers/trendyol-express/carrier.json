@@ -23,6 +23,9 @@
       "trawl"
     ],
     "browser": true,
+    "browserRecognition": {
+      "rank": 601
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -69,5 +72,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "trendyol-express-1",
+      "pattern": "^(?:101|733)\\d{13}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

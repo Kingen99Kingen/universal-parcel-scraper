@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -23,5 +23,8 @@ export class TrendyolTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new TrendyolTracker({ trawl: environment.trawl, fetcher: environment.fetcher, recorder: environment.recorder });
-  return { id: 'trendyol-express', recordsSteps: true, steps: ['trawl'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'trendyol-express', recordsSteps: true, steps: ['trawl'], track: (input, context) => tracker.fetch(input.number, context),
+    // Every step is the browser's, so only browser recognition can ask Trendyol Express about a shipment.
+    recognizeWithBrowser: (number, context) => accepted(() => normalizeTrendyolNumber(number))
+      ? recognizeFromBrowserLookup(() => tracker.fetch(number, context)) : Promise.resolve({ known: false, lastActivityAt: null }) };
 };

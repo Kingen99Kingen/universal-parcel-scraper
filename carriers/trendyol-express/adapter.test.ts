@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
@@ -104,11 +106,37 @@ describe('Trendyol Express public browser adapter', () => {
       .track({ number: NUMBER, carrier: 'trendyol-express' })).resolves.toMatchObject({ source: 'trendyol-express', result: { current_stage: 'in_transit' } });
   });
 
+  it('confirms a shipment in the browser by its dated scans, and a missing one as unknown', async () => {
+    const env = environment(page);
+    const made = adapter(env);
+    await expect(made.recognizeWithBrowser!(NUMBER, { budgetMs: 40_000 })).resolves.toMatchObject({ known: true, result: { status: 'in_transit' } });
+    env.fetcher.mockResolvedValueOnce(Response.json({ url: trendyolTrackingUrl(NUMBER), html: missing(), tier: 3, statusCode: 200 }));
+    await expect(made.recognizeWithBrowser!(NUMBER, { budgetMs: 40_000 })).resolves.toEqual({ known: false, lastActivityAt: null });
+    await expect(made.recognizeWithBrowser!('733012345678901')).resolves.toEqual({ known: false, lastActivityAt: null });
+    expect(env.fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it('requires the service and preserves deadlines and redirects', async () => {
     await expect(new TrendyolTracker().fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
     const env = environment(page);
     await expect(adapter(env).track({ number: NUMBER }, { budgetMs: 100 })).rejects.toMatchObject({ kind: 'budget' });
     expect(env.fetcher).not.toHaveBeenCalled();
     await expect(adapter(environment(page, { url: 'https://other.test/' })).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'transport' });
+  });
+});
+
+describe('Trendyol Express shipments in recognition', () => {
+  it('asks Trendyol Express in the browser about sixteen digits from 101 or 733 looked up from Turkey only', () => {
+    for (const number of [NUMBER, '1010123456789012']) {
+      expect(detectCarrierMatch(number).candidates, number).toContain('trendyol-express');
+      expect(recognitionAskedCarriers(number, { countryHint: 'TR', phase: 'browser' })[0], number).toBe('trendyol-express');
+      expect(recognitionAskedCarriers(number, { countryHint: 'TR' }), number).not.toContain('trendyol-express');
+      for (const hint of ['DE', null]) {
+        expect(recognitionAskedCarriers(number, { countryHint: hint, phase: 'browser' }), `${number} ${hint}`).not.toContain('trendyol-express');
+      }
+    }
+    for (const near of ['7340123456789012', '1020123456789012', '733012345678901', '73301234567890123']) {
+      expect(detectCarrierMatch(near).candidates ?? [], near).not.toContain('trendyol-express');
+    }
   });
 });

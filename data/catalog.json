@@ -138707,6 +138707,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "trendyol-express",
+      "browserRecognitionRank": 601,
       "localClocks": true,
       "browser": true
     },
@@ -138725,7 +138726,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?:101|733)\\d{13}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "tresguerras": {
     "displayName": "Tresguerras",

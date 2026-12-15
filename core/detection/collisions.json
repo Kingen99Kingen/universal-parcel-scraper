@@ -1567,6 +1567,19 @@
     "reason": "Sixteen digits is a low rule for Canada Post, Correos Express, DHL eCommerce, Evri UK and TNT. None claims the length with high confidence, so the number stays a low-confidence suggestion and recognition asks each carrier. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
+    "shape": "9{16}",
+    "carriers": [
+      "canada-post",
+      "correos-express",
+      "dhl-ecommerce",
+      "evri-uk",
+      "tnt",
+      "xcargo",
+      "trendyol-express"
+    ],
+    "reason": "Sixteen digits is a low rule for Canada Post, Correos Express, DHL eCommerce, Evri UK and TNT. None claims the length with high confidence, so the number stays a low-confidence suggestion and recognition asks each carrier. X-Cargo's low rule takes the length too, for Colombia. trendyol-express takes numbers of this shape too."
+  },
+  {
     "shape": "Sixteen digits starting 250 whose last digit is the GS1 check",
     "carriers": [
       "canada-post",
@@ -4846,6 +4859,16 @@
       "xcargo"
     ],
     "reason": "Without a GS1 check digit Canada Post, Correos Express and Evri UK drop out; the remaining 16-digit candidates stay a low-confidence suggestion. X-Cargo's low rule takes the length too, for Colombia."
+  },
+  {
+    "shape": "9{16} that fails the GS1 check",
+    "carriers": [
+      "dhl-ecommerce",
+      "tnt",
+      "xcargo",
+      "trendyol-express"
+    ],
+    "reason": "Without a GS1 check digit Canada Post, Correos Express and Evri UK drop out; the remaining 16-digit candidates stay a low-confidence suggestion. X-Cargo's low rule takes the length too, for Colombia. trendyol-express takes numbers of this shape too."
   },
   {
     "shape": "16 digits opening with 26 or 27 and a month, that fail the GS1 check",
