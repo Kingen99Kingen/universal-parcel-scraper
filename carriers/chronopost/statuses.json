@@ -344,6 +344,15 @@
     },
     {
       "code": "N",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The delivery put off at the recipient's request, after the transit scans and before any round: no attempt, the parcel waits for the day the recipient chose.",
+      "wording": "Livraison reportée à la demande du destinataire",
+      "language": "fr"
+    },
+    {
+      "code": "N",
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-30",

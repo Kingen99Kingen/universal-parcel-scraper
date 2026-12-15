@@ -250,6 +250,7 @@ describe('Chronopost direct tracking', () => {
     ['SD', 'Livraison reportée de 24h', 'in_transit'],
     ['IA', 'Livraison reportée de 24h', 'in_transit'],
     ['N', 'Livraison reportée', 'in_transit'],
+    ['N', 'Livraison reportée à la demande du destinataire', 'in_transit'],
     ['N', 'Colis non livré', 'failed_attempt'],
     ['N', 'Colis non livré : client absent', 'failed_attempt'],
     ['N', "Colis non livré : changement d'adresse nécessaire", 'failed_attempt'],

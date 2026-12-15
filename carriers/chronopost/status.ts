@@ -55,6 +55,9 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   // A delivery partner's postponement, which Chronopost relays without a reason or an attempt.
   // Nothing is asked of the recipient, so it is a delay as well.
   ['N', 'Livraison reportée', 'in_transit'],
+  // The same postponement at the recipient's request, before any round: the parcel waits for the day the recipient
+  // chose, with no attempt.
+  ['N', 'Livraison reportée à la demande du destinataire', 'in_transit'],
   // The partner's missed round under the same code, with or without its reason, and the reason
   // restated once the recipient's instruction asks for another address: one attempt, before the
   // postponement that follows it.
