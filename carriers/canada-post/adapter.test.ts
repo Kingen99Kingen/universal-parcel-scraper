@@ -530,6 +530,16 @@ describe('Canada Post scan vocabulary', () => {
     expect(parse(p, MOVING_NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
   });
 
+  it('reads a round rescheduled to the next business day as the attempt the tracking page names, under a summary still out for delivery', () => {
+    const p = moving(); p.status = 'FullProgress'; p.expectedDlvryDateTime.revisedDate = '2026-03-16';
+    p.events.unshift(scan('1414', 'Item rescheduled for delivery next business day.', '2026-03-16', 'Attempted'),
+      scan('0172', 'Item re-routed due to processing error; Possible delay', '2026-03-16'),
+      scan('0174', 'Item out for delivery', '2026-03-16', 'Out'));
+    expect(parse(p, MOVING_NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
+      last_status_text: 'Item rescheduled for delivery next business day.', expected_delivery: null });
+    expect(statusMap.stage('1414', 'item rescheduled for delivery next business day.')).toBe('failed_attempt');
+  });
+
   it('reads a hold the recipient asked for as movement, or as ready for pickup where a post office is named', () => {
     const p = moving(); p.expectedDlvryDateTime.revisedDate = '2026-03-17';
     p.events.unshift(scan('1410', "Item on hold at recipient's request", '2026-03-17', 'Attempted'),

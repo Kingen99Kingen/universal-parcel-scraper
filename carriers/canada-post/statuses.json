@@ -409,6 +409,15 @@
       "note": "Canada Post putting the delivery off before any round: its own delay, so the item stays in transit."
     },
     {
+      "code": "1414",
+      "wording": "Item rescheduled for delivery next business day.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "A scan of type Attempted, hours after the item went out for delivery, with the reply's attempted delivery date that day: the round did not deliver, and the next attempt is the next business day."
+    },
+    {
       "code": "1410",
       "wording": "Item on hold at recipient's request",
       "language": "en",

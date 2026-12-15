@@ -27,6 +27,9 @@ const SCAN_STAGE: Readonly<Record<string, Stage>> = {
   '0198': 'in_transit',
   // A delivery notice card: the attempt ended with the item sent to a post office.
   '1479': 'failed_attempt', '1488': 'failed_attempt',
+  // The round's item rescheduled for the next business day, a scan of type Attempted: the attempt the tracking page
+  // words "Delivery Attempt Made / Rescheduled for delivery next business day".
+  '1414': 'failed_attempt',
   // A hold the recipient asked for: the item waits for its new delivery.
   '1410': 'in_transit',
   // Canada Post putting the delivery off to the next business day, before any round: its own delay, not a problem.
