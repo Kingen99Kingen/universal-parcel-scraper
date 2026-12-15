@@ -82,6 +82,7 @@
     {"wording": "Votre colis est livré dans votre boite aux lettres.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Colissimo's delivery to the recipient's letterbox, copied by the line."},
     {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's departure from the same facility."},
     {"wording": "In Transit, Arriving On Time", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status between its facilities."},
-    {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status on its way to the next facility."}
+    {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status on its way to the next facility."},
+    {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's sorting centre, the day after the line handed the parcel to its warehouse at the destination."}
   ]
 }
