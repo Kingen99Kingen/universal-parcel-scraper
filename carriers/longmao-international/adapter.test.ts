@@ -5,6 +5,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseKingtransRecord } from '../yinghui/kingtrans.js';
 import { adapter, TENANT } from './adapter.js';
+import { longmaoStage } from './status.js';
 
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'TEST0000000001';
@@ -74,5 +75,7 @@ describe('Longmao International', () => {
     expect(parseKingtransRecord(record(ROWS.slice(2)), UNKNOWN, TENANT)).toMatchObject({ last_update: '2026-03-03T02:48:44+13:00' });
     expect(parseKingtransRecord(record(ROWS.slice(2)), UNKNOWN, TENANT)).not.toHaveProperty('last_update_local');
     expect(parseKingtransRecord(record(ROWS, 'AUSTRALIA'), UNKNOWN, TENANT).events!.some((event) => event.time)).toBe(false);
+    // The partner's arrival at the airport the parcel flies from.
+    expect(longmaoStage('Arrived at the origin international airport')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 });
