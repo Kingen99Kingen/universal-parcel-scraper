@@ -54,8 +54,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['货物电子信息已经收到', 'registered'],
   // A destination carrier's record of the parcel's data, a minute after the origin facility's arrival.
   ['parcel information received.', 'registered'],
-  // The same record in English, between the shipment's data and the origin facility's arrival.
+  // The same record in English, between the shipment's data and the origin facility's arrival, or a second after that
+  // arrival in other words.
   ['electronic item data received', 'registered'],
+  ['the electronic information of the goods has been received', 'registered'],
   // Evri's rows on the line to the UK, relayed without their apostrophes: its notice that it expects the parcel, while
   // HuaHan still has it in China; its gateway taking the parcel over from HuaHan, which accepted it in China; and its
   // collection after the origin airport's receipt, under IA.
@@ -107,8 +109,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['货物离开操作中心', 'in_transit'],
   ['picked up by shipping partner', 'in_transit'],
   ['arrived shipping partner facility', 'in_transit'],
-  // China Post's receipt on the postal line, after HuaHan's own acceptance: the hand-over to the post.
+  // China Post's receipt on the postal line, after HuaHan's own acceptance: the hand-over to the post. Its exchange
+  // office in China taking the parcel in, relayed without a code in English, after the departure from the origin
+  // facility and before the airport.
   ['中国邮政已收取邮件', 'in_transit'],
+  ['parcel arrived at exchange office', 'in_transit'],
   // HuaHan's transfer warehouse taking the parcel in after its departure from the origin facility,
   // and sending the shipments on before the export declaration; on another line, its collection
   // there and its shipping out a day or two later, before the departure to the next facility.
@@ -152,6 +157,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrived at post office', 'in_transit'],
   // The local carrier's sorting centre, under CA, the day after HuaHan gave it the parcel.
   ['processed at the sorting center', 'in_transit'],
+  // An American partner's first hub, under CA, after the import clearance: the start of its leg, not a step in China.
+  ['arrived at origin hub', 'in_transit'],
   // The Canadian line's air partner in China, relayed without a code days after HuaHan's departure from its origin facility:
   // its pickup, its transit point, its shipment to the airport and the export release, then the flight's arrival in Canada
   // and the import clearance under way. HuaHan accepted the parcel first, so the pickup is a hand-over on the way.

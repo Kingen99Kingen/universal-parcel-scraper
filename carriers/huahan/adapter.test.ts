@@ -611,4 +611,15 @@ describe('HuaHan status map', () => {
       .toMatchObject({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     expect(huahanStage('', 'Processed')).toBeNull();
   });
+
+  it("reads the goods' data, the exchange office in China and an American partner's first hub by their words", () => {
+    for (const [code, description, stage] of [
+      [null, 'The electronic information of the goods has been received', 'registered'],
+      [null, 'parcel arrived at exchange office', 'in_transit'],
+      ['CA', 'Arrived at Origin Hub', 'in_transit'],
+    ] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
+      expect(huahanStage(code ?? '', description), description).toEqual({ stage, source: 'carrier_map' });
+    }
+  });
 });
