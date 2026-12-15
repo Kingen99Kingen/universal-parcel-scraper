@@ -142,6 +142,15 @@
       "note": "Status code in the current public movement feed."
     },
     {
+      "code": "197",
+      "language": "en",
+      "wording": "Processing customs documents",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Customs working on the parcel's papers at its terminal, after the parcel was placed there (115) and found to need clearance (199)."
+    },
+    {
       "code": "199",
       "language": "en",
       "stage": "customs",

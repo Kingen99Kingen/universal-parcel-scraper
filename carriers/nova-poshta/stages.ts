@@ -11,7 +11,7 @@ export const STAGES: Readonly<Record<string, Stage>> = {
 const MOVEMENT_STAGES: Readonly<Record<string, Stage>> = {
   ...STAGES, '4': 'accepted', '80': 'in_transit', '81': 'in_transit',
   '112': 'in_transit', '115': 'customs', '119': 'customs', '120': 'in_transit', '121': 'in_transit', '122': 'in_transit',
-  '199': 'customs',
+  '197': 'customs', '199': 'customs',
 };
 /** A movement code's stage, unless its event names a return. */
 export function movementStage(code: string): Stage | undefined {

@@ -86,6 +86,9 @@ describe('Nova Poshta movement parser', () => {
     const events = parseNovaPoshtaHistory(value, NUMBER).events!;
     expect(events[1]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map', provider_code: '112' });
     expect(events[2]).toMatchObject({ stage: 'customs', stage_source: 'carrier_map', provider_code: '119' });
+    // Customs working on the papers at its terminal, by its code.
+    value.tracking[0] = { ...value.tracking[0], code: '197', event: 'SyntheticEvent', event_name: 'Processing customs documents' };
+    expect(parseNovaPoshtaHistory(value, NUMBER).events![2]).toMatchObject({ stage: 'customs', stage_source: 'carrier_map', provider_code: '197' });
   });
   it('reads one parcel\'s size, the destination country and a partner abroad', () => {
     const value = history();
