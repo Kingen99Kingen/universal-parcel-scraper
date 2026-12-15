@@ -17350,7 +17350,12 @@
     },
     "noOfficialPage": "down",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^ARX\\d{10}$",
+        "confidence": "high"
+      }
+    ]
   },
   "austrian-airlines-cargo": {
     "displayName": "Austrian Airlines Cargo",
