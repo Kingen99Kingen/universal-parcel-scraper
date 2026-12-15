@@ -236,6 +236,11 @@ describe('DHL eCommerce Iberia parser', () => {
     }
     expect(dhlEcommerceEsStatus(undefined, 'In transit in')).toEqual({ movement: true, stage: 'in_transit' });
     expect(dhlEcommerceEsStatus(undefined, 'Something new')).toEqual({ movement: false });
+    // The possible one-day delay, under each code that carries it.
+    for (const code of ['PE', 'NL', 'NA', 'AI']) {
+      expect(dhlEcommerceEsStatus(code, 'The expected delivery date might be postponed one working day'), code)
+        .toEqual({ movement: false, stage: 'exception' });
+    }
   });
 });
 
