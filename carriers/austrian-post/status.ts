@@ -77,6 +77,9 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'sendung wird an ihre neue adresse nachgesendet': SUMMARY.IV,
   // A notice (RU) that the parcel could not be delivered, its recipient unknown or moved, and goes back to its sender.
   'sendung konnte nicht zugestellt werden, weil empfänger∗in unbekannt/verzogen ist. sendung geht zurück an versender∗in': SUMMARY.RE,
+  // A notice (RU), hours after the round went out, that an address error kept the parcel from being delivered: the
+  // round's failed attempt. Another round can follow the next day.
+  'sendung kann wegen eines adressfehlers aktuell nicht zugestellt werden. weitere info folgt': { status: 'exception', stage: 'failed_attempt' },
   // A notice (RU) of a delay from an unforeseen obstacle to the delivery, with no attempt at the door: the parcel goes on.
   'verzögerung - unvorhersehbares zustellhindernis': SUMMARY.IV,
   // A notice (RU, reason TV) after the round that the parcel will be delivered on an appointment with the recipient, in

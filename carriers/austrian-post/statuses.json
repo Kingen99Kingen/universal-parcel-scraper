@@ -376,6 +376,15 @@
     },
     {
       "code": "RU",
+      "wording": "Sendung kann wegen eines Adressfehlers aktuell nicht zugestellt werden. Weitere Info folgt.",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "A notice, hours after the round went out (AZT), that an address error kept the parcel from being delivered: the round's failed attempt. A new round followed the next day."
+    },
+    {
+      "code": "RU",
       "wording": "Verzögerung - unvorhersehbares Zustellhindernis",
       "language": "de",
       "stage": "in_transit",

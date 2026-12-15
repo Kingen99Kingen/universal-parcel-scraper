@@ -53,6 +53,9 @@ describe('Austrian Post public tracking', () => {
       expect(afterRound('TV', wording)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: wording });
     }
     expect(afterRound('HB', 'Empfänger nicht angetroffen - brieflich benachrichtigt')).toMatchObject({ current_stage: 'failed_attempt' });
+    // An address error that kept the round from delivering, with no reason the map reads.
+    expect(afterRound('XX', 'Sendung kann wegen eines Adressfehlers aktuell nicht zugestellt werden. Weitere Info folgt.'))
+      .toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     expect(afterRound('HS', 'Sendung zur Selbstabholung hinterlegt')).toMatchObject({ current_stage: 'ready_for_pickup' });
     // A notice the map does not read leaves the summary's stage, and so does another summary.
     expect(afterRound('XX', 'Synthetic notice')).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
