@@ -139,6 +139,10 @@ describe('J&T Express UK status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'j-and-t-uk', description: 'The parcel has been collected and is on its way.' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    // A refusal at the door and a wrong name or number end the round; the parcel goes out again after them.
+    for (const description of ['the recipient declined to accept the shipment.', 'the recipient’s name or contact details is incorrect.']) {
+      expect(statusMapAnswer({ carrier: 'j-and-t-uk', description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
     expect(statusMapAnswer({ carrier: 'j-and-t-uk', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(jAndTUkStage('Synthetic note')).toBeNull();
   });
