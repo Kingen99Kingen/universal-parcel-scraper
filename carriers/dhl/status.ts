@@ -176,6 +176,9 @@ export function stageForText(text: string, fallback = 'in_transit'): string {
   // "Pickup from Packstation / DeinFach locker", the English of "Abholung aus Packstation": the recipient took the parcel
   // out, its delivery, which the shared rules would read as a collection on the way.
   if (/^pickup from (?:the )?packstation\b/.test(value)) return 'delivered';
+  // A letter's history dated by the day opens with the posting its sender announced to Deutsche Post: the sender's
+  // data, before the post has the item.
+  if (/\bposting of the item was announced\b|\beinlieferung\b(?:[^.]|\.\d)*\bangekündigt\b/.test(value)) return 'registered';
   const translated = trackingLanguageStage(text);
   if (translated) return translated;
   if (/ready for (?:pickup|collection)|ready to (?:collect|pick up)|awaiting collection|abholbereit|zur abholung bereit|liegt zur abholung\b[^.]*\bbereit/.test(value)) return 'ready_for_pickup';

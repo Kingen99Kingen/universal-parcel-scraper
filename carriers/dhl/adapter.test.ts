@@ -581,6 +581,9 @@ describe('DHL public tracking normalization', () => {
     ['The shipment has been posted by the sender at the retail outlet', 'accepted', 'in_transit'],
     // The posting in a history dated by the day, in English: "Die Sendung wurde am 17.11.2026 eingeliefert."
     ['The item was posted on 17.11.2026.', 'accepted', 'in_transit'],
+    // A letter's posting its sender announced, before Deutsche Post has the item.
+    ['The posting of the item was announced to Deutsche Post by the customer on 07.12.2026.', 'registered', 'pending'],
+    ['Der Absender hat die Einlieferung dieser Sendung am 07.12.2026 bei der Deutschen Post angekündigt', 'registered', 'pending'],
     ['The shipment is being prepared for delivery in the delivery depot', 'in_transit', 'in_transit'],
     ['The shipment is returning to sender', 'returned', 'exception'],
     ['The recipient has not picked up the shipment from the retail outlet within the seven-day storage period', 'exception', 'exception'],
