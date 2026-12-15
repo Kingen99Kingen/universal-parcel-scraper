@@ -22,10 +22,11 @@ const TYPES = new Map<string, Stage>([
 /**
  * DELIVERY covers the delivery depot's work, so its wording decides: XDP's
  * own tracking page counts a parcel out for delivery from the scheduled round,
- * and the depot scan and the van allocation before it as being prepared.
+ * or the round written "Out for Delivery", and the depot scan and the van
+ * allocation before it as being prepared.
  */
 function deliveryStage(wording: string): Stage | undefined {
-  if (/^scheduled for delivery\b/i.test(wording)) return 'out_for_delivery';
+  if (/^(?:scheduled for delivery\b|out for delivery$)/i.test(wording)) return 'out_for_delivery';
   if (/^(?:at delivery depot|allocated to delivery vehicle\b)/i.test(wording)) return 'in_transit';
   return undefined;
 }

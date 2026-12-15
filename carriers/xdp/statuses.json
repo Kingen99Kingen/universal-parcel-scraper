@@ -64,6 +64,15 @@
       "note": "The day's round with its two-hour window; the route and window vary. XDP's newer page counts the parcel out for delivery from here."
     },
     {
+      "code": "DELIVERY",
+      "wording": "Out for Delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The day's round without its route or window, an hour and a half after the delivery depot's scan."
+    },
+    {
       "code": "NEXT STOP",
       "wording": "Next stop: On time",
       "language": "en",
