@@ -38,8 +38,10 @@ Without the private Chrome, and with `VEHO_FALLBACK_PROXY_URL` set, a refusal on
 service's own address is followed by one read through that proxy. A path that was refused is
 left alone, so a refused lookup costs no page load in that time: half an hour for the browser
 service and the proxy, an hour for the private browser, or until 07:00 UTC after a refusal
-between 01:00 and 07:00 UTC. A host that keeps adapters' holds (`keepAdapterHolds`) keeps each
-rest across restarts, under the path and a tag of its address.
+between 01:00 and 07:00 UTC. A lookup that meets a rest, or the private browser's ten-minute
+spacing, fails as our own pacing (`rate_limited`, `self_paced`) with the wait, not as a refusal;
+a rest of the browser service's own address still turns to the proxy. A host that keeps adapters'
+holds (`keepAdapterHolds`) keeps each rest across restarts, under the path and a tag of its address.
 
 The query is the tracker's own without the recipient's address, the support case and the
 delivery PIN. The operations, their labels and the sentence for each delivery issue come from

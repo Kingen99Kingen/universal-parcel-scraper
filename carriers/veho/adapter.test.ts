@@ -277,7 +277,9 @@ describe('Veho adapter', () => {
     const { tracker, fetcher, records } = setup({ trawl, env: { VEHO_FALLBACK_PROXY_URL: PROXY } });
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 45_000 });
     expect(records.at(-1)).toMatchObject({ outcome: 'rate_limited', error: { retryAfterMs: 45_000 } });
-    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    // Both paths rest: the lookup asks neither, and fails as our own pacing with the wait, never as a refusal.
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 30 * 60_000 });
+    expect(records.slice(2)).toMatchObject([{ step: 'trawl', outcome: 'rate_limited' }, { step: 'trawl', outcome: 'rate_limited' }]);
     expect(requests).toHaveLength(2);
     expect(fetcher).not.toHaveBeenCalled();
     const alone = browser([attestation(403)]);
@@ -346,8 +348,10 @@ describe('Veho adapter', () => {
     clock += 3_300_000;
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
     expect(records.slice(1)).toMatchObject([{ step: 'browser', outcome: 'challenge', networkRoute: 'residential' }]);
+    // Its rest is our own pacing, with the wait: no read, and no refusal.
     clock += 50 * 60_000;
-    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 10 * 60_000 });
+    expect(records.at(-1)).toMatchObject({ step: 'browser', outcome: 'rate_limited' });
     expect(attestInBrowser).toHaveBeenCalledTimes(2);
     clock += 3_600_000;
     expect((await tracker.fetch(NUMBER)).events).toHaveLength(9);
@@ -378,9 +382,9 @@ describe('Veho adapter', () => {
     try {
       let clock = Date.now();
       const restarted = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: endpoint }, now: () => clock });
-      await expect(restarted.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+      await expect(restarted.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
       expect(attestInBrowser).toHaveBeenCalledTimes(1);
-      expect(restarted.records).toMatchObject([{ step: 'browser', outcome: 'challenge' }]);
+      expect(restarted.records).toMatchObject([{ step: 'browser', outcome: 'rate_limited' }]);
       privately(200, 200);
       const other = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: 'ws://browser.test/PRIVATE-OTHER' } });
       expect((await other.tracker.fetch(NUMBER)).events).toHaveLength(9);
@@ -397,11 +401,12 @@ describe('Veho adapter', () => {
     let clock = at('05T03:00:00');
     privately(403, 200, 403, 200, 403, 200);
     const { tracker, records } = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: ENDPOINT }, now: () => clock });
+    // The refusal is a challenge; the rest after it, our own pacing.
     const reads = async (times: string[], ending: 'ok' | 'challenge') => {
       for (const [index, time] of times.entries()) {
         clock = at(time);
         if (index === times.length - 1 && ending === 'ok') expect((await tracker.fetch(NUMBER)).events).toHaveLength(9);
-        else await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+        else await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: index === 0 ? 'challenge' : 'rate_limited' });
       }
     };
     // Refused at 03:00 UTC: an hour later, and up to 07:00 UTC, the lookup reads nothing.
@@ -414,7 +419,7 @@ describe('Veho adapter', () => {
     await reads(['06T17:30:00', '06T18:29:59', '06T18:30:00'], 'ok');
     expect(attestInBrowser).toHaveBeenCalledTimes(6);
     expect(records.filter(record => record.step === 'browser').map(record => record.outcome)).toEqual([
-      'challenge', 'challenge', 'challenge', 'ok', 'challenge', 'challenge', 'ok', 'challenge', 'challenge', 'ok']);
+      'challenge', 'rate_limited', 'rate_limited', 'ok', 'challenge', 'rate_limited', 'ok', 'challenge', 'rate_limited', 'ok']);
   });
 
   it('leaves the browser service out when the private browser fails to attest, and spaces private reads', async () => {
@@ -423,8 +428,8 @@ describe('Veho adapter', () => {
     const { trawl, requests } = browser([attestation()]);
     const { tracker, records } = setup({ trawl, env: { VEHO_BROWSER_WS_ENDPOINT: ENDPOINT }, now: () => clock });
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
-    // A failed read is not repeated for ten minutes.
-    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    // A failed read is not repeated for ten minutes: our own pacing, with the wait.
+    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 10 * 60_000 });
     expect(attestInBrowser).toHaveBeenCalledTimes(1);
     clock += 10 * 60_000;
     privately(200);

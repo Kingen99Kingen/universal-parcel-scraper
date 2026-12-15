@@ -1,5 +1,5 @@
 import { recognizeFromBrowserLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, ChallengeError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -50,6 +50,10 @@ const PRIVATE_SPACING_MS = 10 * 60_000;
 const QUERY_TIMEOUT_MS = 10_000;
 
 const freshRead = (): ReadRoute => ({ path: null, route: null, reads: 0, history: false });
+
+/** Our own rest or spacing of a path: no request goes out, and the wait says when one may. */
+const ownPacing = (waitMs: number, message: string) => new RateLimitedError(PROVIDER, waitMs, message, { reason: 'self_paced' });
+const ownPaced = (error: unknown) => error instanceof RateLimitedError && error.reason === 'self_paced';
 
 /** When a path Veho refused at `now` may read again, Retry-After aside. */
 function refusalRestUntil(path: Path, now: number): number {
@@ -145,9 +149,10 @@ export class VehoTracker {
   private async attest(signal: AbortSignal, timeoutMs: number, path: Path, read: ReadRoute): Promise<string> {
     read.path = path;
     read.route = ROUTES[path];
-    if (this.restsUntil(path) > this.now()) throw new ChallengeError(PROVIDER, 'Veho refused this address a guest attestation');
+    const resting = this.restsUntil(path) - this.now();
+    if (resting > 0) throw ownPacing(resting, 'Veho refused this address a guest attestation; it is not asked again until its rest ends');
     if (path === 'private' && this.privateAfter > this.now()) {
-      throw new ChallengeError(PROVIDER, 'The private browser asked Veho for an attestation moments ago');
+      throw ownPacing(this.privateAfter - this.now(), 'The private browser asked Veho for an attestation moments ago');
     }
     if (timeoutMs < 1) throw new BudgetExceededError(PROVIDER, timeoutMs);
     read.reads += 1;
@@ -236,7 +241,8 @@ export class VehoTracker {
         run: (step: StepArgs) => this.browser(number, step, 'private', read) },
       { id: 'trawl', enabled: trawl, recovers: (error: unknown) => error instanceof ChallengeError,
         run: ({ signal, remainingMs }: StepArgs) => this.browser(number, { signal, remainingMs: proxy ? remainingMs / 2 : remainingMs }, 'service', read) },
-      { id: 'trawl', enabled: proxy, recovers: (error: unknown) => error instanceof ChallengeError && read.path === 'service',
+      // A refusal of the service's own address, or its rest after one, turns to the proxy.
+      { id: 'trawl', enabled: proxy, recovers: (error: unknown) => (error instanceof ChallengeError || ownPaced(error)) && read.path === 'service',
         run: (step: StepArgs) => this.browser(number, step, 'proxy', read) },
     ];
   }
