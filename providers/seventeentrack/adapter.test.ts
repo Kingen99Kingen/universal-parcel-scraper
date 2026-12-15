@@ -1255,6 +1255,44 @@ describe('17TRACK result parsing', () => {
     ]))?.[0]?.[0]).toBe('2026-11-21T07:40:00.000Z');
   });
 
+  it("reads DHL Paket's rows abroad on their country's clock, as DHL's adapter does, where DHL puts Germany's offset on them", () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-16T09:00:00Z') });
+    onTestFinished(() => { vi.useRealTimers(); });
+    // DHL shows its partner's wall clock abroad under Germany's offset; 17TRACK places DHL's rows by the country's code.
+    const row = (offset: string, date: string, time: string, description: string, location: string, timezone: string | null = null) => ({
+      time_iso: `${date}T${time}${offset}`, time_utc: null, time_raw: { date, time, timezone }, description, location, stage: null, sub_status: 'InTransit_Other' });
+    const clocks = (events: unknown[], key = 7041) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key, name: 'DHL Paket', country: 'DE' }, events }] } } }] }, number)
+      .events?.map((event) => [event.time ?? `local ${event.local_time}`, event.time_zone, event.time_zone_basis]);
+    expect(clocks([
+      row('+01:00', '2026-12-15', '09:19:00', 'The shipment has been loaded onto the delivery vehicle', 'PT'),
+      row('+01:00', '2026-12-15', '04:20:00', 'The shipment has arrived in the destination country/destination area.', 'Portugal'),
+      // DHL's own scan in Germany keeps 17TRACK's reading.
+      row('+01:00', '2026-12-13', '22:36:00', 'The international shipment has been processed in the export parcel center', 'DE'),
+      // So does the recipient's order: it names the address's country, but DHL logs it in Germany.
+      row('+01:00', '2026-12-12', '19:33:00', 'The receipient required some changes to delivery', 'PT'),
+      // And a row placed by a town, or under another offset.
+      row('+01:00', '2026-12-11', '10:00:00', 'The shipment has been processed in the parcel center', 'Sample Town, PT'),
+      row('+00:00', '2026-12-10', '10:00:00', 'The shipment has been processed in the parcel center', 'PT', '+00:00'),
+    ])).toEqual([
+      ['2026-12-15T09:19:00.000Z', 'Europe/Lisbon', 'place'],
+      ['2026-12-15T04:20:00.000Z', 'Europe/Lisbon', 'place'],
+      ['2026-12-13T21:36:00.000Z', undefined, undefined],
+      ['2026-12-12T18:33:00.000Z', undefined, undefined],
+      ['2026-12-11T09:00:00.000Z', undefined, undefined],
+      ['2026-12-10T10:00:00.000Z', undefined, undefined],
+    ]);
+    // A summer row 17TRACK labels with Germany's winter offset, or DHL with its summer one, is on its country's summer clock.
+    expect(clocks([row('+01:00', '2026-07-10', '10:00:00', 'The shipment has been loaded onto the delivery vehicle', 'PT'),
+      row('+02:00', '2026-07-09', '10:00:00', 'The shipment has arrived in the destination country/destination area.', 'PT', '+02:00')]))
+      .toEqual([['2026-07-10T09:00:00.000Z', 'Europe/Lisbon', 'place'], ['2026-07-09T09:00:00.000Z', 'Europe/Lisbon', 'place']]);
+    // A country of several clocks keeps the wall clock alone; another leg keeps 17TRACK's reading.
+    expect(clocks([row('+01:00', '2026-12-15', '09:19:00', 'The shipment has been loaded onto the delivery vehicle', 'CA')]))
+      .toEqual([['local 2026-12-15T09:19:00', undefined, undefined]]);
+    expect(clocks([row('+01:00', '2026-12-15', '09:19:00', 'The shipment has been loaded onto the delivery vehicle', 'PT')], 100999))
+      .toEqual([['2026-12-15T08:19:00.000Z', undefined, undefined]]);
+  });
+
   it('reads DAI Post\'s scans on their country\'s clock, not on the one offset 17TRACK gives the parcel', () => {
     // Public shape: every scan stamped with one offset, the scan's local clock in time_raw, its town and country code.
     const row = (date: string, time: string, location: string, description = 'Parcel arrived in trans-shipment country.') => ({

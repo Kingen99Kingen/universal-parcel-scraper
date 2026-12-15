@@ -229,6 +229,14 @@ carrier.
   came two hours before its local time. A row placed in a country on one clock is read on that
   clock, as the [Aramex adapter](../../carriers/aramex/README.md) keeps the portal's local times;
   any other keeps 17TRACK's reading.
+- DHL Paket's leg (carrier key 7041) shows DHL's digits under Germany's offset and places DHL's
+  rows by their country. A scan DHL places in another country shows that country's wall clock
+  under Germany's offset, so read on Berlin's clock it came an hour early in a country an hour
+  behind. A row placed by a country other than Germany, labelled with Germany's offset at its
+  date or with the one 17TRACK puts on it on the day it looks, is read on that country's clock,
+  as the [DHL adapter](../../carriers/dhl/README.md) reads it, or keeps its wall clock in a
+  country of several. The recipient's order for the delivery, which names the address's country
+  but which DHL logs in Germany, keeps 17TRACK's reading.
 - Lightning Monkey's leg (carrier key 190744, SDH) dates the platform's rows on Beijing's clock
   under `+08:00`, those at an American airport too, and relays the delivering carrier's label at
   its town ("Example City, NJ 7001") on that town's clock: so read, SpeedX's label came thirteen
