@@ -5,7 +5,9 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, SEVENTEENFEIA_API, SeventeenFeiaTracker } from './adapter.js';
+import { seventeenFeiaCopyZone } from './clock.js';
 import { normalizeSeventeenFeiaNumber, parseSeventeenFeia, SEVENTEENFEIA_PARTNERS } from './parser.js';
 import { seventeenFeiaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -108,6 +110,31 @@ describe('17FEIA HTTP adapter', () => {
       ['Arrived in Poland', 'Poland', true], ['Entered the EU.', null, true], ['Arrived in Belarus', 'Belarus', true],
       ['Arrived in Russia', 'Russia', true], ['Arrived in Kazakhstan', 'Kazakhstan', true], ['Truck has departed the country.', null, true],
     ]);
+  });
+
+  it("gives a copy's truck rows, which keep only their words, the clocks the adapter's rows take", () => {
+    const row = (createTime: string, status: string, description: string) => ({ id: null, createTime, status, description, location: '',
+      timeZone: '', country: '', state: '', city: '', postalCode: '', code: '' });
+    const result = dateLocalClocks('17feia', parseSeventeenFeia(changed('dpd-at-warehouse', (order) => {
+      order.currentOrderTrackInfos.unshift(
+        row('2026-02-16 08:11:00', '进入英国境内', 'Entry into the United Kingdom.'),
+        row('2026-02-15 01:02:00', '卡车到达波兰', 'Arrived in Poland'),
+        row('2026-02-14 17:59:00', '卡车进入欧盟境内', 'Entered the EU.'),
+        row('2026-02-14 09:12:30', '卡车到达欧盟边境，排队入欧中，预计入欧时间', 'Arrived at EU border, queuing for entry; estimated entry on:  2026-02-14 17:00:00'),
+        row('2026-02-13 23:35:00', '卡车到达白俄', 'Arrived in Belarus'),
+        row('2026-02-11 09:48:00', '卡车到达俄罗斯', 'Arrived in Russia'),
+        row('2026-02-08 20:00:00', '卡车到达哈萨克斯坦', 'Arrived in Kazakhstan'),
+        row('2026-02-08 17:18:00', '卡车已出境', 'Truck has departed the country.'));
+    }), WAREHOUSE, LATER));
+    // Ship24's copy drops the label and the place the parser gives the arrivals; the queue at the EU's border is on Belarus's side.
+    expect(result.events!.slice(0, 8).map((event) => [event.description, event.time_zone, seventeenFeiaCopyZone(event.description!, '')])).toEqual([
+      ['Entry into the United Kingdom.', 'Europe/London', 'Europe/London'], ['Arrived in Poland', 'Europe/Warsaw', 'Europe/Warsaw'],
+      ['Entered the EU.', 'Europe/Minsk', null],
+      ['Arrived at EU border, queuing for entry; estimated entry on: 2026-02-14 17:00:00', 'Europe/Minsk', 'Europe/Minsk'],
+      ['Arrived in Belarus', 'Europe/Minsk', 'Europe/Minsk'], ['Arrived in Russia', 'Europe/Moscow', 'Europe/Moscow'],
+      ['Arrived in Kazakhstan', 'Asia/Almaty', 'Asia/Almaty'], ['Truck has departed the country.', 'Asia/Shanghai', null],
+    ]);
+    expect(seventeenFeiaCopyZone('Arrived at EU border, queuing for entry; estimated entry on:  2026-02-14 17:00:00', '')).toBe('Europe/Minsk');
   });
 
   it('dates the warehouse’s receipt on Beijing time without its country or offset', () => {
