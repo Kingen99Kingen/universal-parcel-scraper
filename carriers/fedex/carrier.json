@@ -19,7 +19,8 @@
     "adapter": "fedex",
     "steps": [
       "api",
-      "trawl"
+      "trawl",
+      "browser"
     ],
     "browserRecognition": {
       "rank": 1000

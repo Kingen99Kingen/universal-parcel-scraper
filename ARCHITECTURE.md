@@ -133,7 +133,9 @@ address, usually leaves through a metered address, and each lookup's fresh conte
 download a site's static files again: its contexts share the scripts, styles, fonts and
 pictures they load, for as long as their headers let a cache shared across sites keep them
 ([assetCache](core/transport/assetCache.ts)). A route an adapter adds reaches that cache with
-`route.fallback()`; `route.continue()` goes to the network.
+`route.fallback()`; `route.continue()` goes to the network. Lookups at a private remote browser
+wait in the shared queue too, unless the carrier gives the browser turns of its own (`ownTurns`)
+because its volume would hold up the rest.
 
 Browser and image dependencies load only when the step that needs them runs. Packaged
 workers, models and geographic data resolve against their own module, never the caller's

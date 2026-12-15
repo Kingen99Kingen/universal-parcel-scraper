@@ -2,7 +2,9 @@
  * The one browser session a process runs. A carrier outage can send a whole
  * batch to the browser tier, so lookups take turns instead of each spawning a
  * browser: a lookup waits for the browser inside its own deadline and fails
- * with a budget error when that deadline passes first.
+ * with a budget error when that deadline passes first. A remote browser that
+ * asks for its own turns keeps its lookups out of that queue and the queue's
+ * out of its own.
  */
 import type { Browser } from 'playwright-core';
 import { BudgetExceededError, carrierErrorKind, SchemaError, TransportError } from '../errors/index.js';
@@ -36,7 +38,8 @@ export interface LocalBrowserSession {
 /** Covers the rounding of the timeouts handed to Playwright and the granularity of timers. */
 const DEADLINE_SLACK_MS = 5;
 
-let tail: Promise<void> = Promise.resolve();
+/** The last lookup of each queue: the shared one under '', a remote browser's own under its endpoint. */
+const tails = new Map<string, Promise<void>>();
 
 /** The configured proxy as Chromium's server setting; the message never repeats the value, which may hold credentials. */
 function proxyServer(value: string): string {
@@ -67,15 +70,21 @@ export async function withLocalBrowser<T>(options: LocalBrowserOptions, run: (se
   return withBrowser(options, run);
 }
 
-/** Connects to a private Playwright browser; closing the client disposes its contexts, not the service. */
-export async function withRemoteBrowser<T>(options: Pick<LocalBrowserOptions, 'provider' | 'signal' | 'timeoutMs'> & { endpoint: string },
+/**
+ * Connects to a private Playwright browser; closing the client disposes its contexts, not the service.
+ * With `ownTurns` its lookups take turns with each other only, for a service busy enough to hold up the others.
+ */
+export async function withRemoteBrowser<T>(options: Pick<LocalBrowserOptions, 'provider' | 'signal' | 'timeoutMs'> & { endpoint: string; ownTurns?: boolean },
   run: (session: LocalBrowserSession) => Promise<T>): Promise<T> {
   let url: URL;
   try { url = new URL(options.endpoint); } catch { throw new TypeError('Browser endpoint must be a WebSocket URL'); }
   if (!['ws:', 'wss:'].includes(url.protocol) || !url.hostname || url.username || url.password || url.hash) {
     throw new TypeError('Browser endpoint must be a WebSocket URL');
   }
-  try { return await withBrowser({ provider: options.provider, timeoutMs: options.timeoutMs, signal: options.signal, executablePath: '' }, run, url.href); }
+  try {
+    return await withBrowser({ provider: options.provider, timeoutMs: options.timeoutMs, signal: options.signal, executablePath: '' }, run, url.href,
+      options.ownTurns ? url.href : '');
+  }
   catch (error) {
     if (options.signal?.aborted) throw options.signal.reason;
     if (carrierErrorKind(error)) throw error;
@@ -112,7 +121,8 @@ function sharingAssets(browser: Browser): void {
   };
 }
 
-async function withBrowser<T>(options: LocalBrowserOptions, run: (session: LocalBrowserSession) => Promise<T>, endpoint?: string): Promise<T> {
+async function withBrowser<T>(options: LocalBrowserOptions, run: (session: LocalBrowserSession) => Promise<T>, endpoint?: string,
+  queue = ''): Promise<T> {
   const { provider, timeoutMs } = options;
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 60_000) {
     throw new TypeError('Browser tracking timeout must be between 1 and 60000 ms');
@@ -145,9 +155,9 @@ async function withBrowser<T>(options: LocalBrowserOptions, run: (session: Local
     finally { signal.removeEventListener('abort', abort); }
   };
 
-  const ahead = tail;
+  const ahead = tails.get(queue) ?? Promise.resolve();
   let release!: () => void;
-  tail = new Promise<void>((resolve) => { release = resolve; });
+  tails.set(queue, new Promise<void>((resolve) => { release = resolve; }));
   try {
     await unlessStopped(ahead);
   } catch (error) {

@@ -1,9 +1,10 @@
 # FedEx
 
 Global FedEx tracking from FedEx's official Track API when the deployment has keys for it,
-and from the site's own tracking API, captured through a browser. Akamai often refuses even
-real browser sessions, so without keys this adapter is unreliable and the router's
-universal-provider fallback does a lot of the work.
+and from the site's own tracking API, captured through a browser: the browser service, then a
+private windowed Chrome when the deployment has one. Akamai refuses the browser service's
+sessions in spells that last hours, so without keys or that Chrome this adapter is unreliable
+and the router's universal-provider fallback does a lot of the work.
 
 ## How it works
 
@@ -22,7 +23,7 @@ FedEx for a 20-digit Ground Economy number (formerly SmartPost) starting `6129` 
 USPS package number without its `92` channel, whose check digit passes with the `92` in front.
 The adapter does not enforce that check, so a number someone insists on still reaches FedEx.
 The other shapes stay shared: any 22 digits fit Austrian Post, Estafeta and USPS. Without API
-keys or a browser service it fails at once with
+keys, a browser service or a private Chrome it fails at once with
 `ChallengeError('FedEx challenged direct tracking; configure FLARESOLVERR_URL for browser
 fallback')`.
 
@@ -48,6 +49,23 @@ fallback')`.
      failed validation, or a browser restart. The edge refuses new sessions far more often
      than kept ones, so a working one is kept long. The browser outlasts the service's
      recycle count while the session works, within the limits the TRAWL README gives.
+3. `browser` (only with `FEDEX_BROWSER_WS_ENDPOINT`): the Playwright endpoint of a private
+   Google Chrome that has a window, on a residential address. The edge scores the address and
+   the browser together: it accepts that Chrome there with a new context for every read,
+   refuses the same Chrome on a datacenter address, and refuses the browser service's Firefox
+   in spells on either. The step runs after `trawl` fails with a refusal, a rate limit, or a
+   service or connection that failed, and only with 15 s of the lookup left; a reply FedEx
+   gave, such as a shipment the recipient must verify, is not asked for again. Without a
+   browser service it is the only browser step, with 45 s.
+   - It opens the tracking page for the number in a fresh context, under the Chrome's own
+     user agent and client hints: an override sets the two at odds.
+   - It reads the answer to the tracking call the page makes itself from Chrome's network
+     events, since Chrome hands the edge's 403 to Playwright as a failed request (see the
+     notes), and parses it as `trawl`'s capture. The read ends with that reply, before the
+     rest of the page loads; a page that makes no call within 25 s is read for a challenge.
+   - Its lookups take turns with each other, apart from the other carriers' browsers, which
+     its volume would hold up. One whose turn leaves under 6 s ends as out of budget without
+     opening the page.
 
 ## Notes
 
@@ -193,9 +211,10 @@ application identifiers and issued tokens stay outside the repository.
   original context keeps working. Hence the retained session in TRAWL.
 - Retries in the same context after a 403, at once or 10 s later: replies carry no
   `Retry-After`, and retries did not recover.
-- Other browsers: stock headless Chrome gets FedEx's `System Down` shell before the form
-  loads; headful Chrome loads the form but its tracking POST gets the same 403. Extra waits
-  and pointer or Enter events don't change the outcome.
+- Other browsers on a datacenter address: stock headless Chrome gets FedEx's `System Down`
+  shell before the form loads; headful Chrome loads the form but its tracking POST gets the
+  same 403. Extra waits and pointer or Enter events don't change the outcome. On a
+  residential address headful Chrome is accepted: the `browser` step.
 - Public Akamai tooling ([`infecting/akamai`](https://github.com/infecting/akamai),
   [`OXDBXKXO/akamai-toolkit`](https://github.com/OXDBXKXO/akamai-toolkit),
   [`markswendsen-code/mcp-fedex`](https://github.com/markswendsen-code/mcp-fedex)) targets
@@ -220,8 +239,8 @@ application identifiers and issued tokens stay outside the repository.
 
 `npm run test:carriers:live -- carriers/fedex` with `FEDEX_LIVE_TRACKING_NUMBER` and
 `FLARESOLVERR_URL` set tracks it through the browser; with `FEDEX_API_KEY` and
-`FEDEX_SECRET_KEY` instead, through the API alone. The missing-browser check runs without
-any of them.
+`FEDEX_SECRET_KEY` instead, through the API alone; with `FEDEX_BROWSER_WS_ENDPOINT` instead,
+through the private Chrome alone. The missing-browser check runs without any of them.
 
 Optional independent workers behind proxies can take the qualifying second browser
 attempt; the first attempt keeps the original route unless `FEDEX_FIRST_ROUTE=datacenter`

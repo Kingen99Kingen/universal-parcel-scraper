@@ -10,6 +10,7 @@ import { withoutShortenedScans } from '../../core/result/repeats.js';
 import { fedexGroundEconomyUspsNumber, fedexTrackedNumber } from '../../core/detection/fedex.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import {
+  carrierErrorKind,
   ChallengeError,
   IndeterminateError,
   InputRequiredError,
@@ -35,12 +36,14 @@ import {
 import { clean, cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { FedExApiClient, fedexApiCredentials, type FedExApiCredentials } from './api.js';
+import { readInBrowser, type TrackingReply } from './browser.js';
 import { FEDEX_CODE_STAGE, fedexDateRequest, fedexScanStage, fedexStage, fedexStatus, statusForStage } from './status.js';
 
 /**
  * FedEx, through its official Track API when the deployment has keys for it
- * (see `api.ts`), then through the tracking reply the public page reads itself.
- * Both replies become one shipment model, read by the same rules.
+ * (see `api.ts`), then through the tracking reply the public page reads itself,
+ * in the browser service and, after its failures, in a private windowed Chrome
+ * (see `browser.ts`). The replies become one shipment model, read by the same rules.
  *
  * The page at `fedextrack/?trknbr=` is a shell: every byte of tracking data
  * arrives as `POST https://api.fedex.com/track/v2/shipments`, a
@@ -79,6 +82,17 @@ const ENDED_MS = 180 * DAY_MS;
 // for the browser afterwards, and it reads again after a refused tracking call only with this much left.
 const WORKER_BROWSER_MIN_MS = 15_000;
 const WORKER_BUSY_WAIT_MAX_MS = 2_000;
+// The private Chrome's share of a lookup: its read takes under 10 seconds, and lookups wait their turn at it.
+const BROWSER_TIMEOUT_MS = 45_000;
+
+/**
+ * A failure another address can answer: a refusal, a rate limit, a service or connection that failed.
+ * A reply FedEx gave reads the same from anywhere.
+ */
+function answerableElsewhere(error: unknown): boolean {
+  return error instanceof UpstreamHttpError || carrierErrorKind(error) === null
+    || error instanceof ChallengeError || error instanceof TransportError || error instanceof RateLimitedError;
+}
 
 /** Waits `ms`, or rejects with the signal's reason once it ends. */
 function pause(ms: number, signal: AbortSignal): Promise<void> {
@@ -763,6 +777,8 @@ export interface FedExTrackerOptions {
   firstRoute?: 'default' | 'datacenter';
   /** The deployment's FedEx API project, or null without one. */
   api?: FedExApiCredentials | null;
+  /** The Playwright endpoint of a private windowed Chrome, which reads the page after the service's tries fail; null without one. */
+  browserEndpoint?: string | null;
   fetcher?: typeof fetch;
   recorder?: StepRecorder;
 }
@@ -776,6 +792,7 @@ export class FedExTracker {
   readonly #retryTrial: RetryRouteTrial | null;
   readonly #firstRoute: 'default' | 'datacenter';
   readonly #api: FedExApiClient | null;
+  readonly #browserEndpoint: string | null;
   readonly #fetcher: typeof fetch | undefined;
   readonly #recorder: StepRecorder;
 
@@ -796,16 +813,18 @@ export class FedExTracker {
     }
     this.#firstRoute = options.firstRoute === 'datacenter' && this.#datacenterTrawl ? 'datacenter' : 'default';
     this.#api = options.api ? new FedExApiClient(options.api, options.fetcher) : null;
+    this.#browserEndpoint = options.browserEndpoint?.trim() || null;
     this.#fetcher = options.fetcher;
     this.#recorder = options.recorder ?? NOOP_RECORDER;
   }
 
   async fetch(trackingNumber: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeFedExTrackingNumber(trackingNumber);
-    // Plain HTTP to the page's own API is refused; without FedEx API keys only the browser reads it.
+    // Plain HTTP to the page's own API is refused; without FedEx API keys only a browser reads it.
     const trawl = this.#trawl;
     const api = this.#api;
-    if (!trawl && !api) {
+    const endpoint = this.#browserEndpoint;
+    if (!trawl && !api && !endpoint) {
       throw new ChallengeError(
         'FedEx',
         'FedEx challenged direct tracking; configure FLARESOLVERR_URL for browser fallback',
@@ -842,7 +861,9 @@ export class FedExTracker {
     };
     // Without a caller's budget the lookup leaves the service its own time and
     // the request the allowance to bring the answer back.
-    const budgetMs = context.budgetMs ?? (api ? API_TIMEOUT_MS : 0) + (trawl ? this.timeoutMs + TRAWL_TRANSPORT_ALLOWANCE_MS : 0);
+    // The private Chrome reads within what the service's tries leave, and has its own time only without the service.
+    const budgetMs = context.budgetMs ?? (api ? API_TIMEOUT_MS : 0)
+      + (trawl ? this.timeoutMs + TRAWL_TRANSPORT_ALLOWANCE_MS : endpoint ? BROWSER_TIMEOUT_MS : 0);
     const lookupStarted = performance.now();
     return runSteps<CarrierResult>({
       carrier: 'fedex',
@@ -852,7 +873,7 @@ export class FedExTracker {
     }, [
       // FedEx's own API answers in a second; it leaves the browser at least half the budget.
       ...(api ? [{ id: 'api', run: ({ remainingMs, signal }: StepContext) => this.#apiResult(api, number,
-        Math.max(1, Math.floor(Math.min(API_TIMEOUT_MS, trawl ? remainingMs / 2 : remainingMs))), signal) }] : []),
+        Math.max(1, Math.floor(Math.min(API_TIMEOUT_MS, trawl || endpoint ? remainingMs / 2 : remainingMs))), signal) }] : []),
       ...(trawl ? [
         // The page answers what the API could not, except a shipment the recipient must verify.
         { id: 'trawl', recovers: (error: unknown) => !(error instanceof InputRequiredError),
@@ -887,6 +908,12 @@ export class FedExTracker {
             }
           } },
       ] : []),
+      // The edge refuses the service's routes in spells, while it lets a windowed Chrome on a residential address
+      // through. That Chrome reads last, and only with the time a read needs.
+      ...(endpoint ? [{ id: 'browser', recovers: (error: unknown) => answerableElsewhere(error)
+          && budgetMs - (performance.now() - lookupStarted) >= WORKER_BROWSER_MIN_MS,
+        run: ({ remainingMs, signal }: StepContext) => this.#browserResult(endpoint, number,
+          Math.max(1, Math.floor(Math.min(BROWSER_TIMEOUT_MS, remainingMs))), signal) }] : []),
     ]);
   }
 
@@ -931,12 +958,27 @@ export class FedExTracker {
         throw new TransportError('FedEx', `The retry service did not verify ${route} tracking connections`, { reason: `${route}_unverified` });
       }
     }
+    return this.#capturedResult(number, page.capturedResponses, page.html, 'TRAWL', route === 'default' ? observed : undefined);
+  }
+
+  /**
+   * The same page in a private windowed Chrome, on that Chrome's own address: the page makes the tracking call
+   * and the Chrome's network hands its reply back.
+   */
+  async #browserResult(endpoint: string, number: string, timeoutMs: number, signal: AbortSignal): Promise<CarrierResult> {
+    const read = await readInBrowser(endpoint, fedexTrackingUrl(number), TRACK_API, signal, timeoutMs);
+    return this.#capturedResult(number, read.replies, read.html, 'The browser');
+  }
+
+  /** The answer in the replies a browser captured from the page's tracking call, oldest first, else in what the page rendered. */
+  #capturedResult(number: string, captured: readonly TrackingReply[], html: string, source: 'TRAWL' | 'The browser',
+    observed?: (family: 'IPv4' | 'IPv6' | 'unknown') => void): CarrierResult {
     let captureError: Error | undefined;
     // Newest first: a later reply is the page's final answer.
-    const responses = page.capturedResponses.slice(-MAX_CAPTURED).reverse();
+    const responses = captured.slice(-MAX_CAPTURED).reverse();
     for (const [index, entry] of responses.entries()) {
       if (entry.url !== TRACK_API) continue;
-      if (route === 'default') {
+      if (observed) {
         const family = entry.headers['x-trawl-network-family'];
         observed(family === 'IPv4' || family === 'IPv6' ? family : 'unknown');
       }
@@ -998,11 +1040,11 @@ export class FedExTracker {
         break;
       }
     }
-    if (parseFedExTrackingHtml(page.html) === 'challenged') {
+    if (parseFedExTrackingHtml(html) === 'challenged') {
       throw new ChallengeError('FedEx', 'FedEx challenged the browser tracking session', { cause: captureError });
     }
     if (captureError) throw captureError;
-    throw new TransportError('FedEx', 'TRAWL did not capture the FedEx tracking response', { cause: captureError });
+    throw new TransportError('FedEx', `${source} did not capture the FedEx tracking response`, { cause: captureError });
   }
 
   #structuredResult(number: string, payload: unknown): CarrierResult {
@@ -1046,6 +1088,7 @@ export function fedexRetryTrial(env: Readonly<Record<string, string | undefined>
 
 export const adapter: AdapterFactory = (environment) => {
   const api = fedexApiCredentials(environment.env);
+  const browserEndpoint = environment.env.FEDEX_BROWSER_WS_ENDPOINT?.trim() || null;
   const tracker = new FedExTracker({
     fetcher: environment.fetcher,
     trawl: environment.trawl,
@@ -1055,13 +1098,14 @@ export const adapter: AdapterFactory = (environment) => {
     retryTrial: fedexRetryTrial(environment.env, environment.retryTrialStores?.['fedex-retry']),
     firstRoute: envChoice(environment.env, 'FEDEX_FIRST_ROUTE', ['default', 'datacenter'], 'default'),
     api,
+    browserEndpoint,
     recorder: environment.recorder,
   });
   return {
     id: 'fedex', recordsSteps: true, plannedScans: true,
-    // FedEx's own API when the deployment has keys for it, then the browser;
-    // universal recovery belongs to the caller.
-    steps: [...(api ? ['api'] : []), 'trawl'],
+    // FedEx's own API when the deployment has keys for it, then the browser service, then the
+    // private Chrome when the deployment has one; universal recovery belongs to the caller.
+    steps: [...(api ? ['api'] : []), 'trawl', ...(browserEndpoint ? ['browser'] : [])],
     track: (input, context) => tracker.fetch(input.number, context),
     recognizeWithBrowser: (number, context) => recognizeFromBrowserLookup(() => tracker.fetch(number, context)),
   };

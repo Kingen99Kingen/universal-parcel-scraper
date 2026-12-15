@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { StepRecorder } from '../../core/telemetry/index.js';
+import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { recognizeFromBrowserLookup, recognizeFromLookup } from '../../core/adapter/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { memoryRetryRouteTrialStore } from '../../core/transport/retryRouteTrial.js';
@@ -15,6 +15,9 @@ import {
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { FEDEX_CODE_STAGE, fedexScanStage, fedexStage, fedexStatus, statusMap } from './status.js';
+import { readInBrowser } from './browser.js';
+
+vi.mock('./browser.js', () => ({ readInBrowser: vi.fn() }));
 
 // 999999999999 and 999999999998 are made-up numbers in FedEx's published
 // format. No real shipment, recipient, signatory or session value appears in
@@ -28,6 +31,7 @@ const GROUND_ECONOMY_NUMBER = '61299999999900000010';
 const OTHER_GROUND_ECONOMY_NUMBER = '61299999999900000034';
 const TRACK_API = 'https://api.fedex.com/track/v2/shipments';
 const TRAWL_URL = 'http://trawl.internal:8191';
+const BROWSER = 'ws://browser.test/synthetic';
 const DELIVERED = JSON.parse(
   readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'),
 ) as Record<string, unknown>;
@@ -930,6 +934,67 @@ describe('FedEx lookup steps', () => {
     }));
     await expect(new FedExTracker({ trawl: new TrawlClient(TRAWL_URL) }).fetch(DELIVERED_NUMBER))
       .resolves.toMatchObject({ status: 'delivered' });
+  });
+
+  it('reads in the private Chrome what the browser service was refused or could not fetch', async () => {
+    const page = (capturedResponses: unknown[], html = '<body>Tracking app</body>') => Response.json({ tier: 3, statusCode: 200, html, capturedResponses });
+    const accepted = { replies: [{ url: TRACK_API, status: 200, headers: {}, body: JSON.stringify(deliveredFixture()), truncated: false, error: null }], html: '' };
+    const fetcher = vi.spyOn(globalThis, 'fetch');
+    const read = vi.mocked(readInBrowser).mockResolvedValue(accepted);
+    const tracker = (recorder?: StepRecorder) => new FedExTracker({ trawl: new TrawlClient(TRAWL_URL), browserEndpoint: ` ${BROWSER} `, recorder });
+    // Both of the service's reads refused: the Chrome reads the same page and its reply is parsed by the same rules.
+    fetcher.mockImplementation(async () => page([{ url: TRACK_API, status: 403, body: null }]));
+    const { recorder, records } = stepRecorder();
+    await expect(tracker(recorder).fetch(DELIVERED_NUMBER)).resolves.toMatchObject({ status: 'delivered',
+      tracking_source: 'structured-web-response', tracking_url: fedexTrackingUrl(DELIVERED_NUMBER) });
+    expect(records).toEqual(['trawl:challenge', 'trawl:challenge', 'browser:ok', 'lookup:browser:ok']);
+    expect(read).toHaveBeenCalledWith(BROWSER, fedexTrackingUrl(DELIVERED_NUMBER), TRACK_API, expect.any(AbortSignal), 45_000);
+    // A challenged page gets no second read from the service, and the Chrome follows it too, as it does a
+    // service that fails or a rate limit on the service's address.
+    for (const reply of [() => page([], '<html><body><h1>Access Denied</h1></body>'), () => page([{ url: TRACK_API, status: 429, body: null }]),
+      () => new Response('down', { status: 502 })]) {
+      fetcher.mockReset().mockImplementation(async () => reply());
+      read.mockClear();
+      await expect(tracker().fetch(DELIVERED_NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+      expect(read).toHaveBeenCalledOnce();
+    }
+    // A reply FedEx gave reads the same from anywhere, and a read needs its time: neither reaches the Chrome.
+    read.mockClear();
+    fetcher.mockReset().mockImplementation(async () => page([{ url: TRACK_API, status: 200, body: 'not json' }]));
+    await expect(tracker().fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ name: 'SchemaError' });
+    fetcher.mockReset().mockImplementation(async () => page([{ url: TRACK_API, status: 200,
+      body: JSON.stringify({ output: { packages: [], errorList: [{ code: 'TRACKING.AUTHORIZATION.ERROR' }] } }) }]));
+    await expect(tracker().fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ name: 'InputRequiredError' });
+    fetcher.mockReset().mockImplementation(async () => page([], '<html><body><h1>Access Denied</h1></body>'));
+    await expect(tracker().fetch(DELIVERED_NUMBER, { budgetMs: 14_000 })).rejects.toMatchObject({ name: 'ChallengeError' });
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('reads through the private Chrome alone, and keeps what its page was refused a challenge', async () => {
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('must not fetch'));
+    const read = vi.mocked(readInBrowser);
+    const reply = (status: number, extra: Record<string, unknown> = {}) => ({ url: TRACK_API, status, headers: {}, body: null, truncated: false, error: null, ...extra });
+    const { recorder, records } = stepRecorder();
+    const tracker = new FedExTracker({ trawl: null, browserEndpoint: BROWSER, recorder });
+    read.mockResolvedValueOnce({ replies: [reply(200, { body: JSON.stringify(inTransitFixture()) })], html: '' });
+    await expect(tracker.fetch(IN_TRANSIT_NUMBER)).resolves.toMatchObject({ status: 'out_for_delivery' });
+    expect(records).toEqual(['browser:ok', 'lookup:browser:ok']);
+    for (const [given, expected] of [
+      [{ replies: [reply(200, { body: JSON.stringify(deliveredFixture()) }), reply(403)], html: '' }, { name: 'ChallengeError', reason: 'api_denied', status: 403 }],
+      [{ replies: [reply(429, { headers: { 'retry-after': '7' } })], html: '' }, { name: 'RateLimitedError', retryAfterMs: 7_000 }],
+      [{ replies: [reply(0, { error: 'fedex-tracking-request-failed' })], html: '' }, { name: 'TransportError', message: 'FedEx tracking request did not complete' }],
+      [{ replies: [reply(200, { truncated: true, error: 'tracking response could not be read' })], html: '' }, { name: 'SchemaError' }],
+      [{ replies: [], html: '<body><h1>System Down</h1></body>' }, { name: 'ChallengeError', message: 'FedEx challenged the browser tracking session' }],
+      [{ replies: [], html: '<body>Tracking app</body>' }, { name: 'TransportError', message: 'The browser did not capture the FedEx tracking response' }],
+    ] as const) {
+      read.mockResolvedValueOnce(given as never);
+      await expect(tracker.fetch(DELIVERED_NUMBER)).rejects.toMatchObject(expected);
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+    // The deployment's endpoint adds the step after the service's.
+    const environment = { trawl: new TrawlClient(TRAWL_URL), browserExecutablePath: null, fetcher: globalThis.fetch, recorder: NOOP_RECORDER, userAgent: 'synthetic' };
+    expect(adapter({ ...environment, env: { FEDEX_BROWSER_WS_ENDPOINT: BROWSER } }).steps).toEqual(['trawl', 'browser']);
+    expect(adapter({ ...environment, env: { FEDEX_BROWSER_WS_ENDPOINT: ' ' } }).steps).toEqual(['trawl']);
   });
 
   it('uses a residential service only for the eligible retry, preserving proof and byte telemetry', async () => {

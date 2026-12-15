@@ -80,6 +80,32 @@ describe('private remote browser', () => {
     const next = { close: vi.fn(async () => {}) }; vi.mocked(chromium.connect).mockResolvedValueOnce(next as never);
     await expect(withRemoteBrowser(remote, async () => 'served')).resolves.toBe('served');
   });
+
+  it('takes turns with every other browser, unless the service asks for turns of its own', async () => {
+    vi.mocked(chromium.connect).mockImplementation(async () => ({ close: vi.fn(async () => {}) }) as never);
+    let free!: () => void;
+    const held = withRemoteBrowser(remote, () => new Promise<string>((resolve) => { free = () => resolve('held'); }));
+    await vi.waitFor(() => expect(free).toBeTypeOf('function'));
+    const shared = vi.fn(async () => 'shared');
+    const waiting = withRemoteBrowser({ ...remote, endpoint: 'ws://other.invalid/PRIVATE' }, shared);
+    const own = { ...remote, endpoint: 'ws://busy.invalid/PRIVATE', ownTurns: true };
+    // The busy service's lookups pass the one holding the shared turn, and wait for each other.
+    let open = 0;
+    const order: string[] = [];
+    const lookup = (name: string) => withRemoteBrowser(own, async () => {
+      expect(++open).toBe(1);
+      await turn();
+      open--;
+      order.push(name);
+      return name;
+    });
+    await expect(Promise.all([lookup('first'), lookup('second')])).resolves.toEqual(['first', 'second']);
+    expect(order).toEqual(['first', 'second']);
+    expect(shared).not.toHaveBeenCalled();
+    free();
+    await expect(held).resolves.toBe('held');
+    await expect(waiting).resolves.toBe('shared');
+  });
 });
 
 describe('shared local browser', () => {

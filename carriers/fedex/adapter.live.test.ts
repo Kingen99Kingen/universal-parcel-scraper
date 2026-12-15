@@ -62,6 +62,15 @@ describe('FedEx live tracking', () => {
     },
   );
 
+  it.runIf(Boolean(LIVE_TRACKING_NUMBER && process.env.FEDEX_BROWSER_WS_ENDPOINT?.trim()))(
+    'normalizes a caller-supplied real shipment through the private Chrome without retaining private response fields',
+    async () => {
+      const result = await new FedExTracker({ trawl: null, browserEndpoint: process.env.FEDEX_BROWSER_WS_ENDPOINT }).fetch(LIVE_TRACKING_NUMBER);
+      expect(result.tracking_source).toBe('structured-web-response');
+      expectProjected(result);
+    },
+  );
+
   it.runIf(Boolean(LIVE_TRACKING_NUMBER && API))(
     'normalizes a caller-supplied real shipment through the official API without retaining private response fields',
     async () => {
