@@ -55,8 +55,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['104', 'out_for_delivery'], // PROCESSO DE ENTREGA: with the driver.
   ['1', 'delivered'],
   // Deliveries that did not happen: the recipient was out, unknown or moved,
-  // the address was incomplete or unreachable, or the parcel was refused.
+  // the address was incomplete, unreachable or off the driver's route (37,
+  // FORA DE ROTA, after PROCESSO DE ENTREGA), or the parcel was refused.
   ['6', 'failed_attempt'],
+  ['37', 'failed_attempt'],
   ['8', 'failed_attempt'],
   ['9', 'failed_attempt'],
   ['11', 'failed_attempt'],

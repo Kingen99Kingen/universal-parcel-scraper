@@ -28,6 +28,7 @@
     {"code": "34", "wording": "DEVOLVIDO PELOS CORREIOS", "language": "pt", "stage": "exception", "confirmedBy": "bundle", "note": "Correios gave the parcel back to Total Express."},
     {"code": "35", "wording": "EXTRAVIO / ROUBO - TRANSPORTADORAS", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "36", "wording": "EXTRAVIO / ROUBO - ECT", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
+    {"code": "37", "wording": "FORA DE ROTA", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The driver's round, days after PROCESSO DE ENTREGA, ended without a delivery because the address is off the route: a delivery that did not happen, like NÃO VISITADO."},
     {"code": "38", "wording": "REDESPACHADO CORREIO", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "note": "Followed by the Correios number the parcel continues under, which the reply also gives on its own."},
     {"code": "39", "wording": "DESTINATARIO MUDOU-SE", "language": "pt", "stage": "failed_attempt", "confirmedBy": "bundle"},
     {"code": "40", "wording": "CANCELADO PELO DESTINATARIO", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},

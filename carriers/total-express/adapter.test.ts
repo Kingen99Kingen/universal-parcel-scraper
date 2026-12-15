@@ -125,6 +125,8 @@ describe('Total Express HTTP adapter', () => {
       milestones[2]!.listaStatus.unshift({ ...milestones[2]!.listaStatus[0]!, statid, statusDescricao, hora: '09:00:00' });
     }), IN_TRANSIT);
     expect(latest(21, 'CLIENTE AUSENTE/ ESTABELECIMENTO FECHADO')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    // A round that ended without a delivery because the address is off the driver's route.
+    expect(latest(37, 'FORA DE ROTA')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
     expect(latest(71, 'DEVOLUÇÃO EM ANDAMENTO PARA O REMETENTE')).toMatchObject({ current_stage: 'returned', expected_delivery: null });
     expect(latest(142, 'EXTRAVIO')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     // Bookkeeping moves nothing: the newest scan with a stage decides.
