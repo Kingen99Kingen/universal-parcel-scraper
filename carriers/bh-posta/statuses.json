@@ -123,6 +123,14 @@
       "stage": "delivered",
       "language": "bs",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Uručenje pošiljke",
+      "stage": "delivered",
+      "language": "bs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The item handed over to its recipient. Seen as the destination post's delivery of an item sent abroad, at the office it names, after that post's import and customs steps."
     }
   ]
 }

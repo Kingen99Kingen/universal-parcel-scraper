@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { BhPostaTracker } from './adapter.js';
 import { bhPostaFormFields, normalizeBhPostaNumber, parseBhPosta } from './parser.js';
+import { statusMap } from './status.js';
 
 const NUMBER = 'ZZ000000014BA', OTHER = 'ZZ000000028BA';
 const fields = '<input type="hidden" name="__VIEWSTATE" value="synthetic+state/"><input type="hidden" name="__VIEWSTATEGENERATOR" value="ABCDEF12"><input type="hidden" name="__EVENTVALIDATION" value="synthetic-validation">';
@@ -36,6 +38,12 @@ describe('BH Pošta guest tracking', () => {
     expect(result.events!.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery', 'accepted']);
     expect(result.events!.every(e => e.local_time && !e.time)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
+  });
+
+  it("reads the destination post's delivery of an item sent abroad as delivered", () => {
+    const html = fixture().replace('Pošiljka uručena', 'Uručenje pošiljke');
+    expect(parseBhPosta(html, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(statusMap.stage(null, normalizeStatusWording('Uručenje pošiljke'))).toBe('delivered');
   });
 
   it('requires the whole number independently in both input and table heading', () => {
