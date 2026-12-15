@@ -16,6 +16,7 @@
     {"code": "OD", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15"},
     {"code": "DEX03-1", "wording": "Attempted Delivery - Consignee No Response", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15"},
     {"code": "DEX03-2", "wording": "Attempted Delivery - Consignee Mobile Off", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-14"},
+    {"code": "DEX03-16", "wording": "Attempted Delivery - Consignee Address Is Incorrect", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The round's attempt that found the address wrong, hours after Out for Delivery, like the other DEX03 attempts."},
     {"code": "VEX03-2", "wording": "Call attempt - Consignee mobile off", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The courier's call, which the recipient's phone did not take, written at the same minute as the missed delivery (DEX03-2)."},
     {"code": "DL", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15", "note": "SMSA writes it as \"Delivered, Signed by:\" followed by the signer's text, which the adapter drops."},
     {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of SMSA's former English tracker."},

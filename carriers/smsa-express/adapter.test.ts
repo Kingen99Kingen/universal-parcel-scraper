@@ -427,6 +427,7 @@ describe('SMSA Express status vocabulary', () => {
     }
     expect(smsaScanStage('  OUT  FOR DELIVERY ')).toBe('out_for_delivery');
     expect(smsaStage('Shipment Picked up from the shipper')).toEqual({ stage: 'accepted', source: 'carrier_map' });
+    expect(smsaStage('Attempted Delivery - Consignee Address Is Incorrect')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     expect(smsaStage('Synthetic Notice')).toBeNull();
     for (const wording of ['constructor', 'Delivered, Signed by:', 'Out for Delivery today']) {
       expect(smsaScanStage(wording), wording).toBeUndefined();

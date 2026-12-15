@@ -32,6 +32,7 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['out for delivery', 'out_for_delivery'],
   ['attempted delivery - consignee no response', 'failed_attempt'],
   ['attempted delivery - consignee mobile off', 'failed_attempt'],
+  ['attempted delivery - consignee address is incorrect', 'failed_attempt'],
   // The courier's call before the doorstep, which the recipient's phone did not take: written with the missed delivery.
   ['call attempt - consignee mobile off', 'failed_attempt'],
   ['delivered', 'delivered'],
