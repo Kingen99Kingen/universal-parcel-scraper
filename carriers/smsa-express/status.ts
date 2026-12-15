@@ -17,6 +17,8 @@ export function smsaKey(wording: string): string {
 const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['shipment picked up from the shipper', 'accepted'],
   ['picked up', 'accepted'],
+  // SMSA collecting the parcel from one of its retail centres after the pickup, before the origin facility.
+  ['collected from retail', 'accepted'],
   ['shipment departed smsa origin facility', 'in_transit'],
   ['shipment received at smsa sorting facility', 'in_transit'],
   ['shipment departed smsa sorting facility', 'in_transit'],
