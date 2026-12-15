@@ -524,6 +524,12 @@ describe('HuaHan status map', () => {
         .toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'CB', description: 'Out for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    // iMile's receipt in a city in China after HuaHan's departure, under IA, is a hand-over on the way, not the acceptance;
+    // its departure follows without a code.
+    for (const [code, description] of [['IA', 'Your order has been received at 【Sample City】.'], [null, 'Your order has been shipped from 【Sample City】.']] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(huahanStage(code ?? '', description), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
   });
 
   it('reads USPS\'s relayed facility scans by their words, even under its last-step codes', () => {

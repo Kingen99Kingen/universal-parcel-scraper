@@ -247,6 +247,11 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^shipped, 【[^【】]{1,80}】arrival【[^【】]{1,80}】$/, 'in_transit'],
   [/^shipped, 【[^【】]{1,80}】departed【[^【】]{1,80}】shipped for【[^【】]{1,80}】$/, 'in_transit'],
   [/^delivery, (?:【[^【】]{1,80}】){1,2}j&t courier \S.{0,80}? delivering\s*[，,]/, 'out_for_delivery'],
+  // iMile's rows on the line it carries from China, with the city in 【】: its receipt there, under IA a day after HuaHan's
+  // departure from its origin facility, a hand-over on the way as the export carrier's receipt is, and its departure,
+  // without a code.
+  [/^your order has been received at 【[^【】]{1,80}】\.?$/, 'in_transit'],
+  [/^your order has been shipped from 【[^【】]{1,80}】\.?$/, 'in_transit'],
 ];
 
 const GAPS = [{
