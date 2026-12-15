@@ -214,5 +214,9 @@ describe('Jieyi Tongda tracking adapter', () => {
     // The line's record of the parcel's data, in Chinese after the centre's receipt, is a notice too.
     expect(statusMapAnswer({ carrier: 'jytd', providerCode: '', description: '货物电子信息已经收到' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'jytd', providerCode: '', description: 'Cargo handed over to the airline' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // Poste Italiane's first scan on the line into Italy comes after the hand-over to it: transit, not an acceptance.
+    for (const description of ['First parcel scan along Poste Italiane’s logistic network', 'In transit along Poste Italiane’s logistic network']) {
+      expect(statusMapAnswer({ carrier: 'jytd', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 });

@@ -33,6 +33,8 @@
     {"wording": "Arrived at customs clearance warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs warehouse taking the parcel in for its import clearance, hours after the landing; the clearance's completion follows."},
     {"wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "In transit to final service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "On its way to the courier that delivers, after the import clearance."},
-    {"wording": "Delivery to final service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the courier that delivers: a move, not out for delivery."}
+    {"wording": "Delivery to final service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the courier that delivers: a move, not out for delivery."},
+    {"wording": "First parcel scan along Poste Italiane’s logistic network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Poste Italiane's first scan on the line into Italy, days after the hand-over to the courier that delivers: the parcel is already on its way, not accepted again."},
+    {"wording": "In transit along Poste Italiane’s logistic network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Poste Italiane moving the parcel towards the office that delivers it, after its first scan."}
   ]
 }
