@@ -1393,6 +1393,7 @@
     {"wording": "Arrived at Pickup Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Delegación de tránsito", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "CTT Express's transit branch, relayed for a parcel it delivers, at the minute of CTT Express's own \"Enviado\"."},
     {"wording": "En Transito Internacional", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "Relayed from CTT Express, delivering in Spain: its international leg, before its transit branch."},
+    {"wording": "Recepción provisional", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Relayed from CTT Express: its provisional receipt, hours after the hand-over to the local carrier and days before its transit branch. A hand-over on the way, not the parcel's acceptance."},
     {"wording": "Delegación destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Relayed from CTT Express: its destination branch, after its transit branch."},
     {"wording": "En reparto", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Relayed from CTT Express: its round, hours before the delivery."},
     {"wording": "Delivery attempted, not delivered", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "A last mile's attempt that did not deliver, followed by its next round and the delivery."},
@@ -1471,6 +1472,7 @@
     {"wording": "Parcel processed at the depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri's depot."},
     {"wording": "This parcel is on its way to the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Evri sending the parcel to the courier that delivers it, before the round."},
     {"wording": "In Transit, Arriving On Time", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status between its facilities."},
-    {"wording": "International connecting flight departure delay", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The connecting flight's departure delayed, days after the international flight left the origin: the parcel is still on its way."}
+    {"wording": "International connecting flight departure delay", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The connecting flight's departure delayed, days after the international flight left the origin: the parcel is still on its way."},
+    {"wording": "Origin Scan", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "OnTrac's first scan in the United States, the day after the hand-over to the local carrier: its origin, not the parcel's acceptance."}
   ]
 }

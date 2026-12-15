@@ -47,6 +47,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Delivered to local carrier', { status: 'in_transit', stage: 'in_transit' }],
   // That carrier's first hub after the hand-over, in its words: its origin, not China's.
   ['Arrived at Origin Hub', { status: 'in_transit', stage: 'in_transit' }],
+  // OnTrac's first scan in the United States after that hand-over, relayed under its own wording: its origin, not the
+  // parcel's acceptance.
+  ['Origin Scan', { status: 'in_transit', stage: 'in_transit' }],
   // SwiftX, the carrier that takes over in the United States, sending the parcel on from its hub to the delivery warehouse,
   // and that warehouse receiving it.
   ['Departed Destination Hub', { status: 'in_transit', stage: 'in_transit' }],
@@ -253,6 +256,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // CTT Express's rows, relayed for a parcel it delivers: its international leg, its transit branch, the destination
   // branch and its round.
   ['En Transito Internacional', { status: 'in_transit', stage: 'in_transit' }],
+  // Its provisional receipt, hours after the hand-over to it: the parcel on the way, not its acceptance.
+  ['Recepción provisional', { status: 'in_transit', stage: 'in_transit' }],
   ['Delegación de tránsito', { status: 'in_transit', stage: 'in_transit' }],
   ['Delegación destino', { status: 'in_transit', stage: 'in_transit' }],
   ['En reparto', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
