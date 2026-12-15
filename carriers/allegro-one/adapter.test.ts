@@ -99,6 +99,22 @@ describe('Allegro One HTTP adapter', () => {
     expect(policy?.matches?.(polish, { ...english, description: 'Time for pick-up has been extended' })).toBe(false);
   });
 
+  it('reads a refusal with the reason the tracker adds after it as the refusal, in Polish as in English', () => {
+    const english = 'Recipient has refused to accept the parcel — Not my parcel';
+    const polish = 'Odbiorca odmówił przyjęcia - Nie moja przesyłka';
+    for (const wording of [english, polish, 'Recipient has refused to accept the parcel', 'Odbiorca odmówił przyjęcia']) {
+      expect(allegroOneStage(wording), wording).toBe('failed_attempt');
+    }
+    expect(allegroOneStage('Recipient has refused to accept the delivery date')).toBeUndefined();
+    const payload = fixture('ready');
+    payload.status.unshift({ eventTimestamp: '2026-10-09T10:40:18Z', description: polish });
+    expect(parseAllegroOne(payload, READY)).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
+    const policy = sameInstantIdentityPolicy('allegro-one', { supportsScanMatching: true });
+    const scan = { stage: 'failed_attempt', description: english, location: '', providerCode: '' };
+    expect(policy?.matches?.({ ...scan, description: polish }, scan)).toBe(true);
+    expect(policy?.matches?.({ ...scan, description: 'Odbiorca odmówił przyjęcia - Inny powód' }, scan)).toBe(false);
+  });
+
   it('reads a delivered parcel newest first and drops a repeated scan', () => {
     const result = parseAllegroOne(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

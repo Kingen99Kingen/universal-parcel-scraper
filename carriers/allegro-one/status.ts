@@ -48,7 +48,8 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'No space in the parcel locker': 'failed_attempt',
   // The courier could not leave the parcel at the chosen point and takes it back.
   'Destination pick-up point is not available': 'failed_attempt',
-  // The recipient turned the parcel away at the door; the parcel seen with it was delivered later.
+  // The recipient turned the parcel away, at the door or at the point where it waited; a parcel turned away at
+  // the door was delivered later. The tracker can add the reason after a dash: the same scan.
   'Recipient has refused to accept': 'failed_attempt',
   // "Awizo": nobody took the parcel at the door and a notice was left.
   Notice: 'failed_attempt',
@@ -79,7 +80,7 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
 /**
  * The tracker's Polish wordings, as it gives them for `pl-PL`, with the English
  * it gives the same scans for `en-US`. Each scan is staged by its English. The
- * Polish of "Recipient has refused to accept" has not been seen.
+ * Polish of "Recipient has refused to accept" has been seen only with a reason.
  */
 export const ALLEGRO_ONE_POLISH: Readonly<Record<string, string>> = {
   'Przesyłka została przygotowana przez nadawcę': 'Parcel has been prepared by the sender',
@@ -129,17 +130,35 @@ export const ALLEGRO_ONE_POLISH_ONLY: Readonly<Record<string, Stage>> = {
   'Nieudana próba doręczenia': 'failed_attempt',
 };
 
+/**
+ * The reasons the tracker adds after a refusal, in Polish with their English: "Odbiorca odmówił
+ * przyjęcia - Nie moja przesyłka" for `pl-PL` is "Recipient has refused to accept the parcel — Not my
+ * parcel" for `en-US`.
+ */
+export const ALLEGRO_ONE_REFUSAL_REASONS: Readonly<Record<string, string>> = {
+  'Nie moja przesyłka': 'Not my parcel',
+};
+
 // Both by `normalizeStatusWording` form.
 const ENGLISH = new Map(Object.entries(ALLEGRO_ONE_POLISH).map(([polish, english]) => [normalizeStatusWording(polish), normalizeStatusWording(english)]));
 const SCANS = new Map([...Object.entries(ALLEGRO_ONE_SCANS), ...Object.entries(ALLEGRO_ONE_POLISH_ONLY)]
   .map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
+const REASONS = new Map(Object.entries(ALLEGRO_ONE_REFUSAL_REASONS).map(([polish, english]) => [normalizeStatusWording(polish), normalizeStatusWording(english)]));
 const PICK_UP_EXPIRED = normalizeStatusWording('Time for parcel pick-up has expired');
 const NOT_DELIVERED = normalizeStatusWording('Parcel has not been delivered and has returned to the delivery center');
+const REFUSED = normalizeStatusWording('Recipient has refused to accept');
+// A refusal, in English or Polish, with or without the reason the tracker adds after a dash.
+const REFUSAL = /^(?:recipient has refused to accept(?: the parcel)?|(odbiorca odmówił przyjęcia))(?: ?[-–—] ?(\S.*))?$/u;
 
 /** The English the tracker gives a scan it words in Polish, both in `normalizeStatusWording` form. */
 export function allegroOneEnglish(wording: string): string | undefined {
-  return ENGLISH.get(wording);
+  const refusal = REFUSAL.exec(wording);
+  const reason = refusal?.[1] && refusal[2] ? REASONS.get(refusal[2]) : undefined;
+  return reason ? `recipient has refused to accept the parcel — ${reason}` : ENGLISH.get(wording);
 }
+
+/** The scan a wording in `normalizeStatusWording` form names, as the key of `SCANS`. */
+const scan = (wording: string) => REFUSAL.test(wording) ? REFUSED : ENGLISH.get(wording) ?? wording;
 
 /** A wording's English, in `normalizeStatusWording` form. */
 const english = (wording: string) => {
@@ -149,7 +168,7 @@ const english = (wording: string) => {
 
 /** The stage a scan's wording, English or Polish, gives it, if any. */
 export function allegroOneStage(wording: string): Stage | undefined {
-  return SCANS.get(english(wording));
+  return SCANS.get(scan(normalizeStatusWording(wording)));
 }
 
 /** Whether a scan says the recipient's time to collect the parcel at its point ran out. */
@@ -164,6 +183,6 @@ export function allegroOneNotDelivered(wording: string): boolean {
 
 /** The tracker's scans carry a wording and no status code. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => code ? undefined : SCANS.get(ENGLISH.get(wording) ?? wording),
+  stage: (code, wording) => code ? undefined : SCANS.get(scan(wording)),
   gaps: [],
 };
