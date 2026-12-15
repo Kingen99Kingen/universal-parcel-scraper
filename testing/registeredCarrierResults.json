@@ -630,33 +630,38 @@
       "status": "delivered",
       "current_stage": "delivered",
       "last_status_text": "配達完了",
-      "last_update": null,
+      "last_update": "2026-01-01T09:48:00Z",
       "service_name": "宅急便",
       "timezone": "Asia/Tokyo",
       "events": [
         {
           "description": "配達完了",
-          "provider_time_text": "01月01日 18:48",
+          "provider_time_text": "2026年01月01日 18:48",
           "location": "Example delivery office",
-          "stage": "delivered"
+          "stage": "delivered",
+          "time": "2026-01-01T09:48:00Z"
         },
         {
           "description": "依頼受付（再配達）",
-          "provider_time_text": "01月01日 14:44"
+          "provider_time_text": "01月01日 14:44",
+          "time": "2026-01-01T05:44:00Z"
         },
         {
           "description": "発送済み",
           "provider_time_text": "12月31日 17:00",
           "location": "Example origin office",
-          "stage": "in_transit"
+          "stage": "in_transit",
+          "time": "2025-12-31T08:00:00Z"
         },
         {
           "description": "荷物受付",
           "provider_time_text": "12月31日 16:43",
           "location": "Example origin office",
-          "stage": "accepted"
+          "stage": "accepted",
+          "time": "2025-12-31T07:43:00Z"
         }
-      ]
+      ],
+      "delivered_at": "2026-01-01T09:48:00Z"
     }
   },
   "yanwen/delivered.html/": {

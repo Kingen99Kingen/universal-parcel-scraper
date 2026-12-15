@@ -10,36 +10,54 @@ const NUMBER = '123456789012';
 const fixture = () => readFileSync(new URL('./fixtures/delivered.html', import.meta.url), 'utf8');
 
 describe('Yamato parser', () => {
-  it('retains current state and yearless history without making up timestamps', () => {
-    const result = normalizeCarrierResult(parse(fixture(), NUMBER));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, timezone: 'Asia/Tokyo', service_name: '宅急便' });
-    expect(result.delivered_at).toBeUndefined();
+  // Read on 2 January 2026 in Japan, after the fixture's New Year crossing.
+  const READ = Date.parse('2026-01-02T03:00:00Z');
+
+  it('reads yearless scan dates in the latest year up to the read, keeping a New Year crossing in order', () => {
+    const result = normalizeCarrierResult(parse(fixture(), NUMBER, READ));
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-01T09:48:00Z',
+      delivered_at: '2026-01-01T09:48:00Z', timezone: 'Asia/Tokyo', service_name: '宅急便' });
     expect(result.events).toHaveLength(4);
-    expect(result.events?.[0]).toEqual({ description: '配達完了', stage: 'delivered', location: 'Example delivery office', provider_time_text: '01月01日 18:48' });
-    expect(result.events?.at(-1)).toMatchObject({ description: '荷物受付', stage: 'accepted', provider_time_text: '12月31日 16:43' });
-    expect(result.events?.every((event) => event.time === undefined)).toBe(true);
+    expect(result.events?.[0]).toEqual({ description: '配達完了', stage: 'delivered', location: 'Example delivery office',
+      provider_time_text: '01月01日 18:48', time: '2026-01-01T09:48:00Z' });
+    expect(result.events?.at(-1)).toMatchObject({ description: '荷物受付', stage: 'accepted', provider_time_text: '12月31日 16:43',
+      time: '2025-12-31T07:43:00Z' });
+    expect(result.events?.map((event) => event.time)).toEqual(['2026-01-01T09:48:00Z', '2026-01-01T05:44:00Z',
+      '2025-12-31T08:00:00Z', '2025-12-31T07:43:00Z']);
     expect(result.expected_delivery).toBeUndefined();
     expect(result.events?.[1]).not.toHaveProperty('stage');
+    // Read later in the year, the newest scan stays in the year before the read.
+    expect(parse(fixture(), NUMBER, Date.parse('2026-12-15T10:42:00Z')).events?.at(-1)?.time).toBe('2025-12-31T07:43:00Z');
+    // Read on New Year's Eve in Japan, a scan dated the next day is no later than the day after the read.
+    expect(parse(fixture(), NUMBER, Date.parse('2025-12-31T14:00:00Z')).last_update).toBe('2026-01-01T09:48:00Z');
   });
 
-  it('normalizes an explicitly supplied year in Japan without borrowing it for other rows', () => {
+  it('keeps two rows a few minutes out of order in one year', () => {
     const $ = load(fixture());
-    $('.tracking-invoice-block-detail li').last().find('.date').text('2026年01月01日 18:48');
-    const result = parse($.html(), NUMBER);
-    expect(result.last_update).toBe('2026-01-01T09:48:00Z');
-    expect(result.delivered_at).toBe('2026-01-01T09:48:00Z');
-    expect(result.events?.slice(1).every((event) => event.time === undefined)).toBe(true);
+    $('.tracking-invoice-block-detail li').eq(2).find('.date').text('01月01日 18:50');
+    expect(parse($.html(), NUMBER, READ).events?.slice(0, 2).map((event) => event.time))
+      .toEqual(['2026-01-01T09:48:00Z', '2026-01-01T09:50:00Z']);
+  });
+
+  it('normalizes an explicitly supplied year in Japan and reads the rows before it back from it', () => {
+    const $ = load(fixture());
+    $('.tracking-invoice-block-detail li').last().find('.date').text('2024年01月01日 18:48');
+    const result = parse($.html(), NUMBER, READ);
+    expect(result.last_update).toBe('2024-01-01T09:48:00Z');
+    expect(result.delivered_at).toBe('2024-01-01T09:48:00Z');
+    expect(result.events?.at(-1)?.time).toBe('2023-12-31T07:43:00Z');
   });
 
   it('reads a shipper instruction dated by its day alone', () => {
     const $ = load(fixture());
     $('.tracking-invoice-block-detail > ol').prepend('<li><div class="item">出荷指示</div><div class="date">12月31日</div><div class="name">Example shop</div></li>');
-    const result = parse($.html(), NUMBER);
+    const result = parse($.html(), NUMBER, READ);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(result.events?.at(-1)).toEqual({ description: '出荷指示', stage: 'registered', location: 'Example shop', provider_time_text: '12月31日' });
-    $('.tracking-invoice-block-detail li').first().find('.date').text('2025年12月31日');
-    expect(parse($.html(), NUMBER).events?.at(-1)).toMatchObject({ local_time: '2025-12-31', provider_time_text: '2025年12月31日' });
-    expect(parse($.html(), NUMBER).events?.at(-1)).not.toHaveProperty('time');
+    expect(result.events?.at(-1)).toEqual({ description: '出荷指示', stage: 'registered', location: 'Example shop',
+      provider_time_text: '12月31日', local_time: '2025-12-31' });
+    $('.tracking-invoice-block-detail li').first().find('.date').text('2025年12月30日');
+    expect(parse($.html(), NUMBER, READ).events?.at(-1)).toMatchObject({ local_time: '2025-12-30', provider_time_text: '2025年12月30日' });
+    expect(parse($.html(), NUMBER, READ).events?.at(-1)).not.toHaveProperty('time');
   });
 
   it.each(['02月30日 10:00', '13月01日 10:00', '01月01日 25:00', '2025年02月29日 10:00', '02月30日', '12月31日 10', 'unknown'])('rejects invalid date %s', (date) => {
@@ -108,14 +126,14 @@ describe('Yamato parser', () => {
     expect(result.delivered_at).toBeUndefined();
   });
 
-  it('does not borrow an older dated scan for a yearless current return', () => {
+  it('dates a yearless current return from the read, not from an older dated scan', () => {
     const $ = load(fixture());
-    $('.tracking-invoice-block-detail li').first().find('.date').text('2025年12月31日 16:43');
+    $('.tracking-invoice-block-detail li').first().find('.date').text('2024年12月31日 16:43');
     $('.tracking-invoice-block-detail li').eq(2).find('.item').text('返品');
-    const result = parse($.html(), NUMBER);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: null });
-    expect(result.events?.at(-1)?.time).toBe('2025-12-31T07:43:00Z');
-    expect(result.events?.[0]!.time).toBeUndefined();
+    const result = parse($.html(), NUMBER, READ);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: '2026-01-01T09:48:00Z' });
+    expect(result.events?.[1]).toMatchObject({ stage: 'returned', time: '2026-01-01T05:44:00Z' });
+    expect(result.events?.at(-1)?.time).toBe('2024-12-31T07:43:00Z');
   });
 
   it.each(['wrong', 'duplicate', 'missing', 'input-only'])('rejects %s detail identity', (mode) => {
@@ -220,7 +238,7 @@ describe('Yamato retrieval', () => {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response($.html()));
       return { fetcher, instance: adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }) };
     };
-    await expect(answering().instance.recognize!(NUMBER)).resolves.toMatchObject({ known: true, lastActivityAt: null });
+    await expect(answering().instance.recognize!(NUMBER)).resolves.toMatchObject({ known: true, lastActivityAt: expect.stringMatching(/-01-01T09:48:00(?:\.000)?Z$/) });
     await expect(answering('伝票番号未登録', false).instance.recognize!(NUMBER)).resolves.toEqual({ known: false });
     await expect(answering('問い合わせ対象外', false).instance.recognize!(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
     const { fetcher, instance } = answering();

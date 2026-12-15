@@ -23,22 +23,42 @@ export function normalizeYamatoNumber(raw: string): string {
   return number;
 }
 
-function eventDate(raw: string): Pick<CarrierEvent, 'time' | 'local_time'> & { provider_time_text: string } {
+interface ScanDate { raw: string; year?: number; month: number; day: number; hour?: number; minute?: number }
+
+function scanDate(raw: string): ScanDate {
   // A shipper's instruction (出荷指示) is dated by its day alone.
   const match = /^(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日(?: (\d{2}):(\d{2}))?$/.exec(raw);
   if (!match) throw new SchemaError(PROVIDER, 'Yamato returned an invalid event date');
   const [, year, month, day, hour, minute] = match;
-  // A leap year validates month/day even when the carrier leaves the year out.
-  // It is never used as an event year or as a freshness watermark.
-  const date = firstOccurrence(DateTime.fromObject({ year: year ? Number(year) : 2000,
-    month: Number(month), day: Number(day), hour: Number(hour ?? 0), minute: Number(minute ?? 0) }, { zone: ZONE }));
-  if (!date.isValid) throw new SchemaError(PROVIDER, 'Yamato returned an invalid event date');
-  if (!year) return { provider_time_text: raw };
-  return { provider_time_text: raw,
-    ...(hour ? { time: date.toUTC().toISO({ suppressMilliseconds: true }) } : { local_time: date.toISODate() }) };
+  const date = { raw, ...(year ? { year: Number(year) } : {}), month: Number(month), day: Number(day),
+    ...(hour ? { hour: Number(hour), minute: Number(minute) } : {}) };
+  // A leap year validates month/day when the carrier leaves the year out.
+  if (!wall(date, date.year ?? 2000).isValid) throw new SchemaError(PROVIDER, 'Yamato returned an invalid event date');
+  return date;
 }
 
-export function parse(html: string, trackingNumber: string): CarrierResult {
+function wall(date: ScanDate, year: number): DateTime {
+  return firstOccurrence(DateTime.fromObject({ year, month: date.month, day: date.day, hour: date.hour ?? 0,
+    minute: date.minute ?? 0 }, { zone: ZONE }));
+}
+
+// A leap day needs up to four years back.
+const YEARS_BACK = 4;
+
+/** A scan date in its latest year that keeps it no later than `bound`, Japan's wall clock. */
+function yearBefore(date: ScanDate, bound: DateTime): DateTime | null {
+  for (let year = bound.year; year >= bound.year - YEARS_BACK; year -= 1) {
+    const at = wall(date, year);
+    if (at.isValid && at <= bound) return at;
+  }
+  return null;
+}
+
+function eventTime(date: ScanDate, at: DateTime): Pick<CarrierEvent, 'time' | 'local_time'> {
+  return date.hour === undefined ? { local_time: at.toISODate()! } : { time: at.toUTC().toISO({ suppressMilliseconds: true })! };
+}
+
+export function parse(html: string, trackingNumber: string, now = Date.now()): CarrierResult {
   const number = normalizeYamatoNumber(trackingNumber);
   const $ = load(html);
   if (/captcha|verify.*human|just a moment/i.test($('title').text())
@@ -72,15 +92,16 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'Yamato returned missing or excessive shipment history');
   }
   const events: CarrierEvent[] = [];
+  const dates: ScanDate[] = [];
   const seen = new Set<string>();
   let returning = false;
   rows.each((_, row) => {
     const item = $(row);
     const labels = item.children('.item');
-    const dates = item.children('.date');
+    const stamps = item.children('.date');
     const places = item.children('.name');
     const description = clean(labels.text());
-    if (labels.length !== 1 || dates.length !== 1 || places.length !== 1 || !description) {
+    if (labels.length !== 1 || stamps.length !== 1 || places.length !== 1 || !description) {
       throw new SchemaError(PROVIDER, 'Yamato returned an incomplete history row');
     }
     const location = clean(places.text());
@@ -88,14 +109,26 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (mapped?.stage === 'returned') returning = true;
     const stage = returning && mapped && ['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered'].includes(mapped.stage)
       ? 'returned' : mapped?.stage;
-    const event: CarrierEvent = { description, ...eventDate(clean(dates.text())),
+    const date = scanDate(clean(stamps.text()));
+    const event: CarrierEvent = { description, provider_time_text: date.raw,
       ...(location ? { location } : {}), ...(stage ? { stage } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); dates.push(date); }
   });
   // The official detail list is chronological, including request-only records.
   // Sorting yearless dates could incorrectly reorder a New Year crossing.
   events.reverse();
+  dates.reverse();
+  // The portal usually leaves the year out. The newest scan is read in the latest year that keeps it no later than the
+  // day after the read, and each older one no later than a day after the scan that follows it, so a history across New
+  // Year keeps its order and two rows a few minutes out of order stay in one year.
+  let bound: DateTime = DateTime.fromMillis(now, { zone: ZONE }).plus({ days: 1 }).endOf('day');
+  dates.forEach((date, index) => {
+    const at = date.year === undefined ? yearBefore(date, bound) : wall(date, date.year);
+    if (!at?.isValid) return;
+    Object.assign(events[index]!, eventTime(date, at));
+    bound = (date.hour === undefined ? at.endOf('day') : at).plus({ days: 1 });
+  });
   const mappedCurrent = yamatoStatus(wording);
   // The summary's product name is the Yamato service the parcel travels under (宅急便, ネコポス).
   const products = block.find('.tracking-invoice-block-summary li')

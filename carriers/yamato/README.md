@@ -17,10 +17,12 @@ lookup is inconclusive with the reason `unsupported_service`.
 
 ## Limitations
 
-The portal usually omits the year from scan dates and delivery estimates. Those
-scan dates remain in `provider_time_text`, with no invented timestamp or freshness
-watermark. Dates that include a year use Japan's timezone. A shipper's instruction
-(出荷指示) is dated by its day alone, so with a year it keeps only that day. The summary still
+The portal usually omits the year from scan dates and delivery estimates. The
+newest scan is read in the latest year that keeps it no later than the day after
+the read, and each older scan no later than a day after the scan that follows it,
+so a history across New Year keeps its order. Scan dates are on Japan's clock, and
+the page's text stays in `provider_time_text`. A shipper's instruction (出荷指示) is
+dated by its day alone, so it keeps only that day. The summary still
 reports the carrier's current state, and its product name (宅急便, ネコポス) becomes
 `service_name`. International TA-Q-BIN uses a separate portal.
 

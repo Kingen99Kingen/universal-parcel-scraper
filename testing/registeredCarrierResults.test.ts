@@ -115,6 +115,8 @@ function setup(entry: typeof cases[number], transform = (body: string) => body) 
     value.situaciones[0].fecha = '2026-01-23T13:13:05';
     body = JSON.stringify(value);
   }
+  // Yamato's newest scan with its year, so the yearless rows before it are read the same in any year.
+  if (entry.carrier === 'yamato') body = body.replace('01月01日 18:48', '2026年01月01日 18:48');
   if (entry.carrier === 'landmark-global') body = body.replace(/<input id="utc_server_offset"[^>]*>/, '');
   if (entry.carrier === 'nz-post') {
     const value = JSON.parse(body);
