@@ -22,7 +22,10 @@ describe('GLS Czech Republic live retrieval', () => {
     }
     // When every record has expired, add a fresher public report to numbers.json.
     expect(results.length).toBeGreaterThan(0);
-    for (const result of results) expect(result).toMatchObject({ summary_only: true, timezone: 'Europe/Prague' });
+    for (const result of results) expect(result).toMatchObject({ timezone: 'Europe/Prague' });
+    // GLS Online's scans give a parcel its history; without them the overview's status stands alone.
+    for (const result of results) expect(result.summary_only === true || (result.events?.length ?? 0) > 0).toBe(true);
+    expect(results.some(result => (result.events?.length ?? 0) > 0)).toBe(true);
   }, 60_000);
 
   it('reads a number GLS Czech Republic never issued as not found', async () => {
