@@ -305,9 +305,11 @@ const FIRST_LINE = 191047;
 /**
  * 17TRACK's carrier 191030, Suhu supply chain, labels every row with Beijing's +08:00, the destination's included:
  * so read, the Amsterdam scans came seven hours early. As Suhu's own adapter reads them, a row placed outside China
- * keeps its wall clock; a row in China keeps 17TRACK's reading.
+ * keeps its wall clock, a row without a place takes the clock Suhu's answer is dated on (`suhuClocks`), and a row in
+ * China keeps 17TRACK's reading.
  */
 const SUHU = 191030;
+const SUHU_HOME_ZONE = 'Asia/Shanghai';
 const SUHU_CHINA = /\bchina\b|^cn$/i;
 
 /**
@@ -712,6 +714,18 @@ function originZone(number: string): string | null {
 
 /** 17TRACK's carrier 10021, Japan Post. */
 const JAPAN_POST = 10021;
+/**
+ * The clock of a Japan Post row 17TRACK places by an office abroad alone, without the country Japan Post's portal
+ * gives beside it: Hong Kong's air mail centre, the destination post's, came an hour early under Japan's +09:00. Its
+ * town's clock, or its country's where that keeps one, or null for its wall clock alone; undefined for an office in
+ * Japan or one the gazetteer does not place.
+ */
+function japanPostOfficeAbroadZone(location: string): string | null | undefined {
+  const office = location.trim() ? locatePlace(location, { countries: ['JP'] }) : null;
+  if (!office || office.country === 'JP') return undefined;
+  return office.precision === 'city' ? placeTimeZone(office) : countryTimeZone(office.country);
+}
+
 /** The origin post's scans Japan Post relays on an item from abroad: its acceptance, export customs and outward exchange office. */
 const OUTWARD_SCAN = /^(?:Posting\/Collection|(?:Arrival at|Dispatch from) outward office of exchange|Item (?:presented to|returned from) export Customs)$/;
 
@@ -738,7 +752,9 @@ interface OriginRelay { home: string; outward?: RegExp; placed?: true; homeZone?
  * Destination posts' legs that relay the origin post's scans on an item from abroad at that post's
  * wall clock under their own country's offset, keyed by 17TRACK's carrier: Japan Post's (10021),
  * ePOST, Korea Post's (11051), Pakistan Post's (16011), Saudi Post's (19071), Norway Post's
- * (14081) and Correo Argentino's (1121). The last five repeated China Post's own Beijing digits: Korea Post's arrival at
+ * (14081), Correo Argentino's (1121) and Hongkong Post's (8011). Hongkong Post's copies of Japan Post's
+ * scans, placed "JAPAN", kept Tokyo's digits under +08:00, an hour after Japan Post's own rows. The
+ * other five repeated China Post's own Beijing digits: Korea Post's arrival at
  * Guangzhou's outward office of exchange showed at 22:46 +09:00 as China Post presented the item to
  * export customs there at 22:46 +08:00, Pakistan Post's and Saudi Post's copies of China Post's
  * export customs scans kept their minute under +05:00 and +03:00, and Norway Post's collection,
@@ -766,6 +782,7 @@ const ORIGIN_RELAYS = new Map<unknown, OriginRelay>([
   [19071, { home: 'SA', placed: true }],
   [14081, { home: 'NO', outward: /^The (?:parcel has been collected and is in transit|shipment has arrived at the export terminal|consignment is going through export customs clearance|shipment has cleared export customs|shipment has been sent from origin country)\.?$/ }],
   [1121, { home: 'AR', outward: /\((?:Otb|EDI-received)\)$/i, homeZone: 'America/Argentina/Buenos_Aires', inward: /\(Inb\)$/i }],
+  [8011, { home: 'HK', placed: true }],
 ]);
 
 /** Whether a row of a relaying post's leg is the origin post's scan, as its wording or place shows. */
@@ -814,15 +831,19 @@ function indiaPostInbound(events: unknown[], destination: string | null): Map<nu
  * 17TRACK's carrier 101032, DPD China, shows DPD China's wall clocks (`time_raw` has no zone), each the
  * scanning facility's, and labels them all with China's offset: a delivery in Spain came seven hours
  * before DPD China's own row of it, an out-for-delivery round at one in the morning. Its rows are dated
- * by their place as DPD China's adapter dates its own scans (carriers/dpd-cn): China's towns on
- * Shanghai's clock and a destination country on its own. Returns that zone, or null for a wall time, by
- * the row's index in the leg.
+ * by their place as DPD China's adapter dates its own scans (carriers/dpd-cn, `legClocks`): China's towns
+ * on Shanghai's clock and a destination country on its own.
  */
 const DPD_CHINA = 101032;
-function dpdChinaClocks(events: unknown[], destination: string | null, readAt: number): Map<number, Placed | null> {
+
+/**
+ * A leg's rows dated as `carrier`'s adapter's answer is, by `dateLocalClocks` from their wall clocks, words and places.
+ * Returns the zone each takes, or null for a wall time, by the row's index in the leg.
+ */
+function legClocks(carrier: string, events: unknown[], destination: string | null, readAt: number): Map<number, Placed | null> {
   const rows = events.map((raw) => (isRecord(raw) ? { wall: facilityWall(raw), wording: text(raw.description), location: text(raw.location).trim() } : null));
   const indexes = rows.flatMap((row, index) => (row?.wall ? [index] : []));
-  const dated = dateLocalClocks('dpd-cn', { ...(destination ? { destination_country: destination } : {}),
+  const dated = dateLocalClocks(carrier, { ...(destination ? { destination_country: destination } : {}),
     events: indexes.map((index): CarrierEvent => {
       const { wall, wording, location } = rows[index]!;
       return { local_time: wall!, description: wording, ...(location ? { location } : {}) };
@@ -830,6 +851,18 @@ function dpdChinaClocks(events: unknown[], destination: string | null, readAt: n
   return new Map(indexes.map((index, at) => {
     const scan = dated[at];
     return [index, scan?.time && scan.time_zone && scan.time_zone_basis ? { zone: scan.time_zone, basis: scan.time_zone_basis as ZoneBasis } : null] as const;
+  }));
+}
+
+/**
+ * Suhu's rows without a place, on the clock Suhu's own answer is dated on (`legClocks`): from the flight's landing on,
+ * the destination's. 17TRACK's +08:00 had Poste Italiane's first scan seven hours early. Rows that stay on Beijing's
+ * clock keep 17TRACK's reading.
+ */
+function suhuClocks(events: unknown[], destination: string | null, readAt: number): Map<number, Placed | null> {
+  return new Map([...legClocks('suhu', events, destination, readAt)].filter(([index, placed]) => {
+    const raw = events[index];
+    return placed !== null && placed.zone !== SUHU_HOME_ZONE && isRecord(raw) && !text(raw.location).trim();
   }));
 }
 
@@ -1008,8 +1041,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const abroad = provider.events.length > MAX_EVENTS ? new Map<number, Placed | null>()
       : nz ? nzPostAbroad(provider.events, number, nzPostDestination(shipment, tracking.providers))
         : india ? indiaPostInbound(provider.events, recipientCountry(shipment))
-          : reported.key === DPD_CHINA ? dpdChinaClocks(provider.events, recipientCountry(shipment), now.toMillis())
-            : reported.key === SEVENTEEN_FEIA ? seventeenFeiaClocks(provider.events, recipientCountry(shipment), now.toMillis()) : new Map<number, Placed | null>();
+          : reported.key === DPD_CHINA ? legClocks('dpd-cn', provider.events, recipientCountry(shipment), now.toMillis())
+            : reported.key === SUHU ? suhuClocks(provider.events, recipientCountry(shipment), now.toMillis())
+              : reported.key === SEVENTEEN_FEIA ? seventeenFeiaClocks(provider.events, recipientCountry(shipment), now.toMillis()) : new Map<number, Placed | null>();
     const relay = ORIGIN_RELAYS.get(reported.key);
     // On an item Korea sends, Korea Post's rows after the item leaves Korea, which are the destination post's.
     const koreaAbroad = reported.key === KOREA_POST && isValidS10TrackingNumber(number) && number.endsWith('KR') && provider.events.length <= MAX_EVENTS
@@ -1074,9 +1108,11 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       if (++count > MAX_EVENTS || !isRecord(raw)) throw new SchemaError(SOURCE, '17TRACK returned invalid events');
       if (undatedScan(raw)) undated++;
       const japanOutward = reported.key === JAPAN_POST && OUTWARD_SCAN.test(text(raw.description).trim());
-      // A Japan Post row placed by its country, on that country's clock as Japan Post's adapter reads it, or null for its
-      // wall clock alone: the destination post's delivery office showed at its Beijing digits under +09:00.
-      const japanCountry = reported.key === JAPAN_POST ? japanPostCountryZone(text(raw.location)) : undefined;
+      // A Japan Post row placed by its country, on that country's clock as Japan Post's adapter reads it, or by its office
+      // abroad on that office's, or null for its wall clock alone: the destination post's delivery office showed at its
+      // Beijing digits under +09:00.
+      const japanZone = reported.key === JAPAN_POST ? japanPostCountryZone(text(raw.location)) : undefined;
+      const japanCountry = reported.key === JAPAN_POST && japanZone === undefined ? japanPostOfficeAbroadZone(text(raw.location)) : japanZone;
       const scanPlace = japanOutward ? locatePlace(text(raw.location), { countries: ['JP'] }) : null;
       const exchange = scanPlace || (origin && (relay ? originRelayed(relay, number.slice(-2), raw) : ORIGIN_EXCHANGE.test(text(raw.description).trim())));
       const exchangeZone = !scanPlace ? origin : scanPlace.precision === 'city' ? placeTimeZone(scanPlace) : countryTimeZone(scanPlace.country);

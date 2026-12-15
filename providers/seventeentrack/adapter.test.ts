@@ -906,6 +906,29 @@ describe('17TRACK result parsing', () => {
       '2026-05-10T10:42:00.000Z', '2026-05-09T14:08:45.000Z', '2026-05-07T21:00:45.000Z']);
   });
 
+  it("reads Suhu's rows without a place on the destination's clock from the landing on, as Suhu's own answer is dated", () => {
+    // 17TRACK labels them with Beijing's +08:00: so read, Poste Italiane's first scan came seven hours early.
+    const row = (date: string, time: string, description: string, location = '') => ({
+      time_iso: `${date}T${time}+08:00`, time_utc: null, time_raw: { date, time, timezone: null },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const times = (recipient?: string) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200, shipment: {
+      latest_status: { status: 'InTransit' }, ...(recipient ? { shipping_info: { recipient_address: { country: recipient } } } : {}),
+      tracking: { providers: [{ provider: { key: 191030, name: 'suhu supply chain', country: 'CN' }, events: [
+        row('2026-11-20', '18:40:00', 'First parcel scan along Poste Italiane’s logistic network'),
+        row('2026-11-18', '16:12:00', 'Delivery to local courier'),
+        row('2026-11-17', '08:15:00', 'The flight arrived at the destination port'),
+        row('2026-11-16', '23:30:00', 'Flight departed from origin country'),
+        row('2026-11-16', '10:00:00', 'Handover to airline'),
+        row('2026-11-14', '21:45:10', 'Domestic sorting center outbound', 'DONGGUAN'),
+      ] }] } } }] }, number).events?.map((event) => [event.time, event.time_zone]);
+    const china = [['2026-11-16T15:30:00.000Z', undefined], ['2026-11-16T02:00:00.000Z', undefined], ['2026-11-14T13:45:10.000Z', undefined]];
+    expect(times('IT')).toEqual([['2026-11-20T17:40:00.000Z', 'Europe/Rome'], ['2026-11-18T15:12:00.000Z', 'Europe/Rome'],
+      ['2026-11-17T07:15:00.000Z', 'Europe/Rome'], ...china]);
+    // Without the destination, they keep 17TRACK's reading.
+    expect(times()).toEqual([['2026-11-20T10:40:00.000Z', undefined], ['2026-11-18T08:12:00.000Z', undefined],
+      ['2026-11-17T00:15:00.000Z', undefined], ...china]);
+  });
+
   it("reads HuaHan's copies of a local carrier's scans abroad on their place's clock, and its own rows as labeled", () => {
     // 17TRACK labels the leg's wall clocks +08:00: so read, an American courier's scans came half a day early.
     const row = (date: string, time: string, description: string, location: string) => ({
@@ -1079,6 +1102,9 @@ describe('17TRACK result parsing', () => {
       .events?.[0]?.stage;
     expect(round('OUT FOR DELIVERY')).toBe('out_for_delivery');
     expect(round('Package handed to an unknown partner')).toBe('in_transit');
+    // The line's delivery to the booked warehouse ends it, on Beijing's clock.
+    expect(parse17TrackResponse(reply([row('2026-11-27', '09:14:30', '已送仓，POD已上传，请及时下载~', 'LAX,US')]), number)
+      .events?.map((event) => [event.time, event.stage])).toEqual([['2026-11-27T01:14:30.000Z', 'delivered']]);
     // The providers' map, which cannot tell the line apart, reads its notes by JS Express's map too, never as the round,
     // and its forecasts as gaps.
     const answer = (description: string) => statusMapAnswer({ carrier: 'unknown', providerCode: 'OutForDelivery_Other', description });
@@ -1706,9 +1732,12 @@ describe('17TRACK result parsing', () => {
       row('2026-12-09', '09:32:00', 'Item out for physical delivery', 'FRANCE'),
       row('2026-12-08', '09:32:00', 'Processing at delivery post office', 'UNITED STATES OF AMERICA'),
     ])).toEqual([[undefined, '2026-12-09T09:32:00'], [undefined, '2026-12-08T09:32:00']]);
+    // An office abroad 17TRACK names without its country: Hong Kong's air mail centre, an hour before 17TRACK's +09:00.
+    expect(parsed([row('2026-11-21', '07:40:00', 'Arrival at inward office of exchange', 'HONG KONG AIR MAIL CENTRE')]))
+      .toEqual([['2026-11-20T23:40:00.000Z', undefined]]);
   });
 
-  it("reads the origin post's scans Korea Post, Pakistan Post, Saudi Post and Norway Post relay on that post's clock, and their own as labeled", () => {
+  it("reads the origin post's scans Korea Post, Pakistan Post, Saudi Post, Norway Post and Hongkong Post relay on that post's clock, and their own as labeled", () => {
     const row = (offset: string) => (date: string, time: string, description: string, location: string) => ({
       time_iso: `${date}T${time}${offset}`, time_utc: null, time_raw: { date, time, timezone: null },
       description, location, stage: null, sub_status: 'InTransit_Other' });
@@ -1775,6 +1804,14 @@ describe('17TRACK result parsing', () => {
     const labelled = norwayRows.map(raw => ({ ...raw, time_raw: { ...raw.time_raw, timezone: '+01:00' } }));
     expect(times(14081, 'NO', labelled, 'ZZ123456785CN')).toEqual(['2026-11-16T09:00:00.000Z', '2026-11-10T19:09:00.000Z',
       '2026-11-10T19:09:00.000Z', '2026-11-10T15:03:00.000Z', '2026-11-10T13:58:00.000Z']);
+    // Hongkong Post's copies of Japan Post's scans, placed "JAPAN", at Tokyo's digits under +08:00; its own as labeled.
+    const hongKong = row('+08:00');
+    const hongKongRows = [
+      hongKong('2026-11-23', '10:05:00', 'Arrival at delivery office', 'HONG KONG'),
+      hongKong('2026-11-20', '15:30:00', 'Departure from outward office of exchange', 'JAPAN'),
+    ];
+    expect(times(8011, 'HK', hongKongRows, 'ZZ123456785JP')).toEqual(['2026-11-23T02:05:00.000Z', '2026-11-20T06:30:00.000Z']);
+    expect(times(8011, 'HK', hongKongRows, 'ZZ123456785HK')).toEqual(['2026-11-23T02:05:00.000Z', '2026-11-20T07:30:00.000Z']);
   });
 
   it("reads the origin post's scans Correo Argentino relays, marked (Otb) or (EDI-received), on that post's clock", () => {

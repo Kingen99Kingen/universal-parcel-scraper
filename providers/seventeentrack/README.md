@@ -277,6 +277,8 @@ carrier.
 - Suhu supply chain (carrier key 191030) gets the same `+08:00` on every row, its `AMS` scans
   included. A row placed outside China keeps its wall clock in `local_time`, as the
   [Suhu adapter](../../carriers/suhu/README.md) keeps it; a row in China keeps 17TRACK's reading.
+  A row without a place takes the clock Suhu's own answer is dated on: from the flight's landing
+  on, the destination's, where `+08:00` had Poste Italiane's first scan seven hours early.
 - DAI Post's leg (carrier key 100790) shows the tracker's clocks, each the scan's local time,
   and 17TRACK puts one offset on all of them: `+01:00` on a parcel from London, on its
   Singapore and Brisbane scans too. A scan is read as the
@@ -347,6 +349,8 @@ carrier.
   such as the destination post's delivery scans on an item Japan sends, is read on that
   country's clock as Japan Post's adapter reads it, or keeps its wall clock where that
   adapter keeps it: China Post's delivery office came at its Beijing digits under `+09:00`.
+  A row 17TRACK places by an office abroad alone, without its country, is read on that office's
+  clock: Hong Kong's air mail centre came an hour early under `+09:00`.
 - ePOST's leg for Korea Post (carrier key 11051), Pakistan Post's (16011), Saudi Post's
   (19071) and Norway Post's (14081) relay the origin post's scans the same way under `+09:00`,
   `+05:00`, `+03:00` and `+01:00`, each repeating China Post's own Beijing minute, whether 17TRACK
@@ -354,8 +358,9 @@ carrier.
   as the origin's (Korea Post's posting and outward exchange scans, Pakistan Post's "… in origin
   country", Norway Post's collection, export terminal, export clearance and departure from the
   origin country) or placed in the origin country is read on that country's clock, as Japan
-  Post's are. Correo Argentino's leg (1121) relays them under `+00:00`, marked `(Otb)` or
-  `(EDI-received)`, and is read the same way. On an item Argentina sends, the rows so marked are
+  Post's are. Hongkong Post's leg (8011) relays Japan Post's scans under `+08:00`, placed
+  `JAPAN`, and is read the same way. Correo Argentino's leg (1121) relays the origin post's scans
+  under `+00:00`, marked `(Otb)` or `(EDI-received)`, and is read the same way. On an item Argentina sends, the rows so marked are
   Correo Argentino's own, placed in the destination country at the digits UPU's record gives for
   Argentine offices, and are read on Argentina's clock. Its rows marked `(Inb)` on such an item
   are the destination post's scans at that post's wall clocks under the same `+00:00`: they take
