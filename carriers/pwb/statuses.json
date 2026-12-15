@@ -19,6 +19,7 @@
     {"wording": "SHIPMENT RECEIVED IN DEPOT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The last-mile partner abroad taking the parcel in at one of its depots after the pickup, sometimes once a day at each: the parcel is on its way to the recipient."},
     {"wording": "DELIVERED", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The last-mile partner abroad delivering the parcel, in capitals, after its depot scans."},
     {"wording": "In transito, La spedizione è in transito", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The Italian last-mile partner's row, relayed: the parcel is in transit."},
-    {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The last-mile partner's first hub, after its pickup of the cleared parcel."}
+    {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The last-mile partner's first hub, after its pickup of the cleared parcel."},
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "GOFO's regional hub, hours after its pickup of the cleared parcel: on the way to the delivery station."}
   ]
 }
