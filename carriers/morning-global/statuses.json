@@ -16,6 +16,7 @@
     {"code": "610", "wording": "Handed Over for Delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan's status in the tracker's reply, which carries no code; the archived reply of Morning Global's former tracking API gave the code. The parcel is handed to the delivery partner in the destination country."},
     {"code": "650", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "A scan's status in the tracker's reply, which carries no code; the archived reply of Morning Global's former tracking API gave the code."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A scan's status in the tracker's reply, and the summary's status of a delivered parcel."},
-    {"wording": "No shipment record was found for this tracking number.", "language": "en", "confirmedBy": "official-doc", "note": "The tracker's not-found message, from the configuration in the tracker page; not an event."}
+    {"wording": "No shipment record was found for this tracking number.", "language": "en", "confirmedBy": "official-doc", "note": "The tracker's not-found message, from the configuration in the tracker page; not an event."},
+    {"wording": "Undelivered and Exceptions - Invalid Address or Contact Information", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The day after the hand-over to the delivery partner, that partner could not deliver: the address or the recipient's contact did not work."}
   ]
 }

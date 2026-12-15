@@ -22,6 +22,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['customs cleared', 'in_transit'],
   ['handed over for delivery', 'in_transit'], // Handed to the delivery partner in the destination country.
   ['out for delivery', 'out_for_delivery'],
+  // The delivery partner could not deliver: the address or the recipient's contact did not work.
+  ['undelivered and exceptions - invalid address or contact information', 'failed_attempt'],
   ['delivered', 'delivered'],
 ]);
 
