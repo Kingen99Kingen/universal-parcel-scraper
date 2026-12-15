@@ -67651,12 +67651,14 @@
       "brt",
       "yunda",
       "danniao",
-      "ozon-logistics"
+      "ozon-logistics",
+      "raben"
     ],
     "preferred": [
       "fedex"
     ],
     "asked": [
+      "raben",
       "brt"
     ]
   },
@@ -68335,6 +68337,22 @@
       "poste-italiane",
       "brt",
       "colis-prive"
+    ]
+  },
+  {
+    "input": "619999999999990",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "yunda",
+      "danniao",
+      "ozon-logistics",
+      "raben"
+    ],
+    "asked": [
+      "raben",
+      "brt"
     ]
   },
   {
