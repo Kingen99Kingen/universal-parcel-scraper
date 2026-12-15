@@ -86,6 +86,12 @@ describe('GFS Express tracking', () => {
     expect(statusMapAnswer({ carrier: 'gfs-express', description: 'Delivery Failed-No answer from customer' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
+  it('reads a collection the courier could not make as the order GFS still waits on, not a delivery attempt', () => {
+    for (const wording of ['Pickup failed - Customer not ready', 'Pickup failed - No answer']) {
+      expect(statusMapAnswer({ carrier: 'gfs-express', description: wording }), wording).toEqual({ kind: 'mapped', stage: 'registered' });
+    }
+  });
+
   it("reads the flight's rows before GFS's first scan abroad as transit, the airline's acceptance too", () => {
     for (const wording of ["Shipment Accepted at Airline's Center", 'Departed from parcel origin port', 'Arrive at the port of destination']) {
       expect(statusMap.stage(null, wording.toLowerCase()), wording).toBe('in_transit');
