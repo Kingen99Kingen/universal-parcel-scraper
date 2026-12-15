@@ -249,6 +249,9 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^航班已配载$/, 'in_transit'],
   [/^进仓时间[:：]/, 'in_transit'],
   [/^通关放行[;；]/, 'in_transit'],
+  // The flight delayed after the hand-over to the airline, with the day the next one is expected ("航班延误，预计9号航班"):
+  // the parcel waits for it, still on its way.
+  [/^航班延误[,，]预计\d{1,2}号航班$/, 'in_transit'],
   [/^航班起飞[,，]/, 'in_transit'],
   [/^航班已落地[;；]/, 'in_transit'],
   [/^拆板提货中[;；]/, 'in_transit'],
