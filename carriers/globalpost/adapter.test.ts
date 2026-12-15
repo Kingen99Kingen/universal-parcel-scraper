@@ -6,18 +6,19 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, GLOBALPOST_TRACK_DETAIL, GlobalpostTracker } from './adapter.js';
+import { adapter, GlobalpostTracker, globalpostTrackingUrl } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { normalizeGlobalpostNumber, parseGlobalpost } from './parser.js';
 import { globalpostStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
-import { fakeBudgetClock } from '../../testing/budgetClock.js';
 
 const DELIVERED = 'GPSIZZ9900000017US';
 const IN_TRANSIT = 'GPPIZZ9900000025US';
 const UNKNOWN = 'GPEIZZ9900000033US';
 const RETURNED = 'GPPIZZ9900000041US';
+const RENDERED = 'GPSIZZ9900000058US';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const changed = (name: string, from: string | RegExp, to: string) => {
@@ -41,29 +42,86 @@ const asOf = (html: string, day: string) => {
 // The in-transit parcel with its USPS scans at towns of Illinois.
 const illinois = () => placed('in-transit', { 'SAMPLE IL': 'CHICAGO IL', 'SAMPLE STREAM,IL': 'CAROL STREAM,IL', 'SAMPLETOWN,IL': 'CHICAGO,IL' });
 const clocks = (result: ReturnType<typeof parseGlobalpost>) => result.events!.map((event) => [event.time ?? event.local_time, event.description, event.location ?? null]);
-const reply = (body: string, init: ResponseInit = {}) => new Response(body, { ...init, headers: { 'Content-Type': 'text/html; charset=UTF-8', ...init.headers } });
-const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-const lookup = (body: string, init?: ResponseInit, number = DELIVERED) =>
-  carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, init))).track({ number });
-const pageFor = (number: string) => `${GLOBALPOST_TRACK_DETAIL}?t=${number}`;
-const notFoundFor = (number: string) => `https://www.goglobalpost.com/tracking/?t=${number}&status=not_found`;
+const SERVICE = 'http://browser.test';
+const CHECK = '<html><head><title>Just a moment...</title></head><script>window._cf_chl_opt={}</script></html>';
+/**
+ * A browser service that renders the page it is asked for, at the address `render` gives, and a site
+ * that Cloudflare checks without a browser. The browser step sends its requests through the adapter's
+ * fetcher.
+ */
+const browser = (render: (url: string) => { url?: string; html: string }) => {
+  const fetcher = vi.fn<typeof fetch>(async (url, init) => {
+    if (!String(url).startsWith(`${SERVICE}/`)) return new Response(CHECK, { status: 403, headers: { 'cf-mitigated': 'challenge' } });
+    const { url: address } = JSON.parse(String(init!.body)) as { url: string };
+    const page = render(address);
+    return Response.json({ tier: 2, statusCode: 200, url: page.url ?? address, html: page.html });
+  });
+  return { fetcher, trawl: new TrawlClient(SERVICE, fetcher) };
+};
+const carrier = (fetcher: typeof fetch, trawl: TrawlClient | null = null) =>
+  adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl, browserExecutablePath: null });
+/** The lookup of a number whose page the browser shows at `url`, the tracking page itself unless given. */
+const lookup = (html: string, url?: string, number = DELIVERED) => {
+  const { fetcher, trawl } = browser(() => ({ url, html }));
+  return carrier(fetcher, trawl).track({ number });
+};
+const notFoundFor = (number: string) => `https://www.goglobalpost.com/tracking/#status=not_found&t=${number}`;
 const partner = (name: string, href: string, number: string) => changed('in-transit', /<span class="finalMileTrackingCarrier">Canada Post<\/span>[\s\S]*?<\/a>/,
   `<span class="finalMileTrackingCarrier">${name}</span></div><div class="finalMileTrackingNumber"><div id='${IN_TRANSIT}-finalMile-tracking-id'><a target="_blank" href="${href}">${number}</a>`);
 
-describe('GlobalPost HTTP adapter', () => {
-  it('opens the tracking page for the whole number once, through the supplied transport', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('in-transit')));
+describe('GlobalPost adapter', () => {
+  it('opens the tracking page for the whole number once, in the browser service, through the supplied transport', async () => {
+    const { fetcher, trawl } = browser(() => ({ html: fixture('in-transit') }));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
-    await expect(new GlobalpostTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' gppizz 9900-000025 us ', { budgetMs: 1000.5 }))
+    await expect(new GlobalpostTracker({ fetcher, recorder, trawl }).fetch(' gppizz 9900-000025 us '))
       .resolves.toMatchObject({ current_stage: 'in_transit' });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, init] = fetcher.mock.calls[0]!;
-    expect(String(url)).toBe(pageFor(IN_TRANSIT));
-    expect(init).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal),
-      headers: { Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en', 'User-Agent': 'SyntheticHost/1.0' } });
-    expect(init).not.toHaveProperty('body');
-    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'globalpost', step: 'direct', outcome: 'ok' }));
+    expect(String(url)).toBe(`${SERVICE}/scrape`);
+    expect(JSON.parse(String(init!.body))).toMatchObject({ url: `https://www.goglobalpost.com/track-detail/#t=${IN_TRANSIT}`, skipHttp: true,
+      contentWaitForSelector: '.single-tracking-container, .trackingErrorSectionShow' });
+    expect(globalpostTrackingUrl(' gppizz 9900-000025 us ')).toBe(`https://www.goglobalpost.com/track-detail/#t=${IN_TRANSIT}`);
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'globalpost', step: 'trawl', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the page as the browser renders it from GlobalPost\'s API, without the templates it keeps', () => {
+    const result = parseGlobalpost(fixture('rendered'), RENDERED);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
+      last_update_local: '2026-09-25T14:13:00', service_name: 'GlobalPost Standard', destination_country: 'PH', delivery_carrier: 'phlpost',
+      delivery_tracking_number: 'ZZ123456785US' });
+    expect(result.events).toHaveLength(16);
+    expect(clocks(result).slice(0, 3)).toEqual([['2026-09-25T14:13:00', 'Delivered', 'PH'], ['2026-09-25T07:08:00', 'In-Transit', null],
+      ['2026-09-22T07:08:00', 'Cleared Customs', 'PH']]);
+    expect(clocks(result)).toContainEqual(['2026-09-15T07:25:00-05:00', 'Departed GlobalPost Facility', 'Sampleton IL']);
+    expect(clocks(result).at(-1)).toEqual(['2026-09-02T11:43:00', 'Label Created', null]);
+  });
+
+  it('reads a wording beside its FAQ link alone, and passes over the row saying no more scans are expected', () => {
+    const page = fixture('rendered');
+    const faq = page.replace('<span data-gp="description">Cleared Customs</span>',
+      '<span data-gp="description">Cleared Customs</span> <a href="/faqs/" class="faq-icon" data-gp="faq"><span class="custom-tooltip">Tracking updates may take time.</span></a>');
+    expect(faq).not.toBe(page);
+    expect(clocks(parseGlobalpost(faq, RENDERED))[2]).toEqual(['2026-09-22T07:08:00', 'Cleared Customs', 'PH']);
+    const history = '<div class="single-view-tracking-details-container delivered" data-gp="history">';
+    const noFurther = `<div class="trackingEvents-day-wrapper"><div class="trackingEvents-timestamp-header" role="button" tabindex="0"><div data-gp="day-label"></div></div>`
+      + '<div class="trackingEvents-timestamp-wrapper"><div class="trackingEvents-timeline-row"><div class="trackingEvents-timeline">'
+      + '<div class="trackingEvents-content timestamp left" data-gp="time"></div><div class="trackingEvents-right"><div class="trackingEvents-content right">'
+      + '<div class="eventDescription"><span data-gp="description">No Further Tracking Updates Expected</span></div></div></div></div></div></div></div>';
+    expect(page).toContain(history);
+    const ended = parseGlobalpost(page.replace(history, `${history}${noFurther}`), RENDERED);
+    expect(ended.events).toHaveLength(16);
+    expect(ended.last_status_text).toBe('Delivered');
+    // Any other row without a day is a changed page.
+    expect(() => parseGlobalpost(page.replace(history, `${history}${noFurther.replace('No Further Tracking Updates Expected', 'In Transit')}`), RENDERED))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('reads a page still asking for the shipment as inconclusive', () => {
+    const page = fixture('rendered');
+    const results = page.indexOf('<div style="" data-gp="results">');
+    expect(() => parseGlobalpost(`${page.slice(0, results)}</div></body></html>`, RENDERED))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'GlobalPost had not shown the shipment yet' }));
   });
 
   it('reads a delivered parcel newest first and hands it to Royal Mail', () => {
@@ -375,75 +433,78 @@ describe('GlobalPost HTTP adapter', () => {
     }
   });
 
-  it('reads the redirect to the search page’s notice as not found, and keeps other redirects, a moved page, a bot check and a broken page apart', async () => {
-    await expect(lookup('', { status: 302, headers: { Location: notFoundFor(UNKNOWN) } }, UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
-    await expect(lookup('', { status: 302, headers: { Location: `/tracking/?t=${UNKNOWN}&status=not_found` } }, UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
-    await expect(lookup('', { status: 302, headers: { Location: notFoundFor(DELIVERED) } }, UNKNOWN))
+  it('reads the search page’s notice the browser lands on as not found, and keeps other notices, a moved page, a bot check and a broken page apart', async () => {
+    const search = '<html><title>Tracking - GlobalPost</title><body><div data-gp="error"></div></body></html>';
+    await expect(lookup(search, notFoundFor(UNKNOWN), UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
+    // The site's server puts the notice in the query.
+    await expect(lookup(search, `https://www.goglobalpost.com/tracking/?t=${UNKNOWN}&status=not_found`, UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(lookup(search, notFoundFor(DELIVERED), UNKNOWN))
       .rejects.toMatchObject({ kind: 'indeterminate', message: 'GlobalPost answered for another number' });
-    await expect(lookup('', { status: 302, headers: { Location: `https://www.goglobalpost.com/tracking/?t=${UNKNOWN}&status=error` } }, UNKNOWN))
-      .rejects.toMatchObject({ kind: 'indeterminate' });
-    await expect(lookup('', { status: 301, headers: { Location: 'https://www.goglobalpost.com/' } })).rejects.toMatchObject({ kind: 'transport' });
-    await expect(lookup('', { status: 302 })).rejects.toMatchObject({ kind: 'transport' });
-    await expect(lookup('<html><title>Page not found</title></html>', { status: 404 })).rejects.toMatchObject({ kind: 'transport' });
-    await expect(lookup('<html><head><title>Just a moment...</title></head><script>window._cf_chl_opt={}</script></html>'))
-      .rejects.toMatchObject({ kind: 'challenge' });
+    await expect(lookup(search, `https://www.goglobalpost.com/tracking/#status=rate_limited&t=${UNKNOWN}`, UNKNOWN)).rejects.toMatchObject({ kind: 'rate_limited' });
+    await expect(lookup(search, `https://www.goglobalpost.com/tracking/#status=connection&t=${UNKNOWN}`, UNKNOWN))
+      .rejects.toMatchObject({ kind: 'indeterminate', reason: 'carrier_unavailable' });
+    await expect(lookup(search, `https://www.goglobalpost.com/tracking/#status=error&t=${UNKNOWN}`, UNKNOWN)).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup(search, 'https://www.goglobalpost.com/tracking/')).rejects.toMatchObject({ kind: 'indeterminate' });
+    // The page clears its address once it shows the notice, whose wording then answers for the one number asked.
+    const LANDING = 'https://www.goglobalpost.com/tracking/';
+    const notice = fixture('not-found');
+    await expect(lookup(notice, LANDING, UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
+    // The page keeps the not-found wording while the notice is hidden.
+    await expect(lookup(notice.replace(' class="trackingErrorSectionShow"', ''), LANDING, UNKNOWN))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'GlobalPost did not complete the lookup' });
+    const shown = (heading: string, text: string) => notice.replace('>Invalid Tracking Number<', `>${heading}<`)
+      .replace('>We couldn’t locate any details for the tracking number you entered.<', `>${text}<`);
+    await expect(lookup(shown('Too Many Searches', 'You’ve made a lot of searches in a short time. Please wait a few minutes and try again.'), LANDING, UNKNOWN))
+      .rejects.toMatchObject({ kind: 'rate_limited' });
+    await expect(lookup(shown('Tracking Unavailable', 'We’re having trouble retrieving tracking details right now. Please try again in a few minutes.'), LANDING, UNKNOWN))
+      .rejects.toMatchObject({ kind: 'indeterminate', reason: 'carrier_unavailable' });
+    await expect(lookup(shown('Invalid Tracking Number', 'Please check your tracking number and try again. You can enter up to 35 tracking numbers separated by a space.'), LANDING, UNKNOWN))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'GlobalPost did not complete the lookup' });
+    await expect(lookup(notice, `${LANDING}?status=error`, UNKNOWN)).rejects.toMatchObject({ kind: 'indeterminate', message: 'GlobalPost answered for another number' });
+    await expect(lookup(notice, `${LANDING}#t=${DELIVERED}`, UNKNOWN)).rejects.toMatchObject({ kind: 'indeterminate', message: 'GlobalPost answered for another number' });
+    await expect(lookup(search, 'https://www.goglobalpost.com/')).rejects.toMatchObject({ kind: 'transport' });
+    await expect(lookup(CHECK, 'https://www.goglobalpost.com/cdn-cgi/challenge-platform/')).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(lookup(CHECK)).rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup('<html><body><div class="cf-turnstile" data-sitekey="synthetic"></div></body></html>')).rejects.toMatchObject({ kind: 'challenge' });
-    await expect(lookup('  ')).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(lookup('<html><title>GlobalPost</title></html>')).rejects.toMatchObject({ kind: 'schema' });
   });
 
-  it.each([[403, 'challenge'], [429, 'rate_limited'], [500, 'indeterminate'], [502, 'indeterminate'], [503, 'maintenance']] as const)(
-    'preserves HTTP %s as %s, without a retry', async (status, kind) => {
-      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('', { status }));
-      await expect(carrier(fetcher).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind });
-      expect(fetcher).toHaveBeenCalledTimes(1);
-    });
-
-  it('sends a read that did not reach the site once more', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed'))
-      .mockResolvedValueOnce(reply(fixture('in-transit')));
-    await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { budgetMs: 2000 })).resolves.toMatchObject({ current_stage: 'in_transit' });
-    expect(fetcher).toHaveBeenCalledTimes(2);
+  it('needs the browser service, and sends nothing to the site Cloudflare checks without one', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    await expect(carrier(fetcher).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'challenge', message: 'GlobalPost requires the browser tracking service' });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('refuses a page over its size limit', async () => {
-    await expect(lookup('x', { headers: { 'Content-Length': String(3_000_000) } })).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup(`<html>${'x'.repeat(2_000_001)}</html>`)).rejects.toMatchObject({ kind: 'schema' });
   });
 
   it('rejects numbers GlobalPost does not issue and pre-aborted lookups, without a request', async () => {
-    const fetcher = vi.fn<typeof fetch>();
+    const { fetcher, trawl } = browser(() => ({ html: fixture('in-transit') }));
     for (const number of ['GPSIZZ990000001US', 'GPSIZZ99000000170US', 'GPSIZZ9900000017CA', 'GP1IZZ9900000017US', 'SDC00000000000001',
       'ZZ123456785US', '9261290100130600000017', `GP${'0'.repeat(70)}`]) {
-      await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
+      await expect(carrier(fetcher, trawl).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
-    await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
+    await expect(carrier(fetcher, trawl).track({ number: IN_TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeGlobalpostNumber('gppizz-9900-0000-25us')).toBe(IN_TRANSIT);
     expect(normalizeGlobalpostNumber('sdc 000000000000017')).toBe('SDC000000000000017');
   });
 
-  it('ends a hanging read inside the budget', async () => {
-    const clock = fakeBudgetClock();
-    const fetcher = vi.fn<typeof fetch>((_input, init) => new Promise((_resolve, reject) => {
-      const signal = init?.signal;
-      signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
-    }));
-    const started = Date.now();
-    await clock.settle(expect(carrier(fetcher).track({ number: IN_TRANSIT }, { budgetMs: 60 })).rejects.toThrow());
-    // A busy runner can spend the budget before the request starts; a request that did start was aborted.
-    expect(fetcher.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
-    expect(Date.now() - started).toBeGreaterThanOrEqual(50);
+  it('keeps the browser service\'s own allowance inside the budget', async () => {
+    const { fetcher, trawl } = browser(() => ({ html: fixture('in-transit') }));
+    await expect(carrier(fetcher, trawl).track({ number: IN_TRANSIT }, { budgetMs: 10_000 })).rejects.toMatchObject({ kind: 'budget' });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('routes a number filed under GlobalPost, or detected as one of its numbers, to the adapter', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) =>
-      String(url).startsWith(GLOBALPOST_TRACK_DETAIL) ? reply(fixture('delivered')) : new Response('', { status: 404 }));
-    const tracker = createTracker({ fetcher, providers: [], env: {} });
-    await expect(tracker.track({ number: DELIVERED, carrier: 'globalpost' }, { budgetMs: 3000 }))
+    const { fetcher } = browser(() => ({ html: fixture('delivered') }));
+    const tracker = createTracker({ fetcher, providers: [], env: {}, trawlUrl: SERVICE });
+    await expect(tracker.track({ number: DELIVERED, carrier: 'globalpost' }))
       .resolves.toMatchObject({ carrier: 'globalpost', source: 'globalpost', result: { current_stage: 'delivered' } });
-    await expect(tracker.track({ number: DELIVERED }, { budgetMs: 3000 }))
+    await expect(tracker.track({ number: DELIVERED }))
       .resolves.toMatchObject({ carrier: 'globalpost', source: 'globalpost' });
-    expect(fetcher.mock.calls.some(([url]) => String(url) === pageFor(DELIVERED))).toBe(true);
+    expect(fetcher.mock.calls.some(([, init]) => String(init?.body).includes(globalpostTrackingUrl(DELIVERED)))).toBe(true);
   });
 });
 
@@ -463,6 +524,11 @@ describe('GlobalPost numbers', () => {
     for (const { number } of older) expect(normalizeGlobalpostNumber(number), number).toBe(number);
     for (const { number } of postal) expect(() => normalizeGlobalpostNumber(number), number).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     expect(parseTrackingInput(`https://www.goglobalpost.com/track-detail/?t=${DELIVERED}`)).toMatchObject({ trackingNumber: DELIVERED, carrier: 'globalpost' });
+    // The tracking form puts the number in the fragment, beside a status once the search page answers.
+    expect(parseTrackingInput(globalpostTrackingUrl(DELIVERED))).toMatchObject({ trackingNumber: DELIVERED, carrier: 'globalpost' });
+    expect(parseTrackingInput(`https://www.goglobalpost.com/track-detail/#status=error&t=${DELIVERED}`)).toMatchObject({ trackingNumber: DELIVERED, carrier: 'globalpost' });
+    expect(parseTrackingInput(`https://www.goglobalpost.com/track-detail/#t=${DELIVERED},${IN_TRANSIT}`)).toMatchObject({ trackingNumber: DELIVERED, carrier: 'globalpost' });
+    expect(parseTrackingInput('https://www.goglobalpost.com/track-detail/#status=error')).not.toMatchObject({ carrier: 'globalpost' });
   });
 });
 

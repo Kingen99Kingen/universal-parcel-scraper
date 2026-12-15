@@ -23,8 +23,6 @@
     "mode": "automatic",
     "adapter": "globalpost",
     "steps": [
-      "direct",
-      "retry",
       "trawl"
     ],
     "localClocks": true,
@@ -39,7 +37,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "url": "https://www.goglobalpost.com/track-detail/?t={trackingNumber}",
+    "url": "https://www.goglobalpost.com/track-detail/#t={trackingNumber}",
     "searchUrl": "https://www.goglobalpost.com/tracking/",
     "helpUrl": "https://www.goglobalpost.com/contact-support/",
     "canaryUrl": "https://www.goglobalpost.com/tracking/",
@@ -91,7 +89,8 @@
       "pathPattern": "^/(?:track-detail|track)/?$",
       "params": [
         "t"
-      ]
+      ],
+      "fragment": "^(?:.*&)?t=([^&,\\s]+)(?:&|$)"
     }
   ],
   "detection": [

@@ -20,7 +20,6 @@ import { adapter as whistl } from '../carriers/whistl/adapter.js';
 import { adapter as citymail } from '../carriers/citymail/adapter.js';
 import { adapter as apcOvernight } from '../carriers/apc-overnight/adapter.js';
 import { adapter as dhlFreight } from '../carriers/dhl-freight/adapter.js';
-import { adapter as globalpost } from '../carriers/globalpost/adapter.js';
 import { adapter as hrvatskaPosta } from '../carriers/hrvatska-posta/adapter.js';
 import { adapter as loomis } from '../carriers/loomis-express/adapter.js';
 import { adapter as mAndP } from '../carriers/m-and-p/adapter.js';
@@ -35,7 +34,6 @@ import { WHISTL_MAX_BYTES } from '../carriers/whistl/parser.js';
 import { CITYMAIL_MAX_BYTES } from '../carriers/citymail/parser.js';
 import { APC_OVERNIGHT_MAX_BYTES } from '../carriers/apc-overnight/parser.js';
 import { DHL_FREIGHT_MAX_BYTES } from '../carriers/dhl-freight/parser.js';
-import { GLOBALPOST_MAX_BYTES } from '../carriers/globalpost/parser.js';
 import { HRVATSKA_POSTA_MAX_BYTES } from '../carriers/hrvatska-posta/parser.js';
 import { LOOMIS_MAX_BYTES } from '../carriers/loomis-express/parser.js';
 import { M_AND_P_MAX_BYTES } from '../carriers/m-and-p/parser.js';
@@ -46,7 +44,7 @@ let services = 0;
 const BLOCK = '<html><title>Just a moment...</title><script>window._cf_chl_opt={}</script></html>';
 const pageCaps: Record<string, number> = { 'dpd-pt': DPD_PT_MAX_BYTES, fleetoptics: FLEETOPTICS_MAX_BYTES,
   horoz: HOROZ_MAX_BYTES, ocasa: OCASA_MAX_BYTES, speedex: SPEEDEX_MAX_BYTES, whistl: WHISTL_MAX_BYTES, citymail: CITYMAIL_MAX_BYTES,
-  'apc-overnight': APC_OVERNIGHT_MAX_BYTES, 'dhl-freight': DHL_FREIGHT_MAX_BYTES, globalpost: GLOBALPOST_MAX_BYTES,
+  'apc-overnight': APC_OVERNIGHT_MAX_BYTES, 'dhl-freight': DHL_FREIGHT_MAX_BYTES,
   'hrvatska-posta': HRVATSKA_POSTA_MAX_BYTES, 'loomis-express': LOOMIS_MAX_BYTES, 'm-and-p': M_AND_P_MAX_BYTES,
   'tci-express': TCI_EXPRESS_MAX_BYTES, zeleris: ZELERIS_MAX_BYTES };
 const subjects: [string, AdapterFactory, string, string][] = [
@@ -66,7 +64,6 @@ const subjects: [string, AdapterFactory, string, string][] = [
   ['citymail', citymail, 'BCMXY900000001', 'delivered'],
   ['apc-overnight', apcOvernight, '2026010599000010009012', 'delivered'],
   ['dhl-freight', dhlFreight, 'SMP-DL-0000001', 'delivered'],
-  ['globalpost', globalpost, 'GPSIZZ9900000017US', 'delivered'],
   ['hrvatska-posta', hrvatskaPosta, 'LW900000019HR', 'locker'],
   ['loomis-express', loomis, 'NET10000001', 'delivered'],
   ['m-and-p', mAndP, '100000000000001', 'delivered'],
@@ -189,18 +186,17 @@ describe.each(subjects)('%s browser recovery', (id, factory, number, fixture) =>
     await expect(h.adapter.track({ number })).rejects.toBeInstanceOf(Error);
   });
 
-  if (!['mrl-global', 'globalpost', 'tci-express'].includes(id)) it('keeps recognition HTTP-only with the service configured', async () => {
+  if (!['mrl-global', 'tci-express'].includes(id)) it('keeps recognition HTTP-only with the service configured', async () => {
     const h = harness(subject, () => new Response(BLOCK, { status: 403 }));
     await expect(h.adapter.recognize!(number)).rejects.toMatchObject({ kind: 'challenge' });
     expect(h.requests).toHaveLength(0);
   });
 });
 
-describe.each(subjects.filter(([id]) => ['globalpost', 'zeleris'].includes(id)))('%s browser absence redirects', (id, factory, number, fixture) => {
+describe.each(subjects.filter(([id]) => id === 'zeleris'))('%s browser absence redirects', (id, factory, number, fixture) => {
   const subject: typeof subjects[number] = [id, factory, number, fixture];
-  const target = (requested = number, absent = true) => id === 'globalpost'
-    ? `https://www.goglobalpost.com/tracking/?${new URLSearchParams({ t: requested, status: absent ? 'not_found' : 'error' })}`
-    : `https://www.zeleris.com/seguimiento-de-envios/?${new URLSearchParams({ tracking_number: requested, [absent ? 'not_found' : 'tracking_error']: '1' })}`;
+  const target = (requested = number, absent = true) =>
+    `https://www.zeleris.com/seguimiento-de-envios/?${new URLSearchParams({ tracking_number: requested, [absent ? 'not_found' : 'tracking_error']: '1' })}`;
 
   it('accepts absence only from the carrier’s explicit flag for the whole number', async () => {
     const h = harness(subject, () => new Response(BLOCK, { status: 403 }), page => { page.url = target(); });

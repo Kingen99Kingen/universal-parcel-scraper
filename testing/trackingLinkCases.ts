@@ -2021,9 +2021,10 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/pds\.gdnparcel\.com\/pds_tracking\.asp\?track=999999999999$/,
     marker: /GDN Tracking|Unable to locate the selected Package/,
     forwarding: { notFound: /Unable to locate the selected Package\./ } },
-  // The server renders the shipment for the number in its address and sends an unknown one to its search page with a notice.
+  // The page asks GlobalPost's API for the number in its fragment and sends an unknown one to its search page,
+  // which shows a notice and clears the fragment.
   { carrier: 'globalpost', number: 'GPZZZZ9999999999US',
-    route: /^https:\/\/www\.goglobalpost\.com\/tracking\/\?t=GPZZZZ9999999999US&status=not_found$/,
+    route: /^https:\/\/www\.goglobalpost\.com\/tracking\/(?:#status=not_found&t=GPZZZZ9999999999US)?$/,
     marker: /We couldn.t locate any details for the tracking number you entered/,
     forwarding: { notFound: /We couldn.t locate any details for the tracking number you entered/ } },
   // The MyEstes page fills its field in from its address.

@@ -3,27 +3,29 @@
 GlobalPost is Auctane's cross-border consolidation service, sold through ShipStation in the
 United States and the United Kingdom. It collects parcels at its own facilities and hands them
 to a national post or courier in the destination country, whose number the tracker also shows.
-Tracked through the page its tracker renders for one number.
+Tracked through the page its tracker renders for one number, in the browser service.
 
 ## How it works
 
-1. `direct`: one `GET https://www.goglobalpost.com/track-detail/?t={number}`, the address the
-   site's tracking form opens. It needs no cookie, token, key or browser. The site renders the
-   page on its server: one card with the newest status, the route, the GlobalPost number, the
-   final-mile partner and its number, the service and the scans, newest first under a heading
-   for each day.
-2. `retry`: one more try when the request fails to reach the site or hangs. The first try gets
-   half of the budget.
+1. `trawl`: TRAWL opens `https://www.goglobalpost.com/track-detail/#t={number}`, the address the
+   site's tracking form opens. The page's script asks GlobalPost's API for the number in the
+   fragment and renders one card from templates of the same markup: the newest status, the
+   route, the GlobalPost number, the final-mile partner and its number, the service and the
+   scans, newest first under a heading for each day. The parser drops the templates first.
 
-- A number the tracker holds nothing for is redirected to its search page with the same number
-  and `status=not_found`, which is not found. A redirect for another number or without that
-  status is inconclusive, and one elsewhere, a 404 or a 410 is a moved page. A bot check's page
-  is a challenge.
-- The page repeats the number it is asked, and also opens a parcel by its partner's number. The
-  adapter asks only for GlobalPost's own numbers, and the card counts only when its id and the
-  GlobalPost number it shows are the number asked; a page for another number or for several
-  parcels is inconclusive.
-- The site caches a found page for a few minutes, so a scan can show up late.
+- Cloudflare checks every request to the site, the API's included, so there is no direct step;
+  without the browser service a lookup is a challenge and sends nothing.
+- A number the tracker holds nothing for sends the browser to its search page with
+  `status=not_found` and the number in the fragment. The page shows its notice and clears the
+  fragment; since the browser asked for that number alone, the notice shown at the bare address
+  answers for it, by its wording: not found, too many searches (a rate limit) or tracking
+  unavailable (the tracker's own failure). Another notice, status or number, or a page without
+  a notice, is inconclusive, and a page elsewhere a moved page. The browser waits for the card or
+  the notice; a page still waiting for the API is inconclusive, and a bot check's page a
+  challenge.
+- The card counts only when its id and the GlobalPost number it shows are the number asked; a
+  page for another number or for several parcels is inconclusive. The tracker also opens a
+  parcel by its partner's number, but the adapter asks only for GlobalPost's own numbers.
 
 ## Notes
 
@@ -74,8 +76,9 @@ the adapter does not ask for them.
 
 ## Links
 
-The tracking form opens `goglobalpost.com/track-detail/?t={number}`; archived lookups also
-use `t` on `goglobalpost.com/track/`. The library reads the number from either address.
+The tracking form opens `goglobalpost.com/track-detail/#t={number}`; older links use `t` in
+the query on `goglobalpost.com/track-detail/` and `goglobalpost.com/track/`. The library reads
+the number from all three.
 
 ## Limitations
 
@@ -84,15 +87,8 @@ use `t` on `goglobalpost.com/track/`. The library reads the number from either a
   delivered; the page has no return wording.
 - Expired parcels get the unknown-number answer.
 
-## Browser recovery
-
-When the direct lookup returns a bot check, configured TRAWL opens the same parcel page and
-uses the same parser. Rate limits, definite answers and changed pages do not start a browser.
-Set `FLARESOLVERR_URL` to enable recovery in the live tracking check.
-Explicit absence redirects must name the whole requested number on the carrier’s tracking site.
-A bot check on the redirected page stays a challenge.
-
 ## Testing
 
-`npm run test:carriers:live -- carriers/globalpost`, with `GLOBALPOST_TRACKING_NUMBER` and
-optionally `GLOBALPOST_UNKNOWN_NUMBER` set outside the repository.
+`npm run test:carriers:live -- carriers/globalpost`, with `FLARESOLVERR_URL`,
+`GLOBALPOST_TRACKING_NUMBER` and optionally `GLOBALPOST_UNKNOWN_NUMBER` set outside the
+repository.

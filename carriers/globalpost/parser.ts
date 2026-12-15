@@ -5,7 +5,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
 import {
-  ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
+  ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -25,6 +25,8 @@ const DAY = /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), ([A-Z]
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // A scan's clock: "1:43 pm".
 const CLOCK = /^(\d{1,2}):(\d{2}) ([ap]m)$/i;
+// The row the page puts first, without a day or a clock, once GlobalPost expects no more scans.
+const NO_FURTHER_UPDATES = /^No Further Tracking Updates Expected$/i;
 // The placeholder the page gives a scan without a place.
 const NO_PLACE = /^(?:not available|n\/a|-*)$/i;
 // A firewall's, CDN's or bot check's page in place of the tracker's, which can come back with HTTP 200.
@@ -57,10 +59,33 @@ export function normalizeGlobalpostNumber(raw: string): string {
 }
 
 /**
+ * The status of the notice the search page shows, from its wording. The page
+ * keeps the not-found wording in its markup while the notice is hidden.
+ */
+function shownNotice(html: string | undefined): string | null {
+  if (!html) return null;
+  const notice = load(html)('[data-gp="error"].trackingErrorSectionShow');
+  if (notice.length !== 1) return null;
+  const heading = clean(notice.find('[data-gp="error-heading"]').text(), 80);
+  const text = clean(notice.find('[data-gp="error-text"]').text(), 300);
+  if (/^Too Many Searches$/i.test(heading)) return 'rate_limited';
+  if (/^Tracking Unavailable$/i.test(heading)) return 'connection';
+  if (/^Invalid Tracking Number$/i.test(heading) && /^We couldn.t locate any details for the tracking number you entered\.?$/i.test(text)) {
+    return 'not_found';
+  }
+  return 'other';
+}
+
+/**
  * Where the tracking page sends a number it holds nothing for: its search page
  * with the number and `status=not_found`, which shows "We couldn't locate any
- * details for the tracking number you entered". Any other redirect is a moved
- * page or a lookup that did not finish.
+ * details for the tracking number you entered". The page in the browser puts
+ * both after `#` and clears them once it shows the notice, the site's server
+ * puts them in the query. The browser asks for one number, so the notice the
+ * search page shows at its bare address answers for it. A refusal for too many
+ * searches is a rate limit and a lookup the site could not make is
+ * inconclusive. Any other redirect is a moved page or a lookup that did not
+ * finish.
  */
 export function readGlobalpostRedirect(location: string | null, raw: string, html?: string): never {
   const number = normalizeGlobalpostNumber(raw);
@@ -74,10 +99,19 @@ export function readGlobalpostRedirect(location: string | null, raw: string, htm
   if (!target || !HOSTS.has(target.hostname) || target.pathname !== '/tracking/') {
     throw new TransportError(PROVIDER, 'GlobalPost redirected its tracking page');
   }
-  if (normalizeTrackingNumber(target.searchParams.get('t') ?? '').toUpperCase() !== number) {
-    throw new IndeterminateError(PROVIDER, 'GlobalPost answered for another number');
+  let status: string | null;
+  if (!target.search && !target.hash) status = shownNotice(html);
+  else {
+    const fragment = new URLSearchParams(target.hash.replace(/^#/, ''));
+    const field = (name: string) => target.searchParams.get(name) ?? fragment.get(name);
+    if (normalizeTrackingNumber(field('t') ?? '').toUpperCase() !== number) {
+      throw new IndeterminateError(PROVIDER, 'GlobalPost answered for another number');
+    }
+    status = field('status');
   }
-  if (target.searchParams.get('status') === 'not_found') throw new NotFoundError(PROVIDER);
+  if (status === 'not_found') throw new NotFoundError(PROVIDER);
+  if (status === 'rate_limited') throw new RateLimitedError(PROVIDER, undefined, 'GlobalPost refused the lookup after too many searches');
+  if (status === 'connection') throw new IndeterminateError(PROVIDER, 'GlobalPost could not retrieve the tracking details', { reason: 'carrier_unavailable' });
   throw new IndeterminateError(PROVIDER, 'GlobalPost did not complete the lookup');
 }
 
@@ -136,18 +170,25 @@ function scans($: CheerioAPI, container: Cheerio<Element>): CarrierEvent[] {
   // wrapper, an older one listed them bare.
   const nodes = list.find('.trackingEvents-timestamp-header, .trackingEvents-timeline-row').toArray();
   if (nodes.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'GlobalPost returned an oversized history');
-  let day: string | undefined;
+  // A heading without a day holds only the row saying no more scans are expected.
+  let day: string | null | undefined;
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const node of nodes) {
     const row = $(node);
     if (row.hasClass('trackingEvents-timestamp-header')) {
-      day = dayOf(clean(row.text(), 60));
+      const heading = clean(row.text(), 60);
+      day = heading ? dayOf(heading) : null;
       continue;
     }
+    // The wording comes alone, or in its own element beside a link to the FAQ and its tooltip.
+    const wording = only(row, '.eventDescription');
+    const marked = wording.find('[data-gp="description"]');
+    const description = clean((marked.length === 1 ? marked : wording).text(), 200);
+    const clock = clean(only(row, '.trackingEvents-content.timestamp').text(), 20);
+    if (day === null && !clock && NO_FURTHER_UPDATES.test(description)) continue;
     if (!day) throw new SchemaError(PROVIDER, 'GlobalPost returned a scan without its day');
-    const local = `${day}T${clockOf(clean(only(row, '.trackingEvents-content.timestamp').text(), 20))}`;
-    const description = clean(only(row, '.eventDescription').text(), 200);
+    const local = `${day}T${clockOf(clock)}`;
     if (!description) throw new SchemaError(PROVIDER, 'GlobalPost returned a scan without wording');
     const city = row.find('.city');
     if (city.length > 1) throw new SchemaError(PROVIDER, 'GlobalPost returned an invalid scan row');
@@ -310,7 +351,7 @@ function partnerNumber(raw: string, number: string): string | undefined {
 function finalMile(container: Cheerio<Element>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const section = container.find('.finalMiletrackingSection');
   if (section.length > 1) throw new SchemaError(PROVIDER, 'GlobalPost returned several final-mile partners');
-  const holder = section.find('.finalMileTrackingNumber [id$="-finalMile-tracking-id"]');
+  const holder = section.find('.finalMileTrackingNumber [id$="-finalMile-tracking-id"], .finalMileTrackingNumber [data-gp="last-mile-number"]');
   const delivery = partnerNumber(clean(holder.text(), 80), number);
   if (!delivery) return {};
   const name = clean(section.find('.finalMileTrackingCarrier').text(), 80);
@@ -340,14 +381,18 @@ function lateAcceptance(events: CarrierEvent[]): CarrierEvent[] {
 export function parseGlobalpost(html: string, raw: string): CarrierResult {
   const number = normalizeGlobalpostNumber(raw);
   const $ = load(html);
+  // The page renders the shipment in the browser from templates of the same markup, which it keeps.
+  $('template').remove();
   const containers = $('.single-tracking-container');
   if (!containers.length) {
     if (BLOCKED.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'GlobalPost answered with a bot check');
+    // The page asks for the shipment as it loads, and shows it once the answer comes.
+    if ($('[data-gp-tracking-app]').length) throw new IndeterminateError(PROVIDER, 'GlobalPost had not shown the shipment yet');
     throw new SchemaError(PROVIDER, 'GlobalPost returned a page without a shipment');
   }
   if (containers.length > 1) throw new IndeterminateError(PROVIDER, 'GlobalPost answered for several shipments');
   const container = containers.first();
-  const echoed = clean(container.find('.globalPostTrackingNumber [id$="-global-post-tracking-id"]').text(), 80);
+  const echoed = clean(container.find('.globalPostTrackingNumber [id$="-global-post-tracking-id"], .globalPostTrackingNumber [data-gp="gp-number"]').text(), 80);
   if (container.attr('id') !== `${number}-container` || normalizeTrackingNumber(echoed).toUpperCase() !== number) {
     throw new IndeterminateError(PROVIDER, 'GlobalPost answered for another number');
   }
@@ -363,7 +408,7 @@ export function parseGlobalpost(html: string, raw: string): CarrierResult {
   // A registration listed after the parcel moved is no step back.
   const current = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const service = clean(container.find('[id$="-global-post-service"]').first().text(), 80);
+  const service = clean(container.find('[id$="-global-post-service"], [data-gp="service"]').first().text(), 80);
   const country = to.split(',').at(-1)?.trim() ?? '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

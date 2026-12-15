@@ -172,6 +172,139 @@
         "confidence": "high"
       },
       "note": "GlobalPost's own tracker shows USPS network scans for this number, but its US-suffix S10 layout names USPS as the issuing post, so it may be USPS's label rather than GlobalPost's."
+    },
+    {
+      "number": "GPSISP0007014798US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261101094829/https://www.goglobalpost.com/track-detail/?t=GPSISP0007014798US",
+        "date": "2026-11-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "globalpost",
+        "confidence": "high"
+      },
+      "note": "An archived address looks this parcel up on GlobalPost's own tracker, whose capture holds only the page's frame; the live tracker shows this GlobalPost Standard parcel handed to PHLPost and delivered in the Philippines."
+    },
+    {
+      "number": "GPSISP0007100878US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261101111503/https://www.goglobalpost.com/track-detail/?t=GPSISP0007100878US",
+        "date": "2026-11-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "globalpost",
+        "confidence": "high"
+      },
+      "note": "An archived address looks this parcel up on GlobalPost's own tracker, whose capture holds only the page's frame; the live tracker shows this GlobalPost Standard parcel handed to DHL and delivered in Germany."
+    },
+    {
+      "number": "GPSISP0007101082US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261101111500/https://www.goglobalpost.com/track-detail/?t=GPSISP0007101082US",
+        "date": "2026-11-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "globalpost",
+        "confidence": "high"
+      },
+      "note": "An archived address looks this number up on GlobalPost's own tracker, whose capture holds only the page's frame; it has not been looked up."
+    },
+    {
+      "number": "GPSISP0007101090US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261101111501/https://www.goglobalpost.com/track-detail/?t=GPSISP0007101090US",
+        "date": "2026-11-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "globalpost",
+        "confidence": "high"
+      },
+      "note": "An archived address looks this number up on GlobalPost's own tracker, whose capture holds only the page's frame; it has not been looked up."
+    },
+    {
+      "number": "GPSISP0007145675US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261101094829/https://www.goglobalpost.com/track-detail/?t=GPSISP0007145675US",
+        "date": "2026-11-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "globalpost",
+        "confidence": "high"
+      },
+      "note": "An archived address looks this number up on GlobalPost's own tracker, whose capture holds only the page's frame; it has not been looked up."
+    },
+    {
+      "number": "GPSISP0007149867US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261105225027/https://www.goglobalpost.com/track-detail/?t=GPSISP0007149867US",
+        "date": "2026-11-05",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "globalpost",
+        "confidence": "high"
+      },
+      "note": "An archived address looks this number up on GlobalPost's own tracker, whose capture holds only the page's frame; it has not been looked up."
+    },
+    {
+      "number": "GPSISP0007362163US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261101145609/https://www.goglobalpost.com/track-detail/?t=GPSISP0007362163US",
+        "date": "2026-11-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "globalpost",
+        "confidence": "high"
+      },
+      "note": "An archived address looks this number up on GlobalPost's own tracker, whose capture holds only the page's frame; it has not been looked up."
     }
   ]
 }
