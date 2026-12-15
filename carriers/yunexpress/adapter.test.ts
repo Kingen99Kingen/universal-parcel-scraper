@@ -226,6 +226,18 @@ describe('YunExpress captured response projection', () => {
     }
   });
 
+  it("stages Evri's rows with the last mile named \"Carrier\", and its delivery estimate as a notice", () => {
+    expect(yunExpressStatus('We have received the details for this parcel and expect it to reach the Carrier network shortly'))
+      .toEqual({ status: 'pending', stage: 'registered' });
+    expect(yunExpressStatus('Collected by Carrier')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    // The courier has the parcel; the round has not started.
+    expect(yunExpressStatus('The item has been received by the courier and will be out for delivery soon.'))
+      .toEqual({ status: 'in_transit', stage: 'in_transit' });
+    expect(yunExpressStatus('ETA of delivery')).toBeUndefined();
+    expect(isYunExpressNotice('ETA of delivery')).toBe(true);
+    expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording('ETA of delivery'))).toBe(true);
+  });
+
   it('stages the destination leg, and a hand-over to the local carrier is no delivery', () => {
     expect(yunExpressStatus('Delivered to local carrier')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('Package accepted at courier partner')).toEqual({ status: 'in_transit', stage: 'in_transit' });

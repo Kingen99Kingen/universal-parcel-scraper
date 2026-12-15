@@ -349,10 +349,15 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['【…】【…】El mensajero de J&T Express … está en camino a tu domicilio.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['【…】¡Envío entregado! La persona que recibió el envío【…】', { status: 'delivered', stage: 'delivered' }],
   ['【…】【…】¡Envío entregado! La persona que recibió el envío【…】', { status: 'delivered', stage: 'delivered' }],
-  // Evri's rows in the United Kingdom after YunExpress's hand-over: its collection, its depot and the van on its way.
+  // Evri's rows in the United Kingdom after YunExpress's hand-over: its record of the parcel's data, a partner's
+  // pre-advice like DPD's; its collection, also worded with "Carrier" for its name; its depot; the van on its way;
+  // and the courier who has the parcel before the round.
+  ['We have received the details for this parcel and expect it to reach the Carrier network shortly', { status: 'pending', stage: 'registered' }],
   ['Collected by Evri', { status: 'in_transit', stage: 'in_transit' }],
+  ['Collected by Carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel processed at the depot', { status: 'in_transit', stage: 'in_transit' }],
   ['This parcel is on its way to the courier', { status: 'in_transit', stage: 'in_transit' }],
+  ['The item has been received by the courier and will be out for delivery soon.', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's status between its facilities.
   ['In Transit, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
   // Budbee's status tokens in Finland, relayed as they are: its terminal's sort, then the parcel put in a locker for the
@@ -469,6 +474,7 @@ const NOTICES = new Map(([
   ['POD available', "DPD's proof of the scan before it, a delivery or a failed attempt: the parcel keeps the stage it had."],
   ['The recipient has selected a retail outlet as the new delivery address.', "DHL Paket's record of the recipient's choice of an outlet, not a movement: the parcel keeps the stage it had."],
   ['Status updated', "A relayed row that names no step, beside the last mile's label and the sea leg: not a movement, so the parcel keeps the stage it had."],
+  ['ETA of delivery', "Evri's delivery estimate after its courier has the parcel, not a movement: the parcel keeps the stage it had."],
   // The destination's partner recording the parcel, relayed with its place at the destination airport while the parcel
   // is still in China, before the origin facility's first scan.
   ['Processed', "The destination partner's record of the parcel, written while the parcel is still in China: not a movement, so the parcel keeps the stage it had."],
