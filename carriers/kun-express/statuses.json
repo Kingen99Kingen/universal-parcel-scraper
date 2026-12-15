@@ -28,6 +28,11 @@
     {"wording": "Consignment received by overseas forwarder", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The forwarder abroad taking the consignment over after import clearance, before the delivering post's facility receives it."},
     {"language": "en", "confirmedBy": "live", "wording": "SHIPMENT RECEIVED BY DELIVERY FACILITY", "stage": "in_transit", "firstSeen": "2026-12-09", "note": "The delivering post's facility taking the parcel in after the forwarder abroad."},
     {"language": "en", "confirmedBy": "live", "wording": "Shipment onforwarded by delivery facility", "stage": "in_transit", "firstSeen": "2026-12-09", "note": "The same facility sending the parcel on, before USPS accepts it."},
-    {"language": "en", "confirmedBy": "live", "wording": "On the Way, In Transit, Arriving On Time", "stage": "in_transit", "firstSeen": "2026-12-09", "note": "USPS's row on the way between its facilities."}
+    {"language": "en", "confirmedBy": "live", "wording": "On the Way, In Transit, Arriving On Time", "stage": "in_transit", "firstSeen": "2026-12-09", "note": "USPS's row on the way between its facilities."},
+    {"wording": "Arrive at the delivery location Picked up by Shipping Partner", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The partner collecting the parcel in China after the order data and before the warehouse's receipt: the first scan in the line's hands, though it names a delivery location, as Shouwu's map reads it."},
+    {"wording": "Flight departed, package in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight leaving China with the parcel, after the export clearance."},
+    {"wording": "Shipment started the customs clearance process at destination", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The import clearance in the United States, hours after the landing."},
+    {"wording": "Shipment completed the customs clearance process at destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The import clearance done: the parcel goes on to the last mile."},
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "GOFO, the last mile, taking the parcel in at its hub after the import clearance."}
   ]
 }
