@@ -193,7 +193,8 @@ how a consumer learns that DHL holds one behind a postcode.
   (`tracking.localClocks`). An offset other than Germany's stays as stated.
   DHL can list such a scan again without its place: a scan without a place between
   scans in one other country, or older than them on a parcel not bound there, keeps
-  its wall clock too.
+  its wall clock too. So does a scan under Germany's offset that would come after the
+  read: DHL relays China Post's export return without a place, at China's wall clock.
   Some histories DHL dates by the day alone: each row comes at midnight in Germany, and
   rows name their day ("Die Sendung wurde am <day> ausgeliefert.", in English "The item was
   posted on <day>."). When a row at midnight

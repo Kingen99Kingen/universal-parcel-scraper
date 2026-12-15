@@ -29,6 +29,7 @@ import {
   type CarrierErrorOptions,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { carrierIdFromPartnerLinks } from '../../core/catalog/hints.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
@@ -140,13 +141,16 @@ function millis(value: unknown): number {
  * A scan DHL places in another country, its own or a partner post's, shows
  * that country's wall clock under Germany's offset: Cargus, Canada Post and
  * CTT give the same scans the same wall clocks in their own zones. It keeps the
- * wall clock alone, for the country to date it. An offset that is not
- * Germany's stays as DHL states it.
+ * wall clock alone, for the country to date it. So does a scan under Germany's
+ * offset that would come after the read, wherever it is: DHL relays China
+ * Post's export return without a place at China's wall clock. An offset that is
+ * not Germany's stays as DHL states it.
  */
-function clock(time: string, country: string | null | undefined): Pick<CarrierEvent, 'time' | 'local_time'> {
+function clock(time: string, country: string | null | undefined, readAt: number): Pick<CarrierEvent, 'time' | 'local_time'> {
   const stated = /T.*[+-]\d{2}:\d{2}$/.test(time) ? DateTime.fromISO(time, { setZone: true }) : null;
-  if (!country || country === 'DE' || !stated?.isValid || stated.offset !== stated.setZone(TIMEZONE).offset) return { time };
-  return { local_time: stated.toFormat("yyyy-MM-dd'T'HH:mm:ss") };
+  if (!stated?.isValid || stated.offset !== stated.setZone(TIMEZONE).offset) return { time };
+  const abroad = country && country !== 'DE';
+  return abroad || stated.toMillis() > readAt + CLOCK_SKEW_MS ? { local_time: stated.toFormat("yyyy-MM-dd'T'HH:mm:ss") } : { time };
 }
 
 /** The German day of a time at German midnight, the time DHL gives a row it dates by its day alone. */
@@ -271,7 +275,7 @@ function historyRows(shipment: JsonObject): JsonObject[] {
 }
 
 /** Parse only public status fields: never persist recipient, address, signature or service data. */
-export function parseDHLTrackingResponse(payload: unknown, trackingNumber: string): CarrierResult {
+export function parseDHLTrackingResponse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const shipment = matchingShipment(payload, trackingNumber);
   const missing = isRecord(shipment.sendungNichtGefunden) ? shipment.sendungNichtGefunden : {};
   // DHL's search behind the page failed: the record names the number, but its not-found flags
@@ -317,7 +321,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const byDay = datedByDay(kept);
   const events: CarrierEvent[] = kept.map(({ time, ...event }, index) => {
     const day = byDay ? midnightDay(time) : null;
-    return { ...event, ...(day ? { local_time: day } : clock(time, ordered[index] ? null : countries[index])) };
+    return { ...event, ...(day ? { local_time: day } : clock(time, ordered[index] ? null : countries[index], readAt)) };
   });
   // A refused redirect, a Packstation as the address or the recipient's order is a notice: it keeps the stage of the scan before it.
   events.forEach((event, index) => {
@@ -376,7 +380,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const putOff = missedOn && !(planned && planned.slice(0, 10) > missedOn) ? nextWorkingDay(missedOn) : null;
   // The status DHL dates as its newest scan abroad keeps that scan's wall clock, and in a history dated
   // by the day, that scan's day.
-  const local = newest?.local_time && (!stated || clock(stated, countries[0]).local_time === newest.local_time
+  const local = newest?.local_time && (!stated || clock(stated, countries[0], readAt).local_time === newest.local_time
     || (byDay && midnightDay(stated) === newest.local_time))
     ? newest.local_time : undefined;
   return {

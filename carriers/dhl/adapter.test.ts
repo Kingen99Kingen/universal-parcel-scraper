@@ -394,6 +394,24 @@ describe('DHL public tracking normalization', () => {
     ]);
   });
 
+  it("keeps the wall clock of a row under Germany's offset that would come after the read, as China Post's relayed export return", () => {
+    // Live shape: DHL relays China Post's export return without a place, at China's wall clock under Germany's offset.
+    const payload = shipment({ zielland: 'Deutschland' });
+    const timeline = payload.sendungen[0]!.sendungsdetails.sendungsverlauf;
+    const returned = '2026-12-14T15:30:00+01:00';
+    timeline.datumAktuellerStatus = returned;
+    timeline.events.push({ datum: returned, status: 'The shipment cannot be exported to the destination country/region and is being returned.' });
+    // Read at 17:00 in China, 09:00 UTC: Germany's 15:30 would be five and a half hours later.
+    const early = parseDHLTrackingResponse(payload, NUMBER, Date.parse('2026-12-14T09:00:00Z'));
+    expect(early.events?.[0]).toMatchObject({ local_time: '2026-12-14T15:30:00' });
+    expect(early.events?.[0]?.time).toBeUndefined();
+    expect(early).toMatchObject({ last_update: null, last_update_local: '2026-12-14T15:30:00' });
+    // Read after it, the row is Germany's.
+    const late = parseDHLTrackingResponse(payload, NUMBER, Date.parse('2026-12-14T15:00:00Z'));
+    expect(late.events?.[0]).toMatchObject({ time: returned });
+    expect(late).toMatchObject({ last_update: returned });
+  });
+
   it('reads DHL’s German wording and country names as it reads its English', () => {
     const payload = shipment({ zielland: 'Vereinigtes Königreich' });
     const timeline = payload.sendungen[0]!.sendungsdetails.sendungsverlauf;
