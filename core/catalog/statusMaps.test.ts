@@ -3028,6 +3028,33 @@ describe('declared status maps', () => {
     expect(universal.gaps.find((entry) => entry.wording === 'received by carrier')?.note).not.toMatch(/keeps? the stage/);
   });
 
+  it("answers the rows ParcelsApp relayed without a stage on Shenshijie's, Paquetexpress's, USPS's, Deutsche Post's, DHL eCommerce's and an ocean line's parcels", () => {
+    for (const [wording, stage] of [
+      ['The Hong Kong processing center has received the shipment Hong Kong', 'accepted'],
+      ['The airline accepts Hong Kong', 'in_transit'],
+      ['Export customs / released Hong Kong', 'in_transit'],
+      ['Recolección Planeada', 'registered'],
+      ['Recolección Realizada A EJEMPLO SA DE CV', 'accepted'],
+      ['Confirmación De Recolección En Almacen', 'accepted'],
+      ['Hold item at Post Office of Exchange (Inb)', 'in_transit'],
+      ['Deliver item (Inb)', 'delivered'],
+      ['Der Absender hat die Einlieferung dieser Sendung am 01.02.2030 bei der Deutschen Post angekündigt', 'registered'],
+      ['Carrier label generated via Example', 'registered'],
+      ['Received by USPS', 'accepted'],
+      ['ENROUTE', 'in_transit'],
+      ['PACKAGE SCREENED SUCCESSFULLY', 'in_transit'],
+      ['RETURNED TO CUSTOMER', 'returned'],
+      ['Returned to customer [parcels strapped]', 'returned'],
+      ['Empty to Shipper. Load status: EMPTY', 'registered'],
+      ['Export received at CY. Load status: LADEN', 'accepted'],
+      ['Load on vessel (Voyage: XX000A)', 'in_transit'],
+      ['Full Transshipment Discharged. Vessel: EXAMPLE STAR II. Voyage: XX000A', 'in_transit'],
+      ['Unload from vessel (Voyage: XX000A)', 'in_transit'],
+    ] as const) expect(answer('unknown', null, normalizeStatusWording(wording)), wording).toEqual(mapped(stage));
+    // A bare pickup can be the sender's collection, a recipient's or a container's: the wording alone does not say which.
+    expect(answer('unknown', null, 'pickup')).toEqual(unknown);
+  });
+
   it("answers the posts' and partners' rows CMT Express, Onlog, Shiprocket, JS Express, AliExpress, JETSPEED, SingPost, YunExpress, Take Send, YDH and ECMS relay, and PostNL's intake check", () => {
     for (const [carrier, code, wording, stage] of [
       ['cmt-express', null, '邮件到达【示例国际互换局】', 'in_transit'],

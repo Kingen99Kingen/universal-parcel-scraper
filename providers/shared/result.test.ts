@@ -1078,6 +1078,42 @@ describe('shared provider result', () => {
     expect(classifyEvent('Customs data sent, held by customs').stage).not.toBe('in_transit');
   });
 
+  it("reads DHL eCommerce's first mile through USPS, its screening and its return to the customer, as ParcelsApp relays them", () => {
+    const answer = result([
+      event('2030-01-01T10:00:00-08:00', 'Carrier label generated via Example')!,
+      event('2030-01-01T12:00:00-08:00', 'Received by USPS')!,
+      event('2030-01-01T14:00:00-08:00', 'Enroute')!,
+      event('2030-01-02T10:00:00-08:00', 'Package screened successfully')!,
+      event('2030-01-09T10:00:00-08:00', 'Returned to customer [parcels strapped]')!,
+    ], 'ParcelsApp');
+    expect(answer.events?.map(({ stage }) => stage)).toEqual(['returned', 'in_transit', 'in_transit', 'accepted', 'registered']);
+    expect(answer.status).toBe('exception');
+    // A customer service desk names no return.
+    expect(classifyEvent('Returned to customer service').stage).not.toBe('returned');
+  });
+
+  it("reads a Hong Kong forwarder's script, Paquetexpress's pickup rows, a post's inbound IPS events, Deutsche Post's announced posting and a container's moves, as ParcelsApp relays them", () => {
+    for (const [wording, stage] of [
+      ['The Hong Kong processing center has received the shipment Hong Kong', 'accepted'],
+      ['The airline accepts Hong Kong', 'in_transit'],
+      ['Export customs / released Hong Kong', 'in_transit'],
+      ['Recolección Planeada', 'registered'],
+      ['Recolección Realizada A EJEMPLO SA DE CV', 'accepted'],
+      ['Confirmación De Recolección En Almacen', 'accepted'],
+      ['Hold item at Post Office of Exchange (Inb)', 'in_transit'],
+      ['Deliver item (Inb)', 'delivered'],
+      ['Der Absender hat die Einlieferung dieser Sendung am 01.02.2030 bei der Deutschen Post angekündigt', 'registered'],
+      ['Empty to Shipper. Load status: EMPTY', 'registered'],
+      ['Export received at CY. Load status: LADEN', 'accepted'],
+      ['Load on vessel (Voyage: XX000A)', 'in_transit'],
+      ['Full Transshipment Discharged. Vessel: EXAMPLE STAR II. Voyage: XX000A', 'in_transit'],
+      ['Unload from vessel (Voyage: XX000A)', 'in_transit'],
+    ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
+    // Customs still at work keeps its stage, and a bare pickup names neither the sender's collection nor a recipient's.
+    expect(classifyEvent('Export customs / pending Hong Kong').stage).toBe('customs');
+    expect(classifyEvent('Pickup').stage_source).toBe('none');
+  });
+
   it('keeps a pickup code in traditional or simplified characters where the privacy check finds it', () => {
     // Synthetic rows: a provider's event keeps the code in its wording, and hosts hide it by this check.
     for (const wording of ['快件已到達驛站，取件碼：12-3-4567', '快件已到达驿站，取件码：12-3-4567']) {

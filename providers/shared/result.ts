@@ -444,6 +444,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Asendia's customs data sent ahead (CUSTDATASENT), as ParcelsApp relays it whole after the departure from origin:
   // electronic data filed before customs has the parcel, as Asendia's own map reads the code, not a clearance.
   if (/^customs data sent[.!]?$/i.test(description)) return 'in_transit';
+  // A Hong Kong forwarder's export release with its slash spaced and the city after it, as ParcelsApp relays a Shenshijie
+  // parcel's "Export customs / released Hong Kong": the release, as the shared rules read "Export customs/release [City]".
+  if (/^(?:import|export) customs \/ released?(?: [a-z][a-z .'-]{1,40})?$/i.test(description)) return 'in_transit';
   // Customs wording outranks a provider's own stage. The shared rules tell a
   // release or a completed clearance, and a refusal, from customs still at work.
   if (/customs|clearance/i.test(description)) {
@@ -595,6 +598,27 @@ function providerWordingStage(description: string): Stage | undefined {
   // A shipment's data recorded before any carrier has it: a manifest, Correios' label issued, and a German
   // forwarder's receipt of the shipping information.
   if (/^manifested or recorded[.!]?$|^etiqueta emitida[.!]?$|^der spediteur hat die versandinformationen erhalten[.!]?$/i.test(value)) return 'registered';
+  // Deutsche Post's note that the sender announced the item's posting on a day, as ParcelsApp relays it the day before
+  // the posting: the sender's data, before the post has the item. So is a label made on a cross-border platform for the
+  // carrier: "Carrier label generated via …".
+  if (/^der absender hat die einlieferung dieser sendung am \d{1,2}\.\d{1,2}\.\d{2,4} bei der deutschen post angekundigt[.!]?$/i.test(value)
+    || /^carrier label generated(?: via [a-z0-9][a-z0-9 .&'-]{0,40})?[.!]?$/i.test(value)) return 'registered';
+  // Paquetexpress's pickup rows, as ParcelsApp relays them without their codes, read as its own map reads the codes: the
+  // pickup planned (HCP), the driver's collection with the sender after "A" (HCM), and the parcel in the branch's warehouse (HCA).
+  if (/^recoleccion planeada[.!]?$/i.test(value)) return 'registered';
+  if (/^recoleccion realizada(?: a \S.{0,80})?[.!]?$|^confirmacion de recoleccion en almacen[.!]?$/i.test(value)) return 'accepted';
+  // A Hong Kong forwarder's script, as ParcelsApp relays a Shenshijie parcel's with the city after the wording: its
+  // processing centre receiving the shipment, the first scan in its hands, and the airline taking the parcel after the
+  // hand-over to the carrier that flies it, before the departure.
+  if (/^the hong ?kong processing cent(?:er|re) has received the shipment(?: hong ?kong)?[.!]?$/i.test(value)) return 'accepted';
+  if (/^the airline accepts(?: [a-z][a-z .'-]{1,40})?[.!]?$/i.test(value)) return 'in_transit';
+  // DHL eCommerce's first mile through USPS, as ParcelsApp relays it: USPS taking the parcel from the sender, its legs on
+  // the way to DHL eCommerce's facility and the security screening there before the export. The facility's return of
+  // a parcel to the customer that shipped it starts the trip back: the parcel's later scans carried it to the town its
+  // first mile began in.
+  if (/^received by usps[.!]?$/i.test(value)) return 'accepted';
+  if (/^enroute[.!]?$|^package screened successfully[.!]?$/i.test(value)) return 'in_transit';
+  if (/^returned to customer(?: \[[a-z ]{1,40}\])?[.!]?$/i.test(value)) return 'returned';
   // A hand-over to the courier that delivers, as Canpar's own map reads it (INA).
   if (/^handed off to a local delivery partner[.!]?$/i.test(value)) return 'in_transit';
   // A Spanish network's notice that the shipment has yet to reach the destination depot, with news to follow.
@@ -921,6 +945,11 @@ function providerWordingStage(description: string): Stage | undefined {
   // and Russian Post's acceptance ("Прием", every attribute of which is an acceptance) in ParcelsApp's English.
   if (/^receive item from customer(?: \(otb\))?[.!]?$/i.test(value)) return 'accepted';
   if (/^receiving: simplified pre-filled[.!]?$/i.test(value)) return 'accepted';
+  // The destination post's IPS events with their inbound mark, as ParcelsApp relays them on a USPS parcel: the office of
+  // exchange holding the item without a reason (UPU's EDA), as Pakistan Post's and Japan Post's maps read it, customs
+  // having their own rows, and the delivery (EMI).
+  if (/^hold item at (?:the )?(?:post )?office of exchange \(inb\)[.!]?$/i.test(value)) return 'in_transit';
+  if (/^deliver item \(inb\)[.!]?$/i.test(value)) return 'delivered';
   // Canada Post's new label at a processing plant (0198), between two processing scans.
   if (/^label correction applied[.!]?$/i.test(value)) return 'in_transit';
   // SEUR's receipt at its origin facility (SX001), and Vinted Go's and PostNord's (EN_ROUTE) parcel dropped off by its sender,
@@ -985,6 +1014,14 @@ function providerWordingStage(description: string): Stage | undefined {
   // arrival, its terminal receiving the cargo and its warehouse holding it until a delivery appointment is booked.
   if (/^customer booking received[.!]?$|^shipment entered into system[.!]?$/i.test(value)) return 'registered';
   if (/^received at terminal[.!]?$|^shipment in warehouse - awaiting delivery appointment[.!]?$/i.test(value)) return 'in_transit';
+  // A container's moves, as ParcelsApp relays an ocean line's with the load status after them and another feed's with
+  // the voyage: the empty container sent to the shipper for loading, before the line has the cargo; the laden container
+  // taken in at the container yard for export, the line's acceptance; then the vessel loaded, a transshipment port
+  // discharging or loading it and the port unloading it, all on the way.
+  if (/^empty to shipper\. load status: empty[.!]?$/i.test(value)) return 'registered';
+  if (/^export received at cy\. load status: laden[.!]?$/i.test(value)) return 'accepted';
+  if (/^(?:load on|unload from) vessel \(voyage: [a-z0-9]{2,12}\)$|^full transshipment (?:loaded|discharged)\. vessel: [a-z0-9][a-z0-9 .'-]{1,40}\. voyage: [a-z0-9]{2,12}[.!]?$/i
+    .test(value)) return 'in_transit';
   // A forwarder's warehouse scanning the parcel in or out, as aggregators relay SPT Express's rows.
   if (/^item (?:in|out)bound scanning[.!]?$/i.test(value)) return 'in_transit';
   // A forwarder's master air waybill after its bagging, the heading alone as ParcelsApp relays it where DHLink's and
