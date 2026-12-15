@@ -109,6 +109,8 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['S', 'Colis non connecté', 'in_transit'],
   // A depot expects the parcel to be late, between transit scans: it moves on by itself.
   ['S', 'Retard probable', 'in_transit'],
+  // The parcel delayed, between transit scans and without a hold: it moves on by itself.
+  ['S', 'Colis retardé', 'in_transit'],
   // The two together, with the delay expected: the missed connection after the hub's transit scans.
   ['S', 'Colis non connecté : retard probable de 24h', 'in_transit'],
   // The parcel starts back to the sender. Like other returns under way it stays nonterminal:

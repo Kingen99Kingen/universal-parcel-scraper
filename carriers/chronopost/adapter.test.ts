@@ -276,6 +276,7 @@ describe('Chronopost direct tracking', () => {
     ['AV', "En attente d'informations complémentaires pour nouvelle livraison", 'exception'],
     ['S', 'Colis non connecté', 'in_transit'],
     ['S', 'Retard probable', 'in_transit'],
+    ['S', 'Colis retardé', 'in_transit'],
     ['S', 'Colis non connecté : retard probable de 24h', 'in_transit'],
     ['R', 'Colis en retour expéditeur', 'exception'],
     ['FI', "Fin d'instance", 'exception'],
