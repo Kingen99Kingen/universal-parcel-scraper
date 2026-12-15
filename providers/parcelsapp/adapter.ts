@@ -17,6 +17,7 @@ import {
   brandCarrierIds, brandTimeZones, carrierBrand, carrierIdFromName, carrierNameCountryZone, isCarrierFeedName, isKnownCarrierName,
 } from '../../core/catalog/hints.js';
 import { GROUP_LOOKUP_BRANDS } from '../../core/catalog/networks.js';
+import { followsPartnerNumbers, tracksPartnerNumbers } from '../../core/catalog/partners.js';
 import { detectCarrierMatch, isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { CarrierError, carrierErrorKind, ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -3448,10 +3449,21 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
   // names the same carrier, that carrier is the hint, unless they are its rows
   // under the number ParcelsApp names next for it and the number's own rules do
   // not point to it: Hermes's under its own number, for a forwarder's reference.
+  // It is the hint over a carrier of another brand that the list names with no
+  // scan, unless the number's rules claim that one at high confidence or the
+  // scanned carrier follows parcels under a partner's number, as Cainiao does:
+  // ParcelsApp listed DHL Express beside Yanwen, whose rows were all of a
+  // parcel's, for ten digits whose DHL check digit happened to hold.
   const scanned = scanCarriers.size === 1 ? universalCarrierHints([...scanCarriers], number).discovered_carrier : undefined;
+  const detected = detectCarrierMatch(number);
   const partnerRows = scanned !== undefined && partner.delivery_carrier === scanned
-    && !(detectCarrierMatch(number).candidates as readonly string[]).includes(scanned);
-  const discovered = hints.discovered_carrier ?? (partnerRows ? undefined : scanned);
+    && !(detected.candidates as readonly string[]).includes(scanned);
+  const listed = hints.discovered_carrier;
+  const unanswered = listed !== undefined && scanned !== undefined && !partnerRows && listed !== scanned
+    && !(detected.confidence === 'high' && detected.carrier === listed)
+    && !(carrierBrand(listed) !== undefined && carrierBrand(listed) === carrierBrand(scanned))
+    && !followsPartnerNumbers(scanned) && !tracksPartnerNumbers(scanned);
+  const discovered = unanswered ? scanned : listed ?? (partnerRows ? undefined : scanned);
   return { ...answer, ...(undated ? { undated_event_count: undated } : {}),
     ...hints, ...(discovered ? { discovered_carrier: discovered } : {}), ...(stated ? { destination_country: stated } : {}),
     ...partner };

@@ -1044,6 +1044,23 @@ describe('ParcelsApp result parsing', () => {
     expect(reply(['TNT', 'url'], [scan(0), scan()])).toMatchObject({ reported_carriers: ['TNT'], discovered_carrier: 'tnt' });
   });
 
+  it('takes the carrier every scan names over a listed one with no scan whose check digit holds by chance', () => {
+    // Ten digits whose DHL Express check digit holds, so the list alone gives DHL Express.
+    const digits = '1234567891';
+    const reply = (carriers: string[]) => parseParcelsAppResponse({
+      carriers, services: carriers.map((name) => ({ slug: name.toLowerCase(), name })),
+      states: [
+        { date: '2026-07-03T08:30:00+00:00', status: 'Departed from origin facility', carrier: 1 },
+        { date: '2026-07-02T08:30:00+00:00', status: 'Shipment information received', carrier: 1 },
+      ],
+    }, digits, identity(digits));
+    expect(reply(['DHL Express', 'Yanwen Logistics'])).toMatchObject({
+      reported_carriers: ['DHL Express', 'Yanwen Logistics'], discovered_carrier: 'yanwen',
+    });
+    // Cainiao follows parcels under a partner's number: the listed carrier stays the hint.
+    expect(reply(['DHL Express', 'Cainiao']).discovered_carrier).toBe('dhl-express');
+  });
+
   it('reads scans named "Finland Post" on Posti\'s clock and proposes Posti', () => {
     // The name is the catalog's Posti, so its scans take the carrier's zone
     // before their own location, as every catalog carrier's do.
