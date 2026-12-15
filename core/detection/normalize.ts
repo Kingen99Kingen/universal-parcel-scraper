@@ -106,7 +106,9 @@ function hasCheckedShape(number: string): boolean {
  * letter O before eight digits stands for those two zeros: no carrier issues TYZR, two letters and
  * nine or eight digits before YQ, and TopYou's tracker knows the number with the zeros. Nor does any carrier
  * issue SWENC, twelve digits and YQ: it is a Shouwu waybill, SWECN, twelve digits and YQ,
- * with its fourth and fifth letters swapped, and Shouwu's tracker knows it with SWECN. YWE's
+ * with its fourth and fifth letters swapped, and Shouwu's tracker knows it with SWECN. Nor does any
+ * carrier issue SWECN, twelve digits and YO: it is a Shouwu waybill whose Q was read as an O, and
+ * Shouwu's tracker knows it with YQ. YWE's
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O
  * among them is a zero typed as a letter, and a letter J one of its ones read as a letter: no
  * carrier issues YWE with a letter among fourteen digits, and YWE's tracker knows the number with
@@ -189,6 +191,7 @@ export function normalizeTrackingNumber(raw: string): string {
   const topYouZeros = /^(TYZR[A-Z])O(\d{8})YQ$/.exec(value);
   if (topYouZeros) return `${topYouZeros[1]}00${topYouZeros[2]}YQ`;
   if (/^SWENC\d{12}YQ$/.test(value)) return `SWECN${value.slice(5)}`;
+  if (/^SWECN\d{12}YO$/.test(value)) return `${value.slice(0, 17)}YQ`;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;
   const yweShort = /^YWE(0001\d{9})$/.exec(value)?.[1];
