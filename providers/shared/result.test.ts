@@ -757,6 +757,26 @@ describe('shared provider result', () => {
     expect(event('2026-11-11T10:20:00-05:00', 'Your parcel is in the air and is heading your way.')).not.toMatchObject({ stage: 'out_for_delivery' });
   });
 
+  it('reads relayed rows that name a step in a carrier\'s fixed words', () => {
+    for (const [wording, stage] of [
+      // An import declaration lodged, between the customs declaration and its release, as ParcelsApp relays it.
+      ['INFORMATION. IMPORT DECLARATION SENT', 'customs'],
+      // ECMS's pre-alert naming the shop that sent it.
+      ['Virtual Manifest has been received. 示例的发货预报已收到，正在等待货物到达我们的始发站仓库', 'registered'],
+      // A forwarder's master air waybill after its bagging, the heading alone.
+      ['Master Airway Bill Number', 'in_transit'],
+      // FedEx's scan status with its details after a comma, as Ship24 joins them.
+      ['In FedEx possession, At FedEx location', 'accepted'],
+    ] as const) {
+      expect(event('2026-11-11T10:20:00+01:00', wording), wording).toMatchObject({ stage, stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', description: wording }), wording).toMatchObject({ stage });
+    }
+    // An export declaration, a bare declaration and a waybill number's own value are left alone.
+    for (const wording of ['INFORMATION. EXPORT DECLARATION SENT', 'Import declaration', 'Master Airway Bill Number: 000-00000000']) {
+      expect(event('2026-11-11T10:20:00+01:00', wording), wording).toMatchObject({ stage_source: 'none' });
+    }
+  });
+
   it("reads a warehouse order's creation as registered and leaves its packing and invoice without a stage, as Ship24 relays them", () => {
     expect(event('2026-11-11T01:45:00+01:00', 'Created')).toMatchObject({ stage: 'registered', stage_source: 'wording:provider' });
     expect(statusMapAnswer({ carrier: 'unknown', description: 'Created' })).toMatchObject({ stage: 'registered' });

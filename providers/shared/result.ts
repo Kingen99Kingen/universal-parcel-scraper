@@ -520,6 +520,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^hooray! your package is here[.!]?(?:\s|$)/i.test(value)) return 'delivered';
   // Spring GDS recording the parcel's data, as Postal Ninja relays it after the parcel was created there.
   if (/^information\. parcel recorded successfully[.!]?$/i.test(value)) return 'registered';
+  // An import declaration lodged under an INFORMATION heading, between the parcel's customs declaration and its
+  // release, as ParcelsApp relays it: the parcel is in customs.
+  if (/^information\. import declaration sent[.!]?$/i.test(value)) return 'customs';
   // PostNL's check of a parcel it takes in, with the surcharge it asked for settled, as Postal Ninja relays it at the
   // minute of PostNL's receipt: its own map reads the wording so.
   if (/^shipment checked\. additional payment completed[.!]?$/i.test(value)) return 'accepted';
@@ -889,8 +892,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // Its courier entering the recipient's area on that round, "Your driver is nearby": DoorDash sends its arrival notice
   // when the Dasher enters the customer's geofence.
   if (/^heading to you[.!]?$|^your driver is nearby[.!]?$/i.test(value)) return 'out_for_delivery';
-  // ECMS's pre-alert, in English then Chinese: the parcel has yet to reach its origin warehouse.
-  if (/^virtual manifest has been received[.!]?(?:\s*发货预报已收到[，,]?\s*正在等待货物到达我们的始发站仓库[。.]?)?$/iu.test(value)) return 'registered';
+  // ECMS's pre-alert, in English then Chinese, which may name the shop that sent it: the parcel has yet to reach its
+  // origin warehouse.
+  if (/^virtual manifest has been received[.!]?(?:\s*(?:[^\s，,。]{1,40}的)?发货预报已收到[，,]?\s*正在等待货物到达我们的始发站仓库[。.]?)?$/iu.test(value)) return 'registered';
   // DHL's arrival in the destination country, relayed in German, as DHL's own map reads it.
   if (/^die sendung ist im zielland\/zielgebiet eingetroffen[.!]?$/i.test(value)) return 'in_transit';
   // InPost's refusal at the door (LMD.9006), as InPost's own map reads it.
@@ -969,8 +973,12 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^received at terminal[.!]?$|^shipment in warehouse - awaiting delivery appointment[.!]?$/i.test(value)) return 'in_transit';
   // A forwarder's warehouse scanning the parcel in or out, as aggregators relay SPT Express's rows.
   if (/^item (?:in|out)bound scanning[.!]?$/i.test(value)) return 'in_transit';
-  // FedEx's scan status for a parcel it has taken in, with the details aggregators join to it, as FedEx's own map reads it.
-  if (/^in fedex possession(?:[.!]?$|\s*[-—–:]\s)/i.test(value)) return 'accepted';
+  // A forwarder's master air waybill after its bagging, the heading alone as ParcelsApp relays it where DHLink's and
+  // HHH's rows say the number was received: the parcel is in transit, as their maps read those.
+  if (/^master air ?way ?bill (?:number|no\.?)[.!]?$/i.test(value)) return 'in_transit';
+  // FedEx's scan status for a parcel it has taken in, with the details aggregators join to it (Ship24 after a comma), as
+  // FedEx's own map reads it.
+  if (/^in fedex possession(?:[.!]?$|\s*[-—–:,]\s)/i.test(value)) return 'accepted';
   if (/^checked in at origin hub[.!]?$|^parcel received and processing[.!]?$/i.test(value)) return 'accepted';
   // A flight's delay, in English or in Spanish as ParcelsApp relays PasarEX's ("Vuelo retrasado").
   if (/^parcel shipped[.!]?$|^(?:airline|flight) delay(?:ed)?[.!]?$|^vuelo (?:retrasado|demorado)[.!]?$/i.test(value)) return 'in_transit';

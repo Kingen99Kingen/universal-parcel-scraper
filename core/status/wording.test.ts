@@ -1208,6 +1208,8 @@ describe('classifyWording', () => {
       // Bring's pre-advice in English, as ParcelsApp relays it: the parcel is on its way to Bring, not with it.
       ['We have received a message from the sender that a shipment is on its way.', 'registered'],
       ['The sender has let us know that a parcel is on its way.', 'registered'],
+      // Posti's pre-advice in English, as ParcelsApp relays it.
+      ['We have received information about an upcoming delivery from the sender', 'registered'],
     ] as const) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage, source: 'wording:language' });
     // A French sort still reads as one; "retrieval" is no sort, nor a notice a pickup.
     expect(wordingStage('Colis trié', 'pending')).toBe('in_transit');
@@ -1423,7 +1425,7 @@ describe('classifyWording', () => {
       // JD Express's collection, its arrivals at a site and its departure, as providers relay them without the site's name.
       ['京东快递已收取件，以守护之名，奔赴每一份信任！如有疑问请随时拨打', 'accepted'], ['京东快递已收取件', 'accepted'],
       ['您的快件已到达，准备装车', 'in_transit'], ['您的快件已到达', 'in_transit'], ['您的快件已到达【示例营业部】，准备装车', 'in_transit'], ['您的快件已到达【示例驿站】', 'ready_for_pickup'],
-      ['您的快件已离开的路上', 'in_transit'],
+      ['您的快件已离开的路上', 'in_transit'], ['您的快件已离开，正在发往下一站的路上', 'in_transit'], ['您的快件已离开【示例分拣中心】，正在发往【示例营业部】', 'in_transit'],
       // JD Express starting a long haul, with the distance to its next site or without it, and under way on it.
       ['开始长途运输，距离下一站1234KM。', 'in_transit'], ['开始长途运输，距离下一站56公里', 'in_transit'], ['开始长途运输', 'in_transit'],
       ['正在长途运输中，当前位于1234KM。', 'in_transit'], ['正在长途运输中', 'in_transit'],

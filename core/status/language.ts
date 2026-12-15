@@ -766,6 +766,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // message from the sender that a shipment is on its way", "The sender has let us know that a parcel is on its way",
   // "The sender has notified us that a parcel is on its way to our terminal". What else the sender reports is not one.
   if (/^(?:(?:we have|we've) received (?:a )?(?:message|notice|notification) from the (?:sender|shipper)|the (?:sender|shipper) has (?:let us know|notified us|told us)) that (?:a|the|your) (?:parcel|shipment|package|item) is on its way\b/.test(text)) return 'registered';
+  // Posti's pre-advice in English: "We have received information about an upcoming delivery from the sender".
+  if (/^(?:we have|we've) received information about (?:an? |the |your )?(?:upcoming|incoming) (?:delivery|shipment|parcel|package|item) from the (?:sender|shipper)\b/.test(text)) return 'registered';
   // GLS's shipment the sender created and has not entrusted to it yet, as GLS Italy and relays word it.
   if (/\bcreated by the sender\b.*\bwaiting for it to be (?:entrusted|handed(?: over)?) to us\b/.test(text)) return 'registered';
   // The shipment's pre-alert, its electronic notice: "Pre-alerted shipment enriched by PostNL management".
@@ -927,11 +929,11 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^京东快[递遞]已收取件(?:[，,].*)?$/.test(text)) return 'accepted';
   const chinese = chineseFinalStage(text);
   if (chinese) return chinese;
-  // JD Express's arrival at a site, waiting to be loaded or not, and its departure on the road, as providers relay
-  // them without the sites' names: in transit, as JD's map reads its own states 200077 and 200000. A locker or a
-  // pickup point is read above.
+  // JD Express's arrival at a site, waiting to be loaded or not, and its departure on the road or towards the next
+  // site, as providers relay them without the sites' names: in transit, as JD's map reads its own states 200077 and
+  // 200000. A locker or a pickup point is read above.
   if (/^(?:[您你]的)?快件已到[达達](?:【[^【】]{1,80}】)?(?:[，,] ?准[备備]装[车車])?$/.test(text)) return 'in_transit';
-  if (/^(?:[您你]的)?快件已[离離][开開](?:【[^【】]{1,80}】)?的?路上$/.test(text)) return 'in_transit';
+  if (/^(?:[您你]的)?快件已[离離][开開](?:【[^【】]{1,80}】)?(?:的?路上|[，,] ?正在[发發]往(?:【[^【】]{1,80}】|下一站)(?:的?路上)?)。?$/.test(text)) return 'in_transit';
   // China Post's arrival in the destination country, as 17TRACK relays it in Chinese with the country in
   // brackets: in transit, as China Post's own "Arrived in the destination country". A pickup point there is left unread.
   if (ZH_ARRIVED_AT.test(text)) return 'in_transit';
