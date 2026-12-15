@@ -844,6 +844,10 @@ describe('Shouwu International status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: 'Delivery failed Note: Sample reason' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     // The Spanish last mile's failed round, in its own words.
     expect(shouwuStage('Reparto fallido')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    // A last mile's rows after Shouwu's Chinese label for the last mile: its round, then a courier who could not reach the door.
+    expect(shouwuStage('末公里交接完成 | Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: '末公里异常 | Unable to access delivery point' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     // DHL's failed round, then its way to the outlet that keeps it, whichever outlet it names.
     expect(shouwuStage('The shipment could not be delivered, and the recipient has been notified.')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     expect(shouwuStage('The shipment is being brought to [Sample outlet].The earliest time when it can be picked up can be found on the notification card.'))
