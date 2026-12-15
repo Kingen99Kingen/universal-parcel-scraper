@@ -224,5 +224,10 @@ describe('SHENGAO tracking adapter', () => {
     for (const description of ['货物已交运输商 （The goods have been handed over to the carrier.）', 'Processing at Designated Facility']) {
       expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The export clearance under way in China is a routine step; the clearance agent abroad, after the airport's code, is customs.
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'Domestic customs clearance in progress.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'XXX, Customs clearance agent received the shipment in destnation country.' }))
+      .toEqual({ kind: 'mapped', stage: 'customs' });
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'Released from customs: customs cleared.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });

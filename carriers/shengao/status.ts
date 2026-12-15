@@ -31,8 +31,10 @@ const AT_AIRPORT = /^(快件抵达机场，预计)\d{1,2}(号航班飞（the par
 const ESTIMATED_FLIGHTS = /^(estimated )\d{1,2}-\d{1,2}( flights?)$/;
 // A partner's sort facility in China, named after its scan: "Arrived at Sort Facility SHENZHEN", "Departed Facility in SHENZHEN".
 const FACILITY = /^(arrived at sort facility |departed facility in )[^,;:…]{1,60}$/;
+// The clearance agent's receipt after the destination airport's code: "XXX, Customs clearance agent received the shipment …".
+const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
 
-/** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name, or an airport, becomes an ellipsis. */
+/** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name, or an airport or its code, becomes an ellipsis. */
 const scanKey = (wording: string): string => wording
   .replace(BOOKED_TAKE_OFF, '航空排航，预计…号起飞: flight scheduled, expected to take off on the …')
   .replace(STOPOVER, '航班二程中转，预计当地时间…号到达目的地：the flight has a stopover on the second leg and is expected to arrive at the destination on the … local time.')
@@ -44,7 +46,8 @@ const scanKey = (wording: string): string => wording
   .replace(FLIGHT_ESTIMATE, '$1…')
   .replace(AT_AIRPORT, '$1…$2…$3')
   .replace(ESTIMATED_FLIGHTS, '$1…$2')
-  .replace(FACILITY, '$1…');
+  .replace(FACILITY, '$1…')
+  .replace(AGENT_AIRPORT, '…$1');
 
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,
