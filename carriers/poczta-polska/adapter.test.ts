@@ -404,6 +404,22 @@ describe('Poczta Polska public widget request', () => {
     await expect(instance.recognize!(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
+  it('reads once more after a request that fails to reach Poczta Polska, as a step of its own', async () => {
+    const flaky = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(bootstrap))
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(new Response(bootstrap)).mockResolvedValueOnce(new Response(JSON.stringify(payload())));
+    const recorder = { ...NOOP_RECORDER, step: vi.fn() };
+    await expect(new PocztaPolskaTracker({ fetcher: flaky, recorder }).fetch(NUMBER, { budgetMs: 2000 }))
+      .resolves.toMatchObject({ status: 'delivered' });
+    expect(flaky).toHaveBeenCalledTimes(4);
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'retry', outcome: 'ok' }));
+    const failing = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'));
+    const instance = adapter({ fetcher: failing, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    expect(instance.steps).toEqual(['direct', 'retry']);
+    await expect(instance.track({ number: NUMBER }, { budgetMs: 2000 })).rejects.toMatchObject({ kind: 'transport' });
+    expect(failing).toHaveBeenCalledTimes(2);
+  });
+
   it.each([[404, 'transport'], [410, 'transport'], [403, 'challenge'], [429, 'rate_limited'], [503, 'maintenance']])(
     'keeps HTTP %s distinct from parcel absence', async (status, kind) => {
       const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('unavailable', { status: Number(status) }));

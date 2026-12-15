@@ -22,7 +22,8 @@
     "mode": "automatic",
     "adapter": "poczta-polska",
     "steps": [
-      "direct"
+      "direct",
+      "retry"
     ],
     "recognition": {
       "rank": 750

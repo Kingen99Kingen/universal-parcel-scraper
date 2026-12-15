@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
+import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { normalizePocztaPolskaNumber, parsePocztaPolska } from './parser.js';
@@ -26,40 +27,46 @@ export class PocztaPolskaTracker {
 
   fetch(raw: string, context: TrackingContext = {}, language: PocztaPolskaLanguage = 'EN') {
     const number = normalizePocztaPolskaNumber(raw);
+    // A read that fails to reach Poczta Polska, or hangs, gets one more try: the first gets half of the budget.
     return runSteps({ carrier: 'poczta-polska', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
-      recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
-      const started = performance.now();
-      const bounded = async (url: string, init: RequestInit & { headers?: Record<string, string> }, maxBytes: number) => {
-        signal.throwIfAborted();
-        const headers = { ...init.headers, 'User-Agent': userAgentOf(this.options.userAgent) };
-        try {
-          return await fetchBounded(url, { ...init, headers, signal }, { provider: 'poczta-polska',
-            timeoutMs: Math.max(1, Math.floor(remainingMs - (performance.now() - started))),
-            maxBytes, fetcher: this.options.fetcher });
-        } catch (error) {
-          if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) {
-            throw new TransportError('poczta-polska', 'Poczta Polska tracking endpoint is unavailable', { cause: error });
-          }
-          throw error;
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(raw, number, language, signal, firstAttemptMs(remainingMs)) },
+      networkRetryStep(({ signal, remainingMs }) => this.read(raw, number, language, signal, remainingMs)),
+    ]);
+  }
+
+  private async read(raw: string, number: string, language: PocztaPolskaLanguage, signal: AbortSignal, timeoutMs: number) {
+    const started = performance.now();
+    const bounded = async (url: string, init: RequestInit & { headers?: Record<string, string> }, maxBytes: number) => {
+      signal.throwIfAborted();
+      const headers = { ...init.headers, 'User-Agent': userAgentOf(this.options.userAgent) };
+      try {
+        return await fetchBounded(url, { ...init, headers, signal }, { provider: 'poczta-polska',
+          timeoutMs: Math.max(1, Math.floor(timeoutMs - (performance.now() - started))),
+          maxBytes, fetcher: this.options.fetcher });
+      } catch (error) {
+        if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) {
+          throw new TransportError('poczta-polska', 'Poczta Polska tracking endpoint is unavailable', { cause: error });
         }
-      };
-      // This key is anonymous widget configuration published on the portal,
-      // not an issued account credential. Read it fresh instead of storing it.
-      const { bytes: html } = await bounded(PORTAL, { headers: { Accept: 'text/html' } }, 500_000);
-      const { endpoint, apiKey } = parsePocztaPolskaBootstrap(decodeText(html));
-      const { bytes } = await bounded(`${endpoint}/checkmailex`, { method: 'POST', headers: {
-        Accept: 'application/json', 'Content-Type': 'application/json', API_KEY: apiKey,
-      }, body: JSON.stringify({ language, number, addPostOfficeInfo: false }) }, 1_000_000);
-      let payload: unknown;
-      try { payload = parseJsonBytes(bytes, 'poczta-polska'); }
-      catch (cause) { throw new SchemaError('poczta-polska', 'Poczta Polska returned invalid tracking JSON', { cause }); }
-      return parsePocztaPolska(payload, raw);
-    } }]);
+        throw error;
+      }
+    };
+    // This key is anonymous widget configuration published on the portal,
+    // not an issued account credential. Read it fresh instead of storing it.
+    const { bytes: html } = await bounded(PORTAL, { headers: { Accept: 'text/html' } }, 500_000);
+    const { endpoint, apiKey } = parsePocztaPolskaBootstrap(decodeText(html));
+    const { bytes } = await bounded(`${endpoint}/checkmailex`, { method: 'POST', headers: {
+      Accept: 'application/json', 'Content-Type': 'application/json', API_KEY: apiKey,
+    }, body: JSON.stringify({ language, number, addPostOfficeInfo: false }) }, 1_000_000);
+    let payload: unknown;
+    try { payload = parseJsonBytes(bytes, 'poczta-polska'); }
+    catch (cause) { throw new SchemaError('poczta-polska', 'Poczta Polska returned invalid tracking JSON', { cause }); }
+    return parsePocztaPolska(payload, raw);
   }
 }
 
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new PocztaPolskaTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
-  return { id: 'poczta-polska', recordsSteps: true, steps: ['direct'], track: (input, context) => tracker.fetch(input.number, context, readerLanguage(input, ['pl']) ? 'PL' : 'EN'),
+  return { id: 'poczta-polska', recordsSteps: true, steps: ['direct', 'retry'], track: (input, context) => tracker.fetch(input.number, context, readerLanguage(input, ['pl']) ? 'PL' : 'EN'),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizePocztaPolskaNumber(number))) };
 };

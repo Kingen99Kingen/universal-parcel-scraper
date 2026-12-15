@@ -17,7 +17,9 @@ some `PX` numbers whose digit does not check, so those still suggest it first.
 ## How it works
 
 The adapter reads public widget configuration from eMonitoring, then requests
-one parcel's history. No account or browser is required. Both returned parcel
+one parcel's history. No account or browser is required. A read that fails to reach
+Poczta Polska, or hangs, is sent once more (`retry`): the first gets at most half of the
+lookup's time, so the second fits in the rest. The service answers within a second or two. Both returned parcel
 identifiers must match. A 19-digit reference receives the same check digit that
 the official widget appends before lookup. Eighteen digits are the barcode's SSCC
 without the GS1 application identifier `00` that labels print apart, so the
