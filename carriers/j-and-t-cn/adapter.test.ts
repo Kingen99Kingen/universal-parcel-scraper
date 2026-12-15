@@ -102,6 +102,8 @@ describe('J&T Express China HTTP adapter', () => {
     ['您的快件已暂存于【示例小区代收点】，取件地址:示例路1号【示例超市】，请凭取件码及时领取，取件码可在短信/平台APP查看。',
       '您的快件已暂存于代收点，请凭取件码及时领取', undefined],
     ['您的快件已从【示例小区菜鸟驿站】取出（凭取件码），如有疑问请联系兔兔快递员示例快递员【13000000000）】', '您的快件已从菜鸟驿站取出（凭取件码）', undefined],
+    ['快件在【样本南转运中心】安检已通过', '快件在【样本南转运中心】安检已通过', '样本南转运中心'],
+    ['快件在【样本南转运中心】二次安检已通过', '快件在【样本南转运中心】二次安检已通过', '样本南转运中心'],
   ])('keeps a sentence in its known form without the people, stations and phones it names: %s', (customerTracking, description, location) => {
     const result = parsed(changed('delivered', (body) => {
       body.data[0]!.details = [{ scanTime: '2026-05-14 16:42:10', status: '运送中', customerTracking }];

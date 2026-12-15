@@ -31,7 +31,7 @@ const FORMS: readonly Form[] = [
   { pattern: new RegExp(String.raw`^您的快件已抵达${SITE}[，,](正在积极为您安排派送|正在分拣处理中[，,]即将发往下一站)`, 'u'),
     words: (m) => `您的快件已抵达【${m[1]}】，${m[2]!.replace(',', '，')}`, sites: [1] },
   { pattern: new RegExp(String.raw`^您的快件在${SITE}已揽收`, 'u'), words: (m) => `您的快件在【${m[1]}】已揽收`, sites: [1] },
-  { pattern: new RegExp(String.raw`^快件在${SITE}二次安检已通过`, 'u'), words: (m) => `快件在【${m[1]}】二次安检已通过`, sites: [1] },
+  { pattern: new RegExp(String.raw`^快件在${SITE}(二次)?安检已通过`, 'u'), words: (m) => `快件在【${m[1]}】${m[2] ?? ''}安检已通过`, sites: [1] },
   // A site's courier, whom the sentence names, on the round or collecting the parcel.
   { pattern: new RegExp(String.raw`^${SITE}的(兔兔)?快递员[^。；;！!]{0,60}?正在为您(派送|派件)`, 'u'),
     words: (m) => `【${m[1]}】的${m[2] ?? ''}快递员正在为您${m[3]}`, sites: [1] },
