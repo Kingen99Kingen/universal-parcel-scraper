@@ -122,6 +122,15 @@
       "note": "The last mile's distribution centre (CEDI) receiving the parcel, minutes after its pickup from customs."
     },
     {
+      "code": "WSDE01",
+      "wording": "Incidente en transito",
+      "stage": "exception",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "An incident marked on the way at the last mile's station, the reason in brackets after the wording, such as the parcel damaged with pieces missing; the parcel went on to its round after it."
+    },
+    {
       "code": "WSD22",
       "wording": "Incidencia de entrega",
       "stage": "failed_attempt",

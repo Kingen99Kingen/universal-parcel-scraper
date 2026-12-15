@@ -215,6 +215,9 @@ describe('360Lion guest adapter', () => {
       expect(STAGES).toContain(entry.stage);
     }
     expect(statusMapAnswer({ carrier: '360lion', providerCode: 'WSD02', description: 'Recibido(Ya recibió el paquete.)' })).toMatchObject({ kind: 'mapped', stage: 'in_transit' });
+    // An incident on the way, whatever reason its brackets give.
+    expect(statusMapAnswer({ carrier: '360lion', providerCode: 'WSDE01', description: 'Incidente en transito(Se marca una incidencia[Motivo de ejemplo].)' }))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: '360lion', providerCode: 'WARNING', description: 'Pre-alert' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: '360lion', providerCode: 'WSD999', description: 'Synthetic wording' })).toMatchObject({ kind: 'unknown' });
     // The scans at origin: the order's data, the pickup from the shipper, and the operation hub, whose
