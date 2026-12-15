@@ -833,7 +833,13 @@ Node alone is enough. The browser step exists for future protocol changes.
   processing center's scan its state's, its own place-less rows their wall clock, and GLS
   Europe's rows after the handover to GLS Berlin's, even at GLS's gateway in the United States,
   which the routing zone put nine hours late. Other partners' rows keep their wall clock: read on
-  their facility's clock, the USPS rows it relays came two hours after USPS's own scans.
+  their facility's clock, the USPS rows it relays came two hours after USPS's own scans. Its
+  record of the shipper's data ("Data Received") and its label are on the shipper's clock, that
+  of the ZIP code the record names ("60600,60600"): GlobalPost's own label at the shipper's town
+  comes about an hour before the record on that town's clock in every zone, and the processing
+  center's clock put a parcel's from the East an hour late. The rows do not show that ZIP code, so
+  they lend its clock to no other row; with none, or one of a state of several clocks that no
+  town settles, they keep their wall clock.
 - So do Paack's scans. Paack's timeline gives instants, not wall clocks, and ParcelsApp's
   `date` is their UTC instant: Paack's own lookup gives the same instants scan for scan.
   Read on Paack's Paris clock, they came out two hours early in summer.

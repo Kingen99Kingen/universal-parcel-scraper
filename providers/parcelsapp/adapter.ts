@@ -33,7 +33,7 @@ import { isRecord } from '../../core/types.js';
 import { carrierHomeZone } from '../../places/clocks.js';
 import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
 import { countryName, militaryPostOffice } from '../../places/trackingLocation.js';
-import { countryZones, hasSeveralClocks, keepsZone, mainZone } from '../../places/zones.js';
+import { countryZones, hasSeveralClocks, keepsZone, mainZone, otherRegionZones } from '../../places/zones.js';
 import { captureFailure, capturedBodies, loadCapture, type CaptureSpec } from '../shared/capture.js';
 import { CAINIAO_CHINA_LEG, CAINIAO_CHINA_ZONE } from '../../carriers/aliexpress/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
@@ -706,6 +706,42 @@ const YANWEN_DESTINATION_LEG = /^(?:arrived at destination airport|port of desti
 function feedWordings(payload: Record<string, unknown>): string[] {
   return (Array.isArray(payload.states) ? payload.states : []).flatMap((raw: unknown) =>
     isRecord(raw) && typeof raw.status === 'string' && nameKey(stateCarrierName(payload, raw)) === 'easyship' ? [raw.status] : []);
+}
+// ePost Global's record of the shipper's data, and its label stamped a minute later.
+const EPOST_DATA_RECEIVED = /^data received$/i;
+const EPOST_LABEL = /^shipment in transit to the epost global processing center$/i;
+// The ZIP code ParcelsApp gives that record, twice: "60600,60600".
+const DOUBLED_ZIP = /^(\d{5}),\s*\1$/;
+/**
+ * The clock of a ZIP code ("60600,60600"): its town's, where most of its prefix's codes are one town's, else its
+ * state's, when the state keeps one clock.
+ */
+function zipClock(location: string): string | null {
+  const town = locatePlace(location, { countries: ['US'] });
+  if (town) return placeTimeZone(town);
+  const state = usZipState(location.split(',')[0]);
+  return state && otherRegionZones('US', state).length === 0 ? usStateTimeZone(state) : null;
+}
+/**
+ * ePost Global's record of the shipper's data names the shipper's ZIP code, the town of the parcel's label and
+ * acceptance, and it and the label a minute after it are on the shipper's clock: on GlobalPost's parcels, GlobalPost's
+ * own label at the shipper's town came 53 to 78 minutes before the record on that town's clock, in Eastern, Central and
+ * Pacific time alike. Without a place, they borrowed the processing center's clock, so a parcel shipped on Eastern time had
+ * them an hour after GlobalPost's own row of the record. Both take the clock of the record's ZIP code (`zipClock`), which
+ * the rows do not show, so they lend it to no other row: ePost Global's handover, a minute after the center ships the
+ * parcel, stays on the center's clock. With no such ZIP code, or a parcel from another country, they keep their wall
+ * clock, as ePost Global's own tracker does.
+ */
+function epostGlobalShipperClock(payload: Record<string, unknown>, name: unknown, status: string, origin: string | null): string | null {
+  const wording = status.trim();
+  if (nameKey(name) !== 'easyship' || (origin !== null && origin !== 'US') || !(EPOST_DATA_RECEIVED.test(wording) || EPOST_LABEL.test(wording))) return null;
+  const zones = new Set((Array.isArray(payload.states) ? payload.states : []).flatMap((raw: unknown) => {
+    if (!isRecord(raw) || typeof raw.status !== 'string' || !EPOST_DATA_RECEIVED.test(raw.status.trim())
+      || nameKey(stateCarrierName(payload, raw)) !== 'easyship' || typeof raw.location !== 'string') return [];
+    return [DOUBLED_ZIP.test(raw.location.trim()) ? zipClock(raw.location.trim()) : null];
+  }));
+  const [zone] = [...zones];
+  return zones.size === 1 && zone ? zone : null;
 }
 function speedafDeparture(payload: Record<string, unknown>): string | undefined {
   return (Array.isArray(payload.states) ? payload.states : []).flatMap((raw: unknown) => {
@@ -2233,9 +2269,11 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const relay = polandPostRelay(name, raw.date, location, number, destination) ?? laPosteLetterRelay(name, raw.date, location, number)
     ?? correosDeMexicoRelay(name, raw.date, location, origin, destination) ?? nova ?? partner;
   const pitneyBowes = relay ? undefined : pitneyBowesClock(payload, raw, status, destination);
+  // ePost Global's record of the shipper's data and its label are on the shipper's clock (`epostGlobalShipperClock`).
+  const shipper = epostGlobalShipperClock(payload, name, status, origin);
   // A Royal Mail partner's row that nothing places keeps its wall clock, not Royal Mail's home clock.
-  const own = partner !== null && relay === partner ? partner.zone
-    : relay?.zone ?? (pitneyBowes ? pitneyBowes.zone : carrierClock(payload, raw, number, status, destination));
+  const own = shipper ?? (partner !== null && relay === partner ? partner.zone
+    : relay?.zone ?? (pitneyBowes ? pitneyBowes.zone : carrierClock(payload, raw, number, status, destination)));
   // iMile's page writes every scan on the recipient country's clock, wherever it happened, and
   // ParcelsApp has its digits; read on iMile's catalog zone they came out early. A destination
   // of one zone places them, and without one they keep their wall clock. So do China Post's
@@ -2268,7 +2306,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   return { name, date: relay?.date ?? labeled?.date ?? raw.date, zone, placed: placed ?? null, sited: sited ?? null, guessed: placed === undefined && !wallClock,
     offset, location, wallClock, nationwide, office, borrows: !jsFeed,
     // How the zone was chosen (`zoneBasis`), and whether the date is an instant the carrier stated.
-    basis: partner !== null && relay === partner ? partner.basis : (nova !== null && relay === nova) || (own === undefined && sited !== undefined)
+    basis: shipper ? 'neighbour' as const : partner !== null && relay === partner ? partner.basis : (nova !== null && relay === nova) || (own === undefined && sited !== undefined)
       ? 'place' as const : 'carrier' as const,
     instant: own === null,
     local: zone !== null && zone === regionScanZone(name, location, inNorthAmerica, distrusted)?.zone,

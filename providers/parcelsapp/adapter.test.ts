@@ -3666,6 +3666,25 @@ describe('ParcelsApp result parsing', () => {
       '2026-10-23T15:27:00.000']);
   });
 
+  it("reads ePost Global's record of the shipper's data and its label on the clock of the shipper's ZIP code", () => {
+    const state = (date: string, status: string, location?: string) => ({ date, status, carrier: 0, ...(location ? { location } : {}) });
+    const feed = (zip: string, originCode = 'US') => [
+      state('2026-11-20T06:53:00Z', 'In transit to GLSEU tracking #:  000000000000'),
+      state('2026-11-20T06:52:00Z', 'Parcel Shipped', 'Example City IL'),
+      state('2026-11-16T10:41:00Z', 'Shipment in Transit to the ePost Global Processing Center'),
+      state('2026-11-16T10:40:00Z', 'Data Received', `${zip},${zip}`),
+    ].map((row) => ({ row, originCode }));
+    const read = (rows: ReturnType<typeof feed>) => parseParcelsAppResponse({ carriers: ['ePost Global'], originCode: rows[0]!.originCode,
+      states: rows.map(({ row }) => row) }, number, identity()).events?.map((scan) => [scan.time ?? scan.local_time, scan.time_zone_basis]);
+    // A ZIP code in New York State: on New York's clock, as GlobalPost's own row of the record is. Read on the processing center's,
+    // they came an hour late. They lend that clock to no row, so the handover keeps its wall clock.
+    expect(read(feed('12200'))).toEqual([['2026-11-20T12:52:00.000Z', 'place'], ['2026-11-20T06:53:00.000', undefined],
+      ['2026-11-16T15:41:00.000Z', 'neighbour'], ['2026-11-16T15:40:00.000Z', 'neighbour']]);
+    // A ZIP code of a state with several clocks that no town settles, or a parcel from abroad, keeps the wall clocks.
+    expect(read(feed('83600'))?.slice(2)).toEqual([['2026-11-16T10:41:00.000', undefined], ['2026-11-16T10:40:00.000', undefined]]);
+    expect(read(feed('12200', 'DE'))?.slice(2)).toEqual([['2026-11-16T10:41:00.000', undefined], ['2026-11-16T10:40:00.000', undefined]]);
+  });
+
   it('reads the networks ParcelsApp names its own way on their home clock', () => {
     const times = (carriers: string[], states: Record<string, unknown>[], trackingNumber = number) =>
       parseParcelsAppResponse({ carriers, states }, trackingNumber, identity(trackingNumber)).events?.map((scan) => scan.time);
