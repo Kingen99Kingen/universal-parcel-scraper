@@ -302,6 +302,13 @@ describe('FIRST LINE status vocabulary', () => {
     expect(firstLineStage(null, 'delivered. position:')).toBeUndefined();
   });
 
+  it("reads a partner's facility named by its code as transit, whichever code", () => {
+    for (const description of ['Parcel received by ABC01.', 'Parcel received by XYZ9.']) {
+      expect(statusMapAnswer({ carrier: 'first-line', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(firstLineStage(null, 'parcel received by sample')).toBeUndefined();
+  });
+
   it('leaves the delivering partner’s wording to the shared rules', () => {
     expect(firstLineStage(null, 'delivered')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'first-line', providerCode: null, description: 'Sample note' })).toEqual({ kind: 'unknown' });

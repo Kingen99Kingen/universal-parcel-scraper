@@ -2,6 +2,10 @@ import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
+// A US partner's facility named by its code: "Parcel received by ABC01.". The map holds it as "Parcel received by ….".
+const FACILITY_CODE = /^(parcel received by )[a-z]{2,6}\d{1,3}\.$/;
+const key = (wording: string): string => wording.replace(FACILITY_CODE, '$1….');
+
 const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 // GOFO's delivery, which says where the parcel was left and then how to reach GOFO's support:
 // "Delivered, Door/Yard. For delivery issues & tracking support, contact GOFO at …".
@@ -18,7 +22,7 @@ const USPS_DELIVERED = /^delivered, (?!to original sender\b)\S[^.,]{0,59}$/;
  * USPS's. Other partners' rows are left to the shared wording rules.
  */
 export function firstLineStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(wording) ?? (GOFO_DELIVERED.test(wording) || LEFT_AT.test(wording) || USPS_DELIVERED.test(wording) ? 'delivered' : undefined);
+  return WORDINGS.get(key(wording)) ?? (GOFO_DELIVERED.test(wording) || LEFT_AT.test(wording) || USPS_DELIVERED.test(wording) ? 'delivered' : undefined);
 }
 
 /** The stage of one FIRST LINE row an aggregator relays, with its wording unchanged; a partner's row is left to the shared rules. */
