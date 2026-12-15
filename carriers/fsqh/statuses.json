@@ -83,6 +83,8 @@
     {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's departure from the same facility."},
     {"wording": "In Transit, Arriving On Time", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status between its facilities."},
     {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "USPS's status on its way to the next facility."},
-    {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's sorting centre, the day after the line handed the parcel to its warehouse at the destination."}
+    {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's sorting centre, the day after the line handed the parcel to its warehouse at the destination."},
+    {"wording": "The package left sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's sorting centre sending the parcel on, hours after its arrival there."},
+    {"wording": "Arrived at GOFO Regional Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "GOFO's regional facility at the destination, minutes after the last mile's sorting centre sent the parcel on."}
   ]
 }
