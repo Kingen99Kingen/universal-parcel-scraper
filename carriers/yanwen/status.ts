@@ -486,6 +486,7 @@ const NOTICES = new Map([
   ['Initial item information received', "A delivering post's record of the item's data reaching it, relayed between Yanwen's export scans with \"In Transit\" as its place: not a scan, so it keeps the stage the parcel already had."],
   ['EXPECTED DELIVERY DATE UPDATED', "A delivering post's new delivery estimate, relayed with its hub as the place while Yanwen still has the parcel in China: not a scan, so it keeps the stage the parcel already had."],
   ['We are aware of your parcel and are waiting for the sender to hand it over to us.', "A last mile's record of the parcel's data, relayed in the minute of Yanwen's data entry after its pickup: not a scan, so it keeps the stage the parcel already had."],
+  ['Order information received', "A partner's record of the order's data, without the sentence that can follow it, relayed hours after Yanwen's pickup scan or in its minute: not a scan, so it keeps the stage the parcel already had."],
   ['DELIVERY MAY BE DELAYED', "A delivering partner's warning that the delivery may be late, relayed between its scans: it moves nothing, so it keeps the stage the parcel already had."],
   ['DELIVERY MAY BE DELAYED DUE TO TRANSPORTATION DELAY', "Canada Post's warning that a transportation delay may make the delivery late, relayed with its new delivery estimate days after its last scan: it moves nothing, so it keeps the stage the parcel already had."],
 ].map(([wording, note]) => [normalizeStatusWording(wording!), note!]));

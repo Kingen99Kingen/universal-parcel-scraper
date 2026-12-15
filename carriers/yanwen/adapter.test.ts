@@ -532,6 +532,26 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("keeps a partner's record of the order's data, after Yanwen's pickup or in its minute before it, on the stage before it", () => {
+    const after = history([
+      ['2026-03-04', '14:23:48 [GMT+08]', '', 'Processing information input'],
+      ['2026-03-04', '11:24:00 [GMT+08]', '', 'Order information received'],
+      ['2026-03-04', '07:28:00 [GMT+08]', '', 'Yanwen Pickup Scan'],
+      ['2026-03-02', '03:31:57 [GMT+08]', '', 'Shipment information received'],
+    ], '运输途中', 'GB');
+    expect(after.events?.[1]).toMatchObject({ description: 'Order information received', stage: 'accepted', stage_source: 'none' });
+    const before = history([
+      ['2026-03-04', '07:28:21 [GMT+08]', '', 'Yanwen Pickup Scan'],
+      ['2026-03-04', '07:28:00 [GMT+08]', '', 'Order information received'],
+      ['2026-03-02', '03:31:57 [GMT+08]', '', 'Shipment information received'],
+    ], '运输途中', 'GB');
+    expect(before.events?.[1]).toMatchObject({ description: 'Order information received', stage: 'registered', stage_source: 'none' });
+    expect(before).toMatchObject({ current_stage: 'accepted' });
+    expect(yanwenStatus('Order information received')).toBeUndefined();
+    expect(statusMap.stage(null, normalizeStatusWording('Order information received'))).toBeUndefined();
+    expect(statusMap.gaps?.map((gap) => gap.wording)).toContain(normalizeStatusWording('Order information received'));
+  });
+
   it("keeps a partner's order, written after Yanwen's pickup, on the pickup's stage without the order's place", () => {
     const result = history([
       ['2026-03-04', '08:18:45 [GMT+08]', '', 'Arrived at domestic terminal station'],

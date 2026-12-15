@@ -311,6 +311,13 @@
       "note": "The order's data, before the parcel reaches Yanwen: written like the row above."
     },
     {
+      "wording": "Order information received",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The row above without its second sentence, relayed with no place and no code, mostly hours after Yanwen's pickup scan and sometimes in its minute: a partner's record of the order's data, a notice that keeps the stage before it."
+    },
+    {
       "wording": "Registered parcel data, parcel not dispatched yet",
       "language": "en",
       "stage": "registered",

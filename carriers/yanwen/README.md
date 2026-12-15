@@ -55,7 +55,7 @@ DHL's and InPost's records of the sender's data and of the recipient's delivery
 choice are notices too, and so is a delivering post's "Initial item information
 received", relayed on the way with "In Transit" as its place. A partner's order
 ("Shipping Order Created.", "Shipment created", DAO's "Forsendelse er oprettet"), written while Yanwen still has the
-parcel, is a notice as well. So are a partner's arrival rows relayed at the second of
+parcel, is a notice as well, and so is "Order information received" alone, relayed hours after Yanwen's pickup. So are a partner's arrival rows relayed at the second of
 its announcement before any scan took the parcel in: bpost's "Arrival at facilities"
 came hours before Yanwen's pickup and days before the flight.
 USPS dates its "In Transit to Next Facility" steps by their day alone; Yanwen
