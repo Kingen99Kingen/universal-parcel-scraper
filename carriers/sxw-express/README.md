@@ -71,6 +71,9 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   the moves that follow one.
 - A row at a place with no words, only a mark such as ".", or none, reads as that place and moves
   nothing; a row stored with the mark is taken over by it.
+- Some lines run through CNE Express, whose rows SXW copies ("Departure Scan", "Arrived At The
+  Delivery Company"). CNE's tracker does not know SXW's numbers, and SXW's record gives the last
+  mile's number rather than CNE's, so there is no hand-off to CNE to follow.
 - A not-found leaves the enabled universal providers to answer.
 
 ## Limitations
