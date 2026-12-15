@@ -101,6 +101,7 @@
     {"wording": "Departed from the original facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "Export customs declaration completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The export clearance done in the country of origin, before the flight."},
     {"wording": "Depart from the original airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13"},
-    {"wording": "Arrive at the destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13"}
+    {"wording": "Arrive at the destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13"},
+    {"wording": "The customs clearance agent has collected the parcel.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Days after the arrival at the destination airport and before the destination post's first scan: the clearance agent taking the parcel for its import clearance, as JS Express's \"The customs clearance agent has picked up the goods\" reads."}
   ]
 }

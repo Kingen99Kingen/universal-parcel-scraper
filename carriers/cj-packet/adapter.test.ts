@@ -356,6 +356,9 @@ describe('CJ Packet status vocabulary', () => {
     // The network's flight scans, whatever airport or team the brackets name.
     expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: '【Example airfreight team,Example City,ZZ】Flight arrival scan' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The clearance agent taking the parcel at the destination airport for its import clearance.
+    expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: 'The customs clearance agent has collected the parcel.' }))
+      .toEqual({ kind: 'mapped', stage: 'customs' });
     expect(cjPacketStage('Synthetic note')).toBeNull();
   });
 });
