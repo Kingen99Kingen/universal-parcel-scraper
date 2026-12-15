@@ -1,4 +1,4 @@
-import type { AdapterEnvironment, AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -102,6 +102,14 @@ export class TurkishCargoTracker {
     }
   }
 
+  /** The tracking page's own request alone, as recognition asks: never the browser service. */
+  lookup(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const number = normalizeTurkishCargoNumber(raw);
+    return runSteps({ carrier: provider, recorder: this.environment.recorder, signal: context.signal, budgetMs: context.budgetMs ?? DIRECT_TIMEOUT_MS }, [
+      { id: 'direct', run: ({ signal, remainingMs }) => this.direct(number, signal, remainingMs) },
+    ]);
+  }
+
   fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeTurkishCargoNumber(raw);
     const read: ReadRoute = { route: null, reads: 0, history: false };
@@ -120,5 +128,6 @@ export class TurkishCargoTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new TurkishCargoTracker(environment);
-  return { id: provider, recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: provider, recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.lookup(number, context), () => accepted(() => normalizeTurkishCargoNumber(number))) };
 };

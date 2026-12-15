@@ -13,6 +13,14 @@ The adapter takes the eleven digits with or without the prefix's dash and checks
    navigating and keeps only replies to a request for the whole waybill. When `TURKISH_CARGO_FALLBACK_PROXY_URL`
    is set and PerimeterX refused the service's own address, the same read runs once more with the whole browser
    context on that proxy, and the step records which route answered.
+3. Recognition makes the `direct` request alone, never the browser service, and asks nothing for a serial whose
+   check digit fails.
+
+## Numbers
+
+Eleven digits that open with 235 are offered to Turkish Cargo first (`turkish-cargo-1`, low confidence), as the
+prefix names the airline. Bare eleven digits are shared with GLS and many other carriers, and the rule cannot
+check the serial's digit, so recognition settles the carrier.
 
 ## Notes
 

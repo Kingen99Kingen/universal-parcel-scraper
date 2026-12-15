@@ -101,6 +101,18 @@ describe('Turkish Cargo air waybills', () => {
     expect(() => parseTurkishCargo(fixture('listed'), '23570680105')).toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate', reason: 'listed' }));
   });
 
+  it('recognizes a waybill from the tracking request alone, never the browser service', async () => {
+    const known = vi.fn<typeof fetch>().mockResolvedValueOnce(json(text('delivered')));
+    await expect(tracker(known).recognize!(delivered, { budgetMs: 10_000 })).resolves.toMatchObject({ known: true });
+    expect(known).toHaveBeenCalledTimes(1);
+    await expect(tracker(vi.fn<typeof fetch>().mockResolvedValueOnce(json(text('not-found')))).recognize!('23567264584'))
+      .resolves.toEqual({ known: false });
+    // A prefix 235 whose serial fails the check digit is no waybill: nothing is asked.
+    const unasked = vi.fn<typeof fetch>();
+    await expect(tracker(unasked).recognize!('23536022255')).resolves.toEqual({ known: false });
+    expect(unasked).not.toHaveBeenCalled();
+  });
+
   it('refuses an answer for another waybill', () => {
     expect(() => parseTurkishCargo(fixture('delivered'), '23538214105')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
@@ -143,6 +155,14 @@ describe('Turkish Cargo through the browser service', () => {
       browserExecutablePath: null, recorder: { ...NOOP_RECORDER, step: event => { records.push(event); } } });
     return { carrier, records };
   };
+
+  it('leaves the browser service out of recognition: a refusal stays a challenge for the caller', async () => {
+    const browser = scrape([capture(text('delivered'))]);
+    const { carrier, records } = setup(browser);
+    await expect(carrier.recognize!(delivered, { budgetMs: 10_000 })).rejects.toMatchObject({ kind: 'challenge' });
+    expect(browser).not.toHaveBeenCalled();
+    expect(records).toMatchObject([{ step: 'direct', outcome: 'challenge' }]);
+  });
 
   it("opens the page that searches the waybill after the host's address is refused, and reads its bound reply", async () => {
     const browser = scrape([capture(text('delivered'))]);

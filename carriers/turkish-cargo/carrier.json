@@ -24,6 +24,9 @@
       "direct",
       "trawl"
     ],
+    "recognition": {
+      "rank": 964
+    },
     "browser": true,
     "localClocks": true
   },
@@ -80,5 +83,12 @@
       "query": "^(?=(?:.*&)?awbPrefix=235(?:&|$))(?:.*&)?awbNumber=(\\d{8})(?=&|$)"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "turkish-cargo-1",
+      "pattern": "^235\\d{8}$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

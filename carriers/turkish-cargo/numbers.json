@@ -17,6 +17,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "turkish-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -46,6 +47,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "turkish-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -76,6 +78,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "turkish-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -106,6 +109,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "turkish-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -137,6 +141,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "turkish-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -167,6 +172,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "turkish-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

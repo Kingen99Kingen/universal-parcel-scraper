@@ -139996,6 +139996,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "turkish-cargo",
+      "recognitionRank": 964,
       "localClocks": true,
       "browser": true
     },
@@ -140012,7 +140013,13 @@
         "query": "^(?=(?:.*&)?awbPrefix=235(?:&|$))(?:.*&)?awbNumber=(\\d{8})(?=&|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^235\\d{8}$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "turkmenpost": {
     "displayName": "Turkmenpost",
