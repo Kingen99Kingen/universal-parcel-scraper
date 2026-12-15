@@ -109,7 +109,7 @@ describe('Posti projection', () => {
     expect(waiting('RECEIVED', [])).toMatchObject({ current_stage: 'accepted' });
   });
 
-  it('reads its copies of a Polish, French or Albanian post\'s scans in the country of origin on that post\'s clock', () => {
+  it('reads its copies of a Polish, French, Albanian or Chinese post\'s scans in the country of origin on that post\'s clock', () => {
     const data = fixture();
     const times = (number: string, events: object[]) => parse({ data: { consumerSearchShipments: { totalHits: 1, hits: [{
       ...hit(data), displayId: number, packages: [], events,
@@ -126,6 +126,10 @@ describe('Posti projection', () => {
     expect(times('CW123456785FR', [{ ...departed, timestamp: '2026-01-12T09:00:00Z' }])).toEqual(['2026-01-12T11:00:00+01:00']);
     // Posta Shqiptare's acceptance at 11:05 Tirana time, which Posti shows at 11:05 Helsinki time.
     expect(times('CW123456785AL', [{ ...mailed, timestamp: '2026-10-27T09:05:00Z' }])).toEqual(['2026-10-27T11:05:00+01:00']);
+    // China Post's acceptance at 14:05 and its export customs at 09:12 Beijing time, which Posti shows at 14:05 and
+    // 09:12 Helsinki time: read as Posti states them, the departure came hours after it happened.
+    expect(times('RD123456785CN', [{ ...departed, timestamp: '2026-11-26T07:12:00Z' }, { ...mailed, timestamp: '2026-11-24T12:05:00Z' }]))
+      .toEqual(['2026-11-26T09:12:00+08:00', '2026-11-24T14:05:00+08:00']);
     // Another post's item, Posti's own number, and a scan naming a place keep Posti's time.
     expect(times('CW123456785DE', [departed])).toEqual(['2026-10-23T09:44:00Z']);
     expect(times('JJFI12345678901234567', [departed])).toEqual(['2026-10-23T09:44:00Z']);

@@ -77,9 +77,11 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
 - Posti's copies of the origin post's scans in the country of origin ("Item is in transport in
   country of origin", "Item has departed from country of origin") name no place and carry that
   post's wall clock under Helsinki's offset: Poczta Polska's, La Poste's and Posta Shqiptare's
-  own scans fall an hour later, to the minute. On an item from Poland, France or Albania they
-  are read on Warsaw's, Paris's or Tirana's clock. Other posts' items keep the time Posti states until another source confirms
-  theirs. The app's scan-identity policy lets a copy stored on Helsinki's clock keep its row.
+  own scans fall an hour later, to the minute, and China Post's acceptance and export customs
+  hours earlier, at the same wall clock. On an item from Poland, France, Albania or China they
+  are read on Warsaw's, Paris's, Tirana's or Beijing's clock. Other posts' items keep the time
+  Posti states until another source confirms theirs. The app's scan-identity policy lets a copy
+  stored on Helsinki's clock keep its row.
 - Measurements need a known unit and a positive finite value.
 - Main status enums come from Posti's public parcels bundle
   (`cdn.posti.fi/omaposti/parcels/public/remoteEntry.js`). Endpoint discovery started from

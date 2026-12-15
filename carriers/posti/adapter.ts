@@ -125,10 +125,13 @@ function measurement(raw: unknown, units: Record<string, number>): number | null
 }
 
 // Posti's copies of the origin post's scans in the country of origin carry
-// that post's wall clock under Helsinki's offset, an hour before the post's
-// own scans. Poczta Polska's, La Poste's and Posta Shqiptare's own scans
-// confirm it to the minute; items from other posts keep the time Posti states.
-const ORIGIN_POST_ZONES: Readonly<Record<string, string>> = { AL: 'Europe/Tirane', FR: 'Europe/Paris', PL: 'Europe/Warsaw' };
+// that post's wall clock under Helsinki's offset, an hour before a European
+// post's own scans and hours after China Post's. Poczta Polska's, La Poste's,
+// Posta Shqiptare's and China Post's own scans confirm it to the minute; items
+// from other posts keep the time Posti states.
+const ORIGIN_POST_ZONES: Readonly<Record<string, string>> = {
+  AL: 'Europe/Tirane', CN: 'Asia/Shanghai', FR: 'Europe/Paris', PL: 'Europe/Warsaw',
+};
 const IN_COUNTRY_OF_ORIGIN = /\bcountry of origin\b/i;
 
 /** A placeless scan in the country of origin of an item from a post whose own scans confirm the clock, on that post's clock. */
