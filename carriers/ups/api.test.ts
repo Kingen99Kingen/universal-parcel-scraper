@@ -141,6 +141,8 @@ function mailInnovationsReply(scans: Item[]): Record<string, unknown> {
 const MAIL_INNOVATIONS_SCANS = [
   activity('YC', 'Delivered', {}, 'D'),
   activity('1A', 'Out for Delivery'),
+  activity('ZZ', 'Arrived at USPS Facility'),
+  activity('DQ', 'Accepted at USPS Destination Sort Facility'),
   activity('2O', 'Shipment Received, Package Acceptance Pending'),
   activity('MY', 'In Transit'),
   activity('ZU', 'Departed UPS Facility'),
@@ -158,7 +160,8 @@ describe('UPS Mail Innovations barcodes', () => {
   it('reads each scan Mail Innovations writes by its code', () => {
     const result = parseUPSApiResponse(mailInnovationsReply(MAIL_INNOVATIONS_SCANS), MAIL_INNOVATIONS);
     expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([
-      ['YC', 'delivered'], ['1A', 'out_for_delivery'], ['2O', 'in_transit'], ['MY', 'in_transit'], ['ZU', 'in_transit'],
+      ['YC', 'delivered'], ['1A', 'out_for_delivery'], ['ZZ', 'in_transit'], ['DQ', 'in_transit'], ['2O', 'in_transit'], ['MY', 'in_transit'],
+      ['ZU', 'in_transit'],
       ['ZV', 'in_transit'], ['ZT', 'in_transit'], ['MU', 'accepted'], ['MQ', 'accepted'], ['MP', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', service_name: 'UPS Mail Innovations' });
@@ -184,7 +187,7 @@ describe('UPS Mail Innovations barcodes', () => {
   });
 
   it('looks the barcode up through the API', async () => {
-    const { calls, fetcher } = fetchSequence(tokenReply(), Response.json(mailInnovationsReply(MAIL_INNOVATIONS_SCANS.slice(3))));
+    const { calls, fetcher } = fetchSequence(tokenReply(), Response.json(mailInnovationsReply(MAIL_INNOVATIONS_SCANS.slice(5))));
     const { recorder, records } = stepRecorder();
     await expect(api(fetcher, recorder).fetch(MAIL_INNOVATIONS)).resolves.toMatchObject({
       status: 'in_transit', tracking_source: 'official-api-response', tracking_url: upsTrackingUrl(MAIL_INNOVATIONS),
@@ -194,7 +197,7 @@ describe('UPS Mail Innovations barcodes', () => {
   });
 
   it('recognizes the barcode from the API alone, never the browser', async () => {
-    const known = fetchSequence(tokenReply(), Response.json(mailInnovationsReply(MAIL_INNOVATIONS_SCANS.slice(3))));
+    const known = fetchSequence(tokenReply(), Response.json(mailInnovationsReply(MAIL_INNOVATIONS_SCANS.slice(5))));
     await expect(api(known.fetcher).recognize(MAIL_INNOVATIONS)).resolves.toMatchObject({ known: true });
     const notFound = structuredClone(NOT_FOUND);
     notFound.trackResponse.shipment[0]!.inquiryNumber = MAIL_INNOVATIONS;

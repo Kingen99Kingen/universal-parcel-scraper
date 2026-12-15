@@ -136,7 +136,7 @@ describe('status map answers', () => {
     // Without a code, UPS's map reads only the rendered page's banner.
     expect(answer('ups', null, 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('ups', null, 'Arrived at Facility')).toEqual(unknown);
-    expect(answer('ups', 'ZZ', 'Delivered')).toEqual(unknown);
+    expect(answer('ups', 'XX', 'Delivered')).toEqual(unknown);
     expect(answer('yunexpress', null, 'Arrived at GOFO Regional Destination Facility')).toEqual(mapped('in_transit'));
     expect(answer('yunexpress', null, 'REMINDER EMAIL SENT FAILED')).toEqual(gap);
     expect(answer('yunexpress', null, 'Shipping Label Created')).toEqual(mapped('registered'));
