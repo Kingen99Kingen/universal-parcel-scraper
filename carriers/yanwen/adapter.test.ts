@@ -211,6 +211,12 @@ describe('Yanwen result projection', () => {
     expect(yanwenStatus('SHIPMENT ACCEPTED BY USPS')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // Back at the terminal after a missed round: the attempt stands, not a plain arrival.
     expect(yanwenStatus('Arrived at Terminal Location,Missed Delivery')).toEqual({ status: 'exception', stage: 'failed_attempt' });
+    // The partner's missed delivery, whatever reason its brackets give.
+    for (const wording of ['Your shipment delivery attempt failed [Recipient not at home]',
+      'Your shipment delivery attempt failed [Recipient requested to change delivery date/time]']) {
+      expect(yanwenStatus(wording), wording).toEqual({ status: 'exception', stage: 'failed_attempt' });
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('failed_attempt');
+    }
     for (const value of ['Z9Z', '00000']) expect(JSON.stringify([result.last_status_text, result.events])).not.toContain(value);
   });
 

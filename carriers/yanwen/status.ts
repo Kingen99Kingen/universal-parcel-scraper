@@ -190,7 +190,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Your shipment has arrived at the transit destination', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel dispatched to be delivered', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Your shipment is out for delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
-  ['Your shipment delivery attempt failed [Recipient not at home]', { status: 'exception', stage: 'failed_attempt' }],
+  // Its missed delivery, whatever reason the brackets give (`keyed`).
+  ['Your shipment delivery attempt failed […]', { status: 'exception', stage: 'failed_attempt' }],
   // The partner's courier leaving the parcel at a pickup point ends the round; the shop checks it in a minute later,
   // and only then can it be collected. Yanwen's coded copies are GTMS_STA_SIGNED and GTMS_PUDO_INBOUND.
   ['Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
@@ -444,7 +445,11 @@ function relayedStatus(description: string): ClassifiedStatus | undefined {
 // "Out for Delivery, Expected Delivery Between 2:00pm and 6:00pm". The map lists each as "…".
 const DELIVERY_BY = /^(out for delivery, expected delivery by )(?:…|\d{1,2}:\d{2} ?[ap]m)$/;
 const DELIVERY_BETWEEN = /^(out for delivery, expected delivery between )(?:…|\d{1,2}:\d{2} ?[ap]m and \d{1,2}:\d{2} ?[ap]m)$/;
-const keyed = (normalized: string): string => normalized.replace(DELIVERY_BY, '$1…').replace(DELIVERY_BETWEEN, '$1…');
+// The partner's missed delivery gives its reason in brackets: "Your shipment delivery attempt failed [Recipient not at
+// home]". The map lists it as "[…]", as 4PX's and YunExpress's maps read the same line.
+const ATTEMPT_REASON = /^(your shipment delivery attempt failed )\[[^\]]{1,200}\]$/;
+const keyed = (normalized: string): string => normalized.replace(DELIVERY_BY, '$1…').replace(DELIVERY_BETWEEN, '$1…')
+  .replace(ATTEMPT_REASON, '$1[…]');
 
 // GOFO's European delivery scans say whether a PIN was used and give a door
 // number. The wording keeps both; the stage is read without them.
