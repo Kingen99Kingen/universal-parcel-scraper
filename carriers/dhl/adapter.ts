@@ -325,8 +325,10 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
       Object.assign(event, { stage: events.slice(index + 1).find((older) => !keepsStage(older.description ?? ''))?.stage ?? 'registered', stage_source: 'none' });
     }
   });
-  // The moves after DHL's latest return start carry the parcel back to the sender.
-  for (const event of events.slice(0, returnTrip(events.map((event) => event.stage)))) event.stage = 'returned';
+  // The moves after DHL's latest return start carry the parcel back to the sender, and so does the round after it while
+  // DHL flags the shipment as sent back.
+  const sentBack = details.ruecksendung === true;
+  for (const event of events.slice(0, returnTrip(events.map((event) => event.stage), sentBack))) event.stage = 'returned';
   // A shipment DHL flags as sent back and delivered went back to its sender: its delivery is the return's end.
   if (details.istZugestellt === true && details.ruecksendung === true) {
     const delivery = events.find((event) => event.stage === 'delivered');
@@ -353,10 +355,11 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     ? details.ruecksendung === true ? 'returned' : 'delivered'
     : keepsStage(currentText) || announcesRound(currentText) ? fallback : stageForText(currentText, fallback);
   // DHL heads a round that ends in the return with "Delivery not possible": the newest scan says the parcel goes back.
-  // A move on the way back, which DHL sums up as the move itself, keeps the return, without a delivery date.
+  // A move on the way back, which DHL sums up as the move itself, keeps the return, without a delivery date, as does
+  // the round to the sender of a shipment DHL flags as sent back ("In Zustellung").
   const latest = events[0]?.stage;
   const stage = (reported === 'failed_attempt' && (latest === 'exception' || latest === 'returned'))
-    || (latest === 'returned' && (reported === 'in_transit' || reported === 'customs'))
+    || (latest === 'returned' && (reported === 'in_transit' || reported === 'customs' || (sentBack && reported === 'out_for_delivery')))
     // Nor does a second acceptance DHL sums up after the parcel moved on.
     || (reported === 'accepted' && latest === 'in_transit' && moved) ? latest : reported;
   const delivery = isRecord(details.zustellung) ? details.zustellung : {};
