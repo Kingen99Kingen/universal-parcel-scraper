@@ -200,6 +200,13 @@ carrier.
   facility's, and 17TRACK labels them all with China's offset: its scans at the destination came
   hours early. Its rows are dated by their place as [DPD China's adapter](../../carriers/dpd-cn/README.md)
   dates its own scans; one its place does not date keeps its wall clock in `local_time`.
+- 17FEIA's leg (carrier key 190164) shows 17FEIA's wall clocks under the line's `timeZone`
+  label, which 17TRACK marks the carrier's own: China's `+08:00` on the truck's arrivals in
+  Kazakhstan, Russia and Belarus. That label is no offset of the scan, as
+  [17FEIA's adapter](../../carriers/17feia/README.md) reads it. Its rows are dated as that
+  adapter's answer is: the warehouse's steps on Beijing time, the truck's arrivals and a relayed
+  scan on their country's clock, and the other rows on their neighbours' clocks. A row nothing
+  dates keeps its wall clock in `local_time`.
 - Mexico Post's leg (carrier key 13141) reads the digits Correos de México's tracker shows as
   UTC: `time_utc` keeps them, and `time_raw` and `time_iso` show them six hours earlier under
   `-06:00`, the tracker's own rows six hours later. A row is read from `time_utc`'s digits as the

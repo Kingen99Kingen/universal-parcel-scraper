@@ -36,6 +36,7 @@ import { japanPostCountryZone } from '../../carriers/japan-post/clock.js';
 import { IMPORT, LA_POSTE_COUNTRIES, partnerWall } from '../../carriers/la-poste/clock.js';
 import { HYWL_CHINA_ZONE, hywlInChina } from '../../carriers/hywl/clock.js';
 import { firstLineInChina } from '../../carriers/first-line/clock.js';
+import { SEVENTEENFEIA_HOME_ZONE, seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { quickFortRow } from '../../carriers/quick-fort/row.js';
 import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
 import { jsExpressRowZones } from '../../carriers/js-express/parser.js';
@@ -832,6 +833,41 @@ function dpdChinaClocks(events: unknown[], destination: string | null, readAt: n
   }));
 }
 
+/**
+ * 17TRACK's carrier 190164, 17FEIA, shows 17FEIA's wall clocks under the line's `timeZone` label, which it marks
+ * the carrier's own: China's +08:00 on the truck's arrivals in Kazakhstan, Russia and Belarus, which 17FEIA's
+ * adapter reads on those countries' clocks, three to five hours later. The label is no offset of the scan, as
+ * 17FEIA's adapter reads it (carriers/17feia/parser.ts). Its rows are dated as that adapter's answer is: on the
+ * zone their words or place give (`seventeenFeiaCopyZone`), the others on their neighbours' clocks by
+ * `dateLocalClocks`. Returns that zone, or null for a wall time, by the row's index in the leg.
+ */
+const SEVENTEEN_FEIA = 190164;
+function seventeenFeiaClocks(events: unknown[], destination: string | null, readAt: number): Map<number, Placed | null> {
+  const rows = events.map((raw) => {
+    if (!isRecord(raw)) return null;
+    const wall = rawClock(raw), wording = text(raw.description), location = text(raw.location).trim();
+    const zone = wall ? seventeenFeiaCopyZone(wording, location) : null;
+    const placed = zone ? firstOccurrence(DateTime.fromISO(wall!, { zone })) : null;
+    // The warehouse's steps are on the line's own clock; the truck's arrivals and a relayed scan on their place's.
+    const own = zone && placed?.isValid ? { zone, basis: (zone === SEVENTEENFEIA_HOME_ZONE && !/\([A-Z]{2}\)$/.test(location) ? 'carrier' : 'place') as ZoneBasis } : null;
+    return { wall, wording, location, own, time: own ? placed!.toISO() ?? undefined : undefined };
+  });
+  const indexes = rows.flatMap((row, index) => (row?.wall ? [index] : []));
+  // A row placed by its words lends its zone to the rows around it, as the adapter's place does.
+  const dated = dateLocalClocks('17feia', { ...(destination ? { destination_country: destination } : {}),
+    events: indexes.map((index): CarrierEvent => {
+      const { wall, wording, location, own, time } = rows[index]!;
+      return { local_time: wall!, description: wording, ...(location ? { location } : {}),
+        ...(own && time ? { time, time_zone: own.zone, time_zone_basis: 'place' } : {}) };
+    }) }, readAt).events ?? [];
+  return new Map(indexes.map((index, at) => {
+    const own = rows[index]!.own;
+    const scan = dated[at];
+    return [index, own ?? (scan?.time && scan.time_zone && scan.time_zone_basis
+      ? { zone: scan.time_zone, basis: scan.time_zone_basis as ZoneBasis } : null)] as const;
+  }));
+}
+
 /** The day an estimate's bound names, as written: 17TRACK can put its own offset on a carrier's clock. */
 const ESTIMATE_DAY = /^(\d{4}-\d{2}-\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)?)?$/;
 
@@ -972,7 +1008,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const abroad = provider.events.length > MAX_EVENTS ? new Map<number, Placed | null>()
       : nz ? nzPostAbroad(provider.events, number, nzPostDestination(shipment, tracking.providers))
         : india ? indiaPostInbound(provider.events, recipientCountry(shipment))
-          : reported.key === DPD_CHINA ? dpdChinaClocks(provider.events, recipientCountry(shipment), now.toMillis()) : new Map<number, Placed | null>();
+          : reported.key === DPD_CHINA ? dpdChinaClocks(provider.events, recipientCountry(shipment), now.toMillis())
+            : reported.key === SEVENTEEN_FEIA ? seventeenFeiaClocks(provider.events, recipientCountry(shipment), now.toMillis()) : new Map<number, Placed | null>();
     const relay = ORIGIN_RELAYS.get(reported.key);
     // On an item Korea sends, Korea Post's rows after the item leaves Korea, which are the destination post's.
     const koreaAbroad = reported.key === KOREA_POST && isValidS10TrackingNumber(number) && number.endsWith('KR') && provider.events.length <= MAX_EVENTS
@@ -1113,7 +1150,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
       // A destination post's copy of the origin post's scan keeps that post's digits under whatever offset labels them, its own included.
       const wall = stated ?? posted ?? mexican?.wall ?? (jsZone || relayed || hywl || firstLineAbroad || sending !== undefined || japanCountry !== undefined
-        || (relay && exchange) ? rawClock(raw)
+        || (relay && exchange) || (reported.key === SEVENTEEN_FEIA && abroad.has(index)) ? rawClock(raw)
         : read || season ? facilityWall(raw) : null);
       // A label its mailer wrote on UTC, which the facility's zone dates after the read, as USPS's adapter reads it.
       const scanned = facility && wall ? uspsRowZone(wall, facility, text(raw.description), now.toMillis()) : facility;

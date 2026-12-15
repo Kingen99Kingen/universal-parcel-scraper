@@ -781,6 +781,31 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, rows), number).events?.[0]?.time).toBe('2026-11-20T00:07:30.000Z');
   });
 
+  it('reads 17FEIA\'s truck rows on the clocks its adapter gives them, not on the +08:00 label 17TRACK marks its own', () => {
+    const row = (day: string, time: string, description: string, timezone: string | null = '+08:00', location: string | null = null) => ({
+      time_iso: `2026-12-${day}T${time}+08:00`, time_utc: null, time_raw: { date: `2026-12-${day}`, time, timezone },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const reply = (key: number, events: unknown[]) => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'ES' } },
+        tracking: { providers: [{ provider: { key, name: '17FEIA', country: 'CN' }, events }] } } }] });
+    const rows = [row('13', '07:10:00', 'Entered the EU.'), row('10', '10:22:41', 'Arrived at EU border, queuing for entry; estimated entry on:'),
+      row('07', '17:05:00', 'Arrived in Belarus'), row('04', '20:16:00', 'Arrived in Russia'), row('02', '13:58:00', 'Arrived in Kazakhstan'),
+      row('02', '08:47:00', 'Truck has departed the country.'), row('02', '06:13:52', 'Warehouse receipt.', null, 'ShangHai')];
+    const parsed = parse17TrackResponse(reply(190164, rows), number);
+    expect(parsed.events?.map((event) => [event.description, event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['Entered the EU.', '2026-12-13T04:10:00.000Z', 'Europe/Minsk', 'neighbour'],
+      ['Arrived at EU border, queuing for entry; estimated entry on:', '2026-12-10T07:22:41.000Z', 'Europe/Minsk', 'place'],
+      ['Arrived in Belarus', '2026-12-07T14:05:00.000Z', 'Europe/Minsk', 'place'],
+      ['Arrived in Russia', '2026-12-04T17:16:00.000Z', 'Europe/Moscow', 'place'],
+      ['Arrived in Kazakhstan', '2026-12-02T08:58:00.000Z', 'Asia/Almaty', 'place'],
+      ['Truck has departed the country.', '2026-12-02T00:47:00.000Z', 'Asia/Shanghai', 'neighbour'],
+      ['Warehouse receipt.', '2026-12-01T22:13:52.000Z', 'Asia/Shanghai', 'carrier']]);
+    // The copy keeps 17TRACK's label beside it, which no longer dates it, so a consumer does not take it as the carrier's.
+    expect(parsed.events?.[4]).toMatchObject({ provider_time_iso: '2026-12-02T13:58:00+08:00', time_provenance: 'carrier_reported' });
+    // Another feed keeps 17TRACK's reading.
+    expect(parse17TrackResponse(reply(100999, rows), number).events?.[4]?.time).toBe('2026-12-02T05:58:00.000Z');
+  });
+
   it('reads Quick Rabbit\'s rows on Madrid\'s clock, not under the -04:00 17TRACK adds', () => {
     const row = (date: string, time: string, timezone: string | null = null) => ({
       time_iso: `${date}T${time}${timezone ?? '-04:00'}`, time_utc: null, time_raw: { date, time, timezone },
