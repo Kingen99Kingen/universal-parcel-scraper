@@ -2028,6 +2028,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "The goods crossing into Hong Kong again, after the border inspection turned the truck back."
+    },
+    {
+      "wording": "UPLIFTED FROM TRANSSHIPMENT HUB",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The air leg loaded onto its flight at the transshipment hub in Hong Kong, on the line into Canada: on the way, as SFYD's map reads it."
+    },
+    {
+      "wording": "DEPART ORIGIN AIRPORT",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The flight leaving the airport of origin, in the air leg's capitals, before the landing and the import clearance: on the way."
     }
   ]
 }

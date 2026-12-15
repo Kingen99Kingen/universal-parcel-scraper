@@ -220,6 +220,19 @@ describe('JRT tracking adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
+  it('reads the air leg’s uplift at the transshipment hub and its departure from the origin airport, in capitals, as transit', () => {
+    const payload = fixture('track-dhl') as { data: { trackDetails: Record<string, string>[] }[] }[];
+    const record = payload[0]!.data[0]!;
+    const row = (track_date: string, track_content: string) => ({ ...record.trackDetails.at(-1)!, track_date, track_createdate: track_date, track_content, track_location: '' });
+    record.trackDetails = [row('2026-03-03 05:09:00', 'DEPART ORIGIN AIRPORT'), row('2026-03-02 03:00:00', 'UPLIFTED FROM TRANSSHIPMENT HUB'),
+      row('2026-03-01 15:21:17', '货物离开操作中心')];
+    const result = parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-03-04T00:00:00Z'))!;
+    expect(result.events?.slice(0, 2).map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      ['DEPART ORIGIN AIRPORT', 'in_transit', 'carrier_map'],
+      ['UPLIFTED FROM TRANSSHIPMENT HUB', 'in_transit', 'carrier_map'],
+    ]);
+  });
+
   it('reads the Shenzhen hub’s receipt after the operation center as transit, in English', () => {
     const payload = fixture('track-dhl') as { data: { trackDetails: Record<string, string>[] }[] }[];
     const record = payload[0]!.data[0]!;
