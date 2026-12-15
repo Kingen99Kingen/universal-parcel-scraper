@@ -31,6 +31,8 @@ describe('Blue Dart direct tracking', () => {
     for (const entry of statuses.entries) expect(classifyBlueDartStatus(entry.wording)?.stage, entry.wording).toBe(entry.stage);
     // The booked pickup comes before Blue Dart has the parcel.
     expect(statusMapAnswer({ carrier: 'blue-dart', providerCode: null, description: 'Pickup Has Been Registered' })).toEqual({ kind: 'mapped', stage: 'registered' });
+    // A delay in Blue Dart's network, in either of its wordings.
+    expect(statusMapAnswer({ carrier: 'blue-dart', providerCode: null, description: 'Network Delay, Will Impact Delivery' })).toEqual({ kind: 'mapped', stage: 'exception' });
   });
   it('reads a refusal at the door, with the code that confirms it, as a missed round', () => {
     const value = html

@@ -108,6 +108,14 @@
       "note": "The same delay in Blue Dart's network, at a hub between two connections; the hub's arrival scan follows."
     },
     {
+      "wording": "Network Delay, Will Impact Delivery",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The same delay in shorter words, after a hub's onward connection and before the next hub's arrival scan."
+    },
+    {
       "wording": "Contact Customer Service",
       "language": "en",
       "stage": "exception",
