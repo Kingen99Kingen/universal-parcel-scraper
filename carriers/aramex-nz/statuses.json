@@ -17,6 +17,7 @@
     {"code": "RUR", "wording": "Delivery onforwarded", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Aramex hands the parcel on to NZ Post for a rural delivery. Seen in an archived reply of the tracking service."},
     {"code": "ONB", "wording": "Onboard for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"code": "RUO", "wording": "In transit with our freight partners", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "A rural freight partner delivers the parcel; the page script counts the scan as onboard for delivery."},
+    {"code": "NP1", "wording": "In transit with our freight partners", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The page script counts the code among the scans handing the parcel on to another carrier: on its way, days after a depot's scan, not the rural partner's round under RUO."},
     {"code": "CCL", "wording": "Attempted delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal", "note": "The courier left a calling card. Seen in an archived reply of the tracking service."},
     {"code": "R36", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live"},
     {"code": "RUD", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Delivered by the rural freight partner."},
