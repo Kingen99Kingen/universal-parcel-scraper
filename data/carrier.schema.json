@@ -360,7 +360,7 @@
           "minLength": 1
         },
         "whenTrackingNumber": {
-          "description": "Regular expression: the input is only asked for and validated for matching tracking numbers.",
+          "description": "Regular expression: the input is only asked for and validated for matching tracking numbers. A field may have several requirements only when each names its numbers, and no number matches two.",
           "type": "string",
           "minLength": 1
         },
