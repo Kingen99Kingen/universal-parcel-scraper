@@ -56,6 +56,43 @@ describe('Ordertracker replies', () => {
     expect(events![0]).toMatchObject({ local_time: '2026-11-27T08:35:00', time_zone_basis: 'place', stage: 'out_for_delivery' });
   });
 
+  it("reads a FedEx scan without a place beside scans east of Greenwich on their wall clock, the label at its instant", () => {
+    const scan = (time: string, original: string) => ({ time, lines: [{ original }], carrier: { name: 'MAIL BOXES ETC' } });
+    const payload = { ...fixture('fedex-541270563758'), events: [
+      scan('2026-12-03T17:49:00.007Z', 'On the way EXAMPLEVILLE FR'),
+      scan('2026-12-03T13:04:35.006Z', 'Delivery option requested'),
+      scan('2026-12-03T05:35:00.005Z', 'Arrived at FedEx hub EXAMPLEVILLE FR'),
+      scan('2026-12-02T20:12:00.004Z', 'Arrived at FedEx hub PARIS FR'),
+      scan('2026-12-02T09:10:00.003Z', 'Delivery option requested'),
+      scan('2026-12-02T03:47:00.002Z', 'Departed FedEx hub MEMPHIS US'),
+      scan('2026-12-01T18:29:40.001Z', 'Shipment information sent to FedEx'),
+    ] };
+    const { events } = parseOrdertrackerResponse(payload, 'fedex', Date.parse('2026-12-04T00:00:00Z'));
+    expect(events!.map((event) => [event.description, event.time, event.time_zone_basis])).toEqual([
+      ['On the way', '2026-12-03T17:49:00+01:00', 'place'],
+      // FedEx's own: 13:04:35+01:00, written 13:04:35Z.
+      ['Delivery option requested', '2026-12-03T13:04:35+01:00', 'neighbour'],
+      ['Arrived at FedEx hub', '2026-12-03T05:35:00+01:00', 'place'],
+      ['Arrived at FedEx hub', '2026-12-02T20:12:00+01:00', 'place'],
+      // Between a scan in the United States and one in Europe, no clock is known: the instant the feed gives.
+      ['Delivery option requested', '2026-12-02T09:10:00.000Z', undefined],
+      ['Departed FedEx hub', '2026-12-02T03:47:00.000Z', undefined],
+      ['Shipment information sent to FedEx', '2026-12-01T18:29:40.000Z', undefined],
+    ]);
+    expect(events![1]).toMatchObject({ local_time: '2026-12-03T13:04:35', time_zone: 'Europe/Paris', stage: 'in_transit' });
+    // A parcel sent from Europe: the newest scan beside one in Spain, and FedEx's label, dated in the United States, at its instant.
+    const sent = parseOrdertrackerResponse({ ...payload, events: [
+      scan('2026-12-09T19:03:35.003Z', 'Delivery option requested'),
+      scan('2026-12-09T13:24:00.002Z', 'Picked up EXAMPLE TOWN ES'),
+      scan('2026-12-09T11:17:16.001Z', 'Shipment information sent to FedEx'),
+    ] }, 'fedex', Date.parse('2026-12-10T00:00:00Z'));
+    expect(sent.events!.map((event) => [event.time, event.time_zone])).toEqual([
+      ['2026-12-09T19:03:35+01:00', 'Europe/Madrid'],
+      ['2026-12-09T13:24:00+01:00', 'Europe/Madrid'],
+      ['2026-12-09T11:17:16.000Z', undefined],
+    ]);
+  });
+
   it("reads a town of more than four words in capitals that ends the line whole, even with a country's code inside", () => {
     const scan = (time: string, original: string) => ({ time, lines: [{ original }], carrier: { name: 'MAIL BOXES ETC' } });
     const payload = { ...fixture('fedex-541270563758'), events: [

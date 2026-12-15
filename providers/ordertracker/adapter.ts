@@ -1,9 +1,10 @@
+import { DateTime } from 'luxon';
 import type { AdapterFactory } from '../../core/adapter/index.js';
 import { IndeterminateError, NoHistoryError, SchemaError, STILL_READING } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { paused } from '../../core/runner/pause.js';
-import { countryCode } from '../../core/time/index.js';
+import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { dateLocalClocks } from '../../places/clocks.js';
@@ -172,9 +173,11 @@ export function parseOrdertrackerResponse(payload: unknown, carrier: string, rea
     // midnight UTC is a time of day where the scan was.
     const day = wall.endsWith('T00:00:00') && (feed.clock === 'local' || feed.daysAtMidnight) ? wall.slice(0, 10) : null;
     const location = copies.find((copy) => copy.location)?.location ?? '';
-    // A scan with a place, on a feed that writes those east of Greenwich on their wall clock, is dated by its place first.
-    const east = feed.clock === 'utc' && !!feed.wallClockEast && !day && !!location;
-    return { wall, day, utc: feed.clock === 'utc' && !day && !east, east,
+    // A scan with a place, on a feed that writes those east of Greenwich on their wall clock, is dated by its place first;
+    // one without a place, by the scans around it.
+    const eastward = feed.clock === 'utc' && !!feed.wallClockEast && !day;
+    const east = eastward && !!location;
+    return { wall, day, utc: feed.clock === 'utc' && !day && !east, east, unplaced: eastward && !location,
       wording: (worded.find((copy) => readable(copy.wording)) ?? worded[0])?.wording ?? '', location };
   });
   // Their stages tell the places which scans the parcel was at, and so whose clock a neighbour borrows.
@@ -193,12 +196,30 @@ export function parseOrdertrackerResponse(payload: unknown, carrier: string, rea
     }))
     : placed;
   // One that is not east of Greenwich, or whose country has no known zone, was written at its instant.
-  const utc = read.map((scan, index) => scan.utc || (scan.east && !EAST_OF_GREENWICH.test(String(countries[index]!.time ?? ''))));
-  const dated = placed.map((clock, index) => {
+  const instants = read.map((scan, index) => scan.utc || (scan.east && !EAST_OF_GREENWICH.test(String(countries[index]!.time ?? ''))));
+  const onPlaces = placed.map((clock, index) => {
     if (!read[index]!.east) return clock;
-    if (utc[index]) return { ...clocks[index]!, time: `${read[index]!.wall}Z` };
+    if (instants[index]) return { ...clocks[index]!, time: `${read[index]!.wall}Z` };
     return clock.time_zone_basis === 'place' ? clock : countries[index]!;
   });
+  // A scan without a place comes on its clock too, as FedEx's delivery option requested in Europe: beside scans all read
+  // east of Greenwich, it is on the wall clock of the older one's zone. FedEx dates its label on its clock in the United
+  // States, which comes as an instant.
+  const nearest = (index: number, step: number) => {
+    for (let at = index + step; at >= 0 && at < read.length; at += step) if (read[at]!.location && !read[at]!.day) return at;
+    return -1;
+  };
+  const lent = read.map((scan, index): CarrierEvent | null => {
+    if (!scan.unplaced || !scan.wording || clocks[index]!.stage === 'registered') return null;
+    const around = [nearest(index, -1), nearest(index, 1)].filter((at) => at >= 0);
+    if (!around.length || around.some((at) => instants[at] || !read[at]!.east)) return null;
+    const older = around.reduce((first, other) => Date.parse(onPlaces[other]!.time!) < Date.parse(onPlaces[first]!.time!) ? other : first);
+    const zone = onPlaces[older]!.time_zone;
+    const time = zone && firstOccurrence(DateTime.fromISO(scan.wall, { zone })).toISO({ suppressMilliseconds: true });
+    return zone && time ? { ...clocks[index]!, time, local_time: scan.wall, time_zone: zone, time_zone_basis: 'neighbour' } : null;
+  });
+  const utc = instants.map((instant, index) => instant && !lent[index]);
+  const dated = onPlaces.map((clock, index) => lent[index] ?? clock);
   // A history whose newest scan lost its wording cannot say where the parcel is, and an older scan must not stand in for it.
   const clockOf = (index: number) => Date.parse(dated[index]!.time ?? `${dated[index]!.local_time}Z`) || 0;
   const newest = (worded: boolean) => Math.max(0, ...read.map((scan, index) => !!scan.wording === worded ? clockOf(index) : 0));

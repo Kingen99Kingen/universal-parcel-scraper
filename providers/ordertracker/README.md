@@ -38,10 +38,13 @@ Ordertracker merges what several feeds relay about a parcel, each named in `even
 and writes every time as UTC. Some feeds give real instants, La Poste's for instance. Others give
 the scanning place's wall clock marked UTC, as Pitney Bowes does for USPS and UPS. Mail Boxes Etc
 does both for FedEx: a scan at a place east of Greenwich comes on that place's wall clock, as if the
-plus sign of FedEx's offset were lost, and the others, the label without a place included, at their
-instants. Its country decides which, and its town, or its country when the town is unknown, dates
-the wall clock. Its line gives FedEx's wording, the town in capitals and the country code, then any
-detail; a town that ends the line is read whole, so a "DE" inside it is not taken for the country.
+plus sign of FedEx's offset were lost, and the others at their instants. Its country decides which,
+and its town, or its country when the town is unknown, dates the wall clock. A scan without a place,
+such as a delivery option requested, comes on the same clock: beside placed scans that are all east
+of Greenwich, it takes the older one's zone, and otherwise stays an instant. FedEx dates its label on
+its clock in the United States wherever the parcel starts, so the label stays an instant. Its line
+gives FedEx's wording, the town in capitals and the country code, then any detail; a town that ends
+the line is read whole, so a "DE" inside it is not taken for the country.
 [feeds.ts](feeds.ts)
 lists the feeds whose scans count for each carrier, with their clocks. A scan at a wall clock's
 midnight is dated by its day alone, and so is Mail Boxes Etc's at midnight UTC, the way it relays

@@ -23,10 +23,10 @@ export interface OrdertrackerFeed {
    */
   daysAtMidnight?: true;
   /**
-   * A `utc` feed that writes a scan at a place east of Greenwich on that place's wall clock, as
-   * if the plus sign of the carrier's offset were lost: Mail Boxes Etc writes FedEx's scans in
-   * Europe an hour late in winter, and those in the Americas, and the label without a place, at
-   * their instants.
+   * A `utc` feed that writes a scan the carrier dates east of Greenwich on that wall clock, as if
+   * the plus sign of the carrier's offset were lost: Mail Boxes Etc writes FedEx's scans in Europe
+   * an hour late in winter, those without a place among them, and those in the Americas, and the
+   * label FedEx dates in the United States, at their instants.
    */
   wallClockEast?: true;
 }
