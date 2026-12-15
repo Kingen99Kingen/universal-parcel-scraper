@@ -111,12 +111,14 @@
     {
       "id": "aramex-nz-1",
       "pattern": "^[A-Z]{2}\\d{10}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountriesOnly": true
     },
     {
       "id": "aramex-nz-2",
       "pattern": "^\\d[A-Z]\\d{10}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountriesOnly": true
     }
   ]
 }

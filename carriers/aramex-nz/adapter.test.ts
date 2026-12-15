@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { carrierIdFromName, carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { outsideCountryLast } from '../../core/testing/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -223,7 +224,12 @@ describe('Aramex New Zealand tracking adapter', () => {
     for (const number of [DELIVERED, TRANSIT, LABELLED, ABSENT, '2Q0000000017']) {
       expect(detectCarrierMatch(number).candidates, number).toEqual(expect.arrayContaining(['aramex-au', 'aramex-nz']));
       expect(recognitionAskedCarriers(number), number).toContain('aramex-nz');
+      expect(recognitionAskedCarriers(number, { countryHint: 'NZ' })[0], number).toBe('aramex-nz');
     }
+    // From outside New Zealand it is asked once the others have missed: 360Lion's parcels to Argentina carry AR and ten digits.
+    expect(recognitionAskedCarriers('AR0000000017', { countryHint: 'AR' })).toEqual(['360lion']);
+    expect(outsideCountryLast('AR0000000017', 'aramex-nz', { countryHint: 'AR' })).toBe(true);
+    expect(outsideCountryLast('2Q0000000017', 'aramex-nz', { countryHint: 'AU' })).toBe(true);
     // A letter and a digit is a shape other networks share.
     for (const number of ['W90000000017', '00399999900000000423', 'QZ000000004']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('aramex-nz');

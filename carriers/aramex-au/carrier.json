@@ -103,7 +103,8 @@
     {
       "id": "aramex-au-1",
       "pattern": "^(?!MX\\d{10}$)(?:[A-Z]{2}|\\d[A-Z])\\d{10}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountriesOnly": true
     },
     {
       "id": "aramex-au-2",
