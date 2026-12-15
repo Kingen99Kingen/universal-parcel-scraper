@@ -132,6 +132,7 @@ describe('Korea Post international history', () => {
       expect(statusMapAnswer({ carrier: 'korea-post', description }), description).toMatchObject({ kind: 'intentional_gap' });
     }
     expect(statusMapAnswer({ carrier: 'korea-post', description: 'Handed over to Forwarder' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'korea-post', description: 'Released from Customs' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // An arrival the ship is still due to make is held back until its date.
     const ahead = DateTime.now().setZone('Asia/Seoul').plus({ days: 20 }).toFormat('HH:mm dd-LLL-yyyy', { locale: 'en-US' });
     const due = history([['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['10:15 02-Mar-2026', 'Ready for dispatch', 'SAMPLE I.P.O'],

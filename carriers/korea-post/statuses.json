@@ -118,6 +118,14 @@
       "firstSeen": "2026-09-28"
     },
     {
+      "wording": "Released from Customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Customs letting the item go, hours after the flight landed and before the inward office of exchange sends it on."
+    },
+    {
       "wording": "Unsuccessful delivery",
       "language": "en",
       "stage": "failed_attempt",

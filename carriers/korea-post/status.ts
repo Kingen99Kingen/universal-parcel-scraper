@@ -17,6 +17,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Delivered to Destination Post', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrival at inward office of exchange', { status: 'in_transit', stage: 'in_transit' }],
   ['Ready for customs clearance', { status: 'in_transit', stage: 'customs' }],
+  // Customs let the item go: it moves on.
+  ['Released from Customs', { status: 'in_transit', stage: 'in_transit' }],
   ['Unsuccessful delivery', { status: 'exception', stage: 'failed_attempt' }],
   ['Delivery complete', { status: 'delivered', stage: 'delivered' }],
   // Domestic wording.
