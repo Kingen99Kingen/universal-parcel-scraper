@@ -20,6 +20,7 @@
     {"code": "1003", "wording": "【Sydney Center】Your order has been received.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "1002", "wording": "Your order has arrived at 【Roma Center】", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "1003", "wording": "Your order has arrived at 【Yanbu Station】", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "1003", "wording": "Your order has arrived at DS … dispatch facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The Brazilian delivery station's arrival, its name without 【】, before the driver is assigned and the round starts."},
     {"code": "1002", "wording": "Your order has been shipped from 【Milan center】.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "1003", "wording": "Your order has been shipped from 【Hail DC】.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "1002", "wording": "【Milan center】Arrived in warehouse.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

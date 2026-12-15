@@ -1073,6 +1073,11 @@ describe('iMile status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'imile', providerCode: '1003', description: 'Client cannot be contacted' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    // A Brazilian station's arrival names the station without 【】, under the delivery code as under the transit code.
+    for (const providerCode of ['1003', '1002']) {
+      expect(statusMapAnswer({ carrier: 'imile', providerCode, description: 'Your order has arrived at DS Sample dispatch facility.' }))
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     expect(imileStage('1003', 'Client cannot be contacted')).toMatchObject({ stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'imile', providerCode: '1003', description: 'Failed to schedule due to [noanswer]。' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });

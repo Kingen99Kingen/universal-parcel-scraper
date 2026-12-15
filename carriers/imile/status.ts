@@ -134,6 +134,9 @@ const OPENINGS: readonly (readonly [RegExp, Stage | null])[] = [
   [/^origin port warehouse receive\b/, 'in_transit'],
   // The centre named without 【】, as a line relays iMile's German centres: "Your order has been shipped from iMile Example DC Center.".
   [/^your order has been shipped from [\p{L}\d][\p{L}\d .-]{1,60}$/u, 'in_transit'],
+  // A centre's or delivery station's arrival named without 【】 too, as the Brazilian centres write it, under the transit
+  // or the delivery code: "Your order has arrived at DS Sample dispatch facility.". statuses.json writes the name as "…".
+  [/^your order has arrived at [\p{L}\d][\p{L}\d .…-]{1,60}$/u, 'in_transit'],
   [/^flight schedule etd\b/, null],
   [SCHEDULED, null],
   [/^the driver failed to deliver\b/, 'failed_attempt'],
