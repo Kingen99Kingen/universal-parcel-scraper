@@ -9,9 +9,12 @@ import type { CarrierEvent, CarrierResult } from './index.js';
 // A clock a few minutes fast is no plan.
 export const CLOCK_SKEW_MS = 5 * 60_000;
 
+const delivery = (event: CarrierEvent) => event.stage === 'delivered';
+
 /**
  * `answer` without the events `drop` picks, or null when nothing is left of it. When the newest
- * event goes, the status is read again from the events left.
+ * event goes, the status is read again from the events left. When the delivery goes, when and by
+ * whom the parcel was taken go with it.
  */
 export function withoutEvents<T extends CarrierResult>(answer: T, drop: (event: CarrierEvent) => boolean): T | null {
   const events = answer.events ?? [];
@@ -19,9 +22,15 @@ export function withoutEvents<T extends CarrierResult>(answer: T, drop: (event: 
   const stale = typeof answer.last_update === 'string' && drop({ time: answer.last_update });
   if (kept.length === events.length && !stale) return answer;
   if (!kept.length) return null;
-  if (!stale && kept[0] === events[0]) return { ...answer, events: kept };
-  const reread: CarrierResult = { ...answer, status: 'unknown', last_status_text: kept[0]!.description ?? null,
-    last_update: kept[0]!.time ?? null, events: kept };
+  const undelivered = typeof answer.delivered_at === 'string' && drop({ time: answer.delivered_at })
+    || events.some(event => delivery(event) && drop(event)) && !kept.some(delivery);
+  const left: CarrierResult = { ...answer, events: kept };
+  if (undelivered) {
+    delete left.delivered_at;
+    delete left.signed_by;
+  }
+  if (!stale && kept[0] === events[0]) return left as T;
+  const reread: CarrierResult = { ...left, status: 'unknown', last_status_text: kept[0]!.description ?? null, last_update: kept[0]!.time ?? null };
   delete reread.current_stage;
   delete reread.current_stage_source;
   delete reread.provider_code;

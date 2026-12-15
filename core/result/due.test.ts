@@ -30,4 +30,20 @@ describe('scans entered at their planned time', () => {
     expect(withoutEvents(answer, event => event === accepted)).toMatchObject({ current_stage: 'in_transit', provider_code: 'DP', events: [departed, arrived] });
     expect(withoutEvents(answer, () => false)).toBe(answer);
   });
+
+  it('take when and by whom the parcel was taken with the delivery they hold back', () => {
+    const planned = { time: '2026-01-03T19:00:00+02:00', description: 'Delivered', stage: 'delivered' };
+    const delivered = { ...answer, status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: planned.time,
+      delivered_at: planned.time, signed_by: 'Sample Name', events: [planned, arrived, accepted] } satisfies CarrierResult;
+    const due = dueScans(delivered, 'example', READ_AT);
+    expect(due).toMatchObject({ status: 'unknown', last_status_text: 'Arrived at facility', events: [arrived, accepted] });
+    for (const field of ['delivered_at', 'signed_by']) expect(due).not.toHaveProperty(field);
+    // A row written ahead goes by its words, whatever its clock.
+    const written = withoutEvents({ ...delivered, delivered_at: arrived.time, last_update: arrived.time }, event => event === planned);
+    for (const field of ['delivered_at', 'signed_by']) expect(written).not.toHaveProperty(field);
+    // A notice after the delivery leaves it.
+    const notice = { time: '2026-01-03T13:00:00+02:00', description: 'Rate your delivery' };
+    const kept = { ...delivered, delivered_at: arrived.time, last_update: notice.time, events: [notice, { ...arrived, stage: 'delivered' }, accepted] };
+    expect(dueScans(kept, 'example', READ_AT)).toMatchObject({ delivered_at: arrived.time, signed_by: 'Sample Name' });
+  });
 });
