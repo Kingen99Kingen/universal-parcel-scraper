@@ -118,6 +118,17 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['parcel in-transit', 'in_transit'],
   ['attempted delivery: not at home', 'failed_attempt'],
   ['successfully delivered', 'delivered'],
+  // Maersk's notice, after its label and before the flight, that it waits for the parcel to reach its network (77099):
+  // the last mile's pre-advice, not a scan.
+  ['waiting for parcel to enter network', 'registered'],
+  // The airline leg after the hand-over to Maersk, under ePost Global's codes EPGAR13 to EPGAR17: the airline taking the
+  // shipment, readying it and booking its route, then its receipt at the destination airport, where it is available to
+  // the forwarder in the same minute, before customs and Maersk's facilities. No pickup by the recipient.
+  ['shipment has been accepted by the airline for transit', 'in_transit'],
+  ['shipment is being prepared for departure at the airline facility', 'in_transit'],
+  ['shipment has been assigned to an upcoming transit route', 'in_transit'],
+  ['shipment has been received at the destination airport facility', 'in_transit'],
+  ['shipment is available for pickup at the local facility', 'in_transit'],
 ]);
 
 // The handover a minute after shipping: "In transit to {service} tracking #: {number}".
@@ -186,6 +197,8 @@ const NOTICES: ReadonlyMap<string, string> = new Map([
   // USPS's label data, relayed under its code MA after ePost Global handed the parcel to USPS and dated to the day:
   // no step back to the label.
   ['pre-shipment info sent to usps', "USPS's label data, relayed after ePost Global handed the parcel to USPS: data, not a scan, so it keeps the stage of the row before it."],
+  // Maersk's record that the parcel's data changed (77531), in the minute of its notice that it waits for the parcel.
+  ['lastmile notice: parcel data updated', "Maersk's record that the parcel's data changed, after its label and before the parcel reaches it: data, not a scan, so it keeps the stage of the row before it and names no place."],
 ]);
 
 const LABEL_NOTE = "MailAmericas' label for its leg, relayed when ePost Global ships the parcel to it: data, not a scan, so it keeps the stage of the row before it.";

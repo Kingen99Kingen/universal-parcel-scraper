@@ -396,6 +396,36 @@ describe('ePost Global status vocabulary', () => {
       .toEqual({ kind: 'unknown' });
   });
 
+  it("reads Maersk's notices before the flight as its pre-advice and a record of data, and the airline leg in transit, the forwarder's pickup included", () => {
+    expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '77099', description: 'Waiting for parcel to enter network' }))
+      .toEqual({ kind: 'mapped', stage: 'registered' });
+    expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '77531', description: 'Lastmile Notice: Parcel data updated' }))
+      .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the row before it') });
+    for (const [code, wording] of [['EPGAR13', 'Shipment has been accepted by the Airline for transit'],
+      ['EPGAR14', 'Shipment is being prepared for departure at the Airline facility'],
+      ['EPGAR15', 'Shipment has been assigned to an upcoming transit route'],
+      ['EPGAR16', 'Shipment has been received at the destination airport facility'],
+      ['EPGAR17', 'Shipment is available for pickup at the local facility']]) {
+      expect(epostGlobalStage(wording!, code), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'epost-global', providerCode: code!, description: wording! }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // The data record keeps the stage of the row before it and names no place.
+    const row = (ECode: string, Event: string, EventDT: string, Loc = 'Sampleton United States') => ({ ECode, Event, EventDT, Loc });
+    const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
+      details.Events.splice(0, 0,
+        row('EPGAR17', 'Shipment is available for pickup at the local facility', '2026-07-18T10:00:00'),
+        row('77099', 'Waiting for parcel to enter network', '2026-07-17T05:00:00'),
+        row('77531', 'Lastmile Notice: Parcel data updated', '2026-07-17T05:00:00'));
+    }), ROYAL);
+    const before = result.events![3]!.stage;
+    expect(result.events!.slice(0, 3).map((event) => [event.provider_code, event.stage, event.stage_source, event.location ?? null])).toEqual([
+      ['EPGAR17', 'in_transit', 'carrier_map', 'Sampleton United States'],
+      ['77099', 'registered', 'carrier_map', 'Sampleton United States'],
+      ['77531', before, 'none', null],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Shipment is available for pickup at the local facility' });
+  });
+
   it("reads the delivering partner's pickup point holding the parcel, written without a space, as ready for pickup", () => {
     expect(epostGlobalScanStage('The item is available at the pickuppoint')).toBe('ready_for_pickup');
     expect(epostGlobalScanStage('The item is available at the pickuppoint', '75')).toBe('ready_for_pickup');

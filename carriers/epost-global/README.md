@@ -29,8 +29,12 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   them. ePost Global's own wording comes first; a receipt after the parcel moved on is in transit,
   and a partner's announcement after shipping is no step back. ECMS Express's "Electronic manifest
   received" is the sender's data reaching ECMS's station, and USPS's "Pre-Shipment Info Sent to
-  USPS" (MA), relayed after the hand-over to USPS, its label data: each keeps the stage before it
-  and names no place.
+  USPS" (MA), relayed after the hand-over to USPS, its label data, and Maersk's "Lastmile Notice:
+  Parcel data updated" (77531): each keeps the stage before it and names no place.
+- On the airline leg before Maersk's network (EPGAR13 to EPGAR17), "Shipment is available for
+  pickup at the local facility" comes in the minute of the destination airport's receipt and a day
+  before customs clear the shipment: the forwarder's pickup there, read in transit, not the
+  recipient's.
 - "Shipment in Transit to the ePost Global Processing Center" follows the shipping data by a
   minute on every parcel that has it: it is the label, not a scan. The shared wording rules read
   a universal provider's copy of it the same way.
