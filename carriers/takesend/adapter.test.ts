@@ -239,6 +239,11 @@ describe('Take Send status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: '大船晚靠 预计3/4开船 4/15到港' }))
       .toMatchObject({ kind: 'intentional_gap' });
+    // An air line's way to the airport and its landing read the same whatever airport code they name.
+    for (const description of ['shipment in transit to SZX airport', 'shipment arrived in JFK（航班已落地）']) {
+      expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: 'shipment arrived in Sample City' })).toEqual({ kind: 'unknown' });
   });
 });
 

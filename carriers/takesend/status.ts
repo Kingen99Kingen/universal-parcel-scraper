@@ -13,7 +13,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entr
   .map((entry) => [entry.code!, entry.stage as Stage]));
 // A sea-freight line's rows give the sailing's and the arrival's days as month/day: the map keys them with an ellipsis.
 const LINE_DAY = /\d{1,2}\/\d{1,2}/g;
-const wordingKey = (wording: string): string => normalizeStatusWording(wording).replace(LINE_DAY, '…');
+// An air line's rows name the airport by its code: "shipment in transit to HK airport", "shipment arrived in LHR（航班已落地）".
+const AIRPORT = /^(shipment in transit to |shipment arrived in )[a-z]{2,4}(?= airport$|（航班已落地）$)/;
+const wordingKey = (wording: string): string => normalizeStatusWording(wording).replace(LINE_DAY, '…').replace(AIRPORT, '$1…');
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !entry.code && entry.wording && entry.stage)
   .map((entry) => [wordingKey(entry.wording!), entry.stage as Stage]));
 // Wordings recorded without a stage or a code: notices that move nothing, such as a new sailing forecast.

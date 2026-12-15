@@ -312,6 +312,12 @@
     {"wording": "官网更新预计…开船，预计…到港，具体以实际开船为准", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The shipping line's new sailing and arrival forecast: a notice that moves nothing."},
     {"wording": "…已开船，预计…到港，具体以实际到港为准", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The vessel sailed on the day it gives, with the forecast arrival day."},
     {"wording": "Shipment delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-13"},
-    {"wording": "Shipment out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-13"}
+    {"wording": "Shipment out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-13"},
+    {"wording": "shipment in transit to HK airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "An air line on its way to the airport, days after the distribution centre sent the parcel on; read whatever airport code it names."},
+    {"wording": "Flight dispatched（航班已飞）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same line's flight leaving with the parcel."},
+    {"wording": "shipment arrived in LHR（航班已落地）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight landed at the airport it names by its code, before the last mile's depot; read whatever airport code it names."},
+    {"wording": "shipment received in depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's depot or mail centre taking the parcel in, after the landing and again between two rounds."},
+    {"wording": "out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same last mile's round."},
+    {"wording": "delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same last mile's delivery, after its round."}
   ]
 }
