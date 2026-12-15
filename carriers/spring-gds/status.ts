@@ -100,6 +100,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // Observation code A98: the sender's pre-advice, completed by PostNL, beside the announcement.
   ['pre-alerted shipment enriched by postnl management', 'registered'],
   ['shipment received by postnl', 'accepted'],
+  // Observation code V50: PostNL's receipt in shorter words, after the pre-advice.
+  ['received by postnl', 'accepted'],
   // PostNL's check of the parcel it takes in, with the surcharge it asked for settled, at the minute of its receipt.
   ['shipment checked. additional payment completed', 'accepted'],
   // Observation code X17: weighed at PostNL's exchange office for mail abroad, before the transport there.
@@ -134,6 +136,10 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ["we missed you; we'll try again", 'failed_attempt'],
   // Observation code Y01: the round ended without a delivery, the address being wrong.
   ['shipment not delivered; incorrect address', 'failed_attempt'],
+  // Observation code K70: nobody took the parcel at the door, so it goes to a PostNL point; then the driver hands it to
+  // that point during the round (J21), where it waits for the recipient.
+  ['delivery unsuccessful, shipment will go to postnl outlet', 'failed_attempt'],
+  ['transferred to pick-up location', 'ready_for_pickup'],
   // A new delivery day, the morning after PostNL received the parcel and before any round: a delay, not an attempt.
   ["sorry, delivery time has been updated. we're unable to deliver your parcel today", 'in_transit'],
   // A busy-period notice, observation code G03: the parcel still moves, a little slower.

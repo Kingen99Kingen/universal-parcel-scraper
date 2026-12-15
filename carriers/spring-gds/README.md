@@ -31,8 +31,9 @@ it; everything user-facing says PostNL.
      the stage of the scan before it. `isDelivered` says the delivery happened and
      `deliveryDate`, when present, dates it: the observation at that instant reports it, or
      the adapter adds one. The status phase alone is not read as delivered, because it
-     already reads so while a parcel waits at a pick-up point. An announced parcel without
-     observations is kept as a summary.
+     already reads so while a parcel waits at a pick-up point. The driver handing a parcel to a
+     PostNL point after a missed delivery (`J21`, "Transferred to pick-up location") reads as
+     ready for pickup there. An announced parcel without observations is kept as a summary.
    - An acceptance after an earlier one, such as a second `Shipment received by PostNL` a day
      later or the receipt after a parcel machine drop-off, reads in transit: PostNL received the
      parcel again in its network, so the parcel does not step back after a notice read in transit.

@@ -860,6 +860,19 @@ describe('PostNL domestic tracker', () => {
     for (const missed of ['We missed you; we’ll try again', "We missed you; we'll try again"]) expect(statusMap.stage('Y10', missed)).toBe('failed_attempt');
     // A round that ended without a delivery on a wrong address.
     expect(statusMap.stage('Y01', 'Shipment not delivered; incorrect address')).toBe('failed_attempt');
+    // PostNL's receipt in its shorter words, and a missed delivery whose parcel the driver then leaves at a PostNL point.
+    expect(statusMap.stage('V50', 'Received by PostNL')).toBe('accepted');
+    expect(statusMap.stage('K70', 'Delivery unsuccessful, shipment will go to PostNL outlet')).toBe('failed_attempt');
+    expect(statusMap.stage('J21', 'Transferred to pick-up location')).toBe('ready_for_pickup');
+    const missed = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 3, message: 'Synthetic phase' }, observations: [
+      { observationDate: '2026-05-12T10:30:00+02:00', observationCode: 'J21', description: 'Transferred to pick-up location' },
+      { observationDate: '2026-05-12T09:40:00+02:00', observationCode: 'K70', description: 'Delivery unsuccessful, shipment will go to PostNL outlet' },
+      { observationDate: '2026-05-12T07:50:00+02:00', observationCode: 'J05', description: 'Driver is en route' },
+      { observationDate: '2026-05-11T20:00:00+02:00', observationCode: 'V50', description: 'Received by PostNL' },
+    ] })), barcode);
+    expect(missed).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: null });
+    expect(missed.events?.map((event) => [event.provider_code, event.stage]))
+      .toEqual([['J21', 'ready_for_pickup'], ['K70', 'failed_attempt'], ['J05', 'out_for_delivery'], ['V50', 'accepted']]);
   });
 
   it('reads a receipt after PostNL already received the parcel as in transit, so a busy notice before it is not undone', () => {

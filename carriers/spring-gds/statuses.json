@@ -520,6 +520,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "A label of PostNL's domestic tracker, minutes after the delivery into a parcel locker: the parcel waits there for the recipient."
+    },
+    {
+      "code": "V50",
+      "wording": "Received by PostNL",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "A label of PostNL's domestic tracker: PostNL's receipt of the parcel, after the pre-advice. A later receipt reads as in transit."
+    },
+    {
+      "code": "K70",
+      "wording": "Delivery unsuccessful, shipment will go to PostNL outlet",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "A label of PostNL's domestic tracker: nobody took the parcel at the door during the round, so it goes to a PostNL point."
+    },
+    {
+      "code": "J21",
+      "wording": "Transferred to pick-up location",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "A label of PostNL's domestic tracker, within the hour after a missed delivery (K70): the driver handed the parcel to the PostNL point, where it waits for the recipient."
     }
   ]
 }
