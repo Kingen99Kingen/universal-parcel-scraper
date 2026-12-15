@@ -277,6 +277,8 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^(?:[^,]{1,60}, )?parcel scanned and in transit\.?$/, 'in_transit'],
   // A European partner's hub, named by its code.
   [/^arrived to [a-z0-9]{2,10} hub$/, 'in_transit'],
+  // A US line's landing, named by the airport after the state: "Arrived at US IL … Airport".
+  [/^arrived at us [a-z]{2} [a-z][a-z .'-]{1,80} airport$/, 'in_transit'],
   // The last-mile carrier's facility taking the parcel in after its pickup, named by its code.
   [/^parcel received by [a-z]{2,6}\d{1,3}\.?$/, 'in_transit'],
   // A line's transit centre in China, named by its city, with the city it stands in after it.
