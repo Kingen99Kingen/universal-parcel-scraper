@@ -1966,6 +1966,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // zone is Hong Kong's: a clearance at Liège came seven hours before YunExpress's own row of it. Its scans placed
   // outside China and Hong Kong take their place's clock (`siteZone`); the others keep Hong Kong's.
   if (carrier === 'joom-logistics' && placedOutsideChina(scanLocation(name, state.location))) return undefined;
+  // UBI Smart Parcel's rows abroad are on their place's clock (`ubiAbroadZone`), its others on Beijing's, the catalog's.
+  const ubi = carrier === 'ubi-smart-parcel' ? ubiAbroadZone(scanLocation(name, state.location), destination) : undefined;
+  if (ubi !== undefined) return ubi;
   // Rincos's rows abroad are on their place's clock (`rincosAbroadZone`), its others on Seoul's, the catalog's.
   if (carrier === 'rincos' && rincosAbroadZone(scanLocation(name, state.location), destination) !== undefined) return undefined;
   // Posta Shqiptare's relays of a foreign post's scans, under that post's country ("Finland"), run
@@ -2048,6 +2051,28 @@ function huahanZone(payload: Record<string, unknown>, state: Record<string, unkn
   if (huahanStatedWall(status) || (history.usps && huahanUspsRow(status))) return undefined;
   if (location) return huahanAbroadZone(location, destination);
   return huahanPartnerZone(status) ?? history.relayed[history.rows.indexOf(state)] ?? undefined;
+}
+
+/**
+ * The clock of a UBI Smart Parcel row abroad. UBI relays its partners' scans there at their place's wall clock, as its
+ * own tracker gives them, and writes its own there so: on Beijing's clock, the catalog's, Australia Post's scans in New
+ * South Wales came three hours late. The zone of the state a suburb names on a parcel bound for Australia ("EXAMPLE
+ * SUBURB, NSW"), of the airport a code names, of the town or region its place names, or of its country when that keeps
+ * one; null keeps the wall clock in a country of several. Undefined for its rows in China, with no place, or at a place
+ * the gazetteer does not find.
+ */
+function ubiAbroadZone(location: string, destination: string | null): string | null | undefined {
+  const place = location.trim();
+  if (!place) return undefined;
+  const australian = destination === 'AU' ? australiaPostZone(place) : null;
+  if (australian) return australian;
+  if (/^[A-Z]{3}$/.test(place)) {
+    const zone = airportTimeZone(place);
+    return zone && !countryZones('CN').includes(zone) ? zone : undefined;
+  }
+  const found = locatePlace(place, { countries: destination ? [destination] : [] });
+  if (!found || ['CN', 'HK', 'MO'].includes(found.country)) return undefined;
+  return found.precision === 'country' && !found.region ? countryTimeZone(found.country) : placeTimeZone(found);
 }
 
 /** Whether a scan's place is found outside mainland China, Hong Kong and Macau. */
@@ -2325,7 +2350,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
-      'sxw-express', 'sfc', 'yanwen', 'huahan'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+      'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;

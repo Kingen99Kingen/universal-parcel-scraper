@@ -589,6 +589,12 @@ Node alone is enough. The browser step exists for future protocol changes.
   partner's row it relays with no place keeps the partner's clock (CTT Express's notice, Madrid's).
   USPS's rows in its copy of USPS's feed, a row whose wording states the facility's clock, and
   HuaHan's own rows keep Beijing's.
+- UBI Smart Parcel relays its partners' scans abroad at their place's wall clock, as its own
+  tracker gives them. On Beijing's clock, the catalog's, Australia Post's scans in New South
+  Wales came three hours late. Such a row takes the clock of the state an Australian suburb
+  names ("EXAMPLE SUBURB, NSW") on a parcel bound there, of the airport, town or region its place
+  names, or its country's single clock, and keeps its wall clock in a country of several. UBI's
+  rows in China or with no place keep Beijing's.
 - Rincos relays the airline's, customs' and delivering carrier's rows abroad at their place's
   wall clock, as its own adapter reads them. On Seoul's clock, the catalog's, its arrival and
   clearance in Chicago came fifteen hours early. Such a row takes the clock of the state or

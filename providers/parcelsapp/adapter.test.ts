@@ -1939,6 +1939,28 @@ describe('ParcelsApp result parsing', () => {
       .toEqual(['2026-11-26T10:49:00.000Z']);
   });
 
+  it("reads UBI Smart Parcel's relays of a partner's scans abroad on their place's clock, and its rows in China on Beijing's", () => {
+    // UBI relays them at their place's wall clock: on Beijing's, Australia Post's scans in New South Wales came three hours late.
+    const read = (destinationCode: string, states: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['UBI Smart Parcel'],
+      originCode: 'CN', destinationCode, states }, number, identity(), null, Date.parse('2026-12-12T00:00:00Z')).events?.map((event) => [event.time, event.time_zone]);
+    expect(read('AU', [
+      { date: '2026-12-10T05:00:00Z', status: 'SHIPPING INFORMATION APPROVED BY AUSTRALIA POST', carrier: 0, location: 'EXAMPLE SUBURB, NSW' },
+      { date: '2026-12-09T21:00:00Z', status: 'ITEM DESPATCHED TO TRANSSHIPMENT HUB', carrier: 0, location: 'HONG KONG' },
+      { date: '2026-12-09T20:30:00Z', status: 'PROCESSED AT ORIGIN HUB', carrier: 0, location: 'NGB' },
+      { date: '2026-12-09T20:00:00Z', status: 'RECEIVED SHIPMENT', carrier: 0, location: 'Example City, China' },
+      { date: '2026-12-09T08:00:00Z', status: 'SHIPPING INFORMATION RECEIVED', carrier: 0 },
+    ])).toEqual([
+      ['2026-12-09T18:00:00.000Z', 'Australia/Sydney'], ['2026-12-09T13:00:00.000Z', 'Asia/Shanghai'],
+      ['2026-12-09T12:30:00.000Z', 'Asia/Shanghai'], ['2026-12-09T12:00:00.000Z', 'Asia/Shanghai'], ['2026-12-09T00:00:00.000Z', 'Asia/Shanghai'],
+    ]);
+    expect(read('NZ', [{ date: '2026-12-10T05:00:00Z', status: 'ARRIVED AT DESTINATION HUB', carrier: 0, location: 'Auckland, New Zealand' }]))
+      .toEqual([['2026-12-09T16:00:00.000Z', 'Pacific/Auckland']]);
+    // The United States alone keeps several clocks: the wall clock stays.
+    expect(parseParcelsAppResponse({ carriers: ['UBI Smart Parcel'], originCode: 'CN', destinationCode: 'US', states: [
+      { date: '2026-12-10T05:00:00Z', status: 'ARRIVED AT DESTINATION HUB', carrier: 0, location: 'United States' },
+    ] }, number, identity(), null, Date.parse('2026-12-12T00:00:00Z')).events?.map((event) => event.time ?? event.local_time)).toEqual(['2026-12-10T05:00:00.000']);
+  });
+
   it("reads Joom Logistics' relays of scans abroad on their place's clock, and its rows in China on Hong Kong's", () => {
     // Joom gives the scans it relays at their place's wall clock: on Hong Kong's, a clearance at Liège came seven hours
     // before YunExpress's own row of it, stated +01:00.
