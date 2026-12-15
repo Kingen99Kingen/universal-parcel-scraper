@@ -29,6 +29,7 @@
     {"code": "航班已起飞", "wording": "Flight has departed.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "飞机起飞", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The departure in the tracking page's progress rail; current replies label it 航班已起飞."},
     {"code": "航班到达中转地", "wording": "Flight Arrived at Transit Hub.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "航班等待中转", "wording": "Flight awaiting transfer.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Waiting at the transit hub for the connecting flight, after the first flight left."},
     {"code": "航班在中转地起飞", "wording": "Flight Departed from Transit Hub.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "航班抵达清关港", "wording": "Flight Arrived at Clearance Port.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The landing before import customs; the shared rules would read it as customs."},
     {"code": "飞机落地", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The landing in the tracking page's progress rail."},

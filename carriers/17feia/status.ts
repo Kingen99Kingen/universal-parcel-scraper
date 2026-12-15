@@ -45,6 +45,8 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   ['航班已起飞', 'in_transit'],
   ['飞机起飞', 'in_transit'],
   ['航班到达中转地', 'in_transit'],
+  // Waiting at the transit hub for the connecting flight, after the first one left.
+  ['航班等待中转', 'in_transit'],
   ['航班在中转地起飞', 'in_transit'],
   ['航班抵达清关港', 'in_transit'],
   // The ship carrying the order, loaded after the export declaration.
