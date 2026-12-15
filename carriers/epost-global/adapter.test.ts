@@ -391,6 +391,8 @@ describe('ePost Global status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     // Its delivery, staged by the map rather than the shared wording rules.
     expect(epostGlobalStage('Delivered', 'DELV')).toEqual({ stage: 'delivered', source: 'carrier_map' });
+    // Maersk's line haul reaching a facility, by the map rather than the shared wording rules.
+    expect(epostGlobalStage('Arrival at Facility', '77102')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // PostNL's 30 is not ePost Global's receipt.
     expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '30', description: 'Synthetic unrecognized partner wording' }))
       .toEqual({ kind: 'unknown' });
