@@ -99,15 +99,16 @@ describe('17FEIA HTTP adapter', () => {
     expect(result.events!.slice(0, 11).map((event) => [event.time ?? event.local_time, event.stage, event.stage_source])).toEqual([
       ['2026-02-16T23:23:00', 'in_transit', 'carrier_map'], ['2026-02-16T08:11:00', 'in_transit', 'carrier_map'],
       ['2026-02-15T01:02:00', 'in_transit', 'carrier_map'],
-      ['2026-02-14T17:59:00', 'in_transit', 'carrier_map'], ['2026-02-13T23:35:00', 'in_transit', 'carrier_map'],
+      ['2026-02-14T17:59:00+08:00', 'in_transit', 'carrier_map'], ['2026-02-13T23:35:00', 'in_transit', 'carrier_map'],
       ['2026-02-11T09:48:00', 'in_transit', 'carrier_map'], ['2026-02-08T20:00:00', 'in_transit', 'carrier_map'],
       ['2026-02-08T17:18:00', 'in_transit', 'carrier_map'], ['2026-02-08T14:34:00', 'in_transit', 'carrier_map'],
       ['2026-02-07T14:30:00', 'in_transit', 'carrier_map'], ['2026-02-05T19:05:33', 'in_transit', 'carrier_map'],
     ]);
-    // The border rows name the country the truck reached, which is their place; their clocks stay wall clocks.
+    // The border rows name the country the truck reached, which is their place; their clocks stay wall clocks. The
+    // entry into the EU is on Beijing time: on Belarus's or Poland's clock it came after the read that returned it.
     expect(result.events!.slice(0, 8).map((event) => [event.description, event.location ?? null, event.local_time !== undefined])).toEqual([
       ['Arrived at customs clearance. 2026-02-16 23:23:00', null, true], ['Entry into the United Kingdom.', 'United Kingdom', true],
-      ['Arrived in Poland', 'Poland', true], ['Entered the EU.', null, true], ['Arrived in Belarus', 'Belarus', true],
+      ['Arrived in Poland', 'Poland', true], ['Entered the EU.', null, false], ['Arrived in Belarus', 'Belarus', true],
       ['Arrived in Russia', 'Russia', true], ['Arrived in Kazakhstan', 'Kazakhstan', true], ['Truck has departed the country.', null, true],
     ]);
   });
@@ -129,7 +130,7 @@ describe('17FEIA HTTP adapter', () => {
     // Ship24's copy drops the label and the place the parser gives the arrivals; the queue at the EU's border is on Belarus's side.
     expect(result.events!.slice(0, 8).map((event) => [event.description, event.time_zone, seventeenFeiaCopyZone(event.description!, '')])).toEqual([
       ['Entry into the United Kingdom.', 'Europe/London', 'Europe/London'], ['Arrived in Poland', 'Europe/Warsaw', 'Europe/Warsaw'],
-      ['Entered the EU.', 'Europe/Minsk', null],
+      ['Entered the EU.', undefined, 'Asia/Shanghai'],
       ['Arrived at EU border, queuing for entry; estimated entry on: 2026-02-14 17:00:00', 'Europe/Minsk', 'Europe/Minsk'],
       ['Arrived in Belarus', 'Europe/Minsk', 'Europe/Minsk'], ['Arrived in Russia', 'Europe/Moscow', 'Europe/Moscow'],
       ['Arrived in Kazakhstan', 'Asia/Almaty', 'Asia/Almaty'], ['Truck has departed the country.', 'Asia/Shanghai', null],

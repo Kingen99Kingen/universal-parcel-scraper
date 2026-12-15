@@ -27,6 +27,11 @@ const HOME_ZONE = SEVENTEENFEIA_HOME_ZONE;
  */
 const WAREHOUSE_STEPS: ReadonlySet<string> = new Set(['包裹在去设施路上', '仓库收货', '订单待客户确认', '订单已确认', '订单已出库', '出口报关中', '国内退回']);
 /**
+ * The truck's entry into the EU, also on Beijing time: on Belarus's or Poland's clock it came hours
+ * after the read that first returned it.
+ */
+const BEIJING_ROAD_STEPS: ReadonlySet<string> = new Set(['卡车进入欧盟境内']);
+/**
  * The country a truck's row on the road to Europe says it reached, by its label, as its wording does too ("Arrived
  * in Belarus"). The row names no place of its own, and the country is where the parcel is.
  */
@@ -106,7 +111,7 @@ function clockOf(stamp: string, step: string, label: string, country: string, st
   const home = local ? firstOccurrence(DateTime.fromISO(local, { zone: HOME_ZONE })) : null;
   // Luxon rolls 24:00:00 over to the next day; only a clock that reads back unchanged is kept.
   if (!home?.isValid || home.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) throw new SchemaError(PROVIDER, '17FEIA returned an invalid scan time');
-  if (WAREHOUSE_STEPS.has(step)) return { time: home.toISO({ suppressMilliseconds: true }), at: home.toMillis() };
+  if (WAREHOUSE_STEPS.has(step) || BEIJING_ROAD_STEPS.has(step)) return { time: home.toISO({ suppressMilliseconds: true }), at: home.toMillis() };
   const time = placedTime(local, label, country, state);
   return time ? { time: time.iso, at: time.timestamp } : { local_time: local, at: home.toMillis() };
 }

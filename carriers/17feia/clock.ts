@@ -5,13 +5,14 @@ import { mainZone } from '../../places/zones.js';
 export const SEVENTEENFEIA_HOME_ZONE = 'Asia/Shanghai';
 
 /**
- * The words of the order data and of the steps at the warehouse in China before
- * the flight, which the parser reads on Beijing time by their label or place.
+ * The words of the order data, of the steps at the warehouse in China before
+ * the flight and of the truck's entry into the EU, which the parser reads on
+ * Beijing time by their label or place.
  */
 const HOME_WORDINGS: ReadonlySet<string> = new Set([
   'item information received.', 'warehouse receipt.', 'the package is on the way to the facility.',
   'the order has information pending customer confirmation.', 'order confirmed.',
-  'order dispatched from warehouse.', 'export declaration in progress.',
+  'order dispatched from warehouse.', 'export declaration in progress.', 'entered the eu.',
 ]);
 
 /**
