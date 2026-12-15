@@ -23,7 +23,9 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // The sort facilities on the way, before and after the flight.
   ['TRANSIT_IN', 'in_transit'],
   ['TRANSIT_OUT', 'in_transit'],
-  // The customs broker's warehouse taking the parcel in, before its clearance starts.
+  // The parcel collected from the cargo terminal after the landing, then the customs broker's warehouse taking it in,
+  // before its clearance starts.
+  ['PICKUP_CARGO_TERMINAL', 'in_transit'],
   ['INBOUND_CCA', 'in_transit'],
   // The parcel ready to leave the facility after its import clearance.
   ['READY_FOR_OUTBOUND', 'in_transit'],
