@@ -89,6 +89,8 @@ const VERIFIED_WORDING: Readonly<Record<string, Stage>> = {
   'in transit': 'in_transit',
   'the parcel is undergoing customs clearance': 'customs',
   'duties and taxes paid': 'customs',
+  // Held until the receiver gives a tax ID or pays the duty.
+  'the parcel is currently being held in customs awaiting tax id or duty payment from the receiver': 'customs',
   'the parcel has now cleared customs': 'in_transit',
   "we have your parcel and it's on its way to our depot": 'in_transit',
   "we have your parcel and it's on its way to you": 'in_transit',
