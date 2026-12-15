@@ -50,6 +50,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // OnTrac's first scan in the United States after that hand-over, relayed under its own wording: its origin, not the
   // parcel's acceptance.
   ['Origin Scan', { status: 'in_transit', stage: 'in_transit' }],
+  // OnTrac's later scans, as OnTrac's map reads their codes: the arrival at the facility that delivers the parcel (SFCT),
+  // and the loading there (LOAD), an hour before the round.
+  ['Arrived at Final Servicing Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Loaded onto vehicle', { status: 'in_transit', stage: 'in_transit' }],
   // SwiftX, the carrier that takes over in the United States, sending the parcel on from its hub to the delivery warehouse,
   // and that warehouse receiving it.
   ['Departed Destination Hub', { status: 'in_transit', stage: 'in_transit' }],
