@@ -575,6 +575,17 @@ describe('GLS Switzerland tracker', () => {
       .rejects.toMatchObject({ name: 'GLSSwitzerlandTrackingError', kind: 'not_found' });
   });
 
+  it("answers without the postcode with the overview's status as a summary, and asks for the postcode when it has none", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(deliveredOverviewFixture()));
+    const tracker = new GLSSwitzerlandTracker({ timeoutMs: 1_000, now: () => FIXED_MILLIS, fetcher });
+    await expect(tracker.fetch(OFFICIAL_TEST_PARCEL_NUMBER)).resolves.toMatchObject({ status: 'delivered', events: [], summary_only: true });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const statusless = deliveredOverviewFixture();
+    for (const parcel of statusless.tuStatus as JsonObject[]) parcel.progressBar = { level: 0, statusBar: [] };
+    fetcher.mockResolvedValueOnce(Response.json(statusless));
+    await expect(tracker.fetch(OFFICIAL_TEST_PARCEL_NUMBER)).rejects.toMatchObject({ kind: 'input_required', field: 'postcode' });
+  });
+
   it('sends a request that hangs once more, inside the budget', async () => {
     fakeBudgetClock();
     const { fetcher, ended } = delayedFetcher([{ afterMs: Infinity }, { afterMs: 300, reply: () => Response.json(deliveredOverviewFixture()) }]);

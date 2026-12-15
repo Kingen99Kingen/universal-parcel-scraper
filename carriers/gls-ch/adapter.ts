@@ -576,7 +576,14 @@ export class GLSSwitzerlandTracker {
     const budget = lookupBudget(context, 2 * this.timeoutMs);
     const overview = await this.request(glsSwitzerlandOverviewApiUrl(trackingNumber, this.now()), budget, GLS_OVERVIEW_NOT_FOUND);
     const parcel = selectGLSParcel(overview, trackingNumber);
-    if (!rawPostcode.trim()) return parseGLSSwitzerlandTrackingResponse(overview, trackingNumber);
+    // Without the postcode the overview's status is the answer. It holds no scans, so a fuller
+    // history from another source replaces it; an overview without a status leaves only the
+    // postcode to ask for.
+    if (!rawPostcode.trim()) {
+      const summary = parseGLSSwitzerlandTrackingResponse(overview, trackingNumber);
+      if (summary.status === 'unknown') throw new InputRequiredError(PROVIDER, 'postcode', 'GLS shows this parcel only with the recipient postcode');
+      return summary.events?.length ? summary : { ...summary, summary_only: true };
+    }
 
     const parcelNumber = glsDetailParcelNumber(parcel, trackingNumber);
     if (!parcelNumber) {

@@ -20,7 +20,8 @@ request gets at most half of the time left, so the retry fits in the rest.
    under their 8-character Track ID: the overview gives it back as the parcel
    number, with no owner, and the detail call is asked for it, listing the
    network's own numbers as references. Without a stored postcode, this is the
-   whole result.
+   whole result, a status without scans marked `summary_only`; an overview
+   without a status asks for the postcode.
 2. `rstt028/{parcelNumber}?postalCode=…&tuOwnerCode=…`: detailed history, gated
    by the recipient postcode. `tuOwnerCode` is the overview's `REQUEST` owner.
 
