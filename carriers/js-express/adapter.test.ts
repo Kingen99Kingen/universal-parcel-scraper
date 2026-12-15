@@ -347,6 +347,7 @@ describe('JS Express tracking adapter', () => {
     'Your package is being prepared by the sender and will be handed over to us soon',
     'Your parcel will soon be handed over to us! It is being prepared by the sender.',
     'PRE-ADVICE',
+    'Pendiente de recepción en CTT Express',
   ])("leaves a partner's pre-advice %s, coded like the scans, without a stage", (wording) => {
     const advised = parseJsExpress(withList([{ ...row('2026-05-03 10:00:00', '', wording), code: 'OIT' } as Row,
       row('2026-05-02 09:00:00', 'Sample Center', 'Item has been collected')]), DELIVERED);
