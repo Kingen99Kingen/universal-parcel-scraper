@@ -39,8 +39,8 @@ Each scan's time carries a North American zone abbreviation, which gives its off
 year: the year is the one that puts the scan no later than a day after the lookup. Places keep
 their town and province or state; their postal codes are dropped. Rows labelled "Status" or
 "Delivered To" hold a value for the row above them, such as a return's reason or where the
-package was left, and are not events. The "Expected By" estimate is not read, nor are the
-origin, destination, pieces and weight.
+package was left, and are not events. The "Expected By" and "Estimated Delivery Date"
+estimates are not read, nor are the origin, destination, pieces and weight.
 
 The tracker's Sucuri firewall refuses whole countries with HTTP 403: Germany, Switzerland, the
 Netherlands, Italy, Japan, Australia and Brazil among others, while the United States, Canada

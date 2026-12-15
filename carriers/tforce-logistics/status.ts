@@ -17,6 +17,7 @@ export const statusMap: CarrierStatusMap = {
   gaps: [
     { wording: 'status', note: 'A companion row whose time column holds a reason, such as Not Performed: RTS; not an event.' },
     { wording: 'expected by', note: 'The delivery estimate, not an event.' },
+    { wording: 'estimated delivery date', note: 'The delivery estimate, a date without a time; not an event.' },
   ],
   wholeWording: true,
 };

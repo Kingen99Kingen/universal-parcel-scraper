@@ -58,6 +58,17 @@ describe('TForce Logistics final mile tracker', () => {
       .toBe('2026-11-16T23:30:00-10:00');
   });
 
+  it('leaves out the status summary and the delivery estimates above the history', () => {
+    const row = (wording: string, value: string) => `<div class="row listable"><div class="col-xs-5 col-sm-3"><span>${wording}</span></div>`
+      + `<div class="col-xs-7 col-sm-3"><span>${value}</span></div><div class="col-xs-12 col-sm-3"><span></span></div></div>`;
+    const above = row('Status', 'Package information has been provided but the item has not been received for delivery. For more information please check again later.')
+      + row('Estimated Delivery Date', 'December 21') + row('Expected By', 'December 21');
+    const html = RETURNED.replace('<div class="row listable">', `${above}<div class="row listable">`);
+    expect(rows(parseTForce(html, NUMBER, NOW))).toEqual(rows(parseTForce(RETURNED, NUMBER, NOW)));
+    expect(statusMapAnswer({ carrier: 'tforce-logistics', providerCode: null, description: 'Estimated Delivery Date' }))
+      .toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it('answers an unknown number with not found and keeps other answers and changed pages apart', async () => {
     const missing = named(NOT_FOUND);
     await expect(tracker(answering(() => reply(NOT_FOUND))).fetch(missing)).rejects.toMatchObject({ kind: 'not_found' });

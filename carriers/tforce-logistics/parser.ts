@@ -28,8 +28,8 @@ const OFFSETS: Readonly<Record<string, string>> = {
 const PLACE = /^(\p{L}[\p{L} .'-]{0,59}), ([A-Z]{2})(?: (?:[A-Z]\d[A-Z] ?\d[A-Z]\d|\d{5}(?:-\d{4})?))?$/u;
 // Rows whose time column holds a value for the row above them, not a time.
 const COMPANIONS = new Set(['Status', 'Delivered To']);
-// The estimate the tracker can put above the history; not an event.
-const ESTIMATE = 'Expected By';
+// The estimates the tracker can put above the history, such as "December 21"; not events.
+const ESTIMATES = new Set(['Expected By', 'Estimated Delivery Date']);
 // Firewall and bot check pages, which could stand in for the tracker's page.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|\/cdn-cgi\/challenge-platform\/|_Incapsula_Resource|g-recaptcha|h-captcha|sucuri_cloudproxy_js|Sucuri WebSite Firewall|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)/i;
 const MAX_ROWS = 200;
@@ -82,7 +82,7 @@ function historyOf($: CheerioAPI, rows: readonly Element[], now: Date): CarrierE
     const description = column($, row, 0);
     const value = column($, row, 1);
     if (!description) invalid('TForce Logistics returned a history row without its wording');
-    if (description === ESTIMATE) continue;
+    if (ESTIMATES.has(description)) continue;
     // A companion row's value, the reason of a return or where the parcel was left, stays with the
     // row above it on the tracker's page; it is no scan of its own.
     if (COMPANIONS.has(description) && !CLOCK.test(value)) continue;
