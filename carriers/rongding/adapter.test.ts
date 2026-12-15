@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, RONGDING_API, RONGDING_CALLBACK, RongdingTracker, rongdingLookupUrl } from './adapter.js';
@@ -114,6 +115,10 @@ describe('Rongding Supply Chain tracking lookup', () => {
       .mockResolvedValueOnce(response(raw('delivered')));
     await expect(new RongdingTracker({ fetcher: flaky }).fetch(NUMBER, { budgetMs: 5000 })).resolves.toMatchObject({ destination_country: 'US' });
     expect(flaky).toHaveBeenCalledTimes(2);
+  });
+
+  it('takes the name universal trackers give it, after its site', () => {
+    for (const name of ['RUNDING', 'Rongding', '容鼎供应链']) expect(carrierIdFromPartner(name), name).toBe('rongding');
   });
 
   it('accepts the waybill shape only, without a request', async () => {
