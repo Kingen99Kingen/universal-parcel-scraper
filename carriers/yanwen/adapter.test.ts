@@ -684,6 +684,23 @@ describe('Yanwen result projection', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
+  it("reads the hand-over on the truck as the batch delivery, and GAASH's way to the pickup point in transit whatever the category says", () => {
+    const result = history([
+      ['2026-07-03', '10:00:00 [GMT+03]', 'EXAMPLE DEPOT', 'On the way to pickup location'],
+      ['2026-07-02', '15:00:00 [GMT+03]', 'EXAMPLE DEPOT', 'Entered w/h - assigned to pickup point'],
+      ['2026-07-01', '09:00:00 [GMT+02]', '', 'Handover on the truck', 'LH40'],
+    ], '正在派送');
+    expect(result.events?.map((event) => [event.description, event.stage])).toEqual([
+      ['On the way to pickup location', 'in_transit'],
+      ['Entered w/h - assigned to pickup point', 'in_transit'],
+      ['Handover on the truck', 'in_transit'],
+    ]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    for (const wording of ['Handover on the truck', 'On the way to pickup location']) {
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('in_transit');
+    }
+  });
+
   it("reads a destination courier's hub, task, sorting and outbound scan, and Poste Italiane's first scan, after the import release as transit", () => {
     for (const wording of ['ARRIVE TRANSITHUB', 'TASK ASSIGNED', 'ORDER SORTED', 'OUTBOUND SCANNED', 'First parcel scan along Poste Italiane’s logistic network']) {
       expect(yanwenStatus(wording), wording).toEqual({ status: 'in_transit', stage: 'in_transit' });

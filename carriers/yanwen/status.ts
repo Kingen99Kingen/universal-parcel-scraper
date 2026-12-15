@@ -16,6 +16,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived.', { status: 'in_transit', stage: 'in_transit' }],
   ['Received.', { status: 'in_transit', stage: 'in_transit' }],
   ['Batch delivery to carrier', { status: 'in_transit', stage: 'in_transit' }],
+  // The same hand-over to the local carrier under LH40, in the words Yanwen gives it before restating it as the batch delivery.
+  ['Handover on the truck', { status: 'in_transit', stage: 'in_transit' }],
   ['Pick up by local carrier at destination port', { status: 'in_transit', stage: 'in_transit' }],
   // A forwarder's leg after that hand-over, in its own words: its origin warehouse receives the parcel already on its
   // way, dispatches it, trucks it to the airport and flies it, under Yanwen's LH20 milestone.
@@ -234,9 +236,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // The last mile collecting the parcel after the batch delivery, the destination port's pickup and the customs release:
   // a hand-over on the way, not the parcel's acceptance.
   ['Picked up by last mile carrier', { status: 'in_transit', stage: 'in_transit' }],
-  // That last mile's warehouse taking the parcel in and giving it the pickup point it will go to, as GAASH's own map
-  // reads it: on the way, not yet ready to collect.
+  // That last mile's warehouse taking the parcel in and giving it the pickup point it will go to, and the parcel on its
+  // way there, as GAASH's own map reads them: on the way, not yet ready to collect, whatever the category says.
   ['Entered w/h - assigned to pickup point', { status: 'in_transit', stage: 'in_transit' }],
+  ['On the way to pickup location', { status: 'in_transit', stage: 'in_transit' }],
   // International Bridge's receipt in the United States after the batch delivery to it: a hand-over on the way, not
   // the parcel's acceptance, which International Bridge's own map reads it as.
   ['Package Received By IB', { status: 'in_transit', stage: 'in_transit' }],
