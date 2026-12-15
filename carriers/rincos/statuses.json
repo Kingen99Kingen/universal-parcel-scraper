@@ -34,6 +34,8 @@
     {"wording": "Collected at Cargo Terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The broker collecting the parcel from the airport's cargo terminal within the clearance: a move, not a hold."},
     {"wording": "Clearance processing - Import", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The import clearance under way, minutes after the collection from the cargo terminal."},
     {"wording": "Hand over to local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The hand-over to the courier that delivers, after the import clearance."},
-    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The delivering courier's regional hub taking the parcel in."}
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The delivering courier's regional hub taking the parcel in."},
+    {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The delivering courier loading the parcel on the truck at its regional hub, minutes before the hub's departure: not the delivery round."},
+    {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The delivering courier's regional hub sending the parcel on, minutes after loading it."}
   ]
 }

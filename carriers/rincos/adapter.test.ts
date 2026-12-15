@@ -149,6 +149,8 @@ describe('Rincos rendered history', () => {
     expect(rincosStage('Arrived at origin facility')?.stage).toBe('in_transit');
     // The flight landing abroad after its departure from Korea.
     expect(rincosStage('International flight has arrived')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    // The delivering courier's truck from its regional hub is not the delivery round.
+    expect(rincosStage('Loaded on Vehicle')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(rincosStage('Uncatalogued milestone')).toBeNull();
   });
 });
