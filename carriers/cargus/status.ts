@@ -17,6 +17,8 @@ const SCANS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // scan follows.
   ['redirected to', 'in_transit'],
   ['with courier', 'out_for_delivery'],
+  // The round found nobody home.
+  ['consignee not home', 'failed_attempt'],
   ['delivered', 'delivered'],
 ]);
 
