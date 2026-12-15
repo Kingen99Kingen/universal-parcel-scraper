@@ -220,5 +220,9 @@ describe('SHENGAO tracking adapter', () => {
     // The landing, its pallets still to be broken down before customs has the parcel.
     expect(statusMapAnswer({ carrier: 'shengao', description: 'The flight has landed and is awaiting panel removal.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The hand-over to the last mile in Chinese with its English after it, and a facility of the last mile's after its origin one.
+    for (const description of ['货物已交运输商 （The goods have been handed over to the carrier.）', 'Processing at Designated Facility']) {
+      expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 });
