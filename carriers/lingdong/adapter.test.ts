@@ -331,7 +331,7 @@ describe('Lingdong International tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
     for (const description of ['预计10.28航班/Flight scheduled for October 28th', '预计1.2航班/Flight scheduled for January 2nd', '预计30号航班【Expect flight 30th.】', '预计2号航班【Expect flight 2nd.】',
       '预计11.9航班/Scheduled flight on November 9st', '预计12.21航班/Scheduled flight on December 21st', 'Expected flight on Nov. 19th',
-      '预计11.19航班/Expected flight on Nov. 19th', '预计航班【Expected flight on Dec. 2nd】']) {
+      '预计11.19航班/Expected flight on Nov. 19th', '预计航班【Expected flight on Dec. 2nd】', 'Expected flight on Dec.11th']) {
       // The flight booked before it flies is a forecast: it keeps the stage of the scan before it.
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
