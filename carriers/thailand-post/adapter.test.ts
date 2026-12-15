@@ -215,6 +215,9 @@ describe('Thailand Post history', () => {
     expect(thailandPostStage('34', 'COD Information Updating', 2)).toBeNull();
     expect(thailandPostStage('34', 'COD Information Updating', 4)).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     expect(thailandPostStage('28', 'Delivery Status', 2)).toEqual({ stage: 'exception', source: 'carrier_map' });
+    // After the outward office of exchange: the hand-over to the carrier that flies the item abroad, then its receipt.
+    expect(thailandPostStage('39', 'Hand over to carrier', 1)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(thailandPostStage('40', 'Carrier received', 1)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(thailandPostStage('88', 'Return to sender')).toEqual(classifyWording('Return to sender'));
     expect(thailandPostStage('88', 'Return to sender', 5)?.source).toMatch(/^wording:/);
     expect(thailandPostStage('88', 'Unusual scan', 3)).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
