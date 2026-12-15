@@ -141,6 +141,7 @@
     {"wording": "Flight arrived at destination country port", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Package in transit to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "货物已清关完成， Import Customs Clearance Complete", "language": "zh", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "货物已清关完成，Import customs clearance complete", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same import clearance without the space after the comma, between the last-mile partner's pickup (TQ001) and the hand-over to the local carrier."},
     {"wording": "Customs released", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Flight arrived, pallet breakdown in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Item inbound in sorting center.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "DHLink's warehouse taking the parcel in, as its first row, with its departure from the warehouse the same day. An intake after the parcel moved on is transit."},

@@ -44,6 +44,7 @@ it.each([
   ['Flight arrived at destination country port', 'in_transit'],
   ['Package in transit to destination country', 'in_transit'],
   ['货物已清关完成， Import Customs Clearance Complete', 'in_transit'],
+  ['货物已清关完成，Import customs clearance complete', 'in_transit'],
   ['Customs released', 'in_transit'],
   ['Flight arrived, pallet breakdown in progress', 'in_transit'],
   ['Item outbound in sorting center.', 'in_transit'],

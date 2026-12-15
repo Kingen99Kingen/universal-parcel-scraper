@@ -179,7 +179,6 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['in transit to next facility.', 'in_transit'],
   ['flight arrived at destination country port', 'in_transit'],
   ['package in transit to destination country', 'in_transit'],
-  ['货物已清关完成， import customs clearance complete', 'in_transit'],
   ['customs released', 'in_transit'],
   ['flight arrived, pallet breakdown in progress', 'in_transit'],
   // DHLink's warehouse taking the parcel in, its departure after it the same day; a later intake is transit.
@@ -267,6 +266,8 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^package has been detained\.?$/, 'customs'],
   [/^清关完成[,，]交仓中/, 'in_transit'],
   [/^货物已交仓[,，]/, 'in_transit'],
+  // Import clearance done ("货物已清关完成，Import customs clearance complete"), with a space after the comma or none.
+  [/^货物已清关完成[,，] ?import customs clearance complete$/, 'in_transit'],
   [/^包裹交接给本地物流商处理/, 'in_transit'],
   [/安排投递$/, 'out_for_delivery'],
   [/已妥投$/, 'delivered'],
