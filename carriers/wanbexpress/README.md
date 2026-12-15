@@ -60,7 +60,9 @@ parcel it delivers in Germany come in DHL's English, some with their UTF-8 read 
 upstream ("KÃ¶ln"), which the parser puts right. InPost's lines on a parcel to the UK come before
 the sorting centre's receipt: the parcel on its way to InPost reads as registered, InPost's "We
 have your parcel" as accepted, and its note that the recipient's account settings apply moves
-nothing.
+nothing. WanbExpress files some lines from before the run under the run's code
+(`LastMileDeliveryReady`): iMile naming the delivery associate and Relay's "Scheduled for
+delivery", its route booked for a parcel in the UK. Their words keep them in transit.
 Once WanbExpress has relabelled the parcel for its courier, the reply's metadata carries the
 courier's number, which the tracker shows as `TrackingNo`, and the shipping service. The
 tracker's last-mile panel names that service's courier from

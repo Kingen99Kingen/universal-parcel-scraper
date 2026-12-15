@@ -480,6 +480,24 @@
       "confirmedBy": "live"
     },
     {
+      "code": "LastMileDeliveryReady",
+      "wording": "【Sample DS】Dispatch task assigned to DA.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-27",
+      "note": "A delivery associate named hours before the run, filed under the run's code: the run itself comes after it."
+    },
+    {
+      "code": "LastMileDeliveryReady",
+      "wording": "Scheduled for delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Relay's route booked for the parcel in the UK (Relay's code scheduled), filed under the run's code in the small hours: the run has not started."
+    },
+    {
       "wording": "<Route not completed>",
       "language": "en",
       "stage": "in_transit",

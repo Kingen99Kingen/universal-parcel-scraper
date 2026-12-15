@@ -148,13 +148,17 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['delegación de tránsito,te entregaremos tu envío lo antes posible.', 'in_transit'],
 ]);
 
-// Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording:
-// a round filed as waiting for collection, hours before its delivery, a parcel filed as waiting for collection while the
-// partner says it will tell when it is, and the courier's round filed as transit.
+// Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording
+// without iMile's 【】 station name in front: a round filed as waiting for collection, hours before its delivery, a
+// parcel filed as waiting for collection while the partner says it will tell when it is, and the courier's round filed
+// as transit. Under the round's own code (LastMileDeliveryReady) come lines from before it: iMile naming the delivery
+// associate hours before the run, and Relay's route booked for the parcel, its code `scheduled`, sent in the small hours.
 const CODED: ReadonlyMap<string, Stage> = new Map(([
   ['LastMileWaitForCollection', 'out of delivery', 'out_for_delivery'],
   ['LastMileWaitForCollection', 'your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'in_transit'],
   ['LastMileInTransit', 'out for delivery, parcel is at courier, delivery expected soon.', 'out_for_delivery'],
+  ['LastMileDeliveryReady', 'dispatch task assigned to da.', 'in_transit'],
+  ['LastMileDeliveryReady', 'scheduled for delivery', 'in_transit'],
 ] as const).map(([code, wording, stage]) => [JSON.stringify([code, wording]), stage]));
 
 /**
@@ -164,7 +168,8 @@ const CODED: ReadonlyMap<string, Stage> = new Map(([
  */
 export function wanbStage(code: string | null, wording: string): Stage | null | undefined {
   const normalized = normalizeStatusWording(wording);
-  if (code && CODED.has(JSON.stringify([code, normalized]))) return CODED.get(JSON.stringify([code, normalized]));
+  const coded = code ? CODED.get(JSON.stringify([code, normalized.replace(/^【[^】]*】\s*/, '')])) : undefined;
+  if (coded) return coded;
   if (code && Object.hasOwn(STAGES, code)) return STAGES[code];
   if (!code && UNCODED.has(normalized)) return UNCODED.get(normalized);
   return (code ? undefined : SHARED_WORDINGS.get(normalized)) ?? imileMappedStage('', wording);
