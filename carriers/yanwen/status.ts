@@ -25,6 +25,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Flight', { status: 'in_transit', stage: 'in_transit' }],
   // The UK last mile's intake after that pickup, an hour before its depot's own acceptance: on the way, not Yanwen's.
   ['Item Received', { status: 'in_transit', stage: 'in_transit' }],
+  // Its delivery office's round, before the LM40 delivery, as Royal Mail's map reads its EVGPD.
+  ['Due to be delivered today by', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // The Norwegian last mile's receipt and loading after the batch's hand-over to it: on the way, not Yanwen's acceptance.
   ['Parcel has been received', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel is being loaded for transport', { status: 'in_transit', stage: 'in_transit' }],
@@ -39,8 +41,11 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Item processed', { status: 'in_transit', stage: 'in_transit' }],
   ['Item in transit', { status: 'in_transit', stage: 'in_transit' }],
   ['Item departed', { status: 'in_transit', stage: 'in_transit' }],
-  // A partner's hub on the way, named without its place.
+  // A partner's hub on the way, named without its place, and a German partner's hub processing the parcel after
+  // Yanwen's batch delivery to it, minutes before that partner's own take-over scan.
   ['Arrived at hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Processed at hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment processed', { status: 'in_transit', stage: 'in_transit' }],
   // DHL eCommerce's hand-over to the US last mile, relayed in its own capitals; DHL eCommerce's map reads it the same.
   ['TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US', { status: 'in_transit', stage: 'in_transit' }],
   // A South African courier's scan, which ends with the site that wrote it ("Site: … JHB"), read without it.
@@ -102,6 +107,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Held at Post Office, At Customer Request', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['In Transit to Next Facility, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
   ['In Transit, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
+  // The same scan when USPS expects the parcel late: still on the way.
+  ['In Transit, Arriving Late', { status: 'in_transit', stage: 'in_transit' }],
   ['Your shipment has been accepted by delivery carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel Picked Up', { status: 'in_transit', stage: 'in_transit' }],
   // Yanwen sending the parcel on to InPost after its outbound scan.
@@ -239,10 +246,11 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Parcel arrived at bonded warehouse', { status: 'in_transit', stage: 'customs' }],
   ['Customs cleared', { status: 'in_transit', stage: 'in_transit' }],
   // The last mile's intake after the batch delivery to it, Canada Post's arrival after its departure, DHL's parcel centre
-  // after the release, and the US hand-over to USPS.
+  // after the release and its centre in the recipient's region, and the US hand-over to USPS.
   ['Received at Local Delivery Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Item arrived', { status: 'in_transit', stage: 'in_transit' }],
   ['The shipment has been processed in the parcel center of origin', { status: 'in_transit', stage: 'in_transit' }],
+  ['The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', { status: 'in_transit', stage: 'in_transit' }],
   ['Depature Scan: Enroute to USPS', { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's failed attempts, its reason written after its headline repeated, and with no access to the door.
   ['Delivery attempt unsuccessful.Delivery attempt unsuccessful.Recipient not at home', { status: 'exception', stage: 'failed_attempt' }],
