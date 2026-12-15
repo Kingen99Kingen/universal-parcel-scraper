@@ -7,6 +7,11 @@ backend with DPD Hong Kong, Hub-ez and Linex; access to that backend does not es
 operation owns a shipment. Its reply names no operation either: the tracker picks its branding
 from the host name and reads only the number, status, countries, pieces and scan rows.
 
+## Why there is no adapter
+
+The shared service answers RPX’s archived numbers with empty not-found rows, and no current
+public RPX number is known, so nothing shows that it still holds RPX shipments.
+
 ## Retrieval
 
 The [public tracker](https://tracking.rpxonline.com/) sends an anonymous JSON POST to
@@ -16,9 +21,8 @@ is JSON text containing `trackingNumber` and `hawbType`: `H` searches tracking n
 token and no RPX service filter. The reply’s `result` is JSON text containing shipment rows
 and their scan histories.
 
-The archived samples establish RPX’s former service and its history layout. The current
-service returns empty not-found rows for numbers with confirmed archived histories. Those
-rows repeat the submitted number; the echo does not confirm shipment identity or carrier
+The archived samples establish RPX’s former service and its history layout. A not-found
+row repeats the submitted number; the echo does not confirm shipment identity or carrier
 ownership.
 
 ## Links

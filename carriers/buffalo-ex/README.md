@@ -16,6 +16,21 @@ prefix and YQ suffix are BUFFALO's own. The former tracker used fifteen-digit or
 them, since many carriers print bare digit runs of that length. The customs reference the
 tracker shows next to the number is not a tracking number.
 
+## Why there is no adapter
+
+Its tracker asks for the last four digits of the recipient's phone number beside the order
+number, with an image code and a Cloudflare Turnstile check, before it shows a history, and its app
+tracks only a signed-in customer's orders.
+
+## Retrieval lead
+
+The JSON record the page's older code calls on `customer.buffaloex.co.za` now redirects to a
+sign-in page, and the one on `index.buffaloex.com` answers the firewall's HTTP 418 page. Domestic
+South African orders start `BUFEX-` and belong to BUFFALO's South African site. Its
+[tracker](https://www.buffaloex.co.za/track.html) can return HTTP 418 with an access-block page
+and the cookie names `HWWAFSESID` and `HWWAFSESTIME`; the block page holds no tracking form or
+verification control.
+
 ## Statuses
 
 ParcelsApp relays the local courier's round as "SCAN VEHICLE DEPARTURE" early in the morning,
@@ -44,20 +59,6 @@ the acceptance from the sender that a bare pickup is elsewhere.
 `buffaloex.com/tracks.html?order={number}` is the address the site's home page form submits to;
 the tracker opens with an empty form. Archived lookups used the former `track.html` page and the
 `express/record` page with the same `order` parameter.
-
-## Limitations
-
-BUFFALO's tracker asks for the last four digits of the parcel's phone number, an image code and a
-Cloudflare Turnstile check before it shows a history, and its app tracks only a signed-in
-customer's orders, so BUFFALO stays on universal providers. The JSON record the page's older code
-calls on `customer.buffaloex.co.za` now redirects to a sign-in page, and the one on
-`index.buffaloex.com` answers the firewall's HTTP 418 page. Domestic South African orders start
-`BUFEX-` and belong to BUFFALO's South African site. Its
-[tracker](https://www.buffaloex.co.za/track.html) can return HTTP 418 with an
-access-block page and the cookie names `HWWAFSESID` and `HWWAFSESTIME`. The
-block page contains no tracking form or interactive verification control. An
-ordinary tracker session and a fresh private homepage session both remained
-blocked; a country-wide restriction has not been established.
 
 ## Testing
 

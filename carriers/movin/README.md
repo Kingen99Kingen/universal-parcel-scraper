@@ -5,6 +5,11 @@ MOVIN parcels use enabled universal providers. There is no dedicated adapter.
 MOVIN operates business-to-business express delivery in India, through a joint venture
 of UPS and InterGlobe Enterprises.
 
+## Why there is no adapter
+
+No public page shows a MOVIN tracking ID to check the tracker's replies against. The tracker
+also answers only searches that carry a Cloudflare Turnstile token.
+
 ## Retrieval
 
 The [official tracking page](https://www.movin.in/shipment/track) embeds Shipsy's
@@ -15,9 +20,7 @@ those parameters.
 The guest page handles Turnstile and posts to
 `https://onlinebookingmultitenantbackend.shipsy.in/agent/consignment/getAgentPublicConsignments`.
 Its body contains `numbers`, `searchMeta.searchBy=reference_number` and `captcha`;
-`organisation-pretty-name` and `organisation-url` select MOVIN's portal. A request
-without the verification token is rejected. No usable public shipment reference
-establishes the dated event schema.
+`organisation-pretty-name` and `organisation-url` select MOVIN's portal.
 
 The [official Android app](https://play.google.com/store/apps/details?id=org.movin.logistics)
 uses `https://movinocrapiprod.movin.in/api/` for shipment creation and label printing.

@@ -9,8 +9,11 @@ operators](https://www.zicta.zm/media/publications).
 ## Numbers
 
 Zampost's registered items, parcels and EMS items carry UPU S10 numbers ending in `ZM`. Generic
-postal detection handles these numbers, so no rule for Zampost claims them. No public page shows a
-whole Zampost number.
+postal detection handles these numbers, so no rule for Zampost claims them.
+
+## Why there is no adapter
+
+No public page shows a whole Zampost number to check the Post Global tracker's replies against.
 
 ## Retrieval lead
 
@@ -18,8 +21,11 @@ Zampost's home page links the Post Global tracker at
 `postglobalonline.com/postglobal/zambia/vpo/Track.aspx`, which answers over plain HTTP. As on
 Botswana Post's and Posta Kenya's Post Global trackers, the ASP.NET page looks an item up through a
 postback of its item field, here an Ajax partial postback, and offers a proof-of-delivery download.
-The [Posta Kenya adapter](../posta-kenya/README.md) reads the same platform. No public number has
-been seen, so there is no adapter.
+The [Posta Kenya adapter](../posta-kenya/README.md) reads the same platform.
+
+The Track & Trace page on zampost.com.zm asks no server: it draws the same invented history for
+any 13-character entry. The site's parcel API, `/api/parcels/{number}`, which its staff dashboard
+uses, answers an unknown number with HTTP 404.
 
 ## Links
 

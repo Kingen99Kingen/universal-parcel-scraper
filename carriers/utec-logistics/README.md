@@ -1,21 +1,23 @@
 # UTEC Logistics
 
+UTEC Logistics parcels use enabled universal providers. There is no dedicated adapter.
+
 UTEC Group is a Ukrainian freight forwarder. Its UTEC Express parcel line brought orders
 from China into Ukraine and handed them to Ukrposhta.
 
-## Retrieval
+## Why there is no adapter
 
-The public form's inline handler redirects to `utec.ua/tracking/{number}`. It bypasses the
-form's declared POST action, so replaying that POST is not the tracking workflow.
+Its tracking route sits behind a Cloudflare challenge, and once past it the route can return a
+generic tracking template without a dated shipment reply. No reply with a shipment's history has
+been seen to check a parser against.
 
-TRAWL can open the tracking route through its browser protection. The route can return a generic
-tracking template without a dated shipment reply. Opening
-the page or echoing its address does not establish shipment existence or absence.
+## Retrieval lead
 
-## Limitations
-
-There is no validated native history parser. Use enabled universal providers for retrieval;
-public reference provenance remains in `numbers.json`.
+The home page's search form sends the number by GET as `trackcodep` to `utec.ua/tracking`, and
+`utec.ua/tracking/{number}` is the tracking route. Both answer scripted requests and a launched
+browser with Cloudflare's challenge page and HTTP 403, though the home page answers; TRAWL can open
+the tracking route through its browser protection. Opening the page or echoing its address does
+not establish shipment existence or absence.
 
 ## Testing
 

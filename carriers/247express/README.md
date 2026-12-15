@@ -10,7 +10,17 @@ its own post offices, carrying documents and goods within Vietnam and abroad.
 247Express prints numeric waybills. The tracking box on its home page gives eleven-digit
 examples. Eleven digits are a shape other carriers' rules also read, so no rule claims them.
 
-## Retrieval
+## Why there is no adapter
+
+The only public waybills are the examples in its home page's tracking box, so no reply with a
+shipment has been seen.
+
+## Retrieval lead
+
+The website's tracker posts the waybill as JSON `OrderCode` to
+`https://tracking-webkh.247express.vn/api/Order/Tracking` without a session. An unknown waybill
+answers `isError` with "Không có dữ liệu!"; `isRequiredTrackingPhoneNumber` marks an order whose
+details also need a phone number, sent as `TrackingPhoneNumber`.
 
 The [official Android app](https://play.google.com/store/apps/details?id=com.holdings.a247express)
 offers guest multi-tracking at

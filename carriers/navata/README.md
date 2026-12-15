@@ -11,11 +11,16 @@ navata.com.
 The tracking form's example shows a waybill as one letter and six digits. That shape is shared
 with other carriers.
 
+## Why there is no adapter
+
+Its tracker finds a waybill only with its booking date, and the library takes no booking date
+as a tracking input.
+
 ## Retrieval
 
-A lookup needs the waybill number and its booking date. The tracking page reads both from
-`online.navata.com/SENDMAIL/wbtrackjson.jsp`, which answers JSON, and does not search on a
-waybill number alone. The library does not accept a booking date as a tracking input.
+The tracking page sends the waybill number and its booking date together as `wbstdets`, the
+number and the date as dd/mm/yyyy joined by a colon, to
+`online.navata.com/SENDMAIL/wbtrackjson.jsp`, which answers JSON.
 
 ## Links
 

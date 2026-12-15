@@ -9,9 +9,11 @@ serving Texas and nearby states.
 
 No public page shows an AmeriShip or Stat Overnight shipment number, so no rule names it.
 
-## Tracker
+## Why there is no adapter
 
-The tracking page renders a shipment on the server from a plain GET without a CAPTCHA.
+The tracking page renders a shipment on the server from a plain GET without a CAPTCHA and answers
+an unknown number with "No shipment found for that tracking number." With no public number, no
+found reply has been seen.
 
 ## Links
 

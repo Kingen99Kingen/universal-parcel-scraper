@@ -9,12 +9,16 @@ its own tracking field and empty-state card. One example cannot show that the pr
 Peqasus alone rather than to a partner line, so no rule claims it and detection leaves it
 unclaimed by design.
 
+## Why there is no adapter
+
+Its tracker shows a parcel's progress as a five-step bar without dates, so it gives no dated
+history to read.
+
 ## Retrieval lead
 
 `peqasus.az/search?lang=en&parcel_tracking_number={code}` renders the answer on the server, without
 a challenge: the parcel code, an onward tracking number, the weight and a five-step bar from
-Registered to Delivered, with no dated statuses. An unknown code shows a "Parcel not found" card.
-No reply with dated statuses has been seen, so there is no adapter.
+Registered to Delivered. An unknown code shows a "Parcel not found" card.
 
 ## Links
 

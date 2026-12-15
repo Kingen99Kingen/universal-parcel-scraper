@@ -12,7 +12,12 @@ name AIT.
 The tracker opens a delivery by a short key from the recipient's message. Retailers' AIT order
 numbers do not open it, so no rule names either.
 
-## Tracker
+## Why there is no adapter
+
+Its tracker needs the key from the recipient's message, and no public page shows one, so no reply
+with a delivery has been seen.
+
+## Retrieval lead
 
 A JSON interface answers a key without a login or CAPTCHA, with separate hosts for the United
 Kingdom and Germany. The key works like a capability, so no link rule takes it before an adapter

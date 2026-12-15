@@ -8,10 +8,14 @@ GIO Express is a courier and logistics company in New York, mostly for business 
 
 No public page shows a GIO Express order number, so no rule names it.
 
-## Tracker
+## Why there is no adapter
+
+No public number is known to check its tracker's replies against.
+
+## Retrieval lead
 
 The tracking page takes a tracking ID or a reference number alone, its `type` saying which, and answers
-on the page. No public number is known to see a found reply.
+on the page. An unknown number gets "No tracking information found for" and the number.
 
 ## Links
 

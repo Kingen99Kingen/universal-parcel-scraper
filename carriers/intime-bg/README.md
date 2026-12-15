@@ -11,10 +11,15 @@ Its shipment numbers are nine digits, a length many carriers share, and UPS parc
 keep their 1Z number, so no rule names it. The only public numbers are on share pages keyed by
 a private token.
 
-## Tracker
+## Why there is no adapter
 
-The tracking page embeds a courier app that answers one form post per number, without a
-session or CAPTCHA, with the latest status only. An unknown number gets an empty table.
+No public number is known to check its tracker's replies against.
+
+## Retrieval lead
+
+The tracking page embeds a courier app on `courier.intime.bg` that answers one form post per
+number, `shippingNumber` to `/bg/tracking/track-shipments/`, without a session or CAPTCHA, with
+the latest status only. An unknown number gets an empty table.
 
 ## Links
 

@@ -11,6 +11,11 @@ followed by ten digits. `starlinks-1` suggests Starlinks for the `SL` layout at 
 since rules for Aramex Australia and New Zealand accept any two letters and ten digits. The `S`
 layout matches GLS Italy's depot numbers, so no rule claims it.
 
+## Why there is no adapter
+
+The public numbers answer that the shipment was not found or that its company record is missing,
+so no history has been seen to check a parser against.
+
 ## Retrieval lead
 
 `consignee.starlinks-me.com/tracking/{number}` is a single-page app. It reads the shipment from
@@ -18,8 +23,7 @@ layout matches GLS Italy's depot numbers, so no rule claims it.
 code: the reply holds the number, its current status and a timeline of status, date, description
 and city. The recipient pages under `/shipment/` use `details`, `tracking` and `history` under
 `/starlink/shipments/{number}/`, which answer 401 until the recipient enters a one-time code. A
-number the API does not know answers HTTP 400 "Shipment was not found.". The public samples answer
-that or a missing company record, so no history has been seen and there is no adapter.
+number the API does not know answers HTTP 400 "Shipment was not found.".
 
 ## Links
 

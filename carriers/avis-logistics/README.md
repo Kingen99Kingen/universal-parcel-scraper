@@ -9,9 +9,11 @@ branch.
 
 Waybills are thirteen zero-padded digits, a length many carriers share, so no rule names it.
 
-## Tracker
+## Why there is no adapter
 
-The site's tracking form needs no login or CAPTCHA; no public waybill it answers was found.
+The site's tracking form posts `trackNumber` to `/backend/modal_trace.php` without a login or
+CAPTCHA and answers an unknown waybill with "Курьерская накладная не найдена". With no public
+waybill, no found reply has been seen.
 
 ## Links
 

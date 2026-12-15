@@ -10,10 +10,16 @@ shipments, with identity and age checks at delivery. It is not
 
 No public page shows an OVERNITE shipment number, so no rule names it.
 
-## Tracker
+## Why there is no adapter
 
-The tracker asks a JSON interface without a session or CAPTCHA, but its form needs the delivery
-postcode, and its replies carry the recipient's town and the signer's name.
+No public number is known to check its tracker's replies against. The tracker also shows a
+shipment only with the delivery postcode, which the carrier would need as an input.
+
+## Retrieval lead
+
+The tracking page asks `track.overnite.eu/get_track_data.php` for JSON, with the number as
+`num` and the postcode as `plz`, without a session or CAPTCHA. Its replies carry the
+recipient's town and the signer's name.
 
 ## Testing
 
