@@ -13,6 +13,11 @@ The compatible SiCepat helper must be installed in TRAWL. Verification refusals,
 HTML, rate limits, malformed replies and a missing waybill stay distinct; providers remain
 available when the guest flow fails.
 
+The app API's firewall answers a 403 page to European addresses, whatever the token, and the
+adapter reads it as a refusal; Indonesian and Singaporean exits reach the API. A consumer in
+Europe sends `api.sicepatconsumer.com` through such an exit. Only the API call needs it: the
+browser service gets the token from its own address.
+
 The reply must echo the whole waybill. The adapter keeps the dated history and native codes,
 leaving unstated scan zones and minute precision intact. The field named `city` contains the
 whole scan sentence; bracketed facilities become locations, while named couriers are removed.
