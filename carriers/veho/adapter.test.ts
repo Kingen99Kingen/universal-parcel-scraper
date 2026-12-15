@@ -274,7 +274,9 @@ describe('Veho adapter', () => {
 
   it('never reads a refusal as a missing parcel, and rests a refused proxy too', async () => {
     const { trawl, requests } = browser([attestation(403)], [{ ...attestation(429), headers: { 'Retry-After': '45' } }]);
-    const { tracker, fetcher, records } = setup({ trawl, env: { VEHO_FALLBACK_PROXY_URL: PROXY } });
+    // A clock that stands still, so the rest's wait is exact however long the runner takes.
+    const start = Date.now();
+    const { tracker, fetcher, records } = setup({ trawl, env: { VEHO_FALLBACK_PROXY_URL: PROXY }, now: () => start });
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 45_000 });
     expect(records.at(-1)).toMatchObject({ outcome: 'rate_limited', error: { retryAfterMs: 45_000 } });
     // Both paths rest: the lookup asks neither, and fails as our own pacing with the wait, never as a refusal.
