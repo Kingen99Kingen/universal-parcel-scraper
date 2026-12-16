@@ -5246,6 +5246,13 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'zjhcexp', number: 'TEST0000000001',
     route: /^http:\/\/www\.zjhcexp\.com:8080\/track\.html\?track_number=TEST0000000001$/,
     marker: /查询无结果/, renderTimeoutMs: 30_000 },
+  { carrier: 'yibai-supply-chain', number: 'TEST0000000001',
+    route: /^http:\/\/183\.134\.79\.152:8282\/track\.html\?track_number=TEST0000000001$/,
+    marker: /查询无结果/, renderTimeoutMs: 30_000 },
+  // Z1 Express's server renders the rows of the number in its address, and a number it does not know as one row.
+  { carrier: 'z1-express', number: 'ZY0000000000000001',
+    route: /^http:\/\/www\.z1express\.com\/index\.php\?m=home&c=Search&a=track&trackNumber=ZY0000000000000001$/,
+    marker: /暂无数据/, renderTimeoutMs: 30_000 },
   { carrier: 'st-cargo', number: 'TEST0000000001',
     route: /^http:\/\/www\.stockcargo\.cn\/index\.php\?m=content&c=index&a=cargo_tracking&catid=20&search_num=TEST0000000001$/,
     marker: /运单单号：TEST0000000001/, renderTimeoutMs: 30_000 },
