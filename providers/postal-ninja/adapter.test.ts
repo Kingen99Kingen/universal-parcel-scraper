@@ -242,6 +242,19 @@ describe('Postal Ninja result parsing', () => {
     ]), us, 'America/New_York'))).toEqual(['2026-09-24T21:30:17.000Z', '2026-09-03T16:20:00.000Z']);
   });
 
+  it("keeps the wall clock of the destination post's own scan rather than borrow the routing carrier's zone abroad", () => {
+    // Canada Post's delivery on a Royal Mail item to Canada, at 13:18 on its office's clock, after its round at 12:42
+    // Eastern: on London's clock it came five hours early, before the round.
+    const item = 'RR123456785GB';
+    const reply = postal(item, 'CA', [
+      { ds: 'Royal Mail', dt: '2026-12-07T11:46:07', dsc: 'Item Leaving the UK' },
+      { ds: 'Canada Post', dt: '2026-12-16T13:18:49', dsc: "Delivered to recipient's front door" },
+    ]);
+    const result = parsePostalNinjaResponse(reply, item, 'Europe/London', 'royal-mail');
+    expect(times(result)).toEqual(['local 2026-12-16T13:18:49', '2026-12-07T11:46:07.000Z']);
+    expect(result).toMatchObject({ current_stage: 'delivered' });
+  });
+
   it('reads DHL Germany\'s scans as the office\'s wall clock read on Berlin\'s and written in UTC', () => {
     // Royal Mail's own scans: leaving Belfast at 00:11 summer time, with customs in Milan at 00:01 and 23:06.
     const item = 'RR123456785GB';

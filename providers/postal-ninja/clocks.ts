@@ -272,10 +272,17 @@ const US_TERRITORY_ZONES: ReadonlySet<string> = new Set(['PR', 'VI', 'GU', 'AS',
  * Whether a scan of the service may borrow the zone routing passes for the
  * parcel's carrier: a USPS scan borrows no zone of a country outside the US
  * and its territories, such as the Amsterdam zone of a spring GDS item, which
- * put its scans eight and nine hours early. It keeps its wall time instead.
+ * put its scans eight and nine hours early, and the destination's own carrier
+ * none outside the destination for a scan of its own (`destination` given; its
+ * copies of the origin post's scans may): Canada Post's delivery on a Royal
+ * Mail item to Canada, at 13:18 on its office's clock, came five hours early on
+ * London's. It keeps its wall time instead.
  */
-export function borrowsRoutingZone(service: string, zone: string): boolean {
-  return !isUsps(service) || keepsZone('US', zone) || US_TERRITORY_ZONES.has(zone);
+export function borrowsRoutingZone(service: string, zone: string, destination: string | null = null): boolean {
+  if (isUsps(service)) return keepsZone('US', zone) || US_TERRITORY_ZONES.has(zone);
+  const id = carrierIdFromName(service);
+  const countries = id && Object.hasOwn(CARRIER_DEFINITIONS, id) ? CARRIER_DEFINITIONS[id as keyof typeof CARRIER_DEFINITIONS].countries ?? [] : [];
+  return !(destination && countries.length === 1 && countries[0] === destination && !keepsZone(destination, zone));
 }
 
 /**

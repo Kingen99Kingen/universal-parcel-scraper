@@ -190,7 +190,7 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
     const borrowed = (zone: string): Zoned => ({ zone, basis: 'neighbour' });
     for (let earlier = index - 1; earlier >= 0; earlier -= 1) { const zone = established(scans[earlier]!); if (zone) return borrowed(zone); }
     for (let later = index + 1; later < scans.length; later += 1) { const zone = established(scans[later]!); if (zone) return borrowed(zone); }
-    if (timezone) return borrowsRoutingZone(service, timezone) ? { zone: timezone, basis: 'carrier' } : null;
+    if (timezone) return borrowsRoutingZone(service, timezone, leg === 'origin' ? null : destination) ? { zone: timezone, basis: 'carrier' } : null;
     const home = journey.alone ? courierZone(service, number, wall) : null;
     return home ? { zone: home, basis: 'carrier' } : null;
   };

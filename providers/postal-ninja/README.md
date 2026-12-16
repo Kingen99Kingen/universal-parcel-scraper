@@ -190,7 +190,9 @@ capture failure.
   the one the service's name gives (`courierZone`). This is a guess. On the benchmark's
   parcels it was right for UPS's label scan, three hours off for FedEx's "Shipment
   information sent", which is at the shipper's clock, and two hours early for DHL Germany's
-  copies of UPU's record of a Swiss Post item, which are in UTC, read in Zurich time. A
+  copies of UPU's record of a Swiss Post item, which are in UTC, read in Zurich time. The
+  destination's own carrier borrows no routing zone outside the destination for a scan of its
+  own: Canada Post's delivery of a Royal Mail item came five hours early on London's clock. A
   scan with no zone to borrow keeps its wall time as `local_time`; an explicit offset is
   kept as it is. A scan read on a zone names it beside its instant (`time_zone`), with how
   it was chosen (`time_zone_basis`): its place, a neighbouring scan's, the destination's or
