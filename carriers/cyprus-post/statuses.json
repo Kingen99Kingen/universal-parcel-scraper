@@ -7,6 +7,7 @@
     {"wording": "Receive item at office of exchange (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Insert item into bag (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Bagged for dispatch abroad at the office of exchange."},
     {"wording": "Receive item at office of exchange (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Arrived in the destination country, in Cyprus or abroad."},
+    {"wording": "Hold item at Post Office of Exchange (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Kept at the office of exchange on arrival, UPU's EDA, for a reason the row does not give; customs has its own rows."},
     {"wording": "Send item to domestic location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Receive item at location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Send Item to domestic location (Domestic)", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of the tracker."},

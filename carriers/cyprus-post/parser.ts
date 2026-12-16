@@ -6,8 +6,9 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, countryCode, countryTimeZone, zonedTime } from '../../core/time/index.js';
+import { calendarDay, countryTimeZone, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { cyprusPostCountry } from './clock.js';
 import { cyprusPostStage } from './status.js';
 
 export const PROVIDER = 'Cyprus Post';
@@ -32,27 +33,6 @@ const EXPIRED = 'Token has been expired.';
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied|Web Page Blocked|Attention Required|Just a moment)|requested URL was rejected|_cf_chl_opt|cf-turnstile|FortiGuard|FortiWeb/i;
 const STAMP = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})$/;
-// The page cuts country names at 50 characters.
-const COUNTRY_LENGTH = 50;
-const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
-// ISO 3166 English short names, as the page prints them, that the shared
-// country names lack, without their trailing "(the)".
-const ISO_NAMES: ReadonlyMap<string, string> = new Map([
-  ['united kingdom of great britain and northern ireland', 'GB'],
-  ['korea (the republic of)', 'KR'],
-  ["korea (the democratic people's republic of)", 'KP'],
-  ['russian federation', 'RU'],
-  ['iran (islamic republic of)', 'IR'],
-  ['syrian arab republic', 'SY'],
-  ['taiwan (province of china)', 'TW'],
-  ['moldova (the republic of)', 'MD'],
-  ['venezuela (bolivarian republic of)', 'VE'],
-  ['bolivia (plurinational state of)', 'BO'],
-  ['tanzania, the united republic of', 'TZ'],
-  ["lao people's democratic republic", 'LA'],
-  ['congo (the democratic republic of the)', 'CD'],
-  ['palestine, state of', 'PS'],
-]);
 
 /** Cyprus Post's tracker follows S10 item codes: its own, ending CY, and those other posts send to Cyprus. */
 export function normalizeCyprusPostNumber(raw: string): string {
@@ -119,23 +99,6 @@ export function cyprusPostResultsUrl(location: string, number: string): string {
   throw new IndeterminateError(PROVIDER, 'Cyprus Post sent the lookup to another page');
 }
 
-interface Country {
-  readonly code: string | null;
-  readonly name: string;
-}
-
-/** The scan's country, which the page names in English, as ISO 3166 writes it ("Netherlands (the)"). */
-function countryOf(text: string): Country {
-  const name = text.replace(/\s*\(the\)$/i, '');
-  const key = name.toLowerCase();
-  let code = countryCode(name) ?? ISO_NAMES.get(key) ?? null;
-  if (!code && text.length >= COUNTRY_LENGTH) {
-    const cut = [...ISO_NAMES].filter(([full]) => full.startsWith(key));
-    if (cut.length === 1) code = cut[0]![1];
-  }
-  return { code, name: code ? ENGLISH_REGIONS.of(code) ?? name : name };
-}
-
 /**
  * The office or facility the scan names, without anything that can locate a
  * person. A Cypriot office comes with its postcode and, after it or a dash, its
@@ -178,7 +141,7 @@ function scanOf(cells: readonly string[]): Scan {
   if (cells.length !== HEADINGS.length) throw new SchemaError(PROVIDER, 'Cyprus Post history columns changed');
   const description = clean(cells[3], 300);
   if (!description) throw new SchemaError(PROVIDER, 'Cyprus Post returned a scan without wording');
-  const country = countryOf(clean(cells[1], 80));
+  const country = cyprusPostCountry(clean(cells[1], 80));
   const cyprus = country.code === 'CY';
   const facility = facilityOf(clean(cells[2], 200), cyprus);
   const zone = cyprus ? ZONE : country.code ? countryTimeZone(country.code) : null;

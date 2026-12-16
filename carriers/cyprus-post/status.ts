@@ -15,6 +15,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['receive item at location', 'in_transit'],
   ['send item to domestic location', 'in_transit'],
   ['receive item at office of exchange', 'in_transit'],
+  // Kept at the office of exchange (UPU's EDA), a hold that names no reason; customs has its own rows.
+  ['hold item at post office of exchange', 'in_transit'],
   ['receive item at office of exchange in country of origin', 'in_transit'],
   ['insert item into bag', 'in_transit'],
   ['item sent to country of destination', 'in_transit'],
