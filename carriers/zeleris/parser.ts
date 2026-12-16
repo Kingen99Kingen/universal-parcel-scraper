@@ -15,6 +15,9 @@ export const ZELERIS_ORIGIN = 'https://www.zeleris.com';
 
 // Eight hexadecimal characters, nine digits and a letter.
 const NUMBER = /^[0-9A-F]{8}\d{9}[A-Z]$/;
+// A reference Zeleris's lookup takes in place of its code: P, six digits, D, nine digits and T.
+// The page answers it with the shipment's own code.
+const REFERENCE = /^P\d{6}D\d{9}T$/;
 const ORDER = /^Pedido ([0-9A-Z]{1,40})$/;
 const DAY = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const CLOCK = /^(\d{2}):(\d{2})$/;
@@ -33,10 +36,15 @@ const PROGRESS: Partial<Record<Stage, number>> = {
   failed_attempt: 5, exception: 6, delivered: 7, returned: 7,
 };
 
-/** A Zeleris code as its tracker takes it: eight hexadecimal characters, nine digits and a letter. */
+/**
+ * A Zeleris code as its tracker takes it, eight hexadecimal characters, nine digits and a letter,
+ * or a reference its lookup takes in its place.
+ */
 export function normalizeZelerisNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Zeleris tracks codes of eight hexadecimal characters, nine digits and a letter');
+  if (!NUMBER.test(number) && !REFERENCE.test(number)) {
+    throw new InvalidInputError(PROVIDER, 'Zeleris tracks codes of eight hexadecimal characters, nine digits and a letter');
+  }
   return number;
 }
 
@@ -114,7 +122,8 @@ export function parseZeleris(html: string, raw: string): CarrierResult {
   const order = ORDER.exec(clean(descriptions.text(), 80));
   if (descriptions.length !== 1 || !order) throw new SchemaError(PROVIDER, 'Zeleris did not name the shipment');
   const shown = order[1]!;
-  if (shown !== number && !(NUMBER.test(shown) && shipmentKey(shown) === shipmentKey(number))) {
+  // A reference is answered with the shipment's code, which shares nothing with it.
+  if (shown !== number && !(NUMBER.test(shown) && (REFERENCE.test(number) || shipmentKey(shown) === shipmentKey(number)))) {
     throw new SchemaError(PROVIDER, 'Zeleris answered for a different number');
   }
 

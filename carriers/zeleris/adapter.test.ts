@@ -16,6 +16,8 @@ const PRINTED = '2472F129900000123Q';
 const UNDELIVERED = '221503F9900000456K';
 const DEPOT = '262BC4B9900000789B';
 const ABSENT = '26BE362D999999999Z';
+// A made-up reference in the shape Zeleris's lookup takes in place of its code.
+const REFERENCE = 'P739158D739158204T';
 const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
 const moved = (location: string, status = 302) => new Response(null, { status, headers: { Location: location } });
@@ -56,6 +58,13 @@ describe('Zeleris tracking adapter', () => {
     });
     // The printed code itself is the same shipment.
     expect(parseZeleris(page('delivered'), PRINTED).canonical_tracking_number).toBeUndefined();
+  });
+
+  it('reads a reference’s answer under the shipment’s own code', () => {
+    expect(parseZeleris(page('delivered'), REFERENCE)).toMatchObject({ current_stage: 'delivered', canonical_tracking_number: PRINTED });
+    // A reference answered with something that is no Zeleris code is not its shipment.
+    expect(() => parseZeleris(page('delivered').replace(`Pedido ${PRINTED}`, 'Pedido P739158D739158205T'), REFERENCE))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it('keeps every delivery round, once each, and takes the rail’s final non-delivery over the last attempt', () => {
@@ -149,7 +158,8 @@ describe('Zeleris tracking adapter', () => {
 
   it('takes Zeleris codes only, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['ES2024COM0000457118', '2472CA19900000123', '2472CA199000001234', '2472CG19900000123Q', '203912003934AD', '900000123Q']) {
+    for (const number of ['ES2024COM0000457118', '2472CA19900000123', '2472CA199000001234', '2472CG19900000123Q', '203912003934AD', '900000123Q',
+      'P73915D739158204T', 'P739158D73915820T', 'P739158D739158204', 'Q739158D739158204T']) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }
@@ -206,6 +216,9 @@ describe('Zeleris tracking adapter', () => {
   it('routes a Zeleris code to the adapter, which detection claims outright', async () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'zeleris', confidence: 'high' });
     expect(recognitionAskedCarriers(DELIVERED)).toEqual([]);
+    // A reference only suggests Zeleris, which recognition asks.
+    expect(detectCarrierMatch(REFERENCE)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['zeleris'] });
+    expect(recognitionAskedCarriers(REFERENCE)).toEqual(['zeleris']);
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(page('delivered')));
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'zeleris', source: 'zeleris', result: { current_stage: 'delivered', canonical_tracking_number: PRINTED } });

@@ -75,6 +75,11 @@
       "id": "zeleris-1",
       "pattern": "^[0-9A-F]{8}\\d{9}[A-Z]$",
       "confidence": "high"
+    },
+    {
+      "id": "zeleris-2",
+      "pattern": "^P\\d{6}D\\d{9}T$",
+      "confidence": "low"
     }
   ]
 }

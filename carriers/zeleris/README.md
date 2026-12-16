@@ -21,7 +21,10 @@ the same lookup.
 ## Numbers
 
 A Zeleris code is eight hexadecimal characters, nine digits and a letter, which `zeleris-1`
-claims. Anything else is invalid without a request. References of `ES`, a year, `COM` and ten
+claims. The lookup also takes a reference of P, six digits, D, nine digits and T, and answers it
+with the shipment under its own code, reported as `canonical_tracking_number`. Nothing in the
+reference names Zeleris, so `zeleris-2` only suggests it and recognition asks. Anything else is
+invalid without a request. References of `ES`, a year, `COM` and ten
 digits are [Packlink](../packlink/README.md)'s bookings, not Zeleris numbers.
 
 The hexadecimal part is a nine-digit number whose third to seventh digits are a day of the year
