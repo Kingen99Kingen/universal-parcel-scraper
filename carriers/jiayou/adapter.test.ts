@@ -118,6 +118,10 @@ describe('JiaYou Express', () => {
     expect(statusMap.stage(null, 'your parcel has arrived at the destination seaport')).toBe('in_transit');
     // Collected from the destination's seaport, not the first pickup in China.
     expect(jiayouStage('Your package has been picked up from the port.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    // The flight leaving the country of origin and the line-haul office after it, as JiaYou spells it.
+    for (const wording of ['Left from departure country/region', 'Arrived at linehual office']) {
+      expect(jiayouStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
   });
 
   it('reads an entry without rows as not found, a wrong or expired code as refused, and drops rows after the lookup', () => {
