@@ -428,6 +428,14 @@
       "note": "The delivering partner's courier taking the parcel at its branch, hours after the branch's arrival and before its round."
     },
     {
+      "wording": "In course of delivery by distributor",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The delivering partner's courier on its round, hours after taking the parcel at the branch and before the delivery."
+    },
+    {
       "wording": "Delivery started notification : email",
       "language": "en",
       "confirmedBy": "live",

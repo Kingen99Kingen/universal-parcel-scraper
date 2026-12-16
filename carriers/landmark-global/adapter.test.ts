@@ -155,7 +155,7 @@ describe('Landmark Global history', () => {
       // The delivering partner collecting the parcel from Landmark's facility, not its acceptance, and its own sites after.
       ['Package has been picked up by the service provider.', 'in_transit'],
       ['Package is in transit and has been received at a carrier location.', 'in_transit'], ['Arrived at branch', 'in_transit'],
-      ['Received by distributor', 'in_transit'],
+      ['Received by distributor', 'in_transit'], ['In course of delivery by distributor', 'out_for_delivery'],
       // The hand-over to the destination's post, its delivery still to come.
       ['Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days.', 'in_transit']];
     for (const [description, stage] of cases) {
