@@ -128,6 +128,8 @@ export const ALLEGRO_ONE_POLISH_ONLY: Readonly<Record<string, Stage>> = {
   'Przesyłka została uszkodzona': 'exception',
   // "Failed delivery attempt": on the round, before the parcel is back at its branch.
   'Nieudana próba doręczenia': 'failed_attempt',
+  // "Wrong delivery region": the parcel reached the branch or round of another region and is sent on to its own.
+  'Błędny region doręczenia': 'in_transit',
 };
 
 /**

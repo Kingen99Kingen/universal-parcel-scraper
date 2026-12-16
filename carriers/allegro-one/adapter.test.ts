@@ -516,6 +516,7 @@ describe('Allegro One status vocabulary', () => {
     }
     expect(statuses.entries).toHaveLength(new Set(statuses.entries.map((entry) => entry.wording)).size);
     expect(statusMapAnswer({ carrier: 'allegro-one', description: 'PARCEL HAS BEEN DELIVERED' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'allegro-one', description: 'Błędny region doręczenia' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMap.stage('7', 'parcel has been delivered')).toBeUndefined();
     expect(statusMap.stage(null, 'parcel has been weighed')).toBeUndefined();
   });
