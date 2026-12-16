@@ -323,6 +323,9 @@ export const FLIGHT_BOOKED = /^预计配载航班(?:\d{1,2}月\d{1,2}日|时间[
 
 // The airline announces a later departure without reporting a new movement.
 const FLIGHT_DELAY_NOTICE = /^flight delayed\. estimated departure:\s*\S/;
+// The day DHLink expects the flight to leave ("Estimated flight departure: 11th."), written after the hand-over to the
+// airline: a forecast, not a movement.
+const FLIGHT_ESTIMATE = /^estimated flight departure:\s*\S/;
 
 /**
  * A row's stage: its node, by code then by name, DHLink's map of the wording,
@@ -333,7 +336,7 @@ export function dhlinkStage(code: string, name: string, wording: string): Classi
   if (!NODE_CODES.has(code) && dhlinkNotice(wording)) return null;
   const mapped = NODE_CODES.get(code) ?? NODE_NAMES.get(normalizeStatusWording(name)) ?? wordingStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (FLIGHT_DELAY_NOTICE.test(normalizeStatusWording(wording))) return null;
+  if (FLIGHT_DELAY_NOTICE.test(normalizeStatusWording(wording)) || FLIGHT_ESTIMATE.test(normalizeStatusWording(wording))) return null;
   const worded = classifyWording(wording, 'pending');
   return worded.source === 'none' ? null : worded;
 }
@@ -369,6 +372,7 @@ export const statusMap: CarrierStatusMap = {
   gapNote: (_code, wording) => (FLIGHT_BOOKED.test(wording)
     ? 'The flight the parcel is booked on, any date, not a movement: the adapter drops the row and the parcel keeps the stage it had.'
     : FLIGHT_DELAY_NOTICE.test(normalizeStatusWording(wording)) ? 'A delayed flight with an estimated departure, without a movement scan.'
+      : FLIGHT_ESTIMATE.test(normalizeStatusWording(wording)) ? 'The day DHLink expects the flight to leave, written after the hand-over to the airline: a forecast, not a movement, so the parcel keeps the stage it had.'
       : CLOCK_ONLY.test(normalizeStatusWording(wording)) ? 'A clock alone in brackets, no wording: it names no step, so the parcel keeps the stage it had.'
       : EMPTY_CHINESE.test(normalizeStatusWording(wording)) ? 'A row with no wording, only the empty label for its Chinese: it names no step, so the parcel keeps the stage it had.'
       : STOCKTAKING.test(normalizeStatusWording(wording)) ? 'A delay while the warehouse counts its stock, not a movement: the parcel keeps the stage it had.'
