@@ -395,6 +395,13 @@ describe('Lingdong International tracking adapter', () => {
       '包裹已交付邮局(中文:包裹已交付邮局)', 'Accepted at USPS Facility(中文:Accepted at USPS Facility)']) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // Any row the tracker echoes after it takes the entry of the row before the echo, USPS's scans after its acceptance among them.
+    for (const [description, stage] of [['Arrived at USPS Facility(中文:Arrived at USPS Facility)', 'in_transit'],
+      ['Departed USPS Facility(中文:Departed USPS Facility)', 'in_transit'], ['In Transit to Next Facility(中文:In Transit to Next Facility)', 'in_transit'],
+      ['Departed USPS Regional Facility(中文:Departed USPS Regional Facility)', 'in_transit'], ['Out For Delivery Today（中文：今日派送）', 'out_for_delivery']] as const) {
+      expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: 'Synthetic Row(中文:合成)' }).kind).toBe('unknown');
     // The line's own English: its export declaration is on the way, its flight's estimated departure and landing on its day
     // with a question mark in it are forecasts, and the flight's take-off on that day is a scan.
     for (const [description, stage] of [['Domestic customs clearance in progress.', 'in_transit'], ['The package has been picked up', 'accepted'],
