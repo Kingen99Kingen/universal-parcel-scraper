@@ -28,6 +28,7 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://www.tcxfx.cn/feixia/html/seach/index.html",
     "shows": [
       "status",
       "history",

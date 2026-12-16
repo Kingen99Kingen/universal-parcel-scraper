@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker on 47.115.23.24:5001 runs the 宇腾 forwarding system, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the tracker on 47.115.23.24:5001, and the help link the contact page on www.zygj828.com, over plain HTTP as neither has working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

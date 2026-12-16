@@ -12,6 +12,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker is a goto56 ITS guest-track page on 120.79.69.85 (companyId 1509095506715103233), but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is that guest-track page, which the site links as 运单查询, and the help link the
+contact page on www.klv56.com, both over plain HTTP as neither serves HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

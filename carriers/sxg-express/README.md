@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site's waybill lookup links to Kuaidi100, and no public page shows one of its numbers.
+Its home page's 运单跟踪 box looks up its forwarding numbers and its 运单查询 link opens Kuaidi100, but no public page shows one of its numbers.
+
+## Links
+
+The search link is the home page, whose waybill tracking box (运单跟踪) takes its forwarding numbers, and the help link its customer service page, over plain HTTP as the site has no valid HTTPS.
 
 ## Testing
 

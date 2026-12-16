@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its waybill tracking posts the number to `/index/searchInterface.html`, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the order box on the home page of www.8europe.com, and the help link its company address and phone page (公司地址), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

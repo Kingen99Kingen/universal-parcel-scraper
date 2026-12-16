@@ -30,6 +30,8 @@
     "provider_code"
   ],
   "portal": {
+    "searchUrl": "http://www.yx56.cn/ix/m/orderQuery.html",
+    "helpUrl": "http://www.yx56.cn/ix/list-6aa2c196b3f4401c921f809a3c0b0f56.html",
     "shows": [
       "status",
       "history",

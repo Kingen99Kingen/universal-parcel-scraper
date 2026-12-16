@@ -14,8 +14,7 @@ Delivery and Xinhongda also run.
 2. `retry`: one more request when the first fails to reach the server or hangs. The first gets half of the budget,
    so the retry fits in the rest.
 
-- The site serves no HTTPS, so the carrier has no canary URL and no portal link. Its form posts to the same
-  server's `emmistrack` page.
+- The site serves no HTTPS. Its form posts to the same server's `emmistrack` page.
 - `-102` is the answer for a number the server holds nothing under, which is not found. Any other code but `100` is
   inconclusive, and a non-200 reply is a moved route. `TRCKING_NBR` must be the whole number asked.
 
@@ -42,6 +41,11 @@ Delivery and Xinhongda also run.
 The public samples are ST and eleven digits. Nothing documents that prefix as Stone New Zealand's own and other
 carriers' rules take ST and digits, so detection does not offer it; the adapter answers explicit selection. The
 samples and their source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the home page, whose box takes tracking numbers, and the help link its contact page (联系我们), over
+plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

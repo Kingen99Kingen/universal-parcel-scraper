@@ -48,7 +48,7 @@ layout and recognition asks the tracker. The corpus holds a made-up number in th
 
 ## Links
 
-The tracker is HTTP only, so the catalog opens no carrier page.
+The tracking and search links open the tracker over plain HTTP, as it serves no HTTPS.
 
 ## Testing
 

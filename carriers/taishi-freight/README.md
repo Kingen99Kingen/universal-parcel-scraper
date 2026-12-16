@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its 货物跟踪 box sits on its own page, but no public sample number has been seen, so no reply is confirmed.
 
+## Links
+
+The search link is the cargo tracking page (货物跟踪) and the help link the contact page on www.gztaishi.com, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

@@ -34,6 +34,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.leda-express.com/queryexpress.html",
+    "helpUrl": "http://www.leda-express.com/5-c-contact.html",
     "shows": [
       "status",
       "history",

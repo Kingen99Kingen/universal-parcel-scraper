@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.fuyicargo.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

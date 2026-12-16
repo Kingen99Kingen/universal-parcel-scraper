@@ -19,7 +19,7 @@ Guizhou and other provinces. It tracks its waybills on the shared online trackin
 
 ## Notes
 
-- The page is plain HTTP only, so the catalog gives no tracking link or canary.
+- The page is plain HTTP only, so the carrier has no canary.
 - Rows are oldest first on the page and dated on China's clock with `carrier` as the basis, each keeping its wall
   clock. A row that starts with a city or branch in brackets has it as its location.
 - The loading row gives an inquiry phone and the last row names the signer; the reader drops both, as it does
@@ -34,6 +34,10 @@ Guizhou and other provinces. It tracks its waybills on the shared online trackin
 
 The one public sample is FLY and eight digits, too little for a detection rule, so the adapter answers explicit
 selection and declares no recognition. The sample and its source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is Keppon's tracking page under the firm's tenant id, over plain HTTP as it serves no HTTPS.
 
 ## Testing
 

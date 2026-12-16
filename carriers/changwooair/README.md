@@ -39,7 +39,8 @@ sample and its source are in [`numbers.json`](numbers.json).
 
 ## Links
 
-The tracking page is plain HTTP, so the catalog publishes no portal link; a pasted
+The search link is the tracking page (快件追踪) on www.changwooair.com, and the help link its contact page
+(联系我们), over plain HTTP as the site serves no HTTPS. A pasted
 `www.changwooair.com/Home/Tracking?BL_NO={number}` link, or the same page on its other domain `cwa-express.com`,
 is read as Changwoo Air's.
 

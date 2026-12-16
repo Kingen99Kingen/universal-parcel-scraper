@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 No public page shows one of its tracking numbers, so no tracker reply has been seen.
 
+## Links
+
+The search link is the tracking box on the home page of www.zydgj.cn, and the help link its contact page, over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

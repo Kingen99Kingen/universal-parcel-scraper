@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its `track.php` page posts the number to a First Line CMS query bound to the session, but no public page shows one of its numbers, so no shipment reply has been seen.
 
+## Links
+
+The search link is the tracking page (轨迹查询) on www.easylink56.cn, over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

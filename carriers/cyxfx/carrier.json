@@ -35,6 +35,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.cyxfx.com/track-html/",
+    "helpUrl": "http://www.cyxfx.com/contact-us/",
     "shows": [
       "status",
       "history",

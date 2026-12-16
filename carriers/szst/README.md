@@ -39,8 +39,8 @@ the rule is low; recognition asks the tracker, which files the parcel when it kn
 
 ## Links
 
-The site links the tracker by its address over plain HTTP only, so the catalog opens no carrier
-page.
+The search link is the Hualei tracker the site links by its address, over plain HTTP as it serves no
+HTTPS. The contact page on www.szstqy.cn answers phones with an error page, so there is no help link.
 
 ## Testing
 

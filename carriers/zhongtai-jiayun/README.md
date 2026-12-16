@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker looks up a consolidated waybill without an account, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The help link is the contact page on www.ztjyun.com, the company's own site, over plain HTTP as that site has no working HTTPS. There is no search link, as the site sends phones to its sign-in page.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

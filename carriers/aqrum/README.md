@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site links a trace page on dajinlogistic.com.cn, a different domain, and no public page shows a tracking number.
 
+## Links
+
+The help link is the contact page (联系我们) on www.aqrum.com, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

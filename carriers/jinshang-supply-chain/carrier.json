@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.jinexpress.cn/",
     "helpUrl": "http://www.jinexpress.cn/contact.html",
     "shows": [],
     "scraped": [],

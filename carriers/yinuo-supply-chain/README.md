@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker on cn.yngl56.net runs the 易境通 waybill software, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the waybill lookup on cn.yngl56.net, which the company's site links, and the help link the contact page on www.yngl56.com, over plain HTTP as that site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

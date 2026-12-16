@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker is its FlowLink tenant, whose lookup shows the recipient's name and address.
 
+## Links
+
+The search link is its FlowLink tracker on flowlinkusa7ex.changyunda.cn, where www.usa7ex.com redirects, over plain HTTP as it serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

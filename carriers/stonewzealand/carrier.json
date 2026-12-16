@@ -36,6 +36,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.stonewzealand.com/",
+    "helpUrl": "http://www.stonewzealand.com/newsto/158/d.htm",
     "shows": [
       "status",
       "history",

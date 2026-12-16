@@ -42,6 +42,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.global-99.com/article-56-view.html",
+    "helpUrl": "http://www.global-99.com/article-36-view.html",
     "shows": [
       "status",
       "history",

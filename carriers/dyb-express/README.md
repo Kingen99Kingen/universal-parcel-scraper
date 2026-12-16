@@ -18,8 +18,6 @@ site's form opens.
 
 ## Notes
 
-- The site answers plain HTTP only, so the catalog gives Kuaidi100's page on DYB as its canary and
-  links no portal.
 - The page labels its rows 北京时间, so each row is read on Beijing time, the relayed courier's rows
   too. A row dated after the lookup keeps its wall clock alone.
 - After customs the page relays the courier's rows in its words. `statuses.json` stages DYB's own rows
@@ -42,6 +40,11 @@ The public samples are Kuaidi100's test number, S and twelve digits, a shape oth
 references share, and the example on Kuaidi100's DYB page, DYB and thirteen digits. No detection rule
 offers DYB and the adapter answers explicit selection. The samples and their sources are in
 [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the waybill page (运单查询) on www.dybservice.com, over plain HTTP as the site serves no
+HTTPS.
 
 ## Testing
 

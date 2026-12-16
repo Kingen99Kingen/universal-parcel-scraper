@@ -1429,6 +1429,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"gd-yhwl":"https://www.gdyhwl.cn/"',
   '"gdex":"https://app.gdexpress.com/"',
   '"gdjida56":"https://www.1008656.com/ZXB/"',
+  '"gdkl":"https://www.gdkuailong.com/"',
   '"gdsk":"https://www.gdsk.de/"',
   '"geacargo":"https://geacargo.factapp.es/IRIS/Seguimiento"',
   '"gebrueder-weiss":"https://my.gw-world.com/trackntrace/-/search/"',

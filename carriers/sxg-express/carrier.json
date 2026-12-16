@@ -23,6 +23,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.sxg-express.com/",
+    "helpUrl": "http://www.sxg-express.com/WebSite/Contact",
     "shows": [],
     "scraped": [],
     "discarded": [],

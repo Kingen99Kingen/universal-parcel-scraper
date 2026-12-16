@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its logistics query link opens a stub ITDIDA portal on uniment.net behind an Aliyun captcha.
 
+## Links
+
+The help link is the contact page on www.leyikj.com, over plain HTTP as the site's HTTPS fails.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

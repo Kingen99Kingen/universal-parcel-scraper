@@ -32,6 +32,7 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://stilexpress.com.cn/track/index.html",
     "shows": [
       "status",
       "history",

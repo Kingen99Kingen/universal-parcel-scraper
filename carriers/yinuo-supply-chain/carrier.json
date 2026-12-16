@@ -24,6 +24,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "https://cn.yngl56.net/",
+    "helpUrl": "http://www.yngl56.com/col.jsp?id=102",
     "shows": [],
     "scraped": [],
     "discarded": [],

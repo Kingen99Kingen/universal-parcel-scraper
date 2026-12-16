@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.eagledhl.com/?about_15/",
+    "helpUrl": "http://www.eagledhl.com/?about_4/",
     "shows": [],
     "scraped": [],
     "discarded": [],

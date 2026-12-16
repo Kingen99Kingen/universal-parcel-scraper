@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker posts the number to `/track/tracking`, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the waybill page on www.edlexp.com, and the help link its contact page, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

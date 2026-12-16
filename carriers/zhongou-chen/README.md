@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking links to the huomc platform (www.huomc.com/searchTrack.html?t=0ewk2, gdzoc.huomc.com), and no public page shows one of its numbers.
 
+## Links
+
+The help link is the contact page on www.gdzoc.net, the company's own site, over plain HTTP as that site has no working HTTPS. There is no search link, as the site sends tracking to the huomc platform.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

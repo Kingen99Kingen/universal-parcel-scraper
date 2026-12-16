@@ -17,7 +17,7 @@ hdc-express.com. Tracked through the service behind the guest tracking box on th
   route, and a non-200 reply is a moved route.
 - Only rows whose `waybillNo` is the whole number asked are read; a reply with none is not an answer.
 - The site's tracking box opens `/dist/views/bil/logisticsList.html?waybillNo={number}` in a pop-up over the
-  sign-in page, over plain HTTP, so the catalog links neither.
+  sign-in page.
 
 ## Notes
 
@@ -43,6 +43,11 @@ hdc-express.com. Tracked through the service behind the guest tracking box on th
 Waybills are HDC and eleven digits, the day the waybill was created and a sequence. No other carrier's rule or
 sample takes that shape, so detection names HD Express for it. The adapter answers explicit selection of any
 waybill of letters and digits. The sample and its source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the sign-in page on www.hdc-express.com, which holds the guest tracking box, over plain
+HTTP as the site serves no HTTPS.
 
 ## Testing
 

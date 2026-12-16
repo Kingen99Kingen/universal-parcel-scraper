@@ -5,7 +5,7 @@ direct freight lines from the town's lighting trade to China's provincial capita
 
 ## How it works
 
-The tracker is the firm's WeChat page on `wx.gdqwwl.com:8080`, an XBM form that the home page no longer links.
+The tracker is the firm's WeChat page on `wx.gdqwwl.com:8080`, an XBM form that the home page links as 物流查询.
 
 1. `direct`: a GET of `/XBM_RootDir/TPL_Base/FORM_99_5.bsp` gives the form's opaque references (`ViewState`,
    `Action` and the reference its button submits), then a POST to `XBM_Service.bsp?EXEC` sends them with the
@@ -38,8 +38,8 @@ rule and no recognition: a lookup asks Quanwang only when the user picks it.
 
 ## Links
 
-The tracker is plain HTTP and takes the number by a form post, so no portal link is published, and the canary
-checks Kuaidi100's page for the firm.
+The search link is the tracker's form on wx.gdqwwl.com:8080, which the site links as 物流查询, over plain HTTP
+as it serves no HTTPS.
 
 ## Testing
 

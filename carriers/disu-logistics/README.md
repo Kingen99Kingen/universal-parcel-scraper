@@ -28,6 +28,11 @@ The script accepts twelve digits, 6 and fourteen digits, or DS and fifteen digit
 are twelve digits, a shape other carriers share, so the carrier is never detected and needs
 explicit selection. The delivering partner's own tracking is not followed.
 
+## Links
+
+The search link is the waybill box on the home page of www.d-exp.cn, and the help link its contact page
+(联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 `DISU_LOGISTICS_TRACKING_NUMBER=… DISU_LOGISTICS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/disu-logistics`

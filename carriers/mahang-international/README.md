@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker is a goto56 ITS guest-track page on mhgj.oms.goto56.com (companyId 1952206778028527618), but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the home page on www.mahangguoji.com, which holds the tracking box, and the help link its contact page, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.boxinexpress.com:82/",
     "helpUrl": "http://www.boxinexpress.com:82/lxwm.html",
     "shows": [],
     "scraped": [],

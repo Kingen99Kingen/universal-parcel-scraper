@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.mahangguoji.com/",
     "helpUrl": "http://www.mahangguoji.com/Contact/contact.html",
     "shows": [],
     "scraped": [],

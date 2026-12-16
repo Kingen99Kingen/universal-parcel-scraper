@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking page at `/IrobotBox/TrackingNoSerach/` times out when given a number, and the GInfo tracker it links now serves an unrelated page.
 
+## Links
+
+The search link is the order tracking page on www.empsexpress.com, and the help link its contact page (联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

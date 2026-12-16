@@ -22,8 +22,7 @@ sorting centre and delivers them from numbered stations. Tracked through the way
   without data, which the page shows as 没有查询到运单. Any other refusal is inconclusive.
 - The reply does not repeat the number. The search matches the whole number and answers one short of a
   digit as unknown, so a reply stands for the number asked.
-- The site answers plain HTTP only: its HTTPS certificate is another host's. The catalog therefore gives
-  no search page or tracking link.
+- The site answers plain HTTP only: its HTTPS certificate is another host's.
 
 ## Notes
 
@@ -46,6 +45,11 @@ sorting centre and delivers them from numbered stations. Tracked through the way
 The public sample is twelve bare digits, a length many carriers share, so detection does not offer the
 firm and the adapter answers explicit selection of 8 to 30 letters and digits. The sample and its source
 are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the waybill query (运单查询) on www.tcxfx.cn, over plain HTTP as its HTTPS certificate is
+another host's.
 
 ## Testing
 

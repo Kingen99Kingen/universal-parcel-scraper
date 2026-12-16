@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its trackers are tenants at prod.au-ops.com (pub-tracking/szmr) and tracking.haiouoms.com/mingrui/, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the parcel tracker (小包轨迹查询) on tracking.haiouoms.com that its site links, and the help link the contact page on www.szmr56.cn, over plain HTTP as that site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

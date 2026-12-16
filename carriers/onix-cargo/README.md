@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its order lookup links an rtb56 tracker, dwax.rtb56.com, whose host no longer resolves.
 
+## Links
+
+The help link is the contact page (联系我们) on www.onixcargo.com, over plain HTTP as the site has no valid HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

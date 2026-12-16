@@ -19,9 +19,8 @@ waybill page with the firm's own rows.
   description joins the two, as `statuses.json` lists them.
 - Rows keep their wall clock alone. The page names no zone, and its German and Chinese rows may share
   one clock.
-- The site has no HTTPS address, so the catalog gives no link to its page, which the apps could not
-  open, and the weekly canary, which speaks HTTPS only, lists it without probing it. A pasted link to
-  the page still reads as Ks2Home's.
+- The site has no HTTPS address, so the weekly canary, which speaks HTTPS only, lists it without
+  probing it. A pasted link to the page still reads as Ks2Home's.
 
 ## Limitations
 
@@ -33,6 +32,11 @@ waybill page with the firm's own rows.
 The waybill numbers seen are DE and ten digits, the first six the date: Amazon Logistics' shape for
 its German tracking ids, which its rule claims. The adapter answers explicit selection. The samples
 and their sources are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the waybill lookup (运单查询) on www.ks2home.de and the help link its contact page,
+over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

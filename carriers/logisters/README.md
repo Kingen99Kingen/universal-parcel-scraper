@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site gives no public tracking page.
+The tracking box on its site is a 17TRACK widget, so it has no tracker of its own.
+
+## Links
+
+The search link is the home page on www.logisters.com, which holds the tracking box, and the help link its contact page (Kontak), over plain HTTP as the site's HTTPS certificate is self-signed.
 
 ## Testing
 

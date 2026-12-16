@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site gives no public tracking page; its client portal on `c.rjexpress.cn` needs a login.
+Its tracking query page takes numbers, but no public page shows one of them, so no reply has been seen. Its client portal on `c.rjexpress.cn` needs a login.
+
+## Links
+
+The search link is the tracking query page on rjexpress.cn, and the help link its contact page (联系我们), over plain HTTP as the site has no valid HTTPS.
 
 ## Testing
 

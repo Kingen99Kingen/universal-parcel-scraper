@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.hnfywl.com/extend/html/bill.html",
     "helpUrl": "http://www.hnfywl.com/contact.html",
     "shows": [],
     "scraped": [],

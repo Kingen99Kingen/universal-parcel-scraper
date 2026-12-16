@@ -30,6 +30,8 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://www.xsb56.cn/Tracking.shtml",
+    "helpUrl": "http://www.xsb56.cn/Preview_332.shtml",
     "shows": [
       "status",
       "history",

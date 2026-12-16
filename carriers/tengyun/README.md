@@ -47,7 +47,7 @@ rule is low; recognition asks the tracker, which files the parcel when it knows 
 
 ## Links
 
-The tracker answers plain HTTP by its address only, so the catalog opens no carrier page.
+The tracker answers plain HTTP by its address only, so the tracking and search links open it there.
 
 ## Testing
 

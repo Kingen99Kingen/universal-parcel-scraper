@@ -35,6 +35,7 @@
     "destination_country"
   ],
   "portal": {
+    "searchUrl": "http://111.230.100.99:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",

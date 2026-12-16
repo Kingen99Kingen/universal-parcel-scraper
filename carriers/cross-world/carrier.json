@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.kstexp.cn/track.html",
     "helpUrl": "http://www.kstexp.cn/aboutus/contact",
     "shows": [],
     "scraped": [],

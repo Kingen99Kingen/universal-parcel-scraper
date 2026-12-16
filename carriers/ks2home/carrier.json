@@ -27,6 +27,8 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://www.ks2home.de/express/query/",
+    "helpUrl": "http://www.ks2home.de/page/contact/",
     "shows": [
       "status",
       "history",

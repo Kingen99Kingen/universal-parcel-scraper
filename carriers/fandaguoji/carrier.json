@@ -39,6 +39,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://43.247.68.241:8028/queryEn.aspx",
     "shows": [
       "status",
       "history",

@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://ets.feizhou56.cn/",
+    "helpUrl": "http://www.etongs.cn/Index/about.html?type=2",
     "shows": [],
     "scraped": [],
     "discarded": [],

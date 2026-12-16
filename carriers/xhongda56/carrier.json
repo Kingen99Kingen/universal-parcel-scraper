@@ -32,6 +32,8 @@
     "weight"
   ],
   "portal": {
+    "searchUrl": "http://www.xhongda56.com/",
+    "helpUrl": "http://www.xhongda56.com/cgi-bin/GInfo.dll?DispInfo&w=auexp&nid=21",
     "shows": [
       "status",
       "history",

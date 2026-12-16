@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site's tracking link opens its 17TRACK carrier page, and no public page shows one of its numbers.
+Its home page's tracking box opens its tracker on cod.wy-spd.com, but no public page shows one of its numbers.
+
+## Links
+
+The search link is the tracker on cod.wy-spd.com that its home page's tracking box opens.
 
 ## Testing
 

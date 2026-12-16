@@ -12,6 +12,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking box posts to a guest tracker on goto56.com, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the goto56 guest tracker the site links as 轨迹查询, and the help link the contact
+page (联系我们) on www.abeexp.com, both over plain HTTP as neither serves HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

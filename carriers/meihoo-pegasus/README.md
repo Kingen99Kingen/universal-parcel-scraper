@@ -39,8 +39,8 @@ carrier's rule takes it, so `meihoo-pegasus-1` has high confidence.
 
 ## Links
 
-Since the tracker is plain HTTP on a bare address, no portal link is published, and the canary
-checks the site, jecship.com, instead.
+Since the tracker is plain HTTP on a bare address, no tracking link is published. The help link is
+the contact page on jecship.com, whose home page the canary checks.
 
 ## Testing
 

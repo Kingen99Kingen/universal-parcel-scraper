@@ -24,6 +24,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.imlb2c.com/",
+    "helpUrl": "http://www.imlb2c.com/contact_us.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -24,6 +24,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.richlinkcn.com/index/tracking?id=5",
+    "helpUrl": "http://www.richlinkcn.com/index/contact?id=3",
     "shows": [],
     "scraped": [],
     "discarded": [],

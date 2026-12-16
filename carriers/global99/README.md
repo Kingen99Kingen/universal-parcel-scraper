@@ -18,7 +18,7 @@ through the site's online query page.
 - An alert saying 请输入正确的运单号 and no result table, for the number asked, is the page's answer for a number
   it holds nothing under, which is not found. A table without rows is a number without a history yet. A page with
   neither, or without the search box, is a browser check or a changed page, and a non-200 reply is a moved page.
-- The page takes the number from its address, but only over plain HTTP, so the catalog gives no tracking link.
+- The page takes the number from its address.
 
 ## Notes
 
@@ -47,6 +47,11 @@ through the site's online query page.
 Waybills are TK and twelve digits on the samples. No other carrier's rule or sample takes that shape, so detection
 offers Global Courier International for it, and the adapter answers explicit selection of any number of 6 to 30
 letters and digits. The samples and their sources are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the online lookup (线上查询) on www.global-99.com and the help link its contact page, over plain
+HTTP as the site's HTTPS certificate has expired.
 
 ## Testing
 

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site offers its own internal tracking query beside TRACK718 and 17TRACK lookups, and the own query has not been traced.
 
+## Links
+
+The help link is the contact page on www.hhyexpress.com, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

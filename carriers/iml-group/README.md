@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site links a Hualei (华磊) lookup on 39.108.132.227:8082 and a tracker on 47.244.43.226:8881, and both timed out when screened.
 
+## Links
+
+The search link is the home page on www.imlb2c.com, whose tracking box looks up last-mile and first-leg numbers, and the help link its contact page, over plain HTTP as the site's HTTPS certificate is self-signed.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

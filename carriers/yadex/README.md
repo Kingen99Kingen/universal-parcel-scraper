@@ -37,8 +37,8 @@ ten to fourteen digits.
 
 ## Links
 
-The waybill page is plain HTTP on port 9000, so no portal link is published and the weekly canary,
-which speaks HTTPS only, lists the carrier without probing it.
+The search link is the waybill page on yadex.com.cn, over plain HTTP on port 9000 as the site refuses
+HTTPS. Its contact link leads nowhere, so there is no help link.
 
 ## Testing
 

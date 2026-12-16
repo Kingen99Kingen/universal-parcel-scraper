@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 It tracks parcels on NextSLS, at tracking.nextsls.com, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The help link is the contact page on www.ytgj188cn.com, the company's own site, over plain HTTP as that site has no working HTTPS. There is no search link, as the site sends tracking to NextSLS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

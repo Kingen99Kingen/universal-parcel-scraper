@@ -12,8 +12,8 @@ form on its own site.
 2. `retry`: one more request when the first fails to reach the site or hangs. The first gets half of the
    budget, so the retry fits in the rest.
 
-- The site serves no HTTPS, so the lookup goes over plain HTTP and the catalog has no tracking link or
-  search page for it; the weekly canary, which speaks HTTPS only, lists it without probing it.
+- The site serves no HTTPS, so the lookup goes over plain HTTP, and the weekly canary, which speaks HTTPS
+  only, lists it without probing it.
 - 货单不存在 is the site's answer for a number it holds nothing under, which is not found. A page without
   the result heading is a changed route or a browser check. The bar must name the whole number asked.
 
@@ -42,6 +42,11 @@ form on its own site.
 The public sample is H and seven digits, the only shape the adapter accepts. GLS's and other carriers'
 rules take the same shape, so detection does not offer HongShu for it. The sample and its source are in
 [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the home page on hexpress.ca, which holds the tracking box, and the help link its contact
+page, over plain HTTP as the site's HTTPS certificate does not verify.
 
 ## Testing
 

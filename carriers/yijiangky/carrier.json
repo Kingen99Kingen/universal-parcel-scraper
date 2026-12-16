@@ -30,6 +30,8 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://www.yijiangky.com/",
+    "helpUrl": "http://www.yijiangky.com/m_list.aspx?_action=one&pID=8&mID=8",
     "shows": [
       "history",
       "location"

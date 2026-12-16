@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site gives no public tracking page; the sister company's page on the same site hands numbers to 17TRACK.
+Its site has no tracker of its own: the box on its page, like the sister company's, hands numbers to 17TRACK.
+
+## Links
+
+The search link is Cangsheng's page on www.lynrex56.com, whose box hands the number to 17TRACK, over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

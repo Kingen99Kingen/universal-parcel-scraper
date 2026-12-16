@@ -34,6 +34,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.dybservice.com/order/track",
     "shows": [
       "status",
       "history",

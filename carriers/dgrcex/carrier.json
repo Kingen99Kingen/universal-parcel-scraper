@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.dgrcex.com/track.php",
+    "helpUrl": "http://www.dgrcex.com/aboutus.php?id=6",
     "shows": [],
     "scraped": [],
     "discarded": [],

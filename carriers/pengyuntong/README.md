@@ -25,7 +25,7 @@ with branches across China. Its site's query box opens the guest waybill query o
 - A row that starts with a city and a branch (深圳（西丽）已开单入库) gives them as its location, read by the
   Lanqiao-style wording reader in [`../xsb56/parser.ts`](../xsb56/parser.ts), which also drops contacts inside a
   row.
-- The platform and the firm's site are plain HTTP only, so the catalog gives no tracking link or canary.
+- The platform and the firm's site are plain HTTP only.
 
 ## Limitations
 
@@ -37,6 +37,11 @@ with branches across China. Its site's query box opens the guest waybill query o
 
 The public sample is seven bare digits, a shape many carriers share, so the adapter answers explicit selection
 and declares no recognition. The sample and its source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the firm's home page, whose query box opens the platform's waybill query, and the help link its
+contact page, both on www.pyt88888.com over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

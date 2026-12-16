@@ -33,6 +33,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.d-exp.cn/",
+    "helpUrl": "http://www.d-exp.cn/Home/Contact",
     "shows": [
       "status",
       "history",

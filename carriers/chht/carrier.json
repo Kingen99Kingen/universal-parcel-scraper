@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://1.12.49.84:20000/outtrack?companyId=40",
+    "helpUrl": "http://www.chhto.com/p-contact.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

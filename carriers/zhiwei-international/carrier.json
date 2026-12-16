@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.zwgji.com/",
     "helpUrl": "http://www.zwgji.com/?contact/",
     "shows": [],
     "scraped": [],

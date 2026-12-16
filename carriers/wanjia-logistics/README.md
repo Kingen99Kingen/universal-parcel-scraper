@@ -24,6 +24,11 @@ Waybills are fourteen digits, a shape other Chinese carriers share, so the carri
 detected and needs explicit selection. A transfer warehouse that relabels a parcel for another
 network ends Wanjia's history.
 
+## Links
+
+The search link is the cargo tracking page (货物追踪) and the help link the contact page on
+www.manco-logistics.com, over plain HTTP as the site has no valid HTTPS.
+
 ## Testing
 
 `WANJIA_LOGISTICS_TRACKING_NUMBER=… WANJIA_LOGISTICS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/wanjia-logistics`

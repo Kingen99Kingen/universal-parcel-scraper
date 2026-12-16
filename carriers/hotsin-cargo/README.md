@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 The tracker host that earlier lanes found for it no longer resolves, and its site shows no working tracking page.
 
+## Links
+
+The help link is the contact page on www.hotsin-cargo.com, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

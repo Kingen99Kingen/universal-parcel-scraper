@@ -37,6 +37,8 @@
     "destination_country"
   ],
   "portal": {
+    "searchUrl": "http://106.55.154.6:8082/trackIndex.htm",
+    "helpUrl": "https://shengtu56.com/index/contact.html",
     "shows": [
       "status",
       "history",

@@ -42,7 +42,8 @@ name it. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
-The tracker is plain HTTP only, so the catalog links no page of it, and the canary checks 17TRACK. A pasted link
+The search link is the waybill page (运单查询) on www.hainaexpress.com, over plain HTTP as the site serves no
+HTTPS. A pasted link
 to the tracker's `track?num=…` page is read for its number.
 
 ## Testing

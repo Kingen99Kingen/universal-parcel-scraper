@@ -19,6 +19,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.vlcargo.in/tracking.aspx",
+    "helpUrl": "http://www.vlcargo.in/contact.aspx",
     "shows": [],
     "scraped": [],
     "discarded": [],

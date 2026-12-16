@@ -24,6 +24,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "https://tracking.haiouoms.com/mingrui/",
+    "helpUrl": "http://www.szmr56.cn/szmr56/bk_25258526.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

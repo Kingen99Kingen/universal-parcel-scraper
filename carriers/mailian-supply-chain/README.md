@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 The tracking box of its site opens a tracker on a bare server address that no catalog reader shares. No public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the home page on mailiancn.com, which holds the tracking box, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

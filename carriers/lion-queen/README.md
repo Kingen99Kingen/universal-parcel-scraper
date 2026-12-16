@@ -52,8 +52,8 @@ The gap is declared in [gaps.json](../../core/detection/gaps.json).
 
 ## Links
 
-The tracker is on a bare address over plain HTTP, so the catalog opens no carrier page and the
-canary checks 17TRACK instead.
+The tracker is on a bare address over plain HTTP, so the catalog links no tracking page. The help
+link is the contact page on lionquexpress.com, whose home page the canary checks.
 
 ## Testing
 

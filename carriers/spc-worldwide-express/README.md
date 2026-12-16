@@ -11,8 +11,7 @@ spcworldwidexp.com.
 2. `retry`: the request once more when it fails to reach the tracker or hangs. The first try gets half of the
    budget, so the retry fits in the rest.
 
-- The site answers plain HTTP only: its HTTPS port does not answer, so the catalog has no portal link and the
-  canary watches a general tracker.
+- The site answers plain HTTP only: its HTTPS port does not answer.
 - The page prints the number asked as `CN: …`, which must be the whole number asked. A number the tracker
   does not know gets HTTP 200 with that line and `No Record Found!`, read as not found. Any other page without
   a table is a schema error. A redirect or a 404 is a moved route, a firewall page is a challenge and a 429 is
@@ -39,7 +38,8 @@ is a common shape, so no detection rule offers SPC.
 
 ## Links
 
-The result page opens numbers from its `ref` parameter.
+The search link is the tracking page and the help link the contact page on www.spcworldwidexp.com, over plain
+HTTP as the site serves no HTTPS. The result page opens numbers from its `ref` parameter.
 
 ## Testing
 

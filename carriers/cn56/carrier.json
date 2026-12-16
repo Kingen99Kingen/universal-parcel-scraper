@@ -21,6 +21,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.china-56.cn/col.jsp?id=124",
+    "helpUrl": "http://www.china-56.cn/col.jsp?id=102",
     "shows": [],
     "scraped": [],
     "discarded": [],

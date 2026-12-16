@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://xieda56.com/zh/",
     "helpUrl": "http://xieda56.com/zh/index.php?option=com_content&view=frontpage&tmpl=index-col&Itemid=12",
     "shows": [],
     "scraped": [],

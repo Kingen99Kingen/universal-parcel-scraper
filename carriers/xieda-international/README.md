@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its client links go to the Kingtrans (金创) tenant xd.kingtrans.cn, which answered 503 over HTTP and whose HTTPS certificate does not cover the name.
 
+## Links
+
+The search link is the tracking box on the home page of xieda56.com, over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

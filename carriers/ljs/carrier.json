@@ -37,6 +37,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://115.29.184.71:8082/trackIndex.htm",
+    "helpUrl": "http://www.bt-exp.com/cgi-bin/GInfo.dll?DispInfo&w=ljs56&nid=6",
     "shows": [
       "status",
       "history",

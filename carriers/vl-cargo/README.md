@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker posts the docket number to tracking.aspx, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the tracking page and the help link the contact page on www.vlcargo.in, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

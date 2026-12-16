@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.zlantshipping.com/",
+    "helpUrl": "http://www.zlantshipping.com/h-col-107.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

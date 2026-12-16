@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "http://www.aqrum.com/contact.asp",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking link opens a public tracking page on the AU-OPS forwarder platform under a tenant that does not name it, so no tracker is known to be its own.
 
+## Links
+
+The help link is the contact page on www.ltsj56.com, over plain HTTP as the site's HTTPS answers with an expired certificate for another name.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

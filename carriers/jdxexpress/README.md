@@ -56,7 +56,7 @@ selection for any number of 6 to 30 letters and digits. The samples and their so
 
 ## Links
 
-The tracking page is served over plain HTTP only, so the catalog gives no tracking link or search page.
+The search link is the tracking page on www.jdxexpress.com, over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

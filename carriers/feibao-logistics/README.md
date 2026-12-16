@@ -25,6 +25,11 @@ carries the recipient, the sender and the goods, which the adapter does not read
 Waybills are F and eleven digits, or twelve digits, shapes other carriers share, so the carrier is
 never detected and needs explicit selection.
 
+## Links
+
+The search link is the goods tracking page (货物追踪) on www.fb56.com, and the help link its contact page
+(联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 `FEIBAO_LOGISTICS_TRACKING_NUMBER=… FEIBAO_LOGISTICS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/feibao-logistics`

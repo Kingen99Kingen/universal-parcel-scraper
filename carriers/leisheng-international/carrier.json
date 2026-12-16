@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.jztx-global.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

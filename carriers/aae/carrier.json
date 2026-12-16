@@ -32,6 +32,7 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://cn.aaeweb.com/searchwaybill",
     "shows": [
       "status",
       "history",

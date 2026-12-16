@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.huaheint.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

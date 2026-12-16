@@ -34,6 +34,8 @@
     "delivery_partner"
   ],
   "portal": {
+    "searchUrl": "http://hexpress.ca/",
+    "helpUrl": "http://hexpress.ca/Contact/Index",
     "shows": [
       "status",
       "history",

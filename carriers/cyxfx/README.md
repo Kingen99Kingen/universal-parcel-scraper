@@ -17,7 +17,6 @@ its tracking page asks.
   which is not found. Another error, or an empty list, is inconclusive, and a list without the waybill asked is
   refused. HTML is a browser check or a changed route, and a non-200 reply is a moved route or a request the
   service refuses.
-- The service answers plain HTTP, so the catalog gives no search page or tracking link.
 
 ## Notes
 
@@ -47,6 +46,11 @@ its tracking page asks.
 C&Y's waybills seen so far are ten digits starting with 70, a run other carriers' numbers share, so detection does
 not name C&Y, and the adapter answers explicit selection for any number of 8 to 30 letters and digits. The samples
 and their sources are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the tracking page (物流跟踪) on www.cyxfx.com, and the help link its contact page (联系我们),
+over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

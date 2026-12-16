@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://120.79.69.85/guest-track?companyId=1509095506715103233",
     "helpUrl": "http://www.klv56.com/index.php?catid=13",
     "shows": [],
     "scraped": [],

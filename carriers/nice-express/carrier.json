@@ -23,6 +23,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://niceexpress.net/main.htm",
+    "helpUrl": "http://niceexpress.net/gedi.htm",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site links to 17TRACK for tracking, and no public page shows one of its numbers.
 
+## Links
+
+The help link is the contact page on www.xzx2021-express.com.cn, the company's own site, over plain HTTP as that site has no working HTTPS. There is no search link, as the site sends tracking to 17TRACK.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

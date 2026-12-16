@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.8europe.com/",
+    "helpUrl": "http://www.8europe.com/service118.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

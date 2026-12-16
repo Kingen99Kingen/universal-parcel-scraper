@@ -57,7 +57,7 @@ sample, so the rule is low; recognition asks the tracker, which files the parcel
 
 ## Links
 
-The tracker is HTTP only, so the catalog opens no carrier page.
+The tracking and search links open the tracker over plain HTTP, as it serves no HTTPS.
 
 ## Testing
 

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site links an ITDIDA tracker, rce.itdida.com, that the platform answers as an unknown tenant.
 
+## Links
+
+The search link is the waybill page (运单查询) on www.dgrcex.com, and the help link its contact page (联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

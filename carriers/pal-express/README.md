@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking page links to a portal on portal.palexpress.com.hk that did not answer.
 
+## Links
+
+The help link is the contact page on www.palexpress.com.hk, over plain HTTP as the site has no valid HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

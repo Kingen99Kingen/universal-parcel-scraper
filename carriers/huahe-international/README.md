@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker renders `/Home/GetLogisticsTrack` on the server, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the home page on www.huaheint.com, which holds the tracking box (物流查询), over plain HTTP as the site's HTTPS answers with a certificate for another name.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

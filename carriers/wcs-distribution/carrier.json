@@ -28,6 +28,8 @@
     "receiver_address"
   ],
   "portal": {
+    "searchUrl": "http://www.wcsdistribution.com/cgi-bin/wbprotrk",
+    "helpUrl": "http://www.wcsdistribution.com/contact.htm",
     "shows": [
       "status",
       "history",

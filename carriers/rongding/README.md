@@ -51,7 +51,9 @@ the rule is low; recognition asks the tracker, which files the parcel when it kn
 
 ## Links
 
-The tracker is HTTP only and its page asks for a slider, so the catalog opens no carrier page.
+The search link is the rtb56 tracker the site's 物流查询 page links, which asks for a slider before it
+searches, and the help link the contact page on rundingsupply.com, both over plain HTTP as neither
+host has valid HTTPS.
 
 ## Testing
 

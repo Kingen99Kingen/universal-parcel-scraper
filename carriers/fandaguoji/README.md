@@ -13,7 +13,7 @@ company with its own system.
 2. `retry`: one more request when the first fails to reach the server or hangs. The first gets half of the budget,
    so the retry fits in the rest.
 
-- The tracker serves no HTTPS and has no host name, so the carrier has no canary URL and no portal link.
+- The tracker serves no HTTPS and has no host name, so the carrier has no canary URL.
   `query.aspx` is the Chinese version of the same page, a postback form.
 - "No Waybill Info" with "No Track Result！" is the answer for a waybill the tracker does not know, which is not
   found. Both tables must name the whole number asked; a page without them is a changed reply, or a browser check.
@@ -40,6 +40,11 @@ company with its own system.
 
 The public samples are ten or eleven bare digits, shapes many carriers' numbers share, so detection does not offer
 Fardar; the adapter answers explicit selection. The samples and their source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the English page of the tracker on 43.247.68.241:8028, over plain HTTP as it serves no
+HTTPS.
 
 ## Testing
 

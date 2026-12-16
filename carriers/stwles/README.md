@@ -18,8 +18,7 @@ form posts an order number to.
 
 ## Notes
 
-- The host answers plain HTTP only, so the catalog gives Kuaidi100's page on Shengtai as its canary and
-  links no portal.
+- The host answers plain HTTP only.
 - The page states no zone. Every row is keyed in China by Shengtai's hubs and stations, so each is read
   on China's clock. A row dated after the lookup keeps its wall clock alone.
 - Each row is a sentence with the hub or station in brackets; `statuses.json` stages them with `…` for
@@ -38,6 +37,11 @@ form posts an order number to.
 The public samples are ten-digit order numbers, a shape many carriers' references share. No detection
 rule offers Shengtai and the adapter answers explicit selection. The samples and their sources are in
 [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the home page with its waybill box, and the help link its contact page (联系我们), both
+on www.stwles.com over plain HTTP as the site has no working HTTPS.
 
 ## Testing
 

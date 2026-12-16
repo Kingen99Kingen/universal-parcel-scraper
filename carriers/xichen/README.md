@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking page posts the number to an XMS tracker at `120.77.238.74:8086/xms/client/wnoView.htm`, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the parcel tracking page (快件跟踪) on xichen-888.com, over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

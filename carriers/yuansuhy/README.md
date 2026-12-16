@@ -33,6 +33,11 @@ The sample is ten digits, a shape other carriers' rules take, so detection does 
 answers explicit selection for any order of 6 to 30 letters and digits. The sample and its source are in
 [`numbers.json`](numbers.json).
 
+## Links
+
+The search link is the order lookup on the home page of yuansuhy.com, over plain HTTP as the site's HTTPS
+certificate is self-signed.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/yuansuhy` tracks the public sample, or the number in

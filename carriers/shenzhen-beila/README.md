@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its 运单查询 link goes to its own tracker on a bare IP address, but no public sample number has been seen.
 
+## Links
+
+The help link is the contact page (联系我们) on www.szbl56.com, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

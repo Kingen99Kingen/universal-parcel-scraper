@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking section links to 17TRACK.
 
+## Links
+
+The search link is the tracking box (轨迹查询) on the home page of www.bnexp.com, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

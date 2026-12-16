@@ -12,6 +12,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking link leads to a bare-IP tracker on 1.12.49.84, and no public reply has been seen.
 
+## Links
+
+The search link is the tracker the site links by its address, and the help link the contact page
+(联系我们) on www.chhto.com, both over plain HTTP as neither serves HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

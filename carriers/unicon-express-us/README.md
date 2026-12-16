@@ -12,8 +12,7 @@ UNICON's site, lianhesudi.com, which the site names as its domain in place of lh
 2. `retry`: the request once more when it fails to reach the tracker or hangs. The first try gets
    half of the budget, so the retry fits in the rest.
 
-- Both domains serve the same site over plain HTTP only; their HTTPS port does not answer, so the
-  catalog has no portal link and the canary watches kuaidi100's UNICON page.
+- Both domains serve the same site over plain HTTP only; their HTTPS port does not answer.
 - The page's search box holds the number asked, which must be the whole number. A number the
   tracker does not know gets HTTP 200 with one row, `未找到 <number> 相关信息!`, read as not found
   when it names the number asked. A page without its result table or with a row the parser cannot
@@ -44,6 +43,11 @@ explicitly. The sample and its source are in [`numbers.json`](numbers.json).
 - UNICON has only been seen handing parcels to SF Express. Another courier's waybill becomes
   `delivery_tracking_number` without a `delivery_carrier`, and its rows may be left to the shared
   wording rules or unstaged.
+
+## Links
+
+The search link is the home page with its tracking box (全程物流跟踪) on www.lianhesudi.com, over plain
+HTTP as the site serves no HTTPS.
 
 ## Testing
 

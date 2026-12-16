@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.wyt-express.com/postdh.php",
     "shows": [],
     "scraped": [],
     "discarded": [],

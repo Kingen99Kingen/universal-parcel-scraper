@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "https://cod.wy-spd.com/tracking.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

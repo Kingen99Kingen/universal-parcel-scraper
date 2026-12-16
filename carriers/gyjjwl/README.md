@@ -20,7 +20,7 @@ national Jiaji network. It tracks its waybills on the shared online tracking pag
 ## Notes
 
 - The site's link opens Keppon's WeChat page for the tenant; the platform's tracking page answers the same tenant
-  id with the waybill's rows. It is plain HTTP only, so the catalog gives no tracking link or canary.
+  id with the waybill's rows. It is plain HTTP only, so the catalog gives it no canary.
 - The firm's own site no longer resolves; its waybills still answer on the platform.
 - Rows are oldest first on the page and dated on China's clock with `carrier` as the basis, each keeping its wall
   clock. A row that starts with a city or branch in brackets has it as its location.
@@ -37,6 +37,11 @@ national Jiaji network. It tracks its waybills on the shared online tracking pag
 
 The public samples are nine and twelve bare digits, a shape many carriers share, so the adapter answers explicit
 selection and declares no recognition. The samples and their sources are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the firm's page on Keppon's tracking platform, under its tenant id, over plain HTTP as the
+platform serves no HTTPS.
 
 ## Testing
 

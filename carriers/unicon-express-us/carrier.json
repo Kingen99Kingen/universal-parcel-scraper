@@ -32,6 +32,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.lianhesudi.com/",
     "shows": [
       "status",
       "history",

@@ -12,6 +12,12 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site has a 查询 (query) page that the screen did not test.
 
+## Links
+
+The search link is the query system (查询系统) on user.mx-56.com, which holds the waybill box on
+desktops and links it as 物流追踪 on phones, and the help link the contact page on www.mx-56.com,
+both over plain HTTP as neither host serves HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

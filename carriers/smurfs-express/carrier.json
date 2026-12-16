@@ -37,6 +37,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://track.smurfsexpress.com/freight/",
+    "helpUrl": "http://www.smurfsexpress.com/contact-us.html",
     "shows": [
       "status",
       "history",

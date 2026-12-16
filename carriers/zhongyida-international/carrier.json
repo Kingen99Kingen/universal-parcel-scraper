@@ -23,6 +23,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.zydgj.cn/",
+    "helpUrl": "http://www.zydgj.cn/?contact/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -20,8 +20,7 @@ bjytsywl.com. Tracked through the tracking page on that site.
 - The form takes two numbers split by `;`, so the adapter refuses anything but letters and digits.
 - The site shows ThinkPHP's 跳转提示 notice when it reads no number from the form: inconclusive. When its
   PHP fails, every page is PHP's `Fatal error` line with HTTP 200, which is a transport failure.
-- No tracking link: the page answers a form post only, over plain HTTP, so the catalog links neither it nor a
-  search page.
+- No tracking link: the result page answers a form post only, so no link opens one waybill.
 
 ## Notes
 
@@ -44,6 +43,11 @@ bjytsywl.com. Tracked through the tracking page on that site.
 The public sample is twelve digits, a shape many carriers print, so detection does not name the firm for it
 (see `core/detection/gaps.json`). The adapter answers explicit selection of any number of 6 to 30 letters
 and digits. The sample and its source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the waybill box on the home page of www.bjytsywl.com, and the help link its contact
+page (联系我们), over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

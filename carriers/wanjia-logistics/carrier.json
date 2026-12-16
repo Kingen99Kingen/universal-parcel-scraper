@@ -31,6 +31,8 @@
     "provider_code"
   ],
   "portal": {
+    "searchUrl": "http://www.manco-logistics.com/h-col-122.html",
+    "helpUrl": "http://www.manco-logistics.com/h-col-102.html",
     "shows": [
       "status",
       "history",

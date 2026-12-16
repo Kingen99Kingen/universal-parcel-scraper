@@ -18,7 +18,7 @@ tenant id Kuaidi100's carrier list links with as the firm's tracker.
 
 ## Notes
 
-- The page is served over plain HTTP only, so the catalog gives no tracking link.
+- The page is served over plain HTTP only.
 - Rows are oldest first on the page and dated on China's clock with `carrier` as the basis, each
   keeping its wall clock.
 - A row that starts with a city in brackets has it as its location, and the platform leaves the
@@ -41,6 +41,11 @@ The waybill numbers are a counter of five and six digits, which says nothing abo
 rule claims them and the adapter answers explicit selection. It declares no recognition: the
 counter is dense, so a waybill under a number does not show the parcel asked about is the firm's.
 The samples and their sources are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the firm's page on Keppon's tracking platform, under its tenant id, over plain
+HTTP as the platform serves no HTTPS.
 
 ## Testing
 

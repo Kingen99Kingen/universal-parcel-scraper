@@ -19,8 +19,6 @@ Hong Kong and mainland China. Its site is yjs-china.com. Tracked through the tra
   not-found signal: the page prints no message for an unknown number.
 - A page without the search field or the table is a changed page, ASP.NET's error page with HTTP 200 a
   transport failure, and a redirect or 404 a moved page.
-- No tracking link: the page answers a form post only, over plain HTTP, so the catalog links neither it nor a
-  search page.
 
 ## Notes
 
@@ -48,6 +46,11 @@ Hong Kong and mainland China. Its site is yjs-china.com. Tracked through the tra
 The public sample is `CHNYJS` and eight digits; detection names the firm for that shape. The adapter answers
 explicit selection of any number of 6 to 30 letters and digits. The sample and its source are in
 [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the tracking page (查询轨迹) on www.yjs-china.com, and the help link its contact page, over
+plain HTTP as the site's HTTPS certificate is self-signed.
 
 ## Testing
 

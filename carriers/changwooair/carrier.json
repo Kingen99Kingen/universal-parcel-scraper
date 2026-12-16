@@ -31,6 +31,8 @@
     "history"
   ],
   "portal": {
+    "searchUrl": "http://www.changwooair.com/Home/Tracking",
+    "helpUrl": "http://www.changwooair.com/Home/%E8%81%94%E7%B3%BB%E6%88%91%E4%BB%AC",
     "shows": [
       "status",
       "history"

@@ -7376,6 +7376,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.8europe.com/",
+    "helpUrl": "http://www.8europe.com/service118.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -7885,6 +7887,7 @@
       "adapter": "aae",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://cn.aaeweb.com/searchwaybill",
     "linkRules": [
       {
         "domains": [
@@ -8160,6 +8163,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://abe.oms.goto56.com/guest-track?companyId=1895399876775129089",
+    "helpUrl": "http://www.abeexp.com/page159",
     "linkRules": [],
     "detectionRules": []
   },
@@ -13929,6 +13934,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.anlexpress.cn/postdh.php",
+    "helpUrl": "http://www.anlexpress.cn/article.php?id=70",
     "linkRules": [],
     "detectionRules": []
   },
@@ -15437,6 +15444,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.aqrum.com/contact.asp",
     "linkRules": [],
     "detectionRules": []
   },
@@ -17291,6 +17299,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.aus-express.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -19323,6 +19332,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.bcytexp.com/",
+    "helpUrl": "http://www.bcytexp.com/contact/contact.aspx",
     "linkRules": [],
     "detectionRules": []
   },
@@ -21494,6 +21505,8 @@
       "adapter": "bjytsywl",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.bjytsywl.com/",
+    "helpUrl": "http://www.bjytsywl.com/lianxi.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -22724,6 +22737,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.bnexp.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -23330,6 +23344,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.boxinexpress.com:82/",
     "helpUrl": "http://www.boxinexpress.com:82/lxwm.html",
     "linkRules": [],
     "detectionRules": []
@@ -25488,6 +25503,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.lynrex56.com/index2.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -27757,6 +27773,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.chcn56.com/",
     "helpUrl": "http://www.chcn56.com/Index.asp?Col5/",
     "linkRules": [],
     "detectionRules": []
@@ -27873,6 +27890,8 @@
       "adapter": "changwooair",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.changwooair.com/Home/Tracking",
+    "helpUrl": "http://www.changwooair.com/Home/%E8%81%94%E7%B3%BB%E6%88%91%E4%BB%AC",
     "linkRules": [
       {
         "domains": [
@@ -28819,6 +28838,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://1.12.49.84:20000/outtrack?companyId=40",
+    "helpUrl": "http://www.chhto.com/p-contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -29186,6 +29207,8 @@
       "adapter": "chinaqingguan",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.chinaqingguan.com/cha/index.php?m=Index&a=search",
+    "helpUrl": "http://www.chinaqingguan.com/backstage/portal.php?mod=list&catid=6",
     "linkRules": [],
     "detectionRules": []
   },
@@ -30068,6 +30091,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://circlelogisticsca.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31119,6 +31143,8 @@
       "adapter": "cloudlogistics365",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://z.cloudlogistics365.com/",
+    "helpUrl": "http://z.cloudlogistics365.com/project/About/office_about",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31322,6 +31348,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.china-56.cn/col.jsp?id=124",
+    "helpUrl": "http://www.china-56.cn/col.jsp?id=102",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31472,6 +31500,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.cntoin.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -34237,6 +34266,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.kstexp.cn/track.html",
     "helpUrl": "http://www.kstexp.cn/aboutus/contact",
     "linkRules": [],
     "detectionRules": []
@@ -35203,6 +35233,8 @@
       "adapter": "cyxfx",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.cyxfx.com/track-html/",
+    "helpUrl": "http://www.cyxfx.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -37973,6 +38005,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.dgrcex.com/track.php",
+    "helpUrl": "http://www.dgrcex.com/aboutus.php?id=6",
     "linkRules": [],
     "detectionRules": []
   },
@@ -38851,6 +38885,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.rcostp.com/postdh.php",
+    "helpUrl": "http://www.rcostp.com/news/317.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -39323,6 +39359,8 @@
       "adapter": "disu-logistics",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.d-exp.cn/",
+    "helpUrl": "http://www.d-exp.cn/Home/Contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -42205,6 +42243,8 @@
       "adapter": "dragonfe",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.dragonfe.com/",
+    "helpUrl": "http://www.dragonfe.com/index.php/Home/Index/article/id/7",
     "linkRules": [
       {
         "domains": [
@@ -42816,6 +42856,7 @@
       "adapter": "dyb-express",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.dybservice.com/order/track",
     "linkRules": [],
     "detectionRules": []
   },
@@ -43331,6 +43372,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.eagledhl.com/?about_15/",
+    "helpUrl": "http://www.eagledhl.com/?about_4/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -44629,6 +44672,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.edlexp.com/track",
     "helpUrl": "http://www.edlexp.com/contact",
     "linkRules": [],
     "detectionRules": []
@@ -45802,6 +45846,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.empsexpress.com/IrobotBox/TrackingNoSerach/",
     "helpUrl": "http://www.empsexpress.com/contactus.html",
     "linkRules": [],
     "detectionRules": []
@@ -49010,6 +49055,7 @@
       "recognitionPattern": "^E2G\\d{9}US$",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.hainaexpress.com/track",
     "linkRules": [
       {
         "domains": [
@@ -49676,6 +49722,7 @@
       "adapter": "fandaguoji",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://43.247.68.241:8028/queryEn.aspx",
     "linkRules": [],
     "detectionRules": []
   },
@@ -50964,6 +51011,8 @@
       "mode": "automatic",
       "adapter": "feibao-logistics"
     },
+    "trackingSearchUrl": "http://www.fb56.com/GoodsTrace?funcid=14&companyid=1",
+    "helpUrl": "http://www.fb56.com/SingleContent/indexNew?companyid=1&funcid=51",
     "linkRules": [],
     "detectionRules": []
   },
@@ -54731,6 +54780,7 @@
       "adapter": "fuliyuan",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://se.keppon.cn:8057/OnlineTrack.aspx?cid=6212",
     "linkRules": [],
     "detectionRules": []
   },
@@ -54908,6 +54958,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.fuyicargo.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -56120,6 +56171,8 @@
       "adapter": "gdkl",
       "localClocks": true
     },
+    "canaryUrl": "https://www.gdkuailong.com/",
+    "helpUrl": "https://www.gdkuailong.com/p-contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -56158,6 +56211,7 @@
       "adapter": "gdqwwl",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://wx.gdqwwl.com:8080/XBM_RootDir/TPL_Base/FORM_99_5.bsp",
     "linkRules": [],
     "detectionRules": []
   },
@@ -57598,6 +57652,8 @@
       "recognitionPattern": "^TK\\d{12}$",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.global-99.com/article-56-view.html",
+    "helpUrl": "http://www.global-99.com/article-36-view.html",
     "linkRules": [],
     "detectionRules": [
       {
@@ -61064,6 +61120,7 @@
       "adapter": "gyjjwl",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://se.keppon.cn:8057/OnlineTrack.aspx?cid=7103",
     "linkRules": [],
     "detectionRules": []
   },
@@ -62820,6 +62877,7 @@
       "adapter": "hd-express",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.hdc-express.com/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -63147,6 +63205,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.hnfywl.com/extend/html/bill.html",
     "helpUrl": "http://www.hnfywl.com/contact.html",
     "linkRules": [],
     "detectionRules": []
@@ -64064,6 +64123,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.hhyexpress.com/h-col-102.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -65424,6 +65484,8 @@
       "adapter": "hongshu-express",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://hexpress.ca/",
+    "helpUrl": "http://hexpress.ca/Contact/Index",
     "linkRules": [],
     "detectionRules": []
   },
@@ -66163,6 +66225,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.hotsin-cargo.com/Contact/index.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -67140,6 +67203,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.huaheint.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -67227,6 +67291,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.hualiangang.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -67991,6 +68056,7 @@
       "adapter": "huaxintai",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://se.keppon.cn:8057/OnlineTrack.aspx?cid=3356",
     "linkRules": [],
     "detectionRules": []
   },
@@ -70299,6 +70365,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.imlb2c.com/",
+    "helpUrl": "http://www.imlb2c.com/contact_us.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -70386,6 +70454,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.imxlogis.com/",
+    "helpUrl": "http://www.imxlogis.com/?k=5a3ae4b1-d65f-4545-abb9-cc5fa668a72c",
     "linkRules": [],
     "detectionRules": []
   },
@@ -73934,6 +74004,7 @@
       "recognitionPattern": "^YCJ\\d{7}HK$",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.jdxexpress.com/select.html",
     "linkRules": [],
     "detectionRules": [
       {
@@ -75018,6 +75089,7 @@
       "adapter": "jiajisong",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://se.keppon.cn:8056/OnlineTrack.aspx?cid=6022",
     "linkRules": [],
     "detectionRules": []
   },
@@ -75865,6 +75937,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.jiehao56.com/",
     "helpUrl": "http://www.jiehao56.com/contact.aspx",
     "linkRules": [],
     "detectionRules": []
@@ -76436,6 +76509,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.jingleexpressx.com/",
+    "helpUrl": "http://www.jingleexpressx.com/#/contact-way",
     "linkRules": [],
     "detectionRules": []
   },
@@ -76880,6 +76955,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.jinexpress.cn/",
     "helpUrl": "http://www.jinexpress.cn/contact.html",
     "linkRules": [],
     "detectionRules": []
@@ -77815,6 +77891,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.jjwex.com/",
     "helpUrl": "http://www.jjwex.com/contact",
     "linkRules": [],
     "detectionRules": []
@@ -81895,6 +81972,8 @@
       "adapter": "ks2home",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.ks2home.de/express/query/",
+    "helpUrl": "http://www.ks2home.de/page/contact/",
     "linkRules": [
       {
         "domains": [
@@ -82072,6 +82151,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://120.79.69.85/guest-track?companyId=1509095506715103233",
     "helpUrl": "http://www.klv56.com/index.php?catid=13",
     "linkRules": [],
     "detectionRules": []
@@ -84655,6 +84735,8 @@
       "adapter": "leda-express",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.leda-express.com/queryexpress.html",
+    "helpUrl": "http://www.leda-express.com/5-c-contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -84765,6 +84847,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.jztx-global.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -85321,6 +85404,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.leyikj.com/Content/2033493.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -87376,6 +87460,8 @@
       "mode": "automatic",
       "adapter": "ljs"
     },
+    "trackingSearchUrl": "http://115.29.184.71:8082/trackIndex.htm",
+    "helpUrl": "http://www.bt-exp.com/cgi-bin/GInfo.dll?DispInfo&w=ljs56&nid=6",
     "linkRules": [],
     "detectionRules": []
   },
@@ -87867,6 +87953,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.logisters.com/",
+    "helpUrl": "http://www.logisters.com/kontak",
     "linkRules": [],
     "detectionRules": []
   },
@@ -88448,6 +88536,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://lygj688.chishiyuming.top/",
+    "helpUrl": "http://lygj688.chishiyuming.top/?list_4/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -88854,6 +88944,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.ltsj56.com/lianxiwomen.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -90325,6 +90416,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.mahangguoji.com/",
     "helpUrl": "http://www.mahangguoji.com/Contact/contact.html",
     "linkRules": [],
     "detectionRules": []
@@ -90641,6 +90733,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://mailiancn.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -92793,6 +92886,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://client.mctransexpress.com/web/exstate.html",
+    "helpUrl": "http://www1.mctransexpress.cn/web/about_contants.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -94781,6 +94876,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "https://tracking.haiouoms.com/mingrui/",
+    "helpUrl": "http://www.szmr56.cn/szmr56/bk_25258526.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -96756,6 +96853,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://user.mx-56.com/",
+    "helpUrl": "http://www.mx-56.com/h-col-102.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -98414,6 +98513,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://niceexpress.net/main.htm",
+    "helpUrl": "http://niceexpress.net/gedi.htm",
     "linkRules": [],
     "detectionRules": []
   },
@@ -100577,6 +100678,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.omniehub.com/track_and_price.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -101087,6 +101189,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.onixcargo.com/index.php?m=home&c=Lists&a=index&tid=6",
     "linkRules": [],
     "detectionRules": []
   },
@@ -103128,6 +103231,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.palexpress.com.hk/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -103164,6 +103268,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://palaupost.pw/contact.aspx",
     "linkRules": [],
     "detectionRules": []
   },
@@ -105806,6 +105911,8 @@
       "adapter": "pengyuntong",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.pyt88888.com/default.aspx",
+    "helpUrl": "http://www.pyt88888.com/contact.aspx",
     "linkRules": [],
     "detectionRules": []
   },
@@ -115366,6 +115473,8 @@
       "adapter": "rongding",
       "recognitionRank": 93
     },
+    "trackingSearchUrl": "http://xygyl.rtb56.com/track_query.aspx",
+    "helpUrl": "http://rundingsupply.com/Contact.aspx?ClassID=23",
     "linkRules": [],
     "detectionRules": [
       {
@@ -116366,6 +116475,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://rjexpress.cn/logisticsQuery",
+    "helpUrl": "http://rjexpress.cn/aboutus/contactus",
     "linkRules": [],
     "detectionRules": []
   },
@@ -116435,6 +116546,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.richlinkcn.com/index/tracking?id=5",
+    "helpUrl": "http://www.richlinkcn.com/index/contact?id=3",
     "linkRules": [],
     "detectionRules": []
   },
@@ -121395,6 +121508,7 @@
       "adapter": "shengtongscm",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://stilexpress.com.cn/track/index.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -121419,6 +121533,8 @@
       "recognitionRank": 94,
       "localClocks": true
     },
+    "trackingSearchUrl": "http://106.55.154.6:8082/trackIndex.htm",
+    "helpUrl": "https://shengtu56.com/index/contact.html",
     "linkRules": [],
     "detectionRules": [
       {
@@ -121660,6 +121776,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.szbl56.com/index.php?catid=13",
     "linkRules": [],
     "detectionRules": []
   },
@@ -126021,6 +126138,8 @@
       "recognitionPattern": "^LP\\d{8}$",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://track.smurfsexpress.com/freight/",
+    "helpUrl": "http://www.smurfsexpress.com/contact-us.html",
     "linkRules": [],
     "detectionRules": [
       {
@@ -126813,6 +126932,8 @@
       "adapter": "spc-worldwide-express",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.spcworldwidexp.com/tracking.aspx",
+    "helpUrl": "http://www.spcworldwidexp.com/contact.aspx",
     "linkRules": [
       {
         "domains": [
@@ -127124,6 +127245,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "https://sdg-sc.itdida.com/query.xhtml",
+    "helpUrl": "http://www.sdg-sc.com/lxwm",
     "linkRules": [],
     "detectionRules": []
   },
@@ -127597,6 +127720,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.sprintpack.com.cn/customerservice.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -128613,6 +128737,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.starglobal.com.cn/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -129038,6 +129163,8 @@
       "adapter": "stonewzealand",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.stonewzealand.com/",
+    "helpUrl": "http://www.stonewzealand.com/newsto/158/d.htm",
     "linkRules": [],
     "detectionRules": []
   },
@@ -129223,6 +129350,8 @@
       "adapter": "stwles",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.stwles.com/",
+    "helpUrl": "http://www.stwles.com/lxwm",
     "linkRules": [],
     "detectionRules": []
   },
@@ -129244,6 +129373,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "https://suchen.nextsls.com/tracking/app#/tracking",
+    "helpUrl": "http://www.isc-group.com.cn/contact_us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -130602,6 +130733,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://ets.feizhou56.cn/",
+    "helpUrl": "http://www.etongs.cn/Index/about.html?type=2",
     "linkRules": [],
     "detectionRules": []
   },
@@ -131122,6 +131255,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.sxg-express.com/",
+    "helpUrl": "http://www.sxg-express.com/WebSite/Contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -131538,6 +131673,7 @@
       "adapter": "szst",
       "recognitionRank": 97
     },
+    "trackingSearchUrl": "http://111.230.100.99:8082/trackIndex.htm",
     "linkRules": [],
     "detectionRules": [
       {
@@ -131790,6 +131926,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.tclcline.com.cn/Contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -131854,6 +131991,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.gztaishi.com/products.aspx?nid=3&typeid=12",
+    "helpUrl": "http://www.gztaishi.com/contactus.aspx?nid=1&typeid=163",
     "linkRules": [],
     "detectionRules": []
   },
@@ -132117,6 +132256,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.tggjth.com/h-col-102.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -132936,6 +133076,7 @@
       "adapter": "tcxfx",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.tcxfx.cn/feixia/html/seach/index.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -140508,6 +140649,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.tie-xin.com.tw/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -141285,6 +141427,7 @@
       "adapter": "unicon-express-us",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.lianhesudi.com/",
     "linkRules": [
       {
         "domains": [
@@ -142322,6 +142465,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://flowlinkusa7ex.changyunda.cn/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -144444,6 +144588,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.vlcargo.in/tracking.aspx",
+    "helpUrl": "http://www.vlcargo.in/contact.aspx",
     "linkRules": [],
     "detectionRules": []
   },
@@ -145521,6 +145667,8 @@
       "adapter": "wanjia-logistics",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.manco-logistics.com/h-col-122.html",
+    "helpUrl": "http://www.manco-logistics.com/h-col-102.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -145752,6 +145900,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "https://cod.wy-spd.com/tracking.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -145840,6 +145989,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.wyt-express.com/postdh.php",
     "linkRules": [],
     "detectionRules": []
   },
@@ -146124,6 +146274,8 @@
       "localClocks": true,
       "dateOnlyScans": true
     },
+    "trackingSearchUrl": "http://www.wcsdistribution.com/cgi-bin/wbprotrk",
+    "helpUrl": "http://www.wcsdistribution.com/contact.htm",
     "linkRules": [
       {
         "domains": [
@@ -147938,6 +148090,8 @@
       "adapter": "woori-taekbae",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.honamlogis.co.kr/page/?pid=tracking_number",
+    "helpUrl": "http://www.honamlogis.co.kr/page/?pid=contactus",
     "linkRules": [],
     "detectionRules": []
   },
@@ -149062,6 +149216,8 @@
       "adapter": "xhongda56",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.xhongda56.com/",
+    "helpUrl": "http://www.xhongda56.com/cgi-bin/GInfo.dll?DispInfo&w=auexp&nid=21",
     "linkRules": [],
     "detectionRules": []
   },
@@ -149106,6 +149262,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.elxiangbei.com/",
     "helpUrl": "http://www.elxiangbei.com/contactus.html",
     "linkRules": [],
     "detectionRules": []
@@ -149348,6 +149505,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.xzx2021-express.com.cn/?contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -149504,6 +149662,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://xichen-888.com/trackCn.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -149524,6 +149683,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://xieda56.com/zh/",
     "helpUrl": "http://xieda56.com/zh/index.php?option=com_content&view=frontpage&tmpl=index-col&Itemid=12",
     "linkRules": [],
     "detectionRules": []
@@ -150210,6 +150370,7 @@
       "adapter": "xingyou",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://xygyl.rtb56.com/track_query.aspx",
     "linkRules": [],
     "detectionRules": []
   },
@@ -150476,6 +150637,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.sz-xkp.com/DsDefault/DsDefault.aspx",
+    "helpUrl": "http://www.sz-xkp.com/Company/CompanyWe.aspx?CompanyTypeId=1&Id=313",
     "linkRules": [],
     "detectionRules": []
   },
@@ -151731,6 +151894,8 @@
       "adapter": "xsb56",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.xsb56.cn/Tracking.shtml",
+    "helpUrl": "http://www.xsb56.cn/Preview_332.shtml",
     "linkRules": [
       {
         "domains": [
@@ -151866,6 +152031,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.xuansiexpress.com/",
+    "helpUrl": "http://www.xuansiexpress.com/Contact%20Us.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -152155,6 +152322,8 @@
       "adapter": "xydwl",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.xydwl.cn/search.html",
+    "helpUrl": "http://www.xydwl.cn/service14.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -152314,6 +152483,7 @@
       "adapter": "yadex",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://yadex.com.cn:9000/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -152745,6 +152915,7 @@
       "adapter": "yaoqi-logistics",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.yaoqi56.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -153605,6 +153776,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.ydcn666.com/h-col-107.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -153961,6 +154133,8 @@
       "adapter": "yijiangky",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.yijiangky.com/",
+    "helpUrl": "http://www.yijiangky.com/m_list.aspx?_action=one&pID=8&mID=8",
     "linkRules": [],
     "detectionRules": []
   },
@@ -154639,6 +154813,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "https://cn.yngl56.net/",
+    "helpUrl": "http://www.yngl56.com/col.jsp?id=102",
     "linkRules": [],
     "detectionRules": []
   },
@@ -155315,6 +155491,8 @@
       "adapter": "yjs-china",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.yjs-china.com/Home/QueryOrder",
+    "helpUrl": "http://www.yjs-china.com/contact.html",
     "linkRules": [],
     "detectionRules": [
       {
@@ -155391,6 +155569,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.easylink56.cn/track.php",
     "linkRules": [],
     "detectionRules": []
   },
@@ -155796,6 +155975,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.youdaguoji.com/index.php?g=home&m=page&a=index&id=6",
     "linkRules": [],
     "detectionRules": []
   },
@@ -156113,6 +156293,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.ytgj188cn.com/col.jsp?id=114",
     "linkRules": [],
     "detectionRules": []
   },
@@ -156854,6 +157035,7 @@
       "adapter": "yuansuhy",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://yuansuhy.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -157916,6 +158098,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.ytdtexp.com/",
+    "helpUrl": "http://www.ytdtexp.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -158287,6 +158471,8 @@
       "adapter": "yuxin-logistics",
       "localClocks": true
     },
+    "trackingSearchUrl": "http://www.yx56.cn/ix/m/orderQuery.html",
+    "helpUrl": "http://www.yx56.cn/ix/list-6aa2c196b3f4401c921f809a3c0b0f56.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -158999,6 +159185,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.zjgjhd.com/h-col-107.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -159244,6 +159431,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://zygyl.gw.goto56.com/",
+    "helpUrl": "http://zygyl.gw.goto56.com/Contact/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -159545,6 +159734,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.szzmexp.com/list/9",
     "linkRules": [],
     "detectionRules": []
   },
@@ -159781,6 +159971,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://47.115.23.24:5001/#/tracking",
+    "helpUrl": "http://www.zygj828.com/index.php?c=category&id=8",
     "linkRules": [],
     "detectionRules": []
   },
@@ -160075,6 +160267,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.zwgji.com/",
     "helpUrl": "http://www.zwgji.com/?contact/",
     "linkRules": [],
     "detectionRules": []
@@ -160140,6 +160333,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.zhizunda.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -160667,6 +160861,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.gdzoc.net/col.jsp?id=102",
     "linkRules": [],
     "detectionRules": []
   },
@@ -160897,6 +161092,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "helpUrl": "http://www.ztjyun.com/WebSite/Contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -161080,6 +161276,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.zydgj.cn/",
+    "helpUrl": "http://www.zydgj.cn/?contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -162327,6 +162525,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
+    "trackingSearchUrl": "http://www.zlantshipping.com/",
+    "helpUrl": "http://www.zlantshipping.com/h-col-107.html",
     "linkRules": [],
     "detectionRules": []
   },

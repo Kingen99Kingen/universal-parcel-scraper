@@ -288,7 +288,6 @@ export const plainHttpFrontDoors = {
   'gaodeng-jienuo': 'its tracker is an rtb56 tenant on 115.29.164.126:6045, served over plain HTTP only',
   gaohangda: 'its tracker is a Hualei tenant on 120.24.208.92:8082, served over plain HTTP only',
   'gaoxiang-logistics': 'its tracker is a Hualei tenant on 121.32.135.93:8082, served over plain HTTP only',
-  gdkl: 'www.gdkuailong.com serves its waybill query over plain HTTP and resets HTTPS connections',
   glex: 'its tracker is a Kingtrans tenant on 42.193.136.205:8080, served over plain HTTP only',
   'gpl-logistics': 'its tracker is an rtb56 tenant on qcdl.rtb56.com, served over plain HTTP only',
   gti: 'its tracker is a Hualei tenant on gti568.com:8082, served over plain HTTP only',

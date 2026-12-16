@@ -40,6 +40,11 @@ Goodyear, Arizona. Its site is wcsdistribution.com.
   ask WCS Distribution. A PRO number reaches the adapter when it is filed under the carrier or opened
   from a link to the trace.
 
+## Links
+
+The search link is the PRO trace on www.wcsdistribution.com, and the help link its contact page, over
+plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Set `WCS_DISTRIBUTION_TRACKING_NUMBER` (and `WCS_DISTRIBUTION_UNKNOWN_NUMBER` for the not-found answer) outside the

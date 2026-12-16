@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its search page links its tenant of the goto56 ITS tracker and 17TRACK, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the home page on www.jinexpress.cn, which holds the tracking box, and the help link its contact page, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

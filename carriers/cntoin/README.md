@@ -12,6 +12,10 @@ Its lookup asks for an AWB number, and no public page shows one, so there is no 
 
 Its AWB box posts to its own tracker, and no public reply has been seen.
 
+## Links
+
+The search link is the home page of www.cntoin.com, which holds its AWB box, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.omniehub.com/track_and_price.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

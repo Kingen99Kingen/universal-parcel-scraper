@@ -24,6 +24,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.anlexpress.cn/postdh.php",
+    "helpUrl": "http://www.anlexpress.cn/article.php?id=70",
     "shows": [],
     "scraped": [],
     "discarded": [],

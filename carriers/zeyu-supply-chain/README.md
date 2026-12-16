@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking runs on the goto56 ITS OMS tenant zygyl.oms.goto56.com, whose queryTrack answers code 500 此单尚未生成轨迹 for unknown and unscanned numbers alike, and no public page shows one of its numbers.
 
+## Links
+
+The search link is the tracking box on the home page of zygyl.gw.goto56.com, the company's goto56 site, and the help link its contact page, over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

@@ -27,6 +27,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "https://sdg-sc.itdida.com/query.xhtml",
+    "helpUrl": "http://www.sdg-sc.com/lxwm",
     "shows": [],
     "scraped": [],
     "discarded": [],

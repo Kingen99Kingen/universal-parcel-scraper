@@ -37,6 +37,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.jdxexpress.com/select.html",
     "shows": [
       "status",
       "history",

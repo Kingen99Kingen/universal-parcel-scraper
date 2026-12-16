@@ -19,7 +19,7 @@ waybills on the shared online tracking page of Keppon's TMS (科邦在线查询�
 ## Notes
 
 - The site links the page by an IP address that no longer answers; the platform's host serves the same page on
-  the same port. It is plain HTTP only, so the catalog gives no tracking link or canary.
+  the same port. It is plain HTTP only, so the catalog gives it no canary.
 - Rows are oldest first on the page and dated on China's clock with `carrier` as the basis, each keeping its wall
   clock. A row that starts with a city in brackets has it as its location.
 - The last row names the signer, which the reader drops, as it does drivers, plates and phones.
@@ -33,6 +33,11 @@ waybills on the shared online tracking page of Keppon's TMS (科邦在线查询�
 
 The one public sample is JJS and seven digits, too little for a detection rule, so the adapter answers explicit
 selection and declares no recognition. The sample and its source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the firm's page on Keppon's tracking platform, under its tenant id, over plain HTTP as the
+platform serves no HTTPS.
 
 ## Testing
 

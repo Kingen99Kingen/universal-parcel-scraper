@@ -30,6 +30,8 @@
     "provider_code"
   ],
   "portal": {
+    "searchUrl": "http://www.spcworldwidexp.com/tracking.aspx",
+    "helpUrl": "http://www.spcworldwidexp.com/contact.aspx",
     "shows": [
       "status",
       "history",

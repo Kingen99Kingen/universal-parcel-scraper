@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://mailiancn.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -30,6 +30,8 @@
     "location"
   ],
   "portal": {
+    "helpUrl": "https://www.gdkuailong.com/p-contact.html",
+    "canaryUrl": "https://www.gdkuailong.com/",
     "shows": [
       "status",
       "history",

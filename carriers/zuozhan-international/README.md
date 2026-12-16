@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its waybill search is the Fai (凡科) site builder's custom-search module over uploaded rows, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the waybill search (运单查询) on the home page of www.zlantshipping.com, and the help link its contact page, over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

@@ -35,6 +35,8 @@
     "destination_country"
   ],
   "portal": {
+    "searchUrl": "http://www.dragonfe.com/",
+    "helpUrl": "http://www.dragonfe.com/index.php/Home/Index/article/id/7",
     "shows": [
       "status",
       "history",

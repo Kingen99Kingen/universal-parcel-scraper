@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site gives no public tracking page.
+No public page shows one of its numbers, so the tracking box on its site has not been traced.
+
+## Links
+
+The search link is the home page on www.hualiangang.com, which opens on its tracking box (追踪查询), over plain HTTP as the site's HTTPS fails.
 
 ## Testing
 

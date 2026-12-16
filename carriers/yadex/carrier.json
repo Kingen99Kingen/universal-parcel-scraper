@@ -31,6 +31,7 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://yadex.com.cn:9000/",
     "shows": [
       "status",
       "history",

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site looks up a bill of lading number by form postback, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the home page on www.imxlogis.com, which holds the bill of lading lookup, and the help link its directions page with the company's telephone, over plain HTTP as the site's HTTPS answers with a certificate for another name.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its search page asks a tracking service on a bare IP address, which rejects invented numbers as malformed, and no public page shows one of its numbers, so no reply with a shipment has been seen.
 
+## Links
+
+The search link is the tracking page on www.eagledhl.com, and the help link its contact page, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

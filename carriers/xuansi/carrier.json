@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.xuansiexpress.com/",
+    "helpUrl": "http://www.xuansiexpress.com/Contact%20Us.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

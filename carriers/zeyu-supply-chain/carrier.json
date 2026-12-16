@@ -24,6 +24,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://zygyl.gw.goto56.com/",
+    "helpUrl": "http://zygyl.gw.goto56.com/Contact/contact.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

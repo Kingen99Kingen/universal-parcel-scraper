@@ -46,6 +46,11 @@ explicitly. The sample and its source are in [`numbers.json`](numbers.json).
   its waybill as `delivery_tracking_number` without a `delivery_carrier`, and its rows may be left
   to the shared wording rules or unstaged.
 
+## Links
+
+The search link is the tracking page on www.leda-express.com and the help link its contact page, over
+plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 `LEDA_EXPRESS_TRACKING_NUMBER=… LEDA_EXPRESS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/leda-express`

@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.empsexpress.com/IrobotBox/TrackingNoSerach/",
     "helpUrl": "http://www.empsexpress.com/contactus.html",
     "shows": [],
     "scraped": [],

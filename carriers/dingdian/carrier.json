@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.rcostp.com/postdh.php",
+    "helpUrl": "http://www.rcostp.com/news/317.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

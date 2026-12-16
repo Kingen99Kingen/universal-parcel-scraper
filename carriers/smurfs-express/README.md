@@ -13,8 +13,7 @@ HTTP recognition uses the same lookup, for numbers in the waybill layout the sam
 
 ## Notes
 
-- The tracker is plain HTTP: its HTTPS certificate has expired, and the catalog lists it among the plain-HTTP front
-  doors, so it has no canary URL or portal link.
+- The tracker is plain HTTP: its HTTPS certificate has expired.
 - `data.returnDatas` holds one answer, bound to the number by `trackNumber`. A known number has its record in
   `track` and its scans in `items`, newest first. The tracker answers an unknown number with `statusCode` error and
   "单号系统中不存在" (not in the system); only that message is not found. `ok: false` means the page could not reach
@@ -33,6 +32,11 @@ HTTP recognition uses the same lookup, for numbers in the waybill layout the sam
 - One waybill layout is known, from one sample: `LP` and eight digits. Detection offers Smurf's Express for it at
   low confidence, beside GLS Italy and TNT Italy.
 - The tracker's scans are in Chinese only.
+
+## Links
+
+The search link is the freight and tracking query page on track.smurfsexpress.com, and the help link the contact
+page on www.smurfsexpress.com, both over plain HTTP as neither host has valid HTTPS.
 
 ## Testing
 

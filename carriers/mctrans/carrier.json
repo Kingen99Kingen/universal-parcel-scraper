@@ -22,6 +22,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://client.mctransexpress.com/web/exstate.html",
+    "helpUrl": "http://www1.mctransexpress.cn/web/about_contants.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

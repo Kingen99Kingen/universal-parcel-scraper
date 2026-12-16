@@ -30,6 +30,8 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://www.pyt88888.com/default.aspx",
+    "helpUrl": "http://www.pyt88888.com/contact.aspx",
     "shows": [
       "status",
       "history",

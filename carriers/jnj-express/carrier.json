@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.jjwex.com/",
     "helpUrl": "http://www.jjwex.com/contact",
     "shows": [],
     "scraped": [],

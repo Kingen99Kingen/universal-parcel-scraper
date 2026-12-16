@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site links a logistics query page, `/track_and_price.html`, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the logistics query page (物流自助查询) on www.omniehub.com, over plain HTTP as the site has no valid HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

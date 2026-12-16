@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site gives no public tracking page; an ITDIDA tenant named `sdg-sc` answers a clean not-found but nothing on its site links it, and no public page shows one of its numbers.
+Its site's 貨物追蹤 menu opens an ITDIDA tenant named `sdg-sc`, which answers a clean not-found, but no public page shows one of its numbers.
+
+## Links
+
+The search link is the ITDIDA tracker its site's 貨物追蹤 menu opens, and the help link the contact page (聯系我們) on www.sdg-sc.com, over plain HTTP as that site serves no HTTPS.
 
 ## Testing
 

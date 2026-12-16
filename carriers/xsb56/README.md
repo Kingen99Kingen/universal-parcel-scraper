@@ -35,6 +35,11 @@ The public example is eight digits, a shape many carriers share, so there is no 
 recognition: a lookup asks Xinshengbang only when the user picks it. A pasted tracking page link names the
 number.
 
+## Links
+
+The search link is the tracking page on www.xsb56.cn, and the help link its contact page, over plain HTTP
+as the site serves no HTTPS.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/xsb56` reads the public sample, or `XSB56_TRACKING_NUMBER`.

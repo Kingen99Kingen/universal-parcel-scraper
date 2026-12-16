@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking box opens its NextSLS tracking page, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the home page of www.fuyicargo.com, whose tracking box (查询与追踪) opens its NextSLS tracking page, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

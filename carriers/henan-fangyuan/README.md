@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its waybill query relays the number through `/get.php` to a backend that times out.
 
+## Links
+
+The search link is the waybill lookup (运单查询) on www.hnfywl.com and the help link its contact page, over plain HTTP as the site's HTTPS fails.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

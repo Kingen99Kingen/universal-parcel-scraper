@@ -32,6 +32,8 @@
     "provider_code"
   ],
   "portal": {
+    "searchUrl": "http://www.fb56.com/GoodsTrace?funcid=14&companyid=1",
+    "helpUrl": "http://www.fb56.com/SingleContent/indexNew?companyid=1&funcid=51",
     "shows": [
       "status",
       "history",

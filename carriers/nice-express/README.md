@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its waybill search answers `GET http://www.niceexpress.net/billStatusSearch.do?code=<number>` over plain HTTP, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the express tracking box (快件跟踪) on niceexpress.net, and the help link its contact page, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

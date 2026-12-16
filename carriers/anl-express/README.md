@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker posts the number to `postdh.php`, but no public page shows one of its numbers, so no found reply has been seen.
 
+## Links
+
+The search link is the tracking page (快件跟踪查询) on www.anlexpress.cn, and the help link its contact page (联系方式), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

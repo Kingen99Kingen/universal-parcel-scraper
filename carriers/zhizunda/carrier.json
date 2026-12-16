@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.zhizunda.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

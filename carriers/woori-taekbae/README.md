@@ -56,8 +56,8 @@ detection rule: the carrier is chosen by hand. The samples and their sources are
 
 ## Links
 
-The catalog gives no tracking link or search page: the site's HTTPS certificate is invalid, so
-an HTTPS link would open a certificate warning, and the catalog links only HTTPS pages.
+The search link is the tracking page on www.honamlogis.co.kr, and the help link its contact page,
+over plain HTTP as the site's HTTPS certificate is invalid.
 
 ## Testing
 

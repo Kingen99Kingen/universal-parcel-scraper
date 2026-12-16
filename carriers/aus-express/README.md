@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking page answers, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the home page of www.aus-express.com, whose parcel box (包裹查詢) opens its tracking page, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

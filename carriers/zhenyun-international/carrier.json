@@ -25,6 +25,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://47.115.23.24:5001/#/tracking",
+    "helpUrl": "http://www.zygj828.com/index.php?c=category&id=8",
     "shows": [],
     "scraped": [],
     "discarded": [],

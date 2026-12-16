@@ -12,6 +12,10 @@ TrackShip's Xuansi page gives one example number, but no page states their layou
 
 Its guest tracker on a goto56 ITS system answers every number, the public example included, with 此单尚未生成轨迹 (no track yet), so no shipment reply has been seen.
 
+## Links
+
+The search link is the home page of www.xuansiexpress.com, whose 轨迹查询 tab holds the goto56 guest tracker, and the help link its contact page, over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

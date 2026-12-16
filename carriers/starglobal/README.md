@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 No public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The help link is the contact page (联系我们) on www.starglobal.com.cn, over plain HTTP as the site has no valid HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

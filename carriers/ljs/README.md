@@ -41,8 +41,8 @@ tracker. The tracker also finds a record by Sagawa's number.
 
 ## Links
 
-The site and the tracker are plain HTTP only, so the catalog links no page of them. The canary
-takes HTTPS only, so it checks 17TRACK.
+The search link is the tracker on LJS's Hualei tenant, which the site's tracking box posts to, and
+the help link the contact page on www.bt-exp.com, both over plain HTTP as neither serves HTTPS.
 
 ## Testing
 

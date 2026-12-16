@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.hualiangang.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

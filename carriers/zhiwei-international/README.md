@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site gives no public tracking page.
+Its home page's tracking box links to its tracker on a Yuteng (宇腾) system at szzwoms.yutengsoft.cc, but no public page shows one of its numbers, so no reply has been seen.
+
+## Links
+
+The search link is the tracking box on the home page of www.zwgji.com, and the help link its contact page, over plain HTTP as the site has no working HTTPS.
 
 ## Testing
 

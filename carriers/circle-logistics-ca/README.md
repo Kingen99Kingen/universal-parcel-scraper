@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker posts the number to an API on a bare IP address, but no public page shows one of its numbers, so no reply with a shipment has been seen.
 
+## Links
+
+The search link is the home page of circlelogisticsca.com, which holds its tracking box, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

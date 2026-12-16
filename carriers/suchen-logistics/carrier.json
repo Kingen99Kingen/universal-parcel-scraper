@@ -24,6 +24,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "https://suchen.nextsls.com/tracking/app#/tracking",
+    "helpUrl": "http://www.isc-group.com.cn/contact_us",
     "shows": [],
     "scraped": [],
     "discarded": [],

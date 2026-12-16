@@ -19,8 +19,7 @@ waybill's rows, which Kuaidi100's carrier list links as the firm's tracker.
 
 ## Notes
 
-- The service and the site are served over plain HTTP (the site's certificate has expired), so the
-  catalog gives no tracking link.
+- The service and the site are served over plain HTTP; the site's certificate has expired.
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - The delivery row names the signer in brackets, which the reader drops, as it does drivers and
   phones. The rows also name the staff who keyed them, which is not read.
@@ -36,6 +35,11 @@ The waybill numbers are a counter of seven digits, which says nothing about the 
 claims them and the adapter answers explicit selection. It declares no recognition: the counter is
 dense, so a waybill under a number does not show the parcel asked about is the firm's. The samples
 and their sources are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the waybill search page on www.xydwl.cn, and the help link its contact page, over
+plain HTTP as the site's certificate has expired.
 
 ## Testing
 

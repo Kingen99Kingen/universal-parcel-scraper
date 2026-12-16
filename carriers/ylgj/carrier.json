@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.easylink56.cn/track.php",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -20,7 +20,8 @@ reply carried the recipient's address.
 ## Links
 
 Each parcel had its own page, `/parcels/<number>`, on ecom.yolka.io and before that on
-e-com.hecny.ru; the library reads both. Neither host answers, so the catalog links no page.
+e-com.hecny.ru; the library reads both. Neither host answers, so the catalog links no parcel page;
+the help link is the contact page on hecny-cis.com.
 
 ## Testing
 

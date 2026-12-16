@@ -23,6 +23,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.jingleexpressx.com/",
+    "helpUrl": "http://www.jingleexpressx.com/#/contact-way",
     "shows": [],
     "scraped": [],
     "discarded": [],

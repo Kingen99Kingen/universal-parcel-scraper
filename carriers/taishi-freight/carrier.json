@@ -23,6 +23,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.gztaishi.com/products.aspx?nid=3&typeid=12",
+    "helpUrl": "http://www.gztaishi.com/contactus.aspx?nid=1&typeid=163",
     "shows": [],
     "scraped": [],
     "discarded": [],

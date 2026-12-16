@@ -39,6 +39,11 @@ Guangzhou. Its site's waybill page (运单查询, `pg-kd.html`) looks a number u
 The test number is a bare run of seven digits, which says nothing about the firm, so no rule claims
 it and the adapter answers explicit selection. It and its source are in [`numbers.json`](numbers.json).
 
+## Links
+
+The help link is the contact page (联系我们) on www.gdkuailong.com, and the canary checks its home page.
+The site answers over HTTPS and sends plain HTTP there.
+
 ## Testing
 
 `GDKL_TRACKING_NUMBER=… GDKL_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/gdkl`

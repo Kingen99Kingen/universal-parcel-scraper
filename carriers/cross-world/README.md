@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site is an rtb56 template whose tracker tenant, zjkst.rtb56.com, answers 404 on every path.
 
+## Links
+
+The search link is the tracking page on www.kstexp.cn, and the help link its contact page (联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

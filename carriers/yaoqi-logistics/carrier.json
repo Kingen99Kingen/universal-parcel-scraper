@@ -30,6 +30,7 @@
     "provider_code"
   ],
   "portal": {
+    "searchUrl": "http://www.yaoqi56.com/",
     "shows": [
       "status",
       "history",

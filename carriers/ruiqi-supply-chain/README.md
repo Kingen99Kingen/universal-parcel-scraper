@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 No public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the logistics query page (物流查询) on www.richlinkcn.com, and the help link its contact page (联系我们), over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

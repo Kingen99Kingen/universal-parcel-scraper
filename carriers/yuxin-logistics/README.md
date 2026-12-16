@@ -24,8 +24,13 @@ whether it is signed for, and never the staff who scanned.
 
 The tracker counts every answer towards a limit on quick lookups and then answers
 "请求太快" (rate limited) for a while. Waybills are ten digits, a shape many carriers share, so
-the carrier is never detected and needs explicit selection. With no HTTPS page, no portal link
-is published and the canary checks 17TRACK.
+the carrier is never detected and needs explicit selection.
+
+## Links
+
+www.yx56.cn serves phones and desktops different pages, and its desktop waybill search answers 404
+on a phone, so the search link is the waybill search of its phone pages. The help link is its customer
+service page (联系客服), which both serve. Both are plain HTTP, as the site serves no HTTPS.
 
 ## Testing
 

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its track and trace page at track.sprintpack.com.cn asks for a login before it tracks.
 
+## Links
+
+The help link is the customer support page (客户支持) on www.sprintpack.com.cn, which gives its contacts, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

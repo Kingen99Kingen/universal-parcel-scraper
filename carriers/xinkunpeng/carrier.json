@@ -26,6 +26,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.sz-xkp.com/DsDefault/DsDefault.aspx",
+    "helpUrl": "http://www.sz-xkp.com/Company/CompanyWe.aspx?CompanyTypeId=1&Id=313",
     "shows": [],
     "scraped": [],
     "discarded": [],

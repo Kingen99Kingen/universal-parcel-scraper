@@ -29,6 +29,7 @@
     "location"
   ],
   "portal": {
+    "searchUrl": "http://se.keppon.cn:8057/OnlineTrack.aspx?cid=6212",
     "shows": [
       "status",
       "history",

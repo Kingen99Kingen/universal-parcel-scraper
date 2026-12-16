@@ -14,7 +14,7 @@ USPS deliver the parcels. Tracked through its tenant of the rtb56 tracking platf
    half of the budget, so the retry fits in the rest.
 
 - The company's site, xingyou-guoji.com, named this tenant for tracking; the domain no longer
-  serves the company, so nothing links it. The tenant answers only plain HTTP.
+  serves the company. The tenant answers only plain HTTP.
 - A number with no waybill is HTTP 200 with `"success":0` and "No query to track information",
   which is not found. Any other message is inconclusive, and a 404 or a redirect is a moved route.
 - A lookup sent right after another gets "The service is busy", which is inconclusive.
@@ -41,6 +41,11 @@ The two public waybills are XY, ten digits and PQ, one from a tracking directory
 and one from TrackShip's, which names the company XYEX. Two samples are too few to tell the series from other carriers' numbers, so no
 rule claims it and the adapter answers explicit selection. The samples and their sources are in
 [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the tenant's order tracking page on xygyl.rtb56.com, over plain HTTP as the
+tenant serves no HTTPS. There is no help link, as the company's own site is gone.
 
 ## Testing
 

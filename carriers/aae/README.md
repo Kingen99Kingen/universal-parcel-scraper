@@ -39,8 +39,8 @@ picks it.
 
 ## Links
 
-The tracker is plain HTTP, so no portal link is published; `searchwaybill?danhao=<number>` links on
-`cn.aaeweb.com` are read. The canary checks Kuaidi100's page for the firm.
+The search link is the waybill tracking page (快件追踪) on cn.aaeweb.com, over plain HTTP as the site serves
+no HTTPS. Pasted `searchwaybill?danhao=<number>` links on `cn.aaeweb.com` are read.
 
 ## Testing
 

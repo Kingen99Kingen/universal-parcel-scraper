@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.edlexp.com/track",
     "helpUrl": "http://www.edlexp.com/contact",
     "shows": [],
     "scraped": [],

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking box posts the number to an rtb56 order system at bcyt.rtb56.com behind a captcha, but no public page shows one of its numbers, so no reply has been seen.
 
+## Links
+
+The search link is the tracking box on the home page of www.bcytexp.com, and the help link its contact page (联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

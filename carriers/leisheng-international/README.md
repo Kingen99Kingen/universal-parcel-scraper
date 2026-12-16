@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site's express lookup is part of a forwarder website builder whose answer no public number has shown.
 
+## Links
+
+The search link is the home page on www.jztx-global.com, which holds the express lookup (快递查询), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

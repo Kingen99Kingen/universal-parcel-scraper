@@ -23,6 +23,11 @@ Waybills are twelve digits, a shape many Chinese carriers share, so the carrier 
 and needs explicit selection. The header's origin, destination, piece count and delivery time are
 left out; the delivery time is the signing row's clock.
 
+## Links
+
+The search link is the tracking box on the home page of www.yaoqi56.com, over plain HTTP as the site
+serves no HTTPS. Its contact link leads to a missing page, so there is no help link.
+
 ## Testing
 
 `YAOQI_LOGISTICS_TRACKING_NUMBER=… YAOQI_LOGISTICS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/yaoqi-logistics`

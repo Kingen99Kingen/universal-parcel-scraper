@@ -24,6 +24,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://rjexpress.cn/logisticsQuery",
+    "helpUrl": "http://rjexpress.cn/aboutus/contactus",
     "shows": [],
     "scraped": [],
     "discarded": [],

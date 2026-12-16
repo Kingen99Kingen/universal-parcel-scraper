@@ -48,8 +48,8 @@ digits. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
-No tracking link: the lookup answers a form post only, over plain HTTP, so the catalog links neither it nor a
-search page.
+The search link is the waybill box on the home page of www.yijiangky.com, and the help link its contact page,
+over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

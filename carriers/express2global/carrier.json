@@ -38,6 +38,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.hainaexpress.com/track",
     "shows": [
       "status",
       "history",

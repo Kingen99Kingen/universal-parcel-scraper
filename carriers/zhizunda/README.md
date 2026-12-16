@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its Hualei tracker shows the recipient's name beside each shipment, and no public page shows one of its numbers.
 
+## Links
+
+The search link is the home page of www.zhizunda.com, whose cargo tracking box (货物追踪) takes waybill numbers, over plain HTTP as the site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

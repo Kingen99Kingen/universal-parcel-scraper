@@ -29,6 +29,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://user.mx-56.com/",
+    "helpUrl": "http://www.mx-56.com/h-col-102.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

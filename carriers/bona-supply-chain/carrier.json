@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.bnexp.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

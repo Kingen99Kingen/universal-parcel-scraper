@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker posts the number to `postdh.php`, but its result area comes back empty and no public page shows one of its numbers.
 
+## Links
+
+The search link is the tracking page (快件跟踪查询) on www.rcostp.com, and the help link its contact page (联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

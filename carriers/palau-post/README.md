@@ -15,7 +15,7 @@ Its site has no tracker, and its notices say Koror arrival and acceptance scans 
 
 ## Links
 
-It has no tracker of its own, so no link names a parcel.
+It has no tracker of its own, so no link names a parcel. The help link is the contact page on palaupost.pw, over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

@@ -18,7 +18,7 @@ the platform's tracking box loads.
   not found. Only the group whose heading is the whole number asked is read; a fragment without it, or with
   anything else in the accordion, is refused. A group without rows is a number without a history yet. A reply
   that is not the fragment is a browser check or a changed route, and a non-200 reply is a moved route.
-- The catalog gives no tracking link: the fragment is plain HTTP and the platform's pages load it in a pop-up.
+- No tracking link: the platform's pages load the fragment in a pop-up, so no link opens one number.
 
 ## Notes
 
@@ -42,6 +42,11 @@ the platform's tracking box loads.
 Qunhang ships under YTO's waybill, YT and thirteen digits, which YTO's rule owns, so detection names YTO for it
 and never Qunhang (a collision in `core/detection/gaps.json`). The adapter answers explicit selection of any
 number of 6 to 30 letters and digits. The sample and its source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the home page of z.cloudlogistics365.com, which holds the shipment tracking box, and the
+help link its 关于我们 page, which gives its phone and address, over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

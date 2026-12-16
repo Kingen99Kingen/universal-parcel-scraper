@@ -21,6 +21,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.logisters.com/",
+    "helpUrl": "http://www.logisters.com/kontak",
     "shows": [],
     "scraped": [],
     "discarded": [],

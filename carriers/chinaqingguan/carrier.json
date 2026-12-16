@@ -34,6 +34,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "searchUrl": "http://www.chinaqingguan.com/cha/index.php?m=Index&a=search",
+    "helpUrl": "http://www.chinaqingguan.com/backstage/portal.php?mod=list&catid=6",
     "shows": [
       "status",
       "history",

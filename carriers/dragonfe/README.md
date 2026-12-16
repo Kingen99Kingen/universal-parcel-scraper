@@ -34,8 +34,8 @@ and no recognition: a lookup asks DF Logistics only when the user picks it.
 
 ## Links
 
-The tracker is plain HTTP, so no portal link is published, and the canary checks Kuaidi100's page for the
-firm.
+The search link is the waybill box on the home page of www.dragonfe.com, and the help link its contact page
+(联系方式), over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

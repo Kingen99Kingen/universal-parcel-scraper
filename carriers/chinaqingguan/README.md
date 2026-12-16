@@ -46,6 +46,11 @@ The public sample is thirteen bare digits, a shape many carriers' rules take, so
 Rongtong International, and the adapter answers explicit selection of any number of 12 to 30 letters and digits.
 The sample and its source are in [`numbers.json`](numbers.json).
 
+## Links
+
+The search link is the parcel query page (快件查询) on www.chinaqingguan.com, and the help link its contact
+page (联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/chinaqingguan` tracks the public sample, or the number in

@@ -23,6 +23,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.imxlogis.com/",
+    "helpUrl": "http://www.imxlogis.com/?k=5a3ae4b1-d65f-4545-abb9-cc5fa668a72c",
     "shows": [],
     "scraped": [],
     "discarded": [],

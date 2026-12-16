@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.tie-xin.com.tw/",
     "shows": [],
     "scraped": [],
     "discarded": [],

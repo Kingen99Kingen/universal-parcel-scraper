@@ -31,6 +31,8 @@
     "history"
   ],
   "portal": {
+    "searchUrl": "http://www.yjs-china.com/Home/QueryOrder",
+    "helpUrl": "http://www.yjs-china.com/contact.html",
     "shows": [
       "history"
     ],

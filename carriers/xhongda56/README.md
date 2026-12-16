@@ -14,8 +14,7 @@ Neoman GInfo system on xhongda56.com, which HGD, Ronghui and the other GInfo ten
    budget, so the retry fits in the rest.
 
 - The site's tracking form posts to the same server's `EmmisTrack` page, which renders the same record as
-  HTML. The server answers only plain HTTP, so the catalog links neither and gives Kuaidi100's page on
-  Xinhongda as its canary.
+  HTML. The server answers only plain HTTP.
 - `-102` is the answer for a number the server holds nothing under, which is not found. Any other code but
   `100` is inconclusive, and a non-200 reply is a moved route. `TRCKING_NBR` must be the whole number asked.
 
@@ -41,6 +40,11 @@ Neoman GInfo system on xhongda56.com, which HGD, Ronghui and the other GInfo ten
 The public samples are seven bare digits, a shape other carriers print, so no detection rule offers
 Xinhongda and the adapter answers explicit selection of any waybill of letters and digits. The samples and
 their sources are in [`numbers.json`](numbers.json).
+
+## Links
+
+The search link is the tracking form on the home page of www.xhongda56.com, and the help link its
+contact page (联系我们), over plain HTTP as the site serves no HTTPS.
 
 ## Testing
 

@@ -107,6 +107,7 @@ export const searchFieldReveals: Partial<Record<CarrierId, readonly string[]>> =
   castores: ['.js-tools-label', '#tab-1'], // the header's tools menu, then its Rastrear form
   eurodis: ['text="Tracking by EURODIS shipment number"'], // the collapsed tracking methods
   moovin: ['a[href*="pais=CR"]'], // the country choice; Costa Rica and Honduras share the form
+  'mx-56': ['a[href="/check_express.html"]'], // the phone home page's 物流追踪 tile opens the waybill box; desktops get it on the home page
   primewell: ['.burger'], // the menu holds the tracker's voucher box; the page shows only a picture
   'ross-express': ['button:has-text("Ross Pro Number")'], // each kind of number is a collapsed section
   'tap-cargo': ['#onetrust-accept-btn-handler', '[id$="-trigger-e-tracking"]'], // the cookie notice, then the home page's e-Tracking tab

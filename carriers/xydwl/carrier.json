@@ -28,6 +28,8 @@
     "history"
   ],
   "portal": {
+    "searchUrl": "http://www.xydwl.cn/search.html",
+    "helpUrl": "http://www.xydwl.cn/service14.html",
     "shows": [
       "status",
       "history",

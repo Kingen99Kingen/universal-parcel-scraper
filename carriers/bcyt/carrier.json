@@ -23,6 +23,8 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.bcytexp.com/",
+    "helpUrl": "http://www.bcytexp.com/contact/contact.aspx",
     "shows": [],
     "scraped": [],
     "discarded": [],

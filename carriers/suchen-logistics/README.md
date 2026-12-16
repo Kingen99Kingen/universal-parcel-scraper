@@ -10,7 +10,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site gives no public tracking page.
+Its site's 运单查询 tool opens a NextSLS tracker, but no public page shows one of its numbers, so no reply has been seen.
+
+## Links
+
+The search link is the NextSLS tracker its site's 运单查询 tool opens, and the help link the contact page (联系我们) on www.isc-group.com.cn, over plain HTTP as that site serves no HTTPS.
 
 ## Testing
 

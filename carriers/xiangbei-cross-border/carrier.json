@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "searchUrl": "http://www.elxiangbei.com/",
     "helpUrl": "http://www.elxiangbei.com/contactus.html",
     "shows": [],
     "scraped": [],

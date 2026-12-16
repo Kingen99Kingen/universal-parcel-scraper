@@ -32,6 +32,7 @@
     "destination_country"
   ],
   "portal": {
+    "searchUrl": "http://wx.gdqwwl.com:8080/XBM_RootDir/TPL_Base/FORM_99_5.bsp",
     "shows": [
       "status",
       "history",

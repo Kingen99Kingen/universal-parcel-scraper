@@ -38,6 +38,10 @@ The sample is ST and ten digits, a shape Colis Privé's and Aramex's rules take,
 Shengtong, and the adapter answers explicit selection. The sample and its source are in
 [`numbers.json`](numbers.json).
 
+## Links
+
+The search link is the tracking page on stilexpress.com.cn, over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/shengtongscm` tracks the public sample, or the number in

@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its freight query page posts the number to its client system's `GetExState` API, but no public page shows one of its numbers, so no shipment reply has been seen.
 
+## Links
+
+The search link is the freight status query (货态查询) on client.mctransexpress.com, and the help link the contact page on www1.mctransexpress.cn, both over plain HTTP as neither host serves HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

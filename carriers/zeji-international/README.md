@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracker is a Hualei tenant on 47.98.37.135:8082, which does not answer from abroad, and no public page shows one of its numbers.
 
+## Links
+
+The help link is the contact page on www.zjgjhd.com, the company's own site, over plain HTTP as that site has no working HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

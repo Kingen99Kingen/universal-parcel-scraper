@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its waybill tracking is a page on its own site, which was not tested.
 
+## Links
+
+The search link is the waybill tracking page (货物跟踪) on www.china-56.cn, and the help link its contact page (联系我们), over plain HTTP as the site serves no HTTPS.
+
 ## Testing
 
 Provider live-test inputs and commands are in the

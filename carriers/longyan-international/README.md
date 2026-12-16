@@ -12,6 +12,10 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its tracking link opens a goto56 ITS guest tracker, but no public page shows one of its numbers, and that tracker answers an unknown number as it does one not yet scanned.
 
+## Links
+
+The search link is the home page on lygj688.chishiyuming.top, which holds the tracking box, and the help link its contact page, over plain HTTP as the site's HTTPS answers with an expired certificate for another name.
+
 ## Testing
 
 Provider live-test inputs and commands are in the
