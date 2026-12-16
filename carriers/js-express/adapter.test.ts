@@ -445,6 +445,13 @@ describe('JS Express tracking adapter', () => {
       + 'delivered by the expected delivery date. As of 12:05 am on January 2, 2030, it is currently in transit to the next facility.';
     expect(jsExpressStage(onTime, 'OIT')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: onTime })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // USPS's pickup for the last mile and its departure from the acceptance office, on the way.
+    const departed = 'On the Way, Departed Post Office -> Your item has left our acceptance facility and is in transit to a sorting '
+      + 'facility on January 2, 2030 at 5:07 pm in SAMPLE TOWN, ST 00000.';
+    for (const description of ['USPS picked up item', departed]) {
+      expect(jsExpressStage(description, 'OIT'), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 
   it("reads the posts' IPS scans after their country, China Post's posting as on its way, and China Post's destination labels", () => {
