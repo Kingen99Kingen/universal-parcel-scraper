@@ -236,6 +236,26 @@ describe('Royal Mail structured response', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('reads the hand-over to a collection point as ready for pickup when the summary calls the item ready to collect on it', () => {
+    const handedOver = { eventCode: 'EVKLC', eventName: 'Delivered to your collection point', eventDateTime: '2026-01-03T10:56:35+00:00', locationName: 'Example DO' };
+    const parse = (statusCategory: string, statusDescription: string) => parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: DELIVERED_NUMBER,
+      summary: { statusCategory, statusDescription, lastEventCode: 'EVKLC', lastEventDateTime: '2026-01-03T10:56:35+00:00' },
+      events: [
+        handedOver,
+        { eventCode: 'EVGPD', eventName: '**Due to be delivered today by**', eventDateTime: '2026-01-03T09:42:28+00:00', locationName: 'Example DO' },
+      ],
+    } }, DELIVERED_NUMBER);
+    const ready = parse('', 'Your parcel is ready to collect');
+    // The scan carries the summary's stage, so no row of the summary's is needed for it.
+    expect(ready.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['EVKLC', 'ready_for_pickup', 'carrier_map'], ['EVGPD', 'out_for_delivery', 'carrier_map'],
+    ]);
+    expect(ready).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    // Under a summary that does not call it ready, the hand-over stays on the way to the branch.
+    expect(parse('In transit', 'Your item is on its way').events?.[0]).toMatchObject({ provider_code: 'EVKLC', stage: 'in_transit' });
+  });
+
   it("reads the delivery office's delivery just before the collection point's availability as transit, then the collection as the delivery", () => {
     const result = parseRoyalMailTrackingResponse({ mailPieces: {
       mailPieceId: DELIVERED_NUMBER,

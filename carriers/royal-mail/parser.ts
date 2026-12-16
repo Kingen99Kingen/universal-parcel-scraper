@@ -314,6 +314,9 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
       || events.every(event => event.time) && cleanScalar(summary.lastEventCode, 64) === newest.provider_code);
   // "Delivery attempted" also covers the item then kept for collection or redelivery, which the scan says.
   const kept = summaryStage === 'failed_attempt' && newest?.stage === 'ready_for_pickup';
+  // A summary that calls the item ready to collect on the hand-over to the collection point, before the branch's
+  // own "Available for collection", makes that hand-over the item ready for its recipient.
+  if (repeated && summaryStage === 'ready_for_pickup' && newest.provider_code === 'EVKLC') newest.stage = 'ready_for_pickup';
   // A summary filed as returned to sender whose own words name no return ("Sorry, we couldn't deliver your parcel"),
   // over the round that could not deliver, is that missed delivery: such an item went out on a round again.
   const missed = summaryStage === 'returned' && newest?.stage === 'failed_attempt' && royalMailStage(statusText) !== 'returned';
