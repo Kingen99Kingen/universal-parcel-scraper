@@ -3,13 +3,16 @@
  * context, whose own cache starts empty, so without this every lookup downloads a site's
  * scripts, styles, fonts and pictures again over the browser's metered address. A response
  * is kept as an ordinary browser cache would keep it, for the lifetime its own headers give,
- * and only one that looks the same to every page and visitor. Many sites refresh a routing
+ * and only one that looks the same to every page and visitor; it is kept for the URL and the
+ * origin that asked for it, which a reply may depend on. Routing every request turns Chrome's
+ * own cache off, so the pages of frames inside a page, such as a captcha's, are kept too: a
+ * page loads the same frame more than once. Many sites refresh a routing
  * cookie on every file they serve: such a file is kept without its cookies, and served only to
  * a context that already holds them, so a cookie's first value always comes from the site.
  */
 import type { BrowserContext, Request, Response } from 'playwright-core';
 
-/** The kinds of request a page loads as it renders, never its documents or API calls. */
+/** The kinds of request a page loads as it renders, never its own document or API calls. */
 const KINDS = new Set(['script', 'stylesheet', 'image', 'font']);
 /** A response fresh for less long is not worth keeping. */
 const SHORTEST_MS = 60_000;
@@ -40,17 +43,15 @@ function directives(header: string | undefined): Map<string, string> {
 /**
  * How long a response stays fresh by its headers, in milliseconds, or null when a browser
  * cache shared by different sites and visitors should not keep it: a status other than 200,
- * `no-store`, `no-cache` or `private`, a lifetime that depends on something but the encoding,
- * or one served to a single origin. The cookies it sets are left to `refreshedCookies`.
+ * `no-store`, `no-cache` or `private`, or a reply that depends on something but the encoding
+ * and the asking origin. The cookies it sets are left to `refreshedCookies`.
  */
 export function sharedLifetimeMs(status: number, headers: Readonly<Record<string, string>>, now: number): number | null {
   if (status !== 200) return null;
   const control = directives(headers['cache-control']);
   if (control.has('no-store') || control.has('no-cache') || control.has('private')) return null;
   const vary = (headers.vary ?? '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
-  if (vary.some(name => name !== 'accept-encoding')) return null;
-  const allowed = headers['access-control-allow-origin'];
-  if (allowed !== undefined && allowed.trim() !== '*') return null;
+  if (vary.some(name => name !== 'accept-encoding' && name !== 'origin')) return null;
   const age = Math.max(0, Number(headers.age) || 0) * 1000;
   let lifetime: number;
   if (control.has('max-age')) lifetime = Number(control.get('max-age')) * 1000;
@@ -76,8 +77,21 @@ export function refreshedCookies(responseHeaders: Readonly<Record<string, string
   return set.every(name => sent.has(name) && !BOT_COOKIES.test(name)) ? set : null;
 }
 
-const keyOf = (request: Request): string | null =>
-  request.method() === 'GET' && KINDS.has(request.resourceType()) && !request.headers().range ? request.url() : null;
+function inFrame(request: Request): boolean {
+  try {
+    return request.frame().parentFrame() !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** The URL and the origin that asked for it, for a request whose reply may be kept. */
+async function keyOf(request: Request): Promise<string | null> {
+  const kind = request.resourceType();
+  if (request.method() !== 'GET' || request.headers().range
+    || !(KINDS.has(kind) || (kind === 'document' && inFrame(request)))) return null;
+  return `${request.url()} ${await request.headerValue('origin') ?? ''}`;
+}
 
 function held(key: string, now: number): Asset | undefined {
   const asset = assets.get(key);
@@ -93,7 +107,7 @@ function held(key: string, now: number): Asset | undefined {
 }
 
 async function keep(response: Response): Promise<void> {
-  const key = keyOf(response.request());
+  const key = await keyOf(response.request());
   const now = Date.now();
   if (!key || held(key, now)) return;
   const headers = await response.allHeaders();
@@ -124,12 +138,21 @@ export async function shareAssets(context: BrowserContext): Promise<void> {
     const names = new Set((await context.cookies(url)).map(cookie => cookie.name));
     return cookies.every(name => names.has(name));
   };
-  await context.route('**/*', async (route) => {
-    const request = route.request();
-    const key = keyOf(request);
+  const kept = async (request: Request) => {
+    const key = await keyOf(request);
     const asset = key ? held(key, Date.now()) : undefined;
-    if (asset && await holds(request.url(), asset.cookies)) await route.fulfill({ status: asset.status, headers: asset.headers, body: asset.body });
-    else await route.fallback();
+    return asset && await holds(request.url(), asset.cookies) ? asset : undefined;
+  };
+  await context.route('**/*', async (route) => {
+    // A request still loading when its lookup ends finds its page, context or browser closed, and every
+    // call about it fails: nothing waits for its reply any more, so the failure is dropped.
+    try {
+      const asset = await kept(route.request());
+      if (asset) await route.fulfill({ status: asset.status, headers: asset.headers, body: asset.body });
+      else await route.fallback();
+    } catch {
+      await route.fallback().catch(() => {});
+    }
   });
   // A body read after its context closed, or one the browser never finished, is simply not kept.
   context.on('response', (response) => { void keep(response).catch(() => {}); });

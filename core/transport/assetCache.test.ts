@@ -18,8 +18,10 @@ describe('sharedLifetimeMs', () => {
     ['no-cache', 200, { 'cache-control': 'max-age=3600, no-cache' }, null],
     ['private', 200, { 'cache-control': 'private, max-age=3600' }, null],
     ['a cookie, which refreshedCookies weighs', 200, { 'cache-control': 'max-age=3600', 'set-cookie': 'session=1' }, 3_600_000],
-    ['varying by origin', 200, { 'cache-control': 'max-age=3600', vary: 'Accept-Encoding, Origin' }, null],
-    ['one origin allowed', 200, { 'cache-control': 'max-age=3600', 'access-control-allow-origin': 'https://shop.example' }, null],
+    ['varying by origin, which the key holds', 200, { 'cache-control': 'max-age=3600', vary: 'Accept-Encoding, Origin' }, 3_600_000],
+    ['one origin allowed', 200, { 'cache-control': 'max-age=3600', 'access-control-allow-origin': 'https://shop.example' }, 3_600_000],
+    ['varying by cookie', 200, { 'cache-control': 'max-age=3600', vary: 'Origin, Cookie' }, null],
+    ['varying by anything', 200, { 'cache-control': 'max-age=3600', vary: '*' }, null],
     ['a redirect', 302, { 'cache-control': 'max-age=3600' }, null],
     ['a partial reply', 206, { 'cache-control': 'max-age=3600' }, null],
   ] as const)('%s', (_name, status, headers, expected) => {
@@ -45,10 +47,11 @@ describe('refreshedCookies', () => {
   });
 });
 
-interface FakeRequest { url: string; kind: string; method?: string; headers?: Record<string, string> }
+interface FakeRequest { url: string; kind: string; method?: string; headers?: Record<string, string>; frame?: 'top' | 'inner' }
 
-function request({ url, kind, method = 'GET', headers = {} }: FakeRequest) {
-  return { url: () => url, resourceType: () => kind, method: () => method, headers: () => headers, allHeaders: async () => headers };
+function request({ url, kind, method = 'GET', headers = {}, frame = 'top' }: FakeRequest) {
+  return { url: () => url, resourceType: () => kind, method: () => method, headers: () => headers, allHeaders: async () => headers,
+    headerValue: async (name: string) => headers[name] ?? null, frame: () => ({ parentFrame: () => frame === 'inner' ? {} : null }) };
 }
 
 /** A context whose route handler and response listener the test drives as a browser would. */
@@ -94,6 +97,20 @@ describe('shareAssets', () => {
     expect((await second.load(SCRIPT)).fallback).toHaveBeenCalledOnce();
   });
 
+  it('keeps a file for the origin that asked for it, and the pages of frames inside a page', async () => {
+    const font = { url: 'https://cdn.example/font.woff2', kind: 'font', headers: { origin: 'https://carrier.example' } };
+    const frame = { url: 'https://captcha.example/frame.html', kind: 'document', frame: 'inner' } as const;
+    const lookup = await context();
+    await lookup.answer(font, 200, { 'cache-control': 'max-age=3600', vary: 'Origin', 'access-control-allow-origin': 'https://carrier.example' });
+    await lookup.answer(frame, 200, { 'cache-control': 'max-age=3600' });
+
+    const later = await context();
+    expect((await later.load(font)).fulfill).toHaveBeenCalledOnce();
+    expect((await later.load({ ...font, headers: { origin: 'https://other.example' } })).fallback).toHaveBeenCalledOnce();
+    expect((await later.load(frame)).fulfill).toHaveBeenCalledOnce();
+    expect((await later.load({ ...frame, frame: 'top' })).fallback).toHaveBeenCalledOnce();
+  });
+
   it("keeps a file that refreshes the request's cookies without them, for contexts that hold them", async () => {
     const sent = { ...SCRIPT, headers: { cookie: 'route=a; session=1' } };
     await (await context()).answer(sent, 200, { 'cache-control': 'max-age=3600', 'set-cookie': 'route=b; Path=/' }, 'let a;');
@@ -114,7 +131,17 @@ describe('shareAssets', () => {
     expect((await (await context(['_abck', 'route'])).load(SCRIPT)).fallback).toHaveBeenCalledOnce();
   });
 
-  it('downloads documents, API calls, other methods, ranges and replies a shared cache should not keep', async () => {
+  it('lets a request go on its way, without an error, once its context has closed', async () => {
+    const lookup = await context(['route']);
+    const sent = { ...SCRIPT, headers: { cookie: 'route=a' } };
+    await lookup.answer(sent, 200, { 'cache-control': 'max-age=3600', 'set-cookie': 'route=b' });
+    lookup.fake.cookies.mockRejectedValueOnce(new Error('Target page, context or browser has been closed'));
+    const route = await lookup.load(SCRIPT);
+    expect(route.fulfill).not.toHaveBeenCalled();
+    expect(route.fallback).toHaveBeenCalledOnce();
+  });
+
+  it('downloads top documents, API calls, other methods, ranges and replies a shared cache should not keep', async () => {
     const lookup = await context();
     const never: [FakeRequest, number, Record<string, string>][] = [
       [{ url: 'https://carrier.example/', kind: 'document' }, 200, { 'cache-control': 'max-age=3600' }],
@@ -122,7 +149,7 @@ describe('shareAssets', () => {
       [{ url: 'https://carrier.example/post.js', kind: 'script', method: 'POST' }, 200, { 'cache-control': 'max-age=3600' }],
       [{ url: 'https://carrier.example/clip.js', kind: 'script', headers: { range: 'bytes=0-1' } }, 200, { 'cache-control': 'max-age=3600' }],
       [{ url: 'https://carrier.example/sensor.js', kind: 'script' }, 200, { 'cache-control': 'no-cache', etag: '"a"' }],
-      [{ url: 'https://carrier.example/font.woff2', kind: 'font' }, 200, { 'cache-control': 'max-age=3600', 'access-control-allow-origin': 'https://carrier.example' }],
+      [{ url: 'https://carrier.example/font.woff2', kind: 'font' }, 200, { 'cache-control': 'max-age=3600', vary: 'Cookie' }],
     ];
     for (const [sent, status, headers] of never) await lookup.answer(sent, status, headers);
     for (const [sent] of never) expect((await lookup.load(sent)).fallback, sent.url).toHaveBeenCalledOnce();
