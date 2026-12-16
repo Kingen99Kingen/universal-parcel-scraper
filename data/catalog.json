@@ -58210,6 +58210,7 @@
       "mode": "automatic",
       "adapter": "gls-hu",
       "recognitionRank": 607,
+      "recognitionServedCountriesOnly": true,
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
@@ -58237,8 +58238,7 @@
     "detectionRules": [
       {
         "pattern": "^3[034]\\d{8}$",
-        "confidence": "low",
-        "lastResort": true
+        "confidence": "low"
       }
     ]
   },

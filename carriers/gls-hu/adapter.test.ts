@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { settleRecognition } from '../../core/recognition/index.js';
+import { outsideCountryLast } from '../../core/testing/recognition.js';
 import { adapter, GLSHungaryTracker, glsHungaryOverviewUrl, glsHungaryParcelDay, normalizeGLSHungaryNumber, parseGLSHungaryOverview } from './adapter.js';
 import { glsOnlineUrl, parseGLSOnlinePage } from './online.js';
 import { statusMap } from './status.js';
@@ -128,6 +130,21 @@ describe('GLS Hungary retrieval', () => {
     await expect(settle('2026-07-02')).resolves.toBeUndefined();
     // Without a day the answer has no clock, as before.
     await expect(make('soon').recognize!('3400000001')).resolves.toEqual({ known: true, lastActivityAt: null, finished: true });
+  });
+
+  it('is asked about its ten digits from Hungary beside the others, and from elsewhere or no country only last', () => {
+    for (const number of ['3000000001', '3300000001', '3400000001']) {
+      const asked = recognitionAskedCarriers(number, { countryHint: 'HU' });
+      expect(asked.indexOf('gls-hu'), number).toBeGreaterThanOrEqual(0);
+      expect(asked.indexOf('gls-hu'), number).toBeLessThan(asked.indexOf('packeta'));
+      expect(recognitionCandidates(number, { countryHint: 'HU' }).find(({ carrier }) => carrier === 'gls-hu'), number)
+        .toEqual(expect.objectContaining({ countryMatch: 'home' }));
+      expect(recognitionCandidates(number, { countryHint: 'HU' }).find(({ carrier }) => carrier === 'gls-hu')?.lastResort, number).toBeUndefined();
+      for (const options of [{}, { countryHint: 'FR' }, { countryHint: 'DE' }]) {
+        expect(recognitionAskedCarriers(number, options), number).not.toContain('gls-hu');
+        expect(outsideCountryLast(number, 'gls-hu', options), number).toBe(true);
+      }
+    }
   });
 
   it('reads the day of the requested parcel\'s row only', () => {

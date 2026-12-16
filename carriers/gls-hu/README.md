@@ -48,8 +48,9 @@ GLS Hungary numbers its national parcels in ten digits from 33 and 34, as the ar
 parcels in [numbers.json](numbers.json) show, and from 30, as a parcel GLS Hungary's tracker
 answered for a reader shows. Other carriers'
 numbers fill that range too, DHL Express's and Relais Colis's among them, and GLS Hungary
-knows another parcel under some of them. So its rule for those ten digits is a `lastResort`:
-recognition asks GLS Hungary about such a number only once every other candidate has missed it.
+knows another parcel under some of them. So recognition asks GLS Hungary about such a number
+beside the others when the lookup comes from Hungary, where those ten digits are GLS's, and
+otherwise, or without a country, only once every other candidate has missed it.
 The overview dates a parcel only by the day GLS first had its data, which stays the same from
 pre-advice to delivery. Recognition gives that day as the answer's local clock, so a consumer
 sets aside a parcel quiet for two months or more rather than file another carrier's number
