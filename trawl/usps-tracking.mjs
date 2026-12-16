@@ -387,9 +387,9 @@ export class UspsExits {
 // One per process, however the module is reached: the server's warm-up and the orchestrator share it.
 export const uspsSessions = globalThis[Symbol.for('upc.uspsSessions')] ??= new UspsExits();
 
-// USPS turns away every session of a browser from TRAWL's pool: camoufox-js gives each pool browser a generated
-// fingerprint, and USPS's bot check refuses it, while the same Camoufox build launched without camoufox-js
-// loads tracking. So each USPS session gets a browser of its own, launched plainly, which closes once its
+// USPS turns away every session of a browser from TRAWL's pool: the Camoufox launcher gives each pool browser a
+// generated fingerprint, and USPS's bot check refuses it, while the same Camoufox build launched without that
+// launcher loads tracking. So each USPS session gets a browser of its own, launched plainly, which closes once its
 // session has closed its context.
 export const USPS_PLAIN_IDLE_MS = 60_000;
 const PLAIN_SWEEP_MS = 30_000;
@@ -540,7 +540,8 @@ export async function warmUspsSessions({ number, deps, scrape, peerHost, port, s
   return { held: true, ready, ms };
 }
 
-const API_LISTEN = 'const app = createApiApp().listen(PORT)\n';
+const API_LISTEN = 'const app = createApiApp().listen({ port: PORT, hostname: HOST })\n';
+const API_ADDRESS = '{ port: PORT, hostname: HOST }';
 const API_POOL = 'const poolReady = initPool()\n';
 
 /** With USPS_WARMUP_NUMBER set, opens TRAWL's port after the warm-up; stops the build when the server's start moved. */
@@ -551,11 +552,11 @@ export function listenAfterUspsWarmup(source) {
   return 'import { scrape as uspsWarmupScrape } from "@trawl/tiers"\n'
     + 'import { warmUspsSessions } from "../../../packages/tiers/src/utils/usps-tracking.mjs"\n' + source
     .replace(API_LISTEN, 'const app = createApiApp()\nconst uspsWarmupNumber = process.env.USPS_WARMUP_NUMBER?.trim()\n'
-      + 'if (!uspsWarmupNumber) app.listen(PORT)\n')
+      + `if (!uspsWarmupNumber) app.listen(${API_ADDRESS})\n`)
     .replace(API_POOL, API_POOL + 'if (uspsWarmupNumber) void poolReady\n'
       + '  .then(() => warmUspsSessions({ number: uspsWarmupNumber, deps: getDeps(), scrape: uspsWarmupScrape,\n'
       + '    peerHost: process.env.USPS_WARMUP_PEER?.trim(), port: PORT }))\n'
-      + '  .catch(() => {})\n  .finally(() => app.listen(PORT))\n');
+      + `  .catch(() => {})\n  .finally(() => app.listen(${API_ADDRESS}))\n`);
 }
 
 const SCRAPE_ENTRY = 'export async function scrape(\n  req: ScrapeRequest,\n  deps: OrchestratorDeps,\n'

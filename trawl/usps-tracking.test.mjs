@@ -611,16 +611,17 @@ test('the warm-up is skipped without a USPS number or kept sessions', async () =
 });
 
 test('the server opens its port after the warm-up only when a warm-up number is set', () => {
-  const source = 'import { getDeps, initPool } from "./deps"\n\nconst app = createApiApp().listen(PORT)\n\nconsole.log("x")\n'
-    + 'const poolReady = initPool()\n\npoolReady.catch(() => {})\n';
+  const source = 'import { getDeps, initPool } from "./deps"\n\nconst app = createApiApp().listen({ port: PORT, hostname: HOST })\n\nconsole.log("x")\n'
+    + 'const poolReady = initPool()\nexport const ready = poolReady\n\npoolReady.catch(() => {})\n';
   const patched = listenAfterUspsWarmup(source);
   assert.match(patched, /^import \{ scrape as uspsWarmupScrape \} from "@trawl\/tiers"\nimport \{ warmUspsSessions \} from "\.\.\/\.\.\/\.\.\/packages\/tiers\/src\/utils\/usps-tracking\.mjs"\n/);
-  assert.match(patched, /const app = createApiApp\(\)\nconst uspsWarmupNumber = process\.env\.USPS_WARMUP_NUMBER\?\.trim\(\)\nif \(!uspsWarmupNumber\) app\.listen\(PORT\)\n/);
+  assert.match(patched, /const app = createApiApp\(\)\nconst uspsWarmupNumber = process\.env\.USPS_WARMUP_NUMBER\?\.trim\(\)\nif \(!uspsWarmupNumber\) app\.listen\(\{ port: PORT, hostname: HOST \}\)\n/);
   assert.ok(patched.includes('const poolReady = initPool()\nif (uspsWarmupNumber) void poolReady\n'
     + '  .then(() => warmUspsSessions({ number: uspsWarmupNumber, deps: getDeps(), scrape: uspsWarmupScrape,\n'
-    + '    peerHost: process.env.USPS_WARMUP_PEER?.trim(), port: PORT }))\n  .catch(() => {})\n  .finally(() => app.listen(PORT))\n\npoolReady.catch'));
+    + '    peerHost: process.env.USPS_WARMUP_PEER?.trim(), port: PORT }))\n  .catch(() => {})\n  .finally(() => app.listen({ port: PORT, hostname: HOST }))\n'
+    + 'export const ready = poolReady\n\npoolReady.catch'));
   assert.doesNotMatch(patched, /createApiApp\(\)\.listen/);
-  assert.throws(() => listenAfterUspsWarmup(source.replace('.listen(PORT)', '.listen({ port: PORT })')), /review the USPS warm-up/);
+  assert.throws(() => listenAfterUspsWarmup(source.replace('.listen({ port: PORT, hostname: HOST })', '.listen(PORT)')), /review the USPS warm-up/);
   assert.throws(() => listenAfterUspsWarmup(source.replace('initPool()', 'initPool({})')), /review the USPS warm-up/);
 });
 

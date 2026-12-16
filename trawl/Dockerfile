@@ -12,7 +12,7 @@ RUN mkdir /opt/recaptcha-image \
     && python3 -c "$FETCH" https://raw.githubusercontent.com/Megvii-BaseDetection/YOLOX/0.1.1rc0/LICENSE \
        577c03d505ec80f667ebf96ebd0cc4f6825c817ca1088ee348c48aaabd51bd92 /opt/recaptcha-image/LICENSE
 
-FROM ghcr.io/germondai/trawl:1.12.0@sha256:da3f25e18d6c5884c5db51d7d05c2dc5a197818b25f03d3dfbb8c3994177cf41
+FROM ghcr.io/germondai/trawl:2.0.1@sha256:75f2a84f57b366666cfa27b641927308312c8348f7b7531ca17cfe7c20e0f6d9
 LABEL org.opencontainers.image.source="https://github.com/plhery/universal-parcel-scraper" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 # TRAWL's request log includes the page path, where some carriers put the parcel number.
