@@ -4,7 +4,8 @@
  * which takes a waybill, internal, transfer or reference number. The page sends a bearer token from the browser's
  * storage, which the API does not check. The reply, `{code, message, data}`, gives the waybill with its numbers, its
  * status and its rows, `traces` of `{happened_at, place, detail}`. Code 101 (对象不存在) is a number the firm does not
- * hold.
+ * hold. The line that takes some firms' parcels abroad names the carrier's reference that follows the parcel on, and the
+ * country it sends the parcel to, in rows of their own.
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
@@ -15,6 +16,7 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 
@@ -44,6 +46,12 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|a
 const STATUS_STAGES: Readonly<Record<number, Stage>> = { 6: 'delivered', 9: 'customs', 10: 'exception', 11: 'exception', 12: 'returned', 13: 'exception' };
 // No firm's own wordings have been seen: rows take the shared wording rules alone.
 const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
+// The line that carries some firms' parcels abroad names the reference of the carrier that takes the parcel on, after
+// a departure or alone ("Departed … Facility, Carrier Tracking Number: …"), and the country it sends the parcel to
+// ("Acceptance, Sent To …"). The newest reference is the delivery number, and the country the parcel's destination,
+// by which the shared hand-off proposes that country's post for a postal item.
+const CARRIER_REFERENCE = /(?:^|[,，]\s*)Carrier Tracking Number\s*[:：]\s*([A-Z0-9]{4,40})$/i;
+const SENT_TO = /^Acceptance,\s*Sent To\s+([A-Z][A-Z .'-]{1,40})$/i;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' && Number.isFinite(value) ? String(value) : '');
@@ -132,6 +140,9 @@ export function parseNiumaiReply(body: string, raw: string, tenant: NiumaiTenant
   if (events.length > 1 && at(events[0]!) < at(events.at(-1)!)) events.reverse();
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
+  const delivery = events.map((event) => CARRIER_REFERENCE.exec(event.description ?? '')?.[1]?.toUpperCase())
+    .find((reference) => reference && reference !== number);
+  const destination = events.map((event) => countryCode(SENT_TO.exec(event.description ?? '')?.[1])).find(Boolean);
   const stage = (lead?.stage as Stage | undefined) ?? (typeof waybill.status === 'number' ? STATUS_STAGES[waybill.status] : undefined);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -140,6 +151,8 @@ export function parseNiumaiReply(body: string, raw: string, tenant: NiumaiTenant
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(delivery ? { delivery_tracking_number: delivery } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     events,
   };
 }

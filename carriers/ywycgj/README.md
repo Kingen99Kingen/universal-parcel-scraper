@@ -20,6 +20,10 @@ tracking page, `www.ywycgj.cn:8080/track.html`, is the guest tracker of Niumai's
   that instant, which is how the page shows it; one without keeps its wall clock. The waybill's delivered, customs,
   returned and exception statuses stage the parcel when no row's wording does. A waybill with no row yet is listed
   without a history.
+- The line that takes some firms' parcels abroad names the reference of the carrier that takes the parcel on ("…,
+  Carrier Tracking Number: …") and the country it sends the parcel to ("Acceptance, Sent To …"). The newest reference
+  is the delivery number and the country the destination, so a postal item is followed at that country's post. The rows
+  keep their text.
 - The site, the tracking page and the API answer over plain HTTP only.
 
 ## Limitations

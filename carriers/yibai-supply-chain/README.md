@@ -17,12 +17,10 @@ TrackingMore list it as YIBAI.
 - Code 101 (对象不存在) is the answer for a number the firm does not hold.
 - A parcel the app tracked, which no universal provider answered, came back with its rows from Yiwu to customs in the
   destination country, each stating its instant.
+- A parcel's rows can name the delivering carrier's number ("Carrier Tracking Number: …") and its destination
+  ("Acceptance, Sent To …"): the shared reader gives them as the delivery number and destination, and a postal item is
+  followed at that country's post.
 - The site, the tracking page and the API answer over plain HTTP only.
-
-## Limitations
-
-- A row can name the delivering carrier's number ("Carrier Tracking Number: …"); the shared reader keeps it as the
-  row's text and names no delivery carrier.
 
 ## Numbers
 

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -35,6 +36,26 @@ describe('Yibai Supply Chain on Niumai’s order system', () => {
     const result = parseNiumaiReply(body, UNKNOWN, YIBAI);
     expect(result).toMatchObject({ current_stage: 'customs', last_update: '2026-12-09T05:40:46.000Z' });
     expect(result.events?.map((event) => event.location ?? null)).toEqual([null, 'YIWU', null]);
+  });
+
+  it('follows the parcel under the reference its line names for the carrier that takes it on, to the country it names', () => {
+    // Synthetic rows in the line's wording; the reference is a made-up postal item with a valid check digit.
+    const rows = [
+      { happened_at: '2026-12-09T05:40:46.000Z', place: '', detail: 'Customs Clearance In Process' },
+      { happened_at: '2026-12-03T10:00:00.000Z', place: '', detail: 'Departed Example Facility, Carrier Tracking Number: RB123456785CY' },
+      { happened_at: '2026-12-02T10:00:00.000Z', place: '', detail: 'Acceptance, Sent To Cyprus' },
+      { happened_at: '2026-12-01T03:35:10.000Z', place: '', detail: 'Shipment information received' },
+    ];
+    const result = parseNiumaiReply(JSON.stringify({ code: 0, data: { no: UNKNOWN, status: 5, traces: rows } }), UNKNOWN, YIBAI);
+    expect(result).toMatchObject({ delivery_tracking_number: 'RB123456785CY', destination_country: 'CY' });
+    expect(result.events?.[1]?.description).toBe('Departed Example Facility, Carrier Tracking Number: RB123456785CY');
+    expect(deliveryHandoff('yibai-supply-chain', UNKNOWN, result)).toEqual({ carrier: 'cyprus-post', number: 'RB123456785CY', basis: 'destination' });
+    // A row naming the number asked names no other carrier's, and a waybill whose rows name none has no delivery number.
+    const own = rows.map((row) => ({ ...row, detail: row.detail.replace('RB123456785CY', UNKNOWN) }));
+    for (const traces of [own, [rows[3]!]]) {
+      const read = parseNiumaiReply(JSON.stringify({ code: 0, data: { no: UNKNOWN, status: 5, traces } }), UNKNOWN, YIBAI);
+      expect(read).not.toHaveProperty('delivery_tracking_number');
+    }
   });
 
   it('links the tracking page with the number and the site’s contact page, over plain HTTP', () => {
