@@ -34,8 +34,9 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   GOFO's on the line to the United States, USPS's on the line from the US warehouse, Royal Mail's
   on the line to Britain. Each is named only
   when its own rule claims the number whole.
-- The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)");
-  the adapter shows it in English with that day.
+- The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)"),
+  and the line to Britain's booking row the flight's day ("预计安排2026-12-11 航班"); the adapter
+  shows each in English with its day.
 - On the line to Britain an air agent's English rows follow the warehouse's. Its pickup from the
   warehouse is in transit, since the warehouse has already received the parcel, and China's export
   clearance ("Domestic customs clearance") holds nothing. Its rows naming the booked flight's departure

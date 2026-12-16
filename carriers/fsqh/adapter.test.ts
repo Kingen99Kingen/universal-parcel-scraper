@@ -193,6 +193,18 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(read('完成报关,预订4号航班飞往伦敦')[0]).toBeUndefined();
   });
 
+  it('reads the Chinese rows of the line to Britain in English, the booked flight with its day', () => {
+    const read = (wording: string) => [fsqhStage(null, normalizeStatusWording(wording)), fsqhEnglish(null, normalizeStatusWording(wording))];
+    expect(read('Shipment Announced')[0]).toBe('registered');
+    for (const day of ['2026-12-11', '2027-1-3']) {
+      expect(read(`预计安排${day} 航班`)).toEqual(['in_transit', `Booked on the flight of ${day}`]);
+    }
+    expect(read('预计安排2026-12-11航班')).toEqual(['in_transit', 'Booked on the flight of 2026-12-11']);
+    expect(read('航班启运')).toEqual(['in_transit', 'Flight departed']);
+    expect(read('航班抵达，清关中')).toEqual(['customs', 'Flight arrived, customs clearance in progress']);
+    expect(read('清关完成，待交仓')).toEqual(['in_transit', 'Customs clearance completed, awaiting handover to the warehouse']);
+  });
+
   it('reads the postal line’s rows in transit, its sort centre whatever city it names', () => {
     const read = (wording: string) => fsqhStage(null, normalizeStatusWording(wording));
     for (const city of ['SAMPLE CITY', 'EXAMPLE']) {
