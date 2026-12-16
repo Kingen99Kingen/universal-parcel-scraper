@@ -20,6 +20,8 @@
     {"wording": "Clearence processing completed - Export", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The export clearance done, hours before the transshipment hub's uplift."},
     {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
     {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The line's partner bringing the parcel to the airport it flies from, after its sort facility sent it on: on the way."},
+    {"wording": "Shipment data submitted", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "NZ Post's record of the shipment's data, relayed with its country as the place while the parcel waits at the airport it flies from: it moves nothing, so it keeps the stage of the scan before it."},
+    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight leaving, an hour after the export clearance was done."},
     {"wording": "DEPART ORIGIN AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
     {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The flight landing in New Zealand, named by its town."}
   ]

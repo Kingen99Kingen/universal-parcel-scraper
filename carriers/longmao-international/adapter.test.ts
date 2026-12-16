@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseKingtransRecord } from '../yinghui/kingtrans.js';
@@ -77,5 +78,10 @@ describe('Longmao International', () => {
     expect(parseKingtransRecord(record(ROWS, 'AUSTRALIA'), UNKNOWN, TENANT).events!.some((event) => event.time)).toBe(false);
     // The partner's arrival at the airport the parcel flies from.
     expect(longmaoStage('Arrived at the origin international airport')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    // The flight, and NZ Post's record of the shipment's data while the parcel waits at that airport, which moves nothing.
+    expect(longmaoStage('International flight has departed')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(longmaoStage('Shipment data submitted')).toBeNull();
+    expect(statusMapAnswer({ carrier: 'longmao-international', providerCode: null, description: 'Shipment data submitted' }))
+      .toMatchObject({ kind: 'intentional_gap' });
   });
 });
