@@ -6,7 +6,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { DIRECT_REST_MS } from '../../core/runner/directRest.js';
-import type { TrawlCapturedResponse, TrawlClient } from '../../core/transport/trawl.js';
+import { type TrawlCapturedResponse, TrawlClient } from '../../core/transport/trawl.js';
 import { CORREIOS_BROWSER_READS, CORREIOS_BROWSER_WINDOW_MS, CorreiosTracker } from './adapter.js';
 import { isCorreiosCaptchaError, normalizeCorreiosNumber, parseCorreios } from './parser.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -466,6 +466,25 @@ describe('Correios session and transport', () => {
     const throttled = vi.fn(async () => new Response('busy', { status: 429 })) as unknown as typeof fetch;
     await expect(new CorreiosTracker({ fetcher: throttled, trawl: unused as unknown as TrawlClient }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });
     expect(unused.scrape).not.toHaveBeenCalled();
+  });
+
+  it('reads the browser service giving up on a page that never loaded as transport, and a read out of time as the budget', async () => {
+    const turnstile = vi.fn(async () => new Response('<div id="captcha" class="cf-turnstile"></div>')) as unknown as typeof fetch;
+    let services = 0;
+    const service = (error: string, timing: Record<string, unknown>) => {
+      const fetcher = vi.fn(async () => new Response(JSON.stringify({ error, timings: [{ tier: 3, status: 'error', durationMs: 2953, ...timing }] }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } })) as unknown as typeof fetch;
+      return new TrawlClient(`https://browser.example.test/gave-up-${services += 1}`, fetcher);
+    };
+    for (const [trawl, failed] of [
+      [service('Max tier reached without success', { reason: 'Correios browser retrieval failed' }),
+        { kind: 'transport', message: 'The browser service could not open the Correios tracker' }],
+      [service('Scrape deadline exceeded', { reason: 'Scrape deadline exceeded' }), { kind: 'budget' }],
+      // A page that answered keeps its own failure.
+      [service('Max tier reached without success', { statusCode: 502, reason: 'Bad gateway' }), { kind: 'indeterminate', status: 500 }],
+    ] as const) {
+      await expect(new CorreiosTracker({ fetcher: turnstile, trawl }).fetch(NUMBER)).rejects.toMatchObject(failed);
+    }
   });
 
   it('sends Correios at most seven browser reads in ten minutes from one browser service', async () => {
