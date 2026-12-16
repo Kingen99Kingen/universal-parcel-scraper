@@ -279,7 +279,9 @@ describe('YunExpress captured response projection', () => {
     expect(yunExpressStatus('The parcel is being stored in the GLS parcel center. It could not be delivered as the parcel box was occupied.')).toEqual(missed);
     expect(yunExpressStatus('1 item has been transferred to Example (synthville) CARD LEFT')).toEqual(missed);
     expect(yunExpressStatus('2 items have been transferred to Example depot CARD LEFT')).toEqual(missed);
-    // Another type of failure, or a transfer without a card, is not read as one.
+    // Any type GOFO names, when another delivery is promised after it.
+    expect(yunExpressStatus('Delivery failed, type: Synthetic reason. We will arrange another delivery as soon as possible.')).toEqual(missed);
+    // Another type of failure without that promise, or a transfer without a card, is not read as one.
     expect(yunExpressStatus('Delivery failed, type: Synthetic reason')).toBeUndefined();
     expect(yunExpressStatus('1 item has been transferred to Example (synthville)')).toBeUndefined();
   });

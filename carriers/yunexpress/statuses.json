@@ -920,6 +920,22 @@
       "note": "Relayed from GOFO, which goes on to promise another attempt; matched on its start."
     },
     {
+      "wording": "Delivery failed, type: Force majeure. We will arrange another delivery as soon as possible, please be patient and keep in touch.",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Relayed from GOFO beside its Italian failed delivery, code 206: a round that did not deliver, with another promised. Its pattern covers any type followed by that promise."
+    },
+    {
+      "wording": "Courier is out for delivery",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Relayed from GOFO beside its Italian round, code 208, hours after its preparation for delivery."
+    },
+    {
       "wording": "The parcel is being stored in the GLS parcel center. It could not be delivered as the parcel box was occupied.",
       "stage": "failed_attempt",
       "language": "en",

@@ -88,6 +88,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Departed from the sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at GOFO Regional Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['The driver is out for delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // GOFO's round in English beside its Italian row with code 208, "Il corriere è fuori per la consegna".
+  ['Courier is out for delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // A British last mile's steps: its trailer loaded at the sort, the arrival at its delivery depot, and its driver on
   // the way to the recipient at the minute of its Out for delivery.
   ['Sort - loaded to trailer', { status: 'in_transit', stage: 'in_transit' }],
@@ -388,6 +390,9 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
   // A partner's line naming where the parcel goes next, such as the last-mile carrier it is handed to.
   [/^in transit to [^\d,:;()]{1,60}$/, { status: 'in_transit', stage: 'in_transit' }],
   [/^delivery failed, type: ?recipient absent or delivery location inaccessible\b/, FAILED_ATTEMPT],
+  // GOFO's failed round of any type followed by its promise of another delivery, beside its Italian row with code 206:
+  // "Delivery failed, type: Force majeure. We will arrange another delivery as soon as possible, …".
+  [/^delivery failed, type: ?[^.]{1,80}\. we will arrange another delivery\b/, FAILED_ATTEMPT],
   [/^your shipment delivery attempt failed(?: \[[^\]]{1,200}\])?$/, FAILED_ATTEMPT],
   [/^your item has been accepted in \S.* depot$/, { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's hub receiving the parcel for the depot that delivers it, named in the wording.
