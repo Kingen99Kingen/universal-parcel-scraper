@@ -418,6 +418,21 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "The delivering partner's branch receiving the parcel after the national hub, before its round."
+    },
+    {
+      "wording": "Received by distributor",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The delivering partner's courier taking the parcel at its branch, hours after the branch's arrival and before its round."
+    },
+    {
+      "wording": "Delivery started notification : email",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The delivering partner's email to the recipient, hours before its courier takes the parcel at the branch. A notice, not a movement: it keeps the stage of the scan before it."
     }
   ]
 }

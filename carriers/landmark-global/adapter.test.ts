@@ -155,6 +155,7 @@ describe('Landmark Global history', () => {
       // The delivering partner collecting the parcel from Landmark's facility, not its acceptance, and its own sites after.
       ['Package has been picked up by the service provider.', 'in_transit'],
       ['Package is in transit and has been received at a carrier location.', 'in_transit'], ['Arrived at branch', 'in_transit'],
+      ['Received by distributor', 'in_transit'],
       // The hand-over to the destination's post, its delivery still to come.
       ['Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days.', 'in_transit']];
     for (const [description, stage] of cases) {
@@ -182,6 +183,19 @@ describe('Landmark Global history', () => {
       expect(landmarkStatus(description), description).toBeUndefined();
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toMatchObject({ kind: 'intentional_gap' });
     }
+  });
+  it('keeps the stage of the scan before a partner\'s notice to the recipient by email or text message', () => {
+    const $ = load(fixture());
+    const notice = 'Delivery started notification : email';
+    $('tbody tr:first-child td').first().text(notice); $('.current-status h3').text(notice);
+    const result = parseLandmark($.html(), NUMBER);
+    expect(result.events?.slice(0, 2)).toMatchObject([{ description: notice, stage: 'out_for_delivery', stage_source: 'none' }, { stage: 'out_for_delivery' }]);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: notice });
+    for (const description of [notice, 'Delivery started notification : SMS']) {
+      expect(landmarkStatus(description), description).toBeUndefined();
+      expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toMatchObject({ kind: 'intentional_gap' });
+    }
+    expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description: 'Notification' })).toEqual({ kind: 'unknown' });
   });
   it('maps deposit delivery explicitly without exposing the delivery permission', () => {
     const $ = load(fixture());

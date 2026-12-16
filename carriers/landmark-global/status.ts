@@ -68,8 +68,8 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // A national hub receiving the parcel days after Landmark's crossdock: a hand-over on the way, which the shared rules
     // read as an acceptance.
     'Received at national hub',
-    // The partner's branch receiving the parcel after that hub, before its round.
-    'Arrived at branch',
+    // The partner's branch receiving the parcel after that hub, and its courier taking the parcel there before the round.
+    'Arrived at branch', 'Received by distributor',
     // The delivering partner collecting the parcel after Landmark grouped it, and its facility receiving it at the same
     // minute: a hand-over on the way, which the shared rules read as an acceptance.
     'Package has been picked up by the service provider.',
@@ -88,6 +88,15 @@ const HOLD_NOTE = "A hold at the destination post's inward office of exchange, n
 /** Whether a scan is the destination post's hold, which keeps the stage of the scan before it. */
 export const isLandmarkHold = (wording: string): boolean => HOLD.test(wording.trim());
 
+// The delivering partner's notice to the recipient by email or text message, such as "Delivery started notification :
+// email" hours before its courier takes the parcel at the branch. A notice, not a movement.
+const NOTICE = /^[a-z][a-z ]{2,60} notification ?: ?(?:e-?mail|sms)$/i;
+const NOTICE_NOTE = "The delivering partner's notice to the recipient by email or text message, not a movement: it keeps the stage of the "
+  + 'scan before it.';
+
+/** Whether a scan keeps the stage of the scan before it: the destination post's hold, or a partner's notice to the recipient. */
+export const keepsLandmarkStage = (wording: string): boolean => isLandmarkHold(wording) || NOTICE.test(wording.trim());
+
 /** Each label's stage by its normalized wording, left out where two labels fold together with different stages. */
 const STAGE_BY_WORDING = new Map<string, Stage | undefined>();
 for (const [label, { stage }] of WORDINGS) {
@@ -97,4 +106,4 @@ for (const [label, { stage }] of WORDINGS) {
 
 /** What the map says about one scan: Landmark's own label, as the parser reads it; a delivery is stored as "Delivered". */
 export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(palletKey(wording)), gaps: [],
-  gapNote: (_code, wording) => (isLandmarkHold(wording) ? HOLD_NOTE : undefined) };
+  gapNote: (_code, wording) => (isLandmarkHold(wording) ? HOLD_NOTE : NOTICE.test(wording.trim()) ? NOTICE_NOTE : undefined) };

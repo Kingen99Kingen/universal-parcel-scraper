@@ -7,7 +7,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
-import { isLandmarkHold, landmarkStatus } from './status.js';
+import { keepsLandmarkStage, landmarkStatus } from './status.js';
 
 const ABSENT = "We couldn't find a match for this value. Please try a different value.";
 
@@ -100,16 +100,16 @@ export function parseLandmark(html: string, rawNumber: string): CarrierResult {
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
-  // Oldest first: the destination post's hold keeps the stage of the scan before it.
+  // Oldest first: the destination post's hold and a partner's notice keep the stage of the scan before them.
   let before: Stage | undefined;
   for (const event of [...events].reverse()) {
-    if (isLandmarkHold(event.description ?? '')) { if (before) Object.assign(event, { stage: before, stage_source: 'none' }); }
+    if (keepsLandmarkStage(event.description ?? '')) { if (before) Object.assign(event, { stage: before, stage_source: 'none' }); }
     else if (event.stage) before = event.stage as Stage;
   }
   const latest = events[0]!;
   // A parcel sent back travels under a new reference; its own history stops before that.
   const returned = heading.find('a').length > 0 && clean(summary.find('h2').text()) === 'Returned';
-  const held = isLandmarkHold(latest.description ?? '') && latest.stage ? latest.stage as Stage : undefined;
+  const held = keepsLandmarkStage(latest.description ?? '') && latest.stage ? latest.stage as Stage : undefined;
   const current = returned ? { status: 'exception' as const, stage: 'returned' as const }
     : held ? { status: languageStageStatus(held), stage: held } : currentStatus(clean(firstCells.eq(0).text(), 500));
   const partnerName = clean(partner.clone().find('form').remove().end().text(), 100);
