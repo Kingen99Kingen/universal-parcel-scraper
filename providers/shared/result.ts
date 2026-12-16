@@ -444,6 +444,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Asendia's customs data sent ahead (CUSTDATASENT), as ParcelsApp relays it whole after the departure from origin:
   // electronic data filed before customs has the parcel, as Asendia's own map reads the code, not a clearance.
   if (/^customs data sent[.!]?$/i.test(description)) return 'in_transit';
+  // SkyPostal's PCN, the destination's customs declaration lodged from its Miami hub before the flight, as ParcelsApp
+  // relays it whole and SkyPostal's own map reads the code: customs takes the parcel up only after the landing.
+  if (/^pre customs entry\.?$/i.test(description)) return 'in_transit';
   // A Hong Kong forwarder's export release with its slash spaced and the city after it, as ParcelsApp relays a Shenshijie
   // parcel's "Export customs / released Hong Kong": the release, as the shared rules read "Export customs/release [City]".
   if (/^(?:import|export) customs \/ released?(?: [a-z][a-z .'-]{1,40})?$/i.test(description)) return 'in_transit';
@@ -495,6 +498,24 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/^manifest to asendia created\.?$/i.test(description)) return 'registered';
   // DPD Germany's hub scan, as ParcelsApp relays it whole: on the way.
   if (/^hub passage\.?$/i.test(description)) return 'in_transit';
+  // SkyPostal's Miami hub steps, as ParcelsApp relays them whole and SkyPostal's own map reads their codes: the buyer's
+  // tax ID collected (TIC) and the shipment's papers (DCO), both at the second of its data, before the hub has the
+  // parcel; the bag holding it reaching the hub (RUT); the hub's X-ray (XRS) and the parcel bagged for export (INC).
+  if (/^(?:tax id collected|documentation complete)\.?$/i.test(description)) return 'registered';
+  if (/^receptacle received in us transport facility\.?$/i.test(description)) return 'accepted';
+  if (/^(?:x-ray scan|nested to receptacle)\.?$/i.test(description)) return 'in_transit';
+  // A South African courier's depot steps, as ParcelsApp relays them on BUFFALO's parcels: the parcel in a container
+  // between hubs, on the depot's floor, as Laser Logistics's map reads "On Floor", and taken off a delivery trip back
+  // onto the floor before its next trip.
+  if (/^(?:in container|on floor|force to floor from trip)\.?$/i.test(description)) return 'in_transit';
+  // A bare outbound scan, a facility sending the parcel on, as Dachser's map reads its own.
+  if (/^outbound\.?$/i.test(description)) return 'in_transit';
+  // USPS's delivery to an agent who delivers the item on, as a provider relays it with the town and state after it,
+  // at the minute of USPS's own delivered scan: USPS's part is done.
+  if (/^tendered to agent for final delivery(?:, [^,]{1,60}){0,2}\.?$/i.test(description)) return 'delivered';
+  // A UPU relay's first row, the item at its sending customer's warehouse in the origin country, days before it leaves
+  // that country: the post knows of the item, which has not moved yet.
+  if (/^customer['’]s warehouse in (?:the )?\p{L}[\p{L} ,.'()-]{1,80}$/iu.test(description)) return 'registered';
   if (!includeBroadMovement) return undefined;
   const providerStage = providerWordingStage(description);
   if (providerStage) return providerStage;
@@ -1102,7 +1123,7 @@ function providerWordingStage(description: string): Stage | undefined {
   // ("On Board. Scanned in area … by Courier …"), out for delivery as Aramex's own map reads "Onboard for delivery".
   if (/^on ?board\. scanned in area .{1,80}? by courier\b/i.test(value)) return 'out_for_delivery';
   if (/^warehouse receipt[.!]?$|^(?:package |parcel )received by (?:the )?warehouse[.!]?$|^received by the warehouse[.!]?$|^received in warehouse[.!]?$|^(?:package|parcel) (?:bulk )?received(?: (?:and|&) scanned)? at (?:the )?warehouse[.!]?$|^we['’]ve got it[.!]?$|^received at evri[.!]?$|^received by our network[.!]?$|^acceptance, sent to [a-z ]+$|^shipment received from (?:the )?sender[.!]?$|^china post has received the mail\b|^envio recogido en origen[.!]?$|^first parcel scan along poste italiane['’]s logistic network\b|已收寄|^仓库收货$|^rfid confirmed pick-?up$|^usps in possession of (?:the )?item\b/i.test(value)) return 'accepted';
-  if (/^goods leave the operation cent(?:er|re)[.!]?$|^(?:the )?shipment has (?:left|been sent from) (?:the )?origin country[.!]?$|^(?:delivery\. )?your order has been shipped from (?:\d\) )?[a-z ]{1,40} cent(?:er|re)[.!]?$|^nuevo reparto(?:\. concertacion entrega flexible)?[.!]?$|^new delivery, flexible delivery arrangement[.!]?$|^inventory in a warehouse[.!]?$|^hand over to airline[.!]?$|^in lavorazione[.!]?$|^uscita centro postale[.!]?$|^przesyłka w oddziale \w{2,20}[.!]?$|^(?:package |parcel )?(?:left|leaves?|shipped from) the warehouse[.!]?$|^we['’]re processing your parcel at our hub\b|^warehouse\. (?:inbound warehouse|delivery in last mile facilities|ready to hand over to last-mile supplier)[.!]?$|^at destination country\/region[.!]?$|^(?:beladung|entladung)$|^entrance to the terminal from the driver$|^outbou?n?d from pickup terminal to the line ?h[ao]u?l$|^inbound from l?ine ?h[ao]u?l to (?:the )?terminal$|^[\w ]+ warehouse, .{1,80}? processing,? (?:order has been (?:in|out)bounded|assembling operation)$|^received in site[- ]|^exported[.!]?$|^(?:the )?plane has landed[.!]?$|^received by (?:the )?airline[.!]?$|^flight delay(?:ed)?[.!](?:$| the flight scheduled\b)|^wi\s*[–-]\s*intermediate warehouse\. (?:container received|package received at intermediate warehouse)[.!]?$|^delivery branch\. received at distribution branch[.!]?$|^receiving destination mail\. received by distributor[.!]?$|^container reception[.!]?$|(?:邮件|快件)(?:到达|离开)处理中心|航空公司接收|已交承运商运输|已完成分拣|^出口海关\/放行|^启运|^干线中转|^前往下一站$/i.test(value)) return 'in_transit';
+  if (/^goods leave the operation cent(?:er|re)[.!]?$|^(?:the )?shipment has (?:left|been sent from) (?:the )?origin country[.!]?$|^(?:delivery\. )?your order has been shipped from (?:\d\) )?[a-z ]{1,40} cent(?:er|re)[.!]?$|^nuevo reparto(?:\. concertacion entrega flexible)?[.!]?$|^new delivery, flexible delivery arrangement[.!]?$|^inventory in a warehouse[.!]?$|^hand over to airline[.!]?$|^in lavorazione[.!]?$|^uscita centro postale[.!]?$|^przesyłka w oddziale \w{2,20}[.!]?$|^(?:package |parcel )?(?:left|leaves?|shipped from) the warehouse[.!]?$|^we['’]re processing your parcel at our hub\b|^warehouse\. (?:inbound warehouse|delivery in last mile facilities|ready to hand over to last-mile supplier)[.!]?$|^at destination country\/region[.!]?$|^(?:beladung|entladung)$|^entrance to the terminal from the driver$|^outbou?n?d from pickup terminal to the line ?h[ao]u?l$|^inbound from l?ine ?h[ao]u?l to (?:the )?terminal$|^[\w ]+ warehouse, .{1,80}? processing,? (?:order has been (?:in|out)bounded|assembling operation)$|^received in site[- ]|^exported[.!]?$|^(?:the )?plane has landed[.!]?$|^received by (?:the )?airline[.!]?$|^flight (?:is )?delay(?:ed)?[.!](?:$| the flight scheduled\b)|^wi\s*[–-]\s*intermediate warehouse\. (?:container received|package received at intermediate warehouse)[.!]?$|^delivery branch\. received at distribution branch[.!]?$|^receiving destination mail\. received by distributor[.!]?$|^container reception[.!]?$|(?:邮件|快件)(?:到达|离开)处理中心|航空公司接收|已交承运商运输|已完成分拣|^出口海关\/放行|^启运|^干线中转|^前往下一站$/i.test(value)) return 'in_transit';
   // DHL parcels' delivery planned after the hub's sorting, at a city hub or in a courier's route, as ParcelsApp relays it
   // hours before the depot's arrival and the delivery round.
   if (/^delivery planned (?:at the cityhub|in (?:the )?route(?: of the courier)?)[.!]?$/i.test(value)) return 'in_transit';
@@ -1211,12 +1232,18 @@ export function isMessageRow(description: string): boolean {
 // the wording: "示例市 100000, 中国邮政已收取邮件". They are the scan's place, not its words. A review that keys the
 // wording with its digits as "#" reads the postcode as one.
 const CHINA_POST_TOWN = /^\p{Script=Han}{2,12}\s?(?:\d{6}(?:\d{2})?|#)\s?[,，]\s?(?=\S)/u;
+// ParcelsApp gives a US line's scans with the town, state and ZIP code before the wording: "SAMPLE CITY,NJ,00000, Shipment
+// Received". They are the scan's place, not its words; a review that keys the wording with its digits as "#" reads the ZIP
+// code as one.
+const US_PLACE_AHEAD = /^[a-z][a-z .'-]{1,40},\s?[a-z]{2},\s?(?:\d{5}(?:-\d{4})?|#),\s?(?=\S)/i;
 
 /** Retain the decision before delivery wording is redacted or a stage is projected. */
 export function classifyEvent(description: string, declared?: Stage): { stage: Stage; stage_source: string } {
   // A China Post scan after its town and postcode reads as its wording does.
   const town = CHINA_POST_TOWN.exec(description);
   if (town) return classifyEvent(description.slice(town[0].length), declared);
+  const usPlace = US_PLACE_AHEAD.exec(description);
+  if (usPlace) return classifyEvent(description.slice(usPlace[0].length), declared);
   if (isMessageRow(description)) return { stage: 'pending', stage_source: 'none' };
   const specific = sourceEventStage(description, false);
   if (specific) return { stage: specific, stage_source: 'wording:provider' };

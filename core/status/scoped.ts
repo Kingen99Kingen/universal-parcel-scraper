@@ -44,6 +44,12 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "morning, the parcel was back at the depot that evening, and no round ran on the Sunday. Elsewhere a vehicle can leave for another depot.",
   },
   {
+    carrier: 'buffalo-ex', providers: ['ParcelsApp'], wording: 'returned not verified', stage: 'failed_attempt',
+    note: "The local courier's trip back at the depot without a delivery on a BUFFALO parcel, as ParcelsApp relays it: each "
+      + "came the afternoon after an \"In trip\", and further trips followed. Elsewhere a parcel "
+      + "returned can be on its way back to the sender.",
+  },
+  {
     carrier: 'buffalo-ex', providers: ['ParcelsApp'], wording: 'in trip', stage: 'out_for_delivery',
     note: "The local courier's delivery trip on a BUFFALO parcel, as ParcelsApp relays it: it came after the parcel was scanned "
       + "into the vehicle's cage and before the delivery. Elsewhere a trip can run between depots.",
@@ -255,15 +261,8 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "The parcel leaving TopYou's clearance warehouse, cleared and released, for the delivering carrier, as TopYou's own map "
       + "reads it and universal providers relay it.",
   },
-  // SkyPostal's Miami hub steps, which its own map stages by their codes and universal providers relay without them.
-  {
-    carrier: 'skypostal', wording: 'documentation complete', stage: 'registered',
-    note: "SkyPostal's DCO: the shipment's papers, at the second of its data and a day before the hub receives the parcel.",
-  },
-  {
-    carrier: 'skypostal', wording: 'receptacle received in us transport facility', stage: 'accepted',
-    note: "SkyPostal's RUT: the bag holding the parcel reaching its Miami hub, minutes before the hub's own receipt.",
-  },
+  // SkyPostal's Miami hub steps, which its own map stages by their codes and universal providers relay without them. The
+  // shared rules read its papers, the bag's arrival, the X-ray, the bagging and the customs declaration whole for every carrier.
   {
     carrier: 'skypostal', wording: 'received', stage: 'accepted',
     note: "SkyPostal's REC: its Miami hub receiving the parcel. Elsewhere the bare word can be any facility's receipt.",
@@ -271,14 +270,6 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
   {
     carrier: 'skypostal', wording: 'shipment verified', stage: 'in_transit',
     note: "SkyPostal's SHV: a check at the Miami hub, at the second of its receipt and X-ray.",
-  },
-  {
-    carrier: 'skypostal', wording: 'x-ray scan', stage: 'in_transit',
-    note: "SkyPostal's XRS: the Miami hub's X-ray, at the second of its receipt.",
-  },
-  {
-    carrier: 'skypostal', wording: 'nested to receptacle', stage: 'in_transit',
-    note: "SkyPostal's INC: the parcel bagged for export at the Miami hub.",
   },
   {
     carrier: 'skypostal', wording: 'customer failed to pick up package', stage: 'exception',

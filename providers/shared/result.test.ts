@@ -153,6 +153,61 @@ describe('shared provider result', () => {
     expect(classifyEvent('ESTIMATED DELIVERY DATE')).toEqual({ stage: 'pending', stage_source: 'none' });
   });
 
+  it("reads SkyPostal's hub steps relayed whole as its own map reads their codes, whichever carriers the provider names", () => {
+    for (const [code, wording] of [['TIC', 'TAX ID COLLECTED'], ['DCO', 'DOCUMENTATION COMPLETE'], ['RUT', 'RECEPTACLE RECEIVED IN US TRANSPORT FACILITY'],
+      ['XRS', 'X-RAY SCAN'], ['INC', 'NESTED TO RECEPTACLE'], ['PCN', 'PRE CUSTOMS ENTRY']] as const) {
+      const stage = statusMapAnswer({ carrier: 'skypostal', providerCode: code, description: wording });
+      expect(stage, code).toMatchObject({ kind: 'mapped' });
+      expect(classifyEvent(wording), wording).toEqual({ stage: (stage as { stage: string }).stage, stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording.toLowerCase() }), wording).toEqual(stage);
+    }
+    // The buyer's tax ID is data, not the parcel collected, and the declaration lodged in Miami is not customs at work yet.
+    expect(classifyEvent('TAX ID COLLECTED').stage).toBe('registered');
+    expect(classifyEvent('PRE CUSTOMS ENTRY').stage).toBe('in_transit');
+    // Whole wording only: an X-ray at customs keeps the customs reading.
+    expect(classifyEvent('X-RAY SCAN AT CUSTOMS').stage).toBe('customs');
+  });
+
+  it("reads a South African courier's depot steps in transit, its trip back undelivered and its instruction after it as notices, and a bare outbound scan as a move", () => {
+    for (const wording of ['IN CONTAINER', 'ON FLOOR', 'FORCE TO FLOOR FROM TRIP', 'Outbound']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(wording) }), wording)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // BUFFALO's scoped reading stages the trip back as a failed attempt; elsewhere neither wording says which step it is.
+    for (const wording of ['RETURNED NOT VERIFIED', 'RETURNS PROCESS INSTRUCTION']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(wording) }), wording)
+        .toMatchObject({ kind: 'intentional_gap' });
+    }
+    expect(classifyEvent('Outbound from the sender')).toEqual({ stage: 'pending', stage_source: 'none' });
+  });
+
+  it("reads USPS's delivery to an agent for final delivery as delivered, with or without its town and state, and a line's flight delay in transit", () => {
+    for (const wording of ['Tendered to Agent for Final Delivery', 'Tendered to Agent for Final Delivery, SAMPLE CITY, FL']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'delivered', stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(wording) }), wording)
+        .toEqual({ kind: 'mapped', stage: 'delivered' });
+    }
+    expect(classifyEvent('Tendered to authorized agent for final delivery').stage).not.toBe('delivered');
+    for (const wording of ['Flight is delayed.', 'Flight delayed.']) {
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(wording) }), wording)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+  });
+
+  it("reads a UPU relay's first row at the sending customer's warehouse as the item's data, and a US line's scan after its town, state and ZIP code by its wording", () => {
+    const warehouse = "Customer's Warehouse in the United Kingdom of Great Britain and Northern Ireland";
+    expect(classifyEvent(warehouse)).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(warehouse) })).toEqual({ kind: 'mapped', stage: 'registered' });
+    for (const wording of ['SAMPLE CITY,NJ,00000, Shipment Received', 'sample city,nj,#, shipment received']) {
+      expect(classifyEvent(wording), wording).toEqual(classifyEvent('Shipment Received'));
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(wording) }), wording)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(classifyEvent('SAMPLE CITY,NJ, Shipment Received')).toEqual({ stage: 'pending', stage_source: 'none' });
+  });
+
   it("reads ELTA's pickup of a posted shipment as its acceptance and FedEx's hold for a later delivery day in transit, as providers relay them whole, and leaves near misses unread", () => {
     for (const [wording, stage] of [['Pick up shipment', 'accepted'], ['PICK UP SHIPMENT.', 'accepted'],
       ['Future Delivery Requested', 'in_transit'], ['future delivery requested.', 'in_transit']] as const) {

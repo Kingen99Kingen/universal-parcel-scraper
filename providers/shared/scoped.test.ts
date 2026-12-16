@@ -49,6 +49,10 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage('SCAN VEHICLE DEPARTURE', { carrier: 'buffalo-ex', provider: 'Ship24' })).toBeUndefined();
     expect(scopedWordingStage('SCAN VEHICLE DEPARTURE', { carrier: 'la-poste', provider: 'ParcelsApp' })).toBeUndefined();
     expect(classifyEvent('SCAN VEHICLE DEPARTURE')).toMatchObject({ stage: 'in_transit' });
+    // The courier's trip back at the depot without a delivery, the afternoon after it left.
+    expect(scopedWordingStage('RETURNED NOT VERIFIED', { carrier: 'buffalo-ex', provider: 'ParcelsApp' })).toBe('failed_attempt');
+    expect(scopedWordingStage('RETURNED NOT VERIFIED', { carrier: 'la-poste', provider: 'ParcelsApp' })).toBeUndefined();
+    expect(classifyEvent('RETURNED NOT VERIFIED')).toMatchObject({ stage: 'pending' });
     // The courier collecting the parcel from BUFFALO's depot, not the sender handing it over.
     expect(scopedWordingStage('COLLECTED', { carrier: 'buffalo-ex', provider: 'ParcelsApp' })).toBe('in_transit');
     expect(classifyEvent('COLLECTED')).toMatchObject({ stage: 'accepted' });
