@@ -31,6 +31,8 @@ const WALL = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
 const OFFSET = /^GMT\s*([+-])(\d{1,2})(?::?(\d{2}))?$/i;
 const NOT_FOUND = /运单不存在|not\s+exist/i;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf/i;
+// The address 接口对接 ("API hand-off"), which some rows carry, names how the row reached the tracker, not a place.
+const NO_PLACE = /^接口对接$/u;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
@@ -100,7 +102,8 @@ export function parseCnExpressReply(body: string, raw: string): CarrierResult {
     const time = scanTime(row.createtime, scanOffset(row.times));
     const status = text(row.admin_status, 200);
     const detail = text(row.content, 500);
-    const location = text(row.address, 160);
+    const address = text(row.address, 160);
+    const location = NO_PLACE.test(address) ? '' : address;
     const description = status && detail && status !== detail ? `${status}: ${detail}` : status || detail;
     if (!description) continue;
     const key = JSON.stringify([time, description, location]);

@@ -17,9 +17,10 @@ carries online orders, Temu's among them, to South African buyers. ParcelsApp na
   tracker answers for the transfer number too; a reply that names neither as the number asked is rejected.
 - Each row states the offset of its scan time, `GMT+02:00` for scans in South Africa, and the time keeps it. A row
   without one is read on the page's label, GMT +08:00.
-- A scan's status and its detail are joined as its description, and its address is its place. The statuses are staged
-  by `statuses.json`; a row with only a detail is staged by its whole wording there, else by the shared wording rules.
-  The last-mile courier picking the parcel up is a step on the way, not its acceptance.
+- A scan's status and its detail are joined as its description, and its address is its place, except 接口对接 ("API
+  hand-off"), which some rows carry and which names no place. The statuses are staged by `statuses.json`; a row with
+  only a detail is staged by its whole wording there, else by the shared wording rules. The last-mile courier picking
+  the parcel up is a step on the way, not its acceptance.
 
 ## Limitations
 

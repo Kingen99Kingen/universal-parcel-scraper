@@ -107,6 +107,12 @@ describe('CN Express', () => {
     expect(result.events!.map((event) => event.description)).toEqual(['Delivered', 'Received']);
   });
 
+  it('keeps no place for the API hand-off marker some rows carry as their address', () => {
+    const result = parseCnExpressReply(answer([scan('2026-11-20 10:40:00', 'Parcel Sorted and Packed', '', '接口对接'),
+      scan('2026-11-21 09:00:00', 'Departed', '', 'Shenzhen')]), UNKNOWN);
+    expect(result.events!.map((event) => [event.description, event.location])).toEqual([['Departed', 'Shenzhen'], ['Parcel Sorted and Packed', undefined]]);
+  });
+
   it('never reads a refusal, another number, a malformed or challenged reply as not found', () => {
     const read = (body: string) => () => parseCnExpressReply(body, UNKNOWN);
     expect(read('{"code":0,"msg":"系统繁忙","data":null}')).toThrow(expect.objectContaining({ kind: 'schema' }));
