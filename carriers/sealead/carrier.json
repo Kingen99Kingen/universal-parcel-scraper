@@ -6,13 +6,15 @@
     "海领航运(SLS)"
   ],
   "region": {
-    "countries": []
+    "countries": [
+      "SG"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
-  "selectable": true,
-  "timezone": "UTC",
+  "selectable": false,
+  "timezone": "Asia/Singapore",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

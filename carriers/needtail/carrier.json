@@ -3,7 +3,9 @@
   "displayName": "Needtail Logistics",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "AU"
+    ]
   },
   "brand": {
     "color": "#333333"

@@ -3,7 +3,9 @@
   "displayName": "GDPharm Logistics",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "RU"
+    ]
   },
   "brand": {
     "color": "#333333"

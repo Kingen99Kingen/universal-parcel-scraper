@@ -2,7 +2,7 @@
 
 IDS Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as IDS Logistics.
+17TRACK lists it as IDS Logistics. The site 17TRACK gives for it, idsship.com, gives its address in Abu Dhabi.
 
 ## Numbers
 

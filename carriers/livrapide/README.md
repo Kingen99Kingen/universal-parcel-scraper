@@ -2,7 +2,7 @@
 
 Livrapide parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip lists it as Livrapide.
+AfterShip lists it as Livrapide. AfterShip's archived page describes LivRapide Distribution as a Quebec company.
 
 ## Numbers
 

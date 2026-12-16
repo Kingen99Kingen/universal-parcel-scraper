@@ -3,13 +3,15 @@
   "displayName": "CN Logistics",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "HK"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Hong_Kong",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

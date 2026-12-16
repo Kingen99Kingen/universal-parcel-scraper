@@ -31252,8 +31252,11 @@
   "cn-logistics": {
     "displayName": "CN Logistics",
     "color": "#333333",
+    "countries": [
+      "HK"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -44658,8 +44661,11 @@
   "efex": {
     "displayName": "eFEX",
     "color": "#333333",
+    "countries": [
+      "JP"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Tokyo",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -56085,6 +56091,9 @@
   "gdpharm-logistics": {
     "displayName": "GDPharm Logistics",
     "color": "#333333",
+    "countries": [
+      "RU"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -69949,8 +69958,11 @@
   "ids-logistics": {
     "displayName": "IDS Logistics",
     "color": "#333333",
+    "countries": [
+      "AE"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -76861,8 +76873,11 @@
   "jinsung": {
     "displayName": "Jinsung",
     "color": "#333333",
+    "countries": [
+      "MY"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Kuala_Lumpur",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -84416,8 +84431,11 @@
   "lbex": {
     "displayName": "Lbex",
     "color": "#333333",
+    "countries": [
+      "CN"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -87207,8 +87225,11 @@
   "livrapide": {
     "displayName": "Livrapide",
     "color": "#333333",
+    "countries": [
+      "CA"
+    ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
@@ -92998,6 +93019,9 @@
   "megasave": {
     "displayName": "Megasave",
     "color": "#333333",
+    "countries": [
+      "AU"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -97596,6 +97620,9 @@
   "needtail": {
     "displayName": "Needtail Logistics",
     "color": "#333333",
+    "countries": [
+      "AU"
+    ],
     "selectable": true,
     "timezone": "UTC",
     "tracking": {
@@ -119072,8 +119099,11 @@
       "SeaLead Shipping",
       "海领航运(SLS)"
     ],
-    "selectable": true,
-    "timezone": "UTC",
+    "countries": [
+      "SG"
+    ],
+    "selectable": false,
+    "timezone": "Asia/Singapore",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"

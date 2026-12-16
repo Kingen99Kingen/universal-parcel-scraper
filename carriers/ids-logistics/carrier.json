@@ -3,13 +3,15 @@
   "displayName": "IDS Logistics",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "AE"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Dubai",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

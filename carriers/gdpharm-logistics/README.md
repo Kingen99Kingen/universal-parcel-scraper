@@ -2,7 +2,7 @@
 
 GDPharm Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip lists it as GDPharm Logistics.
+AfterShip lists it as GDPharm Logistics. AfterShip's archived page describes its transport throughout Russia.
 
 ## Numbers
 

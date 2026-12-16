@@ -2,7 +2,7 @@
 
 Megasave parcels use enabled universal providers. There is no dedicated adapter.
 
-Ship24 lists it as Megasave.
+Ship24 lists it as Megasave. AfterShip's archived page describes a courier service across Australia.
 
 ## Numbers
 

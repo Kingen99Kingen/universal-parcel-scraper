@@ -3,13 +3,15 @@
   "displayName": "Livrapide",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "CA"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "America/Toronto",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",

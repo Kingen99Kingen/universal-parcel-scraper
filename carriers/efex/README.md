@@ -2,7 +2,7 @@
 
 eFEX parcels use enabled universal providers. There is no dedicated adapter.
 
-Ship24 lists it as eFEX.
+Ship24 lists it as eFEX. AfterShip's archived page describes eFEX (E-commerce Fulfillment & Express) as based in Japan.
 
 ## Numbers
 

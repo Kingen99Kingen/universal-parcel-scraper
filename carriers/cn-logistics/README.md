@@ -2,7 +2,7 @@
 
 CN Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip lists it as CN Logistics.
+AfterShip lists it as CN Logistics. Wikipedia's article on CN Logistics International gives Hong Kong as its home.
 
 ## Numbers
 

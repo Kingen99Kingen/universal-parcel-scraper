@@ -2,7 +2,7 @@
 
 Lbex parcels use enabled universal providers. There is no dedicated adapter.
 
-TrackingMore lists it as Lbex.
+TrackingMore lists it as Lbex. Its archived site, lbex.net, gives its address in Shanghai.
 
 ## Numbers
 

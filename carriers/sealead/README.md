@@ -2,9 +2,9 @@
 
 SeaLead parcels use enabled universal providers. There is no dedicated adapter.
 
-SeaLead was a Singapore container shipping line; it stopped trading after US sanctions.
-
-SeaLead Shipping is a Singapore container line. ParcelsApp lists it as SeaLead, and Track123 as 海领航运(SLS).
+SeaLead Shipping was a Singapore container line. It stopped trading and went into liquidation
+after US sanctions, so the carrier is not selectable and the carrier picker no longer offers it.
+ParcelsApp lists it as SeaLead, and Track123 as 海领航运(SLS).
 
 ## Numbers
 

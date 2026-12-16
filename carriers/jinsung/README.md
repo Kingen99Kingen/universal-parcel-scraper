@@ -2,7 +2,7 @@
 
 Jinsung parcels use enabled universal providers. There is no dedicated adapter.
 
-Ship24 lists it as Jinsung.
+Ship24 lists it as Jinsung. PayPal's carrier list files Jinsung Trading under Malaysia, and AfterShip's archived page gave a Malaysian phone number.
 
 ## Numbers
 

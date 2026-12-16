@@ -3,13 +3,15 @@
   "displayName": "Jinsung",
   "aliases": [],
   "region": {
-    "countries": []
+    "countries": [
+      "MY"
+    ]
   },
   "brand": {
     "color": "#333333"
   },
   "selectable": true,
-  "timezone": "UTC",
+  "timezone": "Asia/Kuala_Lumpur",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",
