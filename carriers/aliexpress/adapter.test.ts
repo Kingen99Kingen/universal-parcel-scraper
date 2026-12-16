@@ -102,6 +102,19 @@ describe('Cainiao wrong-number handling', () => {
     await expect(fetchCainiao(CAINIAO_WRONG_NUMBER)).rejects.toThrow('different shipment');
   });
 
+  it('reads an empty external record under another id as no record of the shipment, and refuses one with anything in it', async () => {
+    const other = { mailNo: 'LP11111111111111', mailNoSource: 'EXTERNAL', detailList: [] };
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(jsonResponse({ module: [other], success: true }))
+      .mockResolvedValueOnce(jsonResponse({ module: [{ ...other, status: 'DELIVERED' }], success: true }))
+      .mockResolvedValueOnce(jsonResponse({ module: [{ ...other, mailNoSource: 'INTERNAL' }], success: true }));
+
+    await expect(fetchCainiao(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found',
+      message: 'Cainiao has no record of the shipment yet' });
+    await expect(fetchCainiao(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'schema', message: 'Cainiao returned a different shipment' });
+    await expect(fetchCainiao(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'schema', message: 'Cainiao returned a different shipment' });
+  });
+
   it('reports the slider page Cainiao serves in place of the JSON as a challenge', async () => {
     const page = '<!DOCTYPE html>\n<html><head><script src="//example.invalid/punish/qrcode.js"></script></head>'
       + '<body><punish-component />\n<script>window._config_ = { "action": "captcha", "PATH": "/global/detail.json" };</script>'
@@ -312,7 +325,8 @@ describe('Cainiao Express home-delivery numbers', () => {
     // Each on its own transport: a slider pauses the reads of the transport that met it.
     const global = vi.fn<typeof fetch>().mockResolvedValueOnce(slider());
     const express = vi.fn<typeof fetch>().mockResolvedValueOnce(empty('EXTERNAL')).mockResolvedValueOnce(slider());
-    const stranger = vi.fn<typeof fetch>().mockResolvedValueOnce(empty('EXTERNAL')).mockResolvedValueOnce(empty('EXTERNAL', 'DOFR0000000000004HD'));
+    const stranger = vi.fn<typeof fetch>().mockResolvedValueOnce(empty('EXTERNAL')).mockResolvedValueOnce(jsonResponse({
+      data: [{ mailNo: 'DOFR0000000000004HD', mailNoSource: 'EXTERNAL', status: 'DELIVERED', detailList: [] }], success: true }));
     await expect(new CainiaoTracker({ fetcher: global }).fetch(HOME_DELIVERY)).rejects.toMatchObject({ kind: 'challenge' });
     await expect(new CainiaoTracker({ fetcher: express }).fetch(HOME_DELIVERY)).rejects.toMatchObject({ kind: 'challenge' });
     await expect(new CainiaoTracker({ fetcher: stranger }).fetch(HOME_DELIVERY)).rejects.toMatchObject({ kind: 'schema' });

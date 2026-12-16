@@ -108,7 +108,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
 
 - The endpoint can return several modules. Only the one whose `mailNo` equals the requested
   number is read; anything else is a `SchemaError`, because showing a stranger's parcel is worse
-  than an error.
+  than an error. Cainiao can answer a number it holds nothing for with an empty external record
+  under another id, with no status or scan; that says only that it has no record of the number
+  asked, so it is `indeterminate` with `portal_not_found`.
 - The newest `latestTrace.actionCode` decides the status. The parcel-level `status` token
   (`DELIVERED`, `CLEAR_CUSTOMS`, `transport`…) has no stable vocabulary, so it is only a fallback
   when no action code exists, and an unknown token before any scan states no stage. The

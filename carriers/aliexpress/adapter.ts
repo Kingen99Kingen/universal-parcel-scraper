@@ -273,6 +273,13 @@ function etaDay(value: unknown): string | null {
   return new Date(millis).toISOString().slice(0, 10);
 }
 
+/** A module with nothing but an externally issued id: no status, scan or latest trace. */
+function emptyExternalRecord(module: JsonObject): boolean {
+  const empty = Object.keys(module).every((key) => key === 'mailNo' || key === 'mailNoSource'
+    || (key === 'detailList' && Array.isArray(module.detailList) && module.detailList.length === 0));
+  return empty && text(module.mailNoSource).toLocaleUpperCase('en-US') === 'EXTERNAL';
+}
+
 /** The module of a `detail.json` payload for the number asked; any other shipment is refused. */
 function trackingModuleOf(value: unknown, trackingNumber: string): JsonObject {
   const payload = record(value);
@@ -291,7 +298,14 @@ function trackingModuleOf(value: unknown, trackingNumber: string): JsonObject {
   const trackingModule = identified.find(
     (module) => comparableIdentifier(module.mailNo) === requested,
   );
-  if (!trackingModule) throw new SchemaError(PROVIDER, 'Cainiao returned a different shipment');
+  if (!trackingModule) {
+    // Cainiao can answer a number it holds nothing for with an empty record under another id: that says only
+    // that it has no shipment for the one asked. A record that holds anything is a stranger's parcel.
+    if (identified.every(emptyExternalRecord)) {
+      throw new IndeterminateError(PROVIDER, 'Cainiao has no record of the shipment yet', { reason: 'portal_not_found' });
+    }
+    throw new SchemaError(PROVIDER, 'Cainiao returned a different shipment');
+  }
   return trackingModule;
 }
 
