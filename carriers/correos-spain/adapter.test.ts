@@ -169,6 +169,27 @@ describe('Correos Spain response parsing', () => {
     expect(statusMap.stage('H020000V', 'In delivery')).toBe('out_for_delivery');
   });
 
+  it('reads a locker with no room as no attempt, the parcel sent on to an office and held there, and customs awaiting documents', () => {
+    const result = parseCorreosSpainTrackingResponse([envelope({
+      eventos: [
+        event('G200000V', '14/10/2026', '10:00:00', 'Alta en la unidad de reparto'),
+        event('O031250R', '14/10/2026', '10:01:00', 'Sin hueco en Citypaq'),
+        event('O031250R', '15/10/2026', '09:00:00', 'Sin hueco en Citypaq'),
+        event('H010920V', '15/10/2026', '09:02:00', 'Reencaminado'),
+        event('H070000V', '15/10/2026', '13:30:00', 'A disposición del destinatario'),
+      ],
+    })], TRACKING_NUMBER);
+    expect(result.events?.map((item) => [item.provider_code, item.stage])).toEqual([
+      ['H070000V', 'ready_for_pickup'], ['H010920V', 'in_transit'], ['O031250R', 'in_transit'], ['O031250R', 'in_transit'], ['G200000V', 'in_transit'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
+    for (const [code, description, stage] of [['O031250R', 'Sin hueco en Citypaq', 'in_transit'], ['H010920V', 'Reencaminado', 'in_transit'],
+      ['H070000V', 'A disposición del destinatario', 'ready_for_pickup'],
+      ['OE40000R', 'En tramitación aduanera - pendiente de documentación', 'customs']] as const) {
+      expect(statusMapAnswer({ carrier: 'correos-spain', providerCode: code, description }), code).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('reads a hold for an incorrect address as a problem, the sender\'s instructions as no step, and its lifting for the return as returned', () => {
     const hold = [
       event('H020000V', '30/11/2026', '14:16:04', 'En reparto'),

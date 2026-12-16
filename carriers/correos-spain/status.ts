@@ -31,6 +31,10 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'P090000V': { status: 'in_transit', stage: 'in_transit' },
   // "Reencaminado": sent on to another office, a minute after the admission.
   'Q020180V': { status: 'in_transit', stage: 'in_transit' },
+  // "Sin hueco en Citypaq": at the delivery unit, before any round, the recipient's Citypaq locker had no free
+  // compartment; "Reencaminado" minutes after the second such scan sends the parcel on to an office to wait there.
+  'O031250R': { status: 'in_transit', stage: 'in_transit' },
+  'H010920V': { status: 'in_transit', stage: 'in_transit' },
   // An arrival at a processing centre, here days after customs on a parcel from abroad.
   'P260000V': { status: 'in_transit', stage: 'in_transit' },
   // "Envío no informado": an item from abroad that came without the sending post's electronic data, then processed on.
@@ -92,6 +96,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'G01L020V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // The same wording for a pickup point (PUDO) the round left the parcel at.
   'GPUDO01V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  // The same wording again, under H07.
+  'H070000V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // The pickup window closed: the parcel goes back to the sender.
   'L03D320R': { status: 'exception', stage: 'returned' },
   // The sender left the parcel in a Citypaq locker; Correos admits it later.
@@ -128,6 +134,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'E771180R': { status: 'in_transit', stage: 'customs' },
   // In customs processing, days after an import's customs transit cleared.
   'E01E500R': { status: 'in_transit', stage: 'customs' },
+  // In customs processing awaiting documents ("pendiente de documentación"), seconds after it started: still held there.
+  'OE40000R': { status: 'in_transit', stage: 'customs' },
   'E190000V': { status: 'in_transit', stage: 'in_transit' },
   // Handed back to the sender, or on the way back: never a delivery to the recipient.
   'I020000V': { status: 'exception', stage: 'returned' },
