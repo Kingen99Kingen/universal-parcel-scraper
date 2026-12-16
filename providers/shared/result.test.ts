@@ -268,6 +268,16 @@ describe('shared provider result', () => {
     expect(classifyEvent('Objeto chegou ao ponto de entrega').stage).toBe('in_transit');
   });
 
+  it("reads Sagawa's status column behind its arrows and GLS Italy's delivery booked for the next business day, relayed by a provider", () => {
+    for (const [wording, stage] of [['↓集荷', 'accepted'], ['↓輸送中', 'in_transit'], ['↓配達中', 'out_for_delivery'], ['⇒配達完了', 'delivered'],
+      ['⇒輸送中', 'in_transit'], ['Delivery scheduled for first next business day.', 'in_transit']] as const) {
+      expect(classifyEvent(wording).stage, wording).toBe(stage);
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
+    // A step name without Sagawa's arrow, or another word behind it, is not this column.
+    for (const wording of ['↓配達予定', '→配達完了']) expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording }), wording).toEqual({ kind: 'unknown' });
+  });
+
   it("reads DHL's \"Available for pickup shortly\" relayed by a provider as on its way to the outlet, as DHL does", () => {
     expect(classifyEvent('Available for pickup shortly').stage).toBe('in_transit');
     expect(classifyEvent('Will be available for collection tomorrow').stage).toBe('in_transit');
