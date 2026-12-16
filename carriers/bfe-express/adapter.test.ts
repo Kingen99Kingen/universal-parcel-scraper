@@ -2,6 +2,7 @@ import { createDecipheriv, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -142,6 +143,9 @@ describe('BFE Express tracking', () => {
       ['tu paquete está en viaje a oficina ejemplo', 'in_transit'],
       ['reparto en curso', 'out_for_delivery'],
       ['entregado', 'delivered'],
+      ['shipping label created', 'registered'],
+      ['example city,ex,00000, shipment received', 'in_transit'],
+      ['shipment received', 'in_transit'],
       ['tu paquete está en viaje a', undefined],
       ['example city, arrived at airport', undefined],
     ] as const) expect(statusMap.stage(null, wording), wording).toBe(stage);
@@ -150,6 +154,11 @@ describe('BFE Express tracking', () => {
     expect(bfeWording('AR, Reparto en curso')).toEqual({ description: 'Reparto en curso', location: 'AR', original_description: 'AR, Reparto en curso' });
     expect(bfeWording('AR, Fallo en la entrega: Destinatario no disponible')).toEqual({ description: 'Fallo en la entrega: Destinatario no disponible',
       location: 'AR', original_description: 'AR, Fallo en la entrega: Destinatario no disponible' });
+    // A row in the United States starts with its town, state and postcode.
+    expect(bfeWording('EXAMPLE CITY,EX,00000, Shipment Received')).toEqual({ description: 'Shipment Received', location: 'EXAMPLE CITY,EX,00000',
+      original_description: 'EXAMPLE CITY,EX,00000, Shipment Received' });
+    expect(statusMapAnswer({ carrier: 'bfe-express', description: 'EXAMPLE CITY,EX,00000, Shipment Received' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'bfe-express', description: 'Shipping Label Created' })).toEqual({ kind: 'mapped', stage: 'registered' });
     // The delivery names the place of the round before it first, by its code.
     expect(bfeWording('ABC01, Entregado')).toEqual({ description: 'Entregado', location: 'ABC01', original_description: 'ABC01, Entregado' });
   });
