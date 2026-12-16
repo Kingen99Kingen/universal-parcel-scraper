@@ -83,7 +83,10 @@ describe('PWB tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     // The last-mile partner abroad, relayed in capitals: its airport, depot and delivery rows.
     for (const [description, stage] of [['ARRIVED AT DESTINATION AIRPORT', 'in_transit'], ['COLLECTED FROM AIRPORT TERMINAL', 'in_transit'],
-      ['SHIPMENT RECEIVED IN DEPOT', 'in_transit'], ['DELIVERED', 'delivered']] as const) {
+      ['SHIPMENT RECEIVED IN DEPOT', 'in_transit'], ['DELIVERED', 'delivered'],
+      // DPD's rows relayed: the hand-over and depot on the way, the address check and the depot's problem, and the round.
+      ['Parcel handed to DPD', 'in_transit'], ['At delivery centre', 'in_transit'], ['Address checking', 'exception'],
+      ['Inbound exception', 'exception'], ['Out of delivery', 'out_for_delivery']] as const) {
       expect(statusMapAnswer({ carrier: 'pwb', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
     expect(statusMapAnswer({ carrier: 'pwb', providerCode: 'ARRIVAL', description: 'synthetic arrival' })).toEqual({ kind: 'unknown' });
