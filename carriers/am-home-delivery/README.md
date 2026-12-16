@@ -6,16 +6,18 @@ delivery estimate and the scan history. Tracked through the page its tracking fo
 
 ## How it works
 
-1. `direct`: one `GET https://www.amtrucking.com/track-number.php?cnumber={number}`, as the
-   tracking form sends it. It answers with a redirect to a NetSuite page of the carrier's
-   account, `4301600.extforms.netsuite.com/app/site/hosting/scriptlet.nl`, whose address
-   carries the number and an access parameter, and a second `GET` opens that page. Neither
-   needs a cookie, key or browser. The page renders the shipment as HTML.
+1. `direct`: one `GET https://www.amhd.com/track-number.php?cnumber={number}`, the address
+   the carrier's former site `amtrucking.com` now forwards its tracking links to. It answers
+   with a redirect to `www.amhd.com/track/{token}`, and a second `GET` opens that page, which
+   serves the reply of a NetSuite script of the carrier's account. Neither needs a cookie, key
+   or browser. The page renders the shipment as HTML.
 2. `retry`: one more try after a lookup that fails to connect or hangs. The first try gets half
    of the budget.
 
-- The redirect must lead to that page with the number asked. The adapter takes the access
-  parameter from each redirect rather than keeping one, since the carrier has changed it before.
+- The redirect must lead to that page. Its token is opaque and names no number, so the page's
+  own track number ties it to the number asked. The redirect used to lead to the NetSuite
+  script itself, `4301600.extforms.netsuite.com/app/site/hosting/scriptlet.nl`, with the number
+  and an access parameter in its address; such a redirect must still carry the number asked.
 - A number the page holds no shipment under gets the notice "Please Enter a Valid BOL Number.",
   which names no number. A 404, a 410 or a redirect of the page is a moved route, and
   NetSuite's error page, an HTTP 500, is inconclusive.
@@ -62,8 +64,9 @@ them and gap declarations cover the three layouts. The samples and their sources
 
 ## Links
 
-`amtrucking.com/track-number.php?cnumber={number}` opens one shipment: the carrier's tracking
-form builds it and archived lookups use it. Older lookups on
+`amhd.com/track-number.php?cnumber={number}` opens one shipment, and so does the
+`amtrucking.com` address archived lookups use, which redirects there. The `amhd.com/track/{token}`
+page's token names no number, so its links are not read. Older lookups on
 `tracking.carrierlogistics.com/scripts/amh.pol/boldetail.htm` carry the PRO number in `wpro1`.
 
 ## Testing

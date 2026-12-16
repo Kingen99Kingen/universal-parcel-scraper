@@ -32,10 +32,10 @@
     "location"
   ],
   "portal": {
-    "url": "https://www.jerseypost.com/tools/track-trace/?tq={trackingNumber}",
-    "searchUrl": "https://www.jerseypost.com/tools/track-trace/",
+    "url": "https://www.jerseypost.com/tools/outbound-tracking/?tq={trackingNumber}",
+    "searchUrl": "https://www.jerseypost.com/tools/outbound-tracking/",
     "helpUrl": "https://www.jerseypost.com/help/",
-    "canaryUrl": "https://www.jerseypost.com/tools/track-trace/",
+    "canaryUrl": "https://www.jerseypost.com/tools/outbound-tracking/",
     "shows": [
       "status",
       "history",
@@ -70,7 +70,7 @@
       "domains": [
         "jerseypost.com"
       ],
-      "pathPattern": "^/tools/track-trace/?$",
+      "pathPattern": "^/tools/(?:track-trace|outbound-tracking|inbound-tracking)/?$",
       "params": [
         "tq"
       ]

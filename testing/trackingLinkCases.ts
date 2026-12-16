@@ -256,7 +256,7 @@ const firstCases: TrackingLinkCase[] = [
   // The page renders the waybill at its address on the server and answers an unknown one in Chinese.
   { carrier: 'omg-express', number: 'OMG0000000000',
     route: /^https:\/\/omg-exp\.com\/tracking\/OMG0000000000$/,
-    marker: /没有查询到这个运单/ },
+    marker: /没有查询到这个运单/, forwarding: { notFound: /没有查询到这个运单/ } },
   // The form's GET keeps the number in its field and answers an unknown one in Chinese.
   { carrier: 'tobkk', number: 'THATXW00000000ABC',
     route: /^https:\/\/www\.tobkk\.cn\/track\.php\?order_num=THATXW00000000ABC$/,
@@ -615,7 +615,7 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/onthedot\.shiplogic\.com\/track\?ref=ZZZZZZZZZ$/,
     marker: /Could not find shipment or parcel with reference ZZZZZZZZZ/i },
   { carrier: 'aranova-couriers', number: 'ZZZZZZZZZ',
-    route: /^https:\/\/aranovacouriers\.shiplogic\.com\/track\?ref=ZZZZZZZZZ$/,
+    route: /^https:\/\/portal\.aranovacouriers\.co\.za\/track\?ref=ZZZZZZZZZ$/,
     marker: /Could not find shipment or parcel with reference ZZZZZZZZZ/i },
   { carrier: 'rgr-courier', number: 'ZZZZZZZZZ',
     route: /^https:\/\/rgr\.shiplogic\.com\/track\?ref=ZZZZZZZZZ$/,
@@ -774,8 +774,9 @@ const firstCases: TrackingLinkCase[] = [
     forwarding: { notFound: /No Details found!/ } },
   { carrier: 'ecom-care', number: 'EC-ZZZZZ-ZZZZ9',
     route: /^https:\/\/ecom\.care\/track\/EC-ZZZZZ-ZZZZ9$/,
-    marker: /Tracking code not found/,
-    forwarding: { notFound: /Tracking code not found/ } },
+    // The page sets its notice in capitals.
+    marker: /Tracking code not found/i,
+    forwarding: { notFound: /Tracking code not found/i } },
   { carrier: 'gardewine', number: '97468251',
     route: /^https:\/\/gardewineweb\.gardewine\.com\/scripts\/cgiip\.exe\/boldetail\.htm\?wbtn=PRO&wpro1=97468251$/,
     marker: /Invalid shipment number/,
@@ -897,9 +898,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'anteraja', number: '10009999999980',
     route: /^https:\/\/anteraja\.id\/id\/tracking\/10009999999980$/,
     marker: /Cek Resi Paketmu|Lacak Pengirimanmu/i },
+  // The Express page redirects to DHL's tracker for every division, which searches the number and names it beside its notice.
   { carrier: 'dhl-express', number: '9876000046',
-    route: /^https:\/\/mydhl\.express\.dhl\/gb\/en\/tracking\.html/,
-    marker: /Tracking Results|No result found for your DHL query|Not found/i, renderTimeoutMs: 20_000 },
+    route: /^https:\/\/www\.dhl\.com\/gb-en\/home\/tracking\.html\?submit=1&tracking-id=9876000046$/,
+    marker: /Sorry, your tracking attempt was not successful|Track & Trace/i, renderTimeoutMs: 20_000 },
   { carrier: 'coordinadora', number: '12300000033',
     route: /^https:\/\/rastreo\.coordinadora\.com\/\?guia=12300000033$/,
     marker: /Rastrea tu env[ií]o|No se encontr[óo]\s+la gu[ií]a consultada/i },
@@ -1013,7 +1015,7 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/ecoscooting\.com\/tracking\//,
     marker: /Enter tracking number|No data found/i },
   { carrier: 'carrybee', number: 'F0000Z00Z0Z',
-    route: /^https:\/\/carrybee\.com\/track\?consignmentId=F0000Z00Z0Z$/,
+    route: /^https:\/\/carrybee\.com\/track\/F0000Z00Z0Z$/,
     marker: /Please check your tracking ID and try again/, forwarding: { notFound: /No tracking data found/ } },
   { carrier: 'canpar', number: 'C000000000000000000001',
     route: /^https:\/\/www\.canpar\.com\/en\/tracking\/track\.htm/,
@@ -1143,7 +1145,7 @@ const firstCases: TrackingLinkCase[] = [
     forwarding: 'none' },
   // The page renders the lookup's reply for the number in its address, with the number over it.
   { carrier: 'jersey-post', number: 'LX000000005JE',
-    route: /^https:\/\/www\.jerseypost\.com\/tools\/track-trace\/\?tq=LX000000005JE$/,
+    route: /^https:\/\/www\.jerseypost\.com\/tools\/outbound-tracking\/\?tq=LX000000005JE$/,
     marker: /No tracking information available/ },
   // The server renders the lookup; its answer to an unknown number keeps the number in the search field.
   { carrier: 'chunil', number: '99999999999',
@@ -2052,11 +2054,12 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'ccfs', number: '999999999999',
     route: /^https:\/\/auth\.ccfs\.com\/track\/(?:search|detail)\/999999999999$/,
     marker: /Individual Tracking Number|Location History/ },
-  // The lookup redirects to the carrier's NetSuite page, whose notice for an unknown number names no number.
+  // The lookup redirects to a page its token names, whose notice for an unknown number names no number.
   { carrier: 'am-home-delivery', number: '99999999',
-    route: /^https:\/\/4301600\.extforms\.netsuite\.com\/app\/site\/hosting\/scriptlet\.nl\?(?:[^#]*&)?number=99999999(?:&|$)/,
-    marker: /Please Enter a Valid BOL Number|Tracking Details/,
-    forwarding: { notFound: /Please Enter a Valid BOL Number/ } },
+    route: /^https:\/\/www\.amhd\.com\/track\/[A-Za-z0-9_-]{16,512}$/,
+    // The page sets its notice in capitals.
+    marker: /Please Enter a Valid BOL Number|Tracking Details/i,
+    forwarding: { notFound: /Please Enter a Valid BOL Number/i } },
   // The older DispatchTrack page asks its order widget for the number, names it in its not-found notice and drops it from the address.
   { carrier: 'ryder-last-mile', number: 'ZZ99887766',
     route: /^https:\/\/mxd\.dispatchtrack\.com\/track_order\/?$/,
@@ -2344,7 +2347,7 @@ const moreCases: TrackingLinkCase[] = [
     marker: /No parcel found|Track Parcel/i },
   // The page looks the number up and prints it in groups; for an unknown one it says it has no data.
   { carrier: 'fukuyama', number: '12345678901',
-    route: /^https:\/\/seikyu\.fukuyama-tsuun\.com\/corp\/tracking_no_hunt\/12345678901$/,
+    route: /^https:\/\/corp\.fukutsu\.co\.jp\/online\/tracking_no_hunt\/12345678901$/,
     marker: /お荷物配達状況詳細|該当データはありません/,
     forwarding: { notFound: /該当データはありません/ } },
   // The co-op's form on Yamato System Development's tracker looks the number up and lists it, with its state.
@@ -2531,7 +2534,8 @@ const moreCases: TrackingLinkCase[] = [
     marker: /运单跟踪/ },
   { carrier: 'scic', number: 'TEST0000000199',
     route: /^http:\/\/scicglobal\.com\/cgi-bin\/GInfo\.dll\?MfcISAPICommand=EmmisTrack&cno=TEST0000000199$/,
-    marker: /运单跟踪/ },
+    // The server looks the number up and names it only in the title beside its notice.
+    marker: /运单跟踪|没有跟踪信息/, forwarding: { notFound: /没有跟踪信息/ } },
   { carrier: 'aaiex', number: 'TEST0000000199',
     route: /^https:\/\/www\.aaiex\.com\/cgi-bin\/GInfo\.dll\?MfcISAPICommand=EmmisTrack&cno=TEST0000000199$/,
     marker: /运单跟踪/, forwarding: { notFound: /没有跟踪信息/ } },
@@ -6359,7 +6363,8 @@ const laterCases: TrackingLinkCase[] = [
     marker: /Track Your Shipment[\s\S]*Maris Logistics/ },
   { carrier: 'optispeed-logistics', number: 'SH0000000',
     route: /^https:\/\/system\.optispeed\.co\.ke\/en\/shipments\/tracking\?code=SH0000000$/,
-    marker: /Tracking Shipment[\s\S]*Optispeed Logistics/ },
+    // The page looks the code up and clears it, with a notice for one it does not know.
+    marker: /Tracking Shipment[\s\S]*Optispeed Logistics/, forwarding: { notFound: /Please check the shipping number you entered/ } },
   // ParcelGrid numbers hold a #, which the link carries encoded.
   { carrier: 'parcelgrid', number: 'WEB#00000',
     route: /^https:\/\/escrowcourier\.com\/track\?tracking=WEB%2300000$/,
@@ -6373,10 +6378,10 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/globalexpress\.co\.tz\/tracking\?number=GEL-0000-000000$/,
     marker: /visible end to end|Each parcel gets a unique tracking number at pickup/ },
   { carrier: 'satco-express', number: 'SAT0000000',
-    route: /^https:\/\/satcoexpress\.co\.tz\/track\?ref=SAT0000000$/,
+    route: /^https:\/\/satcoexpress\.co\.tz\/track\/SAT0000000$/,
     marker: /Fuatilia mzigo wako|Namba ya kumbukumbu/ },
   { carrier: 'aifola-express', number: 'CARGO0000',
-    route: /^https:\/\/aifolaexpress\.co\.tz\/track\?ref=CARGO0000$/,
+    route: /^https:\/\/aifolaexpress\.co\.tz\/track\/CARGO0000$/,
     marker: /Mzigo wako[\s\S]*uko wapi|Namba ya kumbukumbu/ },
   // Afrex's app reads the number from its address and asks its database on load.
   { carrier: 'afrex-express', number: 'AFX000000',
@@ -6392,9 +6397,11 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'amezam', number: 'AMZ0000000',
     route: /^https:\/\/amezam\.com\/tracking\/\?tracking_number=AMZ0000000$/,
     marker: /AmeZam Tracking Tool|Tracking Tips/ },
+  // Tinikaa answers an unknown reference at its address with HTTP 404 and names it in the notice.
   { carrier: 'tinikaa', number: 'TIN-PD-00000000',
-    route: /^https:\/\/tinikaa\.com\/track\?ref=TIN-PD-00000000$/,
-    marker: /Enter a Pick & Drop reference|Delivery reference or order number/ },
+    route: /^https:\/\/tinikaa\.com\/track\/TIN-PD-00000000$/,
+    marker: /Enter a Pick & Drop reference|Delivery reference or order number/,
+    shipmentNotFound: { status: 404, marker: /We couldn.t find TIN-PD-00000000/ } },
   // A-1 Delivery's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
   { carrier: 'a-1-delivery', number: 'DSTEST0101',
     route: /^https:\/\/a1delivery\.dsapp\.io\/customer\/DSTEST0101$/,

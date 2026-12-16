@@ -22,7 +22,7 @@
   },
   "capabilities": [],
   "portal": {
-    "url": "https://aifolaexpress.co.tz/track?ref={trackingNumber}",
+    "url": "https://aifolaexpress.co.tz/track/{trackingNumber}",
     "searchUrl": "https://aifolaexpress.co.tz/track",
     "canaryUrl": "https://aifolaexpress.co.tz/track",
     "shows": [],
@@ -39,6 +39,12 @@
       "params": [
         "ref"
       ]
+    },
+    {
+      "domains": [
+        "aifolaexpress.co.tz"
+      ],
+      "path": "^/track/([^/?#]+)/?$"
     }
   ],
   "detection": []

@@ -39,7 +39,8 @@ reference, so there is no rule.
 
 ## Links
 
-`tinikaa.com/track?ref=<reference>` opens one delivery.
+`tinikaa.com/track/<reference>` opens one delivery, and so does `tinikaa.com/track?ref=<reference>`,
+which redirects there.
 
 ## Testing
 

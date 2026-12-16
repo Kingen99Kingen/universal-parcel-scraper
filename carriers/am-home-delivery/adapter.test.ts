@@ -21,6 +21,8 @@ const UNKNOWN = '30000033';
 // The NetSuite page the lookup redirects to; the access parameter is invented.
 const PAGE = 'https://4301600.extforms.netsuite.com/app/site/hosting/scriptlet.nl';
 const pageUrl = (number: string) => `${PAGE}?script=1&deploy=1&compid=4301600&ns-at=SYNTHETIC-ACCESS-0000&number=${number}`;
+// The page amhd.com's redirect names by an opaque token; this token is invented.
+const TOKEN_PAGE = 'https://www.amhd.com/track/SYNTHETIC_TOKEN-0000000000000000';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const html = (body: string, init: ResponseInit = {}) => new Response(body,
@@ -232,8 +234,24 @@ describe('AM Home Delivery HTTP adapter', () => {
       expect(fetcher).toHaveBeenCalledTimes(1);
     }
     expect(amHomeDeliveryPageUrl(`${pageUrl(UNKNOWN)}`, UNKNOWN)).toBe(pageUrl(UNKNOWN));
+    for (const location of [`${TOKEN_PAGE}?number=${UNKNOWN}`, `${TOKEN_PAGE}#top`, 'https://www.amhd.com/track/short',
+      TOKEN_PAGE.replace('/track/', '/other/'), TOKEN_PAGE.replace('www.amhd.com', 'amhd.example')]) {
+      expect(() => amHomeDeliveryPageUrl(location, UNKNOWN), location).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
     expect(() => amHomeDeliveryPageUrl(null, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => amHomeDeliveryPageUrl('http://[', UNKNOWN)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('follows amhd.com’s redirect to the page its token names, and keeps the shipment only under the number asked', async () => {
+    const fetcher = serving(() => html(fixture('in-transit')), () => TOKEN_PAGE);
+    await expect(new AmHomeDeliveryTracker({ fetcher, recorder: NOOP_RECORDER }).fetch(IN_TRANSIT, { budgetMs: 1000 }))
+      .resolves.toMatchObject({ current_stage: 'in_transit' });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`${AM_HOME_DELIVERY_LOOKUP}?cnumber=${IN_TRANSIT}`, TOKEN_PAGE]);
+    // The token names no number, so a page for another shipment is inconclusive.
+    await expect(new AmHomeDeliveryTracker({ fetcher: serving(() => html(fixture('in-transit')), () => TOKEN_PAGE), recorder: NOOP_RECORDER })
+      .fetch(DELIVERED, { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(new AmHomeDeliveryTracker({ fetcher: serving(() => html(fixture('not-found')), () => TOKEN_PAGE), recorder: NOOP_RECORDER })
+      .fetch(UNKNOWN, { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'not_found' });
   });
 
   it.each([[403, 'challenge'], [429, 'rate_limited'], [500, 'indeterminate'], [502, 'indeterminate'], [503, 'maintenance']] as const)(
@@ -306,7 +324,8 @@ describe('AM Home Delivery numbers', () => {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('am-home-delivery');
       expect(recognitionAskedCarriers(number), number).not.toContain('am-home-delivery');
     }
-    for (const [link, number] of [[`https://www.amtrucking.com/track-number.php?cnumber=${DELIVERED}`, DELIVERED],
+    for (const [link, number] of [[`https://www.amhd.com/track-number.php?cnumber=${DELIVERED}`, DELIVERED],
+      [`https://www.amtrucking.com/track-number.php?cnumber=${DELIVERED}`, DELIVERED],
       [`https://amtrucking.com/track-number.php?cnumber=${IN_TRANSIT}`, IN_TRANSIT],
       ['https://tracking.carrierlogistics.com/scripts/amh.pol/boldetail.htm?wbtn=PRO&wpro1=1000001', '1000001']]) {
       expect(parseTrackingInput(link!), link).toMatchObject({ trackingNumber: number, carrier: 'am-home-delivery', source: 'link' });

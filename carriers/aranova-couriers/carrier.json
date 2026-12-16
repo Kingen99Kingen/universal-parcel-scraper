@@ -30,10 +30,10 @@
     "offset_timestamps"
   ],
   "portal": {
-    "url": "https://aranovacouriers.shiplogic.com/track?ref={trackingNumber}",
-    "searchUrl": "https://aranovacouriers.shiplogic.com/track",
+    "url": "https://portal.aranovacouriers.co.za/track?ref={trackingNumber}",
+    "searchUrl": "https://portal.aranovacouriers.co.za/track",
     "helpUrl": "https://aranovacouriers.co.za/contact-us/",
-    "canaryUrl": "https://aranovacouriers.shiplogic.com/track",
+    "canaryUrl": "https://portal.aranovacouriers.co.za/track",
     "shows": [
       "status",
       "history",
@@ -55,6 +55,7 @@
   "links": [
     {
       "domains": [
+        "portal.aranovacouriers.co.za",
         "aranovacouriers.shiplogic.com"
       ],
       "pathPattern": "^/track/?$",

@@ -37,10 +37,10 @@
     "offset_timestamps"
   ],
   "portal": {
-    "url": "https://seikyu.fukuyama-tsuun.com/corp/tracking_no_hunt/{trackingNumber}",
-    "searchUrl": "https://seikyu.fukuyama-tsuun.com/corp/tracking_no_hunt",
-    "helpUrl": "https://seikyu.fukuyama-tsuun.com/corp/inquiry/entry/",
-    "canaryUrl": "https://seikyu.fukuyama-tsuun.com/corp/tracking_no_hunt",
+    "url": "https://corp.fukutsu.co.jp/online/tracking_no_hunt/{trackingNumber}",
+    "searchUrl": "https://corp.fukutsu.co.jp/online/tracking_no_hunt",
+    "helpUrl": "https://corp.fukutsu.co.jp/online/inquiry/entry/",
+    "canaryUrl": "https://corp.fukutsu.co.jp/online/tracking_no_hunt",
     "shows": [
       "status",
       "history",
@@ -86,7 +86,7 @@
       "domains": [
         "corp.fukutsu.co.jp"
       ],
-      "path": "^/(?:corp/recieve|situation)/tracking_no_hunt/([^/?#]+)/?$"
+      "path": "^/(?:corp/recieve|situation|online)/tracking_no_hunt/([^/?#]+)/?$"
     }
   ],
   "detection": []

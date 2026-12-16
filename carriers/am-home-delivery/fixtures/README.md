@@ -1,7 +1,7 @@
 # Fixtures
 
-Each file follows a page of the NetSuite script that `www.amtrucking.com/track-number.php`
-redirects to, as AM Home Delivery serves it.
+Each file follows a page of the NetSuite script that `www.amhd.com/track-number.php` redirects
+to, as AM Home Delivery serves it.
 
 `delivered.html` goes from the consolidation center to the completed delivery, with a timed
 delivery appointment, the progress rail complete, a row whose place is `In Transit` and one row

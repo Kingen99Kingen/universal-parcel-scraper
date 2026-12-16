@@ -27,7 +27,7 @@
     "provider_code"
   ],
   "portal": {
-    "url": "https://tinikaa.com/track?ref={trackingNumber}",
+    "url": "https://tinikaa.com/track/{trackingNumber}",
     "searchUrl": "https://tinikaa.com/track",
     "canaryUrl": "https://tinikaa.com/track",
     "shows": [
@@ -69,6 +69,12 @@
       "params": [
         "ref"
       ]
+    },
+    {
+      "domains": [
+        "tinikaa.com"
+      ],
+      "path": "^/track/([^/?#]+)/?$"
     }
   ],
   "detection": []

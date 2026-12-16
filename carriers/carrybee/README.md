@@ -6,8 +6,8 @@ agents. Its site is carrybee.com.
 
 ## Retrieval
 
-The tracking page is a Next.js app that reads `consignmentId` from the address and asks the
-merchant API for that consignment. `direct` asks it the same way,
+The tracking page is a Next.js app that reads the consignment from its address and asks the
+merchant API for it. `direct` asks it the same way,
 `GET https://api-merchant.carrybee.com/api/v2/track-order?consignment_id=<number>`, with no session,
 account or verification. `retry` repeats only a network failure within the lookup budget.
 
@@ -36,7 +36,8 @@ aggregator. That layout fits many carriers, so there is no rule and CarryBee is 
 
 ## Links
 
-`carrybee.com/track?consignmentId=<number>` opens one parcel. The merchant site's older
+`carrybee.com/track/<number>` opens one parcel, and so does
+`carrybee.com/track?consignmentId=<number>`, which redirects there. The merchant site's older
 `tracking` page answers 404.
 
 ## Limitations

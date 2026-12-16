@@ -1607,6 +1607,7 @@ describe('carrier links limited to some pages of their host', () => {
       'https://www.ppl.cz/en/track-a-shipment?shipmentId=',
     ], 'https://www.ppl.cz/zasilky?shipmentId='],
     ['fukuyama', '12345678901', [
+      'https://corp.fukutsu.co.jp/online/tracking_no_hunt/',
       'https://seikyu.fukuyama-tsuun.com/corp/tracking_no_hunt/',
       'https://corp.fukutsu.co.jp/corp/recieve/tracking_no_hunt/',
       'https://corp.fukutsu.co.jp/situation/tracking_no_hunt/',

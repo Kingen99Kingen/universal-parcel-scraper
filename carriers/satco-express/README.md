@@ -21,7 +21,8 @@ SMS check, so one adapter could serve both.
 
 ## Links
 
-`satcoexpress.co.tz/track?ref=<reference>` opens one parcel.
+`satcoexpress.co.tz/track/<reference>` opens one parcel, and so does
+`satcoexpress.co.tz/track?ref=<reference>`, which redirects there.
 
 ## Testing
 

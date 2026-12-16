@@ -21,7 +21,8 @@ both.
 
 ## Links
 
-`aifolaexpress.co.tz/track?ref=<reference>` opens one parcel.
+`aifolaexpress.co.tz/track/<reference>` opens one parcel, and so does
+`aifolaexpress.co.tz/track?ref=<reference>`, which redirects there.
 
 ## Testing
 

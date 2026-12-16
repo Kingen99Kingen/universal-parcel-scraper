@@ -21,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "url": "https://satcoexpress.co.tz/track?ref={trackingNumber}",
+    "url": "https://satcoexpress.co.tz/track/{trackingNumber}",
     "searchUrl": "https://satcoexpress.co.tz/track",
     "canaryUrl": "https://satcoexpress.co.tz/track",
     "shows": [],
@@ -38,6 +38,12 @@
       "params": [
         "ref"
       ]
+    },
+    {
+      "domains": [
+        "satcoexpress.co.tz"
+      ],
+      "path": "^/track/([^/?#]+)/?$"
     }
   ],
   "detection": []

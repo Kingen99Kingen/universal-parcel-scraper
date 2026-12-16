@@ -32,7 +32,7 @@
     "delivered_at"
   ],
   "portal": {
-    "url": "https://carrybee.com/track?consignmentId={trackingNumber}",
+    "url": "https://carrybee.com/track/{trackingNumber}",
     "searchUrl": "https://carrybee.com/track",
     "helpUrl": "https://carrybee.com/contact-us",
     "canaryUrl": "https://carrybee.com/track",
@@ -86,6 +86,13 @@
       "params": [
         "consignmentId"
       ]
+    },
+    {
+      "domains": [
+        "carrybee.com",
+        "www.carrybee.com"
+      ],
+      "path": "^/track/([^/?#]+)/?$"
     }
   ],
   "detection": []

@@ -9,9 +9,15 @@ import {
   AM_HOME_DELIVERY_MAX_BYTES, isAmHomeDeliveryBlockPage, normalizeAmHomeDeliveryNumber, parseAmHomeDelivery, PROVIDER,
 } from './parser.js';
 
-/** The address the tracking form on amtrucking.com sends a number to. It redirects to the page that shows the shipment. */
-export const AM_HOME_DELIVERY_LOOKUP = 'https://www.amtrucking.com/track-number.php';
-/** Where that page lives: a NetSuite script of the carrier's account, whose access parameter the redirect carries. */
+/**
+ * The address amtrucking.com's tracking links now forward to on amhd.com, the carrier's site. It redirects to the page that
+ * shows the shipment.
+ */
+export const AM_HOME_DELIVERY_LOOKUP = 'https://www.amhd.com/track-number.php';
+/** The page amhd.com shows a shipment on: an opaque token names it, and the page serves the reply of the NetSuite script below. */
+const SITE_ORIGIN = 'https://www.amhd.com';
+const TOKEN_PAGE = /^\/track\/[A-Za-z0-9_-]{16,512}$/;
+/** Where the redirect led before: a NetSuite script of the carrier's account, whose access parameter the redirect carries. */
 const PAGE_ORIGIN = 'https://4301600.extforms.netsuite.com';
 const PAGE_PATH = '/app/site/hosting/scriptlet.nl';
 const REDIRECTS = [301, 302, 303, 307, 308];
@@ -22,7 +28,10 @@ export function amHomeDeliveryLookupUrl(raw: string): string {
   return `${AM_HOME_DELIVERY_LOOKUP}?${new URLSearchParams({ cnumber: normalizeAmHomeDeliveryNumber(raw) })}`;
 }
 
-/** The tracking page the lookup's redirect points to, which must carry the number asked and nothing else as its number. */
+/**
+ * The tracking page the lookup's redirect points to. A NetSuite address must carry the number asked and nothing else as its
+ * number; amhd.com's token names none, so the page's own track number is what ties it to the number asked.
+ */
 export function amHomeDeliveryPageUrl(location: string | null, number: string): string {
   if (!location || location.length > 2_000) throw new SchemaError(PROVIDER, 'AM Home Delivery returned an incomplete redirect');
   let url: URL;
@@ -31,6 +40,7 @@ export function amHomeDeliveryPageUrl(location: string | null, number: string): 
   } catch (cause) {
     throw new SchemaError(PROVIDER, 'AM Home Delivery returned an invalid redirect', { cause });
   }
+  if (url.origin === SITE_ORIGIN && TOKEN_PAGE.test(url.pathname) && !url.search && !url.hash) return url.href;
   if (url.origin !== PAGE_ORIGIN || url.pathname !== PAGE_PATH || url.hash) {
     throw new SchemaError(PROVIDER, 'AM Home Delivery redirected the lookup to an unexpected address');
   }

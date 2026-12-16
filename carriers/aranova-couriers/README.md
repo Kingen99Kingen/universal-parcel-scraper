@@ -36,7 +36,9 @@ reach it by an explicit carrier or a link to its portal.
 
 ## Links
 
-The portal opens one shipment at `aranovacouriers.shiplogic.com/track?ref={number}`; the number is read from it.
+The portal opens one shipment at `portal.aranovacouriers.co.za/track?ref={number}`, and its
+former address `aranovacouriers.shiplogic.com/track?ref={number}` redirects there; the number
+is read from both.
 
 ## Testing
 

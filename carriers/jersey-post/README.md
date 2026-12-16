@@ -54,9 +54,11 @@ of the post abroad for them. The samples and their sources are in [`numbers.json
 
 ## Links
 
-The tracker's search form sends the number as `tq` to `jerseypost.com/tools/track-trace/`, and
-the page it returns shows that item, so `jerseypost.com/tools/track-trace/?tq={number}` opens
-one parcel. Archived lookups use the same address with and without `www`.
+The tracker's search form sends the number as `tq` to `jerseypost.com/tools/outbound-tracking/`,
+and the page it returns shows that item, so `jerseypost.com/tools/outbound-tracking/?tq={number}`
+opens one parcel. Its page for items sent to Jersey, `/tools/inbound-tracking/`, reads `tq` too,
+and archived lookups use `/tools/track-trace/`, which now redirects to the outbound page without
+the number; all three are read, with and without `www`.
 
 ## Testing
 
