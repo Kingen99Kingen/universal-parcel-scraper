@@ -29,6 +29,7 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { validTrackingNumber } from '../../core/detection/valid.js';
 import { ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paused } from '../../core/runner/pause.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -197,14 +198,18 @@ function deliveringCarrierClocks(scans: readonly JsonObject[]): number[] {
 }
 
 /**
- * A scan's clock, or its day alone. Cainiao can put the flight out
- * ("Leaving from departure country/region", "Departed from departure
- * country/region") at midnight on its day, sometimes before export customs
- * has cleared: a planned day, not a scan time.
+ * The day of a flight out ("Leaving from departure country/region", "Departed
+ * from departure country/region") Cainiao puts at midnight on its day,
+ * sometimes before export customs has cleared: a planned day, not a scan time.
  */
-function scanClock(scan: JsonObject, destinationZone: string | null = null, localClocks: readonly number[] = []): { time: string } | { local_time: string } {
-  const day = FLIGHT_CODES.has(cainiaoActionCode(scan.actionCode))
+function flightDay(scan: JsonObject): string | undefined {
+  return FLIGHT_CODES.has(cainiaoActionCode(scan.actionCode))
     ? /^(\d{4}-\d{2}-\d{2}) 00:00:00$/.exec(text(scan.timeStr).trim())?.[1] : undefined;
+}
+
+/** A scan's clock, or a flight's day alone. */
+function scanClock(scan: JsonObject, destinationZone: string | null = null, localClocks: readonly number[] = []): { time: string } | { local_time: string } {
+  const day = flightDay(scan);
   return day ? { local_time: day } : destinationClock(scan, destinationZone, localClocks) ?? { time: scanTime(scan) };
 }
 
@@ -361,7 +366,7 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const destination = text(trackingModule.destCountry).split(',')[0]!.trim().slice(0, 80);
   const destinationZone = destination ? countryTimeZone(countryCode(destination)) : null;
   const localClocks = destinationZone ? deliveringCarrierClocks([latest, ...details]) : [];
-  const events = details.slice(0, MAX_EVENTS_TO_RETURN).map((event): CarrierEvent => {
+  const rows = details.slice(0, MAX_EVENTS_TO_RETURN).map((event): CarrierEvent => {
     const code = cainiaoActionCode(event.actionCode);
     const stage = cainiaoActionStage(code);
     const placed = placedWording(shownWording(event), carriers);
@@ -377,9 +382,15 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
     };
   });
   // A row that moves nothing has no stage of its own, so it adds no step: the parcel stays at the scan before it.
-  events.forEach((event, index) => {
+  rows.forEach((event, index) => {
     if (movesNothing(details[index]!)) Object.assign(event, { stage: 'pending', stage_source: 'none' });
   });
+  // A flight dated by its day that the answer lists before a timed scan at the departure hub, export clearance among
+  // them, is the flight the line booked, not the departure: the parcel was still at the hub. It is a planned step.
+  const booked = rows.map((_event, index) => Boolean(flightDay(details[index]!)) && details.slice(0, index)
+    .some((later) => EXPORT_ACTIONS.has(cainiaoActionCode(later.actionCode)) && !flightDay(later) && Boolean(text(later.timeStr).trim())));
+  const events = rows.filter((_event, index) => !booked[index]);
+  const planned = plannedEvents(rows.filter((_event, index) => booked[index]).map(plannedEvent));
   // The estimate's bounds, epoch milliseconds as a number or as digits; a window
   // with one bound is that day.
   const eta = record(trackingModule.globalEtaInfo);
@@ -407,6 +418,7 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
     ...(partner ? { delivery_tracking_number: partner } : {}),
     ...(deliverer ? { delivery_carrier: deliverer } : {}),
     ...(destination ? { destination_country_name: destination } : {}),
+    ...(planned.length ? { planned_events: planned } : {}),
     events,
   };
 }

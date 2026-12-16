@@ -633,6 +633,35 @@ describe('Cainiao projection', () => {
       'LP00000000000001').events?.[0]).toMatchObject({ time: '2026-06-10T05:57:00+08:00' });
   });
 
+  it('holds a flight dated by its day before a timed export clearance as a planned step, not a scan', () => {
+    const scan = (actionCode: string, timeStr: string, standerdDesc: string) => ({ actionCode, timeStr, timeZone: 'GMT+8', desc: '', standerdDesc });
+    const cleared = scan('CC_EX_SUCCESS', '2026-06-13 13:00:47', 'Export customs clearance complete');
+    const started = scan('CC_EX_START', '2026-06-13 12:33:24', 'Export customs clearance started');
+    const leaving = scan('LH_HO_AIRLINE', '2026-06-10 00:00:00', 'Leaving from departure country/region');
+    const departed = scan('LH_DEPART', '2026-06-10 00:00:00', 'Departed from departure country/region');
+    const hub = scan('LH_HO_IN_SUCCESS', '2026-06-09 17:18:34', 'Arrived at departure transport hub');
+    const result = parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001',
+      latestTrace: cleared, detailList: [cleared, started, leaving, departed, hub],
+    }] }, 'LP00000000000001');
+    // The parcel was still clearing export three days after the flight's day: the line booked it, the parcel did not leave.
+    expect(result.events?.map((event) => event.provider_code)).toEqual(['CC_EX_SUCCESS', 'CC_EX_START', 'LH_HO_IN_SUCCESS']);
+    expect(result.planned_events).toEqual([
+      { local_time: '2026-06-10', description: 'Leaving from departure country/region', stage: 'in_transit' },
+      { local_time: '2026-06-10', description: 'Departed from departure country/region', stage: 'in_transit' },
+    ]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Export customs clearance complete',
+      last_update: '2026-06-13T13:00:47+08:00' });
+    // Listed after the hub's scans, the flight is the departure's day; a timed departure after it leaves it a scan too.
+    const flown = parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', latestTrace: departed,
+      detailList: [scan('LH_DEPART', '2026-06-14 09:20:00', 'Departed from departure country/region'), { ...leaving, timeStr: '2026-06-14 00:00:00' },
+        cleared, started, hub],
+    }] }, 'LP00000000000001');
+    expect(flown.events?.map((event) => event.time ?? event.local_time)).toEqual([
+      '2026-06-14T09:20:00+08:00', '2026-06-14', '2026-06-13T13:00:47+08:00', '2026-06-13T12:33:24+08:00', '2026-06-09T17:18:34+08:00',
+    ]);
+    expect(flown).not.toHaveProperty('planned_events');
+  });
+
   it.each(['ra 999.999-987 ch', 'RA999999987CH'])('normalizes the machine-readable partner reference before host validation: %s', (reference) => {
     const result = normalizeCarrierResult(parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001',
       copyRealMailNo: reference, latestTrace: { actionCode: 'LH_ARRIVE' }, detailList: [],
