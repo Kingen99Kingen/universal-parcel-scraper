@@ -31156,6 +31156,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.cma-cgm.com/",
+    "trackingSearchUrl": "https://www.cma-cgm.com/ebusiness/tracking",
     "linkRules": [],
     "detectionRules": []
   },

@@ -792,6 +792,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"closer-logistics":{"trackingSearchUrl":"https://tracking.closerlogistics.com/"}',
   '"cloud-logistics-za":{"trackingSearchUrl":"https://cloudlogistics.pperfect.com/","helpUrl":"https://cloudlogistics.co.za/"}',
   '"cm-forwarding":{"trackingSearchUrl":"https://tracking.carrierlogistics.com/scripts/cm.pol/facts.htm"}',
+  '"cma-cgm":{"trackingSearchUrl":"https://www.cma-cgm.com/ebusiness/tracking"}',
   '"cmt-express":{"trackingSearchUrl":"https://tms.cmtexpress.com.cn/en/trackIndex.htm"}',
   '"cn-express-za":{"trackingSearchUrl":"https://www.cnexpressintl.com/service-support/track"}',
   '"cnc-line":{"trackingSearchUrl":"https://www.cnc-line.com/ebusiness/tracking"}',

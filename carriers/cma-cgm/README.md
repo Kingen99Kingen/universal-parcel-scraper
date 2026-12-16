@@ -12,6 +12,11 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 Its site and its tracker under /ebusiness/tracking answer curl with DataDome's challenge, so no reply has been seen.
 
+## Links
+
+The search link opens that tracking page, which takes a booking, bill of lading or container number, behind
+DataDome's slider.
+
 ## Testing
 
 Provider live-test inputs and commands are in the
