@@ -318,6 +318,16 @@
     {"wording": "shipment arrived in LHR（航班已落地）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight landed at the airport it names by its code, before the last mile's depot; read whatever airport code it names."},
     {"wording": "shipment received in depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's depot or mail centre taking the parcel in, after the landing and again between two rounds."},
     {"wording": "out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same last mile's round."},
-    {"wording": "delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same last mile's delivery, after its round."}
+    {"wording": "delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same last mile's delivery, after its round."},
+    {"wording": "中国邮政已收取邮件", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "China Post taking the parcel in, a day after Take Send collected it and its distribution centre sent it on: a hand-over on the way, not the acceptance."},
+    {"wording": "邮件已在【…】完成分拣，准备发出", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "China Post's collection office sorting the parcel, hours after it took it in. The office is in brackets."},
+    {"wording": "邮件离开【…】，正在发往【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The collection office sending the parcel to the international office named after it."},
+    {"wording": "送交出口海关", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "China Post handing the parcel to export customs, as China Post's map reads it."},
+    {"wording": "出口海关/放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Export customs releasing the parcel, an hour after it was handed over."},
+    {"wording": "【…】已出口直封", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The international office of exchange closing the parcel's dispatch abroad, after the release."},
+    {"wording": "邮件离开【…】，正在发往下一站", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The international office of exchange sending the parcel on."},
+    {"wording": "已交承运商运输", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "China Post handing the dispatch to the carrier that flies it, days after the office of exchange."},
+    {"wording": "航空公司接收", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The airline taking the dispatch, minutes after that hand-over."},
+    {"wording": "您的邮件已通过欧盟海关的审核，发往下环节处理", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The European Union's customs check of the item passed, days after the airline took it, and the item sent on."}
   ]
 }

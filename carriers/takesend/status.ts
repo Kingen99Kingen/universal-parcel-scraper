@@ -15,7 +15,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entr
 const LINE_DAY = /\d{1,2}\/\d{1,2}/g;
 // An air line's rows name the airport by its code: "shipment in transit to HK airport", "shipment arrived in LHR（航班已落地）".
 const AIRPORT = /^(shipment in transit to |shipment arrived in )[a-z]{2,4}(?= airport$|（航班已落地）$)/;
-const wordingKey = (wording: string): string => normalizeStatusWording(wording).replace(LINE_DAY, '…').replace(AIRPORT, '$1…');
+// China Post's scans the tracker relays in Chinese name its offices in brackets: "邮件离开【…】，正在发往下一站".
+const OFFICE = /【[^【】]{1,60}】/gu;
+const wordingKey = (wording: string): string => normalizeStatusWording(wording).replace(LINE_DAY, '…').replace(AIRPORT, '$1…')
+  .replace(OFFICE, '【…】');
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !entry.code && entry.wording && entry.stage)
   .map((entry) => [wordingKey(entry.wording!), entry.stage as Stage]));
 // Wordings recorded without a stage or a code: notices that move nothing, such as a new sailing forecast.
