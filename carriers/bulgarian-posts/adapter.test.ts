@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { resultHasUpdate } from '../../core/result/resolve.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -184,9 +185,12 @@ describe('Bulgarian Posts tracking adapter', () => {
     ], bulpost: {} }, DELIVERED);
     expect(created).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Създаване' });
     expect(created.events![0]).toMatchObject({ description: 'Създаване', stage: 'in_transit', stage_source: 'none' });
+    // Alone, before any scan, the record says the item is known and nothing more: registered, with no source of its own.
     const first = parseBulgarianPosts({ parcels: [row('2026-05-01T08:01:00', 'BULGARIA, SAMPLE IE', 'Създаване')], bulpost: {} }, DELIVERED);
-    expect(first.events![0]).not.toHaveProperty('stage');
+    expect(first.events![0]).toMatchObject({ stage: 'registered', stage_source: 'none' });
+    expect(first).toMatchObject({ status: 'unknown', last_status_text: 'Създаване' });
     expect(first.current_stage).toBeUndefined();
+    expect(resultHasUpdate(first)).toBe(true);
   });
 
   it('reads the tracker’s empty list as missing, its wrong-code answer as invalid input and Bulpost’s items as inconclusive', async () => {

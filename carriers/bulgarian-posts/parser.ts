@@ -140,13 +140,14 @@ export function parseBulgarianPosts(payload: unknown, rawNumber: string): Carrie
   // Newest first, as the reply runs oldest first by wall clock; a newest-first reply stays as it is.
   const clock = (event: CarrierEvent) => String(event.time ?? event.local_time).slice(0, 19);
   if (clock(events[0]!) <= clock(events.at(-1)!)) events.reverse();
-  // Oldest first: a notice keeps the stage of the scan before it. Bulgarian Posts writes an intake (Приемане) at
-  // each office an item passes; the first scan of all is the posting office's, which accepts the item.
+  // Oldest first: a notice keeps the stage of the scan before it, and with none before it the item is registered.
+  // Bulgarian Posts writes an intake (Приемане) at each office an item passes; the first scan of all is the posting
+  // office's, which accepts the item.
   let previous: Stage | undefined;
   for (const [index, event] of [...events].reverse().entries()) {
     const name = event.description!.split(': ')[0]!;
     if (isBulgarianPostsNotice(name)) {
-      if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
+      Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
       continue;
     }
     if (index === 0 && isBulgarianPostsIntake(name)) event.stage = 'accepted';

@@ -28,6 +28,7 @@ tracking page makes.
   The first scan of all is the posting office's, and there it is the acceptance. `Създаване`, the
   record Bulgarian Posts creates beside an intake or after the acceptance of an item posted in
   Bulgaria, is no label and keeps the stage of the scan before it, with no source of its own.
+  Before any scan it is registered: Bulgarian Posts knows the item, which has not moved yet.
 - The page shows a detail beside some scans, such as the status customs recorded. The
   description adds it after a colon. The reply's `note`, which the page does not show, is not
   kept.
