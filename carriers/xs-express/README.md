@@ -28,6 +28,9 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   wording ends where the place starts, and the place keeps its state without its ZIP code.
 - The line's own rows lead with the country's name (`China,Departed from sorting center`), which
   goes.
+- Its line to Europe adds a partner's rows without kind codes, on the same clocks: to the second
+  on Beijing's, to the minute as wall clocks. A row that ends with its centre leaves it to the
+  place the same way (`Parcel received at`).
 - The record's product name is the service name and its destination the destination country.
 
 ## Limitations
