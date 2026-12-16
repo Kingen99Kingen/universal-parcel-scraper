@@ -169,7 +169,11 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   const matched = stepScanMissing || dated(scans[0]) || (holding && dated(scans.find(ofStep)));
   const ahead = !matched && summaryStep !== undefined && summaryStep.stage !== 'delivered' && !scans.some(ofStep)
     && summaryTime !== undefined && newestTime !== undefined && summaryTime > newestTime;
-  if (!matched && !ahead) throw new IndeterminateError('Estafeta', 'Estafeta latest summary does not match its first scan');
+  // The summary can date a later transit scan the history does not list yet, while the newest scan listed is that same
+  // step: the history then stands as listed, without a row the summary alone would give.
+  const later = !matched && !holding && scans[0] !== undefined && ofStep(scans[0]) && summaryStep?.stage === 'in_transit'
+    && summaryTime !== undefined && newestTime !== undefined && summaryTime > newestTime;
+  if (!matched && !ahead && !later) throw new IndeterminateError('Estafeta', 'Estafeta latest summary does not match its first scan');
   if (ahead) events.unshift({ local_time: summaryTime, description: lookup.state, stage: summaryStep.stage });
   const latest = events[0]!;
   const current = estafetaStatus(String(latest.description));

@@ -208,6 +208,21 @@ describe('Estafeta bound history', () => {
       expect(() => parseEstafetaHistory(history.html(), summary)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }
   });
+  it('keeps the history as listed when the summary dates a later transit scan of the newest scan\'s step', () => {
+    const history = load(historyHtml());
+    history('.eventInfo').first().children().last().text('En tránsito');
+    const transit = { ...lookup(), state: 'En Tránsito', latestDate: '05/01/2026', latestClock: '03:17' };
+    const result = parseEstafetaHistory(history.html(), transit);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'En tránsito', last_update_local: '2026-01-04T12:00:00' });
+    expect(result.events).toHaveLength(parseEstafetaHistory(history.html(), { ...transit, latestDate: '04/01/2026', latestClock: '12:00' }).events!.length);
+    // A summary before the newest scan, another step than the newest scan's, or a held parcel stays inconclusive.
+    for (const summary of [{ ...transit, latestDate: '04/01/2026', latestClock: '11:59' }, { ...transit, state: 'En proceso de entrega a domicilio' },
+      { ...transit, held: true as const }]) {
+      expect(() => parseEstafetaHistory(history.html(), summary)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+    history('.eventInfo').first().children().last().text('Recibido por Estafeta');
+    expect(() => parseEstafetaHistory(history.html(), transit)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
   it('keeps external transport delays nonterminal', () => {
     expect(estafetaStatus('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL')).toEqual({ status: 'exception', stage: 'exception' });
     expect(estafetaStatus('No entregado')).toBeUndefined();

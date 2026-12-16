@@ -43,7 +43,9 @@ follows its clock on that day. The summary can also name a step the history does
 not list yet, after its newest scan, such as the parcel waiting at the office
 minutes after the scan that sent it there. A known step short of delivery then
 stands as the newest scan, on the summary's clock, without the link to the
-office's address.
+office's address. A summary in transit that dates a later scan of the newest
+scan's own step, in transit too, leaves the history as listed: the history has
+not caught up with that scan yet.
 
 Recipient names, postcodes, signatures, proof images and report actions are
 excluded. Scheduled-date controls retain dates after delivery and are omitted.
