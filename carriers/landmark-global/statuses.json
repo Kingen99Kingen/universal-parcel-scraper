@@ -378,6 +378,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-14",
       "note": "A national hub receiving the parcel, days after Landmark's crossdock scan: on the way, not the acceptance the shared rules read."
+    },
+    {
+      "wording": "Order being packaged by warehouse",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The warehouse packing the order, the day after the data upload and hours before Landmark's processing: the parcel is not on its way yet."
+    },
+    {
+      "wording": "Finished packaging this order. Prepared to ship.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The same warehouse done packing the order, ready to ship it, before Landmark's processing."
     }
   ]
 }

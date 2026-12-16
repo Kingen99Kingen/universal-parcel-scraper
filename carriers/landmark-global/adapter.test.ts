@@ -148,8 +148,9 @@ describe('Landmark Global history', () => {
       expect(landmarkStatus(description), description).toBeUndefined();
     }
   });
-  it('reads the data upload as registered, the partner\'s first round as the round, and the hub and depot before it in transit', () => {
-    const cases: [string, string][] = [['Data upload, shipments not yet arrived at HUB', 'registered'], ['Grouped at Landmark facility', 'in_transit'],
+  it('reads the data upload and the warehouse packing the order as registered, the partner\'s first round as the round, and the hub and depot before it in transit', () => {
+    const cases: [string, string][] = [['Data upload, shipments not yet arrived at HUB', 'registered'], ['Order being packaged by warehouse', 'registered'],
+      ['Finished packaging this order. Prepared to ship.', 'registered'], ['Grouped at Landmark facility', 'in_transit'],
       ['Arrived last mile HUB', 'in_transit'], ['Arrived at Final Depot', 'in_transit'], ['Out for delivery - First Delivery Attempt', 'out_for_delivery'],
       // The hand-over to the destination's post, its delivery still to come.
       ['Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days.', 'in_transit']];
