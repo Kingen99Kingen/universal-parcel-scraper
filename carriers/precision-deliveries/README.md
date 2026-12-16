@@ -32,8 +32,9 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
   parcel's first physical scan or after a lookup that had already returned them. A scan without
   the page's clock is on UTC too. A difference outside Canada's offsets stays `local_time`.
 - Amazon parcels carry Amazon's scan codes, other parcels Precision's. The page's own code table
-  files the out-for-delivery and delivery codes, which the map follows; the other codes mapped
-  are those seen in replies. `Manifest Scan`, code `1`, is the shipper's manifest before any
+  files the out-for-delivery and delivery codes and Amazon's A3 return codes, which the map
+  follows; the other codes mapped are those seen in replies. Amazon's `Return to FC` and the
+  other A3 codes, EDI's return to shipper, send the parcel back to Amazon, so they are returned. `Manifest Scan`, code `1`, is the shipper's manifest before any
   physical scan. `Received at Terminal` is the first physical scan; after an earlier acceptance,
   another one is the parcel reaching a terminal again on its way, so it is in transit. A code the
   map does not name falls to the shared wording rules, and a route transfer has no stage.
@@ -49,8 +50,10 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
 
 ## Limitations
 
-- Return and exception codes have not been seen in replies. The page files its return codes
-  under returns, but they are not mapped; their wording goes through the shared rules.
+- Precision's own return codes and exception codes have not been seen in replies. The page
+  files its return codes under returns, but they are not mapped: a return to the terminal may
+  only be a parcel brought back after a missed delivery. Their wording goes through the shared
+  rules.
 - Scans have no place, and the page shows no service.
 
 ## Numbers

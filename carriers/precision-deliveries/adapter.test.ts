@@ -327,6 +327,10 @@ describe('Precision Deliveries status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'precision-deliveries', providerCode: 'AMZ_DELIVERY_D1_FP', description: 'Delivered - Front Porch' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'precision-deliveries', providerCode: 'ROUTE_TRANSFER', description: 'Route Transfer' })).toEqual({ kind: 'unknown' });
+    // Amazon's A3 codes send the parcel back to its fulfillment center.
+    expect(statusMapAnswer({ carrier: 'precision-deliveries', providerCode: 'AMZ_DELIVERY_A3_NS_GEN', description: 'Return to FC' }))
+      .toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(precisionStage('AMZ_DELIVERY_A3_G6', 'Synthetic wording')).toEqual({ stage: 'returned', source: 'carrier_map' });
     // A sort scan naming no sort, at the manifest's minute, is left out on purpose and keeps no stage of its own.
     expect(statusMapAnswer({ carrier: 'precision-deliveries', providerCode: 'SCANSORT_NA', description: 'ScanSort - NA' }).kind).toBe('intentional_gap');
     expect(precisionStage('SCANSORT_NA', 'ScanSort - NA')).toBeNull();

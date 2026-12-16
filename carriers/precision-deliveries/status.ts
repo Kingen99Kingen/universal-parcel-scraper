@@ -4,9 +4,10 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 /**
  * Precision's scan codes. Amazon parcels carry Amazon's codes, built on the
  * EDI shipment statuses (X4 at the terminal, OD out for delivery, D1
- * delivered) and a reason. The codes seen in replies are mapped, with the
- * delivery and out-for-delivery codes the tracking page's own table files
- * under those steps; another code falls to the wording rules.
+ * delivered, A3 returned to shipper) and a reason. The codes seen in replies
+ * are mapped, with the delivery, out-for-delivery and Amazon return codes the
+ * tracking page's own table files under those steps; another code falls to
+ * the wording rules.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['1', 'registered'], // Manifest Scan: the shipper's manifest, before any physical scan.
@@ -29,6 +30,13 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['AMZ_DELIVERY_D1_RN', 'delivered'],
   ['AMZ_DELIVERY_D1_SI', 'delivered'],
   ['AMZ_DELIVERY_D1_SP', 'delivered'], // Delivered - Safe location.
+  // Amazon's A3 codes, EDI's shipment returned to shipper, which the page's table files under returns:
+  // "Return to FC" sends the parcel back to Amazon's fulfillment center.
+  ['AMZ_DELIVERY_A3_NS', 'returned'],
+  ['AMZ_DELIVERY_A3_NS_GEN', 'returned'],
+  ['AMZ_SUPERVISOR_A3_NS', 'returned'],
+  ['AMZ_DELIVERY_A3_G6', 'returned'],
+  ['AMZ_DELIVERY_A3_G6_SUP', 'returned'],
 ]);
 
 /** Received at Terminal, Precision's and Amazon's code: the parcel's first physical scan at a Precision terminal. */
