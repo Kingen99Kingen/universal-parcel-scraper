@@ -456,6 +456,15 @@ const FORWARDER_RELAYED: readonly RegExp[] = [
 const forwarderRelayedStage = (normalized: string): Stage | undefined =>
   (FORWARDER_RELAYED.some((pattern) => pattern.test(normalized)) ? 'in_transit' : undefined);
 
+// A Czech last mile's scans after Yanwen's batch handover, each naming its depot and the depot's street: its dispatch
+// from one depot to the next and its arrival at the depot that prepares the delivery.
+const CZECH_DEPOT_RELAYED: readonly RegExp[] = [
+  /^packet has been prepared to be dispatched from depo - [^.]{1,80} to depo, [^.]{1,80}\.?$/u,
+  /^your parcel has arrived at the depot [^.]{1,80}\. we[’']re now preparing it for delivery\.?$/u,
+];
+const czechDepotRelayedStage = (normalized: string): Stage | undefined =>
+  (CZECH_DEPOT_RELAYED.some((pattern) => pattern.test(normalized)) ? 'in_transit' : undefined);
+
 // Colis Privé's scans in French on its lines into France, Belgium and Luxembourg, after Yanwen's batch handover: read as
 // Colis Privé's own map reads them, its take-over of the parcel as that handover, in transit. Its driver's receipt
 // of the parcel before the round, which its own page does not list, is in transit too.
@@ -471,7 +480,7 @@ const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
 // Australia's, then YWE's, then iMile's in Germany, which open with iMile's centre in 【】 as iMile writes them.
 const relayedStage = (normalized: string): Stage | undefined => chinaPostRelayedStage(normalized) ?? jAndTAuRelayedStage(normalized)
   ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized)
-  ?? forwarderRelayedStage(normalized);
+  ?? forwarderRelayedStage(normalized) ?? czechDepotRelayedStage(normalized);
 
 function relayedStatus(description: string): ClassifiedStatus | undefined {
   const stage = relayedStage(normalizeStatusWording(description));

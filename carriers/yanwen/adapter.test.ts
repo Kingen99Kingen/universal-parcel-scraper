@@ -764,6 +764,13 @@ describe('Yanwen result projection', () => {
     expect(statusMap.stage(null, normalizeStatusWording(wording))).toBe('in_transit');
   });
 
+  it("reads a Czech last mile's dispatch between its depots and its arrival at the delivering depot as transit", () => {
+    for (const wording of ['Packet has been prepared to be dispatched from depo - Example, Street 1 to depo, Example - Town, Street 2/3.',
+      'Your parcel has arrived at the depot Example, Street 4. We’re now preparing it for delivery.']) {
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('in_transit');
+    }
+  });
+
   it('files every recorded wording, code and category under its recorded stage', () => {
     for (const entry of statuses.entries) {
       if (entry.code === 'LM40') expect(yanwenStatus(entry.wording ?? '', entry.code)?.stage, entry.code).toBe(entry.stage);

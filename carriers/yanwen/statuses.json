@@ -681,6 +681,22 @@
       "note": "The release to the last mile after the batch handover."
     },
     {
+      "wording": "Packet has been prepared to be dispatched from depo - … to depo, ….",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A Czech last mile sending the parcel on from one of its depots to the next, both named with their street."
+    },
+    {
+      "wording": "Your parcel has arrived at the depot …. We’re now preparing it for delivery.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The same last mile's depot taking the parcel in before the round; no round has started yet."
+    },
+    {
       "wording": "Sorteret på: terminal …",
       "language": "da",
       "stage": "in_transit",
