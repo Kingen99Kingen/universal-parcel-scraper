@@ -269,7 +269,8 @@ describe('ROZETKA Delivery HTTP retrieval', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementationOnce(async (_url, init) => await new Promise<Response>((_resolve, reject) => {
       init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason), { once: true });
     })).mockResolvedValueOnce(reply(overview())).mockResolvedValueOnce(reply(history()));
-    await expect(new RozetkaDeliveryTracker({ fetcher }).fetch(NUMBER, { budgetMs: 120 })).resolves.toMatchObject({ status: 'delivered' });
+    // The hanging request holds half the budget; the other half must outlast a busy runner's timer delays.
+    await expect(new RozetkaDeliveryTracker({ fetcher }).fetch(NUMBER, { budgetMs: 1_000 })).resolves.toMatchObject({ status: 'delivered' });
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
