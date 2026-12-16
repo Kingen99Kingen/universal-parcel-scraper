@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
@@ -96,6 +97,14 @@ describe('XYL-Ships tracker', () => {
     }
     expect(xylShipsStage(null, 'Arrived at hub')).toBeUndefined();
     expect(xylShipsStage(null, 'Package detained by Customs')).toBe('customs');
+  });
+
+  it("reads the destination's clearance held for documents and inspected as customs, and its finish as in transit", () => {
+    const answer = (description: string) => statusMapAnswer({ carrier: 'xyl-ships', providerCode: null, description });
+    expect(['Customs clearance was not approved. Awaiting further submission of documents for review.',
+      'Customs clearance was not approved. Awaiting further submission of documents for review. Again', 'Customs clearanceisin progress',
+      'The goods are undergoing inspection.'].map(answer)).toEqual(Array(4).fill({ kind: 'mapped', stage: 'customs' }));
+    expect(answer('Customs clearanceisin progress finished')).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
   it('reads the explicit absence, and keeps other refusals and malformed replies apart', () => {
