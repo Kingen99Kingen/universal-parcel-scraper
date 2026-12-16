@@ -119,6 +119,14 @@ it("reads Early Bird's hand-over and its terminal, whatever terminal it names, a
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Your package has arrived at the terminal' })).toEqual({ kind: 'unknown' });
 });
 
+it("reads Hermes's note that the parcel is on its way to it as transit, and keeps Australia Post's data row registered", () => {
+  expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null,
+    description: 'Die Sendung wird an Hermes weitergeleitet. Weitere Informationen folgen, sobald uns die Sendung erreicht hat.' }))
+    .toEqual({ kind: 'mapped', stage: 'in_transit' });
+  expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'shipping information received by australia post' }))
+    .toEqual({ kind: 'mapped', stage: 'registered' });
+});
+
 it("leaves Australia Post's record of a customer's enquiry unstaged, on purpose", () => {
   expect(statusMap.stage(null, normalizeStatusWording('Customer enquiry lodged'))).toBeUndefined();
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Customer enquiry lodged' })).toMatchObject({ kind: 'intentional_gap' });
