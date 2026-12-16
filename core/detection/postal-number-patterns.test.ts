@@ -324,6 +324,22 @@ describe('Nordic SSCCs behind the 00 identifier', () => {
     expect(candidates).toContain('postnord');
   });
 
+  it('offers PostNord after Bring for a Nordic consignment id (GSIN), and only with a valid check digit', () => {
+    // PostNord answers for a consignment a sender books under a Norwegian or Swedish GS1 prefix.
+    for (const number of ['73099999999999991', '70000000000000010']) {
+      const { candidates } = detectCarrierMatch(number);
+      expect(candidates[0]).toBe('bring-posten');
+      expect(candidates).toContain('postnord');
+    }
+    expect(detectCarrierMatch('57000000000000011').candidates).toContain('postnord');
+    expect(detectCarrierMatch('73099999999999992').candidates).not.toContain('postnord');
+    expect(checksumRejections('73099999999999992')).toEqual(expect.arrayContaining([
+      { carrier: 'postnord', rule: 'postnord-6', checksum: 'gs1' },
+    ]));
+    // Other 17-digit numbers stay out.
+    expect(detectCarrierMatch('12345678901234565').candidates).not.toContain('postnord');
+  });
+
   it('lists and asks Posti first for a Finnish GS1 prefix', () => {
     expect(detectCarrierMatch('00264123456789012349')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
     expect(detectCarrierMatch('00264123456789012349').candidates[0]).toBe('posti');

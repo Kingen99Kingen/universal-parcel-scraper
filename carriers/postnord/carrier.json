@@ -131,6 +131,12 @@
       "pattern": "^00\\d(?:57|73|70|64)\\d{15}$",
       "confidence": "low",
       "checksum": "sscc"
+    },
+    {
+      "id": "postnord-6",
+      "pattern": "^(?:57|64|70|73)\\d{15}$",
+      "confidence": "low",
+      "checksum": "gs1"
     }
   ]
 }

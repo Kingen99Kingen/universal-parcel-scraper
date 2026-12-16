@@ -7,7 +7,8 @@ An SSCC typed with its 00 identifier is suggested with PostNord first when it
 carries a Danish (57) or Swedish (73) GS1 prefix and its check digit passes.
 Bring stays first for its 00370 and 00373 parcels, Early Bird for SSCCs under its GS1 company
 prefix, and those and Norwegian and Finnish prefixes keep PostNord among the other candidates. Several carriers share
-twenty digits, so recognition asks PostNord through the same lookup.
+twenty digits, so recognition asks PostNord through the same lookup. A 17-digit consignment
+number with a Nordic GS1 prefix and a valid check digit offers PostNord after Bring.
 
 Mail from abroad reaches PostNord when a caller names it, a provider names it, or a
 result gives Sweden or Denmark as the destination of an S10 item. Pasted links carry the
@@ -26,8 +27,11 @@ like a missing shipment. Only the service's structured not-found response is a c
 
 ## Notes
 
-The requested identifier must match the shipment, selected item and returned identifier.
-Shipment group references and aliases need an exact item reference. Offset timestamps
+The requested identifier must match the returned identifier and one item. A parcel of a
+consignment the sender booked under a GS1 shipment number (GSIN, 17 digits) comes back with
+that number as its shipment, and the GSIN itself is read through the consignment's parcel
+when it has only one. A consignment of several parcels, shipment group references and
+aliases need an exact item reference. Offset timestamps
 are ordered by instant; incomplete scans fail rather than allowing older progress to appear current.
 A scan PostNord has by EDI and gives only a country (`locationType` UNDEF), to the minute, can
 be that country's wall clock under a Z. PostNord's own relays and the origin post's are: a

@@ -6278,9 +6278,10 @@
     "carriers": [
       "bring-posten",
       "colis-prive",
-      "dhl-ecommerce"
+      "dhl-ecommerce",
+      "postnord"
     ],
-    "reason": "Bring consignment numbers carry a Norwegian GS1 prefix and check digit within the 17-digit space DHL eCommerce and Colis Privé match broadly; Bring's rule lists it first and the number stays a suggestion."
+    "reason": "Bring consignment numbers carry a Norwegian GS1 prefix and check digit within the 17-digit space DHL eCommerce and Colis Privé match broadly; Bring's rule lists it first and the number stays a suggestion. PostNord carries consignments booked under a Nordic GS1 prefix too, so its GS1-checked rule offers it after Bring."
   },
   {
     "shape": "9{20} starting with 00370 or 00373 that passes the SSCC check",

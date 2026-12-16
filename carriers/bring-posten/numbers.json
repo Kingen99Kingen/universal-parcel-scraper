@@ -274,7 +274,8 @@
         "candidates": [
           "bring-posten",
           "dhl-ecommerce",
-          "colis-prive"
+          "colis-prive",
+          "postnord"
         ]
       },
       "note": "Consignment number of a shipping platform's recorded Bring booking, with its Bring tracking link. Bring's tracker no longer returns it."
@@ -298,7 +299,8 @@
         "candidates": [
           "bring-posten",
           "dhl-ecommerce",
-          "colis-prive"
+          "colis-prive",
+          "postnord"
         ]
       },
       "note": "A Posten tracking link archived by the Wayback Machine. Bring's tracker returns the consignment's history and a delivery estimate."
@@ -384,7 +386,8 @@
         "candidates": [
           "bring-posten",
           "dhl-ecommerce",
-          "colis-prive"
+          "colis-prive",
+          "postnord"
         ]
       },
       "note": "A Bring tracking link archived by the Wayback Machine. Bring's tracker returns a consignment of two pieces, which stays inconclusive; each piece tracks under its own number."
@@ -530,7 +533,8 @@
         "candidates": [
           "bring-posten",
           "dhl-ecommerce",
-          "colis-prive"
+          "colis-prive",
+          "postnord"
         ]
       },
       "note": "A Posten tracking link archived by the Wayback Machine. Bring's tracker returns the consignment's history."

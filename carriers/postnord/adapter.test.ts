@@ -10,6 +10,9 @@ import { InvalidInputError } from '../../core/errors/index.js';
 
 const NUMBER = '00573099999999999981';
 const OTHER_NUMBER = '00573000000000000002';
+// Synthetic 17-digit consignment ids (GSIN) with valid GS1 check digits.
+const CONSIGNMENT = '73099999999999991';
+const OTHER_CONSIGNMENT = '73000000000000011';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
 const payload = () => structuredClone(fixture);
 
@@ -97,14 +100,30 @@ describe('PostNord direct tracking', () => {
   });
 
   it('rejects missing, mismatched, ambiguous and group identities', () => {
-    const wrongShipment = payload(); wrongShipment.shipmentId = OTHER_NUMBER;
+    const noShipment = payload(); delete noShipment.shipmentId;
     const wrongSelected = payload(); wrongSelected.actualReturnedId = OTHER_NUMBER;
     const wrongItem = payload(); wrongItem.items[0].itemId = OTHER_NUMBER;
     const duplicate = payload(); duplicate.items.push(duplicate.items[0]);
     const group = payload(); group.items[0].itemId = OTHER_NUMBER; group.actualReturnedId = OTHER_NUMBER;
-    for (const value of [null, {}, { ...payload(), items: [] }, { ...payload(), items: [null] }, wrongShipment, wrongSelected, wrongItem, duplicate, group]) {
+    for (const value of [null, {}, { ...payload(), items: [] }, { ...payload(), items: [null] }, noShipment, wrongSelected, wrongItem, duplicate, group]) {
       expect(() => parsePostnord(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     }
+    // A consignment asked by its id with several parcels names none of them.
+    const several = payload(); several.shipmentId = CONSIGNMENT; several.actualReturnedId = CONSIGNMENT;
+    several.items.push({ ...payload().items[0], itemId: OTHER_NUMBER });
+    expect(() => parsePostnord(several, CONSIGNMENT)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    // Another consignment's reply is not this one's.
+    const otherConsignment = payload(); otherConsignment.shipmentId = CONSIGNMENT; otherConsignment.actualReturnedId = CONSIGNMENT;
+    expect(() => parsePostnord(otherConsignment, OTHER_CONSIGNMENT)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it("reads a parcel of a consignment by its SSCC, and a consignment of one parcel by the consignment's id", () => {
+    // Asked by the SSCC, the reply names the consignment's GSIN as its shipment and repeats the SSCC.
+    const bySscc = payload(); bySscc.shipmentId = CONSIGNMENT;
+    expect(parsePostnord(bySscc, NUMBER)).toMatchObject({ status: 'delivered', events: expect.any(Array) });
+    // Asked by the GSIN, the reply repeats it and lists the one parcel under its SSCC.
+    const byConsignment = payload(); byConsignment.shipmentId = CONSIGNMENT; byConsignment.actualReturnedId = CONSIGNMENT;
+    expect(parsePostnord(byConsignment, CONSIGNMENT)).toEqual(parsePostnord(payload(), NUMBER));
     // An unrelated item never determines the requested item's summary or history.
     const multiple = payload(); multiple.items.unshift({ ...payload().items[0], itemId: OTHER_NUMBER, status: { code: 'RETURNED' }, events: [] });
     expect(parsePostnord(multiple, NUMBER)).toMatchObject({ status: 'delivered', events: expect.any(Array) });

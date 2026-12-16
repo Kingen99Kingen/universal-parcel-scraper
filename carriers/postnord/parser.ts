@@ -9,6 +9,9 @@ import { isRecord } from '../../core/types.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { classifyPostnordStatus, isPostnordAdministrativeEvent } from './status.js';
 
+// A consignment's own id: a GS1 Global Shipment Identification Number, 17 digits.
+const GSIN = /^\d{17}$/;
+
 export function normalizePostnordNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
   // A DPD parcel number PostNord delivers, typed with the letter its label prints after it, is
@@ -85,11 +88,18 @@ function relayedWallCountry(raw: Record<string, unknown>, rawTime: string, desti
 
 export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const requested = normalizePostnordNumber(number);
-  if (!isRecord(payload) || payload.shipmentId !== requested || payload.actualReturnedId !== requested
+  // `actualReturnedId` repeats the number asked. `shipmentId` is the consignment's own id: the number itself for
+  // a single parcel, a 17-digit GSIN when the sender booked a consignment, whose parcels carry their SSCCs.
+  if (!isRecord(payload) || typeof payload.shipmentId !== 'string' || !/^[0-9A-Z]{8,35}$/.test(payload.shipmentId)
+    || payload.actualReturnedId !== requested
     || !Array.isArray(payload.items) || payload.items.length > 100 || !payload.items.every(isRecord)) {
     throw new SchemaError('PostNord', 'PostNord returned a different shipment or an unsupported shipment reference');
   }
   const matches = payload.items.filter((item) => item.itemId === requested);
+  // A consignment asked by its GSIN is read through its parcel when it has only one.
+  if (!matches.length && GSIN.test(requested) && payload.shipmentId === requested && payload.items.length === 1) {
+    matches.push(payload.items[0]!);
+  }
   if (matches.length !== 1) throw new SchemaError('PostNord', 'PostNord did not return one matching item');
   const item = matches[0]!;
   if (!isRecord(item.status) || !clean(item.status.code, 64) || !Array.isArray(item.events) || item.events.length > 500) {
