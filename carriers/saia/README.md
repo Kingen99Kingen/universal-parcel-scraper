@@ -34,6 +34,12 @@ Saia's firewall refuses some networks and browser clients. Those failures can pa
 universal providers. The service also warns against unauthorized API access; the adapter uses
 the public tracker's request and shared keys.
 
+The tracking service also asks for a Cloudflare Turnstile pass. The tracker solves a challenge for
+the `track_lookup` action, trades its token at the service's `/turnstile/validate` for a temporary
+token that lasts sixteen seconds, and sends that in a `TurnstileTemporaryToken` header. Without
+it the details request is refused with HTTP 401, which the adapter reports as a refused session.
+The token needs a browser, so tracking Saia again needs a TRAWL step.
+
 ## Live test
 
 Set `SAIA_TRACKING_NUMBER` outside the repository and run

@@ -6,8 +6,9 @@ United Arab Emirates and Oman. Some shipments are handed to Aramex. Its site is 
 
 ## How it works
 
-1. `direct`: one GET to the tracking page `www.safewayxp.com/track.php?awb=<number>`, which the
-   server renders with the shipment or with "Tracking Information Not Found", both with HTTP 200.
+1. `direct`: one GET to the old tracking page `www.safewayxp.com/track.php?awb=<number>`, which
+   the server rendered with the shipment or with "Tracking Information Not Found", both with HTTP
+   200. It now redirects; see Limitations.
 2. `retry`: the same read once more after a request fails to reach the page or hangs. The first
    gets half of the budget.
 
@@ -32,6 +33,11 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition makes the sam
 Safe Way's answer is a summary, marked `summary_only`. No live answer listed scans in its
 timeline, so a page that lists some is read as a malformed reply until their layout is known.
 Other carriers the page names are not delivery partners yet.
+
+Safe Way has rebuilt its site. `track.php` now redirects to `/en/track/`, which ignores the number
+in its address and looks numbers up through its form's server action. The adapter reads that
+redirect as a moved route, so lookups fail. The new form's action answers HTTP 500, even for the
+page's own example, so its reply for a shipment is not known.
 
 ## Numbers
 
