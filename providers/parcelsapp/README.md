@@ -354,6 +354,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   or written out ("EXAMPLE CITY, Illinois Distribution Center", "EXAMPLE CITY OHIO DISTRIBUTION
   CENTER"), and keeps its wall clock without one. A label in plain words does so only where a
   state dates it: DHLink's own label, at no state, keeps China's.
+- USPS's rows, and other lines' copies of them, repeat their location after their wording
+  ("Departed USPS Facility, EXAMPLE CITY, KY 12345"). The place still picks their clock; the
+  wording then leaves it out, as USPS's own rows do, and a row stored with it takes the shorter
+  wording at the same instant.
 - Xinshu's tracker writes its own rows to the second on its platform's Beijing clock and its
   partners' rows to the minute at their facility's wall clock ([Xinshu](../../carriers/xs-express/README.md)).
   ParcelsApp files them under Xinshu's slug but names it XD Express, a Melbourne courier's name,

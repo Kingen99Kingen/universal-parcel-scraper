@@ -74,7 +74,7 @@ import { YUNEXPRESS_IMPORT_CUSTOMS, yunExpressOriginLeg } from '../../carriers/y
 import { facilityZone, LatestScan, relaysFacilityClock } from '../shared/facilityClock.js';
 import { CHINESE_CITIES, CHINESE_PROVINCES } from '../shared/china.js';
 import { brandCarrierForNumber, universalCarrierHints } from '../shared/hints.js';
-import { copyWording, event, eventStage, foreignEvent, isNotice, localEvent, numberOf, place as reportedPlace, result, type UniversalSource } from '../shared/result.js';
+import { copyWording, event, eventStage, foreignEvent, isNotice, localEvent, numberOf, place as reportedPlace, result, type UniversalSource, withoutOwnPlace } from '../shared/result.js';
 import { carrierEstimate, carrierScan, dropStepNotices, markLaterReceipts, markReturnLeg, type CarrierScan } from '../shared/scans.js';
 import { PARCELSAPP_API, ParcelsAppHttpClient, type ParcelsAppRoutes } from './http.js';
 
@@ -3440,6 +3440,9 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
         parsed.description = english;
         if (named) parsed.location = named;
       }
+      // USPS's rows repeat their location after their wording, read on its place's clock above: the
+      // wording reads as USPS's own, its place left to the location.
+      if (parsed.location && parsed.description) parsed.description = withoutOwnPlace(parsed.description, parsed.location);
       const basis = parsed.time && !day ? zoneBasis(entry, zones[index]!.step, zone) : undefined;
       if (basis) Object.assign(parsed, { time_zone: zone ?? 'UTC', time_zone_basis: basis });
       events.push(parsed);

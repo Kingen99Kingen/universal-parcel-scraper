@@ -5,7 +5,7 @@ import { ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { withoutCarrierNote } from '../../carriers/aliexpress/status.js';
 import { withoutChineseMobiles } from '../../core/result/phone.js';
 import { chronopostOfficeLabel } from '../seventeentrack/chronopost.js';
-import { officeAhead, place, trailingPlace } from './result.js';
+import { officeAhead, place, trailingPlace, withoutOwnPlace } from './result.js';
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
 
@@ -33,6 +33,17 @@ function matchesTrailingPlace(incoming: SameInstantScan, stored: SameInstantScan
   const trailing = stored.location.trim() ? undefined : trailingPlace(stored.description);
   return trailing !== undefined && normalized(trailing.wording) === normalized(incoming.description)
     && normalized(trailing.place) === normalized(incoming.location)
+    && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
+}
+
+/**
+ * A scan stored with its location repeated after its wording, before ParcelsApp's copy
+ * left it out there (`withoutOwnPlace`): the same wording at the same location.
+ */
+function matchesOwnPlace(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const wording = withoutOwnPlace(stored.description, stored.location);
+  return wording !== stored.description && normalized(wording) === normalized(incoming.description)
+    && normalized(incoming.location) === normalized(stored.location)
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 
@@ -98,7 +109,7 @@ function matchesBareDelivery(incoming: SameInstantScan, stored: SameInstantScan)
 
 const matchesCopy = (incoming: SameInstantScan, stored: SameInstantScan): boolean => matchesLocationEnrichment(incoming, stored)
   || matchesRereadLocation(incoming, stored, place) || matchesChinaPostEnglish(incoming, stored)
-  || matchesTrailingPlace(incoming, stored) || matchesYtoContacts(incoming, stored) || matchesCarrierNote(incoming, stored)
+  || matchesTrailingPlace(incoming, stored) || matchesOwnPlace(incoming, stored) || matchesYtoContacts(incoming, stored) || matchesCarrierNote(incoming, stored)
   || matchesBareDelivery(incoming, stored) || matchesChronopostOffice(incoming, stored) || matchesOfficeAhead(incoming, stored);
 
 /**
@@ -116,9 +127,10 @@ function matchesWithoutMobiles(incoming: SameInstantScan, stored: SameInstantSca
 
 // A copy may add a place, or drop a label it was once stored with that names
 // no place (Posti's "abroad", a feed's system user) or the words before a
-// depot's town, show a China Post label in English, or take the place from
-// after its wording, or leave out a YTO courier's contact, a courier's mobile
-// number, a Cainiao carrier's note or the office ahead of an Israel Post line.
+// depot's town, show a China Post label in English, take the place from after
+// its wording or drop the location it repeated there, or leave out a YTO
+// courier's contact, a courier's mobile number, a Cainiao carrier's note or
+// the office ahead of an Israel Post line.
 // A delivery stored as a bare "Delivered" takes the carrier's own words.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'unknown', storedSources: ['unknown'], requireProviderCode: false,

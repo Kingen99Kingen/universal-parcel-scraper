@@ -2703,7 +2703,7 @@ describe('ParcelsApp result parsing', () => {
     ] }, number, identity(), null, Date.parse('2026-11-25T00:00:00Z')).events?.map((scan) => [scan.time, scan.description])).toEqual([
       ['2026-11-19T21:36:00.000Z', 'Departed Post Office'],
       ['2026-11-19T21:05:00.000Z', 'USPS in possession of item'],
-      ['2026-11-19T19:18:00.000Z', printed],
+      ['2026-11-19T19:18:00.000Z', 'Shipping Label Created'],
     ]);
   });
 
@@ -2715,7 +2715,7 @@ describe('ParcelsApp result parsing', () => {
     ] }, number, identity(), null, Date.parse('2026-11-06T00:00:00Z')).events?.map((scan) => [scan.time, scan.description])).toEqual([
       ['2026-11-05T15:12:00.000Z', 'Arrived at USPS Regional Facility'],
       ['2026-11-03T11:54:00.000Z', 'Shipping Label Created'],
-      ['2026-11-03T11:50:00.000Z', 'Shipping Label Created, USPS Awaiting Item, EXAMPLE CITY, TX'],
+      ['2026-11-03T11:50:00.000Z', 'Shipping Label Created, USPS Awaiting Item'],
     ]);
   });
 
@@ -2729,9 +2729,9 @@ describe('ParcelsApp result parsing', () => {
       { date: '2026-11-06T06:22:00Z', status: 'Arrived Shipping Partner Facility, EXAMPLE CITY, NV 12345', carrier: 0, location: 'EXAMPLE CITY, NV 12345' },
       { date: '2026-10-31T18:12:00Z', status: 'Picked up by Shipping Partner, EXAMPLE CITY, WA 12345', carrier: 0, location: 'EXAMPLE CITY, WA 12345' },
     ], '2026-11-06T18:00:00Z')).toEqual([
-      ['2026-11-06T15:55:00.000Z', 'Departed Shipping Partner Facility, EXAMPLE CITY, NV 12345'],
-      ['2026-11-06T14:22:00.000Z', 'Arrived Shipping Partner Facility, EXAMPLE CITY, NV 12345'],
-      ['2026-11-01T01:12:00.000Z', 'Picked up by Shipping Partner, EXAMPLE CITY, WA 12345'],
+      ['2026-11-06T15:55:00.000Z', 'Departed Shipping Partner Facility'],
+      ['2026-11-06T14:22:00.000Z', 'Arrived Shipping Partner Facility'],
+      ['2026-11-01T01:12:00.000Z', 'Picked up by Shipping Partner'],
     ]);
   });
 
@@ -2745,10 +2745,10 @@ describe('ParcelsApp result parsing', () => {
     ] }, number, identity(), null, Date.parse('2026-11-06T18:00:00Z')).events?.map((scan) => [scan.time, scan.local_time, scan.description]);
     expect(read('2026-11-06T00:00:00Z')).toEqual([
       ['2026-11-06T12:43:00.000Z', undefined, 'Processing at UPS Facility'],
-      [undefined, '2026-11-06', departed],
+      [undefined, '2026-11-06', 'Departed Shipping Partner Facility'],
     ]);
     // Given its minute, it keeps its place's clock.
-    expect(read('2026-11-06T07:43:00Z')?.[0]).toEqual(['2026-11-06T15:43:00.000Z', undefined, departed]);
+    expect(read('2026-11-06T07:43:00Z')?.[0]).toEqual(['2026-11-06T15:43:00.000Z', undefined, 'Departed Shipping Partner Facility']);
   });
 
   it('holds back a USPS scan its place dates after the read, until a read catches up with it', () => {
@@ -2775,6 +2775,20 @@ describe('ParcelsApp result parsing', () => {
     expect(at('USPS picked up item, EXAMPLE CITY, KY 12345', 'EXAMPLE CITY, KY 12345')).toBe('2026-11-04T17:07:00.000Z');
     expect(at('Accepted at USPS Facility, EXAMPLE CITY, GA 12345', 'EXAMPLE CITY, GA 12345')).toBe('2026-11-04T17:07:00.000Z');
     expect(at('USPS in possession of item, EXAMPLE CITY, CA 12345', 'EXAMPLE CITY, CA 12345')).toBe('2026-11-04T20:07:00.000Z');
+  });
+
+  it('leaves out the location USPS\'s rows repeat after their wording, so they read as USPS\'s own', () => {
+    const read = (status: string, location: string) => parseParcelsAppResponse({ carriers: ['USPS'], states: [
+      { date: '2026-11-04T12:07:00Z', status, carrier: 0, location },
+    ] }, number, identity(), null, Date.parse('2026-11-06T07:00:00Z')).events?.[0];
+    expect(read('Departed USPS Facility, EXAMPLE CITY, KY 12345', 'EXAMPLE CITY, KY 12345')).toMatchObject({
+      description: 'Departed USPS Facility', location: 'EXAMPLE CITY, KY 12345', time: '2026-11-04T17:07:00.000Z' });
+    expect(read('Delivered, In/At Mailbox, EXAMPLE CITY,  KY 12345', 'Example City, KY 12345')).toMatchObject({
+      description: 'Delivered, In/At Mailbox', location: 'Example City, KY 12345', stage: 'delivered' });
+    // Another place after the wording, or the place alone, stays the wording.
+    expect(read('Departed USPS Facility, OTHER CITY, KY 12345', 'EXAMPLE CITY, KY 12345')?.description)
+      .toBe('Departed USPS Facility, OTHER CITY, KY 12345');
+    expect(read('EXAMPLE CITY, KY 12345', 'EXAMPLE CITY, KY 12345')?.description).toBe('EXAMPLE CITY, KY 12345');
   });
 
   it('lends a wall-clock scan with no place the clock of its network\'s nearest placed scan, as a guess', () => {

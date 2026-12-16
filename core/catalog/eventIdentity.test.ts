@@ -554,6 +554,12 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...received, description: 'Departure', location: 'Example Port' }, received)).toBe(false);
     expect(policy?.matches?.({ ...received, description: 'Airline received', location: 'Example Port' },
       { ...received, location: 'EXP' })).toBe(false);
+    // A USPS scan stored with its location repeated after its wording, now left out there.
+    const departed = { stage: 'in_transit', description: 'Departed USPS Facility, EXAMPLE CITY, KY 12345', location: 'EXAMPLE CITY, KY 12345', providerCode: '' };
+    expect(policy?.matches?.({ ...departed, description: 'Departed USPS Facility' }, departed)).toBe(true);
+    expect(policy?.matches?.({ ...departed, description: 'Departed USPS Facility', location: 'OTHER CITY, KY 12345' }, departed)).toBe(false);
+    expect(policy?.matches?.({ ...departed, description: 'Arrived at USPS Facility' }, departed)).toBe(false);
+    expect(policy?.matches?.(departed, { ...departed, description: 'Departed USPS Facility' })).toBe(false);
     for (const different of [
       { ...stored, description: '邮件到达处理中心【ZZ Arriyal at Processin】' },
       { ...stored, location: 'Dispatching【Other City X9X9X9】' },

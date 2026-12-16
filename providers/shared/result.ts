@@ -268,6 +268,18 @@ export function trailingPlace(description: string): { wording: string; place: st
   return match && named ? { wording: match[1]!, place: named } : undefined;
 }
 
+/**
+ * A wording that repeats its own location after a comma, as ParcelsApp's copies of USPS's scans do
+ * ("Departed USPS Facility, EXAMPLE CITY, KY 12345" at "EXAMPLE CITY, KY 12345"): the wording before
+ * it, or the description as given.
+ */
+export function withoutOwnPlace(description: string, location: string): string {
+  const wording = description.replace(/\s+/g, ' ').trim();
+  const tail = `, ${location.replace(/\s+/g, ' ').trim()}`;
+  if (tail.length < 3 || wording.length <= tail.length || wording.slice(-tail.length).toLowerCase() !== tail.toLowerCase()) return description;
+  return wording.slice(0, -tail.length).trim() || description;
+}
+
 function sourceEventStage(description: string, includeBroadMovement = true): Stage | undefined {
   // Public aggregators retain the carrier's French wording even in English.
   const french = description.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
