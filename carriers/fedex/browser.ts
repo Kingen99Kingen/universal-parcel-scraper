@@ -79,9 +79,9 @@ function watchCalls(network: CDPSession, api: string) {
 /**
  * Open FedEx's tracking page for one number in a private windowed Chrome, in a fresh context, and hand back the
  * answers to the tracking call the page makes itself. The context keeps that Chrome's own user agent and client
- * hints: the edge checks the two against each other. A refused call ends the read, since the page does not ask
- * again; an accepted one ends it once no other call follows. The read stops there, before the rest of the page
- * has loaded.
+ * hints: the edge checks the two against each other. A refused call loads the page once more, since the page
+ * does not ask again; an accepted one ends the read once no other call follows. The read stops there, before the
+ * rest of the page has loaded.
  */
 export function readInBrowser(endpoint: string, pageUrl: string, api: string, signal: AbortSignal, timeoutMs: number): Promise<PageRead> {
   return withRemoteBrowser({ provider: PROVIDER, endpoint, signal, timeoutMs, ownTurns: true }, async ({ browser, signal: stopped, remainingMs }) => {
@@ -95,29 +95,48 @@ export function readInBrowser(endpoint: string, pageUrl: string, api: string, si
     // Observed before navigation.
     const watch = watchCalls(network, api);
     await network.send('Network.enable');
-    const navigation = await page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: left() }).catch(() => {
-      stopped.throwIfAborted();
-      // Out of time rather than out of reach.
-      if (left() <= 1) throw new BudgetExceededError(PROVIDER, timeoutMs);
-      throw new TransportError(PROVIDER, "FedEx's tracking page did not load");
-    });
-    if (!navigation) throw new TransportError(PROVIDER, "FedEx's tracking page did not load");
-    if (navigation.status() === 429) throw pageHttpError(PROVIDER, 429, navigation.headers());
-    if ([401, 403].includes(navigation.status())) throw new ChallengeError(PROVIDER, 'FedEx refused its tracking page', { status: navigation.status() });
-    if (navigation.status() !== 200) throw new UpstreamHttpError(PROVIDER, navigation.status());
-
-    const callBy = performance.now() + FIRST_CALL_MS;
-    for (;;) {
-      const calls = watch.all().map(([, call]) => call);
-      const pending = calls.some((call) => !call.ended);
-      const last = calls.at(-1);
-      // A call that ended without its status waits a moment for it.
-      const unsettled = calls.some((call) => call.ended === 'failed' && call.status === undefined);
-      const accepted = last?.ended === 'finished' && last.status === 200;
-      if (calls.length > 0 && !pending && !unsettled && !accepted) break;
-      const budget = Math.min(left(), calls.length === 0 ? callBy - performance.now() : Infinity,
-        pending || calls.length === 0 ? Infinity : unsettled ? STATUS_GRACE_MS : SETTLE_MS);
-      if (budget <= 1 || !await changedWithin(watch.changed(), budget, stopped)) break;
+    const open = async () => {
+      const navigation = await page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: left() }).catch(() => {
+        stopped.throwIfAborted();
+        // Out of time rather than out of reach.
+        if (left() <= 1) throw new BudgetExceededError(PROVIDER, timeoutMs);
+        throw new TransportError(PROVIDER, "FedEx's tracking page did not load");
+      });
+      if (!navigation) throw new TransportError(PROVIDER, "FedEx's tracking page did not load");
+      if (navigation.status() === 429) throw pageHttpError(PROVIDER, 429, navigation.headers());
+      if ([401, 403].includes(navigation.status())) throw new ChallengeError(PROVIDER, 'FedEx refused its tracking page', { status: navigation.status() });
+      if (navigation.status() !== 200) throw new UpstreamHttpError(PROVIDER, navigation.status());
+    };
+    /** Waits for the calls a load makes, those after the first `since`. */
+    const settle = async (since: number) => {
+      const callBy = performance.now() + FIRST_CALL_MS;
+      for (;;) {
+        const calls = watch.all().slice(since).map(([, call]) => call);
+        const pending = calls.some((call) => !call.ended);
+        const last = calls.at(-1);
+        // A call that ended without its status waits a moment for it.
+        const unsettled = calls.some((call) => call.ended === 'failed' && call.status === undefined);
+        const accepted = last?.ended === 'finished' && last.status === 200;
+        if (calls.length > 0 && !pending && !unsettled && !accepted) break;
+        const budget = Math.min(left(), calls.length === 0 ? callBy - performance.now() : Infinity,
+          pending || calls.length === 0 ? Infinity : unsettled ? STATUS_GRACE_MS : SETTLE_MS);
+        if (budget <= 1 || !await changedWithin(watch.changed(), budget, stopped)) break;
+      }
+    };
+    await open();
+    await settle(0);
+    // The edge refuses a fresh context's call now and then, most often one the page makes before the edge has
+    // checked the context's first signals. The page does not ask again, but loaded again in the same context it
+    // calls with what the first load earned, its files already cached. A reload that fails leaves the refusal.
+    const made = watch.all().length;
+    const refused = watch.all().at(-1)?.[1];
+    if (refused?.ended && [401, 403].includes(refused.status ?? 0) && remainingMs() >= MIN_READ_MS) {
+      try {
+        await open();
+        await settle(made);
+      } catch {
+        stopped.throwIfAborted();
+      }
     }
 
     const replies: TrackingReply[] = [];

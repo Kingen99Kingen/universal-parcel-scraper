@@ -63,6 +63,9 @@ fallback')`.
      events, since Chrome hands the edge's 403 to Playwright as a failed request (see the
      notes), and parses it as `trawl`'s capture. The read ends with that reply, before the
      rest of the page loads; a page that makes no call within 25 s is read for a challenge.
+   - The edge refuses a fresh context's call now and then. The page does not ask again, so after
+     a refused call the step loads the page once more in the same context, which calls with the
+     cookies the first load earned, when 6 s of its turn remain. The newest answer decides.
    - Its lookups take turns with each other, apart from the other carriers' browsers, which
      its volume would hold up. One whose turn leaves under 6 s ends as out of budget without
      opening the page.

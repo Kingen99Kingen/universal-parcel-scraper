@@ -13,9 +13,12 @@ const sent = (requestId: string, url = API, method = 'POST') => ['Network.reques
 const status = (requestId: string, statusCode: number, headers: Record<string, string> = {}) =>
   ['Network.responseReceivedExtraInfo', { requestId, statusCode, headers }] as const;
 
+type Navigation = number | null | Error;
 interface Scene {
-  navigation?: number | null | Error;
-  play?: (emit: Emit) => void;
+  /** The page's status at each load, or at every load. */
+  navigation?: Navigation | Navigation[];
+  /** What the network reports after each load, counted from 0. */
+  play?: (emit: Emit, load: number) => void;
   html?: string;
   remaining?: () => number;
   body?: () => Promise<{ body: string; base64Encoded: boolean }>;
@@ -29,11 +32,14 @@ function harness({ navigation = 200, play = () => {}, html = '<body>Tracking app
     on: vi.fn((event: string, handler: (payload: never) => void) => { handlers.set(event, handler); }),
     send: vi.fn(async (method: string) => method === 'Network.getResponseBody' ? body() : {}),
   };
+  let loads = 0;
   const page = {
     goto: vi.fn(async () => {
-      if (navigation instanceof Error) throw navigation;
-      setTimeout(() => play(emit), 100);
-      return navigation === null ? null : { status: () => navigation, headers: () => ({ 'retry-after': '30' }) };
+      const load = loads++;
+      const status = Array.isArray(navigation) ? navigation[load] ?? 200 : navigation;
+      if (status instanceof Error) throw status;
+      setTimeout(() => play(emit, load), 100);
+      return status === null ? null : { status: () => status, headers: () => ({ 'retry-after': '30' }) };
     }),
     content: vi.fn(async () => html),
   };
@@ -72,12 +78,12 @@ describe('FedEx private browser read', () => {
   });
 
   it('reads a refused call\'s status from the network, although Chrome reports the call as failed', async () => {
-    const refused = harness({ play: (emit) => {
-      emit(...sent('call')); emit('Network.loadingFailed', { requestId: 'call' });
-      setTimeout(() => emit(...status('call', 403, { 'Retry-After': '7' })), 100);
+    const refused = harness({ play: (emit, load) => {
+      emit(...sent(`call-${load}`)); emit('Network.loadingFailed', { requestId: `call-${load}` });
+      setTimeout(() => emit(...status(`call-${load}`, 403, { 'Retry-After': '7' })), 100);
     } });
-    await expect(refused.run()).resolves.toEqual({ html: '',
-      replies: [{ url: API, status: 403, headers: { 'retry-after': '7' }, body: null, truncated: false, error: null }] });
+    const denied = { url: API, status: 403, headers: { 'retry-after': '7' }, body: null, truncated: false, error: null };
+    await expect(refused.run()).resolves.toEqual({ html: '', replies: [denied, denied] });
     expect(refused.network.send).toHaveBeenCalledTimes(1);
     // A call that failed with no status, or within an accepted answer, did not complete.
     for (const events of [[], [status('call', 200)]]) {
@@ -86,6 +92,48 @@ describe('FedEx private browser read', () => {
       } });
       await expect(cut.run()).resolves.toMatchObject({ replies: [{ status: 0, body: null, error: 'fedex-tracking-request-failed' }] });
     }
+  });
+
+  it('loads the page once more after a refused call, and the newest answer comes last', async () => {
+    const play = (emit: Emit, load: number) => {
+      emit(...sent(`call-${load}`)); emit(...status(`call-${load}`, load === 0 ? 403 : 200));
+      emit(`Network.loading${load === 0 ? 'Failed' : 'Finished'}`, { requestId: `call-${load}` });
+    };
+    const h = harness({ play });
+    await expect(h.run()).resolves.toEqual({ html: '', replies: [
+      { url: API, status: 403, headers: {}, body: null, truncated: false, error: null },
+      { url: API, status: 200, headers: {}, body: BODY, truncated: false, error: null },
+    ] });
+    expect(h.page.goto).toHaveBeenCalledTimes(2);
+    expect(h.newContext).toHaveBeenCalledTimes(1);
+    expect(h.network.send).toHaveBeenLastCalledWith('Network.getResponseBody', { requestId: 'call-1' });
+    // Once only: a second refusal stands.
+    const twice = harness({ play: (emit, load) => { emit(...sent(`call-${load}`)); emit(...status(`call-${load}`, 403)); emit('Network.loadingFinished', { requestId: `call-${load}` }); } });
+    await expect(twice.run()).resolves.toMatchObject({ replies: [{ status: 403 }, { status: 403 }] });
+    expect(twice.page.goto).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves the refusal when too little time is left to load the page again, or it does not load', async () => {
+    const play = (emit: Emit, load: number) => {
+      emit(...sent(`call-${load}`)); emit(...status(`call-${load}`, 403)); emit('Network.loadingFailed', { requestId: `call-${load}` });
+    };
+    let left = 9_000;
+    const late = harness({ play, remaining: () => left });
+    late.page.goto.mockImplementationOnce(async () => {
+      setTimeout(() => { left = 5_999; play(late.emit, 0); }, 100);
+      return { status: () => 200, headers: () => ({ 'retry-after': '30' }) };
+    });
+    await expect(late.run()).resolves.toMatchObject({ replies: [{ status: 403 }] });
+    expect(late.page.goto).toHaveBeenCalledTimes(1);
+    for (const navigation of [[200, 403], [200, new Error('net::ERR_CONNECTION_RESET')], [200, 503]]) {
+      const h = harness({ play, navigation });
+      await expect(h.run()).resolves.toEqual({ html: '', replies: [{ url: API, status: 403, headers: {}, body: null, truncated: false, error: null }] });
+      expect(h.page.goto).toHaveBeenCalledTimes(2);
+    }
+    // A page that made no call is never loaded again.
+    const silent = harness({});
+    await expect(silent.run()).resolves.toMatchObject({ replies: [] });
+    expect(silent.page.goto).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a call the page makes after an accepted one, and ends at the deadline with a call still open', async () => {
