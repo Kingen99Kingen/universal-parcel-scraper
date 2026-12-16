@@ -21,7 +21,7 @@ import { trackCarrier } from '../core/adapter/track.js';
 import { activeRequirements } from '../core/catalog/index.js';
 import { carrierLinkRules } from '../core/catalog/linkRules.js';
 import { amazonShareToken } from '../core/catalog/urls.js';
-import { carrierTrackingNumber } from '../core/detection/index.js';
+import { carrierTrackingNumber, isValidCpf } from '../core/detection/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../core/telemetry/index.js';
 import { loadNumberCorpusFiles } from '../core/testing/corpus.js';
 import { TrawlClient } from '../core/transport/trawl.js';
@@ -1785,6 +1785,9 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'dpd-ar': ['05400000000001'],
   'dpd-group': ['05300000000001'],
   'amalgamated-distribution': ['0000099'],
+  // Braspress tracks by a CPF, a person's tax id: the one ending of 100 whose check digits complete these nine digits,
+  // found here and never written down.
+  braspress: [Array.from({ length: 100 }, (_, ending) => `123456789${String(ending).padStart(2, '0')}`).find((number) => isValidCpf(number))!],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
