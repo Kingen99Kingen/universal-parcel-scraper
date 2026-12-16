@@ -33,7 +33,9 @@ it; everything user-facing says PostNL.
      the adapter adds one. The status phase alone is not read as delivered, because it
      already reads so while a parcel waits at a pick-up point. The driver handing a parcel to a
      PostNL point after a missed delivery (`J21`, "Transferred to pick-up location") reads as
-     ready for pickup there. An announced parcel without observations is kept as a summary.
+     ready for pickup there. The depot's planning desk holding the parcel after a missed delivery
+     (`J30`, "Shipment held by Planning Desk") names no problem and reads in transit. An announced
+     parcel without observations is kept as a summary.
    - An acceptance after an earlier one, such as a second `Shipment received by PostNL` a day
      later or the receipt after a parcel machine drop-off, reads in transit: PostNL received the
      parcel again in its network, so the parcel does not step back after a notice read in transit.

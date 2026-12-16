@@ -147,6 +147,9 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // that point during the round (J21), where it waits for the recipient.
   ['delivery unsuccessful, shipment will go to postnl outlet', 'failed_attempt'],
   ['transferred to pick-up location', 'ready_for_pickup'],
+  // Observation code J30, hours after such a missed delivery: the depot's planning desk keeps the parcel for its next
+  // round or a PostNL point. A depot's step that names no problem, in transit, as PostNL's receipt after it.
+  ['shipment held by planning desk', 'in_transit'],
   // A new delivery day, the morning after PostNL received the parcel and before any round: a delay, not an attempt.
   ["sorry, delivery time has been updated. we're unable to deliver your parcel today", 'in_transit'],
   // A busy-period notice, observation code G03: the parcel still moves, a little slower.

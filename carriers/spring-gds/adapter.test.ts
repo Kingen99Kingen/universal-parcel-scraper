@@ -868,6 +868,8 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage('V50', 'Received by PostNL')).toBe('accepted');
     expect(statusMap.stage('K70', 'Delivery unsuccessful, shipment will go to PostNL outlet')).toBe('failed_attempt');
     expect(statusMap.stage('J21', 'Transferred to pick-up location')).toBe('ready_for_pickup');
+    // Or the depot's planning desk keeps it after the missed delivery, for its next round or a PostNL point.
+    expect(statusMap.stage('J30', 'Shipment held by Planning Desk')).toBe('in_transit');
     const missed = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 3, message: 'Synthetic phase' }, observations: [
       { observationDate: '2026-05-12T10:30:00+02:00', observationCode: 'J21', description: 'Transferred to pick-up location' },
       { observationDate: '2026-05-12T09:40:00+02:00', observationCode: 'K70', description: 'Delivery unsuccessful, shipment will go to PostNL outlet' },

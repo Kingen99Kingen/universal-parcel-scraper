@@ -574,6 +574,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "A label of PostNL's domestic tracker, within the hour after a missed delivery (K70): the driver handed the parcel to the PostNL point, where it waits for the recipient."
+    },
+    {
+      "code": "J30",
+      "wording": "Shipment held by Planning Desk",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "A label of PostNL's domestic tracker, hours after a missed delivery (K70) and before PostNL's receipt of the parcel again: the depot's planning desk keeps it for its next round or a PostNL point. It names no problem, so it reads as in transit, not as an exception."
     }
   ]
 }
