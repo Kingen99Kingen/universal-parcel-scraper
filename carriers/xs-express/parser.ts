@@ -2,6 +2,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { escapeRegExp } from '../../core/transport/index.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
+import { withoutEventKind } from '../gzyl/text.js';
 import { kunExpressClock } from '../kun-express/parser.js';
 import { xsExpressStage } from './status.js';
 
@@ -15,10 +16,12 @@ const COUNTRY_LEAD = /^([^,，]+)[,，]\s*(\S[\s\S]*)$/u;
  * The line's own rows lead with their country's name, which goes: the row's place names the town.
  * The rows copied from USPS end with their place in full, the town, state and ZIP code, where the
  * place field can hold the town alone: the wording ends where the place starts, and that whole
- * place is the row's, its ZIP code dropped by the shared cleaning.
+ * place is the row's, its ZIP code dropped by the shared cleaning. The line to Europe's partner
+ * writes most of its rows twice, once after its kind of event ("InTransit, "), which goes, so that
+ * the two are one row (`withoutEventKind`).
  */
 export function splitXsExpressRow(content: string, location: string): { content: string; location: string } {
-  const text = content.trim();
+  const text = withoutEventKind(content);
   const lead = COUNTRY_LEAD.exec(text);
   if (lead && countryCode(lead[1]!)) return { content: lead[2]!, location };
   const place = location.trim();

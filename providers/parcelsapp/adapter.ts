@@ -149,6 +149,30 @@ function stateCarrierName(payload: Record<string, unknown>, state: Record<string
   return typeof state.carrier === 'number' ? carriers[state.carrier] : undefined;
 }
 
+/**
+ * ParcelsApp gives each carrier it names its own slug (`services`). It names Xinshu Logistics's rows "XD Express", which the
+ * catalog files under a Melbourne line, with the slug `xs-express`: read on that line's clock, the departure of Xinshu's
+ * flight came three hours before Xinshu's own row of it. A name the catalog files under a carrier of another brand stands
+ * for its slug's carrier when that is the carrier whose own high-confidence rule claims the number: it takes that
+ * carrier's catalog name, in the list of carriers and of services alike.
+ */
+function slugNamedCarriers(payload: unknown, number: string): unknown {
+  if (!isRecord(payload) || !Array.isArray(payload.carriers) || !Array.isArray(payload.services)) return payload;
+  const issuer = detectCarrierMatch(number);
+  if (issuer.confidence !== 'high') return payload;
+  const brand = carrierBrand(issuer.carrier);
+  const misnamed = new Set(payload.services.flatMap((service) => {
+    if (!isRecord(service) || service.slug !== issuer.carrier || typeof service.name !== 'string') return [];
+    const named = carrierIdFromName(service.name);
+    return named && named !== issuer.carrier && !(brand && carrierBrand(named) === brand) ? [service.name] : [];
+  }));
+  if (!misnamed.size) return payload;
+  const name = carrierDefinition(issuer.carrier).displayName;
+  const named = (value: unknown) => typeof value === 'string' && misnamed.has(value) ? name : value;
+  return { ...payload, carriers: payload.carriers.map(named),
+    services: payload.services.map((service: unknown) => isRecord(service) ? { ...service, name: named(service.name) } : service) };
+}
+
 // The names ParcelsApp gives Asendia USA's scans.
 const ASENDIA_USA = /^asendia\s+(?:usa|united\s+states)$/i;
 /**
@@ -1879,6 +1903,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // Shouwu's dates are the epoch it stores (`traceTime`), in UTC and without a place: its own
   // tracker dates its rows in China and Hong Kong at the same instants to the second.
   if (carrier === 'shouwu') return null;
+  // Xinshu's tracker writes its own rows to the second on its platform's Beijing clock, and its partners' rows to the
+  // minute at their facility's wall clock, which it keeps (carriers/xs-express). ParcelsApp keeps the digits, so a row
+  // to the minute keeps its wall clock as the tracker's own reading does, and a row to the second is on Beijing's.
+  if (carrier === 'xs-express' && /T\d{2}:\d{2}:00(?!\d)/.test(typeof state.date === 'string' ? state.date : '')) return null;
   // Turkish Cargo's booking record has its UTC instant: its own tracker dates the same booking on its clock in Istanbul
   // at the same second (carriers/turkish-cargo). Read on Istanbul's clock, the copy came three hours before the booking.
   if (carrier === 'turkish-cargo' && TURKISH_CARGO_BOOKING.test(status.trim())) return null;
@@ -2364,7 +2392,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
-      'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+      'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel', 'xs-express'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;
@@ -3236,8 +3264,9 @@ function routedRefusal(payload: unknown, routes: ParcelsAppRoutes): Indeterminat
     + (before ? `, after refusing ${before}` : ''), { reason: 'guest_refused' });
 }
 
-function parseHistory(payload: unknown, trackingNumber: string, timezone: string | null = null, readAt = Date.now(),
+function parseHistory(reply: unknown, trackingNumber: string, timezone: string | null = null, readAt = Date.now(),
   filed: string | null = null): CarrierResult {
+  const payload = slugNamedCarriers(reply, numberOf(trackingNumber));
   // TICKET: the page's ticket was not accepted; the website asks for a new one, then reloads.
   if (isRecord(payload) && (payload.error === 'RELOAD' || payload.error === 'TICKET')) throw new ChallengeError(SOURCE);
   if (refused(payload)) throw refusal();

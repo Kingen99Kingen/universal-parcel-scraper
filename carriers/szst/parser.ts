@@ -1,22 +1,21 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
+import { withoutEventKind } from '../gzyl/text.js';
 import { szstEnglish, szstStage } from './status.js';
 
 export const PROVIDER = 'SZST';
 // The tracker the "轨迹查询" (tracking) link of szstqy.cn opens, by its address over plain HTTP.
 export const SZST_ORIGIN = 'http://111.230.100.99:8082';
 
-// The tracker writes most of the line's partner's rows twice: once as written, once after the partner's kind of
-// event, as "InTransit,  Parcel departure in Shenzhen Sorting Centre." or "Delivered The shipment has been
-// successfully delivered". A kind in two words goes before a comma or a space; one in a word, before a space and a
-// capital, so that a wording that starts with it ("Delivered, …") stays whole.
-const EVENT_KIND = /^(?:(?:DataReceived|InfoReceived|InTransit|PickedUp|OutForDelivery|DeliveryTried|DeliveryReady|DeliveryFailed|AvailableForPickup)(?:\s*,\s*|\s+)|(?:Delivered|Exception|Returned)\s+(?=[A-Z]))(?=\S)/;
 // The place the partner gives the line-haul's rows: its role, not a place.
 const ROLE = /^linehaul agent$/i;
 
-/** A row's wording without the partner's kind of event, and its place without the line-haul's role. */
+/**
+ * A row's wording without the partner's kind of event (`withoutEventKind`): the tracker writes most of the partner's rows
+ * twice, once after it. Its place goes without the line-haul's role.
+ */
 export function splitSzstRow(content: string, location: string): { content: string; location: string } {
-  return { content: content.trim().replace(EVENT_KIND, ''), location: ROLE.test(location.trim()) ? '' : location };
+  return { content: withoutEventKind(content), location: ROLE.test(location.trim()) ? '' : location };
 }
 
 /**

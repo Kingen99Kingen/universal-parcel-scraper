@@ -137,4 +137,23 @@ describe('Xinshu Logistics tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'xs-express', description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
   });
+
+  it('reads the partner’s row written once more after its kind of event as the same row', () => {
+    expect(splitXsExpressRow('InTransit, Parcel processed at Sample Sorting Centre.', 'Sample'))
+      .toEqual({ content: 'Parcel processed at', location: 'Sample Sorting Centre.' });
+    // A USPS wording that starts with its stage keeps it.
+    expect(splitXsExpressRow('Delivered, In/At Mailbox CHARLOTTESVILLE VA 22901', 'CHARLOTTESVILLE').content).toBe('Delivered, In/At Mailbox');
+    // Synthetic rows in the line to Europe's layout: the partner's flight and its record of the order, each twice.
+    const row = (id: string, date: string, content: string) => ({ business_id: '1', system_id: '1', track_id: id, track_date: date,
+      track_createdate: '2026-11-20 12:00:00', track_content: content });
+    const reply = [{ ack: 'true', data: [{ trackingNumber: NUMBER, business_seqinvoicecode: NUMBER, consigneeCountry: 'AT', trackDetails: [
+      row('4', '2026-11-12 09:30:00', 'Parcel is leaving Airport, Parcel Leaving Port'),
+      row('3', '2026-11-12 09:30:00', 'InTransit, Parcel is leaving Airport, Parcel Leaving Port'),
+      row('2', '2026-11-10 14:15:30', 'DataReceived, Parcel Data Received'),
+      row('1', '2026-11-10 14:15:30', 'Parcel Data Received'),
+    ] }] }];
+    const events = parseXsExpressTrack(reply, NUMBER, READ_AT)!.events!;
+    expect(events.map(({ description }) => description)).toEqual(['Parcel is leaving Airport, Parcel Leaving Port', 'Parcel Data Received']);
+    expect(events[1]).toMatchObject({ time: '2026-11-10T14:15:30+08:00', stage: 'registered' });
+  });
 });

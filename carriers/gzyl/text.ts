@@ -59,6 +59,15 @@ export function hualeiScanText(value: string, maxLength = 500, options: HualeiTe
 // parcel between airports, on the departure from a transit facility that SXW Express and Shengao write.
 const NO_PLACE = /^(?:(?:[A-Z]{2}, ?)?system(?:, ?system)*|delivery location|linehaul agent|海关)$/i;
 
+// The line-haul partner that SZST's and Xinshu's lines to Europe hand parcels to writes most of its rows twice: once as
+// written, once after its kind of event, as "InTransit,  Parcel departure in Shenzhen Sorting Centre." or "Delivered The
+// shipment has been successfully delivered". A kind in two words goes before a comma or a space; one in a word, before a
+// space and a capital, so that a wording that starts with it ("Delivered, …") stays whole.
+const EVENT_KIND = /^(?:(?:DataReceived|InfoReceived|InTransit|PickedUp|OutForDelivery|DeliveryTried|DeliveryReady|DeliveryFailed|AvailableForPickup)(?:\s*,\s*|\s+)|(?:Delivered|Exception|Returned)\s+(?=[A-Z]))(?=\S)/;
+
+/** A row's wording without the line-haul partner's kind of event before it. */
+export const withoutEventKind = (content: string): string => content.trim().replace(EVENT_KIND, '');
+
 /** A row's place as scan text, or nothing where the tracker prints a word for no place. */
 export function hualeiPlace(value: string, options: HualeiTextOptions = {}): string {
   const place = hualeiScanText(value, 200, options);

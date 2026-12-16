@@ -25,6 +25,7 @@ import { hrvatskaPostaScan } from '../../carriers/hrvatska-posta/status.js';
 import { jsExpressRelayedScan } from '../../carriers/js-express/status.js';
 import { paackScan } from '../../carriers/paack/status.js';
 import { sendingScan } from '../../carriers/sending/status.js';
+import { xsExpressRelayedScan } from '../../carriers/xs-express/status.js';
 import { ytoScan } from '../../carriers/yto/status.js';
 
 export interface CarrierScan {
@@ -57,6 +58,7 @@ const VOCABULARIES: Readonly<Record<string, (label: string) => CarrierScan | und
   'js-express': jsExpressRelayedScan,
   paack: paackScan,
   sending: sendingScan,
+  'xs-express': xsExpressRelayedScan,
   yto: ytoScan,
 };
 

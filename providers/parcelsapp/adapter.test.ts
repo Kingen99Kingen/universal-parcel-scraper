@@ -44,6 +44,28 @@ it("reads Chronopost's scan at a partner depot on the depot's clock, by Chronopo
   ]);
 });
 
+it("names Xinshu's rows by ParcelsApp's own slug, not by the Melbourne line its name matches, and reads them as Xinshu's tracker does", () => {
+  // A synthetic number in Xinshu's own layout, and its rows in the line to Europe's layout.
+  const xinshu = 'XSECN0000000000YQ';
+  const result = parseParcelsAppResponse({ carriers: ['XD Express', 'GLS'],
+    services: [{ slug: 'xs-express', name: 'XD Express' }, { slug: 'gls', name: 'GLS', isFinished: true }], states: [
+      { date: '2026-11-12T09:30:00+00:00', carrier: 0, status: 'Parcel is leaving Airport, Parcel Leaving Port' },
+      { date: '2026-11-12T09:30:00+00:00', carrier: 0, status: 'InTransit, Parcel is leaving Airport, Parcel Leaving Port' },
+      { date: '2026-11-11T03:20:40+00:00', carrier: 0, status: 'Parcel departure in Sample Sorting Centre.', location: 'Shenzhen' },
+      { date: '2026-11-10T14:15:30+00:00', carrier: 0, status: 'DataReceived, Parcel Data Received' },
+    ] }, xinshu, identity(xinshu));
+  expect(result).toMatchObject({ discovered_carrier: 'xs-express', reported_carriers: ['Xinshu Logistics', 'GLS'] });
+  // Its rows to the second are on its platform's Beijing clock; a partner's row to the minute keeps its wall clock, and the
+  // copy after the partner's kind of event is the same row. Read on Melbourne's clock, each came three hours early.
+  expect(result.events).toMatchObject([
+    { local_time: '2026-11-12T09:30:00.000', description: 'Parcel is leaving Airport, Parcel Leaving Port', stage: 'in_transit' },
+    { time: '2026-11-10T19:20:40.000Z', time_zone: 'Asia/Shanghai' },
+    { time: '2026-11-10T06:15:30.000Z', time_zone: 'Asia/Shanghai', description: 'Parcel Data Received', stage: 'registered' },
+  ]);
+  expect(result.events).toHaveLength(3);
+  expect(result.events![0]).not.toHaveProperty('time');
+});
+
 it("reads CN Express's scans in South Africa on South Africa's clock, as its own tracker states their offset, and the rest on Beijing's", () => {
   const result = parseParcelsAppResponse({ carriers: ['CN Express Intl'], states: [
     { date: '2026-12-06T13:21:18Z', status: 'Released', carrier: 0, location: 'Johannesburg' },

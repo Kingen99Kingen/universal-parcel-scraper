@@ -354,6 +354,13 @@ Node alone is enough. The browser step exists for future protocol changes.
   or written out ("EXAMPLE CITY, Illinois Distribution Center", "EXAMPLE CITY OHIO DISTRIBUTION
   CENTER"), and keeps its wall clock without one. A label in plain words does so only where a
   state dates it: DHLink's own label, at no state, keeps China's.
+- Xinshu's tracker writes its own rows to the second on its platform's Beijing clock and its
+  partners' rows to the minute at their facility's wall clock ([Xinshu](../../carriers/xs-express/README.md)).
+  ParcelsApp files them under Xinshu's slug but names it XD Express, a Melbourne courier's name,
+  and read on Melbourne's clock a flight's departure came three hours before Xinshu's own row of
+  it. A service whose slug is the number's own carrier at high confidence, and whose name maps to
+  another carrier of no shared brand, is named as the slug's carrier. A Xinshu row to the second
+  takes Beijing's clock and a row to the minute keeps its wall clock.
 - WINIT relays USPS's scans at USPS's wall clock, with seconds, at a town, its state and a ZIP
   code written without a space ("EXAMPLE TOWN,NY 10001"). A WINIT row placed that way in the US or
   Canada takes its place's clock: on WINIT's Chinese clock each came 13 hours before USPS's own row
