@@ -61,5 +61,16 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "msc-1",
+      "pattern": "^MEDU[A-Z0-9]{8}$",
+      "confidence": "high"
+    },
+    {
+      "id": "msc-2",
+      "pattern": "^MS[CDMN]U\\d{7}$",
+      "confidence": "high"
+    }
+  ]
 }

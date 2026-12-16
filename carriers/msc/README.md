@@ -50,8 +50,11 @@ browser step recovers. No account, cookie or CAPTCHA is needed.
 
 Bills of lading are `MEDU`, MSC's carrier code, and eight characters. Containers are ISO 6346
 numbers, whose check digit is checked before the lookup. Any other code of six to twenty letters
-and digits that does not start with `MEDU` is read as a booking. Detection has no rule. The
-samples and their sources are in [`numbers.json`](numbers.json).
+and digits that does not start with `MEDU` is read as a booking. `msc-1` claims MSC's bills.
+`msc-2` claims containers under the owner codes MSC registered for its own boxes, `MSCU`, `MSDU`,
+`MSMU` and `MSNU`: MSC carries its own boxes, and its tracker answers for them. A leased box, under
+a lessor's code, sails with any line, so no rule claims it. The samples and their sources are in
+[`numbers.json`](numbers.json).
 
 ## Testing
 

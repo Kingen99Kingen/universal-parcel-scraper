@@ -17,8 +17,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "msc",
+        "confidence": "high"
       },
       "note": "The sample import record listed under MSC's MEDU carrier code gives this master bill. MSC's tracker returns its one container from Vitoria through Rio de Janeiro to New York, returned empty."
     },
@@ -59,8 +59,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "msc",
+        "confidence": "high"
       },
       "note": "An import record listed under MSC's MEDU carrier code gives this master bill. MSC's tracker returns its one container from Vitoria to Norfolk, then by rail to East Saint Louis, returned empty to a rail ramp in Saint Louis."
     },
@@ -80,8 +80,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "msc",
+        "confidence": "high"
       },
       "note": "An import record listed under MSC's MEDU carrier code gives this master bill. MSC's tracker returns its one container from Salvador through Panama to Long Beach, ending with the import cycle's end."
     },
@@ -101,8 +101,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "msc",
+        "confidence": "high"
       },
       "note": "An import record listed under MSC's MEDU carrier code gives this master bill. MSC's tracker returns its one container from Salvador through Panama to Long Beach, ending with the import cycle's end."
     },
@@ -122,10 +122,34 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "msc",
+        "confidence": "high"
       },
       "note": "An import record listed under MSC's MEDU carrier code gives this master bill. MSC's tracker returns its one container from Rio de Janeiro through Antwerp and Sines to Boston, returned empty."
+    },
+    {
+      "number": "MSMU9999994",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-16",
+      "expect": {
+        "carrier": "msc",
+        "confidence": "high"
+      },
+      "note": "Made-up container in the shape of an MSC-owned container a reader added, which MSC's tracker found with its moves: MSC's owner code MSMU, six serial digits and the ISO 6346 check digit. Its serial sits at the end of the range."
+    },
+    {
+      "number": "MSCU9999994",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-16",
+      "expect": {
+        "carrier": "msc",
+        "confidence": "high"
+      },
+      "note": "Made-up container under MSCU, the owner code MSC registered for its own containers, with the ISO 6346 check digit."
     }
   ]
 }

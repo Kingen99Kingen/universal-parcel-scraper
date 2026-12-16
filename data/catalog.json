@@ -96210,7 +96210,16 @@
     "trackingSearchUrl": "https://www.msc.com/en/track-a-shipment",
     "helpUrl": "https://www.msc.com/en/contact-us",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^MEDU[A-Z0-9]{8}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^MS[CDMN]U\\d{7}$",
+        "confidence": "high"
+      }
+    ]
   },
   "msc-air-cargo": {
     "displayName": "MSC Air Cargo",
