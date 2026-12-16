@@ -430,11 +430,14 @@ describe('UPS structured response', () => {
         { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY).events?.[0], description).not.toHaveProperty('stage');
     }
     // XZ and X9 carry several customs steps, so their wording decides: a release, or a clearance after the booked
-    // transport left, moves the parcel on; the customer's request to be contacted first holds it; other notes stay open.
+    // transport left, moves the parcel on; the customer's request to be contacted first holds it until the hold is
+    // resolved; other notes stay open.
     for (const [code, description, stage] of [
       ['XZ', 'Your package has been released by a government agency.', 'in_transit'],
       ['XZ', 'Your package was cleared after the scheduled transport departure. We will reschedule for the next available departure.', 'in_transit'],
       ['X9', 'The customer requested UPS contact them before submitting to Customs. Once contact is made, processing will continue.', 'customs'],
+      // That hold resolved once UPS reached the customer: the parcel goes on.
+      ['X9', 'A hold on your package has been resolved.', 'in_transit'],
     ] as const) {
       expect(statusMapAnswer({ carrier: 'ups', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
       expect(parseUPSTrackingResponse(withScans([scan(code, description, '20260905 10:55:00'), scan('IP', 'Import Scan', '20260905 06:47:00')],

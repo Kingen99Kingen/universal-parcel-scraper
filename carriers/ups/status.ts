@@ -217,6 +217,8 @@ const NEW_ADDRESS = /\bwe will deliver (?:the |this |your )?package to the recei
 const CUSTOMS_MOVED_ON = /^your package (?:has been released by a government agency\.?|was cleared after the scheduled transport departure\b.*)$/i;
 // The customer asked UPS to contact them before UPS submits the parcel to customs: held until they are reached.
 const CUSTOMS_CONTACT = /^the customer requested ups contact them before submitting to customs\b/i;
+// That hold resolved, hours later under X9: the customer was reached and the parcel goes on.
+const HOLD_RESOLVED = /^a hold on your package has been resolved\.?$/i;
 
 /** The stage a scan's `actCode` stands for, or undefined when the code is not mapped. */
 export function upsActivityStage(code: string, description = ''): Stage | undefined {
@@ -226,7 +228,8 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
   if (normalized === 'A7' && NEW_ADDRESS.test(description)) return 'in_transit';
   if (normalized === 'XZ' || normalized === 'X9') {
     const text = description.trim();
-    return CUSTOMS_MOVED_ON.test(text) ? 'in_transit' : CUSTOMS_CONTACT.test(text) ? 'customs' : undefined;
+    if (CUSTOMS_MOVED_ON.test(text) || (normalized === 'X9' && HOLD_RESOLVED.test(text))) return 'in_transit';
+    return CUSTOMS_CONTACT.test(text) ? 'customs' : undefined;
   }
   return ACTIVITY_STAGES.get(normalized);
 }
