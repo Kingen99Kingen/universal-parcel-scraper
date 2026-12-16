@@ -12,7 +12,9 @@ page on Z1's site.
    half of the budget, so the retry fits in the rest.
 
 - The site answers plain HTTP only: its HTTPS port serves another host's expired certificate, so
-  the catalog has no portal link. The search box posts to the same page, whose server renders
+  the tracking, search and help links are plain HTTP: the tracking page with the number, the
+  物流轨迹查询 page and the 联系方式 page. The weekly canary takes HTTPS only, so it lists the
+  carrier instead of probing it. The search box posts to the same page, whose server renders
   the rows; the site calls no JSON endpoint.
 - The page's search box holds the number asked, and the result table gives each number it knows
   beside its rows; the adapter reads the row of the whole number. A number the tracker does not

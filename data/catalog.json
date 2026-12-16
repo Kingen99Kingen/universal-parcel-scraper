@@ -158626,6 +158626,9 @@
       "recognitionRank": 101,
       "localClocks": true
     },
+    "trackingUrlTemplate": "http://www.z1express.com/index.php?m=home&c=Search&a=track&trackNumber={trackingNumber}",
+    "trackingSearchUrl": "http://www.z1express.com/index.php?m=home&c=Lists&a=index&tid=33",
+    "helpUrl": "http://www.z1express.com/index.php?m=home&c=Lists&a=index&tid=17",
     "linkRules": [
       {
         "domains": [

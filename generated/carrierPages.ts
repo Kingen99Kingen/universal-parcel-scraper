@@ -4248,6 +4248,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"ywe":{"trackingSearchUrl":"https://www.yanwenexpress.com/tracking.html","helpUrl":"https://www.yanwenexpress.com/contactus.html"}',
   '"ywycgj":{"trackingSearchUrl":"http://www.ywycgj.cn:8080/track.html"}',
   '"yypost":{"trackingSearchUrl":"http://www.yypostal.com/track.html"}',
+  '"z1-express":{"trackingSearchUrl":"http://www.z1express.com/index.php?m=home&c=Lists&a=index&tid=33","helpUrl":"http://www.z1express.com/index.php?m=home&c=Lists&a=index&tid=17"}',
   '"zadbano":{"trackingSearchUrl":"https://zadbano.pl/pl/lp/sledz-przesylke"}',
   '"zajel":{"trackingSearchUrl":"https://zajel.com/track","helpUrl":"https://zajel.com/support"}',
   '"zajil":{"trackingSearchUrl":"https://zajil-express.com/track","helpUrl":"https://zajil-express.com/contact"}',

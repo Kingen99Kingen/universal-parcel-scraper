@@ -34,6 +34,9 @@
     "provider_code"
   ],
   "portal": {
+    "url": "http://www.z1express.com/index.php?m=home&c=Search&a=track&trackNumber={trackingNumber}",
+    "searchUrl": "http://www.z1express.com/index.php?m=home&c=Lists&a=index&tid=33",
+    "helpUrl": "http://www.z1express.com/index.php?m=home&c=Lists&a=index&tid=17",
     "shows": [
       "status",
       "history",
