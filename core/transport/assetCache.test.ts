@@ -131,6 +131,17 @@ describe('shareAssets', () => {
     expect((await (await context(['_abck', 'route'])).load(SCRIPT)).fallback).toHaveBeenCalledOnce();
   });
 
+  it('keeps a bundle of several megabytes, not one past eight', async () => {
+    const bundle = { url: 'https://carrier.example/bundle.js', kind: 'script' };
+    const huge = { url: 'https://carrier.example/huge.js', kind: 'script' };
+    const lookup = await context();
+    await lookup.answer(bundle, 200, { 'cache-control': 'max-age=3600' }, 'a'.repeat(6 * 1024 * 1024));
+    await lookup.answer(huge, 200, { 'cache-control': 'max-age=3600' }, 'a'.repeat(9 * 1024 * 1024));
+    const later = await context();
+    expect((await later.load(bundle)).fulfill).toHaveBeenCalledOnce();
+    expect((await later.load(huge)).fallback).toHaveBeenCalledOnce();
+  });
+
   it('lets a request go on its way, without an error, once its context has closed', async () => {
     const lookup = await context(['route']);
     const sent = { ...SCRIPT, headers: { cookie: 'route=a' } };

@@ -16,8 +16,10 @@ import type { BrowserContext, Request, Response } from 'playwright-core';
 const KINDS = new Set(['script', 'stylesheet', 'image', 'font']);
 /** A response fresh for less long is not worth keeping. */
 const SHORTEST_MS = 60_000;
-const LARGEST_BYTES = 4 * 1024 * 1024;
-const HELD_BYTES = 48 * 1024 * 1024;
+/** The largest file kept, decoded: a site's main bundle can pass 5 MB. */
+const LARGEST_BYTES = 8 * 1024 * 1024;
+/** Room for a few carriers' sets of files at once, so one carrier's lookups don't push out another's. */
+const HELD_BYTES = 96 * 1024 * 1024;
 /** Describe the body as it was on the wire, not as the cache hands it back, decoded. */
 const WIRE_HEADERS = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection', 'keep-alive', 'set-cookie']);
 /**
