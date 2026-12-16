@@ -47,6 +47,14 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['shipment arrived at facility', 'in_transit'],
   ['sent to next destination', 'in_transit'],
   ['shipment processing at facility.', 'in_transit'],
+  // Its way from the facility to the flight: the departure, the packing for the next stop, the road within the country,
+  // the export release, the clearance done on the way to the airport and the flight's departure.
+  ['shipment departed from facility', 'in_transit'],
+  ['shipment packed and sent to next destination', 'in_transit'],
+  ['the shipment is in domestic transit', 'in_transit'],
+  ['export released', 'in_transit'],
+  ['the shipment has cleared customs and is en route to the airport', 'in_transit'],
+  ['flight departed', 'in_transit'],
   // The order rows of a feed numbered G26 and 950: the order's data, then the courier's collection from the sender.
   ['order information has been received.', 'registered'],
   ['quick pick-up', 'accepted'],

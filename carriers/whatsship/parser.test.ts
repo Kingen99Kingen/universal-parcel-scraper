@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { normalizeWhatsShipNumber, parseWhatsShip } from './parser.js';
@@ -309,6 +310,13 @@ describe('WhatsShip public order-reference parser', () => {
     // The delivery round under the destination country's code, then the recipient's signature.
     expect(statusMap.stage('204', '[gb] on delivery')).toBe('out_for_delivery');
     expect(statusMap.stage('80', 'signed')).toBe('delivered');
+  });
+
+  it("reads a partner feed's way from its facility through the export release to the flight as in transit", () => {
+    for (const description of ['Shipment departed from facility', 'Shipment packed and sent to next destination', 'The shipment is in domestic transit',
+      'Export Released', 'The shipment has cleared customs and is en route to the airport', 'Flight Departed']) {
+      expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 
   it("reads the numbered feed's rounds as out for delivery and the signature after them as the delivery", () => {
