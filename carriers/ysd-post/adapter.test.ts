@@ -7,7 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, YsdPostTracker } from './adapter.js';
 import carrier from './carrier.json' with { type: 'json' };
-import { parseYsdPostPage, parseYsdPostTrack, YSD_POST_ORIGIN, ysdPostClock } from './parser.js';
+import { parseYsdPostPage, parseYsdPostTrack, YSD_POST, YSD_POST_ORIGIN, ysdPostClock } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -127,6 +127,12 @@ describe('YSD Post tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: 'Out of Delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: 'QGZ', description: 'In clearance processing - Import' })).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
+    // YanWen's record of the last-mile number keeps the stage of the scan before it, whatever number it names.
+    const record = 'YWE/ WWW.YANWENEXPRESS.COM , TEL:+1 (000) 000-/ LAST MILE TRACKING NUMBER:YWE000000000';
+    expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: record }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    expect(YSD_POST.notice?.(null, normalizeStatusWording(record))).toBe(true);
+    expect(YSD_POST.notice?.(null, normalizeStatusWording('Shipping Order Created.'))).toBe(false);
   });
 
   it('reads Canada Post’s pickup whatever city the line writes before it', () => {

@@ -16,4 +16,17 @@ export function ysdPostStage(_code: string | null, wording: string): Stage | und
   return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(CITY, '…,'));
 }
 
-export const statusMap: CarrierStatusMap = { stage: ysdPostStage, gaps: [] };
+// YanWen's row naming the last-mile carrier's number for the parcel, after its own site and telephone, hours after the
+// origin facility's arrival: "YWE/ WWW.YANWENEXPRESS.COM , TEL:… / LAST MILE TRACKING NUMBER:…".
+const LAST_MILE_NUMBER = /^ywe\/ www\.yanwenexpress\.com , tel:[^/]{1,30}\/ last mile tracking number: ?[a-z0-9]{6,40}$/;
+const LAST_MILE_NUMBER_NOTE = "YanWen's record of the last-mile carrier's number for the parcel: data, not a movement, so the parcel keeps the "
+  + 'stage of the scan before it.';
+
+/** Whether a row, by its `normalizeStatusWording` wording, is a record that keeps the stage of the scan before it. */
+export const isYsdPostNotice = (_code: string | null, wording: string): boolean => LAST_MILE_NUMBER.test(wording);
+
+export const statusMap: CarrierStatusMap = {
+  stage: ysdPostStage,
+  gaps: [],
+  gapNote: (code, wording) => (isYsdPostNotice(code, wording) ? LAST_MILE_NUMBER_NOTE : undefined),
+};

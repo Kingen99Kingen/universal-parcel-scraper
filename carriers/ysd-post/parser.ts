@@ -1,6 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
-import { ysdPostStage } from './status.js';
+import { isYsdPostNotice, ysdPostStage } from './status.js';
 
 export const PROVIDER = 'YSD Post';
 export const YSD_POST_ORIGIN = 'http://106.55.233.167:8082';
@@ -43,7 +43,7 @@ export function ysdPostClock(row: HualeiRow): 'platform' | 'wall' | HualeiOffset
  * names USPS with it.
  */
 export const YSD_POST: HualeiTenant = {
-  carrier: 'ysd-post', provider: PROVIDER, origin: YSD_POST_ORIGIN, stage: ysdPostStage,
+  carrier: 'ysd-post', provider: PROVIDER, origin: YSD_POST_ORIGIN, stage: ysdPostStage, notice: isYsdPostNotice,
   ownNumber: /^YSD\d{9}YQ$/, unlabelledPartners: ['usps'], clock: ysdPostClock,
 };
 
