@@ -37,7 +37,7 @@ import { countryCode, countryTimeZone, explicitOffsetTime, type ParsedTime } fro
 import { clean, cleanScalar, decodeText, fetchBounded, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { PAACK_EVRI_NUMBER, trackPaackThroughEvri } from './evri.js';
-import { classifyPaackEvent, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT } from './status.js';
+import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT } from './status.js';
 
 const TRACKING_ENDPOINT = 'https://mydeliveries.paack.app/tracking/order';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -46,6 +46,8 @@ const MAX_EVENTS = 100;
 const MAX_REDIRECTS = 1;
 /** Steps of a delivery run that a stale banner must not hide. */
 const ATTEMPT_STAGES = new Set(['failed_attempt', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'returned']);
+/** The stages of a delivery run that has not ended in a delivery: a courier on the way, or a failed attempt. */
+const RUN_STAGES = new Set(['out_for_delivery', 'failed_attempt']);
 const DEFAULT_ZONE = 'Europe/Paris';
 const PAACK_HOST = /(?:^|\.)paack\.(?:app|co)$/;
 const NOT_FOUND_PATTERN = /order not found|incorrect order number|commande introuvable|pedido no encontrado/i;
@@ -303,10 +305,13 @@ export function parsePaackTrackingResponse(
   // such a step is no run, and reads like a step the map does not know.
   const deliveredAt = Math.min(Infinity, ...steps
     .filter(({ read }) => read.status !== 'unknown' && read.stage === 'delivered').map(({ time }) => time.timestamp));
+  // From the first delivery run on, a delivery day moved is no registration (`classifyPaackStep`).
+  const runAt = Math.min(Infinity, ...steps.filter(({ read }) => read.status !== 'unknown' && RUN_STAGES.has(read.stage))
+    .map(({ time }) => time.timestamp));
   steps.forEach(({ rawEvent, read, time }, sourceIndex) => {
     const classified: typeof read = read.description === PAACK_COURIER_ASSIGNED && time.timestamp > deliveredAt
       ? { status: 'unknown', stage: 'in_transit', description: 'Shipment update' }
-      : read;
+      : classifyPaackStep(rawEvent, read, time.timestamp >= runAt);
     parsedEvents.push({
       // A state the map does not know is no step: it neither moves the parcel nor stands before its acceptance.
       event: {
@@ -331,10 +336,12 @@ export function parsePaackTrackingResponse(
   ));
   const events = parsedEvents.slice(0, MAX_EVENTS).map(({ event }) => event);
   const activeEvent = isRecord(route.activeEvent) ? route.activeEvent : null;
-  const active = activeEvent ? classifyPaackEvent(activeEvent) : null;
   const activeTime = activeEvent
     ? normalizedTimestamp(activeEvent.timestamp ?? activeEvent.time)
     : null;
+  // A banner that states no time is the newest step.
+  const active = activeEvent ? classifyPaackStep(activeEvent, classifyPaackEvent(activeEvent),
+    runAt < Infinity && (activeTime?.timestamp ?? Infinity) >= runAt) : null;
   const banner = active && active.status !== 'unknown' ? active : null;
   // The banner stays on "Out for delivery" after a failed attempt; a newer step
   // of a delivery run replaces it. Scheduling notes and corrections do not.

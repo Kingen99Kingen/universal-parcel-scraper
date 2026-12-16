@@ -620,6 +620,28 @@ describe('Paack history beside the timeline', () => {
     });
   });
 
+  it('reads a delivery day moved after a run as rescheduled, where Paack lists it as its registration', () => {
+    const moved = step('SA020', 'appointmentRescheduled', '2024-07-29T09:00:00.000Z', false);
+    const forward = step('SA021', 'appointmentBroughtForward', '2024-07-29T10:00:00.000Z', false);
+    const result = parsePaackTrackingResponse(failedAttemptRoute([forward, moved, failed, inDelivery, scanned, manifested]), LABEL_POSTCODE);
+    expect(result.events?.slice(0, 2)).toEqual([
+      { time: forward.timestamp, description: 'Delivery rescheduled', stage: 'failed_attempt' },
+      { time: moved.timestamp, description: 'Delivery rescheduled', stage: 'failed_attempt' },
+    ]);
+    expect(result).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery rescheduled',
+      expected_delivery: '2024-07-30 09:00–22:00' });
+    // After a courier was assigned, and on the banner.
+    const courier = step('SA016', 'driverAssigned', '2024-07-29T06:00:00.000Z', false);
+    const afterCourier = parsePaackTrackingResponse({ ...failedAttemptRoute([moved, courier, scanned, manifested]),
+      eventList: [manifested, scanned], activeEvent: moved }, LABEL_POSTCODE);
+    expect(afterCourier).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery rescheduled' });
+    // Before any run it repeats the registration.
+    const early = step('SA020', 'appointmentRescheduled', '2024-07-27T18:00:00.000Z', false);
+    const before = parsePaackTrackingResponse(failedAttemptRoute([inDelivery, early, scanned, manifested]), LABEL_POSTCODE);
+    expect(before.events?.find((event) => event.time === early.timestamp)).toEqual({ time: early.timestamp,
+      description: 'Shipment registered', stage: 'registered' });
+  });
+
   it('keeps the banner over a newer scheduling note', () => {
     const note = step('SA020', 'appointmentRescheduledOther', '2024-07-28T09:00:00.000Z', false);
     const result = parsePaackTrackingResponse(

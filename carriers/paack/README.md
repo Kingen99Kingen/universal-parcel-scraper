@@ -99,6 +99,10 @@ them, so that shape only suggests Paack as well.
   instant, it is part of that step and left out; so is ParcelsApp's "We scheduled a new delivery
   attempt." beside the failure it relays. `driverAssigned` reads "Courier
   assigned", once per run. `inProgress`, "being processed by Paack", is in transit.
+- Paack lists a delivery day moved (`appointmentRescheduled`, `appointmentBroughtForward`,
+  `appointmentScheduled`) as its registration, so it is read by its place. From the first courier
+  run or failed attempt on, the run brought no delivery: it reads "Delivery rescheduled", a failed
+  attempt, as the new attempt does. Before any run it repeats the registration.
 - Paack can assign a courier to a parcel it has already delivered, collected at a PaackGo Point
   for instance, while its banner stays on "Delivered" and no run follows. Such a step reads
   "Shipment update" with its code and moves nothing. `SI014`, `SP016`, `SP031` (beside the first

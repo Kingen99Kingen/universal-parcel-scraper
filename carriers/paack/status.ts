@@ -72,6 +72,9 @@ const COURIER_ASSIGNED: ClassifiedPaackStatus = { ...OUT_FOR_DELIVERY, descripti
 /** The wording of the courier Paack assigns to each delivery run. */
 export const PAACK_COURIER_ASSIGNED = COURIER_ASSIGNED.description;
 const IN_TRANSIT: ClassifiedPaackStatus = { status: 'in_transit', stage: 'in_transit', description: 'In transit' };
+const RESCHEDULED: ClassifiedPaackStatus = { status: 'exception', stage: 'failed_attempt', description: 'Delivery rescheduled' };
+/** The steps that move the delivery day, which Paack lists as its registration. */
+const RESCHEDULES = ['appointmentrescheduled', 'appointmentbroughtforward', 'appointmentscheduled'];
 
 /** History codes that come without a label, matched whole. */
 const CODES = new Map<string, ClassifiedPaackStatus>([
@@ -104,7 +107,7 @@ const RELAYED = new Map<string, ClassifiedPaackStatus>([
   // Paack's label for logisticIssueOpen and for a PaackGo Point that was closed, full or refused the parcel.
   ['aetereprogramme', DELIVERY_ISSUE],
   // A delivery day rescheduled or brought forward (appointmentRescheduled, appointmentBroughtForward), registrations
-  // as the direct lookup reads them: once the parcel has moved, each repeats the registration and is a notice.
+  // as the direct lookup reads them before a run: a relayed label has no place in Paack's history (`classifyPaackStep`).
   ['livraisonreprogrammee', REGISTERED],
   ['votredatedelivraisonaeteavancee', REGISTERED],
 ]);
@@ -203,10 +206,21 @@ export function classifyPaackEvent(value: JsonObject): ClassifiedPaackStatus {
   return { status: 'unknown', stage: 'in_transit', description: 'Shipment update' };
 }
 
+/**
+ * A step read by its place in the history. Paack lists a delivery day moved (`appointmentRescheduled`,
+ * `appointmentBroughtForward`, `appointmentScheduled`) as its registration: after a delivery run has
+ * started (`afterRun`), the run brought no delivery and the day moved, so it is a failed attempt, as
+ * the new attempt Paack schedules is; before any run it repeats the registration.
+ */
+export function classifyPaackStep(value: JsonObject, read: ClassifiedPaackStatus, afterRun: boolean): ClassifiedPaackStatus {
+  return afterRun && read.description === REGISTERED.description
+    && includesAny(`${statusKey(value.label)} ${statusKey(value.id)}`, RESCHEDULES) ? { ...RESCHEDULED } : read;
+}
+
 /** The stage of each description the adapter writes, keyed as the app keys its observations. */
 const DESCRIBED = new Map<string, Stage>([
   REGISTERED, ACCEPTED, OUT_FOR_DELIVERY, DELIVERED, DELIVERY_ISSUE, ATTEMPT_FAILED, RETURNED, RETURNING,
-  EXCEPTION, READY_FOR_PICKUP, NEW_ATTEMPT, COURIER_ASSIGNED, IN_TRANSIT,
+  EXCEPTION, READY_FOR_PICKUP, NEW_ATTEMPT, COURIER_ASSIGNED, IN_TRANSIT, RESCHEDULED,
 ].map(({ description, stage }) => [normalizeStatusWording(description), stage]));
 
 /**
