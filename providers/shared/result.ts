@@ -31,6 +31,7 @@ import { postaShqiptareScanStage } from '../../carriers/posta-shqiptare/status.j
 import { ukrposhtaWordingStage } from '../../carriers/ukrposhta/status.js';
 import { imileLabelledStage, imileSentenceStage } from '../../carriers/imile/status.js';
 import { jetspeedStage } from '../../carriers/jetspeed/status.js';
+import { zelerisScanStage } from '../../carriers/zeleris/status.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { sunYouWording } from '../../carriers/sunyou/identity.js';
 import { withoutCarrierNote } from '../../carriers/aliexpress/status.js';
@@ -659,6 +660,10 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^missing item found\s*[—–-]{1,2}\s*urging the carrier to process the goods[.!]?$/i.test(value)) return 'in_transit';
   // The origin country a parcel left, as 17TRACK words the export.
   if (/^shipped from \p{L}[\p{L} .'-]{1,39}[.!]?$/iu.test(value)) return 'in_transit';
+  // A country the shipment left, as a provider relays DHL's "Shipment left Poland". Only a country's name of three
+  // letters or more, since a code reads "at" or "in": a shipment left at a door or with a neighbour is a delivery.
+  const left = /^(?:the )?shipment (?:has )?left (\p{L}[\p{L} .'-]{2,39}?)[.!]?$/iu.exec(value);
+  if (left && countryCode(left[1]) !== null) return 'in_transit';
   // A delivery the addressee missed, in the words ParcelsApp relays for a Romanian round: Poșta Română's notice
   // ("Avizat", notified) and the UPU's English for an attempt the addressee was told of, beside the sending post's
   // "Addressee not present - Message left".
@@ -666,6 +671,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // A Spanish network's round that missed the recipient, in the English ParcelsApp relays for a Spring GDS parcel in the
   // minute of Spring GDS's own "consignee was absent".
   if (/^consignee away[.!]?$/i.test(value)) return 'failed_attempt';
+  // Zeleris's sentences, such as its round that missed the recipient ("No hemos podido entregarte el envío"), read as its
+  // own map reads them, for a provider that does not name Zeleris and for the scans filed under no carrier.
+  const zeleris = zelerisScanStage(value);
+  if (zeleris) return zeleris;
   // The destination post's delivery office processing the item before its round, in Japan Post's English as Track123
   // relays it, which Japan Post's own map reads as transit.
   if (/^processing at (?:the )?delivery post office[.!]?$/i.test(value)) return 'in_transit';

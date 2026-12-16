@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
-import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { relayedWordingStage, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, ZELERIS_ENDPOINT, ZelerisTracker } from './adapter.js';
 import { parseZeleris, parseZelerisRedirect } from './parser.js';
-import { statusMap, zelerisRailStage, zelerisScanStage } from './status.js';
+import { statusMap, zelerisQuiet, zelerisRailStage, zelerisScanStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // The label's code; the page prints the same shipment with the next day's admission date.
@@ -235,7 +235,7 @@ describe('Zeleris status vocabulary', () => {
       expect(statusMap.stage(null, entry.wording.toLocaleLowerCase('es-ES')), entry.wording).toBe(rail ? undefined : stage);
     }
     expect(zelerisScanStage('  Tu envío ESTÁ en  reparto. ')).toBe('out_for_delivery');
-    for (const wording of ['constructor', 'toString', 'Tu envío', 'en reparto', 'Tu envío está en reparto']) {
+    for (const wording of ['constructor', 'toString', 'Tu envío', 'en reparto', 'Tu envío está en', 'Tu envío está en reparto..']) {
       expect(zelerisScanStage(wording), wording).toBeUndefined();
     }
     expect(zelerisRailStage('Tu envío está en reparto.')).toBeUndefined();
@@ -244,5 +244,16 @@ describe('Zeleris status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'zeleris', description: 'Te hemos enviado un SMS al número de teléfono registrado en el pedido.' }))
       .toMatchObject({ kind: 'intentional_gap' });
+  });
+
+  it('reads its sentences as Postal Ninja relays them under its name, without the closing full stop', () => {
+    for (const [wording, stage] of [['No hemos podido entregarte el envío', 'failed_attempt'],
+      ['Tu envío está pendiente para el próximo reparto', 'in_transit'], ['Tu envío está en reparto', 'out_for_delivery']] as const) {
+      expect(zelerisScanStage(wording), wording).toBe(stage);
+      expect(relayedWordingStage('zeleris', wording), wording).toBe(stage);
+    }
+    expect(zelerisQuiet('Te hemos enviado un SMS al número de teléfono registrado en el pedido')).toBe(true);
+    expect(relayedWordingStage('zeleris', 'Te hemos enviado un SMS al número de teléfono registrado en el pedido')).toBeUndefined();
+    expect(relayedWordingStage('zeleris', 'Your shipment is in delivery')).toBeUndefined();
   });
 });

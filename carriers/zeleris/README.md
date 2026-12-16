@@ -36,8 +36,9 @@ or the letter, gives not found.
 
 ## Notes
 
-- The messages carry no code. Their sentences are mapped whole in [status.ts](status.ts); others go
-  to the shared wording rules. The first message ("Tu envío ya esta preparado. Te avisaremos cuando
+- The messages carry no code. Their sentences are mapped whole in [status.ts](status.ts), with or
+  without their closing full stop, so a provider that names Zeleris, as Postal Ninja does, reads them
+  by that map; others go to the shared wording rules. The first message ("Tu envío ya esta preparado. Te avisaremos cuando
   este en camino.") is the scan the older tracker called "RECEPCION TRANSPORTE", at the same clock,
   so it is `accepted`, not the transit its "en camino" would suggest. A text message to the
   recipient moves nothing.

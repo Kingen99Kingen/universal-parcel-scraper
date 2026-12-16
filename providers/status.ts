@@ -48,6 +48,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['we sent the recipient a letter about the item', "Posti's notification tool noting it wrote to the recipient: not a scan."],
   ['delivery cannot be changed', "PostNL's note, as ParcelsApp relays it, that the delivery can no longer be changed: not a scan."],
   ['change address and delivery date', "CTT Express's offer to change the delivery address and day, as ParcelsApp relays it after the shipment scan; CTT's own history has no such scan: not a scan."],
+  ['cambio dirección y fecha de entrega', "The same offer in CTT Express's Spanish, as Ship24 relays it between the shipment scan and the round: not a scan."],
   ['preferred day ordered.', "DHL's note of a delivery day the recipient booked, as Ship24 relays it: not a scan."],
   ['scheduled delivery updated — we have worked with the shipper to schedule your delivery',
     "FedEx's notice that the delivery day moved, with no scan of its own, as a provider relays it: FedEx's own map leaves it out too."],
@@ -119,6 +120,9 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['delivery instructions are provided by the recipient', "The delivering carrier's record that the recipient gave delivery instructions, without its full stop: not a scan."],
   ['change to new delivery date', 'A new delivery date recorded between transit scans: a notice, not a scan.'],
   ['next day delivery for the delivery date that has expired', 'A delivery moved to the next day after the planned one passed: a notice, not a scan.'],
+  ['entrega dia siguiente por fecha de compromiso expirada', "The same move in CTT Express's Spanish, as Ship24 relays it before the round: a notice, not a scan."],
+  ['te hemos enviado un sms al número de teléfono registrado en el pedido',
+    "Zeleris's text message to the recipient after a round, as Postal Ninja relays it without its full stop and as Zeleris's own map reads it: not a scan."],
   ['udostępnienie epo', "Poczta Polska making its electronic proof of delivery available, beside the delivery scan: not a scan of its own."],
 ];
 

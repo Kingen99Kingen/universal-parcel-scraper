@@ -219,6 +219,27 @@ describe('shared provider result', () => {
     }
   });
 
+  it("reads Zeleris's missed round and its next round as its map does, and a shipment leaving a named country in transit, as providers relay them", () => {
+    for (const [wording, stage] of [['No hemos podido entregarte el envío', 'failed_attempt'], ['No hemos podido entregarte el envío.', 'failed_attempt'],
+      ['Tu envío está pendiente para el próximo reparto', 'in_transit'], ['Shipment left Poland', 'in_transit'],
+      ['The shipment has left Germany.', 'in_transit']] as const) {
+      expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(wording) }), wording)
+        .toEqual({ kind: 'mapped', stage });
+    }
+    // A code is no country's name here, nor is a door or a neighbour.
+    for (const wording of ['Shipment left AT', 'Shipment left at the door', 'Shipment left with neighbour', 'Shipment left Example City']) {
+      expect(classifyEvent(wording), wording).not.toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
+    // Zeleris's text message and CTT Express's notices in Spanish move nothing.
+    for (const wording of ['Te hemos enviado un SMS al número de teléfono registrado en el pedido', 'Cambio dirección y fecha de entrega',
+      'Entrega dia siguiente por fecha de compromiso expirada']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: normalizeStatusWording(wording) }), wording)
+        .toMatchObject({ kind: 'intentional_gap' });
+    }
+  });
+
   it('reads the destination post taking the item over as a hand-over on the way, not the acceptance', () => {
     // Australia Post's INT-2185, as Ship24 relays it without its code, days after the item left Australia.
     expect(classifyEvent('Item handed over to the local postal authority')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });

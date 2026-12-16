@@ -1,9 +1,12 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
-/** Lower case, single spaces and no accents: the page writes some of its sentences without them. */
+/**
+ * Lower case, single spaces, no accents and no closing full stop: the page writes some of its sentences without
+ * accents, and Postal Ninja relays them without the stop.
+ */
 function key(wording: string): string {
-  return normalizeStatusWording(wording).normalize('NFD').replace(/\p{M}/gu, '');
+  return normalizeStatusWording(wording).normalize('NFD').replace(/\p{M}/gu, '').replace(/\.$/, '');
 }
 
 /**
@@ -14,11 +17,11 @@ function key(wording: string): string {
  * round after a delivery round waits at its depot.
  */
 const SCANS: ReadonlyMap<string, Stage> = new Map([
-  ['tu envio ya esta preparado. te avisaremos cuando este en camino.', 'accepted'],
-  ['tu envio esta en reparto.', 'out_for_delivery'],
-  ['tu envio esta pendiente para el proximo reparto.', 'in_transit'],
-  ['no hemos podido entregarte el envio.', 'failed_attempt'],
-  ['tu envio ha sido entregado.', 'delivered'],
+  ['tu envio ya esta preparado. te avisaremos cuando este en camino', 'accepted'],
+  ['tu envio esta en reparto', 'out_for_delivery'],
+  ['tu envio esta pendiente para el proximo reparto', 'in_transit'],
+  ['no hemos podido entregarte el envio', 'failed_attempt'],
+  ['tu envio ha sido entregado', 'delivered'],
 ]);
 
 /**
@@ -79,8 +82,12 @@ export function zelerisStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
-/** The scans carry wording only. The rail's steps never come as scans. */
+/**
+ * The scans carry wording only, read whole, so a provider that names Zeleris reads its relayed sentences by this
+ * map. The rail's steps never come as scans.
+ */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : zelerisScanStage(wording)),
   gaps: QUIET_WORDING.map(([wording, note]) => ({ wording: normalizeStatusWording(wording), note })),
+  wholeWording: true,
 };
