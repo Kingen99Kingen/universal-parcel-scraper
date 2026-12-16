@@ -1,5 +1,14 @@
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 
+// Every Japanese prefecture keeps Japan's civil time.
+const PREFECTURES = new Set([
+  'HOKKAIDO', 'AOMORI', 'IWATE', 'MIYAGI', 'AKITA', 'YAMAGATA', 'FUKUSHIMA', 'IBARAKI', 'TOCHIGI', 'GUNMA',
+  'SAITAMA', 'CHIBA', 'TOKYO', 'KANAGAWA', 'NIIGATA', 'TOYAMA', 'ISHIKAWA', 'FUKUI', 'YAMANASHI', 'NAGANO',
+  'GIFU', 'SHIZUOKA', 'AICHI', 'MIE', 'SHIGA', 'KYOTO', 'OSAKA', 'HYOGO', 'NARA', 'WAKAYAMA', 'TOTTORI',
+  'SHIMANE', 'OKAYAMA', 'HIROSHIMA', 'YAMAGUCHI', 'TOKUSHIMA', 'KAGAWA', 'EHIME', 'KOCHI', 'FUKUOKA', 'SAGA',
+  'NAGASAKI', 'KUMAMOTO', 'OITA', 'MIYAZAKI', 'KAGOSHIMA', 'OKINAWA',
+]);
+
 // Country names the portal prints that `countryCode` does not read.
 const COUNTRY_NAMES: Readonly<Record<string, string>> = {
   'KOREA REP': 'KR', 'HONG KONG': 'HK', 'REPUBLIC OF SERBIA': 'RS',
@@ -26,4 +35,12 @@ export function japanPostCountryZone(region: string, office = ''): string | null
   if (!OVERSEAS_CLOCKS.has(code)) return countryTimeZone(code);
   const mainland = Object.hasOwn(MAINLAND_OFFICES, code) ? MAINLAND_OFFICES[code]! : null;
   return mainland?.office.test(office.toUpperCase()) ? mainland.zone : null;
+}
+
+/**
+ * The clock of a Japan Post row by its Prefecture/Country cell and its office: Tokyo's for a prefecture, else the
+ * country's (`japanPostCountryZone`), null for its wall clock alone. Undefined when the cell names neither.
+ */
+export function japanPostRegionZone(region: string, office = ''): string | null | undefined {
+  return PREFECTURES.has(region.trim().toUpperCase()) ? 'Asia/Tokyo' : japanPostCountryZone(region, office);
 }

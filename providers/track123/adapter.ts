@@ -7,6 +7,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
 import { chinaPostCountry, chinaPostDestinationRows, chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
 import { CORREOS_HOME_ZONE, correosOriginZone } from '../../carriers/correos-spain/clock.js';
+import { japanPostRegionZone } from '../../carriers/japan-post/clock.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { localEvent, numberOf, place, result, text } from '../shared/result.js';
@@ -23,7 +24,8 @@ const OFFSET = /^[+-](?:0\d|1[0-4]):[0-5]\d$/;
 /**
  * Couriers whose scans at home Track123 labels with another offset than their own: it gives Japan
  * Post's +08:00, where the post's own tracker shows the same wall clocks on Tokyo time. A scan whose
- * place ends in the country's postcode is on that country's clock.
+ * place ends in the country's postcode is on that country's clock. Japan Post's other rows are
+ * placed by its own tracker's Prefecture/Country cell first (`japanPostTrack123Zone`).
  */
 const HOME_CLOCKS: Readonly<Record<string, { place: RegExp; zone: string }>> = {
   'japan-post': { place: /(?:^|[\s,])\d{3}-\d{4}$/, zone: 'Asia/Tokyo' },
@@ -41,7 +43,19 @@ function homeZone(code: string, number: string, raw: Readonly<Record<string, unk
     return origin === undefined ? CORREOS_HOME_ZONE : origin;
   }
   const home = Object.hasOwn(HOME_CLOCKS, code) ? HOME_CLOCKS[code]! : null;
-  return home && typeof raw.address === 'string' && home.place.test(raw.address.trim()) ? home.zone : undefined;
+  if (home && typeof raw.address === 'string' && home.place.test(raw.address.trim())) return home.zone;
+  return code === 'japan-post' && typeof raw.address === 'string' ? japanPostTrack123Zone(raw.address) : undefined;
+}
+
+/**
+ * A Japan Post row's clock by the place Track123 copies from the post's tracker, its Prefecture/Country cell, then
+ * its office ("EXAMPLELAND,EXAMPLE CITY"). A scan abroad keeps the wall clock of the post that scanned, which Track123
+ * labels +08:00 too: an inward office of exchange in Australia showed two hours after Japan Post's own row. It is read
+ * as Japan Post's adapter reads that cell, its wall clock alone in a country of several clocks.
+ */
+function japanPostTrack123Zone(address: string): string | null | undefined {
+  const [region = '', office = ''] = address.split(',').map((part) => part.trim());
+  return japanPostRegionZone(region, office);
 }
 
 /** The zone a row's wall clock is read on, and how it was chosen (`time_zone_basis`); null keeps the wall clock alone. */

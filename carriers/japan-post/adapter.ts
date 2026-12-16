@@ -8,29 +8,20 @@ import { ChallengeError, InvalidInputError, MaintenanceError, NotFoundError, Sch
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
-import { japanPostCountryZone } from './clock.js';
+import { japanPostRegionZone } from './clock.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { japanPostStatus } from './status.js';
 
 const PROVIDER = 'Japan Post';
 const ENDPOINT = 'https://trackings.post.japanpost.jp/services/srv/search/direct';
 const MAX_RESPONSE_BYTES = 1_000_000;
-// Every Japanese prefecture keeps Japan's civil time.
-const PREFECTURES = new Set([
-  'HOKKAIDO', 'AOMORI', 'IWATE', 'MIYAGI', 'AKITA', 'YAMAGATA', 'FUKUSHIMA', 'IBARAKI', 'TOCHIGI', 'GUNMA',
-  'SAITAMA', 'CHIBA', 'TOKYO', 'KANAGAWA', 'NIIGATA', 'TOYAMA', 'ISHIKAWA', 'FUKUI', 'YAMANASHI', 'NAGANO',
-  'GIFU', 'SHIZUOKA', 'AICHI', 'MIE', 'SHIGA', 'KYOTO', 'OSAKA', 'HYOGO', 'NARA', 'WAKAYAMA', 'TOTTORI',
-  'SHIMANE', 'OKAYAMA', 'HIROSHIMA', 'YAMAGUCHI', 'TOKUSHIMA', 'KAGAWA', 'EHIME', 'KOCHI', 'FUKUOKA', 'SAGA',
-  'NAGASAKI', 'KUMAMOTO', 'OITA', 'MIYAZAKI', 'KAGOSHIMA', 'OKINAWA',
-]);
-
 // The history header states that overseas scans are in local time, the clock
 // of the post that scanned. A row's own Prefecture / Country cell settles its
 // zone when it names a prefecture or a single-zone country, and its own office
 // when that is a mainland office of exchange of a country with other clocks.
 // Another scan's zone or the parcel's destination never does.
 function rowZone(region: string, office: string): string | null {
-  return PREFECTURES.has(region.toUpperCase()) ? 'Asia/Tokyo' : japanPostCountryZone(region, office) ?? null;
+  return japanPostRegionZone(region, office) ?? null;
 }
 
 export function normalizeJapanPostNumber(raw: string): string {

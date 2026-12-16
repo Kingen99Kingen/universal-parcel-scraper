@@ -91,6 +91,23 @@ describe('Track123 public courier history', () => {
       { time: '2026-01-08T00:20:00.000Z', local_time: '2026-01-08T09:20:00' }]);
     // A place elsewhere keeps the offset Track123 gives.
     expect(parseTrack123Response(japan('EXAMPLE'), NUMBER, 'japan-post').events).toMatchObject([{ time: '2026-01-08T01:20:00.000Z' }]);
+    // A prefecture without a postcode is in Japan too.
+    expect(parseTrack123Response(japan('TOKYO,EXAMPLE INT'), NUMBER, 'japan-post').events).toMatchObject([{ time: '2026-01-08T00:20:00.000Z' }]);
+  });
+  it("reads Japan Post's scans abroad on the clock Japan Post's adapter reads them on, whatever offset Track123 gives", () => {
+    const abroad = (address: string) => parseTrack123Response({ code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER,
+      localProviderCode: 'japan-post', localProviderEnName: 'Japan Post', querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [{
+        trackingNo: NUMBER, eventTime: '2026-01-08 07:00:00', timezone: '+08:00', eventTimeUtc: '2026-01-07 23:00:00',
+        eventDetail: 'Arrival at inward office of exchange', address }] }] } }, NUMBER, 'japan-post', Date.parse('2026-01-09T00:00:00Z')).events![0]!;
+    // A country on one clock gives its clock, its office or not.
+    expect(abroad('HONG KONG,EXAMPLE AIR MAIL CENTRE')).toMatchObject({ time: '2026-01-07T23:00:00.000Z' });
+    expect(abroad('UNITED KINGDOM,EXAMPLE CITY')).toMatchObject({ time: '2026-01-08T07:00:00.000Z' });
+    // A country of several clocks keeps the wall clock alone, as Japan Post's own row does.
+    for (const address of ['AUSTRALIA,EXAMPLE CITY', 'UNITED STATES OF AMERICA,ISC EXAMPLE CITY CA (USPS)', 'UNITED STATES OF AMERICA']) {
+      const event = abroad(address);
+      expect(event, address).toMatchObject({ local_time: '2026-01-08T07:00:00' });
+      expect(event, address).not.toHaveProperty('time');
+    }
     const fedex = fixture(); fedex.data.landWaybillLists[0]!.localDetails[0]!.address = 'EXAMPLE,100-0001';
     expect(parseTrack123Response(fedex, NUMBER).events).toMatchObject([{ time: '2026-01-08T15:00:00.000Z' }]);
   });
