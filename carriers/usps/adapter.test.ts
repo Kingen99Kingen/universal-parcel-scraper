@@ -88,6 +88,10 @@ describe('USPS status vocabulary', () => {
     expect(uspsStage('Attempted Delivery Abroad')).toBe('failed_attempt');
     expect(statusMapAnswer({ carrier: 'usps', description: 'attempted delivery abroad' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(uspsStage('Refused')).toBe('returned');
+    // An expired mail-forwarding order: USPS cannot forward the item and returns it to the sender. A forwarded item moves on.
+    expect(uspsStage('Forward Expired')).toBe('returned');
+    expect(statusMapAnswer({ carrier: 'usps', description: 'FORWARD EXPIRED' })).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(uspsStage('Forwarded')).toBe('in_transit');
     expect(uspsStage('Pre-Shipment')).toBe('registered');
     // A label printed at the counter, dated by its day alone; the scan of the item that follows is the acceptance.
     expect(uspsStage('Shipping Label Printed at Post Office')).toBe('registered');
@@ -199,6 +203,37 @@ describe('USPS rendered page', () => {
       .replace(scan('Return to Sender Processed', 'March 12, 2025 12:13 PM'), ''), DELIVERED_NUMBER);
     expect(out).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(out.events?.some(event => event.provider_leg)).toBe(false);
+  });
+
+  it('reads an expired forwarding order after a delivery to the mailbox as the return', () => {
+    const scan = (detail: string, date: string) => `<div class="tb-step collapsed"><div><p class="tb-status-detail">${detail}</p>`
+      + `<p class="tb-location">EXAMPLE CITY, CA 00000</p><p class="tb-date">${date}</p></div></div>`;
+    const steps = TIMELINE_PAGE.slice(TIMELINE_PAGE.indexOf('<div class="tb-step current-step">'), TIMELINE_PAGE.indexOf('<div class="tb-step"><p'));
+    const page = (banner: string, current: string, date: string, earlier: string) => TIMELINE_PAGE
+      .replace('<div class="banner-header">Delivered</div>', `<div class="banner-header">${banner}</div>`)
+      .replace(steps, `<div class="tb-step current-step"><p class="tb-status">${banner}</p><p class="tb-status-detail">${current}</p>`
+        + `<p class="tb-location">EXAMPLE CITY, CA 00000</p><p class="tb-date">${date}</p></div>${earlier}`);
+    const delivered = scan('Delivered, In/At Mailbox', 'March 12, 2025 1:05 PM') + scan('Out for Delivery', 'March 12, 2025 8:02 AM');
+    const expired = parseUSPSTrackingHtml(page('Alert', 'Forward Expired', 'March 13, 2025 9:41 AM', delivered), DELIVERED_NUMBER);
+    expect(expired).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Forward Expired' });
+    expect(expired.events?.map(event => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
+      ['Forward Expired', 'returned', 'return'],
+      ['Delivered', 'delivered', null],
+      ['Out for Delivery', 'out_for_delivery', null],
+    ]);
+    // The trip back that follows ends at the sender, while the delivery before the expired order stays the recipient's.
+    const back = scan('Arrived at USPS Facility', 'March 16, 2025 6:20 AM') + scan('Return to Sender Processed', 'March 15, 2025 10:12 AM')
+      + scan('Forward Expired', 'March 13, 2025 9:41 AM') + delivered;
+    const home = parseUSPSTrackingHtml(page('Delivered', 'Delivered, To Original Sender', 'March 18, 2025 11:30 AM', back), DELIVERED_NUMBER);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
+    expect(home.events?.map(event => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
+      ['Returned to the sender', 'returned', 'return'],
+      ['Arrived at USPS Facility', 'returned', 'return'],
+      ['Return to Sender Processed', 'returned', 'return'],
+      ['Forward Expired', 'returned', 'return'],
+      ['Delivered', 'delivered', null],
+      ['Out for Delivery', 'out_for_delivery', null],
+    ]);
   });
 
   it('keeps an unresolved newest scan as local time and rejects another parcel’s timeline', () => {

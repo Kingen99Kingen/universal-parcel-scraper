@@ -210,7 +210,8 @@ Parsing, in order:
   once a later row shows it: the partner arriving at the town again at least 12 hours after its
   departure, or, in a relay's copy, a scan in another country while the rows are in the
   destination. Every adapter's and provider's answer is read so.
-- A return starts with "Return to Sender" or "Refused". From that scan the history is the trip
+- A return starts with "Return to Sender", "Refused" or "Forward Expired" (the addressee's
+  mail-forwarding order has expired, so USPS cannot forward the item). From that scan the history is the trip
   back (`provider_leg` `return`): its movements, a missed delivery to the sender and the delivery
   to the sender are `returned`, as is the parcel's stage while the newest scan is on that trip.
   USPS keeps naming them "Arrived at USPS Facility" and "Redelivery Scheduled for Next Business

@@ -420,7 +420,7 @@ function handoffsInTransit(events: CarrierEvent[]): CarrierEvent[] {
 const RETURN_TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 
 /**
- * From the scan that starts a return ("Return to Sender Processed", "Refused"), the scans are the
+ * From the scan that starts a return ("Return to Sender Processed", "Refused", "Forward Expired"), the scans are the
  * trip back: they carry `provider_leg` `return`, and a movement, missed delivery or delivery among them is
  * the return under way, not a delivery to the recipient. Events are newest first.
  */
