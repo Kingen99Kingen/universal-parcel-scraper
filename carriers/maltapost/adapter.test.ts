@@ -7,7 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, MALTAPOST_ENDPOINT, MaltaPostTracker } from './adapter.js';
 import { parseMaltaPost } from './parser.js';
-import { maltaPostCodeStage, statusMap } from './status.js';
+import { maltaPostCodeStage, maltaPostStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const SENDON = 'ZZ000000014MT';
@@ -304,5 +304,9 @@ describe('MaltaPost status vocabulary', () => {
     // Presented to export customs on the way out.
     expect(statusMapAnswer({ carrier: 'maltapost', providerCode: 'EXA', description: 'Item to be inspected by export customs/security officers' }))
       .toEqual({ kind: 'mapped', stage: 'customs' });
+    // Back from export customs after the inspection: released.
+    expect(statusMapAnswer({ carrier: 'maltapost', providerCode: 'EXC', description: 'Item returned by export Customs/Security officers' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(maltaPostStage('EXC', 'Item returned by export Customs/Security officers')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 });
