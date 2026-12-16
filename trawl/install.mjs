@@ -104,6 +104,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     openContext: () => newWanbContext(handle.browser, { proxy: proxyUrl, onCreated: handle.noteTemporaryContext,
       requestReplacement: handle.requestBrowserReplacement }) } : {}) })
   if (carrierPage && hapagBrowserNumber(url, capture)) return await runHapagBrowser({ ...carrierRun, signal: budget.signal })
+  if (carrierPage && maerskBrowserNumber(url, capture)) return await runMaerskBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && onlogExpressBrowserNumber(url, capture)) return await runOnlogExpressBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && flashCourierRequest(url, capture)) return await runFlashCourierGuest({ ...carrierRun, signal: budget.signal, validateTarget: validateOutboundUrl ? address => budget.run(() => validateOutboundUrl(address)) : undefined })
   if (carrierPage && paxelBrowserNumber(url, capture)) return await runPaxelBrowser({ ...carrierRun, signal: budget.signal,
@@ -216,6 +217,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { turkishCargoBrowserNumber, runTurkishCargoBrowser } from "../utils/turkish-cargo-browser.mjs"\n'
     + 'import { liccardiBrowserNumber, runLiccardiBrowser } from "../utils/liccardi-browser.mjs"\n'
     + 'import { hapagBrowserNumber, runHapagBrowser } from "../utils/hapag-lloyd-browser.mjs"\n'
+    + 'import { maerskBrowserNumber, runMaerskBrowser } from "../utils/maersk-browser.mjs"\n'
     + 'import { onlogExpressBrowserNumber, runOnlogExpressBrowser } from "../utils/onlog-express-browser.mjs"\n'
     + 'import { flashCourierRequest, runFlashCourierGuest } from "../utils/flash-courier-guest.mjs"\n'
     + 'import { paxelBrowserNumber, runPaxelBrowser } from "../utils/paxel-browser.mjs"\n'

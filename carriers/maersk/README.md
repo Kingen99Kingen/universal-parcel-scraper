@@ -7,13 +7,18 @@ page for a bill of lading, a booking or a container. Its parcel business is
 
 ## How it works
 
-`browser`: with `TRACKING_CHROMIUM_PATH`, a fresh context opens
-`https://www.maersk.com/tracking/{number}`. The page asks
-`GET https://api.maersk.com/synergy/tracking/{number}?operator=MAEU` itself, and the adapter reads
-that reply: each container of the shipment and the moves at each of its places.
+`trawl`: the browser service opens `https://www.maersk.com/tracking/{number}` in a fresh context.
+The page asks `GET https://api.maersk.com/synergy/tracking/{number}?operator=MAEU` itself, and the
+service's [Maersk helper](../../trawl/maersk-browser.mjs) hands back that reply, decoded: each
+container of the shipment and the moves at each of its places.
+
+`browser`: without the browser service, the same page in a local Chromium from
+`TRACKING_CHROMIUM_PATH`.
 
 Akamai answers a request without the sensor data the page's script sends with a 403, so plain
-HTTP cannot make the lookup; a browser passes. No account, cookie or CAPTCHA is needed.
+HTTP cannot make the lookup. It also refuses a server's own headless Chromium, while the browser
+service's passes, so with the service at hand the local browser is not tried. No account, cookie
+or CAPTCHA is needed.
 
 ## Notes
 
@@ -49,4 +54,5 @@ no rule. The samples and their sources are in [`numbers.json`](numbers.json).
 ## Testing
 
 `npm run test:carriers:live -- carriers/maersk`, with `MAERSK_TRACKING_NUMBER`,
-`MAERSK_UNKNOWN_NUMBER` and `TRACKING_CHROMIUM_PATH` set outside the repository.
+`MAERSK_UNKNOWN_NUMBER` and `FLARESOLVERR_URL` or `TRACKING_CHROMIUM_PATH` set outside the
+repository.

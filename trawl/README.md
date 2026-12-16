@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Biman, Kuwait Post, CDEK and SkyPostal. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK and SkyPostal. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -123,6 +123,13 @@ when nothing covers it, at most three times. The page then asks the tracking ser
 reference's moves with its Turnstile token. Only that request for the whole reference goes out, at
 most twice, and the helper passes on the containers' moves, places and means of transport, or the
 error key of a refusal, without container types, weights or voyages.
+
+Maersk opens its tracking page for the whole bill, booking or container. Akamai lets the
+service's browser through, with the sensor data the page's script sends, and the page then asks
+Maersk's tracking API for the number. That reply comes gzipped, which the generic capture does not
+read. Only that request for the whole number goes out, at most twice, and the helper passes on
+the decoded shipment kind and number, the containers and their moves at each place, or the
+not-found answer, without vessels, voyages, parties or cargo.
 
 Neighbour Express opens the return-label guest page in a fresh context and lets its native
 reCAPTCHA v3 callback submit the whole reference. The helper captures that single POST and

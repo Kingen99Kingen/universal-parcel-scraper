@@ -73,6 +73,7 @@ COPY turkon-line-browser.mjs /app/packages/tiers/src/utils/turkon-line-browser.m
 COPY turkish-cargo-browser.mjs /app/packages/tiers/src/utils/turkish-cargo-browser.mjs
 COPY liccardi-browser.mjs /app/packages/tiers/src/utils/liccardi-browser.mjs
 COPY hapag-lloyd-browser.mjs /app/packages/tiers/src/utils/hapag-lloyd-browser.mjs
+COPY maersk-browser.mjs /app/packages/tiers/src/utils/maersk-browser.mjs
 COPY onlog-express-browser.mjs /app/packages/tiers/src/utils/onlog-express-browser.mjs
 COPY flash-courier-guest.mjs /app/packages/tiers/src/utils/flash-courier-guest.mjs
 COPY flash-courier-guest.py /app/packages/tiers/src/utils/flash-courier-guest.py

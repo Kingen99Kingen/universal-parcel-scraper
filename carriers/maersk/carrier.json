@@ -23,6 +23,7 @@
     "mode": "automatic",
     "adapter": "maersk",
     "steps": [
+      "trawl",
       "browser"
     ],
     "browser": true,

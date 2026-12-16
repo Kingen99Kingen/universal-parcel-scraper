@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NotFoundError } from '../../core/errors/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
 import { fetchMaerskInBrowser } from './browser.js';
@@ -185,7 +186,41 @@ describe('Maersk adapter', () => {
     browser.mockClear().mockRejectedValue(new NotFoundError('Maersk'));
     await expect(carrier().track({ number: BILL })).rejects.toMatchObject({ kind: 'not_found' });
     browser.mockClear();
-    await expect(carrier(null).track({ number: BILL })).rejects.toMatchObject({ kind: 'challenge', message: expect.stringMatching(/TRACKING_CHROMIUM_PATH/) });
+    await expect(carrier(null).track({ number: BILL })).rejects.toMatchObject({ kind: 'challenge', message: expect.stringMatching(/browser tracking service or TRACKING_CHROMIUM_PATH/) });
+    expect(browser).not.toHaveBeenCalled();
+  });
+
+  it('reads the page\'s own lookup through the browser service, bound to the whole number, and leaves the local browser alone', async () => {
+    const browser = vi.mocked(fetchMaerskInBrowser).mockClear();
+    const query = maerskQuery(BILL), url = maerskPageUrl(query), lookup = maerskLookupUrl(query);
+    const harness = (rows: unknown[], statusCode = 200, reason = 'maersk-reply', page = url) => {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({ url: page, html: '', statusCode,
+        tier: 3, cookies: [], capturedResponses: rows, timings: [{ tier: 3, reason }] }), { headers: { 'content-type': 'application/json' } }));
+      const recorded: unknown[] = [];
+      const recorder: StepRecorder = { step: entry => { recorded.push(entry); }, lookup() {} };
+      return { fetcher, recorded, carrier: adapter({ fetcher, recorder, env: {}, trawl: new TrawlClient('https://trawl.invalid'), browserExecutablePath: '/synthetic/chromium' }) };
+    };
+    const row = (extra: Record<string, unknown> = {}) => ({ url: lookup, status: 200, trackingNumberSubmitted: BILL, headers: {},
+      body: JSON.stringify(fixture(BILL)), ...extra });
+    const ok = harness([row()]);
+    await expect(ok.carrier.track({ number: `MAEU${BILL}` })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(JSON.parse(String(ok.fetcher.mock.calls[0]![1]!.body))).toMatchObject({ url, skipHttp: true, maxTier: 3, captureResponses: [lookup] });
+    expect(ok.recorded).toMatchObject([{ step: 'trawl', outcome: 'ok' }]);
+    const missing = JSON.stringify({ status: 404, message: `No tracking data found for: ${BILL}`, requestUri: `/synergy/tracking/${BILL}` });
+    await expect(harness([row({ status: 404, body: missing })]).carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(harness([row({ status: 404, body: missing.replace(BILL, '000000001') })]).carrier.track({ number: BILL })).rejects.not.toMatchObject({ kind: 'not_found' });
+    await expect(harness([row({ status: 403, body: '' })]).carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(harness([row({ status: 429, body: '' })]).carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'rate_limited' });
+    await expect(harness([row({ error: 'challenge-html', body: null })]).carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(harness([row({ error: 'compressed gzip body was not read safely', body: null })]).carrier.track({ number: BILL }))
+      .rejects.toMatchObject({ kind: 'transport' });
+    await expect(harness([row({ trackingNumberSubmitted: undefined })]).carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'schema' });
+    await expect(harness([row(), row(), row()]).carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'schema' });
+    await expect(harness([row({ body: JSON.stringify(fixture(COLOMBIA)) })]).carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'schema' });
+    await expect(harness([row()], 200, 'maersk-reply', `${url}x`).carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'schema' });
+    await expect(harness([], 403, 'maersk-capture_missing').carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(harness([], 200, 'maersk-capture_missing').carrier.track({ number: BILL })).rejects.toMatchObject({ kind: 'transport' });
+    await expect(ok.carrier.track({ number: BILL }, { budgetMs: 5000 })).rejects.toMatchObject({ kind: 'budget' });
     expect(browser).not.toHaveBeenCalled();
   });
 
