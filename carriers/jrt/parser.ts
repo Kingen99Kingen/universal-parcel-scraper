@@ -6,7 +6,7 @@ import { canadaProvinceTimeZone, firstOccurrence, usStateTimeZone } from '../../
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { dateHualeiGofoRows, dateWallClocks, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows } from '../gzyl/jt-mexico-rows.js';
-import { normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
+import { hualeiDpdRow, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import {
   isJrtDhlGermanRow, isJrtDhlRow, isJrtFlightNotice, isJrtJtMexicoRow, isJrtUpsRow, jrtCountryPlace, jrtEnglish, jrtStage,
 } from './status.js';
@@ -23,12 +23,14 @@ export const jrtCanadaZone = (place: string): string | null => canadaProvinceTim
 export const JRT_ORIGIN = 'http://106.53.64.22:8082';
 // Once JRT hands a parcel over, the record's tracking number is the delivering carrier's, as
 // DHL's into Europe, CTT Express's into Spain or FedEx's on the line to Ireland, whose product
-// names FedEx, and JRT's own number, which still finds the order, is in no field.
+// names FedEx, or DPD Switzerland's on the line into Switzerland, whose rows name DPD, and JRT's own number, which
+// still finds the order, is in no field.
 export const JRT: HualeiTenant = {
   carrier: 'jrt', provider: PROVIDER, origin: JRT_ORIGIN, stage: jrtStage, english: jrtEnglish,
   clock: ({ content, location }) => (isJrtUpsRow(content, location) || isHualeiUsPartnerRow(content, location) || isJrtDhlRow(content)
     || isJrtJtMexicoRow(content) || jrtCanadaZone(location) !== null ? 'wall' : 'platform'),
   ownNumber: /^JRT\d{10}[A-Z]{2}$/, unlabelledPartners: ['dhl', 'ctt-express'], productPartners: [[/\bFEDEX\b/i, 'fedex']],
+  rowBrand: hualeiDpdRow,
   notice: (_code, wording) => isJrtFlightNotice(wording),
   // 转运中 and 出货 (shipped out): JRT can drop its receipt and departure once the parcel has left, keeping the platform's
   // row and the flight booked, or the row and its note that the shipment's data went to FedEx.

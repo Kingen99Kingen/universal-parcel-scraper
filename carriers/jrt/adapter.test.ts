@@ -142,6 +142,17 @@ describe('JRT tracking adapter', () => {
     expect(parseJrtTrack(handed('000000000011', [], ireland), 'JRT0000000002ZZ', readAt))
       .toMatchObject({ delivery_carrier: 'fedex', delivery_tracking_number: '000000000011', destination_country: 'IE' });
     expect(parseJrtTrack(handed('000000000012', [], ireland), 'JRT0000000002ZZ', readAt)).not.toHaveProperty('delivery_carrier');
+    // The line into Switzerland ends with DPD, which a row names: DPD Switzerland takes a number in its depot range,
+    // which other DPD networks' rules fit too, and a number DPD Switzerland does not take is handed to no one.
+    const swiss = (trackingNumber: string) => {
+      const payload = handed(trackingNumber, [], { consigneeCountry: 'CH' });
+      const details = payload[0]!.data[0]!.trackDetails as Record<string, unknown>[];
+      details.unshift({ ...details[0], track_content: 'Order information has been transmitted to DPD.' });
+      return payload;
+    };
+    expect(parseJrtTrack(swiss('06080000000002'), 'JRT0000000002ZZ', readAt))
+      .toMatchObject({ delivery_carrier: 'dpd', delivery_tracking_number: '06080000000002', destination_country: 'CH' });
+    expect(parseJrtTrack(swiss('84260000000000'), 'JRT0000000002ZZ', readAt)).not.toHaveProperty('delivery_carrier');
     // Another JRT number, a second record or a reference the record does not hold is still another shipment.
     expect(() => parseJrtTrack(handed('JRT0000000009ZZ'), 'JRT0000000002ZZ', readAt)).toThrow('another shipment');
     expect(() => parseJrtTrack(handed('CJ000000005DE', [{ trackingNumber: 'CJ000000004DE' }]), 'JRT0000000002ZZ', readAt)).toThrow('another shipment');

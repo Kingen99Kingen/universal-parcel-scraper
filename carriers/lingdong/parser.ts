@@ -3,7 +3,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { dateHualeiGofoRows, isHualeiUpsRow, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
-import { HUALEI_ZONE, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
+import { HUALEI_ZONE, hualeiDpdRow, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import { uspsScanZone } from '../usps/clock.js';
 import { isLingdongArrivalForecast, isLingdongFlightBooked, lingdongShown, lingdongStage, repeatsLingdongRow } from './status.js';
 
@@ -82,6 +82,7 @@ export const lingdongResult = (result: CarrierResult): CarrierResult =>
 // punctuation alone, which names nothing.
 export const LINGDONG: HualeiTenant = { carrier: 'lingdong', provider: PROVIDER, origin: LINGDONG_ORIGIN, stage: lingdongStage,
   english: (_code, _wording, shown) => lingdongShown(shown), repeats: repeatsLingdongRow, ownNumber: /^SZLD\d{10}$/,
+  rowBrand: hualeiDpdRow,
   clock: ({ content, location }) => (!USPS_TOWN.test(location.trim())
     && (isHualeiUsPartnerRow(content, location) || isHualeiUpsRow(content) || UPS_TOWN.test(location.trim())) ? 'wall' : 'platform'),
   notice: (_code, wording) => isLingdongFlightBooked(wording) || isLingdongArrivalForecast(wording) };

@@ -92,6 +92,13 @@ export interface HualeiTenant {
    */
   readonly productPartners?: readonly (readonly [RegExp, CarrierId])[];
   /**
+   * The brand a row's wording hands the parcel to, as Lingdong's "Parcel handed to DPD": the delivery
+   * carrier's number, which no rule claims whole, is that brand's when one of its networks fits the
+   * number, alone or by a preferred rule such as DPD Switzerland's depot range, and serves the
+   * destination, unless the channel names another carrier.
+   */
+  readonly rowBrand?: (content: string) => string | undefined;
+  /**
    * The tracking page finds an order by the tenant's own number without showing
    * it, only the delivery carrier's number and the shipper's reference: a lone
    * record then answers the one number the page's form echoes back, and the
@@ -711,6 +718,27 @@ function copiedPartner(tracking: string, rows: readonly HualeiRow[], destination
   return rows.some(copied.copies) ? { carrier: copied.carrier, number: tracking } : undefined;
 }
 
+// Lingdong's and JRT's lines into Switzerland end with DPD, whose number takes the order's tracking number without a
+// channel naming it: the rows that send DPD the order's data and hand it the parcel name it.
+const HANDED_TO_DPD = /^(?:order information has been transmitted to|parcel handed to) DPD\.?$/i;
+
+/** DPD, for a row that sends it the order's data or hands it the parcel, as a tenant's `rowBrand`. */
+export const hualeiDpdRow = (content: string): string | undefined => (HANDED_TO_DPD.test(content.trim()) ? 'DPD' : undefined);
+
+/** The partner a row names by its brand (`rowBrand`), for the first of the numbers one of the brand's networks takes. */
+function rowPartner(numbers: readonly string[], rows: readonly HualeiRow[], destination: string, tenant: HualeiTenant): Facts['partner'] {
+  const brand = tenant.rowBrand && rows.map((row) => tenant.rowBrand!(row.content)).find(Boolean);
+  if (!brand) return undefined;
+  for (const number of numbers) {
+    if (!number) continue;
+    const detected = detectCarrierMatch(number);
+    const fits = brandCarrierIds(brand).filter((id): id is CarrierId => (detected.candidates as string[]).includes(id));
+    const [carrier, ...others] = fits.length > 1 ? fits.filter((id) => detected.preferred.includes(id)) : fits;
+    if (carrier && !others.length && takes(carrier, number, destination)) return { carrier, number };
+  }
+  return undefined;
+}
+
 /** The carriers a catalog name or a brand names, if any. */
 const namedCarriers = (name: string): string[] => {
   const carrier = /[A-Za-z]/.test(name) ? carrierIdFromName(name) : undefined;
@@ -751,10 +779,11 @@ function namesAnotherCarrier(label: string, partner: CarrierId, tenant: HualeiTe
  * holds, the channel's transfer number, else the tracking number, which some
  * lines fill with the delivery carrier's. Otherwise the transfer number, the
  * tracking number a tenant's own number shape marks as the delivery carrier's,
- * or the invoice number, of a carrier the tenant hands to unnamed, or the
- * tracking number of the carrier whose scans the record copies, unless the
- * channel names another carrier; without a channel, also of the carrier the
- * record's product names.
+ * or the invoice number, of a carrier the tenant hands to unnamed, the
+ * tracking number of the carrier whose scans the record copies, or the delivery
+ * number of the brand a row hands the parcel to, unless the channel names
+ * another carrier; without a channel, also of the carrier the record's product
+ * names.
  */
 function partnerOf(record: JsonObject, destination: string, tenant: HualeiTenant, downstream = '', rows: readonly HualeiRow[] = []): Facts['partner'] {
   const { provider } = tenant;
@@ -771,6 +800,8 @@ function partnerOf(record: JsonObject, destination: string, tenant: HualeiTenant
   if (unlabelled) return label && namesAnotherCarrier(label, unlabelled.carrier, tenant) ? undefined : unlabelled;
   const copied = copiedPartner(number('trackingNumber'), rows, destination, tenant, label);
   if (copied) return copied;
+  const rowNamed = rowPartner([downstream, number('business_channeltransfercode')], rows, destination, tenant);
+  if (rowNamed && !(label && namesAnotherCarrier(label, rowNamed.carrier, tenant))) return rowNamed;
   if (label) return undefined;
   const product = downstream ? text(record, 'productKindName', provider, 100) : '';
   const named = product ? tenant.productPartners?.find(([pattern]) => pattern.test(product))?.[1] : undefined;
@@ -978,12 +1009,13 @@ export function parseHualeiPage(html: string, raw: string, tenant: HualeiTenant,
   // tenant that names its own numbers, as on the interface, so is a tracking number of another shape.
   const handed = Boolean(tenant.ownNumber && tracking && !tenant.ownNumber.test(tracking));
   const downstream = tenant.pageEcho ? transfer || tracking : handed ? tracking : '';
-  // The page names no channel, product or invoice number, so only a partner the tenant hands to unnamed, or whose
-  // scans it copies, is read.
+  // The page names no channel, product or invoice number, so only a partner the tenant hands to unnamed, whose
+  // scans it copies or that a row names, is read.
   const destination = (waybill.cells.get('目的地') ?? '').toUpperCase();
   return result(waybill.rows, {
     number, tracking: tenant.pageEcho || handed ? '' : tracking, ...(downstream ? { downstream } : {}), destination,
-    partner: unlabelledPartner([transfer, downstream], tenant) ?? copiedPartner(tracking, waybill.rows, destination, tenant),
+    partner: unlabelledPartner([transfer, downstream], tenant) ?? copiedPartner(tracking, waybill.rows, destination, tenant)
+      ?? rowPartner([downstream, transfer], waybill.rows, destination, tenant),
   }, tenant, readAt, true);
 }
 

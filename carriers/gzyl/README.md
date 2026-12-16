@@ -130,6 +130,10 @@ which takes HTTPS only, lists the carrier instead of probing it.
   shares with others and no rule ties to it with high confidence. The record is that carrier's
   when its own detection offers the tracking number, it serves the destination, a row is one of
   its copies, as the tenant tells them, and no channel names another carrier.
+- A tenant can name the brand a row hands the parcel to, as [Lingdong's](../lingdong/README.md)
+  "Parcel handed to DPD". The delivery carrier's number is then that brand's when one of its
+  networks fits it, alone or by a preferred rule such as DPD Switzerland's depot range, serves the
+  destination and no channel names another carrier.
 - Recipient, sender, address, postcode, weight, fee, signature, signatory and delivery photo
   fields are never read; postcodes, with a country's letters before them (`CH-`), and signatories
   are cut from scan text, including a delivery row's place, which can carry the recipient's

@@ -324,6 +324,25 @@ describe('Lingdong International tracking adapter', () => {
     expect(parseLingdongTrack(handed, NUMBER, READ_AT)).toMatchObject({ current_stage: 'in_transit', delivery_tracking_number: PARTNER });
   });
 
+  it('hands the line into Switzerland to DPD Switzerland under the number its rows hand the parcel on with', () => {
+    const record = (fixture('track') as [{ data: Record<string, unknown>[] }])[0].data[0]!;
+    const [row] = record.trackDetails as Record<string, unknown>[];
+    // A synthetic number in DPD Switzerland's depot range, which other DPD networks' rules fit too.
+    const dpd = '06080000000002';
+    const handed = (wording: string, changes: Record<string, unknown> = {}) => [{ ack: 'true', data: [{ ...record, trackingNumber: dpd,
+      consigneeCountry: 'CH', trackDetails: [{ ...row, track_content: wording, track_kind: '', track_date: '2026-03-04 23:10:00',
+        track_createdate: '2026-03-04 23:10:00' }, ...(record.trackDetails as unknown[])], ...changes }] }];
+    for (const wording of ['Parcel handed to DPD', 'Order information has been transmitted to DPD.']) {
+      expect(parseLingdongTrack(handed(wording), NUMBER, READ_AT), wording)
+        .toMatchObject({ delivery_carrier: 'dpd', delivery_tracking_number: dpd, destination_country: 'CH' });
+    }
+    // Not without a row naming DPD, into a country DPD Switzerland does not serve, or under a channel naming another carrier.
+    expect(parseLingdongTrack(handed('Shipment departed from facility'), NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
+    expect(parseLingdongTrack(handed('Parcel handed to DPD', { consigneeCountry: 'DE' }), NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
+    expect(parseLingdongTrack(handed('Parcel handed to DPD', { channel_name: 'GLS Line' }), NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
+    expect(parseLingdongTrack(handed('Parcel handed to DPD'), NUMBER, READ_AT)).toMatchObject({ delivery_tracking_number: dpd });
+  });
+
   it('maps every wording it lists by wording alone, and the app reads the map', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     expect(statusMapAnswer({ carrier: 'lingdong', providerCode: 'ARRIVAL', description: 'Shipment arrived at facility' }))

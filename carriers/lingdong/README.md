@@ -68,7 +68,9 @@ The record names no delivery carrier, so the delivery partner's scans are only t
 forwarder relays. Once the forwarder hands an order on, the delivery carrier's number can take
 its tracking number, and the tracker then finds the order by the SZLD number without showing it:
 a lone order it finds that way answers the number, and the number it shows is passed on as the
-delivery tracking number.
+delivery tracking number. On the line into Switzerland the rows that send DPD the order's data
+and hand it the parcel name DPD, and DPD Switzerland's depot range picks it among DPD's networks,
+so the number goes on as DPD Switzerland's.
 
 ## Numbers
 

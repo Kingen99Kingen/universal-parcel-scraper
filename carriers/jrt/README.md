@@ -61,6 +61,9 @@ is needed.
 - The line into Spain ends with CTT Express. The tracker copies CTT's pre-advice ("Pendiente de
   recepción en CTT Express") and the record's tracking number becomes CTT's reference; the parcel
   goes to CTT Express when CTT's own high-confidence rule claims it whole.
+- The line into Switzerland ends with DPD. The record's tracking number becomes DPD's, which other
+  DPD networks' rules fit too, and a row names DPD ("Order information has been transmitted to
+  DPD."), so the parcel goes to DPD Switzerland when the number is in its depot range.
 - The line into the United States ends with UPS. The tracker copies UPS's rows in Chinese, and
   they show UPS's English. They come on UPS's wall clock at the scan's place: a delivery read on
   Beijing time would fall before dawn there. Rows in UPS's words, its note that the parcel goes to
