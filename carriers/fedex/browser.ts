@@ -145,7 +145,10 @@ export function readInBrowser(endpoint: string, pageUrl: string, api: string, si
     // The rendered page only tells a challenge from a load without a call.
     const html = replies.length > 0 ? '' : await Promise.race([
       page.content().catch(() => ''),
-      new Promise<string>((resolve) => { setTimeout(() => resolve(''), CLEANUP_MS / 2).unref(); }),
+      new Promise<string>((resolve) => {
+        setTimeout(() => resolve(''), CLEANUP_MS / 2).unref();
+        stopped.addEventListener('abort', () => resolve(''), { once: true });
+      }),
     ]);
     return { replies, html };
   });
