@@ -189,6 +189,10 @@ callback in a tagged client envelope, without a tracking number or cookies. The 
 it once through its own supplied HTTP transport for the whole-waybill app lookup. This
 bootstrap output is separate from a captured tracking reply.
 
+The pool's browsers move the pointer along humanized paths, as TRAWL launched them before 1.13.
+The helpers' slider drags and button clicks were tuned on that motion, and TRAWL's own solvers
+still expect it.
+
 ## Fresh contexts
 
 Helpers that read one lookup in one fresh context share its lifecycle through
@@ -253,7 +257,7 @@ keeps a second, as TRAWL's own address does, so a lookup one session turns away 
 the other.
 
 Each USPS session runs in a browser of its own: the pool's Camoufox binary launched through
-`playwright-core` without camoufox-js's generated fingerprint, which USPS's bot check refuses. The
+`playwright-core` without the Camoufox launcher's generated fingerprint, which USPS's bot check refuses. The
 browser closes a minute after its session has no context left.
 
 With `USPS_WARMUP_NUMBER` set to a public USPS sample and `USPS_WARMUP_PEER` to the network alias

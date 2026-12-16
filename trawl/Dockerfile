@@ -39,6 +39,7 @@ COPY swiftx-slider.py /app/packages/tiers/src/utils/swiftx-slider.py
 COPY royal-mail-history.mjs /app/packages/tiers/src/utils/royal-mail-history.mjs
 COPY track123-browser.mjs /app/packages/tiers/src/utils/track123-browser.mjs
 COPY fedex-session.mjs /app/packages/tiers/src/utils/fedex-session.mjs
+COPY camoufox-pointer.mjs /app/packages/tiers/src/utils/camoufox-pointer.mjs
 COPY australia-post-browser.mjs /app/packages/tiers/src/utils/australia-post-browser.mjs
 COPY wanbexpress-browser.mjs /app/packages/tiers/src/utils/wanbexpress-browser.mjs
 COPY sicepat-app.mjs /app/packages/tiers/src/utils/sicepat-app.mjs

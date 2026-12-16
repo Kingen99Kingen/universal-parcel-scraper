@@ -4,6 +4,7 @@ import { fastRecaptchaAudio } from '/app/packages/tiers/src/utils/recaptcha-audi
 import { logTierFailures } from '/app/apps/api/src/tier-failure-log.mjs';
 import { trawlLicense } from '/app/packages/tiers/src/utils/license.mjs';
 import { fedexBrowserPool } from '/app/packages/tiers/src/utils/fedex-session.mjs';
+import { humanizePointer } from '/app/packages/tiers/src/utils/camoufox-pointer.mjs';
 import { isolateSiteCookies } from '/app/packages/tiers/src/utils/site-cookies.mjs';
 import { forgetUspsOutageSessions, keepUspsSession, listenAfterUspsWarmup, plainUspsBrowsers } from '/app/packages/tiers/src/utils/usps-tracking.mjs';
 
@@ -291,6 +292,8 @@ writeFileSync(apiIndexPath, listenAfterUspsWarmup(readFileSync(apiIndexPath, 'ut
 // the recycle count. The helper has no dependency on BrowserPool and shares the tier singleton.
 const poolPath = '/app/packages/browser/src/pool.ts';
 writeFileSync(poolPath, fedexBrowserPool(readFileSync(poolPath, 'utf8')));
+// The pool's browsers move the pointer as TRAWL 1.x launched them to.
+writeFileSync(poolPath, humanizePointer(readFileSync(poolPath, 'utf8')));
 
 // A failed tier says why at the image's warn level.
 const tierFailurePaths = { browser: '/app/packages/tiers/src/tiers/browser.ts', tier2: '/app/packages/tiers/src/tiers/2.ts',

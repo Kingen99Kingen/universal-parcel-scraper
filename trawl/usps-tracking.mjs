@@ -387,9 +387,9 @@ export class UspsExits {
 // One per process, however the module is reached: the server's warm-up and the orchestrator share it.
 export const uspsSessions = globalThis[Symbol.for('upc.uspsSessions')] ??= new UspsExits();
 
-// USPS turns away every session of a browser from TRAWL's pool: camoufox-js gives each pool browser a generated
-// fingerprint, and USPS's bot check refuses it, while the same Camoufox build launched without camoufox-js
-// loads tracking. So each USPS session gets a browser of its own, launched plainly, which closes once its
+// USPS turns away every session of a browser from TRAWL's pool: the Camoufox launcher gives each pool browser a
+// generated fingerprint, and USPS's bot check refuses it, while the same Camoufox build launched without that
+// launcher loads tracking. So each USPS session gets a browser of its own, launched plainly, which closes once its
 // session has closed its context.
 export const USPS_PLAIN_IDLE_MS = 60_000;
 const PLAIN_SWEEP_MS = 30_000;
