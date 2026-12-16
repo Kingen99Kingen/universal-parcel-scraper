@@ -1,7 +1,7 @@
 # JiaYou Express
 
-JiaYou Express (佳邮国际) ships parcels from China to Canada by air and by sea; UniUni or Neighbour Express delivers
-them in Canada. Tracked through the tracking page on its own site, which follows a parcel from the warehouse in China
+JiaYou Express (佳邮国际) ships parcels from China to Canada by air and by sea; UniUni, Neighbour Express or Canada
+Post delivers them in Canada. Tracked through the tracking page on its own site, which follows a parcel from the warehouse in China
 to its delivery, the partner's rows included.
 
 ## How it works
@@ -38,6 +38,7 @@ No account, cookie or browser is needed.
 
 - No delivery estimate, weight, sender or recipient.
 - The partners' rows are copies; their own trackers show more of the last mile.
+- Canada Post's copied rows do not name it, so it is not reported as the delivery carrier.
 
 ## Numbers
 

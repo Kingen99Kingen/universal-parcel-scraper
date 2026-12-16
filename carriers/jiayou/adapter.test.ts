@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, JIAYOU_CAPTCHA, JIAYOU_PAGE, JIAYOU_SEARCH, jiayouCodeRefused, JiayouTracker, normalizeJiayouNumber,
@@ -122,6 +123,14 @@ describe('JiaYou Express', () => {
     for (const wording of ['Left from departure country/region', 'Arrived at linehual office']) {
       expect(jiayouStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
+  });
+
+  it("reads Canada Post's rows JiaYou copies, from the customs release to the delivery to a shared mailbox", () => {
+    const answer = (description: string) => statusMapAnswer({ carrier: 'jiayou', providerCode: null, description });
+    expect(['Item was released by Customs and is now with Canada Post for processing', 'Item processed', 'Item arrived', 'Item departed',
+      'Item in transit'].map(answer)).toEqual(Array(5).fill({ kind: 'mapped', stage: 'in_transit' }));
+    expect(answer('Item out for delivery')).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(answer('Delivered to your community mailbox, parcel locker or apt./condo mailbox')).toEqual({ kind: 'mapped', stage: 'delivered' });
   });
 
   it('reads an entry without rows as not found, a wrong or expired code as refused, and drops rows after the lookup', () => {

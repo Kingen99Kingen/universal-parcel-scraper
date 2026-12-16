@@ -1,8 +1,8 @@
 /**
- * JiaYou's rows carry no code: its own rows are fixed sentences, and it copies UniUni's and Neighbour Express's rows in
- * their own words. An entry of `statuses.json` writes the varying part, a number or a date, as `…`. An entry without a
- * stage is a notice that moves nothing: a booked flight or sailing, the delivery partner's notice that it expects the
- * parcel. A wording no entry reads goes through the shared wording rules.
+ * JiaYou's rows carry no code: its own rows are fixed sentences, and it copies UniUni's, Neighbour Express's and Canada
+ * Post's rows in their own words. An entry of `statuses.json` writes the varying part, a number or a date, as `…`. An
+ * entry without a stage is a notice that moves nothing: a booked flight or sailing, the delivery partner's notice that
+ * it expects the parcel. A wording no entry reads goes through the shared wording rules.
  */
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';

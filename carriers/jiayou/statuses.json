@@ -306,6 +306,13 @@
     },
     {"wording": "Your parcel has been presented to Canada Border for customs review", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel presented to the Canada Border Services Agency on arrival, before its release."},
     {"wording": "Left from departure country/region", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight leaving the country of origin, half an hour after the booked flight's notices."},
-    {"wording": "Arrived at linehual office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "\"Linehual\" as JiaYou spells line-haul: the line-haul office reached after the flight left, before the arrival at the destination airport."}
+    {"wording": "Arrived at linehual office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "\"Linehual\" as JiaYou spells line-haul: the line-haul office reached after the flight left, before the arrival at the destination airport."},
+    {"wording": "Item was released by Customs and is now with Canada Post for processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: customs released the parcel to Canada Post after JiaYou collected it from the airline, as the row naming the delivery company reads."},
+    {"wording": "Item processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: a facility processing the parcel, after JiaYou handed it over."},
+    {"wording": "Item arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: the parcel at its next facility."},
+    {"wording": "Item departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: the parcel leaving a facility."},
+    {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: the parcel between its facilities."},
+    {"wording": "Item out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's round, copied."},
+    {"wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's delivery to a shared mailbox or parcel locker, copied, hours after its round."}
   ]
 }
