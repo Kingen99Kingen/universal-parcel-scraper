@@ -345,12 +345,16 @@ describe('CJ Packet status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'Warehousing_Received', description: 'Parcel has been received and processed at original facility' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     // JiaYou's rows, relayed, as JiaYou reads them: its data, its warehouse's scan-in and the number it then assigns.
-    for (const [description, stage] of [['Parcel data received', 'registered'], ['The package has arrived at the warehouse and scanning is complete', 'accepted']] as const) {
+    for (const [description, stage] of [['Parcel data received', 'registered'], ['The package has arrived at the warehouse and scanning is complete', 'accepted'],
+      ['The package has been sorted and sent from the warehouse', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
       expect(statusMapAnswer({ carrier: 'jiayou', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
     expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: 'New tracking number assigned' }))
       .toMatchObject({ kind: 'intentional_gap' });
+    // La Poste's arrival in France, relayed in its words after the clearance agent's collection, as La Poste's ACHFR.
+    expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: "Votre envoi vient d'arriver en France." }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: '6', description: 'Unsuccessful Delivery' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });
     // The network's flight scans, whatever airport or team the brackets name.
