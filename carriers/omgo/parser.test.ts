@@ -113,6 +113,22 @@ describe('OMGO tracking parser', () => {
     expect(omgoStage(wording)).toBe(stage);
   });
 
+  it("reads an air line's sort facility, airports and customs releases in transit, whatever bag its inbound scan names", () => {
+    const value = payload(); value.data.tracking_data[0].trackHistory = [
+      { location: 'Example import airport', time: '2026-01-08 17:00', message: 'Released From Import Customs' },
+      { location: 'Example import airport', time: '2026-01-07 18:00', message: 'Arrived at Import Airport' },
+      { location: 'Example export airport', time: '2026-01-05 13:00', message: 'Released From Export Customs' },
+      { location: 'Example sort facility', time: '2026-01-03 04:00', message: 'Inbound scan【SAMPLE-BAG-1】' },
+      { location: 'Example sort facility', time: '2026-01-02 04:00', message: 'Shipment Processed' },
+      { location: '', time: '2025-12-29 08:00', message: 'Parcel Infomation Received' },
+    ];
+    const result = parse(value);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual([...Array(5).fill(['in_transit', 'carrier_map']),
+      ['registered', 'carrier_map']]);
+    expect(omgoStage('Inbound scan【Another reference 2】')).toBe('in_transit');
+  });
+
   it('rejects malformed JSON and blocked HTML distinctly', () => {
     expect(() => parseOmgoTrackingJson('{', NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseOmgoTrackingJson('<html><title>Just a moment...</title></html>', NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));

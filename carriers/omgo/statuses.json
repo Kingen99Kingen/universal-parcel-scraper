@@ -273,6 +273,99 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13"
+    },
+    {
+      "wording": "Parcel Infomation Received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The order's data, days before the first sort facility's scan, on an air line that writes CNE's rows; the misspelling is the tracker's."
+    },
+    {
+      "wording": "Shipment Processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The first sort facility in China, days after the data, as CNE's map reads the same line's row."
+    },
+    {
+      "wording": "Departure Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "Another sort facility in China, the parcel leaving it."
+    },
+    {
+      "wording": "Inbound scan【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The same sort facility taking the parcel in, with the bag or pallet it names in brackets read as an ellipsis."
+    },
+    {
+      "wording": "Depart From Local Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The parcel leaving that facility for the airport."
+    },
+    {
+      "wording": "Arrived Export Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15"
+    },
+    {
+      "wording": "Released From Export Customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "China's export release at the airport, before the flight."
+    },
+    {
+      "wording": "Shipment Departed From Original Country",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The flight leaving China."
+    },
+    {
+      "wording": "Arrived At Transit Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15"
+    },
+    {
+      "wording": "Shipment Depart From Transit Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15"
+    },
+    {
+      "wording": "Arrived at Import Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The landing in the destination country, before its import release."
+    },
+    {
+      "wording": "Released From Import Customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The destination's import release after the landing: the parcel goes on."
     }
   ]
 }

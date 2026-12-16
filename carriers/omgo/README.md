@@ -18,7 +18,8 @@ empty result carry the reason `portal_not_found`, so a consumer can tell OMGO's
 answer from an outage. Invoice references are discarded.
 
 Scans are staged by their wording as recorded in [statuses.json](statuses.json). The sorting
-centre's rows name its city, which the map reads as an ellipsis.
+centre's rows name its city, and an air line's inbound scan the bag it names in brackets, which
+the map reads as ellipses.
 
 ## Limitations
 
