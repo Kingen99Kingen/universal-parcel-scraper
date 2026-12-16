@@ -159,7 +159,7 @@ describe('WanbExpress', () => {
       return value;
     };
     const result = parseWanb(relabelled(), courier.toLowerCase());
-    expect(result).toMatchObject({ current_stage: 'in_transit', destination_country: 'FR', events: [{ stage: 'registered' }] });
+    expect(result).toMatchObject({ current_stage: 'registered', destination_country: 'FR', events: [{ stage: 'registered' }] });
     expect(result.delivery_tracking_number).toBeUndefined();
     // Another courier number under that match, a reference, or the parcel id matched as a courier number stays inconclusive.
     const other = relabelled(); Object.assign(other.Data.Metadata, { TrackingNumber: 'DOFR9990000000002HD' });
@@ -181,7 +181,7 @@ describe('WanbExpress', () => {
     });
     const carrier = adapter({ env: {}, fetcher, trawl: browser, browserExecutablePath: null, recorder: NOOP_RECORDER });
     const tracked = await carrier.track({ number: courier }, { budgetMs: 8000 });
-    expect(tracked).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'aliexpress' });
+    expect(tracked).toMatchObject({ current_stage: 'registered', delivery_carrier: 'aliexpress' });
     expect(tracked.delivery_tracking_number).toBeUndefined();
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`${COURIER_API}?shippingServiceId=COE_STD_PH&trackingNumber=${courier}`]);
     expect(deliveryHandoff('wanbexpress', courier, tracked)).toEqual({ carrier: 'aliexpress', number: courier, basis: 'partner' });
@@ -364,6 +364,21 @@ describe('WanbExpress', () => {
     const { result, fetcher } = await track(async () => reply(courier('CTT Express')), unnamed);
     expect(result.delivery_tracking_number).toBe(courierNumber);
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('keeps the newest scan\'s stage under a summary in transit until a scan moves the parcel past its acceptance', () => {
+    const point = (Time: string, Content: string, Status: string) => ({ Time, TimeZone: 8, Content, Status, Location: 'Example' });
+    const data = { Time: '2031-04-12T13:11:54Z', TimeZone: 8, Content: 'Parcel Data Received', Status: 'DataReceived', Location: '' };
+    const received = point('2031-04-16T08:27:50Z', 'Parcel received at Example Sorting Centre.', 'OriginalWarehouseReceive');
+    const parse = (...TrackPoints: object[]) => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: 'InTransit',
+      Metadata: null, TrackPoints } }, number);
+    // The sorting centre's receipt is the newest scan's stage, so no row of the summary's repeats it in transit.
+    expect(parse(data, received)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', current_stage_source: 'carrier',
+      last_status_text: 'Parcel received at Example Sorting Centre.' });
+    expect(parse(data)).toMatchObject({ current_stage: 'registered' });
+    // Once a scan has moved it on, the summary stands.
+    const processed = point('2031-04-16T08:27:55Z', 'Parcel processed at Example Sorting Centre.', 'OriginalWarehouseProcess');
+    expect(parse(data, received, processed)).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier' });
   });
 
   it('numbers scans at one instant in the order the tracker lists them, oldest first', () => {

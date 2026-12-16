@@ -73,6 +73,8 @@ function scanTime(row: Record<string, unknown>, content: string, courier: string
 }
 
 const CURRENT: Readonly<Record<string, Stage>> = { Delivered: 'delivered', InTransit: 'in_transit', OutForDelivery: 'out_for_delivery' };
+// The stages of a parcel not handed on yet: its data, then the sorting centre's receipt.
+const BEFORE_TRANSIT: ReadonlySet<string> = new Set(['registered', 'accepted']);
 
 /**
  * A scan's place. The linehaul agent's departure names its role, the courier's label its system
@@ -134,7 +136,11 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
   readImileStationReturns(events);
   if (data.Status != null && typeof data.Status !== 'string') throw new SchemaError(PROVIDER, 'WanbExpress returned an invalid status');
   const current = events.find(event => event.stage);
-  const mapped = typeof data.Status === 'string' && Object.hasOwn(CURRENT, data.Status) ? CURRENT[data.Status] : undefined;
+  const summary = typeof data.Status === 'string' && Object.hasOwn(CURRENT, data.Status) ? CURRENT[data.Status] : undefined;
+  // The summary calls a parcel in transit from the sorting centre's receipt, its acceptance: until a scan moves it
+  // further, the newest scan's stage stands.
+  const mapped = summary === 'in_transit' && current && events.every(event => !event.stage || BEFORE_TRANSIT.has(event.stage))
+    ? undefined : summary;
   const stage = mapped ?? (current?.stage as Stage | undefined);
   const country = (key: string) => typeof metadata[key] === 'string' && /^[A-Z]{2}$/.test(metadata[key]) ? metadata[key] : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', current_stage: stage,

@@ -33,7 +33,10 @@ A final rejection remains a challenge even when an earlier reply succeeded.
 The tracking reply must name the requested parcel and identify a parcel-ID match, or for a
 courier number the parcel's own courier number, matched whole. Reference matches stay
 inconclusive. Only the explicit unknown-parcel envelope is
-not-found. Scans carry UTC instants; their display offsets are not applied a second time.
+not-found. The reply's status (`Delivered`, `InTransit`, `OutForDelivery`) sets the parcel's
+stage, but it calls the parcel in transit from the sorting centre's receipt, its acceptance: until
+a scan moves the parcel further, the newest scan's stage stands.
+Scans carry UTC instants; their display offsets are not applied a second time.
 J&T Express Australia's and Hermes Germany's scans are the exceptions. J&T hands them over on its
 China clock (UTC+8) and Hermes on UTC, and WanbExpress dates that wall clock as the row's own zone
 (`TimeZone` 10 or 1): J&T's come two hours early, Hermes's an hour. On a parcel whose courier
