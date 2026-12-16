@@ -384,7 +384,7 @@ describe('DPD Portugal tracking adapter', () => {
     expect(group).toHaveBeenCalledTimes(3);
   });
 
-  it('reads an order DPD’s group service holds through the guest service, and recognizes from the page alone', async () => {
+  it('reads and recognizes an order DPD’s group service holds before DPD Portugal’s page shows it', async () => {
     const own = '09700000000505';
     const order = { parcelNumber: own, status: { description: 'ORDER_CREATED', countryCode: 'PT' }, shipmentBUCode: '017',
       parcelHistory: [{ description: 'ORDER_CREATED', eventDateAndTime: '2026-03-10T19:56:00', eventDateAndTimeZoneId: '+00:00' }] };
@@ -394,13 +394,22 @@ describe('DPD Portugal tracking adapter', () => {
       .mockResolvedValueOnce(Response.json({ fid: 'unit-test-fid', authToken: { token: 'installation-token', expiresIn: '604800s' } }))
       .mockResolvedValueOnce(Response.json({ entries: { basic_dpd_token: 'dW5pdDp0ZXN0' } }))
       .mockResolvedValueOnce(Response.json({ access_token: 'unit-test-access-token', expires_in: 3600 }))
-      .mockResolvedValueOnce(Response.json(order))
-      .mockResolvedValueOnce(notFound.clone());
+      .mockResolvedValueOnce(Response.json(order));
     await expect(carrier(fetcher).track({ number: own }, { budgetMs: 10_000 })).resolves.toMatchObject({ current_stage: 'registered' });
     expect(fetcher).toHaveBeenCalledTimes(5);
-    // DPD's group-wide match does not show DPD Portugal has the parcel: recognition reads the page alone.
-    await expect(carrier(fetcher).recognize!(own)).resolves.toEqual({ known: false });
-    expect(fetcher).toHaveBeenCalledTimes(6);
+    // DPD's group recognition leaves an order placed in Portugal to DPD Portugal, which asks the group itself.
+    const asked = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(notFound.clone())
+      .mockResolvedValueOnce(Response.json({ fid: 'unit-test-fid', authToken: { token: 'installation-token', expiresIn: '604800s' } }))
+      .mockResolvedValueOnce(Response.json({ entries: { basic_dpd_token: 'dW5pdDp0ZXN0' } }))
+      .mockResolvedValueOnce(Response.json({ access_token: 'unit-test-access-token', expires_in: 3600 }))
+      .mockResolvedValueOnce(Response.json(order));
+    await expect(carrier(asked).recognize!(own, { budgetMs: 10_000 })).resolves.toMatchObject({ known: true });
+    expect(asked).toHaveBeenCalledTimes(5);
+    // Another network's number the page does not know stays unknown: the group is asked only about DPD Portugal's own depots.
+    const other = '01500000000000', elsewhere = vi.fn<typeof fetch>().mockResolvedValue(reply(page('not-found').replaceAll(UNKNOWN, other)));
+    await expect(carrier(elsewhere).recognize!(other, { budgetMs: 10_000 })).resolves.toEqual({ known: false });
+    expect(elsewhere).toHaveBeenCalledTimes(1);
   });
 
   it('offers another network’s depot numbers, asked with a Portuguese hint, after its own depots', () => {

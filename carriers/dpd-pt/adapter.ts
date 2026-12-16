@@ -71,8 +71,10 @@ export const adapter: AdapterFactory = (environment) => {
   const group = new DPDTracker({ country: 'BE', fetcher: environment.fetcher, userAgent: environment.userAgent });
   const tracker = new DpdPtTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent,
     trawl: environment.trawl, group: (number, context) => group.guest(number, context) });
-  // Recognition reads DPD Portugal's page alone.
-  const http = new DpdPtTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  // Recognition reads DPD Portugal's page, then DPD's group service for an order from its own depots that the page does not show
+  // yet: the group's recognition leaves a parcel DPD places in Portugal to this unit. TRAWL is left to tracking.
+  const http = new DpdPtTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent,
+    group: (number, context) => group.guest(number, context) });
   return {
     id: 'dpd-pt', recordsSteps: true, steps: ['direct', 'retry', 'trawl', 'group'],
     track: (input, context) => tracker.fetch(input.number, context),

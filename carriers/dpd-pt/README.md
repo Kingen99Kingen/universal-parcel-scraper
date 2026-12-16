@@ -25,7 +25,10 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   history. A 404 or a redirect says nothing about the parcel.
 - A page without the tracker's heading is a bot check when it looks like one, otherwise a
   changed page.
-- Recognition makes the same request to the page alone. The tracker knows only parcels in DPD
+- Recognition makes the same request, then asks the group service about an order from DPD
+  Portugal's own depots that the page does not show yet, as `group` does: DPD's group
+  recognition leaves a parcel placed in Portugal to this unit, so without it nobody would
+  confirm such an order before DPD Portugal's first scan. The tracker knows only parcels in DPD
   Portugal's network: current parcels of other DPD networks are unknown to it.
 - DPD Portugal promotes the group's myDPD app, whose guest service in [dpd](../dpd/README.md)
   answers current DPD Portugal parcels with Portugal as the country, but only with a few
