@@ -151,6 +151,8 @@ describe('J&T Express Germany status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'j-and-t-de', description: 'Your package has been successfully delivered. The delivery type is Mailbox.' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-de', description: 'The package has been picked up by the recipient at the pickup station.' }))
+      .toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'j-and-t-de', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(jAndTDeStage('Synthetic note')).toBeNull();
   });

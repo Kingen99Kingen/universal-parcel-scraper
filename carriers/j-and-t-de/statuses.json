@@ -10,6 +10,7 @@
     {"wording": "Returns have begun", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "The parcel is on its way back to the sender, after a failed delivery."},
     {"wording": "The shipment has been returned", "stage": "returned", "language": "en", "confirmedBy": "live"},
     {"wording": "Your parcel has been delivered to the pickup point. Please check your email for details", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "Left at a pickup point after the delivery van's loading; the recipient collects it with the details J&T emails."},
+    {"wording": "The package has been picked up by the recipient at the pickup station.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The recipient collected the parcel at the pickup point it was left at days before, minutes before the tracker's own delivery row."},
     {"wording": "Your package has been successfully delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The tracker follows it with the delivery type in 【】, such as Left with neighbor, and its customer service line. The adapter keeps a delivery type the site offers, out of brackets, and drops the rest.", "template": "delivered"}
   ]
 }
