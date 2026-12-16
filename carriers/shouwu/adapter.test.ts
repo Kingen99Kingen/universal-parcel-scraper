@@ -73,11 +73,24 @@ it.each([
   ['On the way in transit, arriving on time -> Your package is moving within the USPS network.', 'in_transit'],
   ['On the way, Departed USPS facility -> Your item departed our USPS facility.', 'in_transit'],
   ['On the way, Arrived at USPS facility -> Your item arrived at our USPS facility in EXAMPLE TOWN IL DISTRIBUTION CENTER.', 'in_transit'],
+  ['On the Way, In Transit, Arriving On Time -> Your package is moving within the USPS network and is on track to be delivered by the expected delivery date. As of January 1, 2026 at 9:00 am, it is currently in transit to the next facility.', 'in_transit'],
+  ['Arrive at the delivery point', 'accepted'],
+  ['Arrive at the sorting center for operation and transfer', 'in_transit'],
+  ['arrive at international airport to abroad', 'in_transit'],
+  ['departed from airport of origin', 'in_transit'],
+  ['Receipt of goods at the cargo terminal', 'in_transit'],
+  ['Receipt of goods at the cargo terminal.', 'in_transit'],
+  ['CONSIGNMENT RECEIVED BY OVERSEAS FORWARDER', 'in_transit'],
+  ['SHIPMENT RECEIVED BY DELIVERY FACILITY', 'in_transit'],
+  ['Item processed at sorting facility', 'in_transit'],
+  ['Arrived at Regional Destination Facility', 'in_transit'],
+  ['Parcel shipped from branch', 'in_transit'],
 ] as const)('maps the Shouwu scan %s to %s', (wording, stage) => {
   const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording)));
   expect(parseShouwu(payload, DELIVERED).events?.[0]).toMatchObject({
     description: wording, stage, stage_source: 'carrier_map',
   });
+  expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording })).toEqual({ kind: 'mapped', stage });
 });
 
 // Synthetic Chinese labels after La Poste's sentences, as Shouwu relays them.

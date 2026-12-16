@@ -72,7 +72,7 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // USPS's status title can be followed by its free-text description with the time and place.
   [/^delivered, front door\/porch -> your item was delivered at the front door or porch\b/, 'delivered'],
   [/^delivered, in\/at mailbox -> your item was delivered in or at the mailbox\b/, 'delivered'],
-  [/^on the way in transit, arriving on time -> your package is moving within the usps network\b/, 'in_transit'],
+  [/^on the way,? in transit, arriving on time -> your package is moving within the usps network\b/, 'in_transit'],
   [/^on the way, departed usps facility -> your item departed our usps facility\b/, 'in_transit'],
   [/^on the way, arrived at usps facility -> your item arrived at our usps facility\b/, 'in_transit'],
   // The partner's sort and departure in China after its collection, naming the facility's town.
