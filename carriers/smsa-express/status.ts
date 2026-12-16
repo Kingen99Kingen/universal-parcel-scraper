@@ -40,9 +40,18 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['delivered', 'delivered'],
 ]);
 
+/**
+ * Wordings that go on with a place: the parcel waiting at a branch for the recipient, who was sent a text message,
+ * followed by the branch's district, street and a map link.
+ */
+const FAMILIES: readonly [RegExp, Stage][] = [
+  [/^awaiting consignee for collection\b/, 'ready_for_pickup'],
+];
+
 /** The stage the map gives a scan's wording, if it knows it. */
 export function smsaScanStage(wording: string): Stage | undefined {
-  return SCANS.get(smsaKey(wording));
+  const key = smsaKey(wording);
+  return SCANS.get(key) ?? FAMILIES.find(([pattern]) => pattern.test(key))?.[1];
 }
 
 /** A scan's stage from the map, else from the shared wording rules; wording neither knows stays without one. */
