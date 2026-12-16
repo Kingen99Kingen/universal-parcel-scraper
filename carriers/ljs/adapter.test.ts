@@ -158,8 +158,9 @@ describe('LJS tracking adapter', () => {
     expect(ljsEnglish(null, normalizeStatusWording('预配2025/3/1航班'))).toBe('Booked on the flight of 2025/3/1');
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
+  it('links the bare search form of its plain-HTTP tracker, and no page of one parcel', () => {
+    expect(carrier.portal).toMatchObject({ searchUrl: 'http://115.29.184.71:8082/trackIndex.htm' });
+    expect(carrier.portal).not.toHaveProperty('url');
     expect(carrier.links).toEqual([]);
   });
 });
