@@ -313,6 +313,14 @@
       "note": "Seen in the German app's scan list, which carries wording only. A return under way, which stays nonterminal like other returns to the sender."
     },
     {
+      "wording": "In transit. (Return to sender)",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Seen in the German app's scan list, which carries wording only. The return on its way between depots, nonterminal like the return's arrival at a delivery centre."
+    },
+    {
       "wording": "Delivered. (Return to sender)",
       "language": "en",
       "stage": "returned",

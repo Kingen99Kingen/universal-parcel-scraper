@@ -366,6 +366,7 @@ describe('DPD Germany app projection', () => {
     const returning: Row[] = [
       ['05.01.2026', '10:00', 'Unfortunately we have not been able to deliver your parcel.', 'Musterstadt (DE)', ['011', 'Consignee address not correct.']],
       ['05.01.2026', '16:00', 'Back at parcel delivery centre after an unsuccessful delivery attempt.', 'Musterstadt (DE)'],
+      ['07.01.2026', '22:00', 'In transit. (Return to sender)', 'Musterstadt (DE)'],
       ['08.01.2026', '03:00', 'At parcel delivery centre. (Return to sender)', 'Absenderstadt (DE)'],
     ];
     // The rail turns to the return before the return's own scans, and stays there after its delivery.
@@ -377,10 +378,12 @@ describe('DPD Germany app projection', () => {
     expect(stages(result)).toEqual([
       ['Delivered. (Return to sender)', 'returned'],
       ['At parcel delivery centre. (Return to sender)', 'exception'],
+      ['In transit. (Return to sender)', 'exception'],
       ['Back at parcel delivery centre after an unsuccessful delivery attempt.', 'failed_attempt'],
       ['Unfortunately we have not been able to deliver your parcel.', 'failed_attempt'],
     ]);
     expect(JSON.stringify(result)).not.toContain('Consignee');
+    expect(statusMapAnswer({ carrier: 'dpd-de', description: 'in transit. (return to sender)' })).toEqual({ kind: 'mapped', stage: 'exception' });
   });
 
   it('reads a sender collection, a mailbox delivery, the delivery time and the measured size', async () => {
