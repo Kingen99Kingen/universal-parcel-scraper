@@ -25,9 +25,10 @@ months.
 ## Scans and clocks
 
 Done milestones with a date and the events become the scans, newest first, on e-Cargo's wall
-clocks in Israel. The milestone names the shared rules do not read are in the tenant's map
-([status.ts](status.ts)); the rules stage the other milestones and events they read, and the
-rest keep no stage.
+clocks in Israel. The tenant's map ([status.ts](status.ts)) stages the milestone and event names
+seen from e-Cargo; the shared rules stage the others they read, and the rest keep no stage. The
+distribution point a parcel reaches after the delivering partner's round is where parcels are
+handed out (נקודת החלוקה), so the parcel waits there for collection.
 
 ## Numbers
 

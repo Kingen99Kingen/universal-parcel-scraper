@@ -48,6 +48,20 @@ describe('e-Cargo tracker', () => {
     ]);
   });
 
+  it('reads the partner\'s round, then the parcel at the distribution point where it is handed out, as waiting for collection', async () => {
+    const shipment = JSON.parse(asECargo('shipment-delivered.json'));
+    shipment.Milestones = shipment.Milestones.filter((milestone: { Code: string }) => !['25', '26'].includes(milestone.Code));
+    shipment.Milestones.unshift({ ...shipment.Milestones[0], Id: 180, Code: '21', Name: 'Arrived at Distribution Point',
+      LocalName: 'המשלוח הגיע לנקודת החלוקה', Weight: 180, Date: '2030-03-06T13:44:00' });
+    shipment.Events.unshift({ ...shipment.Events[0], LocalName: 'Package at delivery point', EventDatetime: '2030-03-06T13:44:00', EventTypeId: '1-299276' },
+      { ...shipment.Events[0], LocalName: 'Out for delivery', EventDatetime: '2030-03-06T07:23:00', EventTypeId: '1-75121' },
+      { ...shipment.Events[0], LocalName: 'At distributor warehouse', EventDatetime: '2030-03-05T17:14:00', EventTypeId: '1-75399' });
+    const result = await carrier(replying(asECargo('search.json'), JSON.stringify(shipment))).track({ number: NUMBER });
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
+    expect(result.events!.slice(0, 4).map((event) => [event.description, event.stage])).toEqual([['Arrived at Distribution Point', 'ready_for_pickup'],
+      ['Package at delivery point', 'ready_for_pickup'], ['Out for delivery', 'out_for_delivery'], ['At distributor warehouse', 'in_transit']]);
+  });
+
   it('reads an empty search as not found, a CAPTCHA as a challenge and another shipment as indeterminate', async () => {
     const track = (fetcher: typeof fetch) => carrier(fetcher).track({ number: NUMBER });
     await expect(track(replying(EMPTY))).rejects.toMatchObject({ kind: 'not_found' });
