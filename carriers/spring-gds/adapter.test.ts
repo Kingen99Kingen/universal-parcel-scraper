@@ -933,7 +933,8 @@ describe('PostNL domestic tracker', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'RCS notice' });
     expect(result.events?.map((event) => [event.provider_code, event.stage]))
       .toEqual([['K50', undefined], ['K33', undefined], ['B01', 'in_transit'], ['J42', 'in_transit'], ['B01', 'accepted']]);
-    for (const [providerCode, description] of [['K50', 'RCS notice'], ['K33', 'empty'], ['Y07', 'Sorry, delivery time has been updated'], ['A04', 'PIOS notice']] as const) {
+    for (const [providerCode, description] of [['K50', 'RCS notice'], ['K33', 'empty'], ['Y07', 'Sorry, delivery time has been updated'], ['A04', 'PIOS notice'],
+      ['A18', 'Initial calculation of ETA']] as const) {
       expect(statusMapAnswer({ carrier: 'spring-gds', providerCode, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     }

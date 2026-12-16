@@ -279,6 +279,15 @@
       "note": "A label of PostNL's domestic tracker, with observation code A04, in the second of PostNL's receipt of the parcel, after the pre-advice and before the sorting: a notice that names no step, so it keeps the stage of the scan before it."
     },
     {
+      "code": "A18",
+      "wording": "Initial calculation of ETA",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A label of PostNL's domestic tracker, seconds after the sorting: its first estimate of the delivery time, a forecast, not a scan, so it keeps the stage of the scan before it."
+    },
+    {
       "code": "A27",
       "wording": "Notifications: reminder 5 hours in parcel locker",
       "language": "en",
