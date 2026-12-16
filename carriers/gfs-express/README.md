@@ -45,6 +45,9 @@ the departure and arrival among them too, dated when it wrote them and without t
 estimate: they are not scans, and the history leaves them out, in ParcelsApp's relay of GFS's rows
 as well.
 
+Dealfy's tracker runs on the same gateway, and [Dealfy's adapter](../dealfy/README.md) asks this
+host for its numbers.
+
 ## Numbers
 
 No public page shows a GFS Express number. A parcel GFS's own tracker holds, and universal

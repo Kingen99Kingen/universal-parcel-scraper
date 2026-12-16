@@ -21,20 +21,30 @@ export function gfsQuery(number: string, at: number): URLSearchParams {
   return new URLSearchParams({ data, gw_ver: '1', ct, plat: 'h5', appname: 'gfs', sign });
 }
 
+/** The carrier a tracker on GFS's host of the gateway answers for, and that carrier's name in its errors. */
+export interface GfsTenant {
+  carrier: string;
+  provider: string;
+}
+
+const GFS: GfsTenant = { carrier: 'gfs-express', provider: PROVIDER };
+
 export class GfsExpressTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; now?: () => number } = {}) {}
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; now?: () => number } = {},
+    private readonly tenant: GfsTenant = GFS) {}
 
   async fetch(raw: string, context: TrackingContext = {}) {
-    const number = normalizeGfsNumber(raw);
-    return runSteps({ carrier: 'gfs-express', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    const { carrier, provider } = this.tenant;
+    const number = normalizeGfsNumber(raw, provider);
+    return runSteps({ carrier, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
       const { bytes } = await fetchBounded(`${GATEWAY}/${API}/${VERSION}?${gfsQuery(number, (this.options.now ?? Date.now)())}`, {
         signal, headers: { Accept: 'application/json, text/plain, */*', Origin: SITE, Referer: `${SITE}/`, 'User-Agent': userAgentOf(this.options.userAgent) },
-      }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(remainingMs)), maxBytes: 1_000_000, fetcher: this.options.fetcher });
+      }, { provider, timeoutMs: Math.max(1, Math.floor(remainingMs)), maxBytes: 1_000_000, fetcher: this.options.fetcher });
       let payload: unknown;
-      try { payload = parseJsonBytes(bytes, PROVIDER); }
-      catch (cause) { throw new SchemaError(PROVIDER, 'GFS Express returned invalid tracking JSON', { cause }); }
-      return parseGfs(payload, number);
+      try { payload = parseJsonBytes(bytes, provider); }
+      catch (cause) { throw new SchemaError(provider, `${provider} returned invalid tracking JSON`, { cause }); }
+      return parseGfs(payload, number, provider);
     } }]);
   }
 }

@@ -996,6 +996,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"de-well":{"trackingSearchUrl":"https://dewell.com/track-order-form"}',
   '"deadline-couriers":{"trackingSearchUrl":"https://deadline.couriernavigator-secure.com/tracking","helpUrl":"https://www.deadline.co.uk/contact-us/"}',
   '"dealersend":{"trackingSearchUrl":"https://dealer-send.com/en-US/track-my-shipment","helpUrl":"https://dealer-send.com/en-US/contact"}',
+  '"dealfy":{"trackingSearchUrl":"https://track.dealfy.com/"}',
   '"dedicated-delivery-professionals":{"trackingSearchUrl":"https://my.ddpddl.com/cgi-bin/wbprotrk","helpUrl":"https://ddpddl.com/"}',
   '"dedicated-logistic-solutions":{"trackingSearchUrl":"https://dlsokc.e-courier.com/dlsokc/home/Wizard_tracking.asp"}',
   '"defix":{"trackingSearchUrl":"https://defix.mn/en/tracking","helpUrl":"https://defix.mn/en/contact"}',

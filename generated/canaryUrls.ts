@@ -930,6 +930,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"de-well":"https://dewell.com/"',
   '"deadline-couriers":"https://www.deadline.co.uk/"',
   '"dealersend":"https://dealer-send.com/en-US/track-my-shipment"',
+  '"dealfy":"https://www.fordeal.com/track/dealfy.html"',
   '"dedicated-delivery-professionals":"https://ddpddl.com/"',
   '"dedicated-logistic-solutions":"https://dlsokc.e-courier.com/dlsokc/home/Wizard_tracking.asp"',
   '"defix":"https://defix.mn/en"',

@@ -36817,6 +36817,53 @@
       }
     ]
   },
+  "dealfy": {
+    "displayName": "Dealfy",
+    "color": "#103792",
+    "aliases": [
+      "Dealfly"
+    ],
+    "countries": [
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "BH",
+      "OM",
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Riyadh",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dealfy"
+    },
+    "canaryUrl": "https://www.fordeal.com/track/dealfy.html",
+    "trackingUrlTemplate": "https://track.dealfy.com/#/track-order?trackingStr={trackingNumber}",
+    "trackingSearchUrl": "https://track.dealfy.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "track.dealfy.com"
+        ],
+        "pathPattern": "^/?$",
+        "fragment": "^/track-order\\?trackingStr=([A-Za-z0-9-]+)$"
+      },
+      {
+        "domains": [
+          "www.fordeal.com"
+        ],
+        "pathPattern": "^/track/dealfy\\.html$",
+        "fragment": "^/track-order\\?trackingStr=([A-Za-z0-9-]+)$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^DLY\\d{13}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "decnlh": {
     "displayName": "DECNLH",
     "color": "#333333",

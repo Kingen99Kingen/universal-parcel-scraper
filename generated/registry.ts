@@ -631,6 +631,7 @@ import { adapter as dduExpress } from '../carriers/ddu-express/adapter.js';
 import { adapter as deSousaLogistics } from '../carriers/de-sousa-logistics/adapter.js';
 import { adapter as deadlineCouriers } from '../carriers/deadline-couriers/adapter.js';
 import { adapter as dealersend } from '../carriers/dealersend/adapter.js';
+import { adapter as dealfy } from '../carriers/dealfy/adapter.js';
 import { adapter as dedicatedDeliveryProfessionals } from '../carriers/dedicated-delivery-professionals/adapter.js';
 import { adapter as dedicatedLogisticSolutions } from '../carriers/dedicated-logistic-solutions/adapter.js';
 import { adapter as dekunLogistics } from '../carriers/dekun-logistics/adapter.js';
@@ -3932,6 +3933,7 @@ export const REGISTRY: RegistryDefinition = {
     "de-sousa-logistics": deSousaLogistics,
     "deadline-couriers": deadlineCouriers,
     "dealersend": dealersend,
+    "dealfy": dealfy,
     "dedicated-delivery-professionals": dedicatedDeliveryProfessionals,
     "dedicated-logistic-solutions": dedicatedLogisticSolutions,
     "dekun-logistics": dekunLogistics,
@@ -7686,6 +7688,7 @@ export const REGISTRY: RegistryDefinition = {
     "de-well": "universal",
     "deadline-couriers": "deadline-couriers",
     "dealersend": "dealersend",
+    "dealfy": "dealfy",
     "decnlh": "universal",
     "dedicated-delivery-professionals": "dedicated-delivery-professionals",
     "dedicated-logistic-solutions": "dedicated-logistic-solutions",

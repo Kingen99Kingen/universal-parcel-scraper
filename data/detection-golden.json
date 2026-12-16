@@ -102127,6 +102127,22 @@
     "candidates": []
   },
   {
+    "input": "DLY0000000000017",
+    "carrier": "dealfy",
+    "confidence": "high",
+    "candidates": [
+      "dealfy"
+    ]
+  },
+  {
+    "input": "DLY2611301037798",
+    "carrier": "dealfy",
+    "confidence": "high",
+    "candidates": [
+      "dealfy"
+    ]
+  },
+  {
     "input": "DNK914817619",
     "carrier": "unknown",
     "confidence": "low",

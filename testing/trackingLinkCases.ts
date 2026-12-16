@@ -2207,6 +2207,11 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'gfs-express', number: 'CGD58302719464',
     route: /^https:\/\/track\.gfsxpress\.com\/#\/track-order\?trackingStr=CGD58302719464$/,
     marker: /Trace query not available|Copy tracking data/ },
+  // Dealfy's copy of the same tracker fills its field from the hash route and shows No Data until its Turnstile check
+  // lets the lookup through.
+  { carrier: 'dealfy', number: 'DLY0000000000017',
+    route: /^https:\/\/track\.dealfy\.com\/#\/track-order\?trackingStr=DLY0000000000017$/,
+    marker: /No Data\.|CopyEx|UnFold/ },
   { carrier: 'imile', number: '0000000000013',
     route: /^https:\/\/www\.imile\.com\/[^/]+\/track\/?\?waybillNo=0000000000013$/,
     marker: /TRACK YOUR ORDER|TYPE YOUR ORDER NUMBER/i },

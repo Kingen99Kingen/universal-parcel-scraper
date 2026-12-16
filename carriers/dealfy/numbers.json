@@ -1,0 +1,36 @@
+{
+  "carrier": "dealfy",
+  "records": [
+    {
+      "number": "DLY2611301037798",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/plhery/peek-delivery-tracker/issues/102",
+        "access": "full_page",
+        "date": "2026-12-16"
+      },
+      "context": {
+        "service": "Dealfy",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dealfy",
+        "confidence": "high"
+      },
+      "note": "A reader's parcel from Hong Kong to the United Arab Emirates, posted in a request to support Dealfy. GFS Express's host of the group's gateway answers it with its scans, through a refused round."
+    },
+    {
+      "number": "DLY0000000000017",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "shapeConfirmed": "2026-12-16",
+      "expect": {
+        "carrier": "dealfy",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a Dealfy waybill: DLY and thirteen digits. The gateway answers it with its echo alone."
+    }
+  ]
+}
