@@ -191,6 +191,42 @@ describe('SHENGAO tracking adapter', () => {
     }
   });
 
+  it('reads China Post’s scans on the EMS line by China Post’s map, whatever office they name', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const rows: Array<[string, string]> = [
+      ['2026-03-09 10:00:00', '到达境外自提点'],
+      ['2026-03-08 10:00:00', '离开【示例国】处理中心'],
+      ['2026-03-07 10:00:00', '境外进口海关放行'],
+      ['2026-03-06 10:00:00', '境外进口海关留存待验(等待补充文件)'],
+      ['2026-03-05 10:00:00', '送交境外进口海关'],
+      ['2026-03-04 10:00:00', '飞机进港'],
+      ['2026-03-03 10:00:00', '【示例市国际互换局】已出口直封'],
+      ['2026-03-02 10:00:00', '送交出口海关'],
+      ['2026-03-01 10:00:00', '邮件离开【示例揽投部】，正在发往【示例市】'],
+      ['2026-02-28 10:00:00', '到达收货点'],
+    ];
+    record.trackDetails = rows.map(([date, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_content: content, track_kind: '', track_location: '' }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
+    const result = parseShengaoTrack(payload, NUMBER, READ_AT)!;
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
+    expect(result.events!.map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
+      ['ready_for_pickup', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['customs', 'carrier_map'],
+      ['customs', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['customs', 'carrier_map'],
+      ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'],
+    ]);
+    for (const description of ['邮件到达【示例市邮件处理中心】', '邮件已在【示例揽投部】完成分拣，准备发出', '邮件离开【示例市国际互换局】',
+      '邮件离开【示例市邮件处理中心】，正在发往下一站', '已交承运商运输', '航空公司接收', '航空公司启运', '到达寄达地', '到达寄达地处理中心',
+      '到达境外经转局', '出口海关/放行', 'Customs clearance completed.']) {
+      expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    for (const description of ['境外进口海关留存待验(因不明原因被边境机构/安全部门扣留)', 'The package is urrently undergoing customs clearance.']) {
+      expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'mapped', stage: 'customs' });
+    }
+  });
+
   it('maps every wording it lists, in Chinese and in the English it shows, and the app reads the map', () => {
     for (const entry of ENTRIES) {
       expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);

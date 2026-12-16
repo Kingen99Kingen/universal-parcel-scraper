@@ -1,6 +1,7 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { chinaPostDestinationStage, chinaPostRelayedStage } from '../china-post/status.js';
 import { imileLabelledStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -52,11 +53,14 @@ const scanKey = (wording: string): string => wording
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,
  * or the English the adapter shows for it, then iMile's sentence after iMile's step label, as the
- * tracker copies the last-mile partner's scans in Italy ("In Transit, Your order has arrived at 【…】").
- * A row's kind code decides nothing.
+ * tracker copies the last-mile partner's scans in Italy ("In Transit, Your order has arrived at 【…】"),
+ * then China Post's scans in Chinese, as China Post's map reads them, on the line that sends the parcel
+ * by EMS: its offices in 【】 ("邮件到达【…】"), the exchange office's dispatch, customs at both ends and the
+ * destination post's scans ("离开【…】处理中心", "到达境外自提点"). A row's kind code decides nothing.
  */
 export function shengaoStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.stage(scanKey(wording)) ?? imileLabelledStage(wording) ?? undefined;
+  return WORDINGS.stage(scanKey(wording)) ?? imileLabelledStage(wording) ?? chinaPostRelayedStage(wording)
+    ?? chinaPostDestinationStage(wording);
 }
 
 /** The English the adapter shows for a row the platform words only in Chinese, by its `normalizeStatusWording` wording. */
