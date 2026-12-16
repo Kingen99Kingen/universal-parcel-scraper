@@ -25,6 +25,10 @@ const FACILITY = /^(arrived at sort facility|departed facility in) [a-z][a-z .-]
 // item arrived at our USPS facility in … on … at …". The status before the arrow is listed alone.
 const USPS_SENTENCE = /^([^>]{1,80}?) -> your (?:item|package)\b.*$/;
 
+// GOFO's delivery in France, then its note of the PIN and the door number used and its contact line: "Delivered by
+// Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（…）". The note is listed as "…".
+const GOFO_DELIVERY = /^(delivered by [a-z][a-z ]{1,40}, pin: ).+$/;
+
 // The bilingual rows of the line through Hong Kong name the days of its plan, "2026-11-29" or "12-2":
 // "已到港，安排航司提货中，预计配载航班：12-2；Arrived HK，flight schedule:12-2".
 const PLAN_DAY = /(?<![\d-])(?:\d{4}-)?\d{1,2}-\d{1,2}(?![\d-])/g;
@@ -35,7 +39,8 @@ const listed = (key: string): boolean => WORDINGS.stage(key) !== undefined || WO
 export const fsqhKey = (wording: string): string => {
   const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2')
     .replace(FLIGHT, (_row, flight: string, halfWidth?: string) => (halfWidth ? `${flight}(…)` : `${flight}（…）`)).replace(FLIGHT_DAY, '$1 …')
-    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(PLANNED, '预计安排… 航班').replace(FACILITY, '$1 …').replace(USPS_SENTENCE, '$1');
+    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(PLANNED, '预计安排… 航班').replace(FACILITY, '$1 …').replace(USPS_SENTENCE, '$1')
+    .replace(GOFO_DELIVERY, '$1…');
   if (listed(key)) return key;
   const planned = key.replace(PLAN_DAY, '…');
   return planned !== key && listed(planned) ? planned : key;
