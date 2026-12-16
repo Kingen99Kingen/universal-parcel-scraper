@@ -346,6 +346,16 @@ describe('Shouwu International HTTP adapter', () => {
     expect(read).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Estimated time of take-off' });
   });
 
+  it("reads the flight's planned landing after its departure as a notice on the departure's stage", () => {
+    const read = parseShouwu(changed((rows, order) => {
+      order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';
+      rows.splice(0, rows.length, trace(1777540000, 'Estimated time of arrival of the flight May 1st'),
+        trace(1777450000, 'Actual departure date of the flight April 30th'), trace(1777370000, 'Export customs declaration completed'));
+    }), DELIVERED);
+    expect(read.events!.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'none'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map']]);
+  });
+
   it('reads the inspection at the border with Hong Kong as customs, and its release with the flight booked again as transit', () => {
     const read = parseShouwu(changed((rows, order) => {
       order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';
@@ -932,6 +942,14 @@ describe('Shouwu International status vocabulary', () => {
       expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(shouwuStage('预计航班')).toBeNull();
+    // The flight's departure and arrival read alike whatever the day and its ordinal, and its planned landing is a forecast.
+    for (const wording of ['Actual departure date of the flight January 3rd', 'Flight arrival January 4st', 'Flight arrival March 12th']) {
+      expect(shouwuStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(shouwuStage('Estimated time of arrival of the flight January 4st')).toBeNull();
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: 'Estimated time of arrival of the flight January 4st' }))
+      .toMatchObject({ kind: 'intentional_gap' });
     // A hub named by its code, a terminal by its number, and a letterbox delivery whatever note follows it; a line with
     // or without its closing full stop.
     for (const [wording, stage] of [['Arrived at AB CENTER', 'in_transit'], ['The package has arrived at terminal (T2).', 'in_transit'],

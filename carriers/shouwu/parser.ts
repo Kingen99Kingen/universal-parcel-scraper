@@ -8,7 +8,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
-import { isShouwuFlightBooked, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage } from './status.js';
+import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
 import { withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutUspsPlace, withoutZipCode } from './place.js';
 
@@ -229,10 +229,10 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   const moved = oldestFirst.findIndex((event) => event.stage && event.stage !== 'registered');
   const first = moved > 0 && oldestFirst.slice(0, moved).some((event) => event.stage === 'registered') ? oldestFirst[moved] : undefined;
   if (first?.description === FIRST_FACILITY && first.stage === 'in_transit') Object.assign(first, { stage: 'accepted', stage_source: 'carrier_map' });
-  // The flight booked is a forecast, a notice on the stage of the staged scan before it.
+  // The flight booked and its planned landing are forecasts, notices on the stage of the staged scan before them.
   let before: string | undefined;
   for (const event of oldestFirst) {
-    if (isShouwuFlightBooked(event.description!)) {
+    if (isShouwuFlightForecast(event.description!)) {
       if (before) Object.assign(event, { stage: before, stage_source: 'none' });
     } else if (event.stage) before = event.stage;
   }

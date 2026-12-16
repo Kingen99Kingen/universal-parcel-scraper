@@ -35,6 +35,19 @@ const FLIGHT_BOOKED = /^estimated time of take-off$|^scheduled flights$|^(?:二�
 /** Whether a scan is the flight booked for the parcel, a notice on the stage of the scan before it. */
 export const isShouwuFlightBooked = (wording: string): boolean => FLIGHT_BOOKED.test(normalizeStatusWording(wording));
 
+/**
+ * The flight's planned landing, written after its departure and naming the day with the ordinal Shouwu gives every
+ * day: "Estimated time of arrival of the flight December 14st". A forecast, not a movement, so it keeps the stage of
+ * the scan before it.
+ */
+const ARRIVAL_FORECAST = /^estimated time of arrival of the flight (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/;
+
+/** Whether a scan is a forecast for the parcel's flight, booked or landing, a notice on the stage of the scan before it. */
+export const isShouwuFlightForecast = (wording: string): boolean => {
+  const normalized = normalizeStatusWording(wording);
+  return FLIGHT_BOOKED.test(normalized) || ARRIVAL_FORECAST.test(normalized);
+};
+
 // DHL's note that the recipient booked a delivery day, naming the day: "The preferred day delivery on 01.02.2026 was
 // ordered by Recipient..". A wish, not a movement.
 const PREFERRED_DAY = /^the preferred day delivery on (?:\d{2}\.\d{2}\.\d{4}|…) was ordered by recipient\.{0,2}$/;
@@ -68,6 +81,10 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // The partner's hub in China named by a two-letter code ("Arrived at XX CENTER"), and a terminal abroad by its number.
   [/^arrived at [a-z]{2} center$/, 'in_transit'],
   [/^the package has arrived at terminal \(t\d{1,2}\)\.?$/, 'in_transit'],
+  // The flight's actual departure and its arrival, naming the day with the ordinal Shouwu gives every day ("Actual
+  // departure date of the flight December 13st", "Flight arrival December 14st").
+  [/^actual departure date of the flight (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/, 'in_transit'],
+  [/^flight arrival (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/, 'in_transit'],
   // The parcel at the airport a line names before its flight ("Arrived at … Airport").
   [/^arrived at [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
   // A last mile's delivery to the letterbox, followed by its delivery note and its contact details.
@@ -179,9 +196,9 @@ export function shouwuStatusLabel(code: string): string | undefined {
   return LABELS.get(code);
 }
 
-/** A scan's stage: the map, else the shared wording rules, else nothing; none for the flight booked. */
+/** A scan's stage: the map, else the shared wording rules, else nothing; none for the flight's forecasts. */
 export function shouwuStage(wording: string): ClassifiedWording | null {
-  if (isShouwuFlightBooked(wording)) return null;
+  if (isShouwuFlightForecast(wording)) return null;
   const mapped = mappedStage(normalizeStatusWording(wording));
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
@@ -190,7 +207,7 @@ export function shouwuStage(wording: string): ClassifiedWording | null {
 
 /** What the map says about a parcel's status, by its code, or about a scan, by its wording. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? CODES.get(code) : FLIGHT_BOOKED.test(wording) ? undefined : mappedStage(wording)),
+  stage: (code, wording) => (code ? CODES.get(code) : FLIGHT_BOOKED.test(wording) || ARRIVAL_FORECAST.test(wording) ? undefined : mappedStage(wording)),
   // The last mile's rows after its failed delivery, minutes apart, while its station keeps the parcel, in English or Spanish.
   gaps: [...['stationed shipment', 'stationed located', 'envío estacionado', 'estacionado ubicado'].map((wording) => ({ wording,
     note: "The last mile's station keeping the parcel after a failed delivery: it says neither that the parcel waits for the recipient to collect nor that another round follows, so it names no stage." })),
@@ -208,7 +225,9 @@ export const statusMap: CarrierStatusMap = {
     note: "A last mile's e-mail to the recipient: it moves nothing, so the parcel keeps the stage of the scan before it." }],
   gapNote: (_code, wording) => (FLIGHT_BOOKED.test(wording)
     ? 'The flight booked for the parcel, before it flies: a forecast, so the parcel keeps the stage of the scan before it.'
-    : PREFERRED_DAY.test(wording)
-      ? "DHL's note that the recipient booked a delivery day: a wish, not a movement, so the parcel keeps the stage of the scan before it."
-      : undefined),
+    : ARRIVAL_FORECAST.test(wording)
+      ? "The flight's planned landing, after it left: a forecast, so the parcel keeps the stage of the scan before it."
+      : PREFERRED_DAY.test(wording)
+        ? "DHL's note that the recipient booked a delivery day: a wish, not a movement, so the parcel keeps the stage of the scan before it."
+        : undefined),
 };
