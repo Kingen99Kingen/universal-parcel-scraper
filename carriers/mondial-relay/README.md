@@ -142,6 +142,10 @@ shipment → `SchemaError`.
   return has its own number, addressed to the merchant, and there it is the delivery. On a parcel
   whose own scans started a return ("retour à l'expéditeur") it is the parcel back with its
   sender, so it reads as returned.
+- The app's headline "Livré" is the delivery. It can show an hour before the delivery scan is
+  listed, and stays while some parcels get "Colis en route vers le point de livraison" scans days
+  after their delivery, so it outranks the newest scan. It does not say who received the parcel:
+  over a return the scans started it reads as returned, as the merchant's receipt does.
 - On a home delivery the website dates the "Colis en cours de livraison"
   milestone at the scan that sends the parcel "en route vers le point de
   livraison". That scan, and no other at that instant, reads out for delivery;

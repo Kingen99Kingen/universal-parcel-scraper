@@ -112,10 +112,17 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
 const REQUEST_RECEIPT = 'pris en charge de votre demande';
 export const isRequestReceipt = (description: string): boolean => comparableText(description).includes(REQUEST_RECEIPT);
 
+/**
+ * The app's headline for a delivered parcel, the one word "Livré". It can come an hour before the delivery scan is
+ * listed, and stays over the scans a parcel gets after its delivery. Matched whole: "n'a pas pu être livré" holds it.
+ */
+const DELIVERED_HEADLINE = 'livre';
+
 /** The status and stage a Mondial Relay label denotes. */
 export function classifyStatus(description: string): ClassifiedStatus {
   const value = comparableText(description);
   if (value.includes(REQUEST_RECEIPT)) return { status: 'unknown', stage: 'in_transit' };
+  if (value === DELIVERED_HEADLINE) return { status: 'delivered', stage: 'delivered' };
   for (const rule of MONDIAL_RELAY_WORDING) {
     if (rule.phrases.some((phrase) => value.includes(phrase))) return rule.classified;
   }
@@ -132,7 +139,8 @@ export const isMerchantDelivery = (description: string): boolean => comparableTe
 
 /**
  * The headline's status over the scans, newest first, on the website and in the app alike. The
- * merchant's receipt of a parcel whose scans started a return ends that return. The headline names
+ * merchant's receipt of a parcel whose scans started a return ends that return, and so does the
+ * app's "Livré", which does not say who received the parcel. The headline names
  * the leg to the agency from the drop-off on, before the courier collects the parcel at the relay
  * or locker, and can do so before the drop-off's scan is listed: over a newest scan that is the
  * drop-off or the label, that scan's stage stays, so the result is never a step ahead of every scan.
@@ -142,7 +150,8 @@ export const isMerchantDelivery = (description: string): boolean => comparableTe
  */
 export function headlineStatus(headline: string, scans: readonly ClassifiedStatus[]): ClassifiedStatus {
   const classified = classifyStatus(headline);
-  if (classified.stage === 'delivered' && isMerchantDelivery(headline) && scans.some((scan) => scan.stage === 'returned')) {
+  const unnamed = comparableText(headline) === DELIVERED_HEADLINE;
+  if (classified.stage === 'delivered' && (isMerchantDelivery(headline) || unnamed) && scans.some((scan) => scan.stage === 'returned')) {
     return { status: 'exception', stage: 'returned' };
   }
   const newest = scans[0];

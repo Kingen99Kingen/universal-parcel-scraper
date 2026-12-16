@@ -181,8 +181,8 @@ describe('Mondial Relay app service', () => {
   });
 
   it('reads the headline, then the history, then the reached milestone', () => {
-    expect(parseMondialRelayApp(detail(UID, 'Livré'), UID)).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Livré' });
-    const quiet = detail(UID, 'Livré');
+    expect(parseMondialRelayApp(detail(UID, 'Sample headline'), UID)).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Sample headline' });
+    const quiet = detail(UID, 'Sample headline');
     quiet[0]!.detail.steps = [{ number: 4, status: 'Étape quatre', date: '2026-01-02T15:00:00Z', events: [] }];
     expect(parseMondialRelayApp(quiet, UID)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', events: [], last_update: null });
     quiet[0]!.detail.steps = [];
@@ -237,6 +237,24 @@ describe('Mondial Relay app service', () => {
     const result = parseMondialRelayApp(back, UID);
     expect(result.events?.[0]?.stage).toBe('returned');
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
+  it("reads the app's Livré as delivered, before the delivery scan is listed and over the scans after it", () => {
+    const parcel = (events: Array<{ label: string; date: string }>, hint = 'Livré') => {
+      const shown = detail(UID, hint);
+      shown[0]!.detail.steps = [{ number: 3, status: "Colis sur l'agence de livraison", date: '2026-01-02T15:00:00Z', events }];
+      return parseMondialRelayApp(shown, UID);
+    };
+    const waiting = { label: 'Colis disponible au Point Relais', date: '2026-01-03T09:00:00Z' };
+    const collected = { label: 'Colis livré au destinataire', date: '2026-01-04T09:30:00Z' };
+    const after = { label: 'Colis en route vers le point de livraison', date: '2026-01-07T08:00:00Z' };
+    expect(parcel([waiting])).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Livré' });
+    expect(parcel([after, collected, waiting])).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-04T10:30:00+01:00' });
+    // Over a return the scans started, it is the parcel back with its sender.
+    expect(parcel([{ label: "Colis en retour à l'expéditeur", date: '2026-01-04T09:30:00Z' }, waiting]))
+      .toMatchObject({ status: 'exception', current_stage: 'returned' });
+    // Matched whole: a failed delivery is no delivery.
+    expect(parcel([waiting], "Votre colis n'a pas pu être livré")).toMatchObject({ current_stage: 'failed_attempt' });
   });
 
   it('dates a delivery at its delivery scan', () => {
