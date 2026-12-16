@@ -3264,6 +3264,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"shenlantian-express":{"trackingSearchUrl":"https://www.xf-lt56.com/WayTrack_Prop.aspx","helpUrl":"https://www.xf-lt56.com/About_prop.aspx?typeid=0&id=7097"}',
   '"shennanxing":{"trackingSearchUrl":"http://www.szsnx.com:8082/trackIndex.htm"}',
   '"shennuo":{"trackingSearchUrl":"https://nuo.kingtrans.cn/WebTrack"}',
+  '"shenshijie":{"trackingSearchUrl":"http://134.175.243.207:8082/trackIndex.htm","helpUrl":"http://www.shenjieshi56.cn/contact.html"}',
   '"shenzhen-airlines-cargo":{"helpUrl":"https://www.shenzhenair.com/szair_B2C/staticPage.action?htmlName=kfzx"}',
   '"shenzhen-shenghang":{"trackingSearchUrl":"https://shgj.ollogistic.com/tracking"}',
   '"shenzhen-xinsu":{"trackingSearchUrl":"https://xinsux.nextsls.com/tracking/app#/tracking"}',

@@ -2420,6 +2420,7 @@ import { adapter as shengyu } from '../carriers/shengyu/adapter.js';
 import { adapter as shengyue } from '../carriers/shengyue/adapter.js';
 import { adapter as shennanxing } from '../carriers/shennanxing/adapter.js';
 import { adapter as shennuo } from '../carriers/shennuo/adapter.js';
+import { adapter as shenshijie } from '../carriers/shenshijie/adapter.js';
 import { adapter as shenzhenShenghang } from '../carriers/shenzhen-shenghang/adapter.js';
 import { adapter as shenzhenXinsu } from '../carriers/shenzhen-xinsu/adapter.js';
 import { adapter as shenzhenYitong } from '../carriers/shenzhen-yitong/adapter.js';
@@ -5718,6 +5719,7 @@ export const REGISTRY: RegistryDefinition = {
     "shengyue": shengyue,
     "shennanxing": shennanxing,
     "shennuo": shennuo,
+    "shenshijie": shenshijie,
     "shenzhen-shenghang": shenzhenShenghang,
     "shenzhen-xinsu": shenzhenXinsu,
     "shenzhen-yitong": shenzhenYitong,
@@ -10652,7 +10654,7 @@ export const REGISTRY: RegistryDefinition = {
     "shenlantian-express": "universal",
     "shennanxing": "shennanxing",
     "shennuo": "shennuo",
-    "shenshijie": "universal",
+    "shenshijie": "shenshijie",
     "shenzhen-airlines-cargo": "universal",
     "shenzhen-beila": "universal",
     "shenzhen-redbox": "universal",
