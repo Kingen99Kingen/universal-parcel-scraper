@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/index.js';
@@ -778,6 +779,10 @@ describe('YunExpress captured response projection', () => {
       .toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
     // A British last mile's national hub, named in brackets.
     expect(yunExpressStatus('At national hub (Example Hub)')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    // The last mile's processing and its hub abroad, and Czech Post's intake after the hand-over: on the way.
+    for (const description of ['Processing at Designated Facility', 'Departed from overseas hub', '21 - Řádně podaná zásilka - do rozhodné doby']) {
+      expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 
   it('takes the status from the latest code when the newest wording is new, without staging it', () => {

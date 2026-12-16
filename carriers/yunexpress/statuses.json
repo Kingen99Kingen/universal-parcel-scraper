@@ -381,6 +381,30 @@
       "note": "Relayed from the last-mile carrier after Delivered to local carrier: its first hub, not the parcel's origin in China."
     },
     {
+      "wording": "Processing at Designated Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Relayed from the last-mile carrier hours after Delivered to local carrier: its facility processing the parcel, before its way to the destination facility."
+    },
+    {
+      "wording": "Departed from overseas hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Relayed from the last-mile carrier hours after Delivered to local carrier: its hub abroad sending the parcel on."
+    },
+    {
+      "wording": "21 - Řádně podaná zásilka - do rozhodné doby",
+      "stage": "in_transit",
+      "language": "cs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Relayed from Czech Post, its code 21 (properly posted before the cut-off), the day after Delivered to local carrier: its intake of a parcel YunExpress already carried, a hand-over, not the parcel's acceptance."
+    },
+    {
       "wording": "Departed Destination Hub",
       "stage": "in_transit",
       "language": "en",
