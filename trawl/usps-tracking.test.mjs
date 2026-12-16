@@ -223,7 +223,9 @@ test('a proxy\'s sessions open through it, read without naming it, rest on their
 });
 
 test('a proxy\'s exit rests after two sessions USPS refused, and prepares none five minutes after the last lookup', async t => {
-  assert.deepEqual(USPS_PROXY_EXIT, { readySessions: 1, trialsBeforeRest: 2, idleMs: 300_000 });
+  assert.deepEqual(USPS_PROXY_EXIT, {
+    readySessions: 1, busyReadySessions: 2, busyLookups: 5, busyWindowMs: 600_000, trialsBeforeRest: 2, idleMs: 300_000,
+  });
   const k = keeper(t, { options: { exits: true }, outcomes: { 'proxy1-1': ['r', 'r', 'r'], 'proxy1-2': ['r', 'r', 'r'] } });
   const refused = k.read({ proxy: PROXY });
   await k.advance(60_000);
@@ -241,6 +243,49 @@ test('a proxy\'s exit rests after two sessions USPS refused, and prepares none f
   // Without a lookup for five minutes, a session that ends is not replaced.
   await k.advance(USPS_SESSION_MAX_AGE_MS);
   assert.equal(k.sessions.created.length, 3);
+});
+
+test('a proxy\'s exit that reads lookups often keeps a second session, which reads at once a lookup the first turns away', async t => {
+  const outcomes = { 'proxy1-1': ['r', 'T', 'T', 'T', 'T', 'T', 'T', 'r'], 'proxy1-2': ['r', 'T'] };
+  const k = keeper(t, { options: { exits: true }, outcomes });
+  const first = k.read({ proxy: PROXY });
+  await k.advance(16_500);
+  assert.equal(first.value.session, 'usps-tracking-proxy1-1');
+  // Four lookups within ten minutes: one session.
+  for (let n = 0; n < 3; n++) {
+    const later = k.read({ proxy: PROXY });
+    await k.advance(60_000);
+    assert.equal(later.value.session, 'usps-tracking-proxy1-1');
+  }
+  assert.deepEqual(k.sessions.created, ['usps-tracking-proxy1-1']);
+  // The fifth is read at once, and a second session is prepared through the proxy meanwhile.
+  const fifth = k.read({ proxy: PROXY });
+  await k.advance(30_000);
+  assert.equal(fifth.value.session, 'usps-tracking-proxy1-1');
+  assert.deepEqual(k.sessions.created, ['usps-tracking-proxy1-1', 'usps-tracking-proxy1-2']);
+  assert.deepEqual(k.sessions.proxies, [PROXY, PROXY]);
+  assert.deepEqual(states(k.events), ['created', 'accepted', 'created', 'accepted']);
+  // A lookup the first session turns away comes back from the second, not as the redirect.
+  const turned = k.read({ proxy: PROXY });
+  await k.advance(4_500);
+  assert.equal(turned.value.session, 'usps-tracking-proxy1-2');
+  assert.deepEqual(k.reads.slice(-2).map(read => read.id), ['usps-tracking-proxy1-1', 'usps-tracking-proxy1-2']);
+  // Once lookups come rarely again, a session USPS turns away leaves one: none is prepared in its place.
+  await k.advance(11 * 60_000);
+  outcomes['proxy1-1'].push('r');
+  const rare = k.read({ proxy: PROXY });
+  await k.advance(4_500);
+  assert.equal(rare.value.session, 'usps-tracking-proxy1-2');
+  assert.equal(states(k.events).at(-1), 'refused');
+  await k.advance(30_000);
+  assert.deepEqual([...k.live], ['usps-tracking-proxy1-2']);
+  assert.equal(k.sessions.created.length, 2);
+});
+
+test('TRAWL\'s own address keeps its two sessions however often lookups come', () => {
+  const own = new UspsSessions();
+  assert.equal(own.readySessions, 2);
+  assert.equal(own.busyReadySessions, 2);
 });
 
 test('sessions are prepared in the background with spaced reads, and a lookup only reads one USPS let through', async t => {

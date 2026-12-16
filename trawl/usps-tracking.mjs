@@ -130,17 +130,31 @@ export class UspsSessions {
   #restUntil = 0;
   #rests = 0;
   #lastLookupAt = 0;
+  #lookups = [];
   #serial = 0;
   #changed = new Set();
   #template; #sessions; #scrape;
 
+  /**
+   * `busyReadySessions` sessions are kept instead of `readySessions` while at least `busyLookups` lookups came
+   * within `busyWindowMs`.
+   */
   constructor({ now = Date.now, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), report = reportSession,
     spacingMs = USPS_SESSION_SPACING_MS, trialReads = USPS_SESSION_TRIAL_READS, lostAfter = USPS_SESSION_LOST_AFTER,
-    maxAgeMs = USPS_SESSION_MAX_AGE_MS, readySessions = USPS_READY_SESSIONS, trialsBeforeRest = USPS_TRIALS_BEFORE_REST,
+    maxAgeMs = USPS_SESSION_MAX_AGE_MS, readySessions = USPS_READY_SESSIONS, busyReadySessions = readySessions,
+    busyLookups = Infinity, busyWindowMs = 0, trialsBeforeRest = USPS_TRIALS_BEFORE_REST,
     restMs = USPS_REST_MS, idleMs = USPS_IDLE_MS, waitMs = USPS_WAIT_FOR_SESSION_MS, minReadMs = MIN_READ_MS,
     proxy, prefix = '' } = {}) {
-    Object.assign(this, { now, sleep, report, spacingMs, trialReads, lostAfter, maxAgeMs, readySessions, trialsBeforeRest,
-      restMs, idleMs, waitMs, minReadMs, proxy, prefix });
+    Object.assign(this, { now, sleep, report, spacingMs, trialReads, lostAfter, maxAgeMs, readySessions, busyReadySessions,
+      busyLookups, busyWindowMs, trialsBeforeRest, restMs, idleMs, waitMs, minReadMs, proxy, prefix });
+  }
+
+  /** How many sessions to keep: more while lookups come often. */
+  #wanted() {
+    if (this.busyReadySessions <= this.readySessions) return this.readySessions;
+    const since = this.now() - this.busyWindowMs;
+    this.#lookups = this.#lookups.filter(at => at > since);
+    return this.#lookups.length >= this.busyLookups ? this.busyReadySessions : this.readySessions;
   }
 
   /** Whether a scrape request is an ordinary USPS tracking read the kept sessions serve, through their exit. */
@@ -176,7 +190,8 @@ export class UspsSessions {
   /** Opens sessions in the background until enough are ready, unless USPS just refused several or no lookup came. */
   #prepare() {
     if (!this.#template || this.now() < this.#restUntil || this.now() - this.#lastLookupAt >= this.idleMs) return;
-    while (this.#ready.length + this.#preparing < this.readySessions
+    const wanted = this.#wanted();
+    while (this.#ready.length + this.#preparing < wanted
       && this.#failedTrials + this.#preparing < this.trialsBeforeRest) {
       this.#preparing++;
       void this.#trial().catch(error => {
@@ -269,6 +284,7 @@ export class UspsSessions {
     const total = req.maxTimeout ?? 60_000;
     const left = () => total - (this.now() - started);
     this.#lastLookupAt = started;
+    if (this.busyReadySessions > this.readySessions) this.#lookups.push(started);
     this.#template = { ...req };
     this.#sessions = sessions;
     this.#scrape = scrape;
@@ -315,8 +331,15 @@ export class UspsSessions {
 export const USPS_PROXY_EXITS = 2;
 // A proxy is paid by the byte, and a tracking read through one costs about 2 MB, a redirected one about 0.6 MB,
 // whether or not images, fonts and styles load: USPS's scripts are most of it. So a proxy's exit keeps one
-// session, rests after two USPS refused, and prepares none once no lookup came for five minutes.
-export const USPS_PROXY_EXIT = { readySessions: 1, trialsBeforeRest: 2, idleMs: 5 * 60_000 };
+// session, rests after two USPS refused, and prepares none once no lookup came for five minutes. An exit that
+// reads lookups often, as the route a client reads through while TRAWL's own address is refused, keeps a second
+// one, as TRAWL's own address does: in USPS's long refusal spells it sends a kept session to its outage page
+// every few minutes, and with one session each of those lookups came back redirected while the next session
+// was prepared, where a second reads it again at once. A second session costs its trial reads, a small part of
+// such an exit's own reads.
+export const USPS_PROXY_EXIT = {
+  readySessions: 1, busyReadySessions: 2, busyLookups: 5, busyWindowMs: 10 * 60_000, trialsBeforeRest: 2, idleMs: 5 * 60_000,
+};
 
 /** TRAWL's USPS sessions by exit: its own address, and each proxy a read names. */
 export class UspsExits {

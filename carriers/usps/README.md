@@ -106,8 +106,8 @@ proxy is paused. It is never read again through the fallback proxy. A datacenter
 isolated redirects among loaded pages as the service's own does, so the datacenter proxy pauses for
 five minutes only after three in a row. The fallback proxy rests until the own route's pause ends once
 USPS sends one of its reads to the outage page or the service has no session there. The service keeps
-one session through each proxy and prepares the next within a minute once USPS turns it away, so the
-datacenter proxy with none ready rests for a minute. With no proxy left, lookups end as `self_paced`,
+one session through each proxy, two through one that reads lookups often, and prepares the next within
+a minute once USPS turns one away, so the datacenter proxy with none ready rests for a minute. With no proxy left, lookups end as `self_paced`,
 with the wait until the first route can read again.
 Each read's step record names its route, `default`, `datacenter` or `residential`, without the
 proxy's address.

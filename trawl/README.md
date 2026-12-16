@@ -248,7 +248,9 @@ a proxy has sessions of its own, `usps-tracking-proxy<n>-<n>`, prepared through 
 rested apart from those on TRAWL's own address. Up to two proxies get sessions; a read through any
 other uses the pool. Their `usps.session` warnings carry `route: "proxy"`, never the proxy's address.
 A proxy is paid by the byte, so its exit keeps one session, rests after two USPS refused, and
-prepares none once no lookup came for five minutes.
+prepares none once no lookup came for five minutes. An exit that read five lookups within ten minutes
+keeps a second, as TRAWL's own address does, so a lookup one session turns away is read again through
+the other.
 
 Each USPS session runs in a browser of its own: the pool's Camoufox binary launched through
 `playwright-core` without camoufox-js's generated fingerprint, which USPS's bot check refuses. The
