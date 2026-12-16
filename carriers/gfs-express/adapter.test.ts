@@ -86,6 +86,19 @@ describe('GFS Express tracking', () => {
     expect(statusMapAnswer({ carrier: 'gfs-express', description: 'Delivery Failed-No answer from customer' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
+  it("reads a refused round as a failed attempt, and the call centre's calls after it as notices that keep its stage", () => {
+    expect(statusMapAnswer({ carrier: 'gfs-express', description: 'Delivery Failed-Parcel refused by customer' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'gfs-express', description: 'Callcenter call - Start' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+    const payload = reply();
+    const tracks = payload.data[0].tracks as { description: string; timestamp: number }[];
+    const at = tracks[0]!.timestamp;
+    tracks.splice(0, 1, { description: 'Callcenter call - Start', timestamp: at + 86_400 },
+      { description: 'Delivery Failed-Parcel refused by customer', timestamp: at });
+    expect(parseGfs(payload, NUMBER)).toMatchObject({ current_stage: 'failed_attempt',
+      last_status_text: 'Delivery Failed-Parcel refused by customer', last_update: '2026-11-20T13:42:10Z' });
+  });
+
   it('reads a collection the courier could not make as the order GFS still waits on, not a delivery attempt', () => {
     for (const wording of ['Pickup failed - Customer not ready', 'Pickup failed - No answer']) {
       expect(statusMapAnswer({ carrier: 'gfs-express', description: wording }), wording).toEqual({ kind: 'mapped', stage: 'registered' });

@@ -30,6 +30,10 @@ GFS writes the import clearance in steps. "Customs Clearance Completed" and "Fin
 customs for GFS's warehouse. The map reads all four as transit, where the shared rules read the
 last two as customs steps. "Data Registed" is GFS's spelling.
 
+After a round that did not deliver, a refused one too, GFS's call centre calls the customer and
+lists each call as "Callcenter call - Start". The map leaves those rows without a stage, so the
+failed round stays the parcel's stage.
+
 ParcelsApp relays GFS's rows under GFS's name beside Cainiao's, at their instants under its UTC
 label, and this map reads them, as it does "Parcel received and inbound" and "Parcel sent" at
 GFS's warehouse at origin, which the shared rules leave unread.

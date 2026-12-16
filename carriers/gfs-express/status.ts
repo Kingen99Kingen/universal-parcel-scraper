@@ -28,9 +28,11 @@ export function gfsRelayedScan(label: string): { stage: Stage; wording: string }
   return stage && { stage, wording: label.trim() };
 }
 
+const CALL_NOTE = "GFS's call centre starting its calls to the customer after a round that did not deliver: a notice, not a movement, so the parcel keeps the stage it had.";
+
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => gfsStage(wording),
-  gaps: [],
+  gaps: [{ wording: normalizeStatusWording('Callcenter call - Start'), note: CALL_NOTE }],
   gapNote: (_code, wording) => (gfsEstimate(wording) ? ESTIMATE_NOTE : undefined),
   wholeWording: true,
 };
