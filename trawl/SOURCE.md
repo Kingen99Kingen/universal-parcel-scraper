@@ -1,9 +1,9 @@
 # TRAWL source
 
-The Dockerfile extends germondai/trawl at tag `v2.0.1`, commit
-`c84dbba907742f0561d3629b0e1f883f6ed9e73b`, with the image digest pinned in [Dockerfile](Dockerfile).
-[Upstream source](https://github.com/germondai/trawl/tree/c84dbba907742f0561d3629b0e1f883f6ed9e73b)
-and [source archive](https://github.com/germondai/trawl/archive/c84dbba907742f0561d3629b0e1f883f6ed9e73b.tar.gz).
+The Dockerfile extends germondai/trawl at tag `v1.12.0`, commit
+`99f90c9a14d9730658f4c51f14ce7503c4c18523`, with the image digest pinned in [Dockerfile](Dockerfile).
+[Upstream source](https://github.com/germondai/trawl/tree/99f90c9a14d9730658f4c51f14ce7503c4c18523)
+and [source archive](https://github.com/germondai/trawl/archive/99f90c9a14d9730658f4c51f14ce7503c4c18523.tar.gz).
 
 The patches, installation script and build instructions live in this folder and are distributed
 under [AGPL-3.0](LICENSE). Release builds attach the matching upstream and patch source archives.

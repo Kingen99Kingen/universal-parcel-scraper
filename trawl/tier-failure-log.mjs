@@ -22,20 +22,15 @@ export function tierFailure(attempt, errorName, url) {
   };
 }
 
-// A refused proxy returns first; every other error the tier caught keeps its name.
-const authBrowser = '    if (proxyUrl && refusalTracker?.proxyAuthRejected) return proxyAuthenticationFailure(tier, start)\n';
-const authTier2 = '    // Whatever threw, a repeated challenge means the proxy refused the credentials (Firefox\n'
-  + '    // reports a refused retry as NS_ERROR_PROXY_CONNECTION_REFUSED).\n'
-  + '    if (proxyUrl && (await refusalTracker?.proxyRefused(undefined))) return proxyAuthenticationFailure(2, start)\n';
-const caught = auth => '  } catch (err) {\n' + auth + '    return {\n';
-const named = auth => caught(auth) + '      errorName: err instanceof Error ? err.name : undefined,\n';
+const caught = '  } catch (err) {\n    return {\n';
+const named = caught + '      errorName: err instanceof Error ? err.name : undefined,\n';
 const hard = '    if (isHardNetworkFailure(gotoErr)) {\n      return {\n';
 const attempt = '            attempts.push(attempt)\n            deps.onTierAttempt?.(attempt';
 const traced = '    onTierAttempt: (attempt: TierResult';
 // The name travels beside the public attempt, never inside it.
 const PATCHES = {
-  browser: [[caught(authBrowser), named(authBrowser)], [hard, hard + '        errorName: gotoErr.name,\n']],
-  tier2: [[caught(authTier2), named(authTier2)]],
+  browser: [[caught, named], [hard, hard + '        errorName: gotoErr.name,\n']],
+  tier2: [[caught, named]],
   orchestrator: [['    deps.onTierAttempt?.(publicResult', '$&, r.errorName'],
     ['          onTierAttempt: (attempt) => {\n' + attempt, '          onTierAttempt: (attempt, errorName) => {\n' + attempt + ', errorName']],
   requestLogging: [[traced + ') => {\n      originalAttempt?.(attempt)\n', traced + ', errorName?: string) => {\n'

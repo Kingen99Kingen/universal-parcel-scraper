@@ -26,7 +26,6 @@ const upstream = {
     const html = await page.content()
     return { tier, status: "success", durationMs: Date.now() - start, html }
   } catch (err) {
-    if (proxyUrl && refusalTracker?.proxyAuthRejected) return proxyAuthenticationFailure(tier, start)
     return {
       tier,
       status: "error",
@@ -43,9 +42,6 @@ const upstream = {
     const html = await page.content()
     return { tier: 2, status: "success", durationMs: Date.now() - start, html }
   } catch (err) {
-    // Whatever threw, a repeated challenge means the proxy refused the credentials (Firefox
-    // reports a refused retry as NS_ERROR_PROXY_CONNECTION_REFUSED).
-    if (proxyUrl && (await refusalTracker?.proxyRefused(undefined))) return proxyAuthenticationFailure(2, start)
     return {
       tier: 2,
       status: "error",
@@ -173,9 +169,6 @@ function log(level, scope, fields) {
 }
 const requestId = () => "abc123"
 class PoolExhaustedError extends Error {}
-const proxyUrl = undefined
-const refusalTracker = undefined
-const proxyAuthenticationFailure = (tier, start) => ({ tier, status: "error", durationMs: Date.now() - start, reason: "proxy-authentication-failed" })
 const isHardNetworkFailure = (err) => err instanceof Error && /ERR_NAME_NOT_RESOLVED|NS_ERROR_UNKNOWN_HOST/.test(err.message)
 `;
 
