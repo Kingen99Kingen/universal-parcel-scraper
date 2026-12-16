@@ -25,7 +25,7 @@
   },
   "capabilities": [],
   "portal": {
-    "canaryUrl": "https://parcelsapp.com/en",
+    "noOfficialPage": "down",
     "shows": [],
     "scraped": [],
     "discarded": [],

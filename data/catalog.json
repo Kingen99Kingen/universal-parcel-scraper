@@ -77814,7 +77814,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://parcelsapp.com/en",
+    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": [
       {

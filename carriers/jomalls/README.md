@@ -14,8 +14,8 @@ carrier prints the code, so the rule is high confidence.
 
 ## Why there is no adapter
 
-Its site, jomalls360.com, shows only its host's expired-site page, and no other tracker of its own
-is known.
+Its site, jomalls360.com, no longer answers, and no other tracker of its own is known, so the
+catalog marks it as having no official page and the weekly canary skips it.
 
 ## Testing
 
