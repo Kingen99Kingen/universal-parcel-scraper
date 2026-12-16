@@ -18,7 +18,7 @@
   "brand": {
     "color": "#1076ff"
   },
-  "selectable": true,
+  "selectable": false,
   "timezone": "Asia/Ho_Chi_Minh",
   "tracking": {
     "mode": "automatic",

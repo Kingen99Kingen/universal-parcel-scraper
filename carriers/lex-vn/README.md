@@ -14,7 +14,8 @@ tracker no longer finds them.
 
 ## Why there is no adapter
 
-LEX Vietnam has stopped delivering: Flex Speed ended its last-mile service. Its tracking page still posts the numbers to an open JSON endpoint,
+LEX Vietnam has stopped delivering: Flex Speed ended its last-mile service, so the carrier is not
+selectable and the carrier picker no longer offers it. Its tracking page still posts the numbers to an open JSON endpoint,
 `POST logistics.lazada.vn/api/search_packages` with a `trackingNumbers` list, the request LEX Indonesia's and
 LEX Malaysia's adapters send ([lex.ts](../lex-id/lex.ts)), but it answers every number, public or made up, with
 an empty list.

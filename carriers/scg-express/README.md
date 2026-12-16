@@ -20,7 +20,8 @@ months of history.
 
 SCG has closed SCG Express: it first stopped delivering to consumers and running parcel points,
 then ended the business. Its app is gone from both app stores, and its site is no longer
-maintained.
+maintained. The carrier is not selectable, so the carrier picker no longer offers it; recognition
+still files its parcels here.
 
 The tracker still answers. The app looked a parcel number up without an account through
 `POST https://www.scgexpress.co.th/c2-client/?api=v2&module=gethistoricalstatus2` with the JSON

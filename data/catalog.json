@@ -85172,7 +85172,7 @@
     "countries": [
       "VN"
     ],
-    "selectable": true,
+    "selectable": false,
     "timezone": "Asia/Ho_Chi_Minh",
     "tracking": {
       "mode": "automatic",
@@ -118627,7 +118627,7 @@
     "countries": [
       "TH"
     ],
-    "selectable": true,
+    "selectable": false,
     "timezone": "Asia/Bangkok",
     "tracking": {
       "mode": "automatic",

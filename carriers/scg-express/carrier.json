@@ -15,7 +15,7 @@
   "brand": {
     "color": "#ed1c24"
   },
-  "selectable": true,
+  "selectable": false,
   "timezone": "Asia/Bangkok",
   "tracking": {
     "mode": "automatic",
