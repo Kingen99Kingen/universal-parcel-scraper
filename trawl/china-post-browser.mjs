@@ -158,7 +158,8 @@ export async function runChinaPostBrowser({ url, handle, tier, maxTimeout, captu
         // Its firewall can return executable HTML with 412, then navigate to the form.
         // A form that does not appear ends the lookup: reloading the page rarely
         // brought it back and cost up to half a minute of the budget.
-        await input.fill(number, { timeout: remaining(15000) });
+        // Camoufox 159 fills a field by pasting into it, and this form drops a pasted value.
+        await input.pressSequentially(number, { timeout: remaining(15000) });
         if (await input.inputValue({ timeout: remaining(3000) }) !== number) throw new Error('China Post input changed');
         // Blurring commits the typed value to the form's list of waybills.
         await input.evaluate(element => element.blur(), undefined, { timeout: remaining(3000) });

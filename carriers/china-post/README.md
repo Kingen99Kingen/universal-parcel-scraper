@@ -42,8 +42,9 @@ preview can show a later processing scan above a delivered scan, so its first
 row alone does not establish the parcel's stage.
 
 When the app is gated or unreachable, TRAWL submits one number through the blank web
-form and solves its ordered-character challenge offline. The helper binds both
-the check and tracking requests to the whole number, then checks every returned
+form and solves its ordered-character challenge offline. It types the number:
+the form drops a pasted value, and Camoufox fills a field by pasting. The helper
+binds both the check and tracking requests to the whole number, then checks every returned
 scan's number. It retains only state labels, scan codes and local clocks. The
 web preview always sets `history_truncated`; phone and account dialogs are not
 completed. A form that fails to initialise ends the lookup; reloading the page

@@ -21,7 +21,7 @@ function fixture() {
     goto: async () => { state.navigated++; return { status: () => 200 }; },
     url: () => 'https://www.ems.com.cn/queryList',
     reload: async () => { state.reloads++; return { status: () => 200 }; },
-    locator: () => ({ fill: async n => { submitted = n; }, inputValue: async () => submitted,
+    locator: () => ({ pressSequentially: async n => { submitted = n; }, inputValue: async () => submitted,
       waitFor: async () => {}, evaluate: async () => {} }),
     waitForResponse: async () => ({ status: () => 200, body: async () => Buffer.from(JSON.stringify({ data: {
       backgroundImageWidth: 100, backgroundImageHeight: 100,
@@ -270,7 +270,7 @@ test('a missing form ends the lookup without reloading the page or searching', a
   t.mock.method(console, 'warn', text => { logs.push(JSON.parse(text)); });
   const f = fixture();
   let searches = 0;
-  f.page.locator = () => ({ fill: async () => { throw new Error('PRIVATE selector'); } });
+  f.page.locator = () => ({ pressSequentially: async () => { throw new Error('PRIVATE selector'); } });
   f.page.getByRole = () => ({ evaluate: async () => { searches++; } });
   const result = await runChinaPostBrowser({ ...f.options, maxTimeout: 30000 });
   assert.equal(f.state.navigated, 1);
@@ -297,7 +297,7 @@ test('preserves a known firewall challenge after its final page becomes HTTP 200
       request: () => ({ isNavigationRequest: () => true }), frame: () => frame });
     return { status: () => 200 };
   };
-  f.page.locator = () => ({ fill: async () => { throw new Error('PRIVATE'); } });
+  f.page.locator = () => ({ pressSequentially: async () => { throw new Error('PRIVATE'); } });
   const result = await runChinaPostBrowser({ ...f.options, maxTimeout: 30000 });
   assert.equal(f.state.reloads, 0);
   assert.equal(result.status, 'success');
