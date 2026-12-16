@@ -558,6 +558,19 @@ function sdhTownZone(location: string): string | null {
   return US_TOWN.test(location.trim()) ? uspsScanZone(location.trim()) : null;
 }
 
+/**
+ * 17TRACK's carrier 191621, Rongding (RUNDING), relays USPS's scans placed with the country after them ("EXAMPLE CITY CA
+ * DISTRIBUTION CENTER,US", "EXAMPLE CITY,IL,00000,US") at USPS's wall clock, and labels them with the line's +08:00: an
+ * arrival at a Denver facility came fifteen hours before USPS's own row of it. Such a row is read as USPS's own copy is,
+ * on its state's clock or the clock of the town the gazetteer finds. The line's own rows, placed "US" alone, keep
+ * 17TRACK's reading, as Rongding's adapter keeps their +08:00.
+ */
+const RONGDING = 191621;
+function rongdingUspsZone(location: string): string | null {
+  const place = /^(.*\S),\s*US$/.exec(location.trim())?.[1] ?? '';
+  return place ? uspsScanZone(place) ?? uspsPlaceZone(place, 'US') ?? null : null;
+}
+
 /** The recipient's or the sender's country, the only field of the address read. */
 function recipientCountry(shipment: Record<string, unknown>, address = 'recipient_address'): string | null {
   const country = isRecord(shipment.shipping_info) && isRecord(shipment.shipping_info[address])
@@ -1115,6 +1128,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const aramex = reported.key === ARAMEX;
     const dhlPaket = reported.key === DHL_PAKET;
     const sdh = reported.key === SDH_EXPRESS;
+    const rongding = reported.key === RONGDING;
     const correos = reported.key === CORREOS_SPAIN;
     const mexico = reported.key === MEXICO_POST;
     // An item on its way to Colombia, as Correos de México's adapter tells 4-72's offices by their codes.
@@ -1159,9 +1173,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const office = letter && isRecord(raw.time_raw) && typeof raw.time_raw.timezone === 'string' ? locationCountry(raw.location) : null;
       const posted = office && !LA_POSTE_COUNTRIES.has(office) && typeof raw.time_iso === 'string' && explicitOffsetTime(raw.time_iso)
         ? partnerWall(raw.time_iso, IMPORT, false) : null;
-      // A USPS facility's clock in its state's zone, where its place names one.
+      // A USPS facility's clock in its state's zone, where its place names one, on USPS's leg or on Rongding's copy of it.
       const uspsCountry = usps ? locationCountry(raw.location) : null;
-      const facility = usps && (!uspsCountry || uspsCountry === 'US') ? uspsScanZone(text(raw.location)) : null;
+      const facility = usps && (!uspsCountry || uspsCountry === 'US') ? uspsScanZone(text(raw.location))
+        : rongding ? rongdingUspsZone(text(raw.location)) : null;
       // A USPS row on the clock of the town the gazetteer finds, abroad that country's, or its wall clock alone where the country keeps several.
       const located = usps && !facility ? uspsPlaceZone(text(raw.location), uspsBound) : undefined;
       // Correos's copy of the origin post's scan on an item from abroad: that post's zone, or null for its wall clock.

@@ -1253,6 +1253,20 @@ describe('17TRACK result parsing', () => {
     expect(clocks(reply({ key: 100999, name: 'Example', country: 'CN' }, [
       row('+08:00', '2026-11-21', '15:40:00', 'Shipping Label Created', 'Example City, NJ 7001', 'InfoReceived'),
     ]))?.[0]?.[0]).toBe('2026-11-21T07:40:00.000Z');
+
+    // Rongding relays USPS's scans at USPS's wall clocks, placed with the country after them, under the line's +08:00.
+    expect(clocks(reply({ key: 191621, name: 'RUNDING', country: 'CN' }, [
+      row('+08:00', '2026-11-24', '17:12:23', 'Arrived at USPS Facility', 'DENVER CO DISTRIBUTION CENTER,US', 'InTransit_TransportArrived'),
+      row('+08:00', '2026-11-23', '14:59:04', 'Arrived at USPS Facility', 'CHICAGO IL LOGISTICS CENTER,US', 'InTransit_TransportArrived'),
+      row('+08:00', '2026-11-23', '13:44:04', 'Accepted at USPS Facility', 'EXAMPLE CITY,IL,00000,US'),
+      // The line's own rows at the gateway, placed by the country alone, keep 17TRACK's reading.
+      row('+08:00', '2026-11-18', '21:06:44', 'Flight arrived', 'US'),
+    ]))).toEqual([
+      ['2026-11-25T00:12:23.000Z', 'America/Denver', 'place'],
+      ['2026-11-23T20:59:04.000Z', 'America/Chicago', 'place'],
+      ['2026-11-23T19:44:04.000Z', 'America/Chicago', 'place'],
+      ['2026-11-18T13:06:44.000Z', undefined, undefined],
+    ]);
   });
 
   it("reads DHL Paket's rows abroad on their country's clock, as DHL's adapter does, where DHL puts Germany's offset on them", () => {

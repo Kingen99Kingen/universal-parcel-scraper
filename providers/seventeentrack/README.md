@@ -242,6 +242,11 @@ carrier.
   its town ("Example City, NJ 7001") on that town's clock: so read, SpeedX's label came thirteen
   hours before SpeedX's own. A row placed at an American town with its state is read on the
   state's clock.
+- Rongding's leg (carrier key 191621, RUNDING) relays USPS's scans, placed with the country
+  after them (`EXAMPLE CITY CA DISTRIBUTION CENTER,US`), at USPS's wall clocks under the line's
+  `+08:00`: so read, an arrival at a Denver facility came fifteen hours before USPS's own row. Such
+  a row is read as USPS's leg is, on its state's clock or that of the town the gazetteer finds.
+  The line's own rows, placed `US` alone, keep 17TRACK's reading.
 - Asendia USA (carrier key 100016) relays A1's tracking, which dates every scan in UTC,
   partners' scans too, and 17TRACK labels those digits with US Eastern time. A Swiss Post
   scan at 18:20 `+02:00` is A1's 16:20, which 17TRACK showed as 16:20 `-04:00` (checked
