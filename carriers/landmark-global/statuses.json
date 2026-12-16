@@ -394,6 +394,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "The same warehouse done packing the order, ready to ship it, before Landmark's processing."
+    },
+    {
+      "wording": "Package has been picked up by the service provider.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The delivering partner collecting the parcel after Landmark grouped it at its facility: a hand-over on the way, not the acceptance the shared rules read."
+    },
+    {
+      "wording": "Package is in transit and has been received at a carrier location.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The delivering partner's facility receiving the parcel, at the minute of its collection from Landmark."
+    },
+    {
+      "wording": "Arrived at branch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The delivering partner's branch receiving the parcel after the national hub, before its round."
     }
   ]
 }

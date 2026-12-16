@@ -68,6 +68,12 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // A national hub receiving the parcel days after Landmark's crossdock: a hand-over on the way, which the shared rules
     // read as an acceptance.
     'Received at national hub',
+    // The partner's branch receiving the parcel after that hub, before its round.
+    'Arrived at branch',
+    // The delivering partner collecting the parcel after Landmark grouped it, and its facility receiving it at the same
+    // minute: a hand-over on the way, which the shared rules read as an acceptance.
+    'Package has been picked up by the service provider.',
+    'Package is in transit and has been received at a carrier location.',
     // The hand-over to the international gateway that carries the parcel abroad.
     'Tendered to International Gateway.'].map(wording => [wording, { status: 'in_transit', stage: 'in_transit' }] as [string, ClassifiedStatus]),
 ]);
