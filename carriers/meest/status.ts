@@ -95,8 +95,22 @@ export function meestStage(code: string): Stage | undefined {
   return STAGES.get(code);
 }
 
-/** The map reads the code alone: Meest words one code differently by source and language. */
+/**
+ * Rows without a code, read by their wording: an American sender's dispatch to Meest ("Shipped from New Jersey, USA",
+ * "Відправлено з Нью-Джерсі, США") comes so among Meest's coded rows.
+ */
+const CODELESS: readonly (readonly [RegExp, Stage])[] = [
+  [/^shipped from /i, 'in_transit'],
+  [/^відправлено з /iu, 'in_transit'],
+];
+
+/** The stage of a row without a code, if its wording is one the map knows. */
+export function codelessStage(wording: string): Stage | undefined {
+  return CODELESS.find(([pattern]) => pattern.test(wording.trim()))?.[1];
+}
+
+/** The map reads the code alone, and a row without one by its wording: Meest words one code differently by source and language. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? STAGES.get(code) : undefined),
+  stage: (code, wording) => (code ? STAGES.get(code) : codelessStage(wording)),
   gaps: [...QUIET].map(([code, note]) => ({ code, note })),
 };

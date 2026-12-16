@@ -562,6 +562,22 @@
       "stage": "exception",
       "confirmedBy": "bundle",
       "note": "The tracker page's script gives this English label for a partner's parcels."
+    },
+    {
+      "wording": "Shipped from …, USA",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A row without a code among Meest's coded rows: the American sender's warehouse sends the parcel on to Meest."
+    },
+    {
+      "wording": "Відправлено з …, США",
+      "language": "uk",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The Ukrainian wording of the same row without a code."
     }
   ]
 }

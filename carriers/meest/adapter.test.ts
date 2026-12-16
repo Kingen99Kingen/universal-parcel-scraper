@@ -189,6 +189,20 @@ describe('Meest HTTP adapter', () => {
     expect(() => parseMeest(down, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'maintenance' }));
   });
 
+  it("reads an American sender's row without a code among Meest's rows by its wording, and a reply of such rows alone as another service's", () => {
+    const sent = xml('transit').replace('<StatusCode>202</StatusCode>', '<StatusCode />')
+      .replace('<ActionMessages_EN>Arrival at outward office of exchange</ActionMessages_EN>', '<ActionMessages_EN>Shipped from New Jersey, USA</ActionMessages_EN>');
+    const event = parseMeest(sent, TRANSIT).events?.find(row => row.description === 'Shipped from New Jersey, USA');
+    expect(event).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(event).not.toHaveProperty('provider_code');
+    expect(() => parseMeest(sent.replace('<ActionMessages_EN>Shipped from New Jersey, USA</ActionMessages_EN>', '<ActionMessages_EN />')
+      .replace(/(<StatusCode \/>[\s\S]*?)<ActionMessages>[^<]*<\/ActionMessages>/, '$1<ActionMessages />')
+      .replace(/(<StatusCode \/>[\s\S]*?)<ActionMessages_RU>[^<]*<\/ActionMessages_RU>/, '$1<ActionMessages_RU />'), TRANSIT))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseMeest(xml('transit').replace(/<StatusCode>\d+<\/StatusCode>/g, '<StatusCode />'), TRANSIT))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
   it('binds the reply to the whole requested number and refuses a changed shape', () => {
     expect(() => parseMeest(xml('transit'), 'ZZ1234567AB00011G')).toThrow(expect.objectContaining({ kind: 'schema' }));
     for (const changed of [
@@ -310,7 +324,8 @@ describe('Meest HTTP adapter', () => {
 describe('Meest status vocabulary', () => {
   it('records every code the map knows with the stage the adapter gives it', () => {
     for (const entry of statuses.entries) {
-      expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), `${entry.code} ${entry.wording}`).toBe('stage' in entry ? entry.stage : undefined);
+      const code = 'code' in entry ? entry.code ?? null : null;
+      expect(statusMap.stage(code, entry.wording.toLowerCase()), `${code} ${entry.wording}`).toBe('stage' in entry ? entry.stage : undefined);
     }
     expect(statusMapAnswer({ carrier: 'meest', providerCode: '1622', description: 'Parcel is DELIVERED' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'meest', providerCode: '2533', description: 'Уточнено реквізити отримувача' }))

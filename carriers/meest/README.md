@@ -53,7 +53,10 @@ Rows carry their wording in Ukrainian, English and Russian. The adapter reads th
 then the Ukrainian, and the English city and country as the place. It never reads the detail
 messages, branch details or status notes. The page hides delivery attempts of code 1628 and the
 Chinese consolidator's own registration; the adapter drops them too, and keeps once a scan two
-feeds report. Codes come from Meest Post's client API documentation and the tracker.
+feeds report. Codes come from Meest Post's client API documentation and the tracker. An American
+sender's dispatch to Meest ("Shipped from New Jersey, USA") comes without a code among Meest's coded
+rows and is read by its wording; a reply whose rows all lack a code is another service's layout on the
+shared portal, [Polonez](../polonez/README.md)'s among them, and is inconclusive.
 
 Clocks carry no offset and are kept as local times, as the page shows them. The American
 frame reads every clock as Kyiv time, but a partner feed's rows repeat the clocks its partner's

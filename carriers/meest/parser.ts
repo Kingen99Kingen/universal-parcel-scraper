@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
-import { CODE, meestStage } from './status.js';
+import { CODE, codelessStage, meestStage } from './status.js';
 
 export const PROVIDER = 'Meest';
 /**
@@ -96,8 +96,10 @@ interface Row {
 function rowOf(item: XmlNode, index: number): Row {
   const local = wallClock(field(item, 'DateTimeAction'));
   const code = clean(field(item, 'StatusCode'), 8);
-  if (!local || !CODE.test(code)) throw new SchemaError(PROVIDER, 'Meest returned a scan without its clock or code');
   const description = wording(item, 'ActionMessages_EN', 'ActionMessages', 'ActionMessages_RU');
+  // An American sender's row comes without a code ("Shipped from New Jersey, USA") among Meest's coded rows, and is
+  // read by its wording.
+  if (!local || (code ? !CODE.test(code) : !description)) throw new SchemaError(PROVIDER, 'Meest returned a scan without its clock or code');
   const city = clean(field(item, 'City_EN'), 80) || clean(field(item, 'City'), 80);
   const country = clean(field(item, 'Country_EN'), 80) || clean(field(item, 'Country'), 80);
   return {
@@ -118,10 +120,10 @@ function rowOf(item: XmlNode, index: number): Row {
 }
 
 function eventOf(row: Row): CarrierEvent {
-  const stage = meestStage(row.code);
+  const stage = row.code ? meestStage(row.code) : codelessStage(row.description);
   const clock = row.utc ? { time: `${row.local}Z`, time_zone: 'UTC', time_zone_basis: 'carrier' } : { local_time: row.local };
   return { ...clock, ...(row.description ? { description: row.description } : {}),
-    ...(row.location ? { location: row.location } : {}), provider_code: row.code,
+    ...(row.location ? { location: row.location } : {}), ...(row.code ? { provider_code: row.code } : {}),
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
 }
 
@@ -169,6 +171,8 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
   if (!items.length) throw new NotFoundError(PROVIDER);
 
   const rows = items.map(rowOf);
+  // Rows without any code are another service's layout on the shared portal, Polonez's among them.
+  if (!rows.some(row => row.code)) throw new IndeterminateError(PROVIDER, 'The shared portal returned another service layout');
   // The tracker answers every row that names the number, a partner's reference included.
   if (!rows.every(row => row.own.includes(number) || row.transit === number)) {
     throw new SchemaError(PROVIDER, 'Meest answered for a different parcel');
