@@ -249,6 +249,7 @@ import { statusMap as boxtal } from '../../carriers/boxtal/status.js';
 import { statusMap as boxc } from '../../carriers/boxc/status.js';
 import { statusMap as bfeExpress } from '../../carriers/bfe-express/status.js';
 import { statusMap as bpost } from '../../carriers/bpost/status.js';
+import { statusMap as braspress } from '../../carriers/braspress/status.js';
 import { statusMap as bringPosten } from '../../carriers/bring-posten/status.js';
 import { statusMap as bringerParcel } from '../../carriers/bringer-parcel/status.js';
 import { statusMap as brt } from '../../carriers/brt/status.js';
@@ -1979,7 +1980,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'apple-express': appleExpress, 'aqx-logistics': aqxLogistics, aquiline, aramex, 'aramex-au': aramexAu,
   'aramex-nz': aramexNz, 'aras-kargo': arasKargo, 'arrow-xl': arrowXl, asendia, 'asl-track': aslTrack, 'asyad-express': asyadExpress, 'atlantic-courier': atlanticCourier, 'ats-healthcare': atsHealthcare, 'australia-post': australiaPost, 'austrian-post': austrianPost, averitt, aymakan, azerpost, 'azul-cargo': azulCargo, 'bangladesh-post': bangladeshPost,
   'barid-al-maghrib': baridAlMaghrib, barq, belpost, 'bermuda-post': bermudaPost, 'bfe-express': bfeExpress, 'best-express-th': bestExpressTh, 'best-express-vn': bestExpressVn, 'best-overnite-express': bestOverniteExpress, bestfulfill, 'better-trucks': betterTrucks, 'bex-express': bexExpress, 'bjs-home-delivery': bjsHomeDelivery, blackhaul, blitznow, 'blue-dart': blueDart, 'blue-express': blueExpress, blueex, 'bluegrace-logistics': bluegraceLogistics, bombino, 'booths-logistics': boothsLogistics,
-  bookurier, 'border-express': borderExpress, bosta, 'box-now': boxNow, boxc, boxtal, bpost, brics56, 'global-express-tz': globalExpressTz, 'bring-posten': bringPosten, 'bringer-parcel': bringerParcel, brt, 'bulgarian-posts': bulgarianPosts, bulongguoji, 'burd-delivery': burdDelivery, bussgods, byt,
+  bookurier, 'border-express': borderExpress, bosta, 'box-now': boxNow, boxc, boxtal, bpost, braspress, brics56, 'global-express-tz': globalExpressTz, 'bring-posten': bringPosten, 'bringer-parcel': bringerParcel, brt, 'bulgarian-posts': bulgarianPosts, bulongguoji, 'burd-delivery': burdDelivery, bussgods, byt,
   byhd, 'c-chez-vous': cChezVous, c3x, cacesa, 'cambodia-post': cambodiaPost, 'canada-post': canadaPost, canpar, cargomini, cargus, 'castle-parcels': castleParcels, castores, cautcurier, 'cbl-logistica': cblLogistica, ccfs, cdek, cdl, celeritas, celero, centex,
   'central-transport': centralTransport, 'ceska-posta': ceskaPosta, 'ceva-logistics': cevaLogistics, chazki, chilexpress, 'china-post': chinaPost,
   'chit-chats': chitChats, chronodiali, chronopost, 'chronopost-ma': chronopostMa, chukou1, 'chunghwa-post': chunghwaPost, chunil, ciblex, citilogistics, 'city-air-express': cityAirExpress, 'city-express-rs': cityExpressRs, 'citylink-express': citylinkExpress, citymail, 'citymail-pk': citymailPk,

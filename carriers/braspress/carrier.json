@@ -17,17 +17,48 @@
   "timezone": "America/Sao_Paulo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "braspress",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "refresh": {
+      "minMinutes": 60,
+      "afterFailureMinutes": 120
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta",
+    "service_name"
+  ],
   "portal": {
     "searchUrl": "https://www.braspress.com/rastreie-sua-encomenda/",
     "canaryUrl": "https://www.braspress.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "eta",
+      "service_name",
+      "delivered_at",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "eta",
+      "service_name"
+    ],
+    "discarded": [
+      "delivered_at",
+      "related_tracking_numbers"
+    ],
+    "unavailable": [
+      "location",
+      "provider_code",
+      "offset_timestamps"
+    ]
   },
   "links": [],
   "detection": []

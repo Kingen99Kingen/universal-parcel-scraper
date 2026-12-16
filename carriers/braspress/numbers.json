@@ -1,5 +1,5 @@
 {
   "carrier": "braspress",
-  "gap": "No public page shows a Braspress order or invoice number with the tax id its tracker needs.",
+  "gap": "Braspress's tracker finds shipments by the recipient's CPF, a person's tax id, which the catalog does not keep.",
   "records": []
 }

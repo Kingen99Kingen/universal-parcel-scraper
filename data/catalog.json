@@ -23685,7 +23685,12 @@
     "timezone": "America/Sao_Paulo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "braspress",
+      "refresh": {
+        "minMinutes": 60,
+        "afterFailureMinutes": 120
+      },
+      "localClocks": true
     },
     "canaryUrl": "https://www.braspress.com/",
     "trackingSearchUrl": "https://www.braspress.com/rastreie-sua-encomenda/",

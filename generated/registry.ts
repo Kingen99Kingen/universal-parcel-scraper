@@ -342,6 +342,7 @@ import { adapter as boyueInternational } from '../carriers/boyue-international/a
 import { adapter as bpost } from '../carriers/bpost/adapter.js';
 import { adapter as bqcLogistics } from '../carriers/bqc-logistics/adapter.js';
 import { adapter as brandingWorldwide } from '../carriers/branding-worldwide/adapter.js';
+import { adapter as braspress } from '../carriers/braspress/adapter.js';
 import { adapter as brics56 } from '../carriers/brics56/adapter.js';
 import { adapter as bridgeIntl } from '../carriers/bridge-intl/adapter.js';
 import { adapter as brightDeliveryService } from '../carriers/bright-delivery-service/adapter.js';
@@ -3645,6 +3646,7 @@ export const REGISTRY: RegistryDefinition = {
     "bpost": bpost,
     "bqc-logistics": bqcLogistics,
     "branding-worldwide": brandingWorldwide,
+    "braspress": braspress,
     "brics56": brics56,
     "bridge-intl": bridgeIntl,
     "bright-delivery-service": brightDeliveryService,
@@ -7218,7 +7220,7 @@ export const REGISTRY: RegistryDefinition = {
     "br1-express": "universal",
     "braathens-regional-airlines-cargo": "universal",
     "branding-worldwide": "branding-worldwide",
-    "braspress": "universal",
+    "braspress": "braspress",
     "brauns-express": "universal",
     "brazil-border": "universal",
     "brazil-shipping": "universal",

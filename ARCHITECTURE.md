@@ -116,6 +116,12 @@ country, accepts with its check digit is never a phone number. Recognition asks 
 one for that country hint, and a consumer can hold one back at its own form. Without a country,
 or for a country with no listed format, nothing is a phone number.
 
+A Brazilian CPF typed as a tracking number is read the same way: `isCpfNumber(number, country)`
+holds, for Brazil only, a CPF with valid check digits that no check-digit rule of a carrier
+serving Brazil, or of one without a country, accepts. A CPF is a person's tax id. Braspress's
+tracker finds the shipments addressed to one, and no universal provider tracks it, so a consumer
+can keep it away from them.
+
 Shared text helpers accept strings and, for scalar codes and identifiers, finite numbers.
 Provider identifiers are normalized whole before comparison; display-text limits must not
 erase a different identifier's suffix. Numeric identifiers require an exact, nonnegative integer.

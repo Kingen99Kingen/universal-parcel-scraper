@@ -19,6 +19,7 @@ export { SHEIN_PACKAGE_NUMBER, isSheinPackageNumber } from './shein.js';
 export { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
 export { followsTaxLabel, keywordNumberInText, keywordNumberMatchInText, recognizedNumberInText } from './candidates.js';
 export { isValidCorreosSpainCheckLetter } from './correosSpain.js';
+export { isCpfNumber, isValidCpf } from './cpf.js';
 export { isValidDpdParcelNumber } from './dpd.js';
 export { checksumRejections, detectCarrier, detectCarrierMatch, namedOnlyCarriers } from './detect.js';
 export { isValidGlsParcelNumber } from './gls.js';
