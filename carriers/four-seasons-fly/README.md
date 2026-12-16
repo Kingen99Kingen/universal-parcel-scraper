@@ -29,8 +29,9 @@ Azerbaijan Post and Kyrgyz Post lines. Its site, fourseasonsfly.net, now carries
 ## Notes
 
 - The status codes are the parcel's, as the page names them: `STORED` collected, `TRANSPORTING` in transit and
-  `DELIVERED` delivered. A delivery the code states stands; otherwise the newest scan the shared wording rules
-  stage leads, as it says more than "collected" or "in transit". Scans carry only their wording.
+  `DELIVERED` delivered. A delivery the code states stands; otherwise the newest staged scan leads, as it says more
+  than "collected" or "in transit". Scans carry only their wording, staged by `statuses.json` where it lists them, the
+  city at the head of the line's data row aside, else by the shared wording rules.
 - Scan times carry no zone and are kept as wall clocks in `local_time`.
 - The line's number becomes `delivery_tracking_number`, as the page shows it beside the parcel's; its carrier is
   named only when one carrier's high-confidence rule claims it. The shipper's order number is not kept.

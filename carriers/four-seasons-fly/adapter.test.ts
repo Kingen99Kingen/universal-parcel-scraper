@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP, PAGE } from './adapter.js';
 import { fourSeasonsJigsawAnswer, parseFourSeasonsReply } from './parser.js';
@@ -106,6 +107,19 @@ describe('Four Seasons Fly HTTP adapter', () => {
     expect(parseFourSeasonsReply(bare, SAMPLE)).toMatchObject({ current_stage: 'in_transit', summary_only: true, events: [] });
     const nothing = changed((parcel) => { parcel.status = 'EXAMPLE'; parcel.trackNodes = []; parcel.nearestNodeTime = null; });
     expect(() => parseFourSeasonsReply(nothing, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+  });
+
+  it('reads the line’s data row after the city it was written in as registered, by its map', () => {
+    const registered = changed((parcel) => {
+      parcel.status = 'TRANSPORTING';
+      parcel.trackNodes = [{ nodeTime: '2024-03-14 10:06:15', node: 'Example City, Shipping information received' }];
+    });
+    expect(parseFourSeasonsReply(registered, SAMPLE)).toMatchObject({ current_stage: 'registered', current_stage_source: 'carrier_map',
+      events: [expect.objectContaining({ stage: 'registered', stage_source: 'carrier_map' })] });
+    for (const wording of ['Shenzhen, Shipping information received', 'Example City, Shipping information received']) {
+      expect(statusMapAnswer({ carrier: 'four-seasons-fly', description: wording }), wording).toEqual({ kind: 'mapped', stage: 'registered' });
+    }
+    expect(statusMapAnswer({ carrier: 'four-seasons-fly', providerCode: 'ERROR_TRACKING', description: '查询不到' }).kind).toBe('intentional_gap');
   });
 
   it('answers for the parcel’s own number, its line’s or the shipper’s order number, and names the line’s carrier only on a high-confidence rule', () => {

@@ -13,7 +13,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { fourSeasonsStage, statusMap } from './status.js';
+import { fourSeasonsScanStage, fourSeasonsStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Four Seasons Fly';
 export const FOUR_SEASONS_MAX_BYTES = 512 * 1024;
@@ -74,7 +74,8 @@ function scan(when: unknown, wording: unknown): CarrierEvent | null {
   if (!description) return null;
   const local = wallClock(when);
   if (!local) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);
-  const staged = classifyWording(description, 'in_transit');
+  const mapped = fourSeasonsScanStage(description);
+  const staged = mapped ? { stage: mapped, source: 'carrier_map' } : classifyWording(description, 'in_transit');
   return { local_time: local, description, ...(staged.source === 'none' ? {} : { stage: staged.stage, stage_source: staged.source }) };
 }
 
