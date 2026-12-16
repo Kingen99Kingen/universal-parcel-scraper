@@ -3,6 +3,7 @@ import { lookupBudget, readerLanguage, type AdapterFactory, type LookupBudget, t
 import { IndeterminateError, MaintenanceError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import type { Stage } from '../../generated/catalog.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
@@ -13,6 +14,7 @@ import {
   swissPostRevoked, type SwissPostLanguage,
 } from './status.js';
 import { DESTINATION_EVENTS, PRE_ADVICE, PRE_ADVICE_ZONE, swissPostOriginZone } from './clock.js';
+import { swissPostPoint } from './points.js';
 
 // «My consignments», Swiss Post's public tracker, asks this API without a session: a search by
 // number gives each matching item's key, and the key gives the item with its scans.
@@ -255,6 +257,13 @@ function preAdviceClock(code: string, time: string): string {
 const PICKUP_READY = new Set(['2101', '2102', '910', '2100']);
 const PICKUP_ARRIVAL = new Set(['1001', '1100']);
 const LEFT_THE_POINT = new Set<string>(['out_for_delivery', 'delivered', 'failed_attempt', 'returned']);
+/**
+ * Ready at a PickPost or My Post 24 point, in a scan placed at that point. A pickup notice left on
+ * the round (`910`, `2100`) is placed at the delivery office, not at the office holding the parcel.
+ */
+const AT_POINT = new Set(['2101', '2102']);
+
+const codeOf = (event: CarrierEvent) => event.provider_code?.split('.').at(-1) ?? '';
 
 /**
  * A parcel still waiting at its pickup point when the point scans its arrival
@@ -263,10 +272,33 @@ const LEFT_THE_POINT = new Set<string>(['out_for_delivery', 'delivered', 'failed
  * the parcel out again.
  */
 function heldForPickup(events: readonly CarrierEvent[]): boolean {
-  const codeOf = (event: CarrierEvent) => event.provider_code?.split('.').at(-1) ?? '';
   if (!events[0] || !PICKUP_ARRIVAL.has(codeOf(events[0]))) return false;
   const ready = events.findIndex((event) => PICKUP_READY.has(codeOf(event)) && event.stage === 'ready_for_pickup');
   return ready > 0 && events.slice(0, ready).every((event) => !LEFT_THE_POINT.has(event.stage ?? ''));
+}
+
+/**
+ * The PickPost or My Post 24 point a parcel waits at, or was collected from, from newest-first
+ * scans: the point whose scan made it ready for pickup, when it moved no more since, or until its
+ * delivery. The point's own arrival scans move nothing. While it waits, as the stage says, notes
+ * and orders without a stage leave it there; before a delivery, one ends the search.
+ */
+function pickupPoint(events: readonly CarrierEvent[], stage: Stage | undefined): string | undefined {
+  let scans = events.filter((event) => !PICKUP_ARRIVAL.has(codeOf(event)));
+  if (stage === 'delivered') {
+    const delivery = scans.findIndex((event) => event.stage === 'delivered');
+    if (delivery < 0) return undefined;
+    scans = scans.slice(delivery + 1);
+  } else if (stage === 'ready_for_pickup') {
+    scans = scans.filter((event) => event.stage);
+  } else {
+    return undefined;
+  }
+  if (lastMovement(scans) !== 'ready_for_pickup') return undefined;
+  const ready = scans.find((event) => event.stage === 'ready_for_pickup')!;
+  const place = ready.location ?? '';
+  // A scan without a town carries its country alone, which names no point.
+  return AT_POINT.has(codeOf(ready)) && place && !/^[A-Z]{2}$/.test(place) ? swissPostPoint(place) : undefined;
 }
 
 /** An address's lines as the tracker shows them, or empty. */
@@ -386,6 +418,7 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
   const dimensions = dimensionsText(item);
   const expected = finished ? null : swissPostExpectedDelivery(summary);
   const receiver = addressLines(item.recipientAddress);
+  const point = pickupPoint(events, stage);
   const international = comparableShipmentNumber(item.internationalMailpieceId);
   return {
     status,
@@ -399,6 +432,7 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
     ...(dimensions ? { dimensions_text: dimensions } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(receiver ? { receiver_address: receiver } : {}),
+    ...(point ? { pickup_point: point } : {}),
     timezone: 'Europe/Zurich',
     global_status: globalStatus,
     canonical_tracking_number: comparableShipmentNumber(item.mailpieceId) || undefined,

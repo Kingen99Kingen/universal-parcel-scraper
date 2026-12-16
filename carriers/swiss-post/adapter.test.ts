@@ -332,6 +332,65 @@ describe('Swiss Post event codes', () => {
     expect(parseSwissPostShipment(item(), [scans[0]!, scans[2]!]).current_stage).toBe('in_transit');
   });
 
+  describe('pickup point', () => {
+    const at = (city: string, zipCode: string) => ({ location: { city, zipCode, country: 'CH' } });
+    const rounds = [scan('1003', '2026-12-16T07:51:33+01:00', at('Urdorf Zustellung Pakete', '8902'))];
+
+    it('names the My Post 24 terminal a parcel waits at, with the address Swiss Post lists', () => {
+      const deposit = scan('2102', '2026-12-16T09:47:31+01:00', at('Zürich City PickMup', '8001'));
+      const result = parseSwissPostShipment(item({ status: { status: 'WAITING_FOR_PICKUP' } }), [...rounds, deposit]);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PickMup Zürich City\nLöwenstrasse 35\n8001 Zürich' });
+      // The scan keeps its own place.
+      expect(result.events?.[0]?.location).toBe('Zürich City PickMup 8001');
+      // A note while it waits leaves it there.
+      const noted = parseSwissPostShipment(item({ status: { status: 'WAITING_FOR_PICKUP' } }), [
+        ...rounds, deposit, scan('9112', '2026-12-17T10:00:00+01:00'),
+      ]);
+      expect(noted).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PickMup Zürich City\nLöwenstrasse 35\n8001 Zürich' });
+    });
+
+    it('keeps the point a parcel ready at a PickPost point waits at after the point scans its arrival', () => {
+      const result = parseSwissPostShipment(item(), [
+        ...rounds, scan('2101', '2026-12-16T13:28:00+01:00', at('Zürich City PickMup', '8001')),
+        scan('1001', '2026-12-16T13:29:00+01:00', at('Zürich City PickMup', '8001')),
+      ]);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PickMup Zürich City\nLöwenstrasse 35\n8001 Zürich' });
+    });
+
+    it('keeps the terminal a delivered parcel was collected from, and names none for a door delivery', () => {
+      const delivered = scan('4000', '2026-12-17T15:05:01+01:00', { location: { country: 'CH' } });
+      const collected = parseSwissPostShipment(item({ status: { status: 'DELIVERED', title: 'Delivered' } }), [
+        ...rounds, scan('2102', '2026-12-16T14:03:17+01:00', at('Zürich Sihlpost My Post 24', '8004')), delivered,
+      ]);
+      expect(collected).toMatchObject({
+        current_stage: 'delivered', pickup_point: 'My Post 24 8004 Zürich Sihlpost\nKasernenstrasse 97\n8004 Zürich',
+      });
+      const door = parseSwissPostShipment(item({ status: { status: 'DELIVERED', title: 'Delivered' } }), [...rounds, delivered]);
+      expect(door.current_stage).toBe('delivered');
+      expect(door).not.toHaveProperty('pickup_point');
+    });
+
+    it('keeps the scan\'s place for a point Swiss Post does not list, or lists under another postcode', () => {
+      const waiting = (city: string, zipCode: string) => parseSwissPostShipment(item(), [
+        ...rounds, scan('2102', '2026-12-16T09:47:31+01:00', at(city, zipCode)),
+      ]).pickup_point;
+      expect(waiting('Zürich Nowhere PickMup', '8001')).toBe('Zürich Nowhere PickMup 8001');
+      expect(waiting('Zürich City PickMup', '3000')).toBe('Zürich City PickMup 3000');
+    });
+
+    it('names no point for a pickup notice left on the round, or once the parcel moved on', () => {
+      const notice = parseSwissPostShipment(item(), [...rounds, scan('2100', '2026-12-16T10:32:38+01:00', at('Crissier 1 Distribution', '1023'))]);
+      expect(notice.current_stage).toBe('ready_for_pickup');
+      expect(notice).not.toHaveProperty('pickup_point');
+      const movedOn = parseSwissPostShipment(item(), [
+        ...rounds, scan('2102', '2026-12-16T09:47:31+01:00', at('Zürich City PickMup', '8001')),
+        scan('1202', '2026-12-27T03:00:00+01:00', at('Urdorf Paketzentrum', '8920')),
+      ]);
+      expect(movedOn.current_stage).toBe('in_transit');
+      expect(movedOn).not.toHaveProperty('pickup_point');
+    });
+  });
+
   it('keeps a letter ready for collection when the counter scans its arrival after the notice left on the round', () => {
     const result = parseSwissPostShipment(item({ type: 'LETTER', product: { code: '106' } }), [
       scan('1001', '2026-09-01T06:14:00+02:00'),

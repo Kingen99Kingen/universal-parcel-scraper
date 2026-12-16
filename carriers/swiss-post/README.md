@@ -92,8 +92,18 @@ is revoked.
 - A shipment sent back reads "Delivered" once it reaches its sender again; the
   status `RETURNED` or the item's "Return item" badge, in any of the four
   languages, turns that into returned.
-- An anonymous lookup gets no pickup point: the tracker shows the office or
-  terminal holding a parcel only to its signed-in recipient.
+- The pickup point is the My Post 24 terminal or PickPost point whose scan made
+  the parcel ready for pickup (`2101`, `2102`), while it waits there and once it
+  is collected from there. The scan names the point in its own word order and
+  without the network's name ("Zürich City PickMup", 8001). The point's address
+  comes from Swiss Post's
+  [location search](https://places.post.ch/en/location-search), which lists it
+  as "PickMup Zürich City" and which
+  `node scripts/generate-swiss-post-points.mjs` copies into
+  [points.json](points.json). A point missing from that list keeps the scan's
+  place, its name and postcode. A pickup notice left on the round (`910`,
+  `2100`) is placed at the delivery office, not at the office that holds the
+  parcel, so it names no point.
 - Weight (sent in grams), measurements (millimetres; most letters have two) and
   delivery time come from the item. The estimate is `status.expectedDelivery`
   read as the tracker's page shows it: its day with the time slot its bounds
