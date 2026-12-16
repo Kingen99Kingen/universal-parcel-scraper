@@ -344,9 +344,10 @@ describe('CJ Packet status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'Warehousing_Received', description: 'Parcel has been received and processed at original facility' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
-    // JiaYou's rows, relayed, as JiaYou reads them: its data, its warehouse's scan-in and the number it then assigns.
+    // JiaYou's rows, relayed, as JiaYou reads them: its data, its warehouse's scan-in and dispatch, the airport in China and the
+    // number it then assigns.
     for (const [description, stage] of [['Parcel data received', 'registered'], ['The package has arrived at the warehouse and scanning is complete', 'accepted'],
-      ['The package has been sorted and sent from the warehouse', 'in_transit']] as const) {
+      ['The package has been sorted and sent from the warehouse', 'in_transit'], ['Your parcel arrives at the airport of the country of origin', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
       expect(statusMapAnswer({ carrier: 'jiayou', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
