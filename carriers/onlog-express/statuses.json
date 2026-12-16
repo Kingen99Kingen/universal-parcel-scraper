@@ -23,6 +23,9 @@
     { "wording": "TRANSFERÊNCIA INICIADA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
     { "wording": "TRANSFERÊNCIA FINALIZADA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
     { "wording": "RETIRADO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel collected from the operator's last base, days before the delivery: not the recipient's pickup." },
+    { "wording": "ENTREGA PREJUDICADA", "stage": "exception", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Delivery hindered: the problem scan of a round the operator's courier brought back without an attempt, in the minute of its return to the base." },
+    { "wording": "RETORNADO SEM TENTATIVA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel back at the operator's base without a delivery attempt, after a hindered round." },
+    { "wording": "AGUARDANDO REENVIO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel waiting at the base to go out again, which its next collection for the round does." },
     { "wording": "ENTREGUE", "stage": "delivered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
     { "wording": "OBJETO NÃO ENTREGUE - CLIENTE DESCONHECIDO NO LOCAL", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Correios's wording after a round out for delivery: nobody at the address knew the recipient, as Correios's own map reads it." }
   ]

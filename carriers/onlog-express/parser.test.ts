@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isOnlogExpressReference } from '../../core/detection/onlogExpress.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { normalizeOnlogExpressNumber, ONLOG_EXPRESS_MAX_BYTES, parseOnlogExpress } from './parser.js';
 import { onlogExpressMappedStage, onlogExpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -142,6 +144,21 @@ describe('Onlog Express guest response parser', () => {
     expect(signed.events!.map(event => event.stage)).toEqual(
       ['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered']);
     expect(parseOnlogExpress(payload(scans), NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+  });
+
+  it('reads a round brought back without an attempt as a problem scan, then the parcel waiting at the base to go out again', () => {
+    const scans: Scan[] = [
+      { wording: 'RETIRADO', clock: '14/12/2026 09:05' },
+      { wording: 'ENTREGA PREJUDICADA', clock: '15/12/2026 09:03' },
+      { wording: 'RETORNADO SEM TENTATIVA', clock: '15/12/2026 09:04' },
+      { wording: 'AGUARDANDO REENVIO', clock: '15/12/2026 09:05' },
+    ];
+    expect(parseOnlogExpress(payload(scans.slice(0, 2)), NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    const waiting = parseOnlogExpress(payload(scans), NUMBER);
+    expect(waiting).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(waiting.events!.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'exception', 'in_transit']);
+    expect(statusMapAnswer({ carrier: 'onlog-express', providerCode: null, description: normalizeStatusWording('Entrega prejudicada') }))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
   });
 
   it('retains unknown native wording without a guessed stage', () => {

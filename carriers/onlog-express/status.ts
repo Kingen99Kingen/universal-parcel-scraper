@@ -30,6 +30,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['TRANSFERÊNCIA INICIADA', 'in_transit'],
   ['TRANSFERÊNCIA FINALIZADA', 'in_transit'],
   ['RETIRADO', 'in_transit'],
+  // A round the operator's courier brought back without an attempt: the delivery hindered, its problem scan, then the
+  // parcel back at the base without an attempt and waiting to go out again, which the next collection does.
+  ['ENTREGA PREJUDICADA', 'exception'],
+  ['RETORNADO SEM TENTATIVA', 'in_transit'],
+  ['AGUARDANDO REENVIO', 'in_transit'],
   ['ENTREGUE', 'delivered'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
