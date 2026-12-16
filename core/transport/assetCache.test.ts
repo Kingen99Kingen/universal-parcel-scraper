@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forgetSharedAssets, shareAssets, sharedLifetimeMs } from './assetCache.js';
+import { forgetSharedAssets, refreshedCookies, shareAssets, sharedLifetimeMs } from './assetCache.js';
 
 const NOW = Date.parse('2030-01-01T00:00:00Z');
 afterEach(() => { forgetSharedAssets(); vi.useRealTimers(); });
@@ -17,7 +17,7 @@ describe('sharedLifetimeMs', () => {
     ['no-store', 200, { 'cache-control': 'no-store, max-age=3600' }, null],
     ['no-cache', 200, { 'cache-control': 'max-age=3600, no-cache' }, null],
     ['private', 200, { 'cache-control': 'private, max-age=3600' }, null],
-    ['a cookie', 200, { 'cache-control': 'max-age=3600', 'set-cookie': 'session=1' }, null],
+    ['a cookie, which refreshedCookies weighs', 200, { 'cache-control': 'max-age=3600', 'set-cookie': 'session=1' }, 3_600_000],
     ['varying by origin', 200, { 'cache-control': 'max-age=3600', vary: 'Accept-Encoding, Origin' }, null],
     ['one origin allowed', 200, { 'cache-control': 'max-age=3600', 'access-control-allow-origin': 'https://shop.example' }, null],
     ['a redirect', 302, { 'cache-control': 'max-age=3600' }, null],
@@ -27,19 +27,38 @@ describe('sharedLifetimeMs', () => {
   });
 });
 
+describe('refreshedCookies', () => {
+  it.each([
+    ['a cookie the request sent', 'route=b', 'session=1; route=a', ['route']],
+    ['each line of several', 'route=b; Path=/\nlb=2; Secure', 'lb=1; route=a', ['route', 'lb']],
+    ['a cookie set twice', 'route=b\nroute=c', 'route=a', ['route']],
+    ['a first cookie', 'route=b', 'session=1', null],
+    ['a cookie without a request cookie', 'route=b', undefined, null],
+    ["Akamai's", '_abck=x', '_abck=w', null],
+    ["Akamai's bm_ ones", 'bm_sv=x', 'bm_sv=w', null],
+    ["Cloudflare's", '__cf_bm=x', '__cf_bm=w', null],
+    ["DataDome's", 'datadome=x', 'datadome=w', null],
+    ["Imperva's", 'incap_ses_123_456=x', 'incap_ses_123_456=w', null],
+    ["PerimeterX's", '_pxhd=x', '_pxhd=w', null],
+  ] as const)('%s', (_name, set, sent, expected) => {
+    expect(refreshedCookies({ 'set-cookie': set }, sent)).toEqual(expected);
+  });
+});
+
 interface FakeRequest { url: string; kind: string; method?: string; headers?: Record<string, string> }
 
 function request({ url, kind, method = 'GET', headers = {} }: FakeRequest) {
-  return { url: () => url, resourceType: () => kind, method: () => method, headers: () => headers };
+  return { url: () => url, resourceType: () => kind, method: () => method, headers: () => headers, allHeaders: async () => headers };
 }
 
 /** A context whose route handler and response listener the test drives as a browser would. */
-async function context() {
+async function context(cookies: string[] = []) {
   const events = new EventEmitter();
   let handler!: (route: unknown) => Promise<void>;
   const fake = {
     route: vi.fn(async (_pattern: string, routed: typeof handler) => { handler = routed; }),
     on: (name: string, listener: (...args: unknown[]) => void) => events.on(name, listener),
+    cookies: vi.fn(async () => cookies.map(name => ({ name }))),
   };
   await shareAssets(fake as never);
   const load = async (sent: FakeRequest) => {
@@ -73,6 +92,26 @@ describe('shareAssets', () => {
 
     vi.setSystemTime(NOW + 3_600_000);
     expect((await second.load(SCRIPT)).fallback).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a file that refreshes the request's cookies without them, for contexts that hold them", async () => {
+    const sent = { ...SCRIPT, headers: { cookie: 'route=a; session=1' } };
+    await (await context()).answer(sent, 200, { 'cache-control': 'max-age=3600', 'set-cookie': 'route=b; Path=/' }, 'let a;');
+
+    const fresh = await context();
+    expect((await fresh.load(SCRIPT)).fallback).toHaveBeenCalledOnce();
+    expect(fresh.fake.cookies).toHaveBeenCalledWith(SCRIPT.url);
+    const holding = await context(['route', 'session']);
+    expect((await holding.load(SCRIPT)).fulfill).toHaveBeenCalledWith({ status: 200, headers: { 'cache-control': 'max-age=3600' },
+      body: Buffer.from('let a;') });
+  });
+
+  it("downloads files that set a first cookie or a bot manager's", async () => {
+    const lookup = await context();
+    const sent = { ...SCRIPT, headers: { cookie: '_abck=w' } };
+    await lookup.answer(sent, 200, { 'cache-control': 'max-age=3600', 'set-cookie': 'route=b' });
+    await lookup.answer(sent, 200, { 'cache-control': 'max-age=3600', 'set-cookie': '_abck=x' });
+    expect((await (await context(['_abck', 'route'])).load(SCRIPT)).fallback).toHaveBeenCalledOnce();
   });
 
   it('downloads documents, API calls, other methods, ranges and replies a shared cache should not keep', async () => {

@@ -132,7 +132,9 @@ inside its own budget. A browser that runs elsewhere, reached at a Playwright or
 address, usually leaves through a metered address, and each lookup's fresh context would
 download a site's static files again: its contexts share the scripts, styles, fonts and
 pictures they load, for as long as their headers let a cache shared across sites keep them
-([assetCache](core/transport/assetCache.ts)). A route an adapter adds reaches that cache with
+([assetCache](core/transport/assetCache.ts)). A file that refreshes cookies its request sent
+is kept without them, for contexts that hold them; one that sets a first cookie or a bot
+manager's always comes from the site. A route an adapter adds reaches that cache with
 `route.fallback()`; `route.continue()` goes to the network. Lookups at a private remote browser
 wait in the shared queue too, unless the carrier gives the browser turns of its own (`ownTurns`)
 because its volume would hold up the rest.

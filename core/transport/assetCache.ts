@@ -3,7 +3,9 @@
  * context, whose own cache starts empty, so without this every lookup downloads a site's
  * scripts, styles, fonts and pictures again over the browser's metered address. A response
  * is kept as an ordinary browser cache would keep it, for the lifetime its own headers give,
- * and only one that looks the same to every page and visitor.
+ * and only one that looks the same to every page and visitor. Many sites refresh a routing
+ * cookie on every file they serve: such a file is kept without its cookies, and served only to
+ * a context that already holds them, so a cookie's first value always comes from the site.
  */
 import type { BrowserContext, Request, Response } from 'playwright-core';
 
@@ -14,9 +16,14 @@ const SHORTEST_MS = 60_000;
 const LARGEST_BYTES = 4 * 1024 * 1024;
 const HELD_BYTES = 48 * 1024 * 1024;
 /** Describe the body as it was on the wire, not as the cache hands it back, decoded. */
-const WIRE_HEADERS = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection', 'keep-alive']);
+const WIRE_HEADERS = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection', 'keep-alive', 'set-cookie']);
+/**
+ * Cookies of the bot managers (Akamai, Cloudflare, DataDome, Imperva, PerimeterX, Kasada): a
+ * file that sets one always comes from the site, so the manager sees each of its loads.
+ */
+const BOT_COOKIES = /^(?:_abck|bm_\w+|ak_bmsc|akavpau_\w+|__cf_bm|cf_clearance|_cfuvid|datadome|incap_ses_\w+|visid_incap_\w+|nlbi_\w+|reese84|_px\w*|kp_uidz?|x-kpsdk-\w+)$/i;
 
-interface Asset { status: number; headers: Record<string, string>; body: Buffer; freshUntil: number }
+interface Asset { status: number; headers: Record<string, string>; body: Buffer; freshUntil: number; cookies: readonly string[] }
 
 const assets = new Map<string, Asset>();
 let heldBytes = 0;
@@ -33,11 +40,11 @@ function directives(header: string | undefined): Map<string, string> {
 /**
  * How long a response stays fresh by its headers, in milliseconds, or null when a browser
  * cache shared by different sites and visitors should not keep it: a status other than 200,
- * a cookie, `no-store`, `no-cache` or `private`, a lifetime that depends on something but
- * the encoding, or one served to a single origin.
+ * `no-store`, `no-cache` or `private`, a lifetime that depends on something but the encoding,
+ * or one served to a single origin. The cookies it sets are left to `refreshedCookies`.
  */
 export function sharedLifetimeMs(status: number, headers: Readonly<Record<string, string>>, now: number): number | null {
-  if (status !== 200 || headers['set-cookie'] !== undefined) return null;
+  if (status !== 200) return null;
   const control = directives(headers['cache-control']);
   if (control.has('no-store') || control.has('no-cache') || control.has('private')) return null;
   const vary = (headers.vary ?? '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
@@ -53,6 +60,20 @@ export function sharedLifetimeMs(status: number, headers: Readonly<Record<string
   } else return null;
   const remaining = lifetime - age;
   return Number.isFinite(remaining) && remaining >= SHORTEST_MS ? remaining : null;
+}
+
+const cookieNames = (lines: string | undefined, separator: string): string[] =>
+  (lines ?? '').split(separator).map(line => line.split('=')[0]!.trim()).filter(Boolean);
+
+/**
+ * The names of the cookies a response sets (Playwright joins its `set-cookie` lines with a
+ * line break), when each refreshes one its request already sent and none is a bot manager's;
+ * otherwise null, and the response is not kept.
+ */
+export function refreshedCookies(responseHeaders: Readonly<Record<string, string>>, requestCookie: string | undefined): string[] | null {
+  const set = [...new Set(cookieNames(responseHeaders['set-cookie'], '\n'))];
+  const sent = new Set(cookieNames(requestCookie, ';'));
+  return set.every(name => sent.has(name) && !BOT_COOKIES.test(name)) ? set : null;
 }
 
 const keyOf = (request: Request): string | null =>
@@ -78,9 +99,12 @@ async function keep(response: Response): Promise<void> {
   const headers = await response.allHeaders();
   const lifetime = sharedLifetimeMs(response.status(), headers, now);
   if (lifetime === null || Number(headers['content-length']) > LARGEST_BYTES) return;
+  const cookies = headers['set-cookie'] === undefined ? []
+    : refreshedCookies(headers, (await response.request().allHeaders()).cookie);
+  if (!cookies) return;
   const body = await response.body();
   if (body.length > LARGEST_BYTES || held(key, now)) return;
-  assets.set(key, { status: response.status(), body, freshUntil: now + lifetime,
+  assets.set(key, { status: response.status(), body, freshUntil: now + lifetime, cookies,
     headers: Object.fromEntries(Object.entries(headers).filter(([name]) => !WIRE_HEADERS.has(name))) });
   heldBytes += body.length;
   for (const [oldest, asset] of assets) {
@@ -95,10 +119,16 @@ async function keep(response: Response): Promise<void> {
  * Routes the caller adds later run first, and fall back to this one.
  */
 export async function shareAssets(context: BrowserContext): Promise<void> {
+  const holds = async (url: string, cookies: readonly string[]) => {
+    if (!cookies.length) return true;
+    const names = new Set((await context.cookies(url)).map(cookie => cookie.name));
+    return cookies.every(name => names.has(name));
+  };
   await context.route('**/*', async (route) => {
-    const key = keyOf(route.request());
+    const request = route.request();
+    const key = keyOf(request);
     const asset = key ? held(key, Date.now()) : undefined;
-    if (asset) await route.fulfill({ status: asset.status, headers: asset.headers, body: asset.body });
+    if (asset && await holds(request.url(), asset.cookies)) await route.fulfill({ status: asset.status, headers: asset.headers, body: asset.body });
     else await route.fallback();
   });
   // A body read after its context closed, or one the browser never finished, is simply not kept.
