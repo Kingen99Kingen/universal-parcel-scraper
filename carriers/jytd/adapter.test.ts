@@ -218,5 +218,7 @@ describe('Jieyi Tongda tracking adapter', () => {
     for (const description of ['First parcel scan along Poste Italiane’s logistic network', 'In transit along Poste Italiane’s logistic network']) {
       expect(statusMapAnswer({ carrier: 'jytd', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // And its postman's delivery after them.
+    expect(statusMapAnswer({ carrier: 'jytd', providerCode: null, description: 'Delivered by post man' })).toEqual({ kind: 'mapped', stage: 'delivered' });
   });
 });
