@@ -24,6 +24,16 @@
     {"wording": "Received by local delivery company", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Shipment information received", "stage": "registered", "language": "en", "confirmedBy": "live"},
     {"wording": "The flight has departed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "The flight has landed", "stage": "in_transit", "language": "en", "confirmedBy": "live"}
+    {"wording": "The flight has landed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Goods Receipt.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The air line's warehouse taking the goods in, the day after YWBZ's own sort facility sent them on: a hand-over on the way, not the acceptance."},
+    {"wording": "Warehouse operations completed and scheduled for shipment.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same warehouse done with the goods, within the hour."},
+    {"wording": "Flight Manifested.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The parcel listed on its flight's manifest, after the warehouse scheduled it, as other lines with these rows read it."},
+    {"wording": "Delivery of warehouses for customs clearance.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The goods sent from the warehouse to China's export declaration (送仓报关), before the flight: export formalities, not the destination's customs."},
+    {"wording": "Customs clearance has been released.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "China's export declaration released (报关已放行), hours before the cargo terminal and the flight."},
+    {"wording": "Receipt of goods at the cargo terminal.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The origin airport's cargo terminal taking the goods in after the export release, before the flight."},
+    {"wording": "Departed from the airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight leaving the origin airport."},
+    {"wording": "Arrived at the airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight's arrival at the destination airport."},
+    {"wording": "Notified customs broker for pickup.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The customs broker at the destination told to collect the shipment for import clearance (已通知清关行提货), hours after the flight's arrival."},
+    {"wording": "Import customs clearance has been completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The destination's import clearance done, the day after the broker's notice: the parcel moves on."}
   ]
 }

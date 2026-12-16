@@ -243,4 +243,13 @@ describe('YWBZ Express status vocabulary', () => {
     expect(statusMap.stage(null, 'Sample Status Note')).toBeUndefined();
     expect(ywbzStage('Sample Status Note')).toBeNull();
   });
+
+  it("reads the air line's export declaration and its release as in transit, and the broker's notice at the destination as customs", () => {
+    const answer = (description: string) => statusMapAnswer({ carrier: 'ywbz', providerCode: null, description });
+    expect(['Goods Receipt.', 'Warehouse operations completed and scheduled for shipment.', 'Flight Manifested.',
+      'Delivery of warehouses for customs clearance.', 'Customs clearance has been released.', 'Receipt of goods at the cargo terminal.',
+      'Departed from the airport.', 'Arrived at the airport.', 'Import customs clearance has been completed'].map(answer))
+      .toEqual(Array(9).fill({ kind: 'mapped', stage: 'in_transit' }));
+    expect(answer('Notified customs broker for pickup.')).toEqual({ kind: 'mapped', stage: 'customs' });
+  });
 });
