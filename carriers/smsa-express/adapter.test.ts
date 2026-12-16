@@ -435,6 +435,14 @@ describe('SMSA Express status vocabulary', () => {
       description: 'Awaiting Consignee for Collection and SMS sent at Example Area, 1st Example Road https://maps.example/abc' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     expect(smsaStage('Synthetic Notice')).toBeNull();
+    // SMSA's text message to the recipient keeps the stage of the scan before it.
+    expect(smsaStage('SMS sent to consignee')).toBeNull();
+    expect(statusMapAnswer({ carrier: 'smsa-express', providerCode: 'SMS', description: 'SMS sent to consignee' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    // The rerouting to another address and the parcel's way back through SMSA's facilities to it.
+    for (const [code, description] of [['DEX29', 'Shipmet Is Being Rerouted To New Address'], ['DEX14', 'Shipment Is Under Return Process To SMSA Facility']] as const) {
+      expect(statusMapAnswer({ carrier: 'smsa-express', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     for (const wording of ['constructor', 'Delivered, Signed by:', 'Out for Delivery today']) {
       expect(smsaScanStage(wording), wording).toBeUndefined();
     }

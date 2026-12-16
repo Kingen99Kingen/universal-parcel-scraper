@@ -37,6 +37,10 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['attempted delivery - consignee address is incorrect', 'failed_attempt'],
   // The courier's call before the doorstep, which the recipient's phone did not take: written with the missed delivery.
   ['call attempt - consignee mobile off', 'failed_attempt'],
+  // The parcel sent back to an SMSA facility after the recipient asked for another address, then on through the
+  // origin facility and the sorting facilities towards it: still on its way, not a return to the shipper.
+  ['shipmet is being rerouted to new address', 'in_transit'],
+  ['shipment is under return process to smsa facility', 'in_transit'],
   ['delivered', 'delivered'],
 ]);
 
@@ -54,8 +58,16 @@ export function smsaScanStage(wording: string): Stage | undefined {
   return SCANS.get(key) ?? FAMILIES.find(([pattern]) => pattern.test(key))?.[1];
 }
 
-/** A scan's stage from the map, else from the shared wording rules; wording neither knows stays without one. */
+// SMSA's text message to the recipient, between the scans: a notice, not a movement.
+const NOTICES: ReadonlySet<string> = new Set(['sms sent to consignee']);
+const NOTICE_NOTE = "SMSA's text message to the recipient, not a movement: the parcel keeps the stage of the scan before it.";
+
+/**
+ * A scan's stage from the map, else from the shared wording rules; wording neither knows, and SMSA's notices,
+ * which keep the stage of the scan before them, stay without one.
+ */
 export function smsaStage(wording: string): ClassifiedWording | null {
+  if (NOTICES.has(smsaKey(wording))) return null;
   const mapped = smsaScanStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
@@ -70,4 +82,5 @@ export function smsaStage(wording: string): ClassifiedWording | null {
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => smsaScanStage(wording),
   gaps: [],
+  gapNote: (_code, wording) => (NOTICES.has(smsaKey(wording)) ? NOTICE_NOTE : undefined),
 };
