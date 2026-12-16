@@ -118,6 +118,22 @@ describe('Techlink HTTP adapter', () => {
       .toEqual([['InfoReceived_Online', 'in_transit', 'carrier_map'], ['InTransit_Other', 'in_transit', 'carrier_map']]);
   });
 
+  it('reads the hand-over to the local delivery company and UniUni’s rows before its round as transit, not an acceptance', () => {
+    const handedOver = changed((scans) => {
+      const scan = (sub: string, description: string, time: string) => ({ ...scans[0], track_name: '', actual_time: time, create_date: time,
+        location: 'Example Town', track_code: sub.split('_')[0], track_sub_code: sub, description });
+      scans.unshift(scan('InTransit_Other', 'Your parcel has been assigned to a delivery driver', '2026-01-13 09:00:00'),
+        scan('InTransit_Other', 'Parcel sent to local UniUni warehouse for delivery', '2026-01-12 06:00:00'),
+        scan('InTransit_Other', 'Parcel received by UniUni', '2026-01-11 20:35:00'),
+        scan('InTransit_LastMile', 'Parcel has been handed over to local delivery company', '2026-01-11 20:33:00'));
+    });
+    const result = parseTechlink(handedOver, IN_TRANSIT);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.slice(0, 4).map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['InTransit_Other', 'in_transit', 'carrier_map'], ['InTransit_Other', 'in_transit', 'carrier_map'],
+      ['InTransit_Other', 'in_transit', 'carrier_map'], ['InTransit_LastMile', 'in_transit', 'carrier_map']]);
+  });
+
   it('dates SwiftX’s scans at its own sites in the United States on the site airport’s clock', () => {
     const swiftx = (location: string, clock: string, description: string, change: Scan = {}) => (scans: Scan[]) => scans.unshift({ ...scans[0],
       track_code: 'InTransit', track_sub_code: 'InTransit_Other', track_name: '', actual_time: clock, create_date: clock, location, description,
