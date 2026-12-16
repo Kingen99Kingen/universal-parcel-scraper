@@ -3,7 +3,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 export function sicepatStage(code: string, wording: string): Stage | undefined {
   if (code === 'PICKREQ') return 'registered';
-  if (code === 'PICK') return 'accepted';
+  // The courier's collection, or the sender's drop-off at one of its outlets (gerai): SiCepat has the parcel.
+  if (code === 'PICK' || code === 'DROP') return 'accepted';
   if (code === 'IN') return /manifested/i.test(wording) ? 'accepted' : 'in_transit';
   if (['OUT', 'RTA'].includes(code)) return 'in_transit';
   if (code === 'DLV') return 'delivered';

@@ -109,6 +109,15 @@
       "note": "Official app guest track_history code and wording; full public shipment provenance is in numbers.json."
     },
     {
+      "code": "DROP",
+      "wording": "Paket telah di drop di gerai […]",
+      "stage": "accepted",
+      "language": "id",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The sender dropped the parcel at a SiCepat outlet (gerai), named in brackets, after the pickup request and before the branch entered it (IN, manifested): SiCepat's first scan with the parcel in hand."
+    },
+    {
       "code": "IN",
       "wording": "Paket telah di input (manifested)",
       "stage": "accepted",

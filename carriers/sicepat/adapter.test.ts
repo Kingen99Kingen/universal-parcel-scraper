@@ -80,6 +80,8 @@ describe('SiCepat app history', () => {
     expect(parseSicepat(changed(p => { p.data.sicepat.result.track_history.push(p.data.sicepat.result.track_history[0]); }), NUMBER).events).toHaveLength(24);
     expect(sicepatStage('IN', 'Paket telah di input (manifested)')).toBe('accepted');
     expect(sicepatStage('IN', 'Paket telah di terima di Hub')).toBe('in_transit');
+    // The sender's drop-off at an outlet, like the courier's collection.
+    expect(sicepatStage('DROP', 'Paket telah di drop di gerai [Sample Outlet]')).toBe('accepted');
     const delivered = parseSicepat(changed(p => { const scan = p.data.sicepat.result.track_history.at(-1); scan.status = 'DLV'; scan.city = 'Paket diterima oleh [Synthetic Recipient]'; }), NUMBER);
     expect(delivered.current_stage).toBe('delivered');
     expect(delivered.events![0]).toMatchObject({ provider_code: 'DLV', description: 'Delivered' });
