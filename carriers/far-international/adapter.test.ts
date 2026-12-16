@@ -117,6 +117,10 @@ describe('FAR International HTTP adapter', () => {
     expect(farStage('Received at Local Distribution Center')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(farStage('Delivery Failure - Recipient Unreachable')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     expect(farStage('Delivery Failure - Recipient Could Not Be Reached')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    // So are its rounds that fail on an address outside its delivery area, as the app's review asks them.
+    for (const description of ['delivery failure-out of delivery area', 'delivery failure-delivery area restriction']) {
+      expect(statusMapAnswer({ carrier: 'far-international', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
     // The last-mile label, listed after the parcel reached the hub, is no step back.
     const labelled = parseFar(rows(row('2026-02-28 01:54:51', '【,,US】', 'GMT-05:00', 'Last Mile Label Create'),
       row('2026-02-28 13:49:10', '【CN】', 'GMT+08:00', 'Arrived at departure transport hub')), PARCEL);
