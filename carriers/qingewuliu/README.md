@@ -27,6 +27,9 @@ by number.
 
 ## Limitations
 
+- The site now shows IIS's default page and the query page answers 404, so a lookup fails as the tracker being
+  unavailable, never as not found, and falls back to universal providers when they are enabled. The adapter stays
+  for when the page comes back.
 - No origin, destination, weight or expected delivery.
 - The page has no address that opens a waybill, so the carrier has no tracking link.
 

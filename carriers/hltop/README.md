@@ -6,9 +6,9 @@ lookup the form on its tracking page posts to.
 ## How it works
 
 1. `direct`: one `POST http://47.100.4.126:8090/hltop/search.asp` with the form `id={number}`. The tracking page
-   www.hltop.com/seach.asp holds that form, posting to this address; the www host sits behind a YunSuo (云锁)
-   script check, and the lookup's own host has none. It answers plain HTTP only, in GB2312, and needs no cookie,
-   token or account.
+   www.hltop.com/seach.asp held that form, posting to this address. The www host now answers 404 for every page;
+   the lookup's own host still answers. It answers plain HTTP only, in GB2312, and needs no cookie, token or
+   account.
 2. `retry`: one more request when the first fails to reach the server or hangs. The first gets half of the budget.
 
 - The page heads its 主单信息 (summary) and 详细追踪信息 (history) tables with the number asked. Both tables empty
@@ -28,8 +28,8 @@ lookup the form on its tracking page posts to.
 
 ## Limitations
 
-- The catalog gives no search page or tracking link: the lookup answers plain HTTP only, and the tracking page
-  takes the number through its form.
+- The catalog gives no search page or tracking link: the lookup answers plain HTTP only, and the site's tracking
+  page is gone.
 - No delivery estimate, weight, service name, sender or recipient.
 
 ## Numbers

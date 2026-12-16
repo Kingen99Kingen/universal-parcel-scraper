@@ -81,7 +81,7 @@ export const plainHttpFrontDoors = {
   gdqwwl: "its site on www.gdqwwl.com and its WeChat tracker on wx.gdqwwl.com:8080 are served over plain HTTP only; the site's HTTPS certificate has expired",
   global99: 'its site and tracker on www.global-99.com are served over plain HTTP only; its HTTPS certificate has expired',
   'hd-express': 'its site and tracker on www.hdc-express.com are served over plain HTTP only',
-  hltop: 'its site on www.hltop.com and its tracker on 47.100.4.126:8090 are served over plain HTTP only; its HTTPS resets the connection',
+  hltop: 'its tracker on 47.100.4.126:8090 is served over plain HTTP only',
   huaxintai: "its tracker is Keppon's tracking page on se.keppon.cn:8057, served over plain HTTP only",
   'imx-logis': 'its site on www.imxlogis.com is served over plain HTTP only; its HTTPS answers with a certificate for another name',
   jdxexpress: 'its site on www.jdxexpress.com and its Changyunda FlowLink tracker on flowlinkjdxexpress.changyunda.cn are served over plain HTTP only; their HTTPS resets the connection',
