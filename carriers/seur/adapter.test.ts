@@ -174,6 +174,10 @@ describe('SEUR simplified anonymous tracking', () => {
     expect(parseSeur(body, NUMBER).events?.map(e => e.stage)).toEqual(['failed_attempt', 'out_for_delivery']);
     body.situaciones = [scan('LC006', '2026-01-24T08:00:00Z'), ...body.situaciones] as typeof body.situaciones;
     expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    // The round to a SEUR Pickup point, in SEUR's "EN ENVÍO" wording.
+    body.situaciones = [scan('LC009', '2026-01-25T08:00:00Z'), ...body.situaciones] as typeof body.situaciones;
+    expect(parseSeur(body, NUMBER).events?.[0]).toMatchObject({ provider_code: 'LC009', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'seur', providerCode: 'LC009', description: 'en envío está en reparto.' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
 
   it('reads a SEUR Pickup point that could not take the parcel on the round as a failed attempt, and the new point after it as transit', () => {

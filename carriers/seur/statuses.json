@@ -298,6 +298,15 @@
       "note": "Group EN REPARTO: LC001's and LC003's delivery round under another code."
     },
     {
+      "code": "LC009",
+      "wording": "EN ENVÍO ESTÁ EN REPARTO.",
+      "language": "es",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Group EN REPARTO: the round to a SEUR Pickup point, worded \"EN ENVÍO\" as SEUR sends it, hours before the point's notice that the parcel can soon be collected."
+    },
+    {
       "code": "LI521",
       "wording": "EL ENVÍO NO SE HA ENTREGADO PORQUE LA DIRECCIÓN DE ENTREGA ESTÁ INCOMPLETA O ERRÓNEA.",
       "language": "es",
