@@ -102,8 +102,9 @@ describe('UI tracking links (rendered public pages)', () => {
           const { forwarding } = testCase;
           inputBound = forwarding === 'none' || lookupObserved || text.includes(testCase.number)
             || (typeof forwarding === 'object' && forwarding.notFound.test(text))
+            // Some trackers keep the number they were sent in a field, a hidden one included, with a line break after it.
             || await page.locator('input, textarea').evaluateAll(
-              (elements, number) => elements.some((element) => (element as HTMLInputElement).value === number),
+              (elements, number) => elements.some((element) => (element as HTMLInputElement).value.trim() === number),
               testCase.number,
             );
           // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- goto() can answer null; the expectation above rules it out

@@ -28,6 +28,11 @@ Xpress](../mte-xpress/README.md) track on.
 
 - No Delicate Courier waybill is public. The found path rests on MTE Xpress's public sample moved to provider
   35; the live check covers the request and the not-found answer.
+- The carrier now tracks on its own site. Its tracker asks `GET
+  https://delicatecourier.co.za/api/v1/public/track/{waybill}`, which answers an unknown waybill
+  with HTTP 404 and `{"code":"not_found","details":{"waybill":…}}`, without a session or key.
+  Ship Logic's provider directory no longer knows the portal. The adapter needs a public waybill
+  from the new tracker before it can read that service's shipments.
 
 ## Numbers
 
@@ -36,7 +41,9 @@ reach it by an explicit carrier or a link to its portal.
 
 ## Links
 
-The portal opens one shipment at `portal.delicatecourier.co.za/track?ref={number}`; the number is read from it.
+The carrier's own tracker opens one shipment at `delicatecourier.co.za/track?waybill={number}`,
+and its former Ship Logic portal opened one at `portal.delicatecourier.co.za/track?ref={number}`;
+the number is read from both. The portal's pages now answer 404.
 
 ## Testing
 

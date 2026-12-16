@@ -37064,11 +37064,21 @@
       "mode": "automatic",
       "adapter": "delicate-courier"
     },
-    "canaryUrl": "https://portal.delicatecourier.co.za/track",
-    "trackingUrlTemplate": "https://portal.delicatecourier.co.za/track?ref={trackingNumber}",
+    "canaryUrl": "https://delicatecourier.co.za/track",
+    "trackingUrlTemplate": "https://delicatecourier.co.za/track?waybill={trackingNumber}",
     "trackingSearchUrl": "https://delicatecourier.co.za/track",
     "helpUrl": "https://delicatecourier.co.za/contact",
     "linkRules": [
+      {
+        "domains": [
+          "delicatecourier.co.za",
+          "www.delicatecourier.co.za"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybill"
+        ]
+      },
       {
         "domains": [
           "portal.delicatecourier.co.za"

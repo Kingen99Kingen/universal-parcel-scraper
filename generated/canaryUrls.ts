@@ -938,7 +938,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"deleo":"https://tracking.deleo.co.kr/"',
   '"delfast":"https://delfast.online/tracking.html"',
   '"delibox":"https://www.dbox.co.kr/delivery.php"',
-  '"delicate-courier":"https://portal.delicatecourier.co.za/track"',
+  '"delicate-courier":"https://delicatecourier.co.za/track"',
   '"deliver-e":"https://www.deliver-e.com/"',
   '"deliverdirect":"https://www.deliverdirect.com/"',
   '"deliveright":"https://deliveright.com/track-orders/"',

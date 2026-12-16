@@ -243,7 +243,8 @@ const firstCases: TrackingLinkCase[] = [
     marker: /No Record Found For AWBNo|Enter AWB Nos \(Separated By Commas\(,\) \)/ },
   { carrier: 'world-first', number: 'WF0000000199',
     route: /^https:\/\/worldfirst\.in\/tracking\.html\?awbno=WF0000000199$/,
-    marker: /No Record Found For AWBNo|Track your shipment/ },
+    // The page sets its heading in capitals.
+    marker: /No Record Found For AWBNo|Track your shipment/i },
   // The page reads the number from its address, shows it and answers an unknown one in Croatian.
   { carrier: 'intime-hr', number: 'HR990000000017',
     route: /^https:\/\/www\.in-time\.hr\/pracenje\?id=HR990000000017$/,
@@ -626,9 +627,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'klm-express', number: 'ZZZZZZZZZ',
     route: /^https:\/\/portal\.klmexpress\.co\.za\/track\?ref=ZZZZZZZZZ$/,
     marker: /Could not find shipment or parcel with reference ZZZZZZZZZ/i },
+  // Delicate Courier's own tracker asks its service for the waybill in its address and answers an unknown one without it.
   { carrier: 'delicate-courier', number: 'ZZZZZZZZZ',
-    route: /^https:\/\/portal\.delicatecourier\.co\.za\/track\?ref=ZZZZZZZZZ$/,
-    marker: /Could not find shipment or parcel with reference ZZZZZZZZZ/i },
+    route: /^https:\/\/delicatecourier\.co\.za\/track\?waybill=ZZZZZZZZZ$/,
+    marker: /We could not find that waybill|Where is my delivery\?/ },
   { carrier: 'urgentgo-courier', number: 'ZZZZZZZZZ',
     route: /^https:\/\/portal\.urgentgocourier\.co\.za\/track\?ref=ZZZZZZZZZ$/,
     marker: /Could not find shipment or parcel with reference ZZZZZZZZZ/i },
@@ -1321,7 +1323,7 @@ const firstCases: TrackingLinkCase[] = [
   // Colisweb ignores ?value= since its search became an in-page request.
   { carrier: 'colisweb', number: '99999999',
     route: /^https:\/\/www\.colisweb\.com\/suivi-livraison/,
-    marker: /Suivi de votre livraison|Suivre ma livraison/i, forwarding: 'none' },
+    marker: /Suivi de votre (?:livraison|commande)|Suivre (?:ma livraison|mon colis)/i, forwarding: 'none' },
   { carrier: 'c-chez-vous', number: 'ZZZZ00000Z',
     route: /^https:\/\/www\.cchezvous\.fr\/suivi-colis/,
     marker: /Suivre ma livraison/i,
@@ -4464,7 +4466,8 @@ const laterCases: TrackingLinkCase[] = [
     marker: /Track Your Shipment/, forwarding: 'none' },
   { carrier: 'hka-express', number: 'TEST0000000199',
     route: /^https:\/\/hkaexpress\.com\/trajectoryQuery\.html\?logisticsNo=TEST0000000199$/,
-    marker: /海卡空通/ },
+    // The brand is in the title and the logo; the page's own text is its tracking heading.
+    marker: /海卡空通|轨迹查询/ },
   // The shared i-oms page takes the number and the firm's code from its address and looks the number up.
   { carrier: 'chenhang-international', number: 'TEST0000000199',
     route: /^https:\/\/www\.i-oms\.cn\/#\/ImplantOrdertracking\?to=one&serialNumber=TEST0000000199&options=0&companyNo=CHYT$/,
@@ -4609,7 +4612,8 @@ const laterCases: TrackingLinkCase[] = [
     marker: /运单信息/ },
   { carrier: 'ecwharf', number: 'TEST0000000199',
     route: /^http:\/\/shandong\.ydhex\.com\/track_query\.aspx$/,
-    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+    // The form's labels arrive by script; its placeholder is in the page.
+    marker: /输入查询单号|一次支持30条|如果需要同时查询多个单号/, forwarding: 'none', renderTimeoutMs: 25_000 },
   { carrier: 'ama-international', number: 'TEST0000000199',
     route: /^http:\/\/order\.express168\.com\/track_query\.aspx$/,
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
@@ -5019,12 +5023,15 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'planete-courrier', number: '19999991',
     route: /^https:\/\/www\.planetecourrier\.com\/fr\/suivi-courrier\.html\?r=19999991&detail=true$/,
     marker: /N° 19999991 via[\s\S]*Historique de commande/ },
+  // MBE's tracker looks the code up, then redirects to its bare address with the result or a notice that names no code.
   { carrier: 'mbe-es', number: 'ES9999-0X-000000AAAA',
-    route: /^https:\/\/www\.mbe\.es\/es\/tracking\?c=ES9999-0X-000000AAAA$/,
-    marker: /La búsqueda del código de envío no ha dado ningún resultado/ },
+    route: /^https:\/\/www\.mbe\.es\/es\/tracking$/,
+    marker: /No se ha encontrado ningún envío para el código introducido/,
+    forwarding: { notFound: /No se ha encontrado ningún envío para el código introducido/ } },
   { carrier: 'mbe-it', number: 'IT9999-0X-000000AAAA',
-    route: /^https:\/\/www\.mbe\.it\/it\/tracking\?c=IT9999-0X-000000AAAA$/,
-    marker: /La ricerca del codice di spedizione non ha restituito risultati/ },
+    route: /^https:\/\/www\.mbe\.it\/it\/tracking$/,
+    marker: /Nessuna spedizione trovata per il codice inserito/,
+    forwarding: { notFound: /Nessuna spedizione trovata per il codice inserito/ } },
   // The server draws the order's page for the number in its address, an unknown one's with its notice.
   { carrier: 'unieuro', number: '99999990',
     route: /^https:\/\/tracking\.unieuro\.it\/\?t=99999990$/,
@@ -6621,7 +6628,8 @@ const laterCases: TrackingLinkCase[] = [
   // (the first eleven digits modulo 7) is wrong on purpose, so the number is never a real waybill.
   { carrier: 'pelican-express', number: '100000000016',
     route: /^https:\/\/query2\.e-can\.com\.tw\/self_link\/id_link\.asp\?txtMainID=100000000016$/,
-    marker: /僅限查詢近2個月內單號/ },
+    // An unknown number gets the result's frame with no shipment number; the page without one asks for it instead.
+    marker: /僅限查詢近2個月內單號/, forwarding: { notFound: /出貨單號：\s*寄件人：/ } },
   // ENOVO TMS courier portals read the code from the link and answer an unknown one in the page.
   { carrier: 'ahf', number: '000000000000',
     route: /^https:\/\/ahf\.pt\/pt\/tracking\?tracking=000000000000$/,
@@ -6946,10 +6954,11 @@ const laterCases: TrackingLinkCase[] = [
   // WTO's waybill page puts the number from its address in its search box and looks it up on load; an unknown one gets an alert.
   { carrier: 'wto-logistics', number: 'CHNWTO0000000000199',
     route: /^http:\/\/www\.wto-logistics\.com\.cn\/Kuaidi\/TrackQuery\?key=CHNWTO0000000000199$/,
-    marker: /运单查询[\s\S]*实时获取物流信息/ },  // SkyNet France's tracking page draws the waybill's rows from `par_awb` under its tracking panel.
+    marker: /运单查询[\s\S]*实时获取物流信息/ },
+  // SkyNet France's tracking page draws the waybill's rows from `par_awb` under its tracking panel, whose heading is in capitals.
   { carrier: 'skynet-fr', number: 'FR000421525HD',
     route: /^https:\/\/www\.skynetfrance\.fr\/tracking\.php\?par_awb=FR000421525HD&par_ref=&par_ref_dest=$/,
-    marker: /Tracking \/ Suivi de colis[\s\S]*Expedition livrée/ },
+    marker: /Tracking \/ Suivi de colis[\s\S]*Expedition livrée/i },
   // The public form's lookup renders the waybill at its address; an unknown one gets the form again with its notice.
   { carrier: 'triton-express', number: 'HER00000001',
     route: /^https:\/\/login\.tritonexpress\.co\.za\/triton\/trackit\?waybillNo=HER00000001&pUser=PUBLIC&pLevel=P$/,

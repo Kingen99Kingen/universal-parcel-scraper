@@ -28,10 +28,10 @@
     "offset_timestamps"
   ],
   "portal": {
-    "url": "https://portal.delicatecourier.co.za/track?ref={trackingNumber}",
+    "url": "https://delicatecourier.co.za/track?waybill={trackingNumber}",
     "searchUrl": "https://delicatecourier.co.za/track",
     "helpUrl": "https://delicatecourier.co.za/contact",
-    "canaryUrl": "https://portal.delicatecourier.co.za/track",
+    "canaryUrl": "https://delicatecourier.co.za/track",
     "shows": [
       "status",
       "history",
@@ -51,6 +51,16 @@
     "unavailable": []
   },
   "links": [
+    {
+      "domains": [
+        "delicatecourier.co.za",
+        "www.delicatecourier.co.za"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "waybill"
+      ]
+    },
     {
       "domains": [
         "portal.delicatecourier.co.za"
