@@ -583,6 +583,60 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "A label of PostNL's domestic tracker, hours after a missed delivery (K70) and before PostNL's receipt of the parcel again: the depot's planning desk keeps it for its next round or a PostNL point. It names no problem, so it reads as in transit, not as an exception."
+    },
+    {
+      "code": "J55",
+      "wording": "Driver is en route to PostNL location",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A label of PostNL's domestic tracker: the driver taking the parcel to a PostNL point, after a missed delivery (K70) or in place of a full parcel locker (J42), hours before the hand-over there (J21). On its way, not the recipient's round."
+    },
+    {
+      "code": "J02",
+      "wording": "Shipment to be collected at PostNL outlet",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A label of PostNL's domestic tracker, also under J12, minutes after the hand-over to a PostNL point (J21): the parcel waits there for the recipient."
+    },
+    {
+      "code": "J42",
+      "wording": "No space in the parcel locker",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A label of PostNL's domestic tracker, before the day's round: the parcel locker the recipient chose has no free compartment, so the driver takes the parcel to a PostNL point instead (J55, J21). Nothing is asked of the recipient."
+    },
+    {
+      "code": "K33",
+      "wording": "empty",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A label of PostNL's domestic tracker, seconds after its receipt of the parcel at the depot and before the RCS notice: it names no step, so it keeps the stage of the scan before it."
+    },
+    {
+      "code": "K50",
+      "wording": "RCS notice",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A label of PostNL's domestic tracker, seconds after its receipt of the parcel at the depot, before the sort into a round: a notice that names no step, so it keeps the stage of the scan before it."
+    },
+    {
+      "code": "Y07",
+      "wording": "Sorry, delivery time has been updated",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A label of PostNL's domestic tracker, at the minute of the round (Y05) after a failed delivery abroad: a new delivery time, not a scan, so it keeps the stage of the scan before it."
     }
   ]
 }

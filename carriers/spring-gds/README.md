@@ -27,13 +27,15 @@ it; everything user-facing says PostNL.
      the analytics list has another shape, and leaves out the notes on whether the delivery
      can still be changed and on a new estimate. The check of the postage paid, in the
      receipt's second, reads as the acceptance; the PIOS notice there names no step and has no
-     stage. Neither has a parcel locker's or machine's reminder to collect the parcel, and the summary keeps
-     the stage of the scan before it. `isDelivered` says the delivery happened and
+     stage. Neither have the RCS notice, an observation labelled `empty`, the notice of a new delivery
+     time and a parcel locker's or machine's reminder to collect the parcel, and the summary keeps
+     the stage of the scan before them. `isDelivered` says the delivery happened and
      `deliveryDate`, when present, dates it: the observation at that instant reports it, or
      the adapter adds one. The status phase alone is not read as delivered, because it
-     already reads so while a parcel waits at a pick-up point. The driver handing a parcel to a
-     PostNL point after a missed delivery (`J21`, "Transferred to pick-up location") reads as
-     ready for pickup there. The depot's planning desk holding the parcel after a missed delivery
+     already reads so while a parcel waits at a pick-up point. The driver taking a parcel to a
+     PostNL point after a missed delivery, or in place of a full parcel locker (`J42`), reads in
+     transit (`J55`), and handing it over there (`J21`, "Transferred to pick-up location") as
+     ready for pickup. The depot's planning desk holding the parcel after a missed delivery
      (`J30`, "Shipment held by Planning Desk") names no problem and reads in transit. An announced
      parcel without observations is kept as a summary.
    - An acceptance after an earlier one, such as a second `Shipment received by PostNL` a day
@@ -119,7 +121,9 @@ it; everything user-facing says PostNL.
   export at those digits in UTC, an hour after the label, as Postal Ninja gives it. The
   arrival in the destination country, its customs and the release there (X02 to X04) are
   written on the destination's wall clock: under the label, parcels to Russia had these
-  records listed before the instant the label gives them. They are read on the destination's
+  records listed before the instant the label gives them. So are the round there and its new
+  delivery time (Y05, Y07), which under the label fall hours after the missed delivery they
+  share a minute with. They are read on the destination's
   zone when the country keeps one, and Russia's on Moscow's: mail from the Netherlands
   enters Russia through the Moscow exchange offices, and those parcels' records then fall
   before the reply. Another destination with several zones, Spain and Portugal included,

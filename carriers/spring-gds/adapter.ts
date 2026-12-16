@@ -46,7 +46,7 @@ import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTim
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { categoryKey, postNLCode, postNLDomesticNotice, postNLDomesticStage, postNLLockerReminder, postNLStatus } from './status.js';
+import { categoryKey, postNLCode, postNLDomesticNote, postNLDomesticNotice, postNLDomesticStage, postNLLockerReminder, postNLStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 /** Stages that show the parcel has moved. */
@@ -206,9 +206,10 @@ type ObservationClock = { time: ParsedTime | null } & Pick<CarrierEvent, 'local_
 /**
  * A domestic observation's instant. Two kinds carry another clock than the +01:00 or +02:00 PostNL labels them with. Its
  * export record (X01) is written in UTC digits: the destination posts state the export at those digits in UTC, an hour
- * after the label. The arrival in the destination country, its customs and the release there (X02 to X04) are written on
- * the destination's wall clock, read on that country's zone when it keeps one. Russia's are read on Moscow's: mail from the
- * Netherlands enters Russia through the Moscow exchange offices. Another destination with several zones keeps the label.
+ * after the label. The arrival in the destination country, its customs and the release there (X02 to X04), and the round
+ * there and its new delivery time (Y05, Y07) are written on the destination's wall clock, read on that country's zone when
+ * it keeps one. Russia's are read on Moscow's: mail from the Netherlands enters Russia through the Moscow exchange
+ * offices. Another destination with several zones keeps the label.
  */
 function observationClock(observation: JsonObject, destination: string): ObservationClock {
   const stated = explicitOffsetTime(observation.observationDate);
@@ -221,7 +222,7 @@ function observationClock(observation: JsonObject, destination: string): Observa
     : { time: stated };
 }
 
-const DESTINATION_CLOCK_CODES = new Set(['X02', 'X03', 'X04']);
+const DESTINATION_CLOCK_CODES = new Set(['X02', 'X03', 'X04', 'Y05', 'Y07']);
 
 /** Projects one `tracking-items` payload. Pure: the offline tests target this. */
 export function parsePostNLTrackingResponse(value: unknown, trackingNumber: string, readAt = new Date()): CarrierResult {
@@ -445,8 +446,8 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     };
   });
   // `isDelivered` decides: the phase already reads delivered while a parcel waits at a pick-up point. A reminder of a
-  // parcel waiting in a locker keeps the stage of the scan before it.
-  const standing = newest(scans.filter((scan) => !postNLLockerReminder(scan.description))) ?? latest;
+  // parcel waiting in a locker, and a notice that names no step, keep the stage of the scan before them.
+  const standing = newest(scans.filter((scan) => !postNLLockerReminder(scan.description) && !postNLDomesticNote(scan.description))) ?? latest;
   const current: ClassifiedWording | null = delivered ? { stage: 'delivered', source: 'carrier_map' } : standing.classified;
   const settled = delivered || collo.isAtRetailLocation === true
     || (current !== null && ['delivered', 'ready_for_pickup', 'returned'].includes(current.stage));

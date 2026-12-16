@@ -870,6 +870,10 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage('J21', 'Transferred to pick-up location')).toBe('ready_for_pickup');
     // Or the depot's planning desk keeps it after the missed delivery, for its next round or a PostNL point.
     expect(statusMap.stage('J30', 'Shipment held by Planning Desk')).toBe('in_transit');
+    // The driver taking the parcel to a PostNL point, in place of a full parcel locker too, and the parcel waiting there.
+    expect(statusMap.stage('J42', 'No space in the parcel locker')).toBe('in_transit');
+    expect(statusMap.stage('J55', 'Driver is en route to PostNL location')).toBe('in_transit');
+    for (const code of ['J02', 'J12']) expect(statusMap.stage(code, 'Shipment to be collected at PostNL outlet')).toBe('ready_for_pickup');
     const missed = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 3, message: 'Synthetic phase' }, observations: [
       { observationDate: '2026-05-12T10:30:00+02:00', observationCode: 'J21', description: 'Transferred to pick-up location' },
       { observationDate: '2026-05-12T09:40:00+02:00', observationCode: 'K70', description: 'Delivery unsuccessful, shipment will go to PostNL outlet' },
@@ -916,6 +920,23 @@ describe('PostNL domestic tracker', () => {
     expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: 'A24', description: 'Notifications: reminder 24 hours in parcel machine' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: '1/transit', description: 'Notifications: reminder 5 hours in parcel locker' }).kind).not.toBe('intentional_gap');
+  });
+
+  it('keeps the stage of the scan before a notice that names no step, also when it is the newest observation', () => {
+    const result = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 2, message: 'Synthetic phase' }, observations: [
+      { observationDate: '2026-05-12T08:21:30+02:00', observationCode: 'K50', description: 'RCS notice' },
+      { observationDate: '2026-05-12T08:21:25+02:00', observationCode: 'K33', description: 'empty' },
+      { observationDate: '2026-05-12T08:20:49+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+      { observationDate: '2026-05-12T06:33:23+02:00', observationCode: 'J42', description: 'No space in the parcel locker' },
+      { observationDate: '2026-05-11T22:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+    ] })), barcode);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'RCS notice' });
+    expect(result.events?.map((event) => [event.provider_code, event.stage]))
+      .toEqual([['K50', undefined], ['K33', undefined], ['B01', 'in_transit'], ['J42', 'in_transit'], ['B01', 'accepted']]);
+    for (const [providerCode, description] of [['K50', 'RCS notice'], ['K33', 'empty'], ['Y07', 'Sorry, delivery time has been updated'], ['A04', 'PIOS notice']] as const) {
+      expect(statusMapAnswer({ carrier: 'spring-gds', providerCode, description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
   });
 
   it('reads PostNL acceptance by its status number, as a universal provider rewords it', () => {
@@ -974,6 +995,21 @@ describe('PostNL domestic tracker', () => {
     // Spain's islands keep a clock of their own: its scans keep PostNL's label.
     expect(times('ES')?.slice(0, 3).map(([, time]) => time)).toEqual(
       ['2026-11-30T14:10:00+01:00', '2026-11-30T14:10:00+01:00', '2026-11-29T09:05:00+01:00']);
+  });
+
+  it("reads the destination's round and its new delivery time on that country's clock, as its other scans", () => {
+    const abroad = [
+      { observationDate: '2026-11-30T12:30:00+01:00', observationCode: 'Y07', description: 'Sorry, delivery time has been updated' },
+      { observationDate: '2026-11-30T12:30:00+01:00', observationCode: 'Y05', description: 'Your shipment is on its way to the recipient' },
+      { observationDate: '2026-11-29T09:05:00+01:00', observationCode: 'X02', description: 'Yes! Your shipment has arrived in the destination country' },
+    ];
+    const times = (destination: string) => parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 3, message: 'Synthetic phase' },
+      observations: abroad })), barcode, destination).events?.map((event) => [event.provider_code, event.time, event.time_zone_basis]);
+    // Singapore's round under Amsterdam's label would fall seven hours after the minute it was written.
+    expect(times('SG')).toEqual([['Y07', '2026-11-30T12:30:00+08:00', 'destination'], ['Y05', '2026-11-30T12:30:00+08:00', 'destination'],
+      ['X02', '2026-11-29T09:05:00+08:00', 'destination']]);
+    // A round at home keeps the label.
+    expect(times('NL')?.[1]).toEqual(['Y05', '2026-11-30T12:30:00+01:00', undefined]);
   });
 
   it('reads the observations the reply keeps only for its analytics, without the notes on changing the delivery', () => {
