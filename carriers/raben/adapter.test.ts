@@ -118,6 +118,23 @@ describe('Raben tracking adapter', () => {
     expect([turkish.events![0]!.time, turkish.events![0]!.location]).toEqual(['2026-03-10T12:05:00+03:00', 'Pavyzdžiai, TR']);
   });
 
+  it('keeps the day alone of a row at midnight in its country, or in Poland without a country, and the time of any other row', () => {
+    const midnight = parseRaben(edited('delivered', payload => {
+      payload.enumerations['CMS.Countries']!.push(['Italy', 'Italy']);
+      const [delivered, round, loaded] = rows(payload);
+      // Midnight in Rome and in Warsaw, which share their offset; then 00:00 UTC for a row in Austria.
+      delivered!.Country = { value: 'Italy' }; delivered!.TimeStamp = { value: Date.UTC(2026, 4, 20, 22) };
+      round!.Country = { value: null }; round!.City = { value: null }; round!.TimeStamp = { value: Date.UTC(2026, 4, 20, 22) };
+      loaded!.TimeStamp = { value: Date.UTC(2026, 4, 19) };
+    }), DELIVERED);
+    expect(midnight.events!.slice(0, 2)).toEqual([
+      { local_time: '2026-05-21', location: 'Beispielhof, IT', description: 'delivered', provider_code: 'E03', stage: 'delivered', stage_source: 'carrier_map' },
+      expect.objectContaining({ local_time: '2026-05-21', provider_code: 'E05' }),
+    ]);
+    expect(midnight.events!.slice(0, 2).some(event => 'time' in event)).toBe(false);
+    expect(midnight).toMatchObject({ last_update: null, last_update_local: '2026-05-21', delivered_at: '2026-05-21' });
+    expect(midnight.events!.find(event => event.provider_code === 'E08' && event.time?.startsWith('2026-05-19'))).toMatchObject({ time: '2026-05-19T02:00:00+02:00' });
+  });
   it('keeps the newest stage under a notice or an unknown status, and reads a key without a caption by its words', () => {
     const notice = parseRaben(edited('in-transit', payload => {
       rows(payload)[0]!.DisplayShipmentStatus = { value: 'E55_new_delivery_date_agreed_with_consignee' };

@@ -155,7 +155,9 @@ function statusOf(key: string, vocabulary: Vocabulary): { code: string; descript
  * One row of the status history. `TimeStamp` is an instant, which the page
  * shows in the visitor's zone; it is written in the zone of the row's
  * country, or in UTC for a country with several zones or one it does not
- * know. Remarks are left out.
+ * know. A row at midnight exactly, in its country's zone or, without a
+ * country, in Raben's, gives its day without a time: Italian partners write
+ * their delivery rows so. Remarks are left out.
  */
 function scanOf(row: Entity, index: number, vocabulary: Vocabulary): Scan {
   const key = enumKey(row, 'DisplayShipmentStatus');
@@ -167,8 +169,10 @@ function scanOf(row: Entity, index: number, vocabulary: Vocabulary): Scan {
   const iso = countryCode(countryName);
   const zone = (iso ? countryTimeZone(iso) : null) ?? 'utc';
   const location = [text(row, 'City', 80), iso ?? countryName].filter(Boolean).join(', ');
+  const day = DateTime.fromMillis(at, { zone: country ? zone : ZONE });
+  const midnight = day.hour === 0 && day.minute === 0 && day.second === 0 && day.millisecond === 0;
   const event: CarrierEvent = {
-    time: instant(at, zone),
+    ...(midnight ? { local_time: day.toISODate()! } : { time: instant(at, zone) }),
     ...(location ? { location } : {}),
     description,
     provider_code: code,
@@ -279,9 +283,10 @@ export function parseRaben(payload: unknown, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.stage_source } : {}),
     last_status_text: newest.description!,
-    last_update: newest.time!,
+    last_update: newest.time ?? null,
+    ...(newest.time ? {} : { last_update_local: newest.local_time! }),
     ...estimate(shipment, stage, scans[0]),
-    ...(stage === 'delivered' ? { delivered_at: decider!.time! } : {}),
+    ...(stage === 'delivered' ? { delivered_at: decider!.time ?? decider!.local_time! } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     events,
   };

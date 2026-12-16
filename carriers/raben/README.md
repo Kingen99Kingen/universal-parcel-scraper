@@ -31,7 +31,9 @@ across Central and Eastern Europe. Tracked through the lookup its myRaben tracki
   the one with the higher `Sequence` comes first, as on the page.
 - A row's `TimeStamp` is an instant, which the page shows in the visitor's own zone. The adapter
   writes it in the zone of the row's country, or in UTC for a country with several zones or one
-  it does not know.
+  it does not know. A row at midnight exactly, in its country's zone or, without a country, in
+  Poland's, keeps its day alone: Italian partners write their delivery rows with a day and no time,
+  and other countries' delivery rows carry their clock.
 - A status is a key such as `E03_The_shipment_delivered`, captioned in the language the link
   asks for. The `E03` is the provider code and sets the stage; the caption is the description.
   A new delivery or collection day, a booked collection and updated shipment data move nothing.
