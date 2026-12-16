@@ -34,6 +34,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "helpUrl": "https://lionquexpress.com/contact/",
     "canaryUrl": "https://lionquexpress.com/",
     "shows": [
       "status",

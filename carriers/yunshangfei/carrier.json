@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.ysf-cargo.com/?contact/",
     "canaryUrl": "https://www.ysf-cargo.com/",
     "shows": [],
     "scraped": [],

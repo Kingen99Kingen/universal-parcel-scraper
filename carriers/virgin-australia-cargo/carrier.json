@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.virginaustralia.com/au/en/help/contact-us/",
     "canaryUrl": "https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/",
     "shows": [],
     "scraped": [],

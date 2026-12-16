@@ -33,6 +33,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "helpUrl": "https://www.ldxpress.com/home/profile/contact.html",
     "canaryUrl": "https://www.ldxpress.com/home/goods/index.html",
     "shows": [
       "status",

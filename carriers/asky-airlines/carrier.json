@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.flyasky.com/tg/fr/explore/support/contact",
     "canaryUrl": "https://www.flyasky.com/tg/fr",
     "shows": [],
     "scraped": [],

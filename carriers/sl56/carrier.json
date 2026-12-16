@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.sl56.com/Contact",
     "canaryUrl": "https://www.sl56.com/",
     "shows": [],
     "scraped": [],

@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.airnostrum.es/es/contacto",
     "canaryUrl": "https://www.airnostrum.es/es/",
     "shows": [],
     "scraped": [],

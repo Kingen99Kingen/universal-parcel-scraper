@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.airmoldova.md/headofice-ro/",
     "canaryUrl": "https://www.airmoldova.md/",
     "shows": [],
     "scraped": [],

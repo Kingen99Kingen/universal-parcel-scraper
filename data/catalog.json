@@ -8725,6 +8725,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.acsnets.com/",
+    "helpUrl": "https://www.acsnets.com/contact.asp",
     "linkRules": [],
     "detectionRules": []
   },
@@ -9065,6 +9066,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://aercaribe.com/",
+    "helpUrl": "https://www.aercaribe.com/contacto",
     "linkRules": [],
     "detectionRules": []
   },
@@ -9466,6 +9468,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.afllog.com/",
+    "helpUrl": "https://www.afllog.com/contact-us.php",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10030,6 +10033,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://air-burkina.com/",
+    "helpUrl": "https://air-burkina.com/contactez-nous",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10084,6 +10088,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.air-caledonie.nc/",
+    "helpUrl": "https://www.air-caledonie.nc/restez-informes/restons-en-contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10171,6 +10176,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://airclass.com.uy/",
+    "helpUrl": "https://airclass.com.uy/contactus",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10191,6 +10197,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.aircorsica.com/index%2Ephp/fret",
+    "helpUrl": "https://www.aircorsica.com/la-compagnie/nous-contacter.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10210,6 +10217,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.aircotedivoire.com/en/freight/",
+    "helpUrl": "https://www.aircotedivoire.com/en/smiles-en/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10461,6 +10469,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.airmauritius.com/en",
+    "helpUrl": "https://www.airmauritius.com/en/help/contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10484,6 +10493,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://airmenzies.com/",
+    "helpUrl": "https://airmenzies.com/global-contacts",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10503,6 +10513,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.airmoldova.md/",
+    "helpUrl": "https://www.airmoldova.md/headofice-ro/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10568,6 +10579,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.airnostrum.es/es/",
+    "helpUrl": "https://www.airnostrum.es/es/contacto",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10794,6 +10806,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.airvanuatu.com/",
+    "helpUrl": "https://www.airvanuatu.com/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10880,6 +10893,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.flyairlink.com/",
+    "helpUrl": "https://www.flyairlink.com/need-help",
     "linkRules": [],
     "detectionRules": []
   },
@@ -12798,6 +12812,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.amazonaircargo.com/",
+    "helpUrl": "https://www.amazonaircargo.com/faq",
     "linkRules": [],
     "detectionRules": []
   },
@@ -16341,6 +16356,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.flyasky.com/tg/fr",
+    "helpUrl": "https://www.flyasky.com/tg/fr/explore/support/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -18795,6 +18811,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.bangkokair.com/",
+    "helpUrl": "https://www.bangkokair.com/customer-service",
     "linkRules": [],
     "detectionRules": []
   },
@@ -19013,6 +19030,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://bps.gov.bb/",
+    "helpUrl": "https://bps.gov.bb/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -19122,6 +19140,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.barsan.com/",
+    "helpUrl": "https://www.barsan.com/contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -20070,6 +20089,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://bert.fr/",
+    "helpUrl": "https://bert.fr/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -24025,6 +24045,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://brouwerlogistics.com/",
+    "helpUrl": "https://brouwerlogistics.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -24489,6 +24510,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.bulkgroup.com.au/",
+    "helpUrl": "https://www.bulkgroup.com.au/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -25548,6 +25570,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.capitalexpress.biz/",
+    "helpUrl": "https://www.capitalexpress.biz/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -26664,6 +26687,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.caymanairways.com/cargo",
+    "helpUrl": "https://www.caymanairways.com/contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -30881,6 +30905,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://clevylinks.com/",
+    "helpUrl": "https://clevylinks.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31427,6 +31452,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.tflcn.com/",
+    "helpUrl": "https://www.tflcn.com/lxwm/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31473,6 +31499,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://cnwglobal.com/",
+    "helpUrl": "https://cnwglobal.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31955,6 +31982,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.congoairways.com/",
+    "helpUrl": "https://www.congoairways.com/?contenu=contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -33104,6 +33132,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.flycorsair.com/fr/information/bagages/transport-de-fret",
+    "helpUrl": "https://www.flycorsair.com/fr/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -34138,6 +34167,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.croatiaairlines.com/services/cargo",
+    "helpUrl": "https://www.croatiaairlines.com/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -45263,6 +45293,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://els-post.mk/",
+    "helpUrl": "https://els-post.mk/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -48296,6 +48327,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://excellence-global-logistics.com/",
+    "helpUrl": "https://excellence-global-logistics.com/kontakt/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -53233,6 +53265,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://flyone.eu/en/Do-Business-with-FLYONE/Cargo",
+    "helpUrl": "https://flyone.eu/en/Contact/Contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -55912,6 +55945,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://gbtec722.co.jp/",
+    "helpUrl": "https://gbtec722.co.jp/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -56520,6 +56554,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://georgian-airways.com/",
+    "helpUrl": "https://georgian-airways.com/ka/information/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -57022,6 +57057,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.gwlogis.co.kr/",
+    "helpUrl": "https://www.gwlogis.co.kr/customer/inquiry",
     "linkRules": [],
     "detectionRules": []
   },
@@ -59658,6 +59694,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.gojek.com/en-id/gosend",
+    "helpUrl": "https://www.gojek.com/en-id/help",
     "linkRules": [],
     "detectionRules": []
   },
@@ -60227,6 +60264,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.guanscargo.com/",
+    "helpUrl": "https://www.guanscargo.com/?m=home&c=Lists&a=index&tid=12",
     "linkRules": [],
     "detectionRules": []
   },
@@ -62682,6 +62720,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://hbtexp.co.jp/",
+    "helpUrl": "https://hbtexp.co.jp/faqs.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -62885,6 +62924,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://hecny-cis.com/",
+    "helpUrl": "https://hecny-cis.com/contacts",
     "linkRules": [
       {
         "domains": [
@@ -63900,6 +63940,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.hha56.com/",
+    "helpUrl": "https://www.hha56.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -65986,6 +66027,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.hos-exp.com/",
+    "helpUrl": "https://www.hos-exp.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -69410,6 +69452,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://ibcairways.com/",
+    "helpUrl": "https://ibcairways.com/index.php/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -73403,6 +73446,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.japotransport.cz/",
+    "helpUrl": "https://www.japotransport.cz/kontakt",
     "linkRules": [],
     "detectionRules": []
   },
@@ -74025,6 +74069,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://jefiy.com/",
+    "helpUrl": "https://jefiy.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -77531,6 +77576,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.jiyunlog.com/",
+    "helpUrl": "https://www.jiyunlog.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -81394,6 +81440,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.kokusaiexpress.com/jpn/",
+    "helpUrl": "https://www.kokusaiexpress.com/jpn/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -83467,6 +83514,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://laposte.bf/suivi-de-colis/",
+    "helpUrl": "https://laposte.bf/faq/",
     "linkRules": [
       {
         "domains": [
@@ -84026,6 +84074,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.laoairlines.com/cargo-services/",
+    "helpUrl": "https://www.laoairlines.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -86304,6 +86353,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.ldxpress.com/home/goods/index.html",
+    "helpUrl": "https://www.ldxpress.com/home/profile/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -86965,6 +87015,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://lionquexpress.com/",
+    "helpUrl": "https://lionquexpress.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -91888,6 +91939,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.masair.com/",
+    "helpUrl": "https://www.masair.com/contacts/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -93133,6 +93185,7 @@
       "adapter": "meihoo-pegasus"
     },
     "canaryUrl": "https://jecship.com/",
+    "helpUrl": "https://jecship.com/contact/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -95246,6 +95299,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.mm-tl.de/",
+    "helpUrl": "https://www.mm-tl.de/kontakt/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -112519,6 +112573,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://quiver.co.uk/",
+    "helpUrl": "https://quiver.co.uk/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -115622,6 +115677,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.royalairmaroc.com/",
+    "helpUrl": "https://www.royalairmaroc.com/ch-en/information/contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -122666,6 +122722,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://shopfans.ru/",
+    "helpUrl": "https://shopfans.ru/faq/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -124347,6 +124404,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://siweyexpress.com/",
+    "helpUrl": "https://siweyexpress.com/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -124434,6 +124492,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.siyunda.com/",
+    "helpUrl": "https://www.siyunda.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -125289,6 +125348,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.sl56.com/",
+    "helpUrl": "https://www.sl56.com/Contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -125986,6 +126046,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.sntglobal.com/",
+    "helpUrl": "https://www.sntglobal.com/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -126227,6 +126288,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.somonair.com/ru",
+    "helpUrl": "https://www.somonair.com/ru/contacts?data=29",
     "linkRules": [],
     "detectionRules": []
   },
@@ -126339,6 +126401,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.flysaa.com/",
+    "helpUrl": "https://www.flysaa.com/web/south-african-airways/help/customer-support/contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -128745,6 +128808,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.starlux-airlines.com/en-Global",
+    "helpUrl": "https://www.starlux-airlines.com/en-Global/support/contact-us/contact-information",
     "linkRules": [],
     "detectionRules": []
   },
@@ -129788,6 +129852,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.isunnyway.com/",
+    "helpUrl": "https://www.isunnyway.com/lianxiwomen/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -129968,6 +130033,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.yzr.com.cn/",
+    "helpUrl": "https://www.yzr.com.cn/micro/main/contactus/63ca0e02b5240a7602621d75",
     "linkRules": [],
     "detectionRules": []
   },
@@ -134478,6 +134544,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://tianjiesudi.com/",
+    "helpUrl": "https://tianjiesudi.com/lianxiwomen.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -138272,6 +138339,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.transpak.com/",
+    "helpUrl": "https://www.transpak.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -139781,6 +139849,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.tunisair.com/en/cargo",
+    "helpUrl": "https://www.tunisair.com/en/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -139966,6 +140035,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.th99.com/",
+    "helpUrl": "https://www.th99.com/about/3",
     "linkRules": [],
     "detectionRules": []
   },
@@ -141392,6 +141462,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://uniserve.co.uk/uniserve-netherlands/",
+    "helpUrl": "https://uniserve.co.uk/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -142631,6 +142702,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.uzairways.com/ru",
+    "helpUrl": "https://www.uzairways.com/ru/svyazatsya-s-nami",
     "linkRules": [],
     "detectionRules": []
   },
@@ -143743,6 +143815,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.viaeurope.com/",
+    "helpUrl": "https://www.viaeurope.com/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -144259,6 +144332,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/",
+    "helpUrl": "https://www.virginaustralia.com/au/en/help/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -144559,6 +144633,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.volga-dnepr.com/en/services/scheduled_freight_operations/",
+    "helpUrl": "https://www.volga-dnepr.com/en/faq/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -152059,6 +152134,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.xydfreight.com/",
+    "helpUrl": "https://www.xydfreight.com/contact-us-freight-forwarder-china/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -156691,6 +156767,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.yjztu.com/",
+    "helpUrl": "https://www.yjztu.com/join-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -157545,6 +157622,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.yunfeng-express.com/",
+    "helpUrl": "https://www.yunfeng-express.com/index.php?m=home&c=Lists&a=index&tid=17",
     "linkRules": [],
     "detectionRules": []
   },
@@ -157762,6 +157840,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.yunsexpress.com/",
+    "helpUrl": "https://www.yunsexpress.com/index/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -157783,6 +157862,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.ysf-cargo.com/",
+    "helpUrl": "https://www.ysf-cargo.com/?contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -157930,6 +158010,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://yunxishipping.com/",
+    "helpUrl": "https://yunxishipping.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -158599,6 +158680,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.z-leading.com/",
+    "helpUrl": "https://www.z-leading.com/contact-us/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -160795,6 +160877,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.ztwlexpress.com/",
+    "helpUrl": "https://www.ztwlexpress.com/index/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -162202,6 +162285,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.zuexpress.cn/",
+    "helpUrl": "https://www.zuexpress.cn/contact.asp?nid=3",
     "linkRules": [],
     "detectionRules": []
   },

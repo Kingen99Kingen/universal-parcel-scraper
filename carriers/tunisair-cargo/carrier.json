@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.tunisair.com/en/contact",
     "canaryUrl": "https://www.tunisair.com/en/cargo",
     "shows": [],
     "scraped": [],

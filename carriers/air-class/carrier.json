@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://airclass.com.uy/contactus",
     "canaryUrl": "https://airclass.com.uy/",
     "shows": [],
     "scraped": [],

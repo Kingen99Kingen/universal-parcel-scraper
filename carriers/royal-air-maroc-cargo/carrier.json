@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.royalairmaroc.com/ch-en/information/contact-us",
     "canaryUrl": "https://www.royalairmaroc.com/",
     "shows": [],
     "scraped": [],

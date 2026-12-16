@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://yunxishipping.com/contact/",
     "canaryUrl": "https://yunxishipping.com/",
     "shows": [],
     "scraped": [],

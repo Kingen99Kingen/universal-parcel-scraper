@@ -19,6 +19,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.congoairways.com/?contenu=contact",
     "canaryUrl": "https://www.congoairways.com/",
     "shows": [],
     "scraped": [],

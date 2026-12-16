@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.somonair.com/ru/contacts?data=29",
     "canaryUrl": "https://www.somonair.com/ru",
     "shows": [],
     "scraped": [],

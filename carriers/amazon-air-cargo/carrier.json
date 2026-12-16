@@ -19,6 +19,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.amazonaircargo.com/faq",
     "canaryUrl": "https://www.amazonaircargo.com/",
     "shows": [],
     "scraped": [],

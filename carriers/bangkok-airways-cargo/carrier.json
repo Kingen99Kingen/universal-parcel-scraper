@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.bangkokair.com/customer-service",
     "canaryUrl": "https://www.bangkokair.com/",
     "shows": [],
     "scraped": [],

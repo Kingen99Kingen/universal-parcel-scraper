@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.transpak.com/contact/",
     "canaryUrl": "https://www.transpak.com/",
     "shows": [],
     "scraped": [],

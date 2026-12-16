@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.hos-exp.com/contact.html",
     "canaryUrl": "https://www.hos-exp.com/",
     "shows": [],
     "scraped": [],

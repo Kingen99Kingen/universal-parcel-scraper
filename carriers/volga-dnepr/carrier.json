@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.volga-dnepr.com/en/faq/",
     "canaryUrl": "https://www.volga-dnepr.com/en/services/scheduled_freight_operations/",
     "shows": [],
     "scraped": [],

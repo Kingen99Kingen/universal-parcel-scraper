@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.afllog.com/contact-us.php",
     "canaryUrl": "https://www.afllog.com/",
     "shows": [],
     "scraped": [],

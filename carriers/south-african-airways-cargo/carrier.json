@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.flysaa.com/web/south-african-airways/help/customer-support/contact-us",
     "canaryUrl": "https://www.flysaa.com/",
     "shows": [],
     "scraped": [],

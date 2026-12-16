@@ -26,6 +26,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.hha56.com/contact-us/",
     "canaryUrl": "https://www.hha56.com/",
     "shows": [],
     "scraped": [],

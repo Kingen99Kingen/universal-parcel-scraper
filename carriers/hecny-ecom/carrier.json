@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://hecny-cis.com/contacts",
     "canaryUrl": "https://hecny-cis.com/",
     "shows": [],
     "scraped": [],

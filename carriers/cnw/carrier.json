@@ -29,6 +29,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://cnwglobal.com/contact-us/",
     "canaryUrl": "https://cnwglobal.com/",
     "shows": [],
     "scraped": [],

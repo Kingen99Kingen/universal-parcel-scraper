@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.acsnets.com/contact.asp",
     "canaryUrl": "https://www.acsnets.com/",
     "shows": [],
     "scraped": [],

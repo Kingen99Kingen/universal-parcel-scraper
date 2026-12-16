@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.masair.com/contacts/",
     "canaryUrl": "https://www.masair.com/",
     "shows": [],
     "scraped": [],

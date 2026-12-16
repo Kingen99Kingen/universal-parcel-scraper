@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://ibcairways.com/index.php/contact-us/",
     "canaryUrl": "https://ibcairways.com/",
     "shows": [],
     "scraped": [],

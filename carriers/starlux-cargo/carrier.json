@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.starlux-airlines.com/en-Global/support/contact-us/contact-information",
     "canaryUrl": "https://www.starlux-airlines.com/en-Global",
     "shows": [],
     "scraped": [],

@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://clevylinks.com/contact-us/",
     "canaryUrl": "https://clevylinks.com/",
     "shows": [],
     "scraped": [],

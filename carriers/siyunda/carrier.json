@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.siyunda.com/contact/",
     "canaryUrl": "https://www.siyunda.com/",
     "shows": [],
     "scraped": [],

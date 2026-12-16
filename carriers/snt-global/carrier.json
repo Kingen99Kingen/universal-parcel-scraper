@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.sntglobal.com/contact",
     "canaryUrl": "https://www.sntglobal.com/",
     "shows": [],
     "scraped": [],

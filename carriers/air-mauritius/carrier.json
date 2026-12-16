@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.airmauritius.com/en/help/contact-us",
     "canaryUrl": "https://www.airmauritius.com/en",
     "shows": [],
     "scraped": [],

@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://els-post.mk/contact/",
     "canaryUrl": "https://els-post.mk/",
     "shows": [],
     "scraped": [],

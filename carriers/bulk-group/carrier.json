@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.bulkgroup.com.au/contact",
     "canaryUrl": "https://www.bulkgroup.com.au/",
     "shows": [],
     "scraped": [],

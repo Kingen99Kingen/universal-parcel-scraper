@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.guanscargo.com/?m=home&c=Lists&a=index&tid=12",
     "canaryUrl": "https://www.guanscargo.com/",
     "shows": [],
     "scraped": [],

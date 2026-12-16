@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.mm-tl.de/kontakt/",
     "canaryUrl": "https://www.mm-tl.de/",
     "shows": [],
     "scraped": [],

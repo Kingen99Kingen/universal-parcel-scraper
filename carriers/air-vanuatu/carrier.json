@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.airvanuatu.com/contact",
     "canaryUrl": "https://www.airvanuatu.com/",
     "shows": [],
     "scraped": [],

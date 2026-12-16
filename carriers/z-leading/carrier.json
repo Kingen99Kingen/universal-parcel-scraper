@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.z-leading.com/contact-us/",
     "canaryUrl": "https://www.z-leading.com/",
     "shows": [],
     "scraped": [],

@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://hbtexp.co.jp/faqs.html",
     "canaryUrl": "https://hbtexp.co.jp/",
     "shows": [],
     "scraped": [],

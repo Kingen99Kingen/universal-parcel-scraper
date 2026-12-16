@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://quiver.co.uk/contact",
     "canaryUrl": "https://quiver.co.uk/",
     "shows": [],
     "scraped": [],

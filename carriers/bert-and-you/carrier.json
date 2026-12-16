@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://bert.fr/contact/",
     "canaryUrl": "https://bert.fr/",
     "shows": [],
     "scraped": [],

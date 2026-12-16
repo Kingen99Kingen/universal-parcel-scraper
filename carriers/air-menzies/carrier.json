@@ -25,6 +25,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://airmenzies.com/global-contacts",
     "canaryUrl": "https://airmenzies.com/",
     "shows": [],
     "scraped": [],

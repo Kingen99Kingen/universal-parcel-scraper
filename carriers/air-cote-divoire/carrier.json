@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.aircotedivoire.com/en/smiles-en/contact-us/",
     "canaryUrl": "https://www.aircotedivoire.com/en/freight/",
     "shows": [],
     "scraped": [],

@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://brouwerlogistics.com/contact/",
     "canaryUrl": "https://brouwerlogistics.com/",
     "shows": [],
     "scraped": [],

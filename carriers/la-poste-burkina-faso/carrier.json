@@ -37,6 +37,7 @@
     "destination_country"
   ],
   "portal": {
+    "helpUrl": "https://laposte.bf/faq/",
     "canaryUrl": "https://laposte.bf/suivi-de-colis/",
     "shows": [
       "status",

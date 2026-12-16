@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.yunfeng-express.com/index.php?m=home&c=Lists&a=index&tid=17",
     "canaryUrl": "https://www.yunfeng-express.com/",
     "shows": [],
     "scraped": [],

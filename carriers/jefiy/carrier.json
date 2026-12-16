@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://jefiy.com/contact.html",
     "canaryUrl": "https://jefiy.com/",
     "shows": [],
     "scraped": [],

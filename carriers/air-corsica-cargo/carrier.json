@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.aircorsica.com/la-compagnie/nous-contacter.html",
     "canaryUrl": "https://www.aircorsica.com/index%2Ephp/fret",
     "shows": [],
     "scraped": [],

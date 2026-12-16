@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.croatiaairlines.com/contact",
     "canaryUrl": "https://www.croatiaairlines.com/services/cargo",
     "shows": [],
     "scraped": [],

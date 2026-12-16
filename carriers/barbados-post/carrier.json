@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://bps.gov.bb/contact-us/",
     "canaryUrl": "https://bps.gov.bb/",
     "shows": [],
     "scraped": [],

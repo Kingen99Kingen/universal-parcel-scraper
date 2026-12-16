@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://shopfans.ru/faq/",
     "canaryUrl": "https://shopfans.ru/",
     "shows": [],
     "scraped": [],

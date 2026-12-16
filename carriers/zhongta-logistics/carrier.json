@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.ztwlexpress.com/index/contact.html",
     "canaryUrl": "https://www.ztwlexpress.com/",
     "shows": [],
     "scraped": [],

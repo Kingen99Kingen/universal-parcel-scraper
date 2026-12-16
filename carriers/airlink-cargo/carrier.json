@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.flyairlink.com/need-help",
     "canaryUrl": "https://www.flyairlink.com/",
     "shows": [],
     "scraped": [],

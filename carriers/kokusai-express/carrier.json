@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.kokusaiexpress.com/jpn/contact/",
     "canaryUrl": "https://www.kokusaiexpress.com/jpn/",
     "shows": [],
     "scraped": [],

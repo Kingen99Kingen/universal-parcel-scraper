@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.caymanairways.com/contact-us",
     "canaryUrl": "https://www.caymanairways.com/cargo",
     "shows": [],
     "scraped": [],

@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.japotransport.cz/kontakt",
     "canaryUrl": "https://www.japotransport.cz/",
     "shows": [],
     "scraped": [],

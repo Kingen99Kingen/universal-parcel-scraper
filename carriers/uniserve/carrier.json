@@ -26,6 +26,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://uniserve.co.uk/contact/",
     "canaryUrl": "https://uniserve.co.uk/uniserve-netherlands/",
     "shows": [],
     "scraped": [],

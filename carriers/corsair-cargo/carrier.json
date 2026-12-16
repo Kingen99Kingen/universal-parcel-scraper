@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.flycorsair.com/fr/contact",
     "canaryUrl": "https://www.flycorsair.com/fr/information/bagages/transport-de-fret",
     "shows": [],
     "scraped": [],

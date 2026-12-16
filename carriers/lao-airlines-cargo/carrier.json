@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.laoairlines.com/contact-us/",
     "canaryUrl": "https://www.laoairlines.com/cargo-services/",
     "shows": [],
     "scraped": [],

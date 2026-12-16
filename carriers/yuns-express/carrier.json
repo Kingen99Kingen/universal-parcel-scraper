@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.yunsexpress.com/index/contact.html",
     "canaryUrl": "https://www.yunsexpress.com/",
     "shows": [],
     "scraped": [],

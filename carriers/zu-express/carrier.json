@@ -25,6 +25,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.zuexpress.cn/contact.asp?nid=3",
     "canaryUrl": "https://www.zuexpress.cn/",
     "shows": [],
     "scraped": [],

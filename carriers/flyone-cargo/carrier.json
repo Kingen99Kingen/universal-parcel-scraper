@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://flyone.eu/en/Contact/Contact-us",
     "canaryUrl": "https://flyone.eu/en/Do-Business-with-FLYONE/Cargo",
     "shows": [],
     "scraped": [],

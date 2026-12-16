@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.gojek.com/en-id/help",
     "canaryUrl": "https://www.gojek.com/en-id/gosend",
     "shows": [],
     "scraped": [],

@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://air-burkina.com/contactez-nous",
     "canaryUrl": "https://air-burkina.com/",
     "shows": [],
     "scraped": [],

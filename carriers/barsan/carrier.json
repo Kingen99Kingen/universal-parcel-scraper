@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.barsan.com/contact-us",
     "canaryUrl": "https://www.barsan.com/",
     "shows": [],
     "scraped": [],

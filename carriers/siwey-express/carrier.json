@@ -23,6 +23,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://siweyexpress.com/contact",
     "canaryUrl": "https://siweyexpress.com/",
     "shows": [],
     "scraped": [],

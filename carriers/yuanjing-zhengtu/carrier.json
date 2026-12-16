@@ -24,6 +24,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.yjztu.com/join-us",
     "canaryUrl": "https://www.yjztu.com/",
     "shows": [],
     "scraped": [],

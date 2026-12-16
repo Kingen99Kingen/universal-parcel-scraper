@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.air-caledonie.nc/restez-informes/restons-en-contact/",
     "canaryUrl": "https://www.air-caledonie.nc/",
     "shows": [],
     "scraped": [],

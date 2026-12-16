@@ -22,6 +22,7 @@
   },
   "capabilities": [],
   "portal": {
+    "helpUrl": "https://www.gwlogis.co.kr/customer/inquiry",
     "canaryUrl": "https://www.gwlogis.co.kr/",
     "shows": [],
     "scraped": [],
