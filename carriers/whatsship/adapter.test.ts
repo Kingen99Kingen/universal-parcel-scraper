@@ -32,9 +32,11 @@ describe('WhatsShip guest adapter', () => {
     expect(init!.signal).toBeInstanceOf(AbortSignal);
     expect(h.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'whatsship', step: 'direct' }));
   });
-  it('offers only the supported reference family to HTTP recognition and handoffs', async () => {
-    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['whatsship'] });
-    expect(recognitionAskedCarriers(NUMBER)).toEqual(['whatsship']);
+  it('names WhatsShip for its whole order references only, and offers that family to recognition and handoffs', async () => {
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'whatsship', confidence: 'high' });
+    for (const near of ['WS' + '1029384756102938' + 'DL', 'WS' + '102938475610293845' + 'DL', 'WD' + '10293847561029384' + 'DL', 'WS' + '10293847561029384' + 'DE']) {
+      expect(detectCarrierMatch(near).carrier, near).not.toBe('whatsship');
+    }
     expect(hasDirectHandoffAdapter('whatsship', NUMBER)).toBe(true);
     const h = harness(), a = adapter(h.environment);
     for (const other of ['WS123DL', 'WS' + '10293847561029384' + 'US', 'GF1029384756102', 'YT1029384756102938', 'RR123456785CN']) {

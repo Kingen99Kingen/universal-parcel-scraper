@@ -501,11 +501,8 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-10-16",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "poste-italiane"
-        ]
+        "carrier": "poste-italiane",
+        "confidence": "high"
       },
       "note": "Made-up number in the shape of a PROMOPACCO PLUS parcel number that Poste's own tracker follows. Its serial sits far beyond the range in use."
     },

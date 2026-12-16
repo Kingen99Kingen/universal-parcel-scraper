@@ -181,7 +181,7 @@
     {
       "id": "poste-italiane-promopacco",
       "pattern": "^F\\d{3}D\\d{8}$",
-      "confidence": "low"
+      "confidence": "high"
     },
     {
       "id": "poste-italiane-d",

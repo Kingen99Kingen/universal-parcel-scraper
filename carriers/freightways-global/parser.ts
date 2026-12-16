@@ -9,6 +9,10 @@ import { clean } from '../../core/transport/text.js';
 import { freightwaysGlobalStage } from './status.js';
 
 export const PROVIDER = 'Freightways Global';
+/** GoSweetSpot runs the page and numbers other shippers' jobs as it numbers these imports: one shown without an import label is not Freightways Global's. */
+export class OtherShipperJobError extends NoHistoryError {
+  constructor() { super(PROVIDER, "The page shows another GoSweetSpot shipper's job under the number", { reason: 'unsupported_service' }); }
+}
 export function normalizeFreightwaysGlobalNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (!/^[A-Z0-9]{5,40}$/.test(number)) throw new InvalidInputError(PROVIDER, 'Freightways Global needs a parcel reference');
@@ -53,6 +57,8 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
   if (lines.length > 20) throw new SchemaError(PROVIDER, 'Freightways Global returned too many identities');
   const labels = lines.filter(value => /^(?:NZC|PHC)\d{9}$/.test(value)), gss = lines.filter(value => /^GSS\d{6,20}$/.test(value));
   const accounts = lines.filter(value => /^\d{1,12}-(?:NZC|PHC)\d{9}$/.test(value));
+  // A domestic NZ Couriers ticket booked through GoSweetSpot, for instance.
+  if (!labels.length && gss.length === 1 && normalizeTrackingNumber(gss[0]!) === number) throw new OtherShipperJobError();
   if (labels.length !== 1 || gss.length !== 1 || accounts.length !== 1 || accounts[0]!.split('-')[1] !== labels[0]) throw new SchemaError(PROVIDER, 'Freightways Global returned ambiguous shipment identities');
   const identities = [labels[0]!, gss[0]!, accounts[0]!].map(normalizeTrackingNumber);
   const header = normalizeTrackingNumber(clean(headings.text().replace(/^\s*Tracking:\s*/, ''), 64));

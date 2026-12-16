@@ -9,8 +9,10 @@ keeps detection of those labels, and recognition does not ask about them.
 Imports labelled for Post Haste, `PHC` and nine digits, are read from the day the label is allocated
 abroad, before the page shows a forwarding marker or a customs leg, and through Post Haste's delivery.
 Post Haste's own lookup knows them only once they reach New Zealand, so recognition asks Post Haste
-first and this page after it. A lookup from another country asks neither. Recognition
-reads a search that finds no shipment as unknown.
+first and this page after it. A lookup from another country asks neither. A `GSS` alias, `GSS` and
+fourteen digits, is asked about in New Zealand too. GoSweetSpot runs the page and numbers other
+shippers' jobs the same way, such as domestic NZ Couriers tickets, so a job shown without an import
+label is not this carrier's. Recognition reads a search that finds no shipment as unknown.
 
 All history rows are read, including the hidden parcel-detail rows used for identity checks.
 Delivery photos are dropped from the scan they sit in. Customs-data notices are administrative. A scan's wording and place are kept as the page shows them,

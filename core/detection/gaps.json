@@ -5755,7 +5755,7 @@
   {
     "carrier": "freightways-global",
     "kind": "by_design",
-    "reason": "Freightways Global's NZC imports are DAI Post's labels, which dai-post-1 names, its GSS numbers belong to the GoSweetSpot platform, and its older exports carried layouts other carriers print, so no rule names Freightways Global."
+    "reason": "Freightways Global's NZC imports are DAI Post's labels, which dai-post-1 names, and its older exports carried layouts other carriers print, so only its PHC labels and GSS aliases suggest it, in New Zealand."
   },
   {
     "carrier": "hitch",

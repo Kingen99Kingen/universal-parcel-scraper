@@ -6,7 +6,7 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { freightwaysGlobalUrl, parseFreightwaysGlobal } from './parser.js';
+import { freightwaysGlobalUrl, OtherShipperJobError, parseFreightwaysGlobal } from './parser.js';
 const NUMBER = 'NZC974682511', GSS = 'GSS97468251036814', ACCOUNT = '0004321-' + NUMBER;
 const fixture = () => readFileSync(new URL('./fixtures/tracking.html', import.meta.url), 'utf8');
 describe('Freightways Global inbound history', () => {
@@ -80,7 +80,18 @@ describe('Freightways Global inbound history', () => {
     expect(candidates[0]).toBe('post-haste'); expect(candidates).toContain('freightways-global');
     for (const countryHint of [undefined, 'NZ']) expect(recognitionAskedCarriers('PHC999000107', { countryHint }).slice(0, 2)).toEqual(['post-haste', 'freightways-global']);
     expect(recognitionAskedCarriers('PHC999000107', { countryHint: 'CA' })[0]).toBe('purolator');
-    expect(recognitionAskedCarriers('GSS99900010700001')).not.toContain('freightways-global');
+  });
+  it('asks about a GSS alias in New Zealand, and reads another GoSweetSpot shipper\'s job under one as not its own', async () => {
+    expect(detectCarrierMatch(GSS)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['freightways-global'] });
+    for (const countryHint of [undefined, 'NZ']) expect(recognitionAskedCarriers(GSS, { countryHint })).toEqual(['freightways-global']);
+    expect(recognitionAskedCarriers(GSS, { countryHint: 'AU' })).not.toContain('freightways-global');
+    for (const near of ['GSS9746825103681', 'GSS974682510368140', 'GS997468251036814', 'GSS97468251036814A']) expect(detectCarrierMatch(near).candidates, near).not.toContain('freightways-global');
+    const domestic = fixture().replaceAll(NUMBER, 'QXH9990001');
+    expect(() => parseFreightwaysGlobal(domestic, GSS)).toThrow(OtherShipperJobError);
+    const environment = (body: string) => ({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null,
+      fetcher: vi.fn<typeof fetch>().mockResolvedValue(new Response(body, { status: 200, headers: { 'Content-Type': 'text/html' } })) }) as never;
+    await expect(adapter(environment(domestic)).recognize!(GSS, {})).resolves.toEqual({ known: false });
+    await expect(adapter(environment(fixture())).recognize!(GSS, {})).resolves.toMatchObject({ known: true });
   });
   it('recognizes a PHC label its page shows, and not one its search does not find', async () => {
     const html = readFileSync(new URL('./fixtures/post-haste.html', import.meta.url), 'utf8');

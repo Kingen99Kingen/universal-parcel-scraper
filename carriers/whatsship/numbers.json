@@ -15,11 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "whatsship"
-        ]
+        "carrier": "whatsship",
+        "confidence": "high"
       },
       "note": "The branded tracker supplies this example. Its advertised guest JSON endpoint returns a matching whole order reference with dated history."
     }

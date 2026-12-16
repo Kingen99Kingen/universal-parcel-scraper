@@ -86,6 +86,13 @@ describe('Poste Italiane tracking normalization', () => {
     );
   });
 
+  it('claims PROMOPACCO PLUS codes, and nothing near them', () => {
+    expect(detectCarrierMatch('F990D00000001')).toMatchObject({ carrier: 'poste-italiane', confidence: 'high' });
+    for (const raw of ['F990D0000001', 'F990D000000001', 'F99D00000001', 'F990E00000001', 'G990D00000001']) {
+      expect(detectCarrierMatch(raw).carrier, raw).not.toBe('poste-italiane');
+    }
+  });
+
   it('claims the Poste Delivery Web and Express codes of parcels booked online, and nothing near them', () => {
     for (const number of ['GF99999999980', 'EF60000000001', 'EG00000000001', 'JG00000000001', 'LF40000000001']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'poste-italiane', confidence: 'high' });

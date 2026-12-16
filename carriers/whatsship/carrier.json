@@ -71,7 +71,7 @@
     {
       "id": "whatsship-1",
       "pattern": "^WS\\d{17}DL$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

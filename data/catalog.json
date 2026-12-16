@@ -3549,7 +3549,7 @@
       },
       {
         "pattern": "^F\\d{3}D\\d{8}$",
-        "confidence": "low"
+        "confidence": "high"
       },
       {
         "pattern": "^D\\d{5}[A-Z]\\d{6}$",
@@ -54309,7 +54309,7 @@
       "mode": "automatic",
       "adapter": "freightways-global",
       "recognitionRank": 668,
-      "recognitionPattern": "^PHC\\d{9}$",
+      "recognitionPattern": "^(?:PHC\\d{9}|GSS\\d{14})$",
       "localClocks": true
     },
     "canaryUrl": "https://freightwaysglobal.co.nz/",
@@ -54335,6 +54335,11 @@
     "detectionRules": [
       {
         "pattern": "^PHC\\d{9}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      },
+      {
+        "pattern": "^GSS\\d{14}$",
         "confidence": "low",
         "servedCountriesOnly": true
       }
@@ -147473,7 +147478,7 @@
     "detectionRules": [
       {
         "pattern": "^WS\\d{17}DL$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },

@@ -1,6 +1,6 @@
 # WhatsShip
 
-Tracks WhatsShip forwarding references through the guest JSON endpoint called by [its branded tracker](https://www.whatsship.com/). Recognition confirms the whole order reference before choosing the carrier.
+Tracks WhatsShip forwarding references through the guest JSON endpoint called by [its branded tracker](https://www.whatsship.com/). Detection names WhatsShip for its order references, `WS`, seventeen digits and `DL`, a shape no other carrier prints.
 
 The backend finds a reference only whole: another case, a digit off or a missing suffix is not found. Once a line such as YunExpress takes the parcel, the record's `OrderNumber` becomes that line's own number and the WS reference no longer appears in the reply. Such a record is kept; one that names another WS reference is refused.
 

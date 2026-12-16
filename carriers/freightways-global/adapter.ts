@@ -7,7 +7,7 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded } from '../../core/transport/boundedFetch.js';
 import { userAgentOf } from '../../core/transport/userAgent.js';
-import { normalizeFreightwaysGlobalNumber, parseFreightwaysGlobal, freightwaysGlobalUrl, PROVIDER } from './parser.js';
+import { normalizeFreightwaysGlobalNumber, OtherShipperJobError, parseFreightwaysGlobal, freightwaysGlobalUrl, PROVIDER } from './parser.js';
 
 export class FreightwaysGlobalTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; userAgent?: string; recorder?: StepRecorder } = {}) {}
@@ -47,6 +47,7 @@ export const adapter: AdapterFactory = environment => {
       } catch (error) {
         // The search finds no shipment under the number: the page's own answer, though an expired history reads the same.
         if (error instanceof NoHistoryError && error.reason === 'expired_or_unknown') return { known: false };
+        if (error instanceof OtherShipperJobError) return { known: false };
         throw error;
       }
     } };
