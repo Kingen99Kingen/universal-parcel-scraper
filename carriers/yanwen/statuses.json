@@ -1679,6 +1679,8 @@
     {"wording": "[…] […] […] 进行处理，订单已操作入库", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The forwarder's warehouse in China booking the parcel in, minutes after Yanwen's LH40 batch delivery to it, with the warehouse and the accounts that handled it in []: a hand-over on the way, not the parcel's acceptance."},
     {"wording": "【…】已做收件扫描，收件员是【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The destination's last mile scanning the parcel in at its centre, naming the receiver, after the central warehouse: a hand-over on the way."},
     {"wording": "快件在【…】装车,正发往【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile loading the parcel at one centre for the next, both named in 【】."},
-    {"wording": "快件到达分拨中心【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's distribution centre, named in 【】, receiving the parcel."}
+    {"wording": "快件到达分拨中心【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's distribution centre, named in 【】, receiving the parcel."},
+    {"wording": "Tracking number allocated & order ready", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "A partner's number given to the order, seconds after Yanwen's data entry that follows its pickup scan: an intake line like the partner's label, with the parcel in Yanwen's hands, not a step back to the order."},
+    {"wording": "Parcel received at UniUni Sorting Hub.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "UniUni's sorting hub taking the parcel in, after the customs broker's pickup and the transfer to the service provider: a hand-over on the way."}
   ]
 }

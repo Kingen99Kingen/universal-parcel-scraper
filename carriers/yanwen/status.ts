@@ -66,11 +66,12 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // China Post's receipt after Yanwen's outbound scan: Yanwen's hand-over to the post, not the parcel's acceptance.
   ['中国邮政已收取邮件', { status: 'in_transit', stage: 'in_transit' }],
   ['Yanwen Pickup Scan', { status: 'in_transit', stage: 'accepted' }],
-  // Intake lines written in the seconds after the pickup scan, the partner's label
-  // among them: the parcel is in Yanwen's hands and has not moved yet.
+  // Intake lines written in the seconds after the pickup scan, the partner's label and
+  // number among them: the parcel is in Yanwen's hands and has not moved yet.
   ['Processing information input', { status: 'in_transit', stage: 'accepted' }],
   ['Shipment data received', { status: 'in_transit', stage: 'accepted' }],
   ['shipping label created', { status: 'in_transit', stage: 'accepted' }],
+  ['Tracking number allocated & order ready', { status: 'in_transit', stage: 'accepted' }],
   ['Shipment order created', { status: 'in_transit', stage: 'accepted' }],
   ['Order processed by shipper', { status: 'pending', stage: 'registered' }],
   ['Order Submited.', { status: 'pending', stage: 'registered' }],
@@ -348,6 +349,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Package processed', { status: 'in_transit', stage: 'in_transit' }],
   ['COLLECTED FROM AIRPORT TERMINAL', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel received by UniUni', { status: 'in_transit', stage: 'in_transit' }],
+  ['Parcel received at UniUni Sorting Hub.', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel sent to local UniUni warehouse for delivery', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed UPS Facility', { status: 'in_transit', stage: 'in_transit' }],

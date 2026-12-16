@@ -750,6 +750,13 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("reads a partner's number allocated seconds after Yanwen's data entry as the intake, and UniUni's sorting hub as transit", () => {
+    for (const [wording, stage] of [['Tracking number allocated & order ready', 'accepted'], ['Parcel received at UniUni Sorting Hub.', 'in_transit']] as const) {
+      expect(yanwenStatus(wording), wording).toEqual({ status: 'in_transit', stage });
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    }
+  });
+
   it('reads arrival at the post office as transit', () => {
     const wording = 'Arrived at Post Office';
     const result = history([['2026-10-27', '17:00:03 [GMT+08]', 'EXAMPLE DEPOT', wording]]);
