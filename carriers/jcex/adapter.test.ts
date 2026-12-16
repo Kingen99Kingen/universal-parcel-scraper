@@ -209,6 +209,17 @@ describe('JCEX HTTP adapter', () => {
     }
   });
 
+  it("reads Česká pošta's rows JCEX relays without a code on the postal line into Czechia: the export on the way, the import's customs as customs", () => {
+    for (const [description, stage] of [['Received address and customs clearance details for the consignment.', 'registered'],
+      ['The consignment has been handed over for customs clearance in the country of origin.', 'in_transit'],
+      ['The customs clearance has been completed.', 'in_transit'], ['The consignment was sent to the destination country.', 'in_transit'],
+      ['The consignment was accepted by post office of exchange.', 'in_transit'], ['The consignment is being prepared for customs clearance.', 'customs'],
+      ['Communication with the addressee about the consignment being deposited in interim warehouse - asked to prove the value of the goods.', 'customs'],
+    ] as const) {
+      expect(statusMapAnswer({ carrier: 'jcex', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('keeps a wall clock whose offset its place does not have then', () => {
     const result = parseJcex(changed('delivered', (content) => {
       content.trackDetails[3]!.timeZone = '-06:00';
