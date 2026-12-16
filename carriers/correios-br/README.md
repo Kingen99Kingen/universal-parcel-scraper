@@ -18,9 +18,11 @@ number, waits for Turnstile's token, clicking its checkbox once the widget has a
 searches with Enter, which needs no cursor. The tracker's versioned scripts and styles are kept
 between lookups, as a browser cache would keep them.
 The service keeps only the reply whose request carried the whole number, the same
-JSON the direct query read. When the service gives up on a page that never answered, as when it
-never loaded, the read fails as transport, not as an HTTP 500 from Correios; a read out of time
-fails as the lookup's budget. After a page showing Turnstile, lookups go straight to the
+JSON the direct query read. The helper names its failures apart: a browser closed under the read
+keeps Playwright's words, so the client reads once more when the service has a live browser free;
+a failed proxy says so. When the service gives up on a page that never answered, as when it
+never loaded, the read fails as transport, not as an HTTP 500 from Correios; a read out of time,
+the helper's included, fails as the lookup's budget. After a page showing Turnstile, lookups go straight to the
 `trawl` step for a few hours, then the direct step looks again; an unreadable or rejected text
 CAPTCHA starts no such rest. Without a browser service, Turnstile is a challenge and lookups
 fall back to the providers. The portal answers a burst of lookups from one address with HTTP

@@ -31,6 +31,23 @@ function trackingData(bytes) {
     ...(Array.isArray(payload.eventos) ? { eventos: payload.eventos.map(scan) } : {}) });
 }
 
+/**
+ * A failure's kind, in fixed words: browser messages can hold the number or a proxy's credentials.
+ * TRAWL's reply keeps only the reason, so a closed browser keeps Playwright's words, which the
+ * client's dead-browser retry reads (`TrawlClient.scrape`), and a read out of time says so, as the
+ * client's `trawlOutOfTime` reads it.
+ */
+export function correiosFailureReason(error, timedOut) {
+  if (timedOut) return 'Correios browser budget exhausted';
+  let message = '';
+  try { message = typeof error?.message === 'string' ? error.message.slice(0, 2048) : ''; } catch { /* Not a native Error. */ }
+  if (/Target page, context or browser has been closed|Browser has been closed|Target closed/.test(message)) {
+    return 'Correios browser retrieval failed: Target page, context or browser has been closed';
+  }
+  if (/net::ERR_(?:PROXY_CONNECTION_FAILED|TUNNEL_CONNECTION_FAILED)\b/.test(message)) return 'Correios browser retrieval failed: proxy connection failed';
+  return 'Correios browser retrieval failed';
+}
+
 /** The tracker's own share link for one S10 number, which fills in its search field. */
 export function correiosBrowserNumber(rawUrl, capture = {}) {
   let url;
@@ -58,13 +75,13 @@ export async function runCorreiosBrowser({ url, capture, handle, tier, maxTimeou
   // TRAWL forwards captures only beside a body or HTML; the rendered page holds no evidence the reply lacks.
   const result = () => ({ tier, status: 'success', durationMs: Date.now() - start,
     effectiveUrl: url, html: '', body: new Uint8Array(), statusCode, cookies: [], capturedResponses: entries });
-  const failed = () => {
+  const failed = error => {
     // An unresolved widget or a refused reply is a challenge for the adapter, not a missing parcel.
     if (entries.length || statusCode >= 400 || statusCode === 200 && widget) return result();
-    return { tier, status: 'error', durationMs: Date.now() - start, reason: 'Correios browser retrieval failed' };
+    return { tier, status: 'error', durationMs: Date.now() - start, reason: correiosFailureReason(error, timedOut) };
   };
   try {
-    if (!Number.isFinite(maxTimeout) || maxTimeout < 1) return failed();
+    if (!Number.isFinite(maxTimeout) || maxTimeout < 1) { timedOut = true; return failed(); }
     // A request's proxy opens the whole context there (`openContext`), never falling back to the service's own address.
     return await withHelperContext({ handle, label: 'Correios', timeoutMs: maxTimeout, installPolicy, openContext,
       onExpire: () => { timedOut = expired = true; }, onFailure: failed,

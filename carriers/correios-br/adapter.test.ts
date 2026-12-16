@@ -480,11 +480,33 @@ describe('Correios session and transport', () => {
       [service('Max tier reached without success', { reason: 'Correios browser retrieval failed' }),
         { kind: 'transport', message: 'The browser service could not open the Correios tracker' }],
       [service('Scrape deadline exceeded', { reason: 'Scrape deadline exceeded' }), { kind: 'budget' }],
+      [service('Max tier reached without success', { reason: 'Correios browser budget exhausted' }), { kind: 'budget' }],
       // A page that answered keeps its own failure.
       [service('Max tier reached without success', { statusCode: 502, reason: 'Bad gateway' }), { kind: 'indeterminate', status: 500 }],
     ] as const) {
       await expect(new CorreiosTracker({ fetcher: turnstile, trawl }).fetch(NUMBER)).rejects.toMatchObject(failed);
     }
+  });
+
+  it('reads again once the service has a live browser free, when the helper\'s browser closed under the read', async () => {
+    const API = 'https://rastreamento.correios.com.br/app/resultado.php';
+    const turnstile = vi.fn(async () => new Response('<div id="captcha" class="cf-turnstile"></div>')) as unknown as typeof fetch;
+    const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
+    // The helper's reason for a closed browser (`correiosFailureReason`).
+    const closed = () => json({ error: 'Max tier reached without success', timings: [{ tier: 3, status: 'error', durationMs: 1200,
+      reason: 'Correios browser retrieval failed: Target page, context or browser has been closed' }] }, 500);
+    const answered = () => json({ tier: 3, statusCode: 200, html: '', cookies: [], capturedResponses: [{ url: API, status: 200, headers: {},
+      body: JSON.stringify(fixture), truncated: false, base64Encoded: false, error: null, trackingNumberSubmitted: NUMBER }] });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(closed())
+      .mockResolvedValueOnce(json({ status: 'ok', pool: { live: 1, available: 1 } })).mockResolvedValueOnce(answered());
+    const trawl = new TrawlClient('https://browser.example.test/closed', fetcher);
+    await expect(new CorreiosTracker({ fetcher: turnstile, trawl }).fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(['/closed/scrape', '/closed/health', '/closed/scrape']);
+    // Without a live browser free, the read fails as the service that could not open the tracker.
+    const busy = vi.fn<typeof fetch>().mockResolvedValueOnce(closed())
+      .mockResolvedValueOnce(json({ status: 'ok', pool: { live: 1, available: 0 } }));
+    await expect(new CorreiosTracker({ fetcher: turnstile, trawl: new TrawlClient('https://browser.example.test/busy', busy) }).fetch(NUMBER))
+      .rejects.toMatchObject({ kind: 'transport' });
   });
 
   it('sends Correios at most seven browser reads in ten minutes from one browser service', async () => {

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { correiosBrowserNumber, runCorreiosBrowser } from './correios-browser.mjs';
+import { correiosBrowserNumber, correiosFailureReason, runCorreiosBrowser } from './correios-browser.mjs';
 
 const number = 'AA000000005BR';
 const endpoint = 'https://rastreamento.correios.com.br/app/resultado.php';
@@ -171,6 +171,29 @@ test('returns a refused page at once and fails without a widget', async () => {
   changed.page.waitForTimeout = ms => new Promise(resolve => setTimeout(resolve, ms));
   assert.equal((await runCorreiosBrowser(changed.options)).status, 'error');
   assert.equal(changed.state.searches, 0);
+});
+
+test('names a closed browser, a failed proxy and a read out of time apart, in fixed words', async () => {
+  const failing = async message => {
+    const run = fixture();
+    run.page.goto = async () => { throw new Error(message); };
+    const reply = await runCorreiosBrowser(run.options);
+    assert.equal(reply.status, 'error');
+    return reply.reason;
+  };
+  // The client reads again after a closed browser (`TrawlClient.scrape`), by Playwright's words.
+  const closed = await failing(`page.goto: Target page, context or browser has been closed\nCall log:\n  - navigating to "${url}"`);
+  assert.equal(closed, 'Correios browser retrieval failed: Target page, context or browser has been closed');
+  assert.equal(await failing('page.goto: net::ERR_PROXY_CONNECTION_FAILED at http://user:secret@proxy.example.test:8080'),
+    'Correios browser retrieval failed: proxy connection failed');
+  assert.equal(await failing(`page.goto: net::ERR_ABORTED at ${url}`), 'Correios browser retrieval failed');
+  // A read out of time says so, as the client's `trawlOutOfTime` reads it.
+  const late = fixture();
+  late.state.widget = 0; late.options.maxTimeout = 20;
+  late.page.waitForTimeout = ms => new Promise(resolve => setTimeout(resolve, ms));
+  assert.equal((await runCorreiosBrowser(late.options)).reason, 'Correios browser budget exhausted');
+  assert.equal((await runCorreiosBrowser({ ...fixture().options, maxTimeout: 0 })).reason, 'Correios browser budget exhausted');
+  assert.equal(correiosFailureReason({ get message() { throw new Error('unreadable'); } }, false), 'Correios browser retrieval failed');
 });
 
 test('bounds bodies, malformed JSON and repeated requests', async () => {
