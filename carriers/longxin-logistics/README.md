@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its tracker is a Hualei trackIndex.htm page on 120.78.203.219:8082, but no public page shows one of its numbers, so no reply has been seen.
+Its tracker is a Hualei (华磊) trackIndex.htm page on 120.78.203.219:8082, which times out, and no public page shows one of its numbers.
 
 ## Testing
 
