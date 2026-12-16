@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../app.js';
-import { normalizeCarrierResult, type CarrierResult } from '../../core/result/index.js';
+import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import type { StepRecord } from '../../core/telemetry/index.js';
 import { resultTimezone } from '../../core/time/result.js';
@@ -563,6 +563,49 @@ describe('Correos Express history from the Correos localizador', () => {
       feed.scans.map(({ local_time }) => ({ local_time, explanation: '' })), []]) {
       expect(() => correosExpressFeedResult({ shipment: NUMBER, scans }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     }
+  });
+
+  it('lets a scan the localizador gives alone, to the second and without a place, and the form\'s row of it share one row', () => {
+    const policy = sameInstantIdentityPolicy('correos-express', { supportsScanMatching: true })!;
+    expect(policy).toMatchObject({ matchEachScan: true, matchWithinMinute: true });
+    // A consumer dates the localizador's wall clocks on Madrid's clock.
+    const instant = (event: CarrierEvent) => Date.parse(event.time ?? `${event.local_time}+01:00`);
+    const scan = (event: CarrierEvent) => ({ stage: event.stage ?? '', description: event.description ?? '', location: event.location ?? '',
+      providerCode: event.provider_code ?? '' });
+    const form = normalizeCarrierResult(parseCorreosExpress(explained, NUMBER, feed)).events!;
+    const alone = normalizeCarrierResult(correosExpressFeedResult(feed, NUMBER)).events!;
+    const pairs = (incoming: CarrierEvent[], stored: CarrierEvent[]) => incoming.map(event => [event.time ?? event.local_time,
+      stored.filter(row => Math.abs(instant(event) - instant(row)) < 60_000 && policy.matches!(scan(event), scan(row))).map(row => row.time ?? row.local_time)]);
+    // Each coded scan has its form row, uniquely; the uncoded updates, Tracking update here, take over nothing.
+    expect(pairs(alone, form)).toEqual([
+      ['2026-01-05T18:27:05', ['2026-01-05T18:27:00+01:00']],
+      ['2026-01-03T08:30:12', ['2026-01-03T08:30:12']],
+      ['2026-01-02T10:01:33', ['2026-01-02T10:01:00+01:00']],
+      ['2026-01-02T09:00:18', ['2026-01-02T09:00:00+01:00']],
+      ['2026-01-01T12:00:58', []],
+      ['2026-01-01T12:00:51', ['2026-01-01T12:00:00+01:00']],
+      ['2026-01-01T06:03:27', ['2026-01-01T06:03:00+01:00']],
+      ['2025-12-31T13:15:09', []],
+      ['2025-12-30T13:15:42', ['2025-12-30T13:15:00+01:00']],
+    ]);
+    // A neutral row takes a label only at its own place, so the form's admission, which the localizador leaves out, takes over
+    // nothing, and the form's 12:00 row has one candidate.
+    expect(pairs(form, alone)).toEqual([
+      ['2026-01-05T18:27:00+01:00', ['2026-01-05T18:27:05']],
+      ['2026-01-03T08:30:12', ['2026-01-03T08:30:12']],
+      ['2026-01-02T10:01:00+01:00', ['2026-01-02T10:01:33']],
+      ['2026-01-02T09:00:00+01:00', ['2026-01-02T09:00:18']],
+      ['2026-01-01T12:00:00+01:00', ['2026-01-01T12:00:51']],
+      ['2026-01-01T06:03:00+01:00', ['2026-01-01T06:03:27']],
+      ['2025-12-31T13:15:00+01:00', []],
+      ['2025-12-30T13:15:00+01:00', ['2025-12-30T13:15:42']],
+    ]);
+    const round = scan(form.find(event => event.stage === 'out_for_delivery')!), placeless = { ...round, location: '' };
+    expect(policy.matches!(placeless, round) && policy.matches!(round, placeless)).toBe(true);
+    for (const other of [{ ...placeless, description: `EN DESTINO. ${EXPLAINED.EN_DESTINO}`, stage: 'in_transit' }, { ...round, location: 'OTRA LOCALIDAD' }]) {
+      expect(policy.matches!(other, round) || policy.matches!(round, other), JSON.stringify(other)).toBe(false);
+    }
+    expect(policy.matches!(round, { ...placeless, description: 'Tracking update', stage: '' })).toBe(false);
   });
 });
 

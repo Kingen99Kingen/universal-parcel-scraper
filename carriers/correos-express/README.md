@@ -35,7 +35,12 @@ languages. A Portuguese page with a label the map does not read is asked for
 again in Spanish, and stands if that fails. A localizador scan whose situation
 the map has no Portuguese label for keeps its Spanish one. Only the Spanish
 page's delivery estimate is read. A scan stored in one language takes the
-other's wording in place, at the same instant and place.
+other's wording in place, at the same instant and place. A scan the
+localizador gives alone and the form's row of its situation, less than a
+minute apart, are one scan whichever was stored first, so an answer from
+either source does not repeat the other's scans. A scan stored under the
+neutral wording takes a label only at its own place, since the localizador
+also lists scans the form leaves out.
 
 ## Notes
 
