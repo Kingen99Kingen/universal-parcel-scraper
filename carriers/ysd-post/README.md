@@ -14,9 +14,10 @@ describes the Hualei (华磊) platform.
    ([hualei.ts](../gzyl/hualei.ts)).
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-The tracker answers plain HTTP only, on a bare address that can move. No account, key, cookie,
-CAPTCHA or browser is needed. The site's own tracking box sends visitors to 17TRACK, so the
-adapter asks the tracker its client login sits on.
+The tracker answers plain HTTP only, on a bare address that can move. No account, key or browser is
+needed. The page answers the posted number with the platform's picture check, which the adapter
+reads as [GZYL's README](../gzyl/README.md) describes. The site's own tracking box sends visitors to
+17TRACK, so the adapter asks the tracker its client login sits on.
 
 ## Notes
 

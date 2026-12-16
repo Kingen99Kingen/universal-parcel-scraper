@@ -4,3 +4,6 @@ holds a timeline whose rows were written as they happened and whose last row is 
 tests' read time; the tests rewrite it to model a timeline written ahead. `page.html` writes a
 postcode and a signatory into a row. Numbers, references, parties,
 places and clocks are invented. The interface's replies are GBK; the files are UTF-8.
+
+`picture-check.html` is the picture check a tenant answered a made-up number's page with, and
+`captcha-<characters>.jpg` are pictures of that check whose characters the tenant accepted.

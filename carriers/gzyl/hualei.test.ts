@@ -559,6 +559,37 @@ describe('Hualei tracker', () => {
     expect(String(init!.body)).toBe('documentCode=NOTFOUND000001');
   });
 
+  it('answers the picture check some tenants put before the page, in the session the check opens', async () => {
+    const picture = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    /** A tenant whose page asks for the picture's characters, accepting `accepted` alone. */
+    const site = (accepted: string | null, pictureType = 'image/jpeg') => vi.fn<typeof fetch>(async (input, init) => {
+      const url = String(input);
+      if (url.includes('/selectTrack.htm')) return json(fixture('no-track'));
+      if (url.includes('/imageServlet.sv')) return new Response(picture, { headers: { 'Content-Type': pictureType } });
+      if (accepted && new URLSearchParams(String(init!.body)).get('verifyCode') === accepted) return html(page('page-unknown'));
+      return new Response(page('picture-check'), { headers: { 'Content-Type': 'text/html;charset=utf-8', 'Set-Cookie': 'JSESSIONID=SESSION1; Path=/; HttpOnly' } });
+    });
+    const checked = (fetcher: typeof fetch, solveCaptcha: (image: Uint8Array) => Promise<string>) =>
+      new HualeiTracker(GZYL, { fetcher, recorder: NOOP_RECORDER, userAgent: 'SyntheticHost/1.0', solveCaptcha }).fetch('NOTFOUND000001');
+    const fetcher = site('AB12');
+    const solve = vi.fn<(image: Uint8Array) => Promise<string>>(async () => 'AB12');
+    await expect(checked(fetcher, solve)).rejects.toBeInstanceOf(NotFoundError);
+    expect(solve).toHaveBeenCalledOnce();
+    expect(solve.mock.calls[0]![0]).toEqual(picture);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    const [pictureUrl, pictureInit] = fetcher.mock.calls[2]!;
+    expect(String(pictureUrl)).toMatch(/^http:\/\/134\.175\.243\.207:8082\/imageServlet\.sv\?t=\d+$/);
+    expect(pictureInit).toMatchObject({ method: 'GET', headers: { Cookie: 'JSESSIONID=SESSION1' } });
+    expect(fetcher.mock.calls[3]![1]).toMatchObject({ method: 'POST', headers: { Cookie: 'JSESSIONID=SESSION1' } });
+    expect(String(fetcher.mock.calls[3]![1]!.body)).toBe('documentCode=NOTFOUND000001&verifyCode=AB12');
+    // Refused or unread pictures, and a check that sends no picture, leave the answer to the challenge.
+    await expect(checked(site(null), async () => 'AB12')).rejects.toMatchObject({ kind: 'challenge', message: expect.stringContaining('3 refused, 0 unread') });
+    const unread = site('AB12');
+    await expect(checked(unread, async () => 'AB?')).rejects.toMatchObject({ kind: 'challenge', message: expect.stringContaining('0 refused, 3 unread') });
+    expect(unread.mock.calls.filter(([, init]) => String(init?.body ?? '').includes('verifyCode'))).toHaveLength(0);
+    await expect(checked(site('AB12', 'text/html'), async () => 'AB12')).rejects.toMatchObject({ kind: 'challenge', message: expect.stringContaining('sent no picture') });
+  });
+
   it('keeps refusals, blocks, changed replies and network failures apart', async () => {
     const once = (response: Response) => tracker(vi.fn<typeof fetch>().mockResolvedValue(response)).fetch(NUMBER);
     await expect(once(json({}, 429, { 'Retry-After': '30' }))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 30_000 });
@@ -566,6 +597,7 @@ describe('Hualei tracker', () => {
     await expect(once(html('Not Found', 404))).rejects.toBeInstanceOf(TransportError);
     await expect(once(html('<html><head><title>Just a moment...</title></head></html>'))).rejects.toBeInstanceOf(ChallengeError);
     await expect(once(html('<html><head><title>安全验证</title></head></html>'))).rejects.toBeInstanceOf(ChallengeError);
+    await expect(once(html('<html><head><title>请完成安全验证</title></head></html>'))).rejects.toBeInstanceOf(ChallengeError);
     await expect(once(html('<html><body>Service Unavailable</body></html>'))).rejects.toBeInstanceOf(SchemaError);
     // A page in place of the results is a block when it is one, else a changed page.
     const paged = (body: string) => tracker(vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(body))).fetch(NUMBER);

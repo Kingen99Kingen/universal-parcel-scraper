@@ -54,6 +54,11 @@ describe('tracking link page validation', () => {
     // A tracker whose title merely mentions verification is judged by its content.
     expect(trackingPageVerdict({ ...page, title: 'Parcel verification and tracking' }, route, marker)).toBe('tracking-page');
   });
+  it('reports the Hualei picture check, served on the tracking page\'s address, as blocked', () => {
+    const check = { status: 200, url: 'http://119.29.253.160:8082/trackIndex.htm', title: '请完成安全验证',
+      text: '请完成安全验证\n为了确认不是程序自动查询，请先输入下图中的验证码。\n请输入验证码' };
+    expect(trackingPageVerdict(check, /^http:\/\/119\.29\.253\.160:8082\/trackIndex\.htm/, /轨迹查询|跟踪号码/)).toBe('blocked');
+  });
   it('reports LogoiX\'s bot check, served on the tracker\'s address, as blocked', () => {
     const check = { status: 200, url: 'https://www.logoix.com/cgi-bin/tnt.pl?q=LIX9000000003',
       title: 'LogoiX - deutsche Lieferadresse, Paketversand und Weiterleitung EU-weit, Lager und Versandservice',

@@ -12,7 +12,9 @@ plain-HTTP copy on port 8082 answers the same. The adapter is the platform's ([h
    not-found.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is needed.
+Recognition asks the same lookup. No account, key or browser is needed. The page answers the posted
+number with the platform's picture check, which the adapter reads as [GZYL's
+README](../gzyl/README.md) describes.
 
 ## Notes
 

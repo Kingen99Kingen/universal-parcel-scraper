@@ -26,6 +26,7 @@ import { isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
+import { HualeiOcr } from './ocr.js';
 import { hualeiServiceName } from './service.js';
 import { hualeiPlace, hualeiScanText, hualeiWording } from './text.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
@@ -237,7 +238,15 @@ const NO_TRACK = '未查询到轨迹';
 const REDIRECTS = [301, 302, 303, 307, 308];
 const GONE = [404, 410];
 // Bot checks a firewall or cloud host could put in place of the reply.
-const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|The requested URL was rejected|<title>\s*(?:滑动验证|验证码|安全验证|访问受限)/i;
+const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|The requested URL was rejected|<title>\s*(?:请完成)?(?:滑动验证|验证码|安全验证|访问受限)/i;
+// The platform's picture check, which some tenants put before their tracking page: a form that
+// keeps the number and asks for the four characters of a picture drawn for the session.
+const PICTURE_CHECK = /name="verifyCode"/;
+const PICTURE_PATH = '/imageServlet.sv';
+const PICTURE_ANSWER = /^[A-Z0-9]{4}$/;
+const PICTURES = 3;
+const PICTURE_MS = 1_500;
+const PICTURE_MAX_BYTES = 50_000;
 // The record's own numbers: tracking number, the shipper's reference, the waybill code and the channel's transfer number.
 const IDENTITY_FIELDS = ['trackingNumber', 'referenceNumber', 'business_seqinvoicecode', 'business_channeltransfercode'] as const;
 // The page's columns that carry those numbers. The recipient's column is never read.
@@ -1036,8 +1045,17 @@ function heldWithoutScans(error: unknown): boolean {
 
 /** One lookup on a tenant's tracker, sent once more after a network failure. */
 export class HualeiTracker {
+  private ocr?: HualeiOcr;
+
   constructor(private readonly tenant: HualeiTenant,
-    private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+    private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string;
+      solveCaptcha?: (image: Uint8Array, signal: AbortSignal) => Promise<string> } = {}) {}
+
+  /** The picture's four characters, read by the shared text model, whose worker starts on the first picture. */
+  private solveCaptcha(image: Uint8Array, signal: AbortSignal): Promise<string> {
+    if (this.options.solveCaptcha) return this.options.solveCaptcha(image, signal);
+    return (this.ocr ??= new HualeiOcr(this.tenant.provider)).solve(image, signal);
+  }
 
   /** The HTTP statuses that are not the service's answer. */
   private refuse(response: Response): void {
@@ -1076,15 +1094,49 @@ export class HualeiTracker {
     return parseHualeiTrack(payload, number, this.tenant, Date.now(), page);
   }
 
+  /**
+   * The tracking page for one number. A tenant that puts the picture check before it answers the
+   * form with the check: the picture drawn for the session is read and sent with the number, and a
+   * refused or unread one takes another, up to three within the budget.
+   */
   private async pageHtml(number: string, signal: AbortSignal, timeoutMs: number): Promise<string> {
     const { provider } = this.tenant;
-    const { response, bytes } = await fetchBounded(hualeiUrl(HUALEI_PAGE_PATH, this.tenant.origin), { method: 'POST', signal, headers: {
-      Accept: 'text/html,application/xhtml+xml', 'Content-Type': 'application/x-www-form-urlencoded',
-      'User-Agent': userAgentOf(this.options.userAgent),
-    }, body: new URLSearchParams({ documentCode: number }) }, { provider, timeoutMs, maxBytes: PAGE_MAX_BYTES,
-      redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, ...GONE, 429] });
-    this.refuse(response);
-    const html = decodeText(bytes);
+    const deadline = performance.now() + timeoutMs;
+    const left = () => Math.max(1, Math.floor(deadline - performance.now()));
+    const cookies = new Map<string, string>();
+    const request = async (path: string, accept: string, maxBytes: number, body?: URLSearchParams) => {
+      const cookie = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ');
+      const { response, bytes } = await fetchBounded(hualeiUrl(path, this.tenant.origin), { method: body ? 'POST' : 'GET', signal, headers: {
+        Accept: accept, ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
+        'User-Agent': userAgentOf(this.options.userAgent), ...(cookie ? { Cookie: cookie } : {}),
+      }, ...(body ? { body } : {}) }, { provider, timeoutMs: left(), maxBytes, redirect: 'manual', fetcher: this.options.fetcher,
+        allowHttpStatuses: [...REDIRECTS, ...GONE, 429] });
+      this.refuse(response);
+      // The picture belongs to the session the check opened, so its cookie goes with the next requests.
+      for (const line of response.headers.getSetCookie()) {
+        const pair = line.split(';', 1)[0]!;
+        const at = pair.indexOf('=');
+        if (at > 0) cookies.set(pair.slice(0, at).trim(), pair.slice(at + 1).trim());
+      }
+      return { response, bytes };
+    };
+    const form = (verifyCode?: string) => new URLSearchParams({ documentCode: number, ...(verifyCode ? { verifyCode } : {}) });
+    const page = async (verifyCode?: string) => decodeText((await request(HUALEI_PAGE_PATH, 'text/html,application/xhtml+xml', PAGE_MAX_BYTES,
+      form(verifyCode))).bytes);
+    let html = await page();
+    let refused = 0, unread = 0;
+    for (let picture = 0; PICTURE_CHECK.test(html) && picture < PICTURES && (picture === 0 || left() > PICTURE_MS); picture++) {
+      const { response, bytes } = await request(`${PICTURE_PATH}?t=${Date.now()}`, 'image/*', PICTURE_MAX_BYTES);
+      if (response.status !== 200 || !/^image\//i.test(response.headers.get('content-type') ?? '')) {
+        throw new ChallengeError(provider, `${provider} picture check sent no picture`);
+      }
+      // A reading that is not four characters is not sent: a new picture costs less than a refused search.
+      const code = await this.solveCaptcha(bytes, signal);
+      if (!PICTURE_ANSWER.test(code)) { unread++; continue; }
+      html = await page(code);
+      if (PICTURE_CHECK.test(html)) refused++;
+    }
+    if (PICTURE_CHECK.test(html)) throw new ChallengeError(provider, `${provider} picture check unsolved: ${refused} refused, ${unread} unread`);
     if (!html.includes('div_canta')) {
       if (CHALLENGE.test(html.slice(0, 64_000))) throw new ChallengeError(provider, `${provider} answered with a block page`);
       throw new SchemaError(provider, `${provider} returned a page without its results`);
