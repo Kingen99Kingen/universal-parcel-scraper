@@ -37,8 +37,11 @@ destination country is kept; postcodes and proof of delivery are left out.
 
 Its contact form checks numbers by country: CK54 and twelve or thirteen digits in Argentina, CK512
 and twelve digits in Peru, CK598 and twelve digits in Uruguay, WYB and nine digits in Peru, and two
-nineteen-digit series in Argentina. Rules `bfe-express-1` and `bfe-express-2` suggest BFE Express
-for the CK and WYB layouts, and recognition asks BFE's tracker about them. Universal providers name it BFE Express or, as 17TRACK does, BFE. Other
+nineteen-digit series in Argentina. Every parcel in those CK layouts the app tracked was BFE
+Express's, so `bfe-express-1` names it for them. The form names no layout for the United States;
+parcels for the United States that BFE tracked carried CK012 and twelve digits, which
+`bfe-express-3` suggests, as `bfe-express-2` suggests the WYB layout, and recognition asks BFE's
+tracker about them. Universal providers name it BFE Express or, as 17TRACK does, BFE. Other
 carriers print nineteen plain digits too, so nothing suggests BFE Express for those series.
 
 ## Links

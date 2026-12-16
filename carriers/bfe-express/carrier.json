@@ -73,6 +73,11 @@
     {
       "id": "bfe-express-1",
       "pattern": "^CK(?:54\\d{12,13}|512\\d{12}|598\\d{12})$",
+      "confidence": "high"
+    },
+    {
+      "id": "bfe-express-3",
+      "pattern": "^CK012\\d{12}$",
       "confidence": "low"
     },
     {

@@ -1258,7 +1258,7 @@
       "bfe-express",
       "colis-prive"
     ],
-    "reason": "Colis Privé accepts generic seventeen-character composites; BFE Express's CK layouts are low suggestions too, so neither rule decides."
+    "reason": "Colis Privé accepts generic seventeen-character composites, and BFE Express's CK012 numbers for the United States are a low suggestion too, so neither rule decides; its CK54, CK512 and CK598 layouts name BFE Express."
   },
   {
     "shape": "TBR followed by nine digits",

@@ -2,6 +2,7 @@ import { createDecipheriv, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, BfeExpressTracker, bfeRequestBody } from './adapter.js';
@@ -200,13 +201,17 @@ describe('BFE Express tracking', () => {
     await expect(instance.track({ number: 'NOTAPARCEL' }, {})).rejects.toMatchObject({ reason: 'portal_not_found' });
   });
 
-  it('is asked in preflight about its CK numbers, alone in its own countries', () => {
-    // Colis Privé's rule fits some of them too; it is asked only where it delivers, or with no country known.
-    const shared = 'CK512604827391546';
-    for (const countryHint of ['PE', 'AR', 'UY']) {
-      expect(recognitionAskedCarriers(shared, { countryHint }), countryHint).toEqual(['bfe-express']);
+  it('names BFE Express for its countries\' CK layouts, and asks it about CK012 numbers for the United States', () => {
+    for (const number of [NUMBER, 'CK512604827391546', 'CK546183027495316', 'CK598381950627413', 'CK54907315264839']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'bfe-express', confidence: 'high' });
     }
-    expect(recognitionAskedCarriers(shared)).toEqual(['colis-prive', 'bfe-express']);
-    expect(recognitionAskedCarriers(NUMBER, { countryHint: 'PE' })).toEqual(['bfe-express']);
+    // Colis Privé's rule fits some of the CK012 numbers too; it is asked only where it delivers, or with no country known.
+    const us = 'CK012739158204613';
+    expect(detectCarrierMatch(us)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(recognitionAskedCarriers(us, { countryHint: 'US' })).toEqual(['bfe-express']);
+    expect(recognitionAskedCarriers(us)).toEqual(['colis-prive', 'bfe-express']);
+    for (const number of ['CK013739158204613', 'CK01273915820461', 'CK0127391582046130', 'CK5127391582046', 'CK5987391582046130']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('bfe-express');
+    }
   });
 });

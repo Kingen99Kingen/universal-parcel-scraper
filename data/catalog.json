@@ -20741,6 +20741,10 @@
     "detectionRules": [
       {
         "pattern": "^CK(?:54\\d{12,13}|512\\d{12}|598\\d{12})$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^CK012\\d{12}$",
         "confidence": "low"
       },
       {
