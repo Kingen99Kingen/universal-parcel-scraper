@@ -23,6 +23,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Out for delivery', 'out_for_delivery'],
   ['Package at delivery point', 'ready_for_pickup'],
   ['Arrived at Distribution Point', 'ready_for_pickup'],
+  // The milestone done once the recipient has the parcel, a day after it reached the distribution point.
+  ['Delivered', 'delivered'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /** The stage the map gives a wording. */
