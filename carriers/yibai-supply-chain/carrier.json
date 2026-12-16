@@ -18,15 +18,39 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "yibai-supply-chain",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "url": "http://183.134.79.152:8282/track.html?track_number={trackingNumber}",
+    "searchUrl": "http://183.134.79.152:8282/track.html",
+    "helpUrl": "http://www.100-ex.com/pages/concat.php",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination",
+      "weight"
+    ],
+    "unavailable": [
+      "eta"
+    ]
   },
   "links": [],
   "detection": []

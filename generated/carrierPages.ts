@@ -4116,6 +4116,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"yfhex":{"trackingSearchUrl":"https://www.yfhex.com/","helpUrl":"https://www.yfhex.com/tsjy/"}',
   '"yha":{"trackingSearchUrl":"https://www.yha56.com/","helpUrl":"https://www.yha56.com/page/aboutYha/aboutYha6.html"}',
   '"yhtlogistics":{"trackingSearchUrl":"http://www.yhtlogistics.com/"}',
+  '"yibai-supply-chain":{"trackingSearchUrl":"http://183.134.79.152:8282/track.html","helpUrl":"http://www.100-ex.com/pages/concat.php"}',
   '"yichen-freight":{"trackingSearchUrl":"https://yichen.ollogistic.com/tracking"}',
   '"yichengtong":{"trackingSearchUrl":"http://szyct.kingtrans.cn/WebTrack"}',
   '"yida-international":{"trackingSearchUrl":"http://dgyd.jiyunamei.com:5903/track/ViewTrack"}',

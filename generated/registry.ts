@@ -3085,6 +3085,7 @@ import { adapter as yesSpeed } from '../carriers/yes-speed/adapter.js';
 import { adapter as yfhex } from '../carriers/yfhex/adapter.js';
 import { adapter as yha } from '../carriers/yha/adapter.js';
 import { adapter as yhtlogistics } from '../carriers/yhtlogistics/adapter.js';
+import { adapter as yibaiSupplyChain } from '../carriers/yibai-supply-chain/adapter.js';
 import { adapter as yichenFreight } from '../carriers/yichen-freight/adapter.js';
 import { adapter as yichengtong } from '../carriers/yichengtong/adapter.js';
 import { adapter as yidaInternational } from '../carriers/yida-international/adapter.js';
@@ -6384,6 +6385,7 @@ export const REGISTRY: RegistryDefinition = {
     "yfhex": yfhex,
     "yha": yha,
     "yhtlogistics": yhtlogistics,
+    "yibai-supply-chain": yibaiSupplyChain,
     "yichen-freight": yichenFreight,
     "yichengtong": yichengtong,
     "yida-international": yidaInternational,
@@ -11796,7 +11798,7 @@ export const REGISTRY: RegistryDefinition = {
     "yh-express": "universal",
     "yha": "yha",
     "yhtlogistics": "yhtlogistics",
-    "yibai-supply-chain": "universal",
+    "yibai-supply-chain": "yibai-supply-chain",
     "yichen-freight": "yichen-freight",
     "yichengtong": "yichengtong",
     "yida-international": "yida-international",

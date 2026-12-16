@@ -153349,8 +153349,12 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yibai-supply-chain",
+      "localClocks": true
     },
+    "trackingUrlTemplate": "http://183.134.79.152:8282/track.html?track_number={trackingNumber}",
+    "trackingSearchUrl": "http://183.134.79.152:8282/track.html",
+    "helpUrl": "http://www.100-ex.com/pages/concat.php",
     "linkRules": [],
     "detectionRules": []
   },

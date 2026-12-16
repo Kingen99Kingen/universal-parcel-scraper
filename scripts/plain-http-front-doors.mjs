@@ -791,7 +791,7 @@ export const plainHttpFrontDoors = {
   'x-eagle': 'its site on shipegl.hk is served over plain HTTP only',
   xfn: 'its site on xfn56.com is served over plain HTTP only',
   'xingyuan-supply-chain': 'its site on www.xyexp.com is served over plain HTTP only',
-  'yibai-supply-chain': 'its site on www.100-ex.com is served over plain HTTP only; its HTTPS does not connect',
+  'yibai-supply-chain': 'its site on www.100-ex.com is served over plain HTTP only, its HTTPS does not connect, and its tracking page on 183.134.79.152:8282 and its Niumai API on 183.134.79.152:3000 answer plain HTTP only',
   'yueyang-international': 'its site on www.yueyangkuajing.com is served over plain HTTP only',
   'zeyu-supply-chain': 'its site on zygyl.gw.goto56.com is served over plain HTTP only',
   'zhiwei-international': 'its site on www.zwgji.com is served over plain HTTP only',
