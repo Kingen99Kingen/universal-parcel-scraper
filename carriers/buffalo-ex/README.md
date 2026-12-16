@@ -19,8 +19,10 @@ tracker shows next to the number is not a tracking number.
 ## Why there is no adapter
 
 Its tracker asks for the last four digits of the recipient's phone number beside the order
-number, with an image code and a Cloudflare Turnstile check, before it shows a history, and its app
-tracks only a signed-in customer's orders.
+number, with an image code and, when its `track-captcha-status.html` call says so, a Cloudflare
+Turnstile check, before it shows a history, and its app tracks only a signed-in customer's orders.
+An adapter would take the phone digits as an optional input, as J&T Express China's does, and
+leave numbers without them to the providers.
 
 ## Retrieval lead
 
@@ -30,6 +32,14 @@ South African orders start `BUFEX-` and belong to BUFFALO's South African site. 
 [tracker](https://www.buffaloex.co.za/track.html) can return HTTP 418 with an access-block page
 and the cookie names `HWWAFSESID` and `HWWAFSESTIME`; the block page holds no tracking form or
 verification control.
+
+Yanwen hands some of its parcels for South Africa to BUFFALO's warehouse in Guangzhou. Yanwen's
+tracker finds such a parcel by BUFFALO's number, binds it on the page and shows Yanwen's pickup,
+BUFFALO's rows and the South African courier's rounds under Yanwen's own number. It does not
+know the parcels BUFFALO takes from other senders, so it is no tracker for BUFFALO's numbers on
+its own: an adapter could ask it first and leave a number it does not know to the providers
+rather than call it not found. A tracking directory says BUFFALO also tracks a parcel by its
+sender's number, in Yanwen's layout among others, which it calls a custom number.
 
 ## Statuses
 

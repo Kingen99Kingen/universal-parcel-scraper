@@ -118,6 +118,61 @@
         "confidence": "high"
       },
       "note": "A buyer's question on a parcel-help forum names Buffalo's China to South Africa service for this number."
+    },
+    {
+      "number": "BUFZA5101141619YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trackingmore.com/buffaloex-tracking.html",
+        "date": "2026-12-16",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "buffalo-ex",
+        "confidence": "high"
+      },
+      "note": "One of the BUFFALO numbers a tracking directory's BUFFALO page gives as examples."
+    },
+    {
+      "number": "BUFZA5100657419YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trackingmore.com/buffaloex-tracking.html",
+        "date": "2026-12-16",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "buffalo-ex",
+        "confidence": "high"
+      },
+      "note": "One of the BUFFALO numbers a tracking directory's BUFFALO page gives as examples."
+    },
+    {
+      "number": "BUFZA5101370901YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/buffaloex-za/",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "buffalo-ex",
+        "confidence": "high"
+      },
+      "note": "The number a shipment-tracking app's BUFFALO page offered to try, seen in a search engine's excerpt; the page now redirects to the app's carrier list."
     }
   ]
 }
