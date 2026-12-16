@@ -35,6 +35,9 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
   // "delivery not achieved" comes at the same minute, then the item waits at a pick-up point.
   'Out for delivery - delivery not possible': { status: 'exception', stage: 'failed_attempt' },
   'Shipment presented without success. Addressee is informed.': { status: 'exception', stage: 'failed_attempt' },
+  // The postman found neither the addressee nor a neighbour to take the item during the round: it
+  // goes to a pick-up point next.
+  'Neighbour not at home': { status: 'exception', stage: 'failed_attempt' },
   // The item stays at the distribution center, off every delivery round, until the information
   // it lacks is found: a hold the recipient should see, not a step in transit.
   "Item arrived at the distribution center - Item can't be assigned to a delivery round - missing information": { status: 'exception', stage: 'exception' },

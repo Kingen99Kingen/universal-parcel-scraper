@@ -296,6 +296,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "The sorting center cannot sort the item on the address it carries; a sort scan follows once the address is worked out."
+    },
+    {
+      "wording": "Neighbour not at home",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The round found neither the addressee nor a neighbour to take the item; it is available at a pick-up point the next day."
     }
   ]
 }

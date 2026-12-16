@@ -249,8 +249,8 @@ describe('bpost direct history', () => {
     for (const wording of ['No extra costs', 'Departure to distribution network']) expect(classifyBpostStatus(wording)?.stage).toBe('in_transit');
     expect(classifyBpostStatus('Item delivered in mailbox')).toEqual({ status: 'delivered', stage: 'delivered' });
     expect(classifyBpostStatus('Item delivered at safeplace')).toEqual({ status: 'delivered', stage: 'delivered' });
-    // A partner abroad that could not deliver, then its notice to the addressee.
-    for (const wording of ['Out for delivery - delivery not possible', 'Shipment presented without success. Addressee is informed.']) {
+    // A partner abroad that could not deliver, then its notice to the addressee, and a round that found nobody to take the item.
+    for (const wording of ['Out for delivery - delivery not possible', 'Shipment presented without success. Addressee is informed.', 'Neighbour not at home']) {
       expect(classifyBpostStatus(wording)?.stage).toBe('failed_attempt');
     }
     // An item the distribution center cannot put on a round for missing information is held, not moving.
