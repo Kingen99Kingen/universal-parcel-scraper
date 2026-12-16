@@ -100,22 +100,40 @@ export function dataDomeRefusal(text) {
  * there, so a device check that passes repeats the request within it.
  */
 const AUSTRALIA_POST_REFUSAL_GRACE_MS = 5_000;
-// A device check DataDome repeats by itself; its slider and its block wait for a person or a new address.
+// A device check DataDome repeats by itself; its block waits for a new address, and its slider for a drag.
 const REFUSAL_RANK = { none: 0, unknown: 1, device_check: 2, captcha: 3, block: 3 };
+// What the helper's drag of DataDome's slider came to.
+const SLIDER_OUTCOMES = new Set(['passed', 'failed', 'restricted', 'absent', 'puzzle', 'no_time']);
+
+function endAustraliaPost(state, how) {
+  clearTimeout(state.grace);
+  state.ended = how;
+  state.endedAt = Date.now();
+  state.finish();
+}
 
 /**
  * Records a refusal of the tracking request, from its reply or the challenge DataDome then shows,
  * and ends the capture on one DataDome will not repeat by itself. A device check keeps the wait;
- * a refusal of unknown kind ends it after a grace.
+ * a refusal of unknown kind ends it after a grace. The first slider is dragged when the helper
+ * gives a way to (`australiaPostSlider`): DataDome's tag repeats the request it holds once the
+ * slider passes, so the wait goes on, and a slider that is not passed, or a second one, ends it.
  */
 function australiaPostRefusal(state, kind) {
   if (state.ended || state.closed) return;
   if (REFUSAL_RANK[kind] > REFUSAL_RANK[state.refusal ?? 'none']) state.refusal = kind;
-  if (kind === 'captcha' || kind === 'block') {
+  if (kind === 'captcha' && state.slider === 'dragging') {
+    // The challenge the drag answers, seen again as its frame loads.
+  } else if (kind === 'captcha' && state.solveSlider && !state.slider) {
     clearTimeout(state.grace);
-    state.ended = 'at_once';
-    state.endedAt = Date.now();
-    state.finish();
+    state.grace = undefined;
+    state.slider = 'dragging';
+    Promise.resolve().then(() => state.solveSlider(state.page)).catch(() => 'failed').then(result => {
+      state.slider = SLIDER_OUTCOMES.has(result) ? result : 'failed';
+      if (state.slider !== 'passed' && !state.ended && !state.closed) endAustraliaPost(state, 'slider');
+    });
+  } else if (kind === 'captcha' || kind === 'block') {
+    endAustraliaPost(state, 'at_once');
   } else if (kind === 'device_check') {
     clearTimeout(state.grace);
     state.grace = undefined;
@@ -393,6 +411,7 @@ const SITES = [
     // Reads the key from the module the page loads, so preparation need not download it again.
     async setup(page, number, state, options, target, { finish }) {
       state.finish = finish;
+      if (typeof options.australiaPostSlider === 'function') state.solveSlider = options.australiaPostSlider;
       state.onModule = response => {
         let url;
         try { url = new URL(response.url()); } catch { return; }
@@ -455,6 +474,7 @@ const SITES = [
         report: state.report ?? 'none',
         key: !state.modulePath ? 'none' : (state.keyKnown ?? australiaPostClients.has(state.modulePath)) ? 'known' : 'unknown',
         refusal: state.refusal ?? 'none',
+        ...(state.slider ? { slider: state.slider } : {}),
         // How long the refused request was held, until its reply was read or the capture gave up on it.
         ...(state.refusedAt ? { heldMs: (state.settledAt ?? state.endedAt ?? Date.now()) - state.refusedAt } : {}),
         ...(state.ended ? { ended: state.ended } : {}),

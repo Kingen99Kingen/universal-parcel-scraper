@@ -32,6 +32,126 @@ export function australiaPostBrowserRequest(rawUrl, capture = {}, { proxied = fa
   return Boolean(number && capture.captureResponses?.length === 1 && capture.captureResponses[0] === api);
 }
 
+// DataDome's slider: a handle dragged along a short track onto a target box, in a frame on
+// geo.captcha-delivery.com. The widget flags a pass in its own markup; its image puzzle variant is
+// not dragged.
+const SLIDER_FRAME = /^https:\/\/geo\.captcha-delivery\.com\/captcha\//;
+const SLIDER_HANDLE = '#captcha__element div.slider';
+const SLIDER_TARGET = '#captcha__element div.sliderTarget';
+const SLIDER_PUZZLE = '#captcha__puzzle canvas';
+const SLIDER_PASSED = '#analyticsCaptchaPassed[data-analytics-captcha-passed="true"]';
+const SLIDER_RESTRICTED = /temporarily restricted|temporairement restreint|vorübergehend eingeschränkt|temporalmente restringido/i;
+/** Browser time a drag needs: the widget's load, the drag, DataDome's verdict and the repeated request. */
+export const SLIDER_MIN_MS = 7_000;
+const SLIDER_PACE = { frame: 4_000, look: [300, 700], hover: [120, 380], hold: [90, 240], release: [80, 220], verdict: 5_000,
+  step: [8, 22] };
+
+const visible = (frame, selector) => frame.locator(selector).first().isVisible().catch(() => false);
+
+/**
+ * The points a hand moves the pointer through from one place to another, in `steps` steps: eased along the
+ * way (`ease`), bowed `bend` pixels to one side and unsteady by up to `wobble` pixels, both most at the middle.
+ * The last point is the destination itself.
+ */
+export function pointerPath(from, to, { steps, ease = t => t, bend = 0, wobble = 0, random = Math.random }) {
+  const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy) || 1;
+  const points = [];
+  for (let step = 1; step < steps; step++) {
+    const t = step / steps, along = ease(t), arc = Math.sin(Math.PI * t);
+    const aside = bend * arc + (random() - 0.5) * 2 * wobble * arc;
+    points.push({ x: from.x + dx * along - dy / length * aside, y: from.y + dy * along + dx / length * aside });
+  }
+  points.push({ x: to.x, y: to.y });
+  return points;
+}
+
+const smooth = t => t * t * (3 - 2 * t);
+const slowing = t => 1 - (1 - t) ** 2.2;
+
+async function sliderFrame(page, until, pause) {
+  for (;;) {
+    for (const frame of page.frames()) {
+      let address = '';
+      try { address = frame.url(); } catch { /* A detached frame has no address. */ }
+      if (SLIDER_FRAME.test(address) && await visible(frame, SLIDER_HANDLE)) return frame;
+    }
+    if (Date.now() >= until) return undefined;
+    await pause(150);
+  }
+}
+
+/**
+ * Drags DataDome's slider as a person does: the pointer comes from elsewhere on the page, presses
+ * the handle, drags it onto the target and lets go, so the widget records the gesture and sends
+ * its own check. Camoufox moves the pointer straight to each point it is given, so the drag makes
+ * its own path in small steps a few milliseconds apart: curved on the way to the handle, then along
+ * the track fast at first and slowing onto the target, now and then a little past it and back.
+ * DataDome's tag then repeats the request it held. Returns what the drag came to, in fixed words.
+ */
+export async function solveAustraliaPostSlider(page, { timeoutMs, signal, random = Math.random,
+  pause = ms => new Promise(resolve => setTimeout(resolve, Math.max(0, ms))), pace = SLIDER_PACE } = {}) {
+  const deadline = Date.now() + Math.max(0, timeoutMs);
+  const left = () => deadline - Date.now();
+  const between = ([min, max]) => min + random() * (max - min);
+  const stopped = () => signal?.aborted || left() <= 0;
+  const frame = await sliderFrame(page, Math.min(deadline, Date.now() + pace.frame), pause);
+  if (!frame) return 'absent';
+  if (stopped()) return 'no_time';
+  const puzzle = await frame.evaluate(selector => [...document.querySelectorAll(selector)]
+    .some(canvas => canvas.getBoundingClientRect().height > 0), SLIDER_PUZZLE).catch(() => false);
+  if (puzzle) return 'puzzle';
+  const handle = await frame.locator(SLIDER_HANDLE).first().boundingBox().catch(() => null);
+  const target = await frame.locator(SLIDER_TARGET).first().boundingBox().catch(() => null);
+  if (!handle || !target || target.x <= handle.x) return 'failed';
+  const grab = { x: handle.x + handle.width * (0.35 + random() * 0.3), y: handle.y + handle.height * (0.3 + random() * 0.4) };
+  const drop = { x: grab.x + target.x + target.width / 2 - (handle.x + handle.width / 2), y: grab.y + (random() - 0.5) * 6 };
+  const side = () => (random() < 0.5 ? -1 : 1);
+  const start = { x: grab.x - (80 + random() * 160), y: grab.y + side() * (30 + random() * 70) };
+  const approach = pointerPath(start, grab, { steps: 10 + Math.floor(random() * 7), ease: smooth,
+    bend: side() * (10 + random() * 30), wobble: 1.5, random });
+  const past = random() < 0.6 ? 3 + random() * 4 : 0;
+  const along = pointerPath(grab, { x: drop.x + past, y: drop.y }, { steps: 24 + Math.floor(random() * 13), ease: slowing,
+    bend: (random() - 0.5) * 4, wobble: 1, random });
+  const back = past ? pointerPath({ x: drop.x + past, y: drop.y }, drop, { steps: 2 + Math.floor(random() * 2), random }) : [];
+  const walk = async points => {
+    for (const point of points) {
+      if (signal?.aborted) return false;
+      await page.mouse.move(point.x, point.y);
+      await pause(between(pace.step));
+    }
+    return true;
+  };
+  let pressed = false;
+  try {
+    await pause(between(pace.look));
+    if (stopped()) return 'no_time';
+    await page.mouse.move(start.x, start.y);
+    if (!await walk(approach)) return 'no_time';
+    await pause(between(pace.hover));
+    if (stopped()) return 'no_time';
+    await page.mouse.down();
+    pressed = true;
+    await pause(between(pace.hold));
+    if (!await walk(along) || !await walk(back)) return 'no_time';
+    await pause(between(pace.release));
+  } catch {
+    return 'failed';
+  } finally {
+    // A held button would swallow every later click on the page.
+    if (pressed) await Promise.resolve().then(() => page.mouse.up()).catch(() => {});
+  }
+  const until = Math.min(deadline, Date.now() + pace.verdict);
+  while (!signal?.aborted) {
+    if (await frame.locator(SLIDER_PASSED).count().catch(() => 0) > 0) return 'passed';
+    if (frame.isDetached()) return await sliderFrame(page, Date.now(), pause) ? 'failed' : 'passed';
+    const text = await frame.locator('body').textContent({ timeout: 500 }).catch(() => '');
+    if (SLIDER_RESTRICTED.test(text ?? '')) return 'restricted';
+    if (Date.now() >= until) break;
+    await pause(200);
+  }
+  return 'failed';
+}
+
 // Browser exceptions can contain private request URLs and proxy credentials.
 // Return only an allowlisted category; an HTTP-looking message alone proves no response.
 function failureCategory(error) {
@@ -59,6 +179,7 @@ function captureDiagnostics(pageCapture) {
     if (!seen) return undefined;
     const word = value => typeof value === 'string' && /^[a-z0-9_,]{1,40}$/.test(value) ? value : 'unknown';
     return { api: word(seen.api), report: word(seen.report), key: word(seen.key), refusal: word(seen.refusal),
+      ...(seen.slider ? { slider: word(seen.slider) } : {}),
       ...(Number.isSafeInteger(seen.heldMs) ? { heldMs: seen.heldMs } : {}), ...(seen.ended ? { ended: word(seen.ended) } : {}) };
   } catch { return undefined; }
 }
@@ -119,7 +240,10 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
             ? route.fallback() : route.abort('blockedbyclient'));
         }
         phase = 'capture_attachment';
-        pageCapture = await attachTrackingCapture(page, url, capture);
+        // DataDome's slider is dragged when the read can still wait for the request it repeats.
+        const australiaPostSlider = target => remaining() < SLIDER_MIN_MS ? 'no_time'
+          : solveAustraliaPostSlider(target, { timeoutMs: remaining() - 2_000, signal });
+        pageCapture = await attachTrackingCapture(page, url, { ...capture, australiaPostSlider });
         phase = 'navigation';
         const navigation = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: remaining() });
         phase = 'capture_preparation';
@@ -151,11 +275,13 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
     // TRAWL's reply keeps only the reason, so it names the phase the deadline reached and what
     // the capture saw: the API's statuses, DataDome's first report, the key and the refusal's kind.
     const seen = captureDiagnostics(pageCapture);
-    const details = seen ? `; api=${seen.api}; report=${seen.report}; key=${seen.key}; refusal=${seen.refusal}` : '';
+    const details = seen ? `; api=${seen.api}; report=${seen.report}; key=${seen.key}; refusal=${seen.refusal}`
+      + (seen.slider ? `; slider=${seen.slider}` : '') : '';
     return { tier, status: 'error', durationMs: Date.now() - start,
       reason: expired ? `Australia Post browser budget exhausted (phase=${phase}${details})`
         : `Australia Post browser retrieval failed (phase=${phase}; category=${category}${details})`,
-      diagnostic: { phase, category, ...(seen ? { api: seen.api, report: seen.report, key: seen.key, refusal: seen.refusal } : {}) } };
+      diagnostic: { phase, category, ...(seen ? { api: seen.api, report: seen.report, key: seen.key, refusal: seen.refusal,
+        ...(seen.slider ? { slider: seen.slider } : {}) } : {}) } };
   } finally {
     clearTimeout(timer);
     if (abort) signal.removeEventListener('abort', abort);

@@ -17,7 +17,7 @@ const fedexApi = 'https://api.fedex.com/track/v2/shipments';
 const fedexNumber = '999999999999';
 const fedexUrl = `https://www.fedex.com/wtrk/track/?trknbr=${fedexNumber}`;
 const fedexReply = (trackingNbr = fedexNumber) => JSON.stringify({ output: { packages: [{ trackingNbr }] } });
-async function fixture(url = `https://t.17track.net/en#nums=${number}`, endpoint = api, additional = [], extra = {}) {
+async function fixture(url = `https://t.17track.net/en#nums=${number}`, endpoint = api, additional = [], extra = {}, options = {}) {
   const handlers = {};
   const listeners = new Map();
   let detached = false;
@@ -29,7 +29,7 @@ async function fixture(url = `https://t.17track.net/en#nums=${number}`, endpoint
     listeners.get(event).add(fn);
     handlers[event] = value => Promise.all([...listeners.get(event)].map(listener => listener(value)));
   }, off: (event, fn) => { listeners.get(event)?.delete(fn); detached = true; detachedEvents.push(event); }, ...extra };
-  const capture = await attachTrackingCapture(page, url, { captureResponses: [endpoint, ...additional] });
+  const capture = await attachTrackingCapture(page, url, { captureResponses: [endpoint, ...additional], ...options });
   const respond = (body, { url = endpoint, headers = {}, status = 200, method = endpoint === api || endpoint === upsApi ? 'POST' : 'GET', read,
     requestBody = endpoint === api ? { data: [{ num: number }] } : endpoint === upsApi ? { TrackingNumber: [upsNumber.toLowerCase()] } : undefined } = {}) => handlers.response({
     url: () => url, status: () => status, request: () => ({url: () => url, method: () => method, postDataJSON: () => requestBody}),
@@ -1503,6 +1503,59 @@ test('Australia Post ends on the slider or block DataDome shows after a refusal 
   assert.ok(heldMs >= 0);
   assert.deepEqual(seen, { api: '403', report: 'failed', key: 'none', refusal: 'captcha', ended: 'at_once' });
   await capture.drain();
+});
+
+test('Australia Post hands DataDome\'s slider to the helper\'s drag and captures the request its tag repeats', async () => {
+  const dragged = [];
+  let respondLater;
+  const australiaPostSlider = async target => { dragged.push(target); await respondLater(); return 'passed'; };
+  const { page, capture, respond, handlers } = await fixture(australiaUrl, australiaApi, [], {}, { australiaPostSlider });
+  respondLater = async () => {
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(capture.hasResponse(), false);
+    // The challenge frame loads while the drag runs; it is the same slider.
+    await handlers.request({ url: () => 'https://geo.captcha-delivery.com/captcha/?initialCid=synthetic&t=fe', method: () => 'GET' });
+  };
+  page.evaluate = async () => {
+    await respond(dataDomeSlider, { status: 403 });
+    await new Promise(resolve => setTimeout(resolve, 60));
+    await respond(australiaReply());
+    return 200;
+  };
+  await handlers.requestfinished(australiaReport);
+  await capture.prepare(5000);
+  assert.deepEqual(dragged, [page]);
+  const { heldMs, ...seen } = capture.diagnose();
+  assert.ok(heldMs >= 40);
+  assert.deepEqual(seen, { api: '403,200', report: 'answered', key: 'none', refusal: 'captcha', slider: 'passed' });
+  assert.deepEqual((await capture.drain()).capturedResponses.map(row => row.status), [403, 200]);
+});
+
+test('Australia Post ends once the slider is not passed, or DataDome shows a second one or its block', async () => {
+  for (const [outcome, after, ended] of [['failed', undefined, 'slider'], ['no_time', undefined, 'slider'],
+    ['passed', dataDomeSlider, 'at_once'], ['passed', dataDomeBlock, 'at_once'], ['thrown', undefined, 'slider']]) {
+    let drags = 0;
+    const australiaPostSlider = async () => { drags++; if (outcome === 'thrown') throw new Error('PRIVATE_DRAG_ERROR'); return outcome; };
+    const { page, capture, respond, handlers } = await fixture(australiaUrl, australiaApi, [], {}, { australiaPostSlider });
+    page.evaluate = async () => {
+      await respond(dataDomeSlider, { status: 403 });
+      if (after) { await new Promise(resolve => setTimeout(resolve, 20)); await respond(after, { status: 403 }); }
+      return held();
+    };
+    await handlers.requestfinished(australiaReport);
+    const started = Date.now();
+    await capture.prepare(5000);
+    assert.ok(Date.now() - started < 1500, outcome);
+    assert.equal(drags, 1);
+    const { heldMs, ...seen } = capture.diagnose();
+    assert.ok(heldMs >= 0 && heldMs < 1500, outcome);
+    // The first of two refusals of equal rank names the kind.
+    assert.deepEqual(seen, { api: after ? '403,403' : '403', report: 'answered', key: 'none', refusal: 'captcha',
+      slider: outcome === 'thrown' ? 'failed' : outcome, ended }, outcome);
+    const rows = (await capture.drain()).capturedResponses;
+    assert.equal(rows.length, after ? 2 : 1);
+    assert.doesNotMatch(JSON.stringify(rows) + JSON.stringify(seen), /synthetic|PRIVATE/);
+  }
 });
 
 test('Australia Post keeps waiting through a device check and captures the repeated request\'s history', async () => {

@@ -1,6 +1,6 @@
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { australiaPostBrowserRequest, australiaPostProxyAllows, runAustraliaPostBrowser } from './australia-post-browser.mjs';
+import { australiaPostBrowserRequest, australiaPostProxyAllows, pointerPath, runAustraliaPostBrowser, SLIDER_MIN_MS, solveAustraliaPostSlider } from './australia-post-browser.mjs';
 
 const number = '7T0000000000000000001';
 const url = `https://auspost.com.au/mypost/track/details/${number}`;
@@ -311,4 +311,103 @@ test('a deadline in capture preparation names what the capture saw', async () =>
       assert.doesNotMatch(JSON.stringify(result) + log.lines.join('\n'), new RegExp(`${number}|synthetic`));
     } finally { log.restore(); }
   }
+});
+
+// DataDome's slider widget as the drag sees it: a frame on geo.captcha-delivery.com, its handle and target, and the
+// pass flag its markup sets. `verdict` says what the widget does once the handle is let go.
+function sliderPage({ verdict = 'passed', puzzle = false, frameUrl = 'https://geo.captcha-delivery.com/captcha/?initialCid=synthetic&t=fe',
+  failMove = false } = {}) {
+  const events = [];
+  let released = false;
+  const boxes = { '#captcha__element div.slider': { x: 460, y: 394, width: 63, height: 40 },
+    '#captcha__element div.sliderTarget': { x: 682, y: 394, width: 63, height: 40 } };
+  const frame = {
+    url: () => frameUrl,
+    isDetached: () => released && verdict === 'detached',
+    evaluate: async () => puzzle,
+    locator: selector => ({ first() { return this; },
+      isVisible: async () => selector in boxes,
+      boundingBox: async () => boxes[selector] ?? null,
+      count: async () => selector.startsWith('#analyticsCaptchaPassed') && released && verdict === 'passed' ? 1 : 0,
+      textContent: async () => released && verdict === 'restricted' ? 'Access is temporarily restricted' : 'Slide right to secure your access' }),
+  };
+  const page = {
+    frames: () => [{ url: () => 'https://auspost.com.au/mypost/track/details/synthetic' }, ...(verdict === 'detached' && released ? [] : [frame])],
+    mouse: {
+      move: async (x, y) => { if (failMove && events.some(([kind]) => kind === 'down')) throw new Error('PRIVATE_MOVE'); events.push(['move', x, y]); },
+      down: async () => { events.push(['down']); },
+      up: async () => { events.push(['up']); released = true; },
+    },
+  };
+  return { page, events };
+}
+const quick = { pause: async () => {}, pace: { frame: 20, look: [0, 0], hover: [0, 0], hold: [0, 0], release: [0, 0], verdict: 50, step: [0, 0] } };
+
+test('drags DataDome\'s slider along a path of its own, from elsewhere onto the handle and across to its target', async () => {
+  for (const verdict of ['passed', 'detached']) {
+    for (const seed of [0.1, 0.5, 0.9]) {
+      const { page, events } = sliderPage({ verdict });
+      let draw = seed;
+      const random = () => (draw = (draw * 9301 + 49297) % 233280 / 233280);
+      assert.equal(await solveAustraliaPostSlider(page, { timeoutMs: 5000, random, ...quick }), 'passed');
+      const down = events.findIndex(([kind]) => kind === 'down');
+      const before = events.slice(0, down), during = events.slice(down + 1, -1);
+      assert.deepEqual(events.at(-1), ['up']);
+      assert.ok(before.length >= 10 && during.length >= 24 && [...before, ...during].every(([kind]) => kind === 'move'));
+      const [, grabX, grabY] = before.at(-1), [, dropX] = during.at(-1);
+      // The pointer comes from outside the handle, is pressed inside it and lets go with the handle's centre over the target's.
+      assert.ok(!(before[0][1] > 460 && before[0][1] < 523 && before[0][2] > 394 && before[0][2] < 434));
+      assert.ok(grabX > 460 && grabX < 523 && grabY > 394 && grabY < 434);
+      assert.ok(Math.abs(dropX - grabX - 222) < 1e-9);
+      // Along the track it stays on the track's line, never more than a few pixels past the target.
+      assert.ok(during.every(([, x, y]) => x >= grabX - 1 && x <= dropX + 8 && Math.abs(y - grabY) <= 6));
+    }
+  }
+});
+
+test('a hand\'s pointer path ends at its destination, eased, bowed and unsteady only between its ends', () => {
+  const path = pointerPath({ x: 0, y: 0 }, { x: 100, y: 0 }, { steps: 10, ease: t => t * t, bend: 5, wobble: 0, random: () => 0.5 });
+  assert.equal(path.length, 10);
+  assert.deepEqual(path.at(-1), { x: 100, y: 0 });
+  assert.ok(Math.abs(path[0].x - 1) < 1e-9 && Math.abs(path[4].x - 25) < 1e-9);
+  assert.ok(Math.abs(path[4].y - 5) < 1e-9 && path.every(({ y }) => y >= 0 && y <= 5));
+  assert.deepEqual(pointerPath({ x: 3, y: 4 }, { x: 3, y: 4 }, { steps: 1 }), [{ x: 3, y: 4 }]);
+});
+
+test('reports a slider turned away, restricted, missing or shown as a picture, and always lets the button go', async () => {
+  // The kinds of pointer events after the last move before the button went down.
+  const pressing = events => events.slice(events.findLastIndex(([kind], index) => kind === 'move' && events[index + 1]?.[0] === 'down') + 1)
+    .map(([kind]) => kind).filter((kind, index, kinds) => kind !== 'move' || kinds[index - 1] !== 'move');
+  for (const [options, outcome, kinds] of [[{ verdict: 'stays' }, 'failed', ['down', 'move', 'up']],
+    [{ verdict: 'restricted' }, 'restricted', ['down', 'move', 'up']],
+    [{ failMove: true }, 'failed', ['down', 'up']],
+    [{ puzzle: true }, 'puzzle', []],
+    [{ frameUrl: 'https://geo.captcha-delivery.com/interstitial/?initialCid=synthetic' }, 'absent', []],
+    [{ frameUrl: 'https://geo.captcha-delivery.com.other.test/captcha/' }, 'absent', []]]) {
+    const { page, events } = sliderPage(options);
+    assert.equal(await solveAustraliaPostSlider(page, { timeoutMs: 5000, ...quick }), outcome, JSON.stringify(options));
+    assert.deepEqual(kinds.length ? pressing(events) : events, kinds, JSON.stringify(options));
+  }
+  const controller = new AbortController();
+  controller.abort();
+  const { page, events } = sliderPage();
+  assert.equal(await solveAustraliaPostSlider(page, { timeoutMs: 5000, signal: controller.signal, ...quick }), 'no_time');
+  assert.deepEqual(events, []);
+});
+
+test('a read with too little time left for the slider ends at once on it, and says so', async () => {
+  assert.ok(SLIDER_MIN_MS > 5000);
+  const { options, page, state, emit } = fixture();
+  page.evaluate = refuseAndHold(state, emit, refusal('captcha', 'fe'));
+  page.goto = async () => { await emit('requestfinished', { url: () => 'https://dd.auspost.com.au/js/' }); return { status: () => 200 }; };
+  const log = warnings();
+  try {
+    const result = await runAustraliaPostBrowser({ ...options, maxTimeout: 5000 });
+    assert.equal(result.status, 'success');
+    assert.ok(result.durationMs < 2000);
+    const [line] = log.lines.map(text => JSON.parse(text)).filter(row => row.event === 'australia-post.refusal');
+    assert.equal(line.refusal, 'captcha');
+    assert.equal(line.slider, 'no_time');
+    assert.equal(line.ended, 'slider');
+  } finally { log.restore(); }
 });

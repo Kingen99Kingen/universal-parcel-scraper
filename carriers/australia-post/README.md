@@ -29,11 +29,12 @@ passes, and international numbers ending in `AU`. Only a dated record confirms t
      wrapper can verify and repeat a refused request. Capture keeps the intermediate refusal
      until that wrapper finishes and the final tracking body has been read.
    - DataDome's reply to a refused GET, or the challenge its tag then shows, names the refusal's
-     kind. Its slider (`t=fe`) and its block (`t=bv`) wait for a person or another address, and
-     the tag holds the GET meanwhile without honouring the page's abort, so the read ends at once
-     with the refusal captured and moves to the next route. A device check (`/interstitial/`)
-     repeats the GET by itself, so the read waits for it. A refusal of unknown kind waits 5 s,
-     longer than a device check that passes takes.
+     kind. The tag holds the GET meanwhile without honouring the page's abort. Its slider (`t=fe`)
+     is dragged once onto its target, and a pass lets the tag repeat the GET; a second slider, a
+     failed drag or a read with less than 7 s left ends the read with the refusal captured and
+     moves to the next route. Its block (`t=bv`) waits for another address, so the read ends at
+     once. A device check (`/interstitial/`) repeats the GET by itself, so the read waits for it. A
+     refusal of unknown kind waits 5 s, longer than a device check that passes takes.
    - The GET waits until DataDome's tag has had its first report answered (at most half the page's
      budget, 8 s): sent earlier, it is refused.
    - Through a proxy, which is paid by the byte, the page loads only its document, DataDome's
