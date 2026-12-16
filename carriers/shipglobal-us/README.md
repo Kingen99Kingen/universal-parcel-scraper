@@ -18,7 +18,10 @@ Unknown and malformed references share an HTTP 400 `Invalid tracking number` rep
 remains inconclusive. Other errors, verification and rate limits retain their failure kinds.
 Enabled universal providers remain available for fallback.
 
-Clocks have no offsets and remain local times, including overseas scans. The adapter does not
+Clocks have no offsets and remain local times, including overseas scans, except a row placed
+first in the list with a UTC clock (`2026-07-03T01:10:20Z`), which stays that instant. Such a row
+can be older than the scans after it, so the first checkpoint is current unless a later one is
+surely newer: a wall clock is compared with an instant only beyond fourteen hours. The adapter does not
 infer a scan location from a destination in the wording, a time zone from the company's home,
 or an event from its day-only shipment date. Proof-of-delivery links and recipient metadata
 are omitted.

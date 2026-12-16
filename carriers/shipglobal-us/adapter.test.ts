@@ -41,6 +41,30 @@ describe('ShipGlobal US history', () => {
       ['Received at JFK HUB', 'accepted', ''], ['Data Received', 'registered', '']]);
   });
 
+  it('keeps a first row stamped in UTC as an instant and reads the surely newer wall-clock scan after it as current', () => {
+    const record = {
+      0: { date: '2026-07-03T01:10:20Z', description: 'Tendered for Delivery', location: '', status: 'Picked Up' },
+      2: { date: '2026-07-09 18:00:00', description: 'Left JFK airport', location: 'Example Town', status: 'In Transit' },
+      3: { date: '2026-07-08 12:30:00', description: 'Received at JFK HUB', location: 'New York, US', status: 'Picked Up' },
+      4: { date: '2026-07-03 01:10:00', description: 'Data Received', location: null, status: 'Information Recieved' },
+      CurrentStatus: 'Left JFK airport', waybill: NUMBER, 'Shipment Date': '2026-07-03', Destination: 'Example Town', pod: '' };
+    const data = { response: 'success', data: [record] };
+    const result = parseShipglobalUs(data, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'In Transit',
+      last_status_text: 'Left JFK airport', last_update: null, last_update_local: '2026-07-09T18:00:00' });
+    expect(result.events![0]).toMatchObject({ time: '2026-07-03T01:10:20Z', description: 'Tendered for Delivery', stage: 'accepted' });
+    expect(result.events![0]).not.toHaveProperty('local_time');
+    // Within a day's offsets of the instant, a wall clock is not surely newer: the first row stays current.
+    record[2].date = '2026-07-03 12:00:00'; record[3].date = '2026-07-03 05:00:00';
+    expect(parseShipglobalUs(data, NUMBER)).toMatchObject({ provider_code: 'Picked Up', last_update: '2026-07-03T01:10:20Z' });
+    expect(parseShipglobalUs(data, NUMBER)).not.toHaveProperty('last_update_local');
+    // A wall-clock date with a T and no Z, or a Z after a spaced clock, stays malformed.
+    for (const date of ['2026-07-03T01:10:20', '2026-07-03 01:10:20Z']) {
+      record[0].date = date;
+      expect(() => parseShipglobalUs(data, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+  });
+
   it('keeps the exact ambiguous 400 reply inconclusive, separately from malformed or success replies', () => {
     expect(() => parseShipglobalUs({ message: 'Invalid tracking number' }, NUMBER, 400)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     expect(() => parseShipglobalUs({ message: 'Invalid tracking number' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
