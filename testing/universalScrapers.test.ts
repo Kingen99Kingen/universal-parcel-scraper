@@ -276,9 +276,9 @@ describe('bounded browser scraper lifecycle', () => {
       ['http://127.0.0.1/admin', false], ['https://ship24.com.evil.test/', false],
       ['https://advertising.test/', false],
     ] as const) {
-      const route = { request: () => ({ url: () => url }), continue: vi.fn(), abort: vi.fn() };
+      const route = { request: () => ({ url: () => url }), fallback: vi.fn(), abort: vi.fn() };
       await handler(route);
-      expect(route.continue).toHaveBeenCalledTimes(allowed ? 1 : 0);
+      expect(route.fallback).toHaveBeenCalledTimes(allowed ? 1 : 0);
       expect(route.abort).toHaveBeenCalledTimes(allowed ? 0 : 1);
     }
   });
