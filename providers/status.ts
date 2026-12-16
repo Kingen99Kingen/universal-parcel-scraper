@@ -219,7 +219,17 @@ export const statusMap: CarrierStatusMap = {
   }, {
     wording: 'we are assigning the most suitable courier for your package, please hold on.',
     note: "SF Express's note that it is choosing the courier for the round, as ParcelsApp relays it between the service point's arrival and the hand-over to the courier: not a scan, so it keeps the stage the parcel already had.",
-  }, ...NO_STEP.map(([wording, note]) => ({ wording, note }))],
+  }, {
+    wording: 'shipment registered',
+    note: "Paack's words for its order data, which its relayed vocabulary also gives a rescheduled delivery, and a registration a post can repeat in transit: "
+      + 'the wording alone does not settle a step, so it keeps the stage the parcel already had.',
+  }, {
+    wording: 'pod available',
+    note: "DPD's note that the proof of the scan before it, a delivery or a failed attempt, is available, as ParcelsApp relays it and YunExpress's map reads it: not a scan, so it keeps the stage the parcel already had.",
+  }, ...['envío demorado', 'envío demorado -'].map((wording) => ({
+    wording,
+    note: "Paquetexpress's delay notice (EXL), as ParcelsApp relays it with or without its trailing hyphen and as Paquetexpress's map reads it: not a scan, so it keeps the stage the parcel already had.",
+  })), ...NO_STEP.map(([wording, note]) => ({ wording, note }))],
   // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.
   gapNote: (code, wording) => {
     if (code !== null && seaForecastOnRoundCode(code, wording)) return SEA_FORECAST;

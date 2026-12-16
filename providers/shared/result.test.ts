@@ -1100,6 +1100,8 @@ describe('shared provider result', () => {
       ['Recolección Planeada', 'registered'],
       ['Recolección Realizada A EJEMPLO SA DE CV', 'accepted'],
       ['Confirmación De Recolección En Almacen', 'accepted'],
+      ['Recibida En Sucursal destino', 'in_transit'],
+      ['Recibida En Sucursal de Transbordo', 'in_transit'],
       ['Hold item at Post Office of Exchange (Inb)', 'in_transit'],
       ['Deliver item (Inb)', 'delivered'],
       ['Der Absender hat die Einlieferung dieser Sendung am 01.02.2030 bei der Deutschen Post angekündigt', 'registered'],
@@ -1112,6 +1114,17 @@ describe('shared provider result', () => {
     // Customs still at work keeps its stage, and a bare pickup names neither the sender's collection nor a recipient's.
     expect(classifyEvent('Export customs / pending Hong Kong').stage).toBe('customs');
     expect(classifyEvent('Pickup').stage_source).toBe('none');
+  });
+
+  it("reads DPD's goods issue and LogoiX's distribution centre as their own maps do, as ParcelsApp relays them", () => {
+    for (const [wording, stage] of [
+      ['Sender goods issue', 'registered'],
+      ['Goods issue at sender.', 'registered'],
+      ['Entrance to the LogoiX distribution center, in progress', 'accepted'],
+      ['Exit distribution center LogoiX', 'in_transit'],
+    ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
+    // DPD's proof of the row before it and Paquetexpress's delay notice are no scans, and a bare registration names no step.
+    for (const wording of ['POD available', 'Envío Demorado -', 'Shipment registered']) expect(classifyEvent(wording).stage_source, wording).toBe('none');
   });
 
   it('keeps a pickup code in traditional or simplified characters where the privacy check finds it', () => {

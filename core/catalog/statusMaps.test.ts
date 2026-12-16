@@ -2397,6 +2397,14 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Stocktaking delay')).toEqual(gap);
     // Its ground handlers held up after the flight's arrival.
     expect(answer('unknown', null, 'Cargo handling delay')).toEqual(gap);
+    // DPD's note that the proof of the row before it is available, and Paquetexpress's delay notice, which their own maps
+    // leave without a stage, keep the stage the parcel already had, as does a bare registration: Paack's order data, or
+    // its rescheduled delivery in its relayed vocabulary.
+    for (const wording of ['POD available', 'Envío Demorado -', 'Envío Demorado', 'Shipment registered']) {
+      expect(answer('unknown', null, normalizeStatusWording(wording)), wording).toEqual(gap);
+      expect(universal.gapNote?.(null, normalizeStatusWording(wording)) ?? universal.gaps.find((entry) => entry.wording === normalizeStatusWording(wording))?.note, wording)
+        .toMatch(/keeps the stage/);
+    }
     // The same delay in the forwarder's Chinese; 17TRACK's transit code still stages it.
     expect(answer('unknown', null, '地勤理货延误')).toEqual(gap);
     expect(answer('unknown', 'InTransit_Other', '地勤理货延误')).toEqual(mapped('in_transit'));
@@ -3036,6 +3044,12 @@ describe('declared status maps', () => {
       ['Recolección Planeada', 'registered'],
       ['Recolección Realizada A EJEMPLO SA DE CV', 'accepted'],
       ['Confirmación De Recolección En Almacen', 'accepted'],
+      ['Recibida En Sucursal destino', 'in_transit'],
+      ['Recibida En Sucursal de Transbordo', 'in_transit'],
+      ['Sender goods issue', 'registered'],
+      ['Goods issue at sender.', 'registered'],
+      ['Entrance to the LogoiX distribution center, in progress', 'accepted'],
+      ['Exit distribution center LogoiX', 'in_transit'],
       ['Hold item at Post Office of Exchange (Inb)', 'in_transit'],
       ['Deliver item (Inb)', 'delivered'],
       ['Der Absender hat die Einlieferung dieser Sendung am 01.02.2030 bei der Deutschen Post angekündigt', 'registered'],

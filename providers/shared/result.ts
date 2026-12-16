@@ -607,6 +607,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // pickup planned (HCP), the driver's collection with the sender after "A" (HCM), and the parcel in the branch's warehouse (HCA).
   if (/^recoleccion planeada[.!]?$/i.test(value)) return 'registered';
   if (/^recoleccion realizada(?: a \S.{0,80})?[.!]?$|^confirmacion de recoleccion en almacen[.!]?$/i.test(value)) return 'accepted';
+  // Its branches receiving the parcel on the way (WHU), a transshipment branch or the destination one, in transit as its
+  // own map reads them when the delivery type is not a pickup at that branch, which the relay does not say.
+  if (/^recibida en sucursal(?: destino| de transbordo)?[.!]?$/i.test(value)) return 'in_transit';
   // A Hong Kong forwarder's script, as ParcelsApp relays a Shenshijie parcel's with the city after the wording: its
   // processing centre receiving the shipment, the first scan in its hands, and the airline taking the parcel after the
   // hand-over to the carrier that flies it, before the departure.
@@ -757,6 +760,13 @@ function providerWordingStage(description: string): Stage | undefined {
   // Mayi Yinfu's parcel booked out of its operations centre, as its own map reads it, and a line's goods leaving
   // that centre, as DHLink's map reads it.
   if (/^(?:已出库(?:[,，]货物离开操作中心)?|货物离开操作中心)$/u.test(value)) return 'in_transit';
+  // DPD's data record of the sender's goods issue, before DPD has the parcel, as DPD Germany's and YunExpress's maps read
+  // it, in DPD's words or the providers' copy.
+  if (/^(?:sender goods issue|goods issue at sender)[.!]?$/i.test(value)) return 'registered';
+  // LogoiX's distribution centre taking the parcel in and sending it on to the transport partner, in the English
+  // ParcelsApp relays, as LogoiX's own map reads "Eingang Verteilzentrum LogoiX, in Bearbeitung" and its "Ausgang".
+  if (/^entrance to the logoix distribution cent(?:er|re)(?:, in progress)?[.!]?$/i.test(value)) return 'accepted';
+  if (/^exit distribution cent(?:er|re) logoix[.!]?$/i.test(value)) return 'in_transit';
   // Hermes Germany taking the parcel over at the depot it names (TAKEN_OVER_BY_HERMES), as ParcelsApp relays it after
   // Hermes's announcement and as Hermes's own map reads it.
   if (/^the shipment (?:has been|was) taken over by hermes in .{1,80}? and is (?:being )?prepared for (?:the )?further shipping[.!]?$/i.test(value)) return 'accepted';
