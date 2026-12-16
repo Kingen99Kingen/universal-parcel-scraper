@@ -2212,6 +2212,11 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'dealfy', number: 'DLY0000000000017',
     route: /^https:\/\/track\.dealfy\.com\/#\/track-order\?trackingStr=DLY0000000000017$/,
     marker: /No Data\.|CopyEx|UnFold/ },
+  // Melhor Rastreio draws the parcel in the browser from the reply the adapter reads, and says a code it holds
+  // nothing for has not moved yet.
+  { carrier: 'melhor-envio', number: 'ME26QK7XZM1BR',
+    route: /^https:\/\/melhorrastreio\.com\.br\/app\/melhorenvio\/ME26QK7XZM1BR$/,
+    marker: /Este pacote ainda não tem movimentação/ },
   { carrier: 'imile', number: '0000000000013',
     route: /^https:\/\/www\.imile\.com\/[^/]+\/track\/?\?waybillNo=0000000000013$/,
     marker: /TRACK YOUR ORDER|TYPE YOUR ORDER NUMBER/i },

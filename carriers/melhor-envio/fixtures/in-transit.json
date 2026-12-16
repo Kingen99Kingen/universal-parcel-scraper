@@ -1,0 +1,134 @@
+{
+  "data": {
+    "result": {
+      "lastStatus": "POSTED",
+      "estimatedDelivery": "2026-12-10T00:00:00.000Z",
+      "store": null,
+      "trackers": [
+        {
+          "type": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR"
+        }
+      ],
+      "trackingEvents": [
+        {
+          "trackerType": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-04T03:37:50.000Z",
+          "flag": "POSTED",
+          "title": "Seu pacote está em movimentação",
+          "description": "O pacote está transitando entre a agência e o centro de distribuição mais próximo",
+          "location": {
+            "zipcode": null,
+            "address": "CO CAMPINAS 02",
+            "locality": null,
+            "number": null,
+            "complement": null,
+            "city": "CO CAMPINAS 02",
+            "state": null,
+            "country": null
+          }
+        },
+        {
+          "trackerType": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-03T22:14:09.000Z",
+          "flag": "POSTED",
+          "title": "Seu pacote chegou na transportadora",
+          "description": "Seu pacote seguirá em rota nos próximos dias",
+          "location": {
+            "zipcode": null,
+            "address": "CO CAMPINAS 02",
+            "locality": null,
+            "number": null,
+            "complement": null,
+            "city": "CO CAMPINAS 02",
+            "state": null,
+            "country": null
+          }
+        },
+        {
+          "trackerType": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-03T09:02:31.000Z",
+          "flag": "POSTED",
+          "title": "CTe do pacote emitido",
+          "description": "Em breve seu pacote seguirá o trajeto",
+          "location": {
+            "zipcode": null,
+            "address": "LJ SOROCABA 01",
+            "locality": null,
+            "number": null,
+            "complement": null,
+            "city": "LJ SOROCABA 01",
+            "state": null,
+            "country": null
+          }
+        },
+        {
+          "trackerType": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-02T18:41:12.000Z",
+          "flag": "POSTING",
+          "title": "Seu pacote foi coletado pela transportadora",
+          "description": "Seu pacote já está com a transportadora e em breve seguirá trajeto",
+          "location": {
+            "zipcode": null,
+            "address": "CO SOROCABA 01",
+            "locality": null,
+            "number": null,
+            "complement": null,
+            "city": "CO SOROCABA 01",
+            "state": null,
+            "country": null
+          }
+        },
+        {
+          "trackerType": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-02T15:20:05.000Z",
+          "flag": "POSTING",
+          "title": "Seu pacote foi recebido no Ponto",
+          "description": "A transportadora vai seguir para o centralizador ou para coleta",
+          "location": {
+            "zipcode": null,
+            "address": "LJ SOROCABA 01",
+            "locality": null,
+            "number": null,
+            "complement": null,
+            "city": "LJ SOROCABA 01",
+            "state": null,
+            "country": null
+          }
+        },
+        {
+          "trackerType": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-01T13:10:42.000Z",
+          "flag": "ADDED",
+          "title": "Adicionado no sistema",
+          "description": "A etiqueta de envio já foi criada e o pacote está pronto para a coleta ou postagem",
+          "location": {
+            "zipcode": null,
+            "address": "LJ SOROCABA 01",
+            "locality": null,
+            "number": null,
+            "complement": null,
+            "city": "LJ SOROCABA 01",
+            "state": null,
+            "country": null
+          }
+        },
+        {
+          "trackerType": "unknown",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-01T13:10:42.318Z",
+          "flag": "ADDED",
+          "title": "Adicionado no sistema",
+          "description": "A etiqueta de envio já foi criada e o pacote está pronto para a coleta ou postagem",
+          "location": null
+        }
+      ]
+    }
+  }
+}

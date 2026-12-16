@@ -1,0 +1,85 @@
+{
+  "id": "melhor-envio",
+  "displayName": "Melhor Envio",
+  "aliases": [
+    "Melhor Rastreio",
+    "MelhorEnvio"
+  ],
+  "region": {
+    "countries": [
+      "BR"
+    ]
+  },
+  "brand": {
+    "color": "#3598DC"
+  },
+  "selectable": true,
+  "timezone": "America/Sao_Paulo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "melhor-envio",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "offset_timestamps",
+    "delivered_at",
+    "expected_delivery",
+    "sender_name"
+  ],
+  "portal": {
+    "url": "https://melhorrastreio.com.br/app/melhorenvio/{trackingNumber}",
+    "searchUrl": "https://melhorrastreio.com.br/",
+    "helpUrl": "https://melhorenvio.com.br/blog/sobre-nos/melhor-rastreio/",
+    "canaryUrl": "https://melhorrastreio.com.br/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "sender_name",
+      "delivery_partner",
+      "pickup_point"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "delivered_at",
+      "eta",
+      "sender_name"
+    ],
+    "discarded": [
+      "delivery_partner",
+      "pickup_point"
+    ],
+    "unavailable": [
+      "weight",
+      "recipient_name",
+      "destination_country",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "melhorrastreio.com.br",
+        "www.melhorrastreio.com.br"
+      ],
+      "path": "^/app/melhorenvio/(ME[A-Za-z0-9]{9,24})/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "melhor-envio-1",
+      "pattern": "^ME\\d{2}(?!\\d{7}BR$)[A-Z0-9]{7}BR$",
+      "confidence": "high"
+    }
+  ]
+}

@@ -49,6 +49,7 @@ import { statusMap as genei } from '../../carriers/genei/status.js';
 import { statusMap as otsAstracon } from '../../carriers/ots-astracon/status.js';
 import { statusMap as parcel2go } from '../../carriers/parcel2go/status.js';
 import { statusMap as bobGo } from '../../carriers/bob-go/status.js';
+import { statusMap as melhorEnvio } from '../../carriers/melhor-envio/status.js';
 import { statusMap as dypaq } from '../../carriers/dypaq/status.js';
 import { statusMap as navex } from '../../carriers/navex/status.js';
 import { statusMap as xTrac } from '../../carriers/x-trac/status.js';
@@ -2057,7 +2058,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'srh-express': srhExpress,
   yalidine, yamato, yanwen, 'yaoqi-logistics': yaoqiLogistics, ycex, 'ycs-logistics': ycsLogistics, ydh, 'yilong-logistics': yilongLogistics, 'youbang-express': youbangExpress, yto, yunexpress, yunda, yusuda, 'yuxin-logistics': yuxinLogistics, 'hainan-airlines-cargo': hainanAirlinesCargo, ywbz, ywe, yypost, zto, 'zto-freight': ztoFreight, 'zto-international': ztoInternational,
   'yurtici-kargo': yurticiKargo, zajel, zajil, zecheng, zeleris, 'zhongzhou-logistics': zhongzhouLogistics, 'zoom-ve': zoomVe, 'zr-express': zrExpress, zxsy,
-  'bob-go': bobGo, dypaq, navex, 'x-trac': xTrac, 'big-smart': bigSmart, deliveright, 'pelican-express': pelicanExpress,
+  'bob-go': bobGo, 'melhor-envio': melhorEnvio, dypaq, navex, 'x-trac': xTrac, 'big-smart': bigSmart, deliveright, 'pelican-express': pelicanExpress,
   'a-hartrodt': aHartrodt, 'air-europa-cargo': airEuropaCargo, navlungo, genei, parcel2go, 'ots-astracon': otsAstracon,
   'cesco-logistics': cescoLogistics, 'rosalia-express': rosaliaExpress, 'icasa-cargo': icasaCargo, 'flow-progressive-logistics': flowProgressiveLogistics, parcelninja, cootranstame, paqmex, 'astral-aviation': astralAviation, 'skynet-pk': skynetPk, 'ibex-express-bo': ibexExpressBo, 'ibuy-logistics': ibuyLogistics, 'wto-logistics': wtoLogistics, redecarga, 'paqueteria-vencedor': paqueteriaVencedor,
   'sendy-express': sendyExpress,

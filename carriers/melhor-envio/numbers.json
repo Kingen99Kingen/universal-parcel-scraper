@@ -1,0 +1,36 @@
+{
+  "carrier": "melhor-envio",
+  "records": [
+    {
+      "number": "ME23002OWZ7BR",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/RafaelRRhocha/Zhippo/blob/main/src/app/api/tracking/track/route.ts",
+        "date": "2026-12-16",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "melhor-envio",
+        "confidence": "high"
+      },
+      "note": "A store's tracking route keeps, in a comment, a Melhor Envio order of April 2023 whose tracking and melhorenvio_tracking fields both give this code. Melhor Rastreio no longer holds it: its service answers with no parcel."
+    },
+    {
+      "number": "ME26QK7XZM1BR",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-16",
+      "expect": {
+        "carrier": "melhor-envio",
+        "confidence": "high"
+      },
+      "note": "Made-up code in the shape of two readers' parcels a universal tracker named Melhor Envio's: ME, the year's two digits, seven capitals or digits and BR. Melhor Rastreio's service answered both, one with a Jadlog trip to delivery."
+    }
+  ]
+}

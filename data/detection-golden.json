@@ -116534,6 +116534,22 @@
     ]
   },
   {
+    "input": "ME23002OWZ7BR",
+    "carrier": "melhor-envio",
+    "confidence": "high",
+    "candidates": [
+      "melhor-envio"
+    ]
+  },
+  {
+    "input": "ME26QK7XZM1BR",
+    "carrier": "melhor-envio",
+    "confidence": "high",
+    "candidates": [
+      "melhor-envio"
+    ]
+  },
+  {
     "input": "MED 06568468",
     "carrier": "unknown",
     "confidence": "none",

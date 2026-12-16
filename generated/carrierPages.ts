@@ -2587,6 +2587,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"meiyi":{"trackingSearchUrl":"http://8.129.30.247:9999/track"}',
   '"meiyoutong":{"trackingSearchUrl":"http://123.207.29.195:8082/trackIndex.htm"}',
   '"meiyu-international":{"trackingSearchUrl":"https://mygj.ollogistic.com/tracking"}',
+  '"melhor-envio":{"trackingSearchUrl":"https://melhorrastreio.com.br/","helpUrl":"https://melhorenvio.com.br/blog/sobre-nos/melhor-rastreio/"}',
   '"memphis-courier":{"trackingSearchUrl":"https://clients.memphiscourier.com.br/","helpUrl":"https://memphiscourier.com.br/fale-conosco/"}',
   '"mengao-international":{"trackingSearchUrl":"https://mengao.kingtrans.net/WebTrack"}',
   '"menghui-freight":{"trackingSearchUrl":"https://menghui.nextsls.com/tracking/app#/tracking"}',

@@ -1846,6 +1846,7 @@ import { adapter as meixuntong } from '../carriers/meixuntong/adapter.js';
 import { adapter as meiyi } from '../carriers/meiyi/adapter.js';
 import { adapter as meiyoutong } from '../carriers/meiyoutong/adapter.js';
 import { adapter as meiyuInternational } from '../carriers/meiyu-international/adapter.js';
+import { adapter as melhorEnvio } from '../carriers/melhor-envio/adapter.js';
 import { adapter as memphisCourier } from '../carriers/memphis-courier/adapter.js';
 import { adapter as mengaoInternational } from '../carriers/mengao-international/adapter.js';
 import { adapter as menghuiFreight } from '../carriers/menghui-freight/adapter.js';
@@ -5148,6 +5149,7 @@ export const REGISTRY: RegistryDefinition = {
     "meiyi": meiyi,
     "meiyoutong": meiyoutong,
     "meiyu-international": meiyuInternational,
+    "melhor-envio": melhorEnvio,
     "memphis-courier": memphisCourier,
     "mengao-international": mengaoInternational,
     "menghui-freight": menghuiFreight,
@@ -9671,6 +9673,7 @@ export const REGISTRY: RegistryDefinition = {
     "meiyi": "meiyi",
     "meiyoutong": "meiyoutong",
     "meiyu-international": "meiyu-international",
+    "melhor-envio": "melhor-envio",
     "memphis-courier": "memphis-courier",
     "mengao-international": "mengao-international",
     "menghui-freight": "menghui-freight",

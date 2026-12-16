@@ -2320,6 +2320,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"meixi":"https://www.j5ex.com/"',
   '"meixuntong":"https://mxt.t6soft.com/track"',
   '"meiyu-international":"https://mygj.ollogistic.com/tracking"',
+  '"melhor-envio":"https://melhorrastreio.com.br/"',
   '"memphis-courier":"https://clients.memphiscourier.com.br/"',
   '"mengao-international":"https://mengao.kingtrans.net/WebTrack"',
   '"menghui-freight":"https://menghui.nextsls.com/tracking/app"',

@@ -1,0 +1,44 @@
+{
+  "data": {
+    "result": {
+      "lastStatus": "ADDED",
+      "estimatedDelivery": null,
+      "store": null,
+      "trackers": [
+        {
+          "type": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR"
+        }
+      ],
+      "trackingEvents": [
+        {
+          "trackerType": "jadlog",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-01T13:10:42.000Z",
+          "flag": "ADDED",
+          "title": "Adicionado no sistema",
+          "description": "A etiqueta de envio já foi criada e o pacote está pronto para a coleta ou postagem",
+          "location": {
+            "zipcode": null,
+            "address": "LJ SOROCABA 01",
+            "locality": null,
+            "number": null,
+            "complement": null,
+            "city": "LJ SOROCABA 01",
+            "state": null,
+            "country": null
+          }
+        },
+        {
+          "trackerType": "unknown",
+          "trackingCode": "ME26QK7XZM1BR",
+          "createdAt": "2026-12-01T13:10:42.318Z",
+          "flag": "ADDED",
+          "title": "Adicionado no sistema",
+          "description": "A etiqueta de envio já foi criada e o pacote está pronto para a coleta ou postagem",
+          "location": null
+        }
+      ]
+    }
+  }
+}
