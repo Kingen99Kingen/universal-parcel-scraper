@@ -247,5 +247,7 @@ describe('MSC status vocabulary', () => {
     }
     expect(mscStage('Empty received')).toBeUndefined();
     expect(statusMap.stage(null, 'export loaded on vessel')).toBe('in_transit');
+    // An export's rail leg inland, before the vessel.
+    for (const wording of ['export loaded on rail', 'export unloaded from rail']) expect(statusMap.stage(null, wording), wording).toBe('in_transit');
   });
 });

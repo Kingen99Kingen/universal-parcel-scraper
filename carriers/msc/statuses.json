@@ -3,6 +3,8 @@
   "entries": [
     {"wording": "Empty to Shipper", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The shipper collects an empty container to load it; the cargo is not yet with MSC."},
     {"wording": "Export received at CY", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The loaded container enters the container yard at the port of loading. After a move it reads as transit."},
+    {"wording": "Export Loaded on Rail", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The loaded container put on a train inland after the container yard took it in, days before the vessel's loading."},
+    {"wording": "Export Unloaded from Rail", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The container off the train at the port of loading, before the vessel's loading."},
     {"wording": "Export Loaded on Vessel", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Full Transshipment Discharged", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Full Transshipment Positioned Out", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Moved out of one terminal of a transshipment port towards another."},
