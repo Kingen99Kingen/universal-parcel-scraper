@@ -449,6 +449,15 @@ describe('HuaHan status map', () => {
     // HuaHan's own codes give the stage; one the map does not list is not read by its words.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'DF', description: 'Departed from origin facility' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'ZZ', description: 'Departed from origin facility' })).toEqual({ kind: 'unknown' });
+    // The postal line's sorting centre in China, after HuaHan accepted the parcel, and DHL Paket's first parcel center.
+    for (const [code, description] of [[null, 'sorting centre, Item received'], ['ND', 'sorting centre, Item in transit'],
+      [null, 'sorting centre, Item dispatched.'], ['IA', 'The shipment has been processed in the parcel center of origin']] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // DHL's record that a redirection was cancelled moves nothing.
+    expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'Cancellation of parcel rerouting. Forwarding to home address' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    expect(huahanStage('', 'Cancellation of parcel rerouting. Forwarding to home address')).toBeNull();
     // The destination carrier's address change, relayed without a code after the hand-off.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'Change of delivery address' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // Its transfer warehouse collecting the parcel after the departure from the origin facility and shipping it out.

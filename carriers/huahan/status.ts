@@ -114,6 +114,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // facility and before the airport.
   ['中国邮政已收取邮件', 'in_transit'],
   ['parcel arrived at exchange office', 'in_transit'],
+  // The postal line's sorting centre in China, its words after "sorting centre": taking the parcel in, without a code,
+  // after HuaHan's departure from its origin facility, moving it on, under ND, and sending it on, without a code, days
+  // before the flight.
+  ['sorting centre, item received', 'in_transit'],
+  ['sorting centre, item in transit', 'in_transit'],
+  ['sorting centre, item dispatched.', 'in_transit'],
   // HuaHan's transfer warehouse taking the parcel in after its departure from the origin facility,
   // and sending the shipments on before the export declaration; on another line, its collection
   // there and its shipping out a day or two later, before the departure to the next facility.
@@ -180,6 +186,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['in transito, la spedizione è in transito', 'in_transit'],
   // Deutsche Post's letter centre processing the item after the hand-off, under IA.
   ['die sendung wurde im briefzentrum bearbeitet.', 'in_transit'],
+  // DHL Paket's first parcel center after the hand-off, under IA.
+  ['the shipment has been processed in the parcel center of origin', 'in_transit'],
   // Colissimo's logistics platforms and its local sorting site after the hand-off, under IA, each beside Colissimo's own
   // copy of the scan.
   ['votre colis est en transit sur nos plateformes logistiques.', 'in_transit'],
@@ -260,6 +268,9 @@ const GAPS = [{
 }, {
   wording: 'the recipient has selected a packstation as the new delivery address.',
   note: "DHL's record of the recipient's choice of a Packstation, written while the parcel was still in China: it moves nothing, so it keeps the stage of the scan before it.",
+}, {
+  wording: 'cancellation of parcel rerouting. forwarding to home address',
+  note: "DHL's record that the recipient's redirection was cancelled and the parcel goes to the home address, at the minute of its parcel center's scan after the hand-off: it moves nothing, so it keeps the stage of the scan before it.",
 }, {
   wording: 'processed',
   note: "Landmark Global's processing of the sender's data at the minute of its upload, relayed without a code before HuaHan's receipt in China: it moves nothing, so it keeps the stage of the scan before it and names no place.",
