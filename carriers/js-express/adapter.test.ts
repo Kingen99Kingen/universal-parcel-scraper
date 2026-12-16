@@ -1453,6 +1453,8 @@ describe('JS Express status vocabulary', () => {
     expect(statusMap.stage('OIR', normalizeStatusWording(gap))).toBeUndefined();
     expect(jsExpressStage(gap, 'OIR')).toBeNull();
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: gap })).toMatchObject({ kind: 'intentional_gap' });
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'Data received from customer' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(jsExpressStage('Data received from customer', 'OIT')).toBeNull();
     // A bare collection or receipt is the journey going on under OIT; a code that settles the stage reads it, and
     // without a code it has no stage.
     for (const wording of ['Collected', 'Received']) {
