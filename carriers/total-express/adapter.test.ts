@@ -307,6 +307,9 @@ describe('Total Express status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'total-express', providerCode: '104', description: 'PROCESSO DE ENTREGA' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    // The address outside the town's delivery area, whatever base follows the wording.
+    expect(statusMapAnswer({ carrier: 'total-express', providerCode: '13', description: 'LOCALIDADE FORA DO PERIMETRO URBANO - - XXX' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'total-express', providerCode: '9999', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(totalExpressStage('9999', 'Synthetic note')).toBeNull();
   });

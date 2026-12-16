@@ -8,6 +8,7 @@
     {"code": "10", "wording": "SINISTRO LIQUIDADO", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "11", "wording": "RECUSADA - AVARIA DA MERCADORIA / EMBALAGEM", "language": "pt", "stage": "failed_attempt", "confirmedBy": "bundle"},
     {"code": "12", "wording": "SERVIÇO NÃO ATENDIDO", "language": "pt", "stage": "exception", "confirmedBy": "bundle", "note": "A service Total Express does not provide."},
+    {"code": "13", "wording": "LOCALIDADE FORA DO PERIMETRO URBANO", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The address is outside the town's delivery area, the day after the round ended without a delivery (37): a delivery that did not happen. The base's code follows the wording."},
     {"code": "14", "wording": "MERCADORIA AVARIADA", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "18", "wording": "EXTRAVIO / HUB", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "19", "wording": "EXTRAVIO POR DIVERGÊNCIA DE COLETA", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
