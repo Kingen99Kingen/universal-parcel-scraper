@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../app.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierEvent } from '../../core/result/index.js';
@@ -16,6 +17,8 @@ import statuses from './statuses.json' with { type: 'json' };
 const NUMBER = 'BYT73915820461937';
 const REFERENCE = 'FC9031857264013';
 const UNKNOWN = 'BYT73915820461945';
+// The shape of a client number BYT's tracker answered with its own warehouse scans.
+const SHORT = 'YY739158204';
 const GOFO = 'GFUS62804719350286';
 // Noon in Beijing on 10 March, after the fixture's rows.
 const READ_AT = Date.parse('2026-03-10T04:00:00Z');
@@ -46,6 +49,16 @@ describe('BYT numbers', () => {
     }
     // Its last five digits are no postcode: Colis Privé's numbers open with two letters at most.
     expect(detectCarrierMatch('BYT73915820A61937').candidates ?? []).not.toContain('colis-prive');
+  });
+
+  it('suggests YY and nine digits, which its own tracker answered, for recognition to ask', () => {
+    expect(detectCarrierMatch(SHORT)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(detectCarrierMatch(SHORT).candidates).toContain('byt');
+    expect(recognitionAskedCarriers(SHORT)).toContain('byt');
+    // China Post's S10 under YY keeps its country, and other lengths and prefixes are not BYT's.
+    for (const other of [`${SHORT}CN`, 'YY73915820', 'YY7391582046', 'XY739158204', 'YYY739158204']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('byt');
+    }
   });
 });
 
@@ -312,6 +325,14 @@ describe('BYT tracking adapter', () => {
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
     expect(String(fetcher.mock.calls[1]![0])).toBe(`${BYT_ORIGIN}/trackIndex.htm`);
     expect(() => parseBytPage(page('page-unknown'), UNKNOWN, READ_AT)).toThrow('could not locate');
+  });
+
+  it('recognizes a waybill the tracker holds and the page’s unknown answer', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('track')))
+      .mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
+    await expect(adapter(environment(fetcher)).recognize!(NUMBER)).resolves.toMatchObject({ known: true });
+    await expect(adapter(environment(fetcher)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
   it('maps every wording it lists by wording alone, and the app reads the map', () => {

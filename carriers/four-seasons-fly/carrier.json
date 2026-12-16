@@ -25,6 +25,9 @@
       "retry",
       "captcha"
     ],
+    "recognition": {
+      "rank": 629
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -63,5 +66,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "four-seasons-fly-1",
+      "pattern": "^SJS[A-Z]{2}\\d{10}YQ$",
+      "confidence": "low"
+    }
+  ]
 }

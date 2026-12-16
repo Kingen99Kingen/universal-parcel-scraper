@@ -35,7 +35,13 @@ Azerbaijan Post and Kyrgyz Post lines. Its site, fourseasonsfly.net, now carries
 - The line's number becomes `delivery_tracking_number`, as the page shows it beside the parcel's; its carrier is
   named only when one carrier's high-confidence rule claims it. The shipper's order number is not kept.
 - No public number is known, so the parcel reply is checked against a synthetic reply in the shape the page's
-  script reads; the numbers' layout is unknown and no rule offers this carrier.
+  script reads.
+
+## Numbers
+
+A parcel its tracker answered carried SJS, two letters, ten digits and YQ. A low rule offers the carrier for that
+shape, as other layouts are unknown, and recognition asks its tracker. The adapter takes 6 to 40 letters, digits and
+dashes with at least one digit.
 
 ## Testing
 

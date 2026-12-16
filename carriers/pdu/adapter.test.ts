@@ -141,6 +141,14 @@ describe('PDU guest adapter', () => {
       expect(detectCarrierMatch(other)?.candidates ?? [], other).not.toContain('pdu');
     }
   });
+
+  it('offers PDU, and has it asked, for PDU, a letter, seven digits and two letters', () => {
+    expect(detectCarrierMatch('PDUA7391582CR')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['pdu'] });
+    expect(recognitionAskedCarriers('PDUA7391582CR')).toContain('pdu');
+    for (const other of ['PDU7391582CR', 'PDUAB739158CR', 'PDUA739158CR', 'PDUA7391582C1', 'XPDUA7391582CR']) {
+      expect(detectCarrierMatch(other)?.candidates ?? [], other).not.toContain('pdu');
+    }
+  });
 });
 
 it('reports a missing tracking endpoint as a transport failure', async () => {

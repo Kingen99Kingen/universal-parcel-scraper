@@ -23,6 +23,21 @@
         ]
       },
       "note": "The Wayback Machine archived CN Express's tracking page for this number; the page draws its result in the browser, so the capture shows none. CN Express's tracker answers for it with a parcel delivered in Johannesburg: its reply gives the parcel's own order number, and this one as the transfer number the parcel went to the South African courier under."
+    },
+    {
+      "number": "CN7391582046193",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-16",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "cn-express-za"
+        ]
+      },
+      "note": "Made-up number in the shape of the tracker's own example, CN and thirteen digits."
     }
   ]
 }

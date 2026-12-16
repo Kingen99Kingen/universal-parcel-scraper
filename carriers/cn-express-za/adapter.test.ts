@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, CnExpressTracker, normalizeCnExpressNumber, parseCnExpressReply } from './adapter.js';
@@ -23,9 +24,14 @@ const reply = (body: string, init: ResponseInit = {}) => new Response(body, { st
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('CN Express', () => {
-  it('takes the firm’s names and claims no shape', () => {
+  it('takes the firm’s names, and offers CN and twelve or thirteen digits, beside AliExpress for a dated twelve', () => {
     for (const name of ['CN Express', 'CN Express Intl']) expect(carrierIdFromName(name), name).toBe('cn-express-za');
-    expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('cn-express-za');
+    expect(detectCarrierMatch('CN7391582046193')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['cn-express-za'] });
+    expect(recognitionAskedCarriers('CN7391582046193')).toContain('cn-express-za');
+    expect(detectCarrierMatch('CN251203739158').candidates).toEqual(expect.arrayContaining(['aliexpress', 'cn-express-za']));
+    for (const other of ['CN73915820461', 'CN73915820461937', 'CN739158204619A', 'XCN7391582046193', 'D60012157810']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('cn-express-za');
+    }
   });
 
   it('posts the number as the tracking page does, and reads the not-found message as not found', async () => {

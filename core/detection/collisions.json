@@ -10644,5 +10644,21 @@
       "intelcom"
     ],
     "reason": "Stallion Express prints its shipment code behind SE on the labels it hands to Intelcom, and both trackers know the number: Stallion's relays Intelcom's scans and Intelcom's tracks it as its own. Both rules name it with low confidence and recognition asks Stallion first."
+  },
+  {
+    "shape": "CN, a date as YYMMDD and six digits",
+    "carriers": [
+      "aliexpress",
+      "cn-express-za"
+    ],
+    "reason": "Cainiao's tracker follows AliExpress parcels under these numbers, and CN Express's tracker answers numbers of CN and twelve or thirteen digits with its own scans. Both rules are low confidence; recognition asks both and the one that knows the number confirms it."
+  },
+  {
+    "shape": "YY and nine digits",
+    "carriers": [
+      "byt",
+      "gls-it"
+    ],
+    "reason": "BYT's tracker answers client numbers of YY and nine digits with its own warehouse scans, and GLS Italy reads any two letters and nine digits as a depot code and parcel number. Both rules are low confidence; recognition asks both."
   }
 ]

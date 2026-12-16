@@ -22,7 +22,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 619
+    }
   },
   "capabilities": [
     "history",
@@ -60,5 +63,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "cn-express-za-1",
+      "pattern": "^CN\\d{12,13}$",
+      "confidence": "low"
+    }
+  ]
 }

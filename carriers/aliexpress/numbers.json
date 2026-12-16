@@ -1377,7 +1377,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "aliexpress"
+          "aliexpress",
+          "cn-express-za"
         ]
       },
       "note": "Made-up number in the shape of AliExpress parcels the app tracked: CN, a date as YYMMDD and six digits, which Cainiao's tracker answered with their scans. No public page shows a whole number in this shape."

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP, PAGE } from './adapter.js';
 import { fourSeasonsJigsawAnswer, parseFourSeasonsReply } from './parser.js';
@@ -34,6 +36,16 @@ const posts = (fetcher: ReturnType<typeof tracker>) => fetcher.mock.calls.filter
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const form = (init: RequestInit | undefined) => Object.fromEntries(new URLSearchParams(String(init?.body)));
 const cookie = (init: RequestInit | undefined) => new Headers(init?.headers).get('cookie');
+
+describe('Four Seasons Fly numbers', () => {
+  it('offers the carrier, and has it asked, for SJS, two letters, ten digits and YQ, and for no other layout', () => {
+    expect(detectCarrierMatch('SJSEE7391582046YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['four-seasons-fly'] });
+    expect(recognitionAskedCarriers('SJSEE7391582046YQ')).toContain('four-seasons-fly');
+    for (const other of ['SJSE7391582046YQ', 'SJSEE739158204YQ', 'SJSEE73915820461YQ', 'SJSEE7391582046Y', 'MGREE7391582046YQ', SAMPLE]) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('four-seasons-fly');
+    }
+  });
+});
 
 describe('Four Seasons Fly HTTP adapter', () => {
   it('posts the number alone, as the tracking page does, and reads the parcel’s scans newest first', async () => {

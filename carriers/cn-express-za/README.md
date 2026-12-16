@@ -29,9 +29,10 @@ carries online orders, Temu's among them, to South African buyers. ParcelsApp na
 
 ## Numbers
 
-Its tracker's example is CN and thirteen digits. The public sample is a transfer number, D and eleven digits, a
-Fastway South Africa label. Too few numbers are known for a rule, so detection never offers the carrier. The adapter
-takes 6 to 40 letters and digits.
+Its tracker's example is CN and thirteen digits, and a parcel its tracker answered carried CN and twelve digits. A low
+rule offers the carrier for CN and twelve or thirteen digits, and recognition asks its tracker. Twelve digits that start
+with a date are also AliExpress's, which recognition asks as well. The public sample is a transfer number, D and eleven
+digits, a Fastway South Africa label. The adapter takes 6 to 40 letters and digits.
 
 ## Links
 

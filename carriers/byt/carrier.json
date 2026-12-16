@@ -22,7 +22,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 667
+    }
   },
   "capabilities": [
     "history",
@@ -106,6 +109,11 @@
       "id": "byt-1",
       "pattern": "^BYT\\d{14}$",
       "confidence": "high"
+    },
+    {
+      "id": "byt-2",
+      "pattern": "^YY\\d{9}$",
+      "confidence": "low"
     }
   ]
 }

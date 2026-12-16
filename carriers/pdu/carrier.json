@@ -64,6 +64,11 @@
       "id": "pdu-1",
       "pattern": "^[A-Z]{2}\\d{8}PD$",
       "confidence": "low"
+    },
+    {
+      "id": "pdu-2",
+      "pattern": "^PDU[A-Z]\\d{7}[A-Z]{2}$",
+      "confidence": "low"
     }
   ]
 }

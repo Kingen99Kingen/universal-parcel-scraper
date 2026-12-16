@@ -62,8 +62,10 @@ Such rows are scans, not rows written ahead, and are read from the first lookup 
 ## Numbers
 
 BYT's waybills are BYT and fourteen digits. The prefix is the forwarder's name and no other
-carrier issues the layout, so the rule has high confidence. No public number has been found, so
-the corpus holds a synthetic one.
+carrier issues the layout, so the rule has high confidence. Its tracker also answers client
+numbers of YY and nine digits with its own warehouse scans. Nothing in that shape names the
+forwarder, so a low rule offers BYT and recognition asks its tracker. No public number has been
+found, so the corpus holds synthetic ones.
 
 ## Testing
 

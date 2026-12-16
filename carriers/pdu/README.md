@@ -6,9 +6,9 @@ reads the service behind its public tracking page over plain HTTP.
 
 ## Numbers
 
-A parcel to Colombia carried the destination's country code, eight digits and PD. A low rule
-offers PDU for that shape, as other destinations' numbers have not been seen, and recognition
-asks PDU's tracker.
+A parcel to Colombia carried the destination's country code, eight digits and PD. Another
+carried PDU, a letter, seven digits and two letters. A low rule offers PDU for each shape, as
+too few numbers have been seen to know their whole layout, and recognition asks PDU's tracker.
 
 ## How it works
 
