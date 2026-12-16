@@ -31,7 +31,8 @@ Each scan is worded with the line the tracking page shows for it, its bracketed 
 the place: J&T's status reads "Em transferencia" for every arrival and departure alike, while the
 line names the centres. A collection's line names the courier, masked, then adds a contact note
 with a phone number; both are dropped. A line of another shape, which could name a recipient or a
-signer, gives way to J&T's status.
+signer, gives way to J&T's status. Code 110, worded "Em transferencia" too, is J&T's problem scan,
+whose line flags a problem in transfer: it reads as an exception, in J&T's wording.
 Staff, recipient fields, free-form remarks, signatures and proof-of-delivery data are omitted.
 
 ## Numbers

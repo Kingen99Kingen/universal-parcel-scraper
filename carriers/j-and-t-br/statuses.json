@@ -81,11 +81,11 @@
     {
       "code": "110",
       "wording": "Em transferencia",
-      "stage": "in_transit",
+      "stage": "exception",
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "Worded like the transfers 50 and 90, and came between them."
+      "note": "J&T's problem scan (问题件扫描), worded like the transfers; the tracking page's line for it reads 'Pedidos problemáticos na transferência'."
     },
     {
       "code": "172",

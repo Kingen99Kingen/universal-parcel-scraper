@@ -62,6 +62,12 @@ describe('J&T Brazil guest history', () => {
       { description: 'Em transferencia', location: undefined },
     ]);
   });
+  it("reads the problem scan 110 as an exception in J&T's wording, its line flagging a problem in transfer", () => {
+    const data = fixture();
+    data.data[0].details.unshift({ ...data.data[0].details[0], code: 110, scanTypeName: '问题件扫描', status: 'Em transferencia',
+      customerTracking: 'Pedidos.problemáticos.na.transferência.运输问题件', scanTime: '2026-01-21 09:25:53' });
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'exception', provider_code: '110', last_status_text: 'Em transferencia' });
+  });
   it('preserves stated offsets and rejects invalid clocks, including rows beyond the result cap', () => {
     const data = fixture(); data.data[0].details[0].scanTime = '2026-01-20 16:33:39-03:00';
     expect(parseJAndTBr(data, NUMBER).events![0]).toMatchObject({ time: '2026-01-20T16:33:39-03:00' });
