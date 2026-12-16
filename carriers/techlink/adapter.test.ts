@@ -324,6 +324,17 @@ describe('Techlink status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'Synthetic_Code', description: 'Delivered. Position: Front Door' })).toEqual({ kind: 'unknown' });
   });
 
+  it('reads InPost\'s rows in the United Kingdom: a transit airport and the delivery depot on the way, and its address query after the round as a missed round', () => {
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'TransitAirport_Arr', description: 'arrived at the transit airport' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'InTransit_Other', description: 'your parcel has arrived at your delivery depot' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(techlinkStage('DlvFail_Security', 'We need some more information about your address. Please chat with us'))
+      .toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    // Under the failure family's code, the sentence decides: another of its rows is not read as this one.
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'DlvFail_Security', description: 'synthetic wording' })).toEqual({ kind: 'unknown' });
+  });
+
   it('reads a no-contact failure\'s code by its sentence: the missed round, then the new round under the same code', () => {
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'DlvFail_NoContact',
       description: 'Attempted Delivery:Building Closed/Weekend/Holiday. The package is undeliverable and schedule to redelivery' }))
