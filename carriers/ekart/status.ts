@@ -9,6 +9,8 @@ const STAGES = new Map<string, Stage>(Object.entries({
   outforpickupevent: 'registered', notpickedevent: 'registered',
   pickupfromseller: 'accepted', pickupreceived: 'accepted',
   shipmentgrouped: 'in_transit', shipmentintransit: 'in_transit', dispatchedtotc: 'in_transit', dispatched: 'in_transit',
+  // The hand-over to a hub begun, minutes before that hub receives the parcel.
+  handoverinitiated: 'in_transit',
   // "Expected" announces the parcel at the hub it is travelling to.
   expected: 'in_transit', received: 'in_transit', inscannedatfacility: 'in_transit',
   inscannedatdh: 'in_transit', primarydhinscan: 'in_transit',

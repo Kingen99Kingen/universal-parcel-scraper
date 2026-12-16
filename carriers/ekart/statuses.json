@@ -66,6 +66,14 @@
       "firstSeen": "2026-10-08"
     },
     {
+      "code": "handover_initiated",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The hand-over to a hub begun, before its hub's name: minutes after the parcel was dispatched there and seconds before that hub's received and dispatched codes."
+    },
+    {
       "code": "dispatched",
       "language": "en",
       "stage": "in_transit",

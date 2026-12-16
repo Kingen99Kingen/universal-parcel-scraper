@@ -105,6 +105,8 @@ describe('Ekart parser', () => {
       const description = 'code' in entry && entry.code ? `${entry.code} - ExampleHub_AAA` : entry.wording === 'Received at' || entry.wording === 'Dispatched to' ? `${entry.wording} ExampleHub` : entry.wording!;
       expect(ekartScan(description).stage, description).toBe(entry.stage);
     }
+    // The hand-over to a hub begun, before that hub receives the parcel.
+    expect(statusMapAnswer({ carrier: 'ekart', description: 'handover_initiated - Motherhub_EXA_AAA' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
   it('rejects mixed identities and malformed rows', () => {
     const value = fixture(); value.OTHER0000000001 = value[NUMBER];
