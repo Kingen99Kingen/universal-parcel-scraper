@@ -20,6 +20,9 @@ export const DPD_IE_SCANS: Readonly<Record<string, Stage>> = {
   // A parcel from DPD's UK network arriving at an Irish depot.
   'DPD IE UK Inbound': 'in_transit',
   'Scanned out of HUB': 'in_transit',
+  // A hub's scan, then the parcel loaded on a trailer leaving it, before customs on a parcel from DPD's UK network.
+  'Hub Scan': 'in_transit',
+  'Trailer Scanned': 'in_transit',
   'Security Scan': 'in_transit',
   // The security scan as the parcel comes into a depot, and as it leaves one before its round.
   'Security Inbound': 'in_transit',

@@ -211,7 +211,8 @@ describe('DPD Ireland direct tracking', () => {
       [DPD_IE_DRIVER_COLLECTION, 'in_transit', 'carrier_map'],
       [DPD_IE_POINT_COLLECTION, 'accepted', 'carrier_map'], [PAID, 'accepted', 'carrier_map'], [ORDER, 'registered', 'carrier_map'],
     ]);
-    for (const [wording, stage] of [[PAID, 'accepted'], ['Security Inbound', 'in_transit']] as const) {
+    // A hub's scan and the trailer leaving it, before customs on a parcel from DPD's UK network.
+    for (const [wording, stage] of [[PAID, 'accepted'], ['Security Inbound', 'in_transit'], ['Hub Scan', 'in_transit'], ['Trailer Scanned', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'dpd-ie', description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
   });
