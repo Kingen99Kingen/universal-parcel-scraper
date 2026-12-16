@@ -174,6 +174,9 @@ describe('Austrian Post public tracking', () => {
       // Handed to a colleague at the delivery address, under IZ.
       expect(austrianPostEventStatus('IZ', '', 'Sendung wurde an Kolleg∗in an Lieferadresse zugestellt')?.stage).toBe('delivered');
       expect(statusMap.stage('IZ', 'sendung wurde an kolleg*in an lieferadresse zugestellt')).toBe('delivered');
+      // Delivered at the delivery address itself, under IZ.
+      expect(austrianPostEventStatus('IZ', '', 'Sendung wurde an Lieferadresse zugestellt')?.stage).toBe('delivered');
+      expect(statusMap.stage('IZ', 'sendung wurde an lieferadresse zugestellt')).toBe('delivered');
       expect(austrianPostEventStatus('RU', '', 'Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.')?.stage)
         .not.toBe('delivered');
       expect(austrianPostEventStatus('IZ', '', 'Sendung in Zustellung')?.stage).toBe('out_for_delivery');

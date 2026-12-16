@@ -46,8 +46,8 @@ describe completed delivery; its reason and wording determine the event stage.
 A parcel left in a Post Empfangsbox, a receiving box the recipient opens, or in
 a Poststation, is ready for collection, and the `IZ` scan of the recipient taking
 it out is its delivery, as the page's summary has them. So is an `IZ` scan of the parcel handed
-to the recipient ("an Empfänger∗in übergeben") or to a colleague at the delivery address
-("an Kolleg∗in an Lieferadresse zugestellt").
+to the recipient ("an Empfänger∗in übergeben"), to a colleague at the delivery address
+("an Kolleg∗in an Lieferadresse zugestellt") or at the address itself ("an Lieferadresse zugestellt").
 A `BEI` scan is processing in a logistics centre, except the parcel's first
 scan "Zum Transport erhalten", which the summary reads as accepted (`AN`).
 A parcel sent abroad goes from the export hub's consolidation to a logistics
