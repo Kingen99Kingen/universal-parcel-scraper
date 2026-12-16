@@ -44,8 +44,9 @@ class GatewayRefusal extends RateLimitedError {}
 const turns = new WeakMap<object, ReturnType<typeof singleFlight>>();
 
 /**
- * The rest after that 429 page. The gateway refuses lookups with it for hours around midday in China, 03:00 to
- * 06:00 UTC, however seldom they come, and now and then at other hours. After one, the lookups sent through the
+ * The rest after that 429 page. The gateway refuses lookups with it through China's day, however seldom they
+ * come: most from 02:00 to 06:00 UTC, around midday in China, often until about 18:00 UTC, and seldom in China's
+ * early morning. After one, the lookups sent through the
  * same transport rest: they send nothing and fail as our own pacing, with the wait, so the caller asks again
  * once the rest ends. Each refusal that follows doubles the rest, up to the longest; a reply ends the spell.
  */
