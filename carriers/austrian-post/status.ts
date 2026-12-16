@@ -81,6 +81,9 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   // A notice (RU), hours after the round went out, that an address error keeps the parcel from being delivered. It
   // reports no attempt at the door: the address is the problem. Another round can follow the next day.
   'sendung kann wegen eines adressfehlers aktuell nicht zugestellt werden. weitere info folgt': { status: 'exception', stage: 'exception' },
+  // A notice (CLA), with the address error's in the same minute, that the post asks the sender for information it lacks:
+  // the parcel waits on the answer.
+  'sendung ist in klärung mit versender∗in, weil uns informationen fehlen. weitere info folgt': { status: 'exception', stage: 'exception' },
   // A notice (RU) after the round that the parcel could not be delivered at the delivery address, whatever its reason.
   'sendung konnte nicht an der lieferadresse zugestellt werden. weitere info folgt in kürze': { status: 'exception', stage: 'failed_attempt' },
   // A notice (RU) of a delay from an unforeseen obstacle to the delivery, with no attempt at the door: the parcel goes on.

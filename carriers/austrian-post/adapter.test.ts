@@ -8,6 +8,7 @@ import { austrianPostPlace } from './identity.js';
 import { austrianPostEventStatus, austrianPostSummaryStatus, statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { resultStage } from '../../core/result/resolve.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 
 const NUMBER = '1000000000000000000001';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -56,6 +57,10 @@ describe('Austrian Post public tracking', () => {
     // An address error that keeps the round from delivering, with no attempt at the door and no reason the map reads.
     expect(afterRound('XX', 'Sendung kann wegen eines Adressfehlers aktuell nicht zugestellt werden. Weitere Info folgt.'))
       .toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // The post asking the sender for missing information, logged with the address error: the parcel waits on it.
+    const clarification = 'Sendung ist in Klärung mit Versender∗in, weil uns Informationen fehlen. Weitere Info folgt.';
+    expect(afterRound('XX', clarification)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(statusMapAnswer({ carrier: 'austrian-post', providerCode: 'CLA', description: clarification })).toEqual({ kind: 'mapped', stage: 'exception' });
     // A delivery that failed at the address, read by its wording whatever its reason, never as a delivery.
     expect(afterRound('XX', 'Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.'))
       .toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });

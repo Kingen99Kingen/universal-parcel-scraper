@@ -393,6 +393,15 @@
       "note": "A notice, hours after the round went out (AZT), that an address error keeps the parcel from being delivered. It reports no attempt at the door: the address is the problem. A new round followed the next day."
     },
     {
+      "code": "CLA",
+      "wording": "Sendung ist in Klärung mit Versender∗in, weil uns Informationen fehlen. Weitere Info folgt.",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "A notice, in the same minute as the address error's after the round, that the post is asking the sender for information it lacks: the parcel waits on the answer, a problem to resolve as the address error is."
+    },
+    {
       "code": "RU",
       "wording": "Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.",
       "language": "de",
