@@ -54,9 +54,9 @@ export class GLSItalyTracker {
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
-      // Now and then, mostly around the Italian late morning, the national search answers "no
-      // results" for a shipment it holds and lists it again moments later. A not-found is asked
-      // once more; only that answer replaces it, and the recheck's other failures leave it.
+      // At any hour of the Italian day the national search can answer "no results" for a shipment
+      // it holds, for a moment or for minutes, and list it again later. A not-found is asked once
+      // more; only that answer replaces it, and the recheck's other failures leave it.
       { id: 'recheck', enabled: this.options.recheckNotFound === true, recovers: (error) => error instanceof NotFoundError,
         run: async ({ signal, remainingMs, previousError }) => {
           if (remainingMs < RECHECK_PAUSE_MS + 2_000 || !await paused(RECHECK_PAUSE_MS, signal)) throw previousError;

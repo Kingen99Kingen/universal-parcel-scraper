@@ -12,9 +12,10 @@ tracking page.
 2. `retry`: one more try when the request fails to reach GLS or hangs. The first try gets
    half of the budget.
 3. `recheck`: when tracking, a shipment the tracker answers not found is asked once more after
-   a second's pause. Now and then, mostly around the Italian late morning, the tracker answers
-   not found for a shipment it holds and lists it again moments later. Only the second answer's
-   shipment or not-found replaces the first; its other failures leave the not-found.
+   a second's pause. At any hour of the Italian day the tracker can answer not found for a
+   shipment it holds, for a moment or for several minutes, and list it again later; the recheck
+   catches the brief lapses. Only the second answer's shipment or not-found replaces the first;
+   its other failures leave the not-found.
    Recognition takes the first answer, since a number the tracker does not find is most often
    another carrier's.
 
