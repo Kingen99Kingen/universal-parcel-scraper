@@ -581,6 +581,17 @@ describe('JS Express tracking adapter', () => {
     }
   });
 
+  it("reads a line partner's sorting centre in China whatever town it names, the export declaration, the flight, Yodel's depot and DHL's delivery base as transit", () => {
+    for (const description of ['Parcel received at Sample Sorting Centre.', 'Parcel processed at Sample Town Sorting Centre.',
+      'Parcel departure in Sample Sorting Centre.', 'Customs declaration completed', 'Parcel departure in Transit Facility, Parcel Departure',
+      'Parcel is leaving Airport, Parcel Leaving Port', 'Parcel arrives at Airport, Parcel Arrival', 'DEPARTED DEPOT',
+      'The shipment has been processed in the delivery base.']) {
+      expect(jsExpressStage(description, 'OIT'), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(jsExpressMappedStage('Parcel received at the Sample Sorting Centre today')).toBeUndefined();
+  });
+
   it("reads FedEx's status between its facilities on the line it delivers", () => {
     expect(jsExpressStage('On the way', 'OIT')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'On the way' })).toEqual({ kind: 'mapped', stage: 'in_transit' });

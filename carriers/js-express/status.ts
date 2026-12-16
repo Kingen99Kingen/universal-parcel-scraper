@@ -105,6 +105,9 @@ const WAYBILL_REFERENCE = /^(waybill generated for) [a-z]{0,4}\d{6,30}$/;
 const CARRIER_REFERENCE = /^(departed js facility, carrier tracking number:) ?[a-z]{0,4}\d{6,30}[a-z]{0,4}$/;
 // A partner's acceptance names the country it sends the parcel on to: "Acceptance, Sent To …".
 const SENT_TO = /^(acceptance, sent to) [a-z][a-z .'-]{1,40}$/;
+// A line partner's sorting centre in China names its town: "Parcel received at … Sorting Centre.", then "Parcel
+// processed at …" and "Parcel departure in …". Read with the town as an ellipsis, they take their entry.
+const SORTING_CENTRE = /^(parcel (?:received at|processed at|departure in)) [a-z][a-z .'-]{0,40} sorting centre\.?$/;
 
 // J&T Express Germany's scans as the destination courier name its district and sites in 【】, mostly at the start, so
 // each place makes a new wording: emptied of those names, they take their entry.
@@ -148,7 +151,7 @@ const ORIGIN_PORT = /^origin port warehouse receive\s*[,，]\s*flight schedule e
 // Post's labels for the destination leg, in Chinese, take its reading too.
 const mappedStage = (normalized: string): Stage | undefined =>
   WORDINGS.stage(normalized.replace(WAYBILL_REFERENCE, '$1').replace(CARRIER_REFERENCE, '$1').replace(SENT_TO, '$1 …')
-    .replace(RETURNED_TO, '$1[]$2')) ?? bracketedStage(normalized)
+    .replace(RETURNED_TO, '$1[]$2').replace(SORTING_CENTRE, '$1 … sorting centre.')) ?? bracketedStage(normalized)
     ?? (ORIGIN_PORT.test(normalized) || SEA_LINE.test(normalized) ? 'in_transit' : undefined)
     ?? (ORDER_PLACED.test(normalized) ? 'registered' : undefined)
     ?? (FORWARDED.test(normalized) ? 'in_transit' : undefined)
