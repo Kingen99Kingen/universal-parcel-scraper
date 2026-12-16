@@ -1629,7 +1629,6 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   tinikaa: ['TIN-PD-TEST2345'],
   macspeedys: ['TEST0000000001'],
   'conwest-logistics': ['TEST0000000001'],
-  'four-seasons-fly': ['TEST0000000001'],
   patuen: ['TEST0000000001'],
   'chic-express': ['TEST0000000001'],
   'eac-cn': ['TEST0000000001'],
