@@ -143,6 +143,8 @@ describe('J&T Express UK status vocabulary', () => {
     for (const description of ['the recipient declined to accept the shipment.', 'the recipient’s name or contact details is incorrect.']) {
       expect(statusMapAnswer({ carrier: 'j-and-t-uk', description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     }
+    expect(statusMapAnswer({ carrier: 'j-and-t-uk', description: 'The parcel has been successfully delivered to a safe location.' }))
+      .toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'j-and-t-uk', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(jAndTUkStage('Synthetic note')).toBeNull();
   });
