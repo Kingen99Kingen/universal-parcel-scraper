@@ -238,6 +238,18 @@ describe('YunExpress captured response projection', () => {
     expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording('ETA of delivery'))).toBe(true);
   });
 
+  it("stages GLS's data record, its ParcelShop's scan and Intelcom's missort, and GLS's saved delivery option as a notice", () => {
+    expect(yunExpressStatus('The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.'))
+      .toEqual({ status: 'pending', stage: 'registered' });
+    expect(yunExpressStatus('The parcel has reached the Parcelshop.')).toEqual({ status: 'out_for_delivery', stage: 'ready_for_pickup' });
+    // A loading that found the parcel on the wrong route starts no round.
+    expect(yunExpressStatus('Loading:Mis - sort')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    const option = 'The changed delivery option has been saved in the GLS system and will be implemented as requested.';
+    expect(yunExpressStatus(option)).toBeUndefined();
+    expect(isYunExpressNotice(option)).toBe(true);
+    expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording(option))).toBe(true);
+  });
+
   it('stages the destination leg, and a hand-over to the local carrier is no delivery', () => {
     expect(yunExpressStatus('Delivered to local carrier')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('Package accepted at courier partner')).toEqual({ status: 'in_transit', stage: 'in_transit' });
