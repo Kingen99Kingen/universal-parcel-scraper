@@ -564,6 +564,16 @@ describe('La Poste response normalization', () => {
     // After La Poste took the parcel in charge, the platform scan is a step on the way.
     const taken = { group: 'EDRDEP', code: 'PC1', label: 'Votre colis est pris en charge par La Poste.', date: '2026-01-09T12:00:00+01:00', country: 'FR', order: 2 };
     expect(parse([{ ...platform, order: 3 }, taken, announced]).events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered']);
+    // Sorted at its departure platform again after it moved, the parcel is still on its way, not taken in charge again.
+    const sorted = { group: 'ACHNAT', code: 'PC1', label: 'Votre envoi est trié sur sa plateforme de départ.', country: 'FR' };
+    const looped = parse([
+      { ...sorted, date: '2026-01-11T20:49:30+01:00', order: 7 }, { ...platform, date: '2026-01-11T20:49:25+01:00', order: 6 },
+      { ...sorted, date: '2026-01-10T20:31:22+01:00', order: 5 }, { ...platform, date: '2026-01-10T20:31:17+01:00', order: 4 },
+      { ...sorted, date: '2026-01-09T20:31:22+01:00', order: 3 }, { ...platform, date: '2026-01-09T20:31:17+01:00', order: 2 }, announced,
+    ]);
+    expect(looped).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(looped.events?.map((event) => event.stage))
+      .toEqual(['in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered']);
   });
 
   it('reads the taking in charge La Poste\'s progress bar dates before the first platform scan as the acceptance', () => {

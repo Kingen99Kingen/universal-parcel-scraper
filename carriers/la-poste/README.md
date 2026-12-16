@@ -93,6 +93,10 @@ share.
   is then the acceptance, and the platform's scan a step on the way, as the bar shows it.
   Without such a date the parcel was handed over at the platform, and that scan is the
   acceptance.
+- `PC1` after a scan that moved the parcel or took it in charge, such as "trié sur sa plateforme
+  de départ" a few seconds after the platform's `ET1`, is another pass through the departure
+  platform, so it stays in transit: a parcel sorted there again each evening would otherwise
+  step back to accepted each time.
 - La Poste can list a scan twice at one instant and place under one code, worded for a parcel
   and for a Colissimo ("Votre colis est…", "Votre Colissimo est…"): the first listed is the scan.
 - `PB1` is a delivery that could not happen that day. Parcels word it as a

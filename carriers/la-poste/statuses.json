@@ -92,7 +92,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Event code: taken in charge. The only code with its own accepted stage."
+      "note": "Event code: taken in charge. The only code with its own accepted stage; after a scan that moved the parcel, another pass through the departure platform, in transit."
     },
     {
       "code": "ET1",

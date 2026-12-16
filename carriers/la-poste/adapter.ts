@@ -318,6 +318,13 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
       rawEvents.splice(index, 0, {});
     } else firstMove.stage = 'accepted';
   }
+  // A sort at the departure platform (PC1) after a scan that moved the parcel or took it in charge is another pass
+  // through that platform, not a step back: a parcel in transit since days was sorted there again each evening.
+  let takenOn = false;
+  for (const event of [...events].reverse()) {
+    if (takenOn && event.stage === 'accepted' && /(?:^|\/)PC1$/.test(event.provider_code ?? '')) event.stage = 'in_transit';
+    if (event.stage && event.stage !== 'registered') takenOn = true;
+  }
 
   const timeline = records(shipment.timeline)
     .filter((step) => step.status === true)
