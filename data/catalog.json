@@ -6446,10 +6446,13 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "comone-express",
+      "upstreamName": "ComOne Express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.com1logistics.com/",
-    "helpUrl": "https://www.com1logistics.com/",
+    "trackingUrlTemplate": "https://www.com1logistics.com/tracking.html?trackNo={trackingNumber}",
+    "trackingSearchUrl": "https://www.com1logistics.com/tracking.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -80470,9 +80473,12 @@
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kec-ecommerce",
+      "upstreamName": "KEC eCommerce"
     },
-    "canaryUrl": "https://kec.kln.com/en/",
+    "canaryUrl": "https://kec.kln.com/en/logistics-tracking/",
+    "trackingUrlTemplate": "https://kec.kln.com/en/logistics-tracking/?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://kec.kln.com/en/logistics-tracking/",
     "helpUrl": "https://kec.kln.com/en/contact-us/",
     "linkRules": [],
     "detectionRules": []

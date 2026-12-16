@@ -15,17 +15,46 @@
   "timezone": "Asia/Hong_Kong",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "kec-ecommerce",
+    "upstreamName": "KEC eCommerce",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "offset_timestamps"
+  ],
   "portal": {
+    "url": "https://kec.kln.com/en/logistics-tracking/?tracking={trackingNumber}",
+    "searchUrl": "https://kec.kln.com/en/logistics-tracking/",
     "helpUrl": "https://kec.kln.com/en/contact-us/",
-    "canaryUrl": "https://kec.kln.com/en/",
-    "shows": [],
-    "scraped": [],
+    "canaryUrl": "https://kec.kln.com/en/logistics-tracking/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "offset_timestamps"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
   "detection": []

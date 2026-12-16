@@ -1985,7 +1985,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"kcs-express":"https://kcs.kingtrans.net/WebTrack"',
   '"kdlepx":"https://track.kdlepx.com/"',
   '"kdz-express":"https://kdz.com/track-trace/"',
-  '"kec":"https://kec.kln.com/en/"',
+  '"kec":"https://kec.kln.com/en/logistics-tracking/"',
   '"kec-ecommerce":"https://kec.kln.com/en/logistics-tracking/"',
   '"kenya-airways-cargo":"https://cargotrack.kenya-airways.com/"',
   '"kerry-express-tw":"https://www.kerryexpress.com.tw/"',

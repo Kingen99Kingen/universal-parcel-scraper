@@ -1,20 +1,19 @@
 # KEC
 
-KEC parcels use enabled universal providers. There is no dedicated adapter.
+KEC is the short name of [KEC eCommerce](../kec-ecommerce/README.md), the cross-border e-commerce
+arm of the Hong Kong logistics group KLN. AfterShip lists it as KEC. Its numbers are KEC
+eCommerce's, so `tracking.adapter` is `kec-ecommerce` and there is no adapter here. See
+[KEC eCommerce](../kec-ecommerce/README.md) for how it works.
 
-KEC is the short name of [KEC eCommerce](../kec-ecommerce/README.md), the cross-border e-commerce arm of the Hong Kong logistics group KLN, which has its own adapter.
-
-AfterShip lists it as KEC.
+- The `kec` id is kept for display and search by the short name. The tracking link and the canary
+  are KEC eCommerce's; pasted links to `kec.kln.com` read as KEC eCommerce's.
 
 ## Numbers
 
 No public page shows one of its tracking numbers or states their layout, so there is no rule.
 
-## Why there is no adapter
-
-Its numbers are KEC eCommerce’s, which has its own adapter: choose KEC eCommerce to track them directly.
-
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+```sh
+npm run test:carriers:live -- carriers/kec-ecommerce
+```
