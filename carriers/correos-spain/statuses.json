@@ -25,6 +25,7 @@
     { "code": "H020000V", "wording": "In delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-08-24", "note": "Seen on the real ES parcel checked by the prior-art client." },
     { "code": "X080000V", "language": "es", "stage": "out_for_delivery", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "" },
     { "code": "H01I350V", "wording": "At recipient’s disposal", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-08-24", "note": "Office hold; the only state where the office name is exposed as a pickup point." },
+    { "code": "H01I330V", "wording": "At recipient’s disposal", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Held at the office for collection, two hours after an attempt that found the addressee absent; the delivery follows the next day." },
     { "code": "X380000V", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "" },
     { "code": "X390000V", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "" },
     { "code": "L010000V", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "Community-integration reconstruction, not re-observed since." },

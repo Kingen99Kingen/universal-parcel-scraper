@@ -45,6 +45,9 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'H020000V': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   'X080000V': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   'H01I350V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  // Worded like H01I350V ("At recipient's disposal"): after an attempt that found the addressee absent, the item waits
+  // at the office for collection.
+  'H01I330V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // H01 relays the UPU's unsuccessful-delivery event: C is the measure that holds the item
   // while its addressee is notified, 12 the addressee being absent. Correos words it "In
   // delivery", but the item waits at the delivery office for collection.

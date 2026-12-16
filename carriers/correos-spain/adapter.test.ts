@@ -93,6 +93,7 @@ describe('Correos Spain response parsing', () => {
       ['A050010V', 'in_transit', 'accepted'],
       ['P101110V', 'in_transit', 'in_transit'],
       ['H01I350V', 'out_for_delivery', 'ready_for_pickup'],
+      ['H01I330V', 'out_for_delivery', 'ready_for_pickup'],
       ['G01L020V', 'out_for_delivery', 'ready_for_pickup'],
       ['GPUDO01V', 'out_for_delivery', 'ready_for_pickup'],
       ['H010930R', 'exception', 'failed_attempt'],
