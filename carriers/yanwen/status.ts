@@ -357,6 +357,24 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Your package may be delayed. We are adjusting delivery plans as quickly as possible.', { status: 'in_transit', stage: 'in_transit' }],
   // A Japanese partner preparing to ship, after Yanwen's outbound scan and before the domestic terminal's arrival.
   ['出荷準備中', { status: 'in_transit', stage: 'in_transit' }],
+  // USPS's parcel between its facilities, expected late, relayed on its day.
+  ['In Transit to Next Facility, Arriving Late', { status: 'in_transit', stage: 'in_transit' }],
+  // A destination agent's rows after the port of destination's arrival: the notice of the flight's arrival, its vehicle
+  // at the cargo terminal, its intake after the local carrier's pickup, and the local courier's pickup under LH40.
+  ['Received NOA', { status: 'in_transit', stage: 'in_transit' }],
+  ['Vehicle Arrives at the cargo terminal', { status: 'in_transit', stage: 'in_transit' }],
+  ['Inbound', { status: 'in_transit', stage: 'in_transit' }],
+  ['Local Courier Pickup', { status: 'in_transit', stage: 'in_transit' }],
+  // A forwarder's line in Chinese after Yanwen's batch delivery to it: the export declaration and the hand-over before
+  // the trunk flight, the flight under LH20 and LH30, the import clearance under way and done, and the destination's
+  // central warehouse. The destination can come first in 【】 ("【…】清关完成").
+  ['报关中', { status: 'in_transit', stage: 'in_transit' }],
+  ['交接完成', { status: 'in_transit', stage: 'in_transit' }],
+  ['干线航班起飞', { status: 'in_transit', stage: 'in_transit' }],
+  ['干线航班落地', { status: 'in_transit', stage: 'in_transit' }],
+  ['清关中', { status: 'in_transit', stage: 'customs' }],
+  ['清关完成', { status: 'in_transit', stage: 'in_transit' }],
+  ['派送到中心仓', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:
@@ -424,6 +442,18 @@ const DAO_RELAYED: readonly (readonly [RegExp, Stage])[] = [
 ];
 const daoRelayedStage = (normalized: string): Stage | undefined => DAO_RELAYED.find(([pattern]) => pattern.test(normalized))?.[1];
 
+// The same forwarder's rows that name places: its warehouse in China booking the parcel in, the warehouse and the
+// accounts that handled it in [] ("[…] […] […] 进行处理，订单已操作入库"), then its last mile's centres abroad in 【】: the
+// receiving scan naming the receiver ("【…】已做收件扫描，收件员是【…】"), the loading for the next centre and the arrival.
+const FORWARDER_RELAYED: readonly RegExp[] = [
+  /^(?:\[[^\][]{1,40}\] ?){1,4}进行处理[，,]订单已操作入库$/u,
+  /^(?:【[^【】]{1,60}】)?已做收件扫描[，,]收件员是【[^【】]{1,40}】$/u,
+  /^快件在【[^【】]{1,60}】装车[，,]正发往【[^【】]{1,60}】$/u,
+  /^快件到达分拨中心【[^【】]{1,60}】$/u,
+];
+const forwarderRelayedStage = (normalized: string): Stage | undefined =>
+  (FORWARDER_RELAYED.some((pattern) => pattern.test(normalized)) ? 'in_transit' : undefined);
+
 // Colis Privé's scans in French on its lines into France, Belgium and Luxembourg, after Yanwen's batch handover: read as
 // Colis Privé's own map reads them, its take-over of the parcel as that handover, in transit. Its driver's receipt
 // of the parcel before the round, which its own page does not list, is in transit too.
@@ -438,7 +468,8 @@ const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
 // map reads them: "邮件离开【…】，正在发往下一站" in transit, the security check's "【…】退回" an exception. Then J&T
 // Australia's, then YWE's, then iMile's in Germany, which open with iMile's centre in 【】 as iMile writes them.
 const relayedStage = (normalized: string): Stage | undefined => chinaPostRelayedStage(normalized) ?? jAndTAuRelayedStage(normalized)
-  ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized);
+  ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized)
+  ?? forwarderRelayedStage(normalized);
 
 function relayedStatus(description: string): ClassifiedStatus | undefined {
   const stage = relayedStage(normalizeStatusWording(description));

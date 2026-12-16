@@ -389,6 +389,21 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("reads a forwarder's Chinese line after the batch delivery as transit, its import clearance under way as customs, and a destination agent's intake and courier pickup as transit", () => {
+    for (const [wording, stage] of [
+      ['[示例仓] [Example] [Exampl] 进行处理，订单已操作入库', 'in_transit'], ['报关中', 'in_transit'], ['交接完成', 'in_transit'],
+      ['干线航班起飞', 'in_transit'], ['干线航班落地', 'in_transit'], ['清关中', 'customs'], ['【示例国】清关完成', 'in_transit'],
+      ['【示例国】派送到中心仓', 'in_transit'], ['【Sample INT】已做收件扫描，收件员是【Sa******】', 'in_transit'],
+      ['快件在【Sample INT】装车,正发往【SAMPLE DC】', 'in_transit'], ['快件到达分拨中心【SAMPLE DC】', 'in_transit'],
+      ['Received NOA', 'in_transit'], ['Vehicle Arrives at the cargo terminal', 'in_transit'], ['Inbound', 'in_transit'],
+      ['Local Courier Pickup', 'in_transit'], ['In Transit to Next Facility, Arriving Late', 'in_transit']] as const) {
+      expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    }
+    // A row that only opens like the arrival names no stage.
+    expect(yanwenStatus('快件到达分拨中心【SAMPLE DC】，等待派送')).toBeUndefined();
+  });
+
   it("reads China Post's domestic scans as China Post's map does, its receipt as Yanwen's hand-over and the security check's return as an exception", () => {
     for (const [wording, stage] of [['中国邮政已收取邮件', 'in_transit'], ['邮件到达【示例市处理中心】', 'in_transit'],
       ['邮件离开【示例市处理中心】，正在发往下一站', 'in_transit'], ['【示例市处理中心】退回，备注:安检退回', 'exception'],
