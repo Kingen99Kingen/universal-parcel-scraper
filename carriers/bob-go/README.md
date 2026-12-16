@@ -41,8 +41,11 @@ The one public reference is `UA` and six capitals or digits. No rule claims it, 
 never asks Bob Go for it and a lookup reaches it when the carrier is chosen. References that
 open with `BOB`, a letter and six or seven capitals or digits are Bob Go's as well: readers
 tracked them as RAM's or Fastway's parcels, and Bob Go's tracker answered each one asked,
-among them one Fastway's own tracker did not know. `bob-go-1` offers Bob Go for them with low confidence, so
-recognition asks its tracker. The adapter takes six to thirty capitals or digits.
+among them one Fastway's own tracker did not know. `bob-go-2` names Bob Go for `BOBF` and seven
+capitals or digits, the references of parcels Fastway carries, which a check filed under Fastway
+would otherwise never ask Bob Go about. `bob-go-1` offers Bob Go for the others with low
+confidence, so recognition asks its tracker: RAM's tracker answers its `BOBR` references too.
+The adapter takes six to thirty capitals or digits.
 
 ## Links
 

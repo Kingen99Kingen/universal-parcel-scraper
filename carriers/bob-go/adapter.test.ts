@@ -205,6 +205,18 @@ describe('Bob Go references', () => {
     expect(recognitionCandidates(DELIVERED).map(({ carrier: id }) => id)).not.toContain('bob-go');
   });
 
+  it('names Bob Go for BOBF and seven, and only offers it for the other BOB references', () => {
+    for (const number of ['BOBFQK7XZMW', 'BOBF0000000']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'bob-go', confidence: 'high' });
+    }
+    for (const number of ['BOBRQ7KXZM', 'BOBRQ7KXZMW', 'BOBFQK7XZM']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['bob-go'] });
+    }
+    for (const number of ['BOBFQK7XZMWA', 'BOBF0QK7XZMW', 'XBOBFQK7XZMW']) {
+      expect(detectCarrierMatch(number).carrier, number).not.toBe('bob-go');
+    }
+  });
+
   it('opens the tracker on the reference, and reads it back from the link', () => {
     const url = CARRIERS['bob-go'].trackingUrl!(DELIVERED);
     expect(url).toBe(`https://track.bobgo.co.za/${DELIVERED}`);

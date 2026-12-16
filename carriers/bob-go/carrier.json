@@ -80,6 +80,11 @@
   ],
   "detection": [
     {
+      "id": "bob-go-2",
+      "pattern": "^BOBF[A-Z0-9]{7}$",
+      "confidence": "high"
+    },
+    {
       "id": "bob-go-1",
       "pattern": "^BOB[A-Z][A-Z0-9]{6,7}$",
       "confidence": "low"

@@ -22403,6 +22403,10 @@
     ],
     "detectionRules": [
       {
+        "pattern": "^BOBF[A-Z0-9]{7}$",
+        "confidence": "high"
+      },
+      {
         "pattern": "^BOB[A-Z][A-Z0-9]{6,7}$",
         "confidence": "low"
       }

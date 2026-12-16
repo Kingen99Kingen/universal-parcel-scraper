@@ -96406,12 +96406,9 @@
   },
   {
     "input": "BOBFQK7XZMW",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "bob-go",
+    "confidence": "high",
     "candidates": [
-      "bob-go"
-    ],
-    "asked": [
       "bob-go"
     ]
   },
