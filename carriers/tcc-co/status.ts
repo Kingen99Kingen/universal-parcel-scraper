@@ -7,6 +7,16 @@ const WORDINGS: Readonly<Record<string, Stage>> = {
   [normalizeStatusWording(TCC_DELIVERED_WORDING)]: 'delivered',
   'mercancía no entregada a destinatario - no se encuentra el destinatario o no hay nadie en la dirección': 'failed_attempt',
   'mercancía sin despachar hacia centro de operación destino tcc - pendiente consolidación de carga': 'in_transit',
+  // Ordinary history rows, from the sender's booking to the delivery.
+  ...Object.fromEntries(([
+    ['Envío programado', 'registered'],
+    ['Mercancía recogida', 'accepted'],
+    ['Envío en Instalaciones TCC origen', 'in_transit'],
+    ['Envío Preparado para Envio a Destino', 'in_transit'],
+    ['Envío en tránsito a Instalaciones TCC destino', 'in_transit'],
+    ['Envío en proceso de entrega', 'out_for_delivery'],
+    ['Envío entregado al destinatario', 'delivered'],
+  ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage])),
 };
 const STEPS: Readonly<Record<string, Stage>> = { '1': 'registered', '1.1': 'accepted', '2': 'in_transit', '3': 'in_transit',
   '4': 'in_transit', '5': 'out_for_delivery', '6': 'delivered' };

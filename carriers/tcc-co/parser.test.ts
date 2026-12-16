@@ -74,6 +74,27 @@ describe('TCC secondary history parser', () => {
     expect(result.events![1]!.stage).toBe('in_transit');
   });
 
+  it('reads ordinary history when the summary novelty fields are empty strings', () => {
+    const body = fixture(), one = shipment(body);
+    Object.assign(one, { codigonovedad: '', fechanovedad: '', novedad: '', estadonovedad: '', novedades: null,
+      fechaentrega: '2034-02-06T10:36:35.000-05:00' });
+    one.estados = { estado: [
+      { codigo: '901', descripcion: 'Envío programado', fecha: '2034-02-01T09:00:00.000-05:00' },
+      { codigo: '903', descripcion: 'Mercancía recogida', fecha: '2034-02-02T15:00:00.000-05:00' },
+      { codigo: '500', descripcion: 'Envío en Instalaciones TCC origen', fecha: '2034-02-02T17:00:00.000-05:00' },
+      { codigo: '500', descripcion: 'Envío Preparado para Envio a Destino', fecha: '2034-02-02T21:00:00.000-05:00' },
+      { codigo: '1000', descripcion: 'Envío en tránsito a Instalaciones TCC destino', fecha: '2034-02-03T22:00:00.000-05:00' },
+      { codigo: '2000', descripcion: 'Envío en proceso de entrega', fecha: '2034-02-06T08:00:00.000-05:00' },
+      { codigo: '3000', descripcion: 'Envío entregado al destinatario', fecha: '2034-02-06T10:36:35.000-05:00' },
+    ] };
+    const result = parseTcc(body, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Envío entregado al destinatario' });
+    expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual([
+      ['delivered', 'carrier_map'], ['out_for_delivery', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'],
+      ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'], ['registered', 'carrier_map'],
+    ]);
+  });
+
   it('retains an unresolved failed delivery without confusing its resolution with completion', () => {
     const body = fixture(), one = shipment(body);
     one.pasoestado = '5'; one.fechaentrega = null;

@@ -100,7 +100,8 @@ export function parseTcc(payload: unknown, raw: string): CarrierResult {
   };
   // The novelty carries a code and resolution that an identical history row lacks.
   for (const row of novelties) add(row, true);
-  if (!novelties.length && shipment.novedad != null && shipment.fechanovedad != null) {
+  // A shipment without a novelty leaves these summary fields as empty strings.
+  if (!novelties.length && shipment.novedad != null && shipment.novedad !== '' && shipment.fechanovedad != null && shipment.fechanovedad !== '') {
     add({ descripcion: shipment.novedad, fecha: shipment.fechanovedad, estado: shipment.estadonovedad }, true);
   }
   for (const row of history) add(row, false);

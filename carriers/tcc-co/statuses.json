@@ -21,6 +21,58 @@
       "stage": "in_transit",
       "language": "es",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Envío programado",
+      "stage": "registered",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The sender's booking, before TCC collects the parcel."
+    },
+    {
+      "wording": "Mercancía recogida",
+      "stage": "accepted",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "TCC collecting the parcel from the sender."
+    },
+    {
+      "wording": "Envío en Instalaciones TCC origen",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15"
+    },
+    {
+      "wording": "Envío Preparado para Envio a Destino",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15"
+    },
+    {
+      "wording": "Envío en tránsito a Instalaciones TCC destino",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15"
+    },
+    {
+      "wording": "Envío en proceso de entrega",
+      "stage": "out_for_delivery",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The courier's delivery round, before the delivery row."
+    },
+    {
+      "wording": "Envío entregado al destinatario",
+      "stage": "delivered",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15"
     }
   ]
 }
