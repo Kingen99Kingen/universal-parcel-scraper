@@ -8,6 +8,94 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "The export handling at the origin airport, between the parcel's last row at the sorting centre and its release by customs."
+    },
+    {
+      "wording": "Shipment information received",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The shipment's data, before any scan of the parcel. It comes under the codes shipment and InfoReceived, which the map does not read."
+    },
+    {
+      "wording": "Transit Center, Item inbound in sorting center.",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The service's sorting centre in China taking the parcel in: the first scan of the parcel itself, after its data and before the partner's own receipt."
+    },
+    {
+      "wording": "We have your parcel",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The partner's hub in China taking the parcel in, hours after the service's sorting centre: the line's receipt, as DpdEx reads its own row."
+    },
+    {
+      "wording": "Your parcel has left the depot and is on its way to airport",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The partner's hub sending the parcel to the airport."
+    },
+    {
+      "wording": "The shipment is in transit to DHL",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The parcel on its way to DHL, which carries it on."
+    },
+    {
+      "wording": "Transit Center, Item outbound in sorting center.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The service's sorting centre sending the parcel on."
+    },
+    {
+      "wording": "Release by Customs",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The export clearance released, after the export scan and an hour before the airport: the parcel moves on, as DpdEx reads its own row."
+    },
+    {
+      "wording": "Your parcel arrive at international airports",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The parcel handed in at the origin airport."
+    },
+    {
+      "wording": "Flight departure",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The flight leaving the origin airport."
+    },
+    {
+      "wording": "Flight arrived",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The flight landing at the destination."
+    },
+    {
+      "wording": "NOA received",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The destination airport's notice of arrival, hours after the landing: the cargo there, on its way to the destination's handling, as other lines read it."
     }
   ]
 }

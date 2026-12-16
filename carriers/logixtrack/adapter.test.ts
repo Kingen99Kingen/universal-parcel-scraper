@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOGIXTRACK_PAGE, logixtrackLookup, LogixtrackTracker, normalizeLogixtrackNumber, parseLogixtrackReply } from './adapter.js';
@@ -34,6 +35,20 @@ describe('LogixTrack replies', () => {
     expect(result.events![2]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Flight departure',
       last_update: '2026-03-07T22:06:12Z', expected_delivery: null, destination_country: 'DE' });
+  });
+
+  it('reads each row by its wording, from the data and the first scans in China to the notice of arrival', () => {
+    const result = parseLogixtrackReply(found, NUMBER);
+    expect(result.events!.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit',
+      'accepted', 'accepted', 'registered', 'registered']);
+    const answer = (code: string | null, description: string) => statusMapAnswer({ carrier: 'logixtrack', providerCode: code, description });
+    expect([answer('shipment', 'Shipment information received'), answer('InfoReceived', 'Shipment information received')])
+      .toEqual(Array(2).fill({ kind: 'mapped', stage: 'registered' }));
+    expect([answer('transit', 'Transit Center, Item inbound in sorting center.'), answer(null, 'We have your parcel')])
+      .toEqual(Array(2).fill({ kind: 'mapped', stage: 'accepted' }));
+    expect([answer('transit', 'Transit Center, Item outbound in sorting center.'), answer(null, 'The shipment is in transit to DHL'),
+      answer(null, 'Release by Customs'), answer(null, 'Your parcel arrive at international airports'), answer(null, 'Flight departure'),
+      answer(null, 'Flight arrived'), answer(null, 'NOA received')]).toEqual(Array(7).fill({ kind: 'mapped', stage: 'in_transit' }));
   });
 
   it('reads a parcel asked by the sender’s number, its newest wall clock and its delivery', () => {
