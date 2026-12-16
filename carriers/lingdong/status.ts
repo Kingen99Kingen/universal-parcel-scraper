@@ -86,20 +86,24 @@ function mapped(wording: string): Stage | undefined {
 const USPS_SENTENCE = /^([^>]{1,80}?) -> (?:your (?:item|package)|a shipping label)\b/;
 // UPS's category before its scan's description, as the tracker copies UPS's rows in English: "On the Way, Arrived at Facility".
 const UPS_CATEGORY = /^(?:label created|we have your package|on the way|out for delivery|delivered), (.+)$/;
+// A line's row in English with its Chinese in full-width brackets, followed after a full-width comma by a remark: the bag's
+// number, the flight's planned times, a code. "Shipment Packing（货物装袋），袋号:…". The head before the comma takes its entry.
+const LINE_REMARK = /^([a-z][a-z0-9 /'.-]{1,60}（[^（）a-z]{1,30}）)，\S.*$/u;
 
 /**
  * The stage Lingdong International's map gives a row, by its `normalizeStatusWording` wording or
  * the English half shown for it, with a booked flight's day, a departed flight's day and an arrival's airport or town read as ellipses. A row in both
- * languages that the map lacks whole is read by its English half, USPS's status with its sentence by the status, and
- * UPS's scan after its category by the scan.
+ * languages that the map lacks whole is read by its English half, USPS's status with its sentence by the status,
+ * UPS's scan after its category by the scan, and a line's row with a remark after its brackets by the row before it.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function lingdongStage(_code: string | null, wording: string): Stage | undefined {
   const english = lingdongEnglish(wording);
   const status = USPS_SENTENCE.exec(wording)?.[1];
   const scan = UPS_CATEGORY.exec(wording)?.[1];
+  const head = LINE_REMARK.exec(wording)?.[1];
   return mapped(wording) ?? (english === undefined ? undefined : mapped(english)) ?? (status === undefined ? undefined : mapped(status))
-    ?? (scan === undefined ? undefined : mapped(scan));
+    ?? (scan === undefined ? undefined : mapped(scan)) ?? (head === undefined ? undefined : mapped(head));
 }
 
 // USPS's sentence for its move to the next facility, after the status it gives the parcel's schedule: "In Transit, Arriving On

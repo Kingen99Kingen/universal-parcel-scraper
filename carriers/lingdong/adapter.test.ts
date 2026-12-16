@@ -405,6 +405,18 @@ describe('Lingdong International tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     }
+    // A line's rows in English with the Chinese in full-width brackets, read by the row before a remark after them: the
+    // goods readied, received after Lingdong's warehouse, bagged, the export notice, the flight's off-load, the arrival
+    // with the clearance under way and the destination's rows after it.
+    for (const [description, stage] of [['Ready The Shipment（货物准备好）', 'registered'], ['Shipment Picked Up（收到货物）', 'in_transit'],
+      ['Shipment Packing（货物装袋），袋号:SAMPLE0001,A', 'in_transit'],
+      ['Shipment Outbound Forecast（出境预报），预计起始时间2026-01-02 21:00:00- 预计到达时间2026-01-03 01:10:00', 'in_transit'],
+      ['Shipment Off-Load/Short On Arrival（航空拉货），航班拉货，预计19点起飞', 'in_transit'], ['arrive destination（到达目的地，清关中）', 'customs'],
+      ['Sorting in Progress（分拣中）', 'in_transit'], ['MainWaybillNo Scan（提货扫描）', 'in_transit'], ['Import Clearance Success（进口清关通过）', 'in_transit'],
+      ['Shipment Inbound Scanned（入境扫描），F', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: 'Synthetic Row（合成），A' }).kind).toBe('unknown');
     expect(carrier.portal.url).toBe('http://tms.lingdong56.com:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
