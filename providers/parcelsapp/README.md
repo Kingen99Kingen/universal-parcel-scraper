@@ -642,7 +642,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   states offsets that are not always the rows': read on its Beijing clock, YWE's order record it
   relays came eight hours before YWE's own instant of it. "Shouwu Express" has the
   epoch Shouwu stores, in UTC and without a place: Shouwu's own tracker dates its rows in China
-  and Hong Kong at the same instants, eight hours after China's clock would. "Turkish Cargo" has UTC instants
+  and Hong Kong at the same instants, eight hours after China's clock would. BUFFALO's rows have UTC instants in
+  China and South Africa alike: Yanwen's own rows date the hand-over to BUFFALO two minutes before its intake on that
+  reading, and on South Africa's clock each came two hours early. "Turkish Cargo" has UTC instants
   on its feed's rows ("Shipment Accepted. 1 Pieces/…"): Turkish Cargo's own tracker dates a booking at the same
   second on its Istanbul clock, and an acceptance or departure at the same minute on its airport's. Its bookings
   go once a row of the freight's own is there, as Turkish Cargo's own adapter leaves them out. "MailAmericas" customs scans in the destination ("Customs at

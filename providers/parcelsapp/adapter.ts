@@ -1865,6 +1865,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   }
   if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship' || carrier === 'ptt' || carrier === 'jcex'
     || ownOffset(name, state.date, scanLocation(name, state.location)) || labeledOffsetClock(state.date, state.location)) return null;
+  // BUFFALO's rows are UTC instants, in China and South Africa alike: Yanwen's own rows date the same parcel's hand-over
+  // and BUFFALO's intake two minutes apart on that reading. Read on South Africa's clock, each came two hours early.
+  if (carrier === 'buffalo-ex') return null;
   // FAR's tracker states each scan's offset, the origin's in China and the last-mile carrier's
   // abroad; ParcelsApp keeps the digits alone, so its copies keep their wall clock.
   if (carrier === 'far-international') return null;

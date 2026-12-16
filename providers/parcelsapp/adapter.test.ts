@@ -1236,6 +1236,18 @@ describe('ParcelsApp result parsing', () => {
     expect(times).toEqual(['2026-10-31T22:28:42.000Z', '2026-10-31T08:00:26.000Z', '2026-10-26T06:43:03.000Z']);
   });
 
+  it("reads BUFFALO's rows as the UTC instants they are", () => {
+    const times = parseParcelsAppResponse({
+      carriers: ['Buffaloex'], originCode: 'CN', destinationCode: 'ZA',
+      states: [
+        { date: '2026-12-10T08:15:00Z', status: 'In container', location: 'Sample City, South Africa', carrier: 0 },
+        { date: '2026-12-01T03:02:00Z', status: 'Example', location: 'Sample City, China', carrier: 0 },
+      ],
+    }, number, identity()).events?.map((scan) => scan.time ?? `local ${scan.local_time}`);
+    // Yanwen's own rows date the hand-over to BUFFALO two minutes before BUFFALO's intake on this reading.
+    expect(times).toEqual(['2026-12-10T08:15:00.000Z', '2026-12-01T03:02:00.000Z']);
+  });
+
   it("reads Turkish Cargo's booking as the UTC instant it is", () => {
     const rows = parseParcelsAppResponse({
       carriers: ['Turkish Cargo'], originCode: 'CA', destinationCode: 'IN',
