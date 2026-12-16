@@ -874,6 +874,17 @@ describe('Shouwu International status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: booked })).toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it("reads La Poste's address it is correcting as an exception, DHL's delivery base and the delivering carrier's take-over without a town as transit", () => {
+    const address = 'Ladresse indiquée sur votre envoi est incomplète ou incorrecte. Nous procédons à sa correction afin de permettre la distribution.';
+    expect(shouwuStage(address)).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: address })).toEqual({ kind: 'mapped', stage: 'exception' });
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: `FR, ${address}` })).toEqual({ kind: 'mapped', stage: 'exception' });
+    for (const wording of ['The shipment has been processed in the delivery base.', 'Your shipment has been accepted by delivery carrier']) {
+      expect(shouwuStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+  });
+
   it('reads the last mile\'s return as on its way back, whatever reason it names', () => {
     expect(shouwuStage('Back to Sender for reason: refused by the recipient')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(statusMap.stage(null, 'back to sender for reason: sample reason')).toBe('exception');
