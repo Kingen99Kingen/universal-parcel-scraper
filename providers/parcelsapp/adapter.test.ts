@@ -1744,6 +1744,21 @@ describe('ParcelsApp result parsing', () => {
     });
   });
 
+  it("reads JS Express's destination courier's \"Data Received\" without a place on the destination's clock", () => {
+    // JS Express's own feed states the destination's offset for it: borrowed from the sorting centre's scans beside it,
+    // on Beijing's clock, it came seven hours early.
+    const read = (destinationCode: string) => parseParcelsAppResponse({ carriers: ['JS Express'], originCode: 'CN', destinationCode, states: [
+      { date: '2026-12-09T20:00:56Z', status: 'Item inbound in sorting center.', carrier: 0, location: 'China, Transit Center' },
+      { date: '2026-12-09T12:01:33Z', status: 'Data Received', carrier: 0 },
+      { date: '2026-12-09T02:41:39Z', status: 'Item has been collected', carrier: 0, location: 'China, Transit Center' },
+    ] }, number, identity(), 'Asia/Shanghai').events!.map((scan) => [scan.description, scan.time ?? `local ${scan.local_time}`]);
+    expect(read('AT')).toEqual([['Item inbound in sorting center.', '2026-12-09T12:00:56.000Z'], ['Data Received', '2026-12-09T11:01:33.000Z'],
+      ['Item has been collected', '2026-12-08T18:41:39.000Z']]);
+    expect(read('GR')).toContainEqual(['Data Received', '2026-12-09T10:01:33.000Z']);
+    // A destination of several clocks leaves its wall clock.
+    expect(read('US')).toContainEqual(['Data Received', 'local 2026-12-09T12:01:33.000']);
+  });
+
   it("reads JS Express's copies of Emile's scans on Toronto's clock, whatever depot they name", () => {
     // Emile's feed states Toronto's offset for each scan: on Vancouver's clock, a round in Victoria came after the lookup.
     const result = parseParcelsAppResponse({ carriers: ['JS Express'], states: [
@@ -1976,6 +1991,23 @@ describe('ParcelsApp result parsing', () => {
     expect(parseParcelsAppResponse({ carriers: ['UBI Smart Parcel'], originCode: 'CN', destinationCode: 'US', states: [
       { date: '2026-12-10T05:00:00Z', status: 'ARRIVED AT DESTINATION HUB', carrier: 0, location: 'United States' },
     ] }, number, identity(), null, Date.parse('2026-12-12T00:00:00Z')).events?.map((event) => event.time ?? event.local_time)).toEqual(['2026-12-10T05:00:00.000']);
+  });
+
+  it("reads Cyprus Post's relays of a sending post's rows abroad on their place's clock, and its own on Nicosia's", () => {
+    // On Nicosia's clock, the catalog's, an office of exchange's rows in Los Angeles came ten hours before Cyprus Post's own.
+    expect(parseParcelsAppResponse({ carriers: ['Cyprus Post'], originCode: 'US', destinationCode: 'CY', states: [
+      { date: '2026-12-15T08:14:00Z', status: 'Deliver item (Inb)', carrier: 0, location: 'EXAMPLE TOWN, Cyprus' },
+      { date: '2026-11-25T11:33:00Z', status: 'Hold item at Post Office of Exchange (Inb)', carrier: 0, location: 'EXAMPLE O/E AIR, Cyprus' },
+      { date: '2026-11-13T09:00:00Z', status: 'Insert item into bag (Otb)', carrier: 0, location: 'Netherlands (the), EXAMPLE OFFICE' },
+      { date: '2026-11-12T02:59:00Z', status: 'Receive item at office of exchange (Otb)', carrier: 0, location: 'United States of America (the), ISC LOS ANGELES CA (USPS)' },
+      { date: '2026-11-07T12:24:00Z', status: 'Receive item from customer (Otb)', carrier: 0, location: 'United States' },
+    ] }, number, identity(), null, Date.parse('2026-12-16T00:00:00Z')).events?.map((event) => [event.time ?? event.local_time, event.time_zone]))
+      .toEqual([
+        ['2026-12-15T06:14:00.000Z', 'Asia/Nicosia'], ['2026-11-25T09:33:00.000Z', 'Asia/Nicosia'],
+        ['2026-11-13T08:00:00.000Z', 'Europe/Amsterdam'], ['2026-11-12T10:59:00.000Z', 'America/Los_Angeles'],
+        // The United States alone keeps several clocks: the wall clock stays.
+        ['2026-11-07T12:24:00.000', undefined],
+      ]);
   });
 
   it("reads Joom Logistics' relays of scans abroad on their place's clock, and its rows in China on Hong Kong's", () => {

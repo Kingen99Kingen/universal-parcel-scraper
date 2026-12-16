@@ -552,7 +552,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   (Argentina's, under several names); one with no place, only a town or a country of
   several clocks keeps its wall clock. JS Express's copies of Emile's scans, in a reply that
   holds one of Emile's own steps, are on Toronto's clock whatever depot they name, as in JS
-  Express's own adapter. ParcelsApp files some JS Express parcels under JS Express and Cainiao,
+  Express's own adapter. Its destination courier's "Data Received", filed without a place, is on
+  the destination's clock when that keeps one, the offset JS Express's own feed always gives it:
+  borrowed from the sorting centre's scans beside it, on Beijing's clock, it came seven hours
+  early. ParcelsApp files some JS Express parcels under JS Express and Cainiao,
   with JS Express's rows under Cainiao. Those take a known clock of Cainiao's wording, and are
   otherwise read as JS Express's own, borrowing no neighbour's clock nor routing's: without a
   place, a row is the destination courier's, on its clock, or one of JS Express's own steps, on
@@ -595,6 +598,12 @@ Node alone is enough. The browser step exists for future protocol changes.
   names ("EXAMPLE SUBURB, NSW") on a parcel bound there, of the airport, town or region its place
   names, or its country's single clock, and keeps its wall clock in a country of several. UBI's
   rows in China or with no place keep Beijing's.
+- Cyprus Post relays a sending post's rows abroad at their place's wall clock, as its own tracker
+  gives them, with the country as ISO 3166 writes it ("United States of America (the)"). On
+  Nicosia's clock, the catalog's, an office of exchange's rows in Los Angeles came ten hours
+  before Cyprus Post's own. Such a row takes its country's single clock, or in a country of
+  several the clock of the town its office names, and otherwise keeps its wall clock. Rows in
+  Cyprus keep Nicosia's.
 - Rincos relays the airline's, customs' and delivering carrier's rows abroad at their place's
   wall clock, as its own adapter reads them. On Seoul's clock, the catalog's, its arrival and
   clearance in Chicago came fifteen hours early. Such a row takes the clock of the state or

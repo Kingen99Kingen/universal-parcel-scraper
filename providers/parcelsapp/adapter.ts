@@ -47,6 +47,7 @@ import { chronopostDepotZone, chronopostRelayedPlace } from '../../carriers/chro
 import { correosDeMexicoForeignClock } from '../../carriers/correos-de-mexico/clock.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
+import { cyprusPostAbroadZone } from '../../carriers/cyprus-post/clock.js';
 import { RECIPIENT_ORDER } from '../../carriers/dhl/status.js';
 import { DHLINK_RECORD_ZONE, usClockCopy } from '../../carriers/dhlink/clock.js';
 import { EMIRATES_POST_ZONE, UAE_PLACE } from '../../carriers/emirates-post/clock.js';
@@ -61,7 +62,7 @@ import {
 } from '../../carriers/huahan/clock.js';
 import { hrvatskaPostaForeignZone } from '../../carriers/hrvatska-posta/parser.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
-import { EMILE_ZONE, isEmileScan, jsExpressChinaClock, relaysEmile } from '../../carriers/js-express/clock.js';
+import { EMILE_ZONE, isEmileScan, jsExpressChinaClock, jsExpressPartnerRecordClock, relaysEmile } from '../../carriers/js-express/clock.js';
 import { pitneyBowesPlatformClock, pitneyBowesPostalRelay } from '../../carriers/pitney-bowes/clock.js';
 import { pocztaPolskaPartnerClock } from '../../carriers/poczta-polska/clock.js';
 import {
@@ -1945,6 +1946,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (relayed !== undefined) return relayed;
   // JS Express relays Emile's scans on the clock Emile's feed states, Toronto's, whatever depot they name.
   if (carrier === 'js-express' && isEmileScan(status) && relaysEmile(stateStatuses(payload))) return EMILE_ZONE;
+  // JS Express files the destination courier's "Data Received" without a place, on the destination's clock: borrowed
+  // from the sorting centre's scans beside it, on Beijing's, it came seven hours before JS Express's own row in Austria.
+  const record = carrier === 'js-express' ? jsExpressPartnerRecordClock(status, scanLocation(name, state.location), destination) : undefined;
+  if (record) return record;
   if (carrier && PLACE_CLOCK_LINES.has(carrier)) return placeClockLine(carrier, status, scanLocation(name, state.location), state.date);
   // Cainiao's copy of JS Express's feed at a place in China is on Beijing's clock, as JS Express's own rows there.
   const jsChina = jsExpressFeedCopy(payload, name) ? jsExpressChinaClock(status, scanLocation(name, state.location)) : undefined;
@@ -1972,6 +1977,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (ubi !== undefined) return ubi;
   // Rincos's rows abroad are on their place's clock (`rincosAbroadZone`), its others on Seoul's, the catalog's.
   if (carrier === 'rincos' && rincosAbroadZone(scanLocation(name, state.location), destination) !== undefined) return undefined;
+  // Cyprus Post's relays of a sending post's rows abroad are on their place's clock (`cyprusPostAbroadZone`), its own
+  // on Nicosia's, the catalog's: read on Nicosia's, an office of exchange's rows in Los Angeles came ten hours early.
+  if (carrier === 'cyprus-post' && cyprusPostAbroadZone(scanLocation(name, state.location)) !== undefined) return undefined;
   // Posta Shqiptare's relays of a foreign post's scans, under that post's country ("Finland"), run
   // hours ahead of the foreign post's own clock by an amount that differs between countries: they
   // keep their wall clock, as Posta Shqiptare's own tracker leaves them.
@@ -2183,6 +2191,8 @@ function siteZone(payload: Record<string, unknown>, state: Record<string, unknow
   if (carrier === 'swiftx') return swiftxSiteZone(payload, state, location) ?? undefined;
   const rincos = carrier === 'rincos' ? rincosAbroadZone(location, destination) : undefined;
   if (rincos !== undefined) return rincos;
+  const cyprus = carrier === 'cyprus-post' ? cyprusPostAbroadZone(location) : undefined;
+  if (cyprus !== undefined) return cyprus;
   const muser = carrier === 'muser' ? muserTownZone(location, destination) : null;
   if (muser) return muser;
   const relayed = carrier === 'dhlink' && swiftxRelayed(number, destination) ? usStateClock(location)

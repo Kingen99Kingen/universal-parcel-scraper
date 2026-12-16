@@ -1,4 +1,4 @@
-import { canadaProvinceTimeZone, countryCode, usStateTimeZone } from '../../core/time/index.js';
+import { canadaProvinceTimeZone, countryCode, countryTimeZone, usStateTimeZone } from '../../core/time/index.js';
 import { emileStage } from '../emile/status.js';
 import { isJsExpressSeaNote } from './status.js';
 
@@ -99,4 +99,18 @@ export function jsExpressSeaNoteClock(description: string): string | undefined {
 export function jsExpressChinaClock(description: string, location: string): string | null | undefined {
   if (!location || !inChina(location)) return undefined;
   return FLIGHT.test(description) ? null : CHINA_ZONE;
+}
+
+// The destination courier's record of the parcel's data, which the tracker files without a place.
+const PARTNER_RECORD = /^data received$/i;
+
+/**
+ * The clock of the destination courier's "Data Received" without a place: the destination's, when that keeps one. The
+ * tracker states its offset, always that clock's (Vienna's on a parcel to Austria, Athens's to Greece), while the
+ * sorting centre's scans around it are on Beijing's. Undefined for another row, one with a place, or a destination of
+ * several clocks or none.
+ */
+export function jsExpressPartnerRecordClock(description: string, location: string, destination: string | null): string | undefined {
+  if (location.trim() || !PARTNER_RECORD.test(description.trim())) return undefined;
+  return countryTimeZone(countryCode(destination)) ?? undefined;
 }
