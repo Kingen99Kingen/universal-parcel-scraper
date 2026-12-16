@@ -359,14 +359,16 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
   // that scan's own milestone does ("In transit" over an acceptance abroad filed under "It's on its
   // way") says no more than the scan, so its code stands either way. Nor does "In transit" over an
   // acceptance under "We've got it": the summary turns to it minutes after a lodging, hours before
-  // the parcel's next scan.
+  // the parcel's next scan. Nor does it over the sender's label alone: the article's milestone stays
+  // "Label created by sender" beside it, for weeks when the parcel is never lodged.
   const scans = events.filter((entry) => !notice(entry));
   const latest = scans[0] ?? events[0]!;
   const labelled = australiaPostStatus(summary);
   const { code: latestCode, milestone: latestMilestone } = australiaPostCodeParts(String(latest.event.provider_code ?? ''));
   const coded = australiaPostStatus('', latestCode) && latest.classified;
   const echoed = labelled && latestMilestone !== undefined && australiaPostStatus(latestMilestone)?.stage === labelled.stage;
-  const grouped = labelled?.stage === 'in_transit' && coded && coded.stage === 'accepted';
+  const labelOnly = scans.every(({ classified }) => classified?.stage === 'registered');
+  const grouped = labelled?.stage === 'in_transit' && coded && (coded.stage === 'accepted' || (coded.stage === 'registered' && labelOnly));
   const status = labelled && coded && (echoed || grouped || furtherAlong(labelled.stage, coded.stage)) ? coded : labelled ?? latest.classified;
   const deliveredAt = status?.status === 'delivered' ? events.find(({ event }) => event.stage === 'delivered')?.event.time : null;
   // The reply names the point but gives no address for it.

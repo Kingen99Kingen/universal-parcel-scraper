@@ -315,6 +315,16 @@ describe('Australia Post status codes and places', () => {
     expect(journey('AU', [lodged], 'In transit'))
       .toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'In transit' });
     expect(journey('AU', [received("We've got it")], 'In transit')).toMatchObject({ current_stage: 'accepted' });
+    // Nor over the sender's label alone, whose milestone stays "Label created by sender" for weeks when the parcel is
+    // never lodged.
+    const created = scan('ADMIN-ER39', 'Shipping information received by Australia Post', 'EXAMPLETOWN VIC',
+      '2026-06-05T11:12:41+10:00', 'Label created by sender');
+    const approved = scan('ADMIN-ER40', 'Shipping information approved by Australia Post', 'EXAMPLETOWN VIC',
+      '2026-06-05T11:42:41+10:00', 'Label created by sender');
+    expect(journey('AU', [approved, created], 'In transit'))
+      .toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'In transit' });
+    // A label told after the lodging does not take the parcel back.
+    expect(journey('AU', [approved, lodged], 'In transit').current_stage).not.toBe('registered');
   });
 
   it("reads the receipt for transport as the acceptance when it is the parcel's first move", () => {

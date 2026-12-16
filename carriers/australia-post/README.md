@@ -165,7 +165,10 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   `In transit` over an acceptance abroad filed under `It's on its way` says no more than the
   acceptance, so the parcel is accepted, and a consumer does not record a transit step no scan
   dates. So does `In transit` over a lodging under `We've got it`: the summary turns to it
-  minutes after the lodging, hours before the parcel's next scan. The receipt for transport to a processing facility (`DOM-0046`) is the acceptance when
+  minutes after the lodging, hours before the parcel's next scan. And over the sender's label
+  alone (`ADMIN-ER39`, `ADMIN-ER40`) the parcel is registered: the article's milestone stays
+  `Label created by sender` beside that summary, for weeks when the parcel is never lodged.
+  The receipt for transport to a processing facility (`DOM-0046`) is the acceptance when
   no scan moved the parcel before it; after scans abroad it is the parcel going on. An
   acceptance told after a scan that moved the parcel, such as a lodging told again the day after
   the parcel left Australia, is the parcel going on too. A customer's enquiry (`ADMIN-ER44`), filed
