@@ -8,6 +8,7 @@ import { NoHistoryError } from '../../core/errors/index.js';
 import type { AdapterEnvironment } from '../../core/adapter/index.js';
 import { parseTrackingInput } from '../../core/detection/parse.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // Synthetic numbers: an S10 code with a valid check digit and the domestic layout.
@@ -68,6 +69,11 @@ describe('Poșta Moldovei parser', () => {
       ...failedAttempt.shipping_logs] }, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-07-08T21:09:08' });
     expect(result).not.toHaveProperty('delivered_at');
+  });
+
+  it('reads the delivery office\'s reason for not delivering as a failed attempt', () => {
+    expect(statusMapAnswer({ carrier: 'posta-moldovei', providerCode: null, description: 'Addressee not available, Customer notified' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
   it('treats an empty history as no history and a changed reply as schema drift', () => {

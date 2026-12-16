@@ -41,6 +41,8 @@ export const POSTA_MOLDOVEI_EVENTS: Readonly<Record<string, Stage>> = {
   'Sosirea în oficiul de distribuire': 'in_transit',
   'Unsuccessful item delivery attempt (Inb)': 'failed_attempt',
   'Livrarea nereuşită': 'failed_attempt',
+  // The delivery office's reason for not delivering, UPU's: nobody was there and the addressee was left a notice.
+  'Addressee not available, Customer notified': 'failed_attempt',
   'Deliver item (Inb)': 'delivered',
   // Domestic items: the delivery is recorded at the office, at the second of its arrival scan.
   'Send item to domestic location': 'in_transit',
