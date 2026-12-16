@@ -3,8 +3,10 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 const STAGES: Readonly<Record<string, Stage>> = {
   // 110, 172 and 210 are worded "Em transferencia" like 50 and 90. 110 is J&T's problem scan (问题件扫描): the page's
   // line flags the parcel as a problem in transfer. 172 came after a 50; 210 came hours to a day before the collection
-  // scan, 10, so J&T did not have the parcel yet: a record of the shipment, as transit once a scan moved it.
+  // scan, 10, so J&T did not have the parcel yet: a record of the shipment, as transit once a scan moved it. 608, worded
+  // the same, came three times over a day, hours apart, as the transfers do.
   '10': 'accepted', '50': 'in_transit', '90': 'in_transit', '92': 'in_transit', '110': 'exception', '172': 'in_transit', '210': 'registered',
+  '608': 'in_transit',
   '94': 'out_for_delivery', '100': 'delivered',
 };
 export const jAndTBrStage = (code: string): Stage | undefined => STAGES[code];

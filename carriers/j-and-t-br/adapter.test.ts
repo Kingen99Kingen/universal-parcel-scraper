@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { hasDirectHandoffAdapter } from '../../core/catalog/handoff.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -67,6 +68,12 @@ describe('J&T Brazil guest history', () => {
     data.data[0].details.unshift({ ...data.data[0].details[0], code: 110, scanTypeName: '问题件扫描', status: 'Em transferencia',
       customerTracking: 'Pedidos.problemáticos.na.transferência.运输问题件', scanTime: '2026-01-21 09:25:53' });
     expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'exception', provider_code: '110', last_status_text: 'Em transferencia' });
+  });
+  it('reads the transfers J&T codes 608 as in transit', () => {
+    const data = fixture();
+    data.data[0].details.unshift({ ...data.data[0].details[0], code: 608, status: 'Em transferencia', scanTime: '2026-01-21 09:25:53' });
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'in_transit', provider_code: '608', last_status_text: 'Em transferencia' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '608', description: 'Em transferencia' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
   it('preserves stated offsets and rejects invalid clocks, including rows beyond the result cap', () => {
     const data = fixture(); data.data[0].details[0].scanTime = '2026-01-20 16:33:39-03:00';

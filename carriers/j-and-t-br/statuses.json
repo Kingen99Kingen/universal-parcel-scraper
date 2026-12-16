@@ -106,6 +106,15 @@
       "note": "Worded like the transfers 50 and 90, but it came hours to a day before the collection scan, 10, before J&T had the parcel."
     },
     {
+      "code": "608",
+      "wording": "Em transferencia",
+      "stage": "in_transit",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "Worded like the transfers 50 and 90, and came three times over a day, hours apart, as they do; no collection scan was listed before them."
+    },
+    {
       "code": "94",
       "wording": "Em Rota de Entrega",
       "stage": "out_for_delivery",
