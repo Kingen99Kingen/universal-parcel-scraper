@@ -6,6 +6,7 @@ import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, YtoTracker } from './adapter.js';
 import { normalizeYtoNumber, parseYto } from './parser.js';
@@ -180,6 +181,21 @@ describe('YTO domestic parser', () => {
     expect(parseYto(value, NUMBER).events?.[0]).toMatchObject({ provider_code: '751', stage: 'ready_for_pickup', description: 'In a parcel locker or pickup station' });
     value[0].waybillProcessInfo[0].extTrack = { signType: '1' };
     expect(parseYto(value, NUMBER).events?.[0]).toMatchObject({ stage: 'in_transit', description: 'Taken out of the locker by the courier' });
+  });
+
+  it("reads an overseas centre's bagging, loading and dispatch after its receipt as transit, under their own labels", () => {
+    const number = 'YTG990000000017';
+    const reply = [{ waybillNo: number, waybillProcessInfo: [
+      { waybillNo: number, opTime: '2026-01-03 21:07:51', opCode: 'WHSM', description: 'Example centre,已发出' },
+      { waybillNo: number, opTime: '2026-01-03 21:02:23', opCode: 'DDS', description: 'Example centre,已上车' },
+      { waybillNo: number, opTime: '2026-01-02 16:16:50', opCode: 'SETBAG', description: 'Example centre,已建包' },
+      { waybillNo: number, opTime: '2026-01-02 14:50:15', opCode: 'DEBUS', description: 'Example centre,已收入' },
+    ] }];
+    expect(parseYto(reply, number).events?.map(({ provider_code, stage, description }) => [provider_code, stage, description])).toEqual([
+      ['WHSM', 'in_transit', '已发出'], ['DDS', 'in_transit', '已上车'], ['SETBAG', 'in_transit', '已建包'], ['DEBUS', 'in_transit', 'Received at a sorting centre']]);
+    for (const [providerCode, description] of [['SETBAG', '已建包'], ['DDS', '已上车'], ['WHSM', '已发出']] as const) {
+      expect(statusMapAnswer({ carrier: 'yto', providerCode, description }), providerCode).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 
   it("reads a YTO Global waybill's overseas centre scans in China time, with the centre their description names", async () => {

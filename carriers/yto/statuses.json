@@ -246,6 +246,33 @@
       "firstSeen": "2026-11-21",
       "note": "An overseas centre sending a YTO Global waybill out for delivery, sent without a label and written after the centre's name; stored as \"Out for delivery\".",
       "code": "SENT_SCAN"
+    },
+    {
+      "wording": "已建包",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "An overseas centre bagging a YTO Global waybill, an hour and a half after receiving it; stored under its label.",
+      "code": "SETBAG"
+    },
+    {
+      "wording": "已上车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The same centre loading the bag onto a vehicle, a day later; stored under its label.",
+      "code": "DDS"
+    },
+    {
+      "wording": "已发出",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The same centre sending the vehicle out, minutes after the loading; stored under its label.",
+      "code": "WHSM"
     }
   ]
 }

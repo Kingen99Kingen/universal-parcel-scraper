@@ -21,6 +21,11 @@ const STATUS = new Map<string, ClassifiedStatus>([
   // YTO's overseas centres, on a YTO Global waybill.
   ['PU_PICKUP_SUCCESS', { status: 'in_transit', stage: 'accepted' }],
   ['DEBUS', { status: 'in_transit', stage: 'in_transit' }],
+  // The same centre bagging the parcel after its receipt, loading the bag onto a vehicle and sending it out, each
+  // stored under its own label: "已建包", "已上车", "已发出".
+  ['SETBAG', { status: 'in_transit', stage: 'in_transit' }],
+  ['DDS', { status: 'in_transit', stage: 'in_transit' }],
+  ['WHSM', { status: 'in_transit', stage: 'in_transit' }],
   ['SENT_SCAN', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
 ]);
 
