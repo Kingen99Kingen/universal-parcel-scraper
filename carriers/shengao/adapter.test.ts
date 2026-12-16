@@ -241,6 +241,9 @@ describe('SHENGAO tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'shengao', description: '货物在目的地港清关中: The cargo is currently under customs clearance at the destination port' }))
       .toEqual({ kind: 'mapped', stage: 'customs' });
+    expect(statusMapAnswer({ carrier: 'shengao', description: '货物在清关【customs clearance in progress】' })).toEqual({ kind: 'mapped', stage: 'customs' });
+    expect(statusMapAnswer({ carrier: 'shengao', description: '货物已完成清关【the goods have completed customs clearance】' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Out for Delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     // The UK courier's rows on the delivery day, as the line copies them.
