@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CarrierResult } from './index.js';
+import type { CarrierEvent, CarrierResult } from './index.js';
 import { fillPartialAnswer, isPartialAnswer, withoutWrittenAhead } from './partial.js';
 
 // Synthetic numbers, clocks and wording.
@@ -44,6 +44,22 @@ describe('partial carrier answers', () => {
     expect(fillPartialAnswer('ups', NUMBER, { ...history, history_truncated: true }, history)).toBeNull();
     expect(fillPartialAnswer('ups', NUMBER, summary, { ...history, discovered_carrier: 'fedex' })).toBeNull();
     expect(fillPartialAnswer('ups', NUMBER, { ...summary, last_update: '2026-01-04T09:00:00Z' }, history)).toBeNull();
+  });
+
+  it('set aside the rows a history says another carrier reported', () => {
+    const label = { status: 'pending', last_status_text: 'Label created', last_update: '2026-01-01T00:00:00Z',
+      events: [{ time: '2026-01-01T00:00:00Z', description: 'Label created', stage: 'registered' }] } satisfies CarrierResult;
+    const by = (reporting_carrier: string, event: CarrierEvent): CarrierEvent => ({ ...event, reporting_carrier });
+    const [departed, arrived, picked] = history.events as [CarrierEvent, CarrierEvent, CarrierEvent];
+    // Another parcel's trip beside one row of the carrier's, as ParcelsApp files a YunExpress parcel's under a DHL Paket number.
+    const mixed = { ...history, events: [by('Yun Express', departed), by('Yun Express', arrived), by('UPS', picked)] };
+    expect(fillPartialAnswer('ups', NUMBER, label, { ...history, events: [departed, arrived, picked] })).not.toBeNull();
+    expect(fillPartialAnswer('ups', NUMBER, label, mixed)).toBeNull();
+    // The carrier's own rows, another network of its brand's and a carrier the catalog does not know stay.
+    const own = { ...history, events: [by('UPS', departed), by('Example Freight Co', arrived), by('Yun Express', picked)] };
+    expect(fillPartialAnswer('ups', NUMBER, label, own)?.events).toEqual([own.events[0], own.events[1]]);
+    expect(fillPartialAnswer('dpd', NUMBER, label, { ...history, events: [by('DPD Germany', departed), by('DPD Germany', arrived)] }))
+      .not.toBeNull();
   });
 
   it('take a history that names another network of the carrier\'s brand', () => {

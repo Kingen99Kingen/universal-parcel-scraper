@@ -5,6 +5,7 @@
  * route lookups themselves apply the same rules.
  */
 import { deliveryHandoff } from '../catalog/handoff.js';
+import { carrierIdFromName } from '../catalog/hints.js';
 import { carrierBrand } from '../catalog/networks.js';
 import { isValidS10TrackingNumber } from '../detection/index.js';
 import { EXPLICIT_OFFSET_PATTERN, explicitOffsetTime } from '../time/index.js';
@@ -194,14 +195,32 @@ export function isPartialAnswer(result: CarrierResult): boolean {
  * name no carrier other than `carrier`, the one the carrier hands the parcel to or the partner it
  * names, or another network of their brand, and not be behind the carrier's state. A checksum-valid S10 number is one postal item for
  * every operator that carries it, so a fallback for it may name any of them. Its copies of the
- * rows the carrier holds back as written ahead (`written_ahead`) are no scans and are set aside.
+ * rows the carrier holds back as written ahead (`written_ahead`) are no scans and are set aside,
+ * and so are the rows it says another carrier reported (`withoutOtherCarriers`).
  */
 export function fillPartialAnswer<T extends CarrierResult>(carrier: string, number: string, direct: CarrierResult, answer: T): T | null {
-  const relayed = withoutWrittenAhead(answer, direct.written_ahead ?? []);
-  if (!relayed) return null;
   const ours = resolveResult(direct);
+  const owners = parcelOwners(carrier, number, ours);
+  const ahead = withoutWrittenAhead(answer, direct.written_ahead ?? []);
+  const relayed = ahead && withoutOtherCarriers(ahead, owners);
+  if (!relayed) return null;
   const theirs = resolveResult(relayed);
-  return fuller(theirs, ours, parcelOwners(carrier, number, ours)) ? withCarrierFacts(relayed, theirs, ours) : null;
+  return fuller(theirs, ours, owners) ? withCarrierFacts(relayed, theirs, ours) : null;
+}
+
+/**
+ * A fallback's answer without the rows it says a carrier other than `carriers` reported
+ * (`reporting_carrier`), another network of their brands aside (`namesOneOf`), or null when nothing
+ * else remains: they are no scans of the carrier's. ParcelsApp can file another parcel's trip under
+ * a number, a YunExpress parcel's beside the notice DHL Paket gave it. A row naming a carrier the
+ * catalog does not know stays; any row stays when `carriers` is null.
+ */
+function withoutOtherCarriers<T extends CarrierResult>(answer: T, carriers: readonly string[] | null): T | null {
+  if (!carriers) return answer;
+  return withoutEvents(answer, (event) => {
+    const named = typeof event.reporting_carrier === 'string' ? carrierIdFromName(event.reporting_carrier) : undefined;
+    return named !== undefined && !namesOneOf(named, carriers);
+  });
 }
 
 /** A clock's wall time, its minute and its seconds when it states them, or null without a date and a time of day. */

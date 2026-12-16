@@ -146,6 +146,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   stays as given, since the same letters name a province or state when the region is left out.
   A town listed under its full repeated name in that country, such as Wagga Wagga, keeps both words.
   A repeat without a place keeps the location another copy of the same scan reported.
+- When the rows come from several carriers, each names the one ParcelsApp files it under
+  (`reporting_carrier`). ParcelsApp can file another parcel's trip under a number, a YunExpress
+  parcel's beside the notice DHL Paket gave it, and a carrier's partial answer takes no rows another
+  carrier reported. Rows of one carrier name none, whichever carriers the reply lists beside it.
 - Identity: the API reply does not echo the number, so a direct result is bound to the
   single POST that sent it. A different `correctId` is rejected as an unverified alias.
   A browser capture must render exactly one matching `Tracking number` row in the result

@@ -5,6 +5,8 @@ import { DateTime } from 'luxon';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TrawlClient } from '../../core/transport/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import type { CarrierResult } from '../../core/result/index.js';
+import { fillPartialAnswer } from '../../core/result/partial.js';
 import { carrierErrorKind, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
 import type { LookupRecord, StepRecord, StepRecorder } from '../../core/telemetry/index.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -124,6 +126,34 @@ it('keeps the reported wording and place when another carrier repeats a delivery
   ] }, number, identity(), 'Europe/Paris');
   expect(result.events).toHaveLength(1);
   expect(result.events?.[0]).toMatchObject({ description: 'Livraison effectuée', location: 'Example Sorting Centre, France' });
+});
+
+it("names each row's carrier when the reply names several, so another parcel's trip under the number fills no partial answer", () => {
+  // A YunExpress parcel's rows beside the notice DHL Paket gave the same number (synthetic clocks and places).
+  const notice = 'Die Sendung wurde elektronisch angekündigt';
+  const states = [
+    { date: '2026-11-23T10:33:17Z', status: 'Delivered.', carrier: 1, location: 'Example Town' },
+    { date: '2026-11-20T18:55:17Z', status: 'In transit.', carrier: 1, location: 'Example Hub' },
+    { date: '2026-11-14T03:10:01Z', status: notice, carrier: 0 },
+    { date: '2026-11-14T02:30:06Z', status: 'Arrived at origin facility', carrier: 1 },
+  ];
+  const payload = { carriers: ['Deutsche Post - DHL Paket', 'Yun Express'], originCode: 'CN', destinationCode: 'DE', states };
+  const named = (result: ReturnType<typeof parseParcelsAppResponse>) =>
+    Object.fromEntries(result.events?.map((event) => [event.description, event.reporting_carrier]) ?? []);
+  expect(named(parseParcelsAppResponse(payload, number, identity()))).toEqual({ 'Delivered.': 'Yun Express',
+    'In transit.': 'Yun Express', [notice]: 'Deutsche Post - DHL Paket', 'Arrived at origin facility': 'Yun Express' });
+  // The page names them the same way.
+  const page = rendered([carrierRow('23 Nov 2026', '10:33', 'Delivered.', 'Yun Express'),
+    carrierRow('14 Nov 2026', '03:10', notice, 'Deutsche Post - DHL Paket')].join(''));
+  expect(named(parseParcelsAppHtml(page, number))).toEqual({ 'Delivered.': 'Yun Express', [notice]: 'Deutsche Post - DHL Paket' });
+  // A reply naming one carrier leaves its rows to the parcel's.
+  const alone = parseParcelsAppResponse({ ...payload, carriers: ['Yun Express'], states: states.filter((state) => state.carrier === 1)
+    .map((state) => ({ ...state, carrier: 0 })) }, number, identity());
+  expect(alone.events?.some((event) => 'reporting_carrier' in event)).toBe(false);
+  // DHL's own notice alone, without the rows of YunExpress's parcel, is no fuller than DHL's answer.
+  const label = { status: 'pending', last_status_text: notice, last_update: '2026-11-14T03:10:01Z',
+    events: [{ time: '2026-11-14T03:10:01Z', description: notice, stage: 'registered' }] } satisfies CarrierResult;
+  expect(fillPartialAnswer('dhl', number, label, parseParcelsAppResponse(payload, number, identity()))).toBeNull();
 });
 
 const captured = (data: unknown, overrides: Record<string, unknown> = {}) => new Response(JSON.stringify({

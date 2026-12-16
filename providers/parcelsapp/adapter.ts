@@ -3456,6 +3456,7 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
     ...carriers, ...services.map((service: unknown) => isRecord(service) ? service.name : undefined),
   ].filter((name) => !(typeof name === 'string' && /^url$/i.test(name.trim()))).slice(0, 20), number);
   const stated = statedDestination(payload);
+  nameRowCarriers(events, names, hints.reported_carriers);
   const answer = result(events, SOURCE);
   const partner = nextPartner(payload, answer.events ?? [], names, number);
   // The list also names carriers asked without an answer. When every scan
@@ -3518,6 +3519,7 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
   // instants, and so the same event ids, whichever tier answered.
   const carriers: string[] = [];
   const carried: { event: CarrierEvent; carrier: string }[] = [];
+  const names = new Map<CarrierEvent, string>();
   const scans: { event: CarrierEvent; scan: CarrierScan }[] = [];
   const rows: { name: string; description: string; state: ReturnType<typeof readState>; scan: CarrierScan | undefined }[] = [];
   let undated = 0;
@@ -3604,6 +3606,7 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
     if (parsed && basis) Object.assign(parsed, { time_zone: zone ?? 'UTC', time_zone_basis: basis });
     if (parsed) events.push(parsed);
     if (parsed) carried.push({ event: parsed, carrier: nameKey(name) });
+    if (parsed) names.set(parsed, name);
     if (parsed && step) steps.add(parsed);
     if (parsed && scan) scans.push({ event: Object.assign(parsed, { stage: scan.stage, stage_source: 'carrier_map' }), scan });
   }
@@ -3613,8 +3616,26 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
   markHandovers(carried);
   dropPassed(events, carried, steps);
   latest.check();
-  return { ...result(events, SOURCE), ...(undated ? { undated_event_count: undated } : {}),
-    ...universalCarrierHints(carriers.slice(0, 20), numberOf(trackingNumber)) };
+  const hints = universalCarrierHints(carriers.slice(0, 20), numberOf(trackingNumber));
+  nameRowCarriers(events, names, hints.reported_carriers);
+  return { ...result(events, SOURCE), ...(undated ? { undated_event_count: undated } : {}), ...hints };
+}
+
+/**
+ * Rows of several carriers can be their parcels' own, as a YunExpress parcel's whole trip beside the
+ * notice DHL Paket gave the same number: each row then names the carrier ParcelsApp files it under
+ * (`reporting_carrier`), one of `listed`, so routing can tell the asked carrier's scans from
+ * another's. Rows of one carrier are left to the parcel's (`discovered_carrier`), whichever carriers
+ * the reply lists beside it, so the page and the JSON reply name the same.
+ */
+function nameRowCarriers(events: readonly CarrierEvent[], names: ReadonlyMap<CarrierEvent, unknown>, listed: readonly string[]): void {
+  const named = new Map<CarrierEvent, string>();
+  for (const event of events) {
+    const name = names.get(event);
+    if (typeof name === 'string' && listed.includes(name.trim())) named.set(event, name.trim());
+  }
+  if (new Set(named.values()).size < 2) return;
+  for (const [event, name] of named) event.reporting_carrier = name;
 }
 
 export interface ParcelsAppOptions {
