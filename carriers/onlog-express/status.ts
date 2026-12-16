@@ -10,6 +10,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['OBJETO EM TRANSFERÊNCIA', 'in_transit'],
   ['OBJETO SAIU PARA ENTREGA AO DESTINATÁRIO', 'out_for_delivery'],
   ['OBJETO ENTREGUE AO DESTINATÁRIO', 'delivered'],
+  // Correios's wording for a round where nobody at the address knew the recipient, as Correios reads it.
+  ['OBJETO NÃO ENTREGUE - CLIENTE DESCONHECIDO NO LOCAL', 'failed_attempt'],
   // The same steps where the tracker names its scans: the collection from the sender, the
   // network's receipt and dispatch scans, the round's departure and the recipient's signature.
   ['COLETA DE ENCOMENDA', 'accepted'],

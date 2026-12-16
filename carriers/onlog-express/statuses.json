@@ -23,6 +23,7 @@
     { "wording": "TRANSFERÊNCIA INICIADA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
     { "wording": "TRANSFERÊNCIA FINALIZADA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
     { "wording": "RETIRADO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel collected from the operator's last base, days before the delivery: not the recipient's pickup." },
-    { "wording": "ENTREGUE", "stage": "delivered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" }
+    { "wording": "ENTREGUE", "stage": "delivered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-13" },
+    { "wording": "OBJETO NÃO ENTREGUE - CLIENTE DESCONHECIDO NO LOCAL", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Correios's wording after a round out for delivery: nobody at the address knew the recipient, as Correios's own map reads it." }
   ]
 }
