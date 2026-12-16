@@ -125,14 +125,15 @@ describe('Xinshu Logistics tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'xs-express', description: 'Delivered, In/At Mailbox' })).toEqual({ kind: 'mapped', stage: 'delivered' });
   });
 
-  it('reads the line to Europe: the transit point’s first scan as the acceptance, the partner’s centre, export declaration and flight as transit', () => {
+  it('reads the line to Europe: the transit point’s first scan as the acceptance, the partner’s centre, export declaration and flights as transit', () => {
     expect(statusMapAnswer({ carrier: 'xs-express', providerCode: 'ARRIVAL', description: 'Consignment Received At Transit Point' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     // The partner's centre named after its town goes with the place, leaving the wording the map knows.
     expect(splitXsExpressRow('Parcel received at Sample Sorting Centre.', 'Sample'))
       .toEqual({ content: 'Parcel received at', location: 'Sample Sorting Centre.' });
     for (const [wording, stage] of [['DataReceived, Parcel Data Received', 'registered'], ['Parcel received at', 'in_transit'],
-      ['Customs declaration completed', 'in_transit'], ['InTransit, Parcel is leaving Airport, Parcel Leaving Port', 'in_transit']] as const) {
+      ['Customs declaration completed', 'in_transit'], ['InTransit, Parcel is leaving Airport, Parcel Leaving Port', 'in_transit'],
+      ['Parcel arrives at Airport, Parcel Arrival', 'in_transit'], ['InTransit, Parcel arrives at Airport, Parcel Arrival', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'xs-express', description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
   });

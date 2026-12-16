@@ -86,6 +86,21 @@ describe('CN Express', () => {
     expect(() => parseCnExpressReply(DELIVERED, 'D60012157811')).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('reads the origin leg: the sender’s notice and the data as registered, the first sort as the acceptance, the airports as transit', () => {
+    const result = parseCnExpressReply(answer([
+      scan('2026-11-15 09:29:57', 'Flight Arrival'),
+      scan('2026-11-13 22:15:53', 'Arrive at Export Cargo Terminal'),
+      scan('2026-11-06 07:13:43', 'Parcel Sorted and Packed'),
+      scan('2026-11-03 05:36:32', 'Shipment information received'),
+      scan('2026-11-03 05:36:31', '', 'Your parcel will soon be handed over to us! It is being prepared by the sender.'),
+    ]), UNKNOWN);
+    expect(result.events!.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'], ['registered', 'carrier_map'],
+      ['registered', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+  });
+
   it('orders scans that come oldest first and drops repeats and empty rows', () => {
     const result = parseCnExpressReply(answer([scan('2026-11-12 18:30', 'Received'), scan('2026-11-12 18:30', 'Received'), scan('2026-11-13 08:00', ''),
       scan('2026-11-14 10:00:00', 'Delivered')]), UNKNOWN);

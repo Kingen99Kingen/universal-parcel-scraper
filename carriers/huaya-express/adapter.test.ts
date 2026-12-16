@@ -454,6 +454,9 @@ describe('Huaya Express tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: 'Parcel received by ORD.' })).toEqual({ kind: 'unknown' });
+    // InPost's row on the line into Poland, its label then its sentence, between its hubs.
+    expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null,
+      description: 'On the road., Your parcel is on its way to the next intermediate hub.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
   });
 

@@ -80,6 +80,8 @@ describe('Longmao International', () => {
     expect(longmaoStage('Arrived at the origin international airport')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // The flight, and NZ Post's record of the shipment's data while the parcel waits at that airport, which moves nothing.
     expect(longmaoStage('International flight has departed')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'longmao-international', providerCode: null, description: 'International flight has arrived' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(longmaoStage('Shipment data submitted')).toBeNull();
     expect(statusMapAnswer({ carrier: 'longmao-international', providerCode: null, description: 'Shipment data submitted' }))
       .toMatchObject({ kind: 'intentional_gap' });

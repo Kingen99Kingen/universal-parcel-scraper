@@ -23,6 +23,7 @@
     {"wording": "Shipment data submitted", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "NZ Post's record of the shipment's data, relayed with its country as the place while the parcel waits at the airport it flies from: it moves nothing, so it keeps the stage of the scan before it."},
     {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight leaving, an hour after the export clearance was done."},
     {"wording": "DEPART ORIGIN AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
-    {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The flight landing in New Zealand, named by its town."}
+    {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The flight landing in New Zealand, named by its town."},
+    {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight landing in the destination country, hours after its departure, before customs there."}
   ]
 }
