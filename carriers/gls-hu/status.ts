@@ -17,6 +17,8 @@ export const STAGES: ReadonlyMap<string, Stage> = new Map([
   // The arrival at a hub, routed and weighed ("APL registration"), and at the delivering depot.
   ['01', 'in_transit'],
   ['03', 'in_transit'],
+  // A depot the parcel passes through on its way, after the pickup and before the hub's registration ("Depó tranzit").
+  ['53', 'in_transit'],
   // The parcel on the delivery list, with the round's window ("Delivery list").
   ['04', 'out_for_delivery'],
   ['05', 'delivered'],
