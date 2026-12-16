@@ -28,7 +28,9 @@ const FAILED_ATTEMPT_TERMS = [
   'addressee not available',
 ];
 const EXCEPTION_TERMS = ['alert', 'exception', 'damaged', 'lost', 'seized', 'dispute', 'held for pickup'];
-const DELIVERED_TERMS = ['delivered'];
+// An item handed to an agent for its final delivery ("Tendered to Agent for Final Delivery", "Delivered to Agent for
+// Final Delivery") is USPS's delivery: USPS files it under Delivered, and dates its own Delivered row at that minute.
+const DELIVERED_TERMS = ['delivered', 'agent for final delivery'];
 const OUT_FOR_DELIVERY_TERMS = ['out for delivery'];
 // The delivering post office's arrival ("Arrived at Post Office") comes before the delivery round, so it is transit;
 // a parcel waits there for its recipient only once it is held. A destination post's office abroad

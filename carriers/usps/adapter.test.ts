@@ -67,6 +67,8 @@ describe('USPS international numbers', () => {
 describe('USPS status vocabulary', () => {
   it('maps the wording, and nothing else', () => {
     expect(uspsStage('Delivered, In/At Mailbox')).toBe('delivered');
+    expect(uspsStage('Tendered to Agent for Final Delivery, SAMPLE CITY, FL 00000')).toBe('delivered');
+    expect(uspsStage('Tendered to Postal Service')).toBe('accepted');
     expect(uspsStage('Out for Delivery')).toBe('out_for_delivery');
     expect(uspsStage('Notice Left')).toBe('failed_attempt');
     // A Post Office counter's receipt for an item handed in, before "Departed Post Office".
