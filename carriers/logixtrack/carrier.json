@@ -1,0 +1,71 @@
+{
+  "id": "logixtrack",
+  "displayName": "LogixTrack",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#005bac"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "logixtrack",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 294
+    },
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "searchUrl": "https://www.logixtrack123.com/",
+    "canaryUrl": "https://www.logixtrack123.com/",
+    "shows": [
+      "history",
+      "location",
+      "provider_code",
+      "offset_timestamps",
+      "origin_country",
+      "destination_country",
+      "service_name"
+    ],
+    "scraped": [
+      "history",
+      "location",
+      "provider_code",
+      "offset_timestamps",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin_country",
+      "service_name"
+    ],
+    "unavailable": [
+      "status",
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "logixtrack-1",
+      "pattern": "^LT\\d{16}$",
+      "confidence": "low"
+    }
+  ]
+}

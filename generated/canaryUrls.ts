@@ -2176,6 +2176,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"logistify":"https://www.logistify.com.mx/"',
   '"logistiq":"https://logistiq.io/track/"',
   '"logix-couriers":"https://logixcouriers.co.uk/"',
+  '"logixtrack":"https://www.logixtrack123.com/"',
   '"logoix":"https://www.logoix.com/cgi-bin/tnt.pl"',
   '"logsis":"https://logsis.ru/traking"',
   '"longcps":"https://www.longcps.com/"',

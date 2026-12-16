@@ -1734,6 +1734,7 @@ import { adapter as logistics365 } from '../carriers/logistics-365/adapter.js';
 import { adapter as logisticsSolution } from '../carriers/logistics-solution/adapter.js';
 import { adapter as logistiq } from '../carriers/logistiq/adapter.js';
 import { adapter as logixCouriers } from '../carriers/logix-couriers/adapter.js';
+import { adapter as logixtrack } from '../carriers/logixtrack/adapter.js';
 import { adapter as logoix } from '../carriers/logoix/adapter.js';
 import { adapter as logtt } from '../carriers/logtt/adapter.js';
 import { adapter as longbiaoLogistics } from '../carriers/longbiao-logistics/adapter.js';
@@ -5034,6 +5035,7 @@ export const REGISTRY: RegistryDefinition = {
     "logistics-solution": logisticsSolution,
     "logistiq": logistiq,
     "logix-couriers": logixCouriers,
+    "logixtrack": logixtrack,
     "logoix": logoix,
     "logtt": logtt,
     "longbiao-logistics": longbiaoLogistics,
@@ -9474,6 +9476,7 @@ export const REGISTRY: RegistryDefinition = {
     "logistika-my": "universal",
     "logistiq": "logistiq",
     "logix-couriers": "logix-couriers",
+    "logixtrack": "logixtrack",
     "logoix": "logoix",
     "logsis": "universal",
     "logtt": "logtt",

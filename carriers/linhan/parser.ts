@@ -3,9 +3,10 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode, isoTime } from '../../core/time/index.js';
+import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { chineseCountryCode } from './countries.js';
 import { linhanActivity, linhanScan, linhanSignatory } from './scan.js';
 import { LINHAN_NOT_FOUND, linhanMappedStage, linhanStage } from './status.js';
 
@@ -48,18 +49,6 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   if (typeof value !== 'string') throw new SchemaError(PROVIDER, `LinHan International returned an invalid ${key}`);
   return clean(value, maxLength);
 }
-
-const CHINESE_REGIONS = new Intl.DisplayNames(['zh-Hans'], { type: 'region' });
-const NOT_COUNTRIES = new Set(['EU', 'EZ', 'QO', 'UN', 'ZZ']);
-// Current ISO regions by their Simplified Chinese name, plus the short forms
-// of the special administrative regions.
-const COUNTRY_BY_NAME: ReadonlyMap<string, string> = new Map([
-  ...Array.from({ length: 26 * 26 }, (_, index) => String.fromCharCode(65 + Math.floor(index / 26), 65 + (index % 26)))
-    .filter((code) => countryCode(code) === code && !NOT_COUNTRIES.has(code) && !code.startsWith('X'))
-    .map((code) => [CHINESE_REGIONS.of(code) ?? code, code] as const)
-    .filter(([name, code]) => name !== code),
-  ['香港', 'HK'], ['中国香港', 'HK'], ['澳门', 'MO'], ['中国澳门', 'MO'], ['中国台湾', 'TW'],
-]);
 
 /**
  * The reply of the tracking page's `getTrackingByNos` for one number: a JSON
@@ -118,7 +107,7 @@ export function parseLinhan(payload: unknown, raw: string): CarrierResult {
   const stage = (scanned?.stage ?? linhanMappedStage(status)) as Stage | undefined;
   const signatory = scanned?.stage === 'delivered' ? linhanSignatory(scanned.description!) : '';
   const destination = text(item, 'toCountry', 40);
-  const country = COUNTRY_BY_NAME.get(destination) ?? countryCode(destination);
+  const country = chineseCountryCode(destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned?.stage_source ?? 'carrier_map' } : {}),

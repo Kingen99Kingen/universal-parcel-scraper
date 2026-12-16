@@ -115340,6 +115340,17 @@
     ]
   },
   {
+    "input": "LT9999999999999991",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "logixtrack"
+    ],
+    "asked": [
+      "logixtrack"
+    ]
+  },
+  {
     "input": "LTEXP8945682906YQ",
     "carrier": "ltexp",
     "confidence": "high",

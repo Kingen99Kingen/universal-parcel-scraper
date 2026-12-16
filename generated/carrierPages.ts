@@ -2425,6 +2425,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"logistify":{"trackingSearchUrl":"https://logistify.signy.mx/signy/system/custom_views/logistify_tracking/"}',
   '"logistiq":{"trackingSearchUrl":"https://logistiq.io/track/","helpUrl":"https://logistiq.io/contact-us/"}',
   '"logix-couriers":{"trackingSearchUrl":"https://logix.couriernavigator-secure.com/tracking","helpUrl":"https://logixcouriers.co.uk/contact/"}',
+  '"logixtrack":{"trackingSearchUrl":"https://www.logixtrack123.com/"}',
   '"logoix":{"trackingSearchUrl":"https://www.logoix.com/cgi-bin/tnt.pl","helpUrl":"https://www.logoix.com/cgi-bin/kontakt.pl"}',
   '"logsis":{"trackingSearchUrl":"https://logsis.ru/traking","helpUrl":"https://logsis.ru/contacts"}',
   '"logtt":{"trackingSearchUrl":"http://order.logtt.com/track_query.aspx"}',

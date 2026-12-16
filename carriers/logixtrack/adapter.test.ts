@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter, LOGIXTRACK_PAGE, logixtrackLookup, LogixtrackTracker, normalizeLogixtrackNumber, parseLogixtrackReply } from './adapter.js';
+
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+const found = fixture('found.json');
+const missing = fixture('not-found.json');
+const NUMBER = 'LT9999999999999991';
+const json = (body: string, status = 200) => () => new Response(body, { status, headers: { 'Content-Type': 'application/json' } });
+const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+const answer = (data: Record<string, unknown>) => JSON.stringify({ code: 1, info: 'success', data: { number: NUMBER, oriNumber: NUMBER, ...data } });
+const row = (time: unknown, content: string, extra: Record<string, unknown> = {}) => ({ time, content, ...extra });
+
+describe('LogixTrack replies', () => {
+  it('reads the rows newest first, the service’s own on their wall clock in China, and the destination', () => {
+    const result = parseLogixtrackReply(found, NUMBER.toLowerCase());
+    expect(result.events!.map(({ time, local_time, description, location }) => [time ?? local_time, description, location ?? null])).toEqual([
+      ['2026-03-07T22:06:12Z', 'Flight departure', null],
+      ['2026-03-07T11:00:08Z', 'Release by Customs', null],
+      ['2026-03-07T08:00:08Z', 'Export Scan', null],
+      ['2026-03-06T19:00:10', 'Transit Center, Item outbound in sorting center.', 'China'],
+      ['2026-03-05T14:55:34Z', 'Your parcel has left the depot and is on its way to airport', null],
+      ['2026-03-05T13:06:00Z', 'We have your parcel', null],
+      // 19:30 in China is 11:30 UTC, before the collection, though its text sorts after it.
+      ['2026-03-05T19:30:03', 'Transit Center, Item inbound in sorting center.', 'China'],
+      ['2026-03-04T02:56:30Z', 'Shipment information received', null],
+      ['2026-03-02T18:26:26', 'Shipment information received', 'China'],
+    ]);
+    expect(result.events!.filter((event) => event.local_time).every((event) => !event.time)).toBe(true);
+    expect(result.events!.map((event) => event.provider_code ?? null)).toEqual([null, null, null, 'transit', null, null, 'transit', 'InfoReceived', 'shipment']);
+    expect(result.events![2]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Flight departure',
+      last_update: '2026-03-07T22:06:12Z', expected_delivery: null, destination_country: 'DE' });
+  });
+
+  it('reads a parcel asked by the sender’s number, its newest wall clock and its delivery', () => {
+    const result = parseLogixtrackReply(JSON.stringify({ code: 1, info: 'success', data: { number: 'LT9999999999999992', oriNumber: NUMBER,
+      destCountry: '火星', events: [row('2026-03-09 10:00:00', 'Delivered', { location: 'CN' }), row('2026-03-08T01:00:00Z', 'Out for delivery')] } }), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-03-09T10:00:00' });
+    expect(result).not.toHaveProperty('destination_country');
+  });
+
+  it('reads the not-found answer as not found, and failures, empty answers and other numbers as inconclusive', () => {
+    expect(() => parseLogixtrackReply(missing, 'LT0000000000000000')).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    for (const [body, number] of [[missing, NUMBER], ['', NUMBER], [JSON.stringify({ code: 0, info: 'System busy', data: {} }), NUMBER],
+      [JSON.stringify({ code: 1, info: 'success', data: { number: 'LT9999999999999992', oriNumber: 'LT9999999999999993', events: [row('2026-03-08T01:00:00Z', 'Delivered')] } }), NUMBER]]) {
+      expect(() => parseLogixtrackReply(body!, number!), body).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+  });
+
+  it('reads a parcel without rows as without history, and other replies as schema errors', () => {
+    expect(() => parseLogixtrackReply(answer({ events: [] }), NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    for (const body of ['<html></html>', '{}', JSON.stringify({ code: 1, data: [] }), answer({ events: {} }), answer({ events: ['x'] }),
+      answer({ events: [row('soon', 'Delivered')] }), answer({ events: [row('2026-02-30 10:00:00', 'Delivered')] }),
+      answer({ events: [row('2026-03-08T01:00:00Z', 'Delivered', { status: 'a b' })] })]) {
+      expect(() => parseLogixtrackReply(body, NUMBER), body).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+  });
+
+  it('takes 6 to 40 letters, digits and hyphens with a digit', () => {
+    expect(normalizeLogixtrackNumber(` ${NUMBER.toLowerCase()} `)).toBe(NUMBER);
+    for (const other of ['LT123', 'LOGIXTRACK', `${NUMBER},${NUMBER}`, '1'.repeat(41)]) {
+      expect(() => normalizeLogixtrackNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
+  });
+
+  it('takes its name and offers it for LT and sixteen digits', () => {
+    for (const name of ['LogixTrack', 'LOGIXTRACK']) expect(carrierIdFromName(name), name).toBe('logixtrack');
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['logixtrack'] });
+    for (const other of ['LT999999999999999', 'LT99999999999999911', 'LV9999999999999991', 'LT123456785LT']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('logixtrack');
+    }
+  });
+});
+
+describe('LogixTrack tracker', () => {
+  const tracker = (reply: () => Response) => {
+    const fetcher = vi.fn<typeof fetch>(async (url, init) => {
+      const headers = new Headers(init?.headers);
+      expect([String(url), init?.method, headers.get('referer')]).toEqual([logixtrackLookup(NUMBER), 'GET', LOGIXTRACK_PAGE]);
+      return reply();
+    });
+    return { fetcher, tracker: new LogixtrackTracker({ fetcher, recorder: NOOP_RECORDER }) };
+  };
+
+  it('asks the page’s lookup with its referrer and reads its answers', async () => {
+    expect(logixtrackLookup(NUMBER)).toBe(`https://www.logixtrack123.com/tracking?info=${NUMBER}`);
+    await expect(tracker(json(found)).tracker.fetch(NUMBER)).resolves.toMatchObject({ status: 'in_transit' });
+    await expect(tracker(json(missing.replace('LT0000000000000000', NUMBER))).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
+    const { fetcher } = tracker(json(missing.replace('LT0000000000000000', NUMBER)));
+    await expect(adapter(environment(fetcher)).recognize!(NUMBER)).resolves.toEqual({ known: false });
+  });
+
+  it('reads blocked, limited and moved answers', async () => {
+    await expect(tracker(json('<html><title>Just a moment...</title></html>', 403)).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(tracker(json('{}', 429)).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });
+    await expect(tracker(json('', 301)).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport' });
+  });
+});

@@ -356,6 +356,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "lm-parcel": 2,
   "logen": 48,
   "logistiq": 768,
+  "logixtrack": 294,
   "logoix": 869,
   "loomis-express": 285,
   "lx-pantos": 653,

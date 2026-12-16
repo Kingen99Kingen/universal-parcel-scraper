@@ -1,0 +1,13 @@
+{
+  "carrier": "logixtrack",
+  "entries": [
+    {
+      "wording": "Export Scan",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The export handling at the origin airport, between the parcel's last row at the sorting centre and its release by customs."
+    }
+  ]
+}

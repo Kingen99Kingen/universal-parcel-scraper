@@ -88218,6 +88218,30 @@
     ],
     "detectionRules": []
   },
+  "logixtrack": {
+    "displayName": "LogixTrack",
+    "color": "#005bac",
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "logixtrack",
+      "recognitionRank": 294,
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.logixtrack123.com/",
+    "trackingSearchUrl": "https://www.logixtrack123.com/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^LT\\d{16}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "logoix": {
     "displayName": "LogoiX",
     "color": "#ea5b0c",
