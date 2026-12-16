@@ -304,6 +304,10 @@ function historyRows(shipment: JsonObject): JsonObject[] {
   return (Array.isArray(timeline.events) ? timeline.events : []).filter(isRecord);
 }
 
+// DHL's handover of an import to customs, in its summary ("Handing over to customs") and its scan ("The shipment has been
+// handed over to customs. A letter with your customs information is on its way to you.", "an den Zoll übergeben").
+const CUSTOMS_HANDOVER = /\bhand(?:ed|ing) over to customs\b|\ban den zoll übergeben\b|\bübergabe an (?:den )?zoll\b/i;
+
 /** Parse only public status fields: never persist recipient, address, signature or service data. */
 export function parseDHLTrackingResponse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const shipment = matchingShipment(payload, trackingNumber);
@@ -390,7 +394,12 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   // Nor is a pre-advice DHL gives as its summary once a scan moved the parcel: the newest scan is.
   const currentText = (preAdvice(summary) && Number.isFinite(firstMove) ? '' : summary) || events[0]?.description || 'Delivered';
   const fallback = Number(timeline.fortschritt) <= 1 ? 'registered' : String(events[0]?.stage || 'in_transit');
-  const reported = details.istZugestellt === true
+  // DHL flags as delivered an import it handed over to customs, with a letter telling the recipient how to clear it: its
+  // own leg ends there, and the parcel waits at customs for its recipient, unless a later scan delivered it.
+  const atCustoms = details.istZugestellt === true && details.ruecksendung !== true
+    && [currentText, events[0]?.description ?? ''].some((text) => CUSTOMS_HANDOVER.test(text))
+    && !events.some((event) => event.stage === 'delivered');
+  const reported = details.istZugestellt === true && !atCustoms
     ? details.ruecksendung === true ? 'returned' : 'delivered'
     : keepsStage(currentText) || announcesRound(currentText) ? fallback : stageForText(currentText, fallback);
   // DHL heads a round that ends in the return with "Delivery not possible": the newest scan says the parcel goes back.

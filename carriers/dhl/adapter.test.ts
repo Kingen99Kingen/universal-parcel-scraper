@@ -738,6 +738,21 @@ describe('DHL public tracking normalization', () => {
     expect(parseDHLTrackingResponse(shipment({ zustellung: { zustellzeitfensterVon: '2026-02-30' } }), NUMBER).expected_delivery).toBeNull();
   });
 
+  it('keeps an import DHL handed over to customs at customs, though DHL flags it delivered', () => {
+    const atCustoms = (status: string, scans: string[]) => {
+      const payload = shipment({ istZugestellt: true });
+      const timeline = payload.sendungen[0]!.sendungsdetails.sendungsverlauf;
+      timeline.status = status;
+      timeline.events.push(...scans.map((scan, index) => ({ datum: `2026-08-12T1${index}:00:00+02:00`, status: scan })));
+      return parseDHLTrackingResponse(payload, NUMBER);
+    };
+    const handover = 'The shipment has been handed over to customs. A letter with your customs information is on its way to you.';
+    expect(atCustoms('Handing over to customs', [handover])).toMatchObject({ status: 'in_transit', current_stage: 'customs' });
+    expect(atCustoms('Die Sendung wurde an den Zoll übergeben.', ['Die Sendung wurde an den Zoll übergeben.']).current_stage).toBe('customs');
+    // A delivery after the handover is the recipient's.
+    expect(atCustoms('Handing over to customs', [handover, 'Die Sendung wurde erfolgreich zugestellt.']).current_stage).toBe('delivered');
+  });
+
   it('reads the delivery of a shipment DHL repacked and sent back as the return to the sender', () => {
     const payload = shipment({ istZugestellt: true, ruecksendung: true });
     const timeline = payload.sendungen[0]!.sendungsdetails.sendungsverlauf;
