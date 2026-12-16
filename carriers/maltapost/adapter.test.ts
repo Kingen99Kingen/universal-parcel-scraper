@@ -301,5 +301,8 @@ describe('MaltaPost status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'returned' });
     expect(statusMapAnswer({ carrier: 'maltapost', providerCode: 'EDC', description: 'Item returned from local Customs office' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // Presented to export customs on the way out.
+    expect(statusMapAnswer({ carrier: 'maltapost', providerCode: 'EXA', description: 'Item to be inspected by export customs/security officers' }))
+      .toEqual({ kind: 'mapped', stage: 'customs' });
   });
 });

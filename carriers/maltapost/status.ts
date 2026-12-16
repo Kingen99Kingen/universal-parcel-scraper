@@ -2,7 +2,7 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
- * MaltaPost names each scan with a UPU event code (EMA to EMI, EDA to EDH),
+ * MaltaPost names each scan with a UPU event code (EMA to EMI, EDA to EDH, EXA),
  * its own wording and, after a hold or a failed delivery, a reason and an
  * action. The action decides what happens next, so the provider code carries
  * it: `EMH/E` is a failed delivery whose item goes back to its sender. Foreign
@@ -12,6 +12,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   // UPU's posting event, which MaltaPost words as created; for an item from
   // abroad it is the foreign post's posting.
   EMA: 'accepted',
+  // UPU's presentation to export customs, before the outward office of exchange: customs, as the UPU provider reads it.
+  EXA: 'customs',
   EMB: 'in_transit',
   EMC: 'in_transit',
   EMD: 'in_transit',
