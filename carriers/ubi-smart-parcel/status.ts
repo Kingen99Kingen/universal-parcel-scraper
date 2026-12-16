@@ -43,11 +43,22 @@ const WORDINGS: Readonly<Record<string, Readonly<Record<string, Stage>>>> = {
   },
 };
 
+// Scans relayed without their code, in title case: the flight from the transshipment hub and its landing, whose wording
+// names one step whatever the code. Other wording needs its code.
+const UNCODED: Readonly<Record<string, Stage>> = {
+  'uplifted from transshipment hub': 'in_transit',
+  'arrived at destination airport': 'in_transit',
+};
+
 // A partner's notice, not a movement: the parcel keeps the stage it had.
 const NOTICES: ReadonlySet<string> = new Set(['expected delivery date updated']);
 
-/** The stage the map gives a scan's code and wording, if it knows it. */
+/** The stage the map gives a scan's code and wording, if it knows it; without a code, only a wording that settles it alone. */
 export function ubiMappedStage(code: string, wording: string): Stage | undefined {
+  if (!code) {
+    const key = normalizeStatusWording(wording);
+    return Object.hasOwn(UNCODED, key) ? UNCODED[key] : undefined;
+  }
   if (Object.hasOwn(WORDINGS, code)) {
     const wordings = WORDINGS[code]!;
     const key = normalizeStatusWording(wording);
@@ -76,7 +87,7 @@ export function ubiStage(code: string, wording: string): ClassifiedWording | nul
 
 /** What the map says about one scan, by its event code and wording. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? ubiMappedStage(code, wording) : undefined),
+  stage: (code, wording) => ubiMappedStage(code ?? '', wording),
   gaps: [...NOTICES].map((wording) => ({
     code: 'INF', wording, note: 'A partner’s notice that its delivery estimate changed, not a movement: the parcel keeps the stage it had.',
   })),

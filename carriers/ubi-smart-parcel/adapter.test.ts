@@ -320,12 +320,16 @@ describe('UBI Smart Parcel tracking adapter', () => {
 
 describe('UBI Smart Parcel status vocabulary', () => {
   it('records every code and wording the map knows with the stage it gives', () => {
-    for (const entry of statuses.entries) {
+    for (const entry of statuses.entries as readonly { code?: string; wording: string; stage: string }[]) {
       const label = `${entry.code} ${entry.wording}`;
-      expect(ubiStage(entry.code, entry.wording), label).toEqual({ stage: entry.stage, source: 'carrier_map' });
-      expect(statusMap.stage(entry.code, normalizeStatusWording(entry.wording)), label).toBe(entry.stage);
-      expect(statusMapAnswer({ carrier: 'ubi-smart-parcel', providerCode: entry.code, description: entry.wording }), label)
+      expect(ubiStage(entry.code ?? '', entry.wording), label).toEqual({ stage: entry.stage, source: 'carrier_map' });
+      expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), label).toBe(entry.stage);
+      expect(statusMapAnswer({ carrier: 'ubi-smart-parcel', providerCode: entry.code ?? null, description: entry.wording }), label)
         .toEqual({ kind: 'mapped', stage: entry.stage });
+    }
+    // Without its code, a scan is read only where its wording settles the stage alone: the flight and its landing.
+    for (const wording of ['Uplifted From Transshipment Hub', 'Arrived At Destination Airport']) {
+      expect(statusMapAnswer({ carrier: 'ubi-smart-parcel', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'ubi-smart-parcel', providerCode: 'INF', description: 'Expected delivery date updated' }))
       .toMatchObject({ kind: 'intentional_gap' });

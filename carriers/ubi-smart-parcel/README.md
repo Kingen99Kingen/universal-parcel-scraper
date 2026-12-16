@@ -39,7 +39,8 @@ recognition never claims a parcel found that way.
 - UBI lists the flight it books from its hub ahead of time. That scan is left out until its time
   comes. Identical scans under the parcel's two numbers are kept once.
 - Codes are mapped in [status.ts](status.ts); `SCN` and `INF` cover several scans, so their wording
-  decides. A partner's manifest after UBI has the parcel is no step back, and a partner's notice of
+  decides. A scan relayed without its code is read only where its wording settles the stage alone,
+  as the flight from the transshipment hub and its landing do. A partner's manifest after UBI has the parcel is no step back, and a partner's notice of
   a new delivery estimate has no stage.
 - The delivering carrier is named in `delivery_carrier` when the catalog knows the site the tracker
   links for it, and its number, the parcel's other number, in `delivery_tracking_number`. The

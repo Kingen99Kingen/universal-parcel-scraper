@@ -21,6 +21,8 @@
     {"code": "SCN", "wording": "TRANSFERRED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-12"},
     {"code": "INF-OFD", "wording": "WITH AUSTRALIA POST FOR DELIVERY TODAY", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-12"},
     {"code": "DLD", "wording": "DELIVERED", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-12"},
-    {"code": "DLD", "wording": "DELIVERED - LEFT IN A SAFE PLACE", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-12"}
+    {"code": "DLD", "wording": "DELIVERED - LEFT IN A SAFE PLACE", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-12"},
+    {"wording": "Uplifted From Transshipment Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight from the transshipment hub, relayed without its code LHL in title case, a day after the export clearance."},
+    {"wording": "Arrived At Destination Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight's landing, relayed the same way without its code INF, hours after that flight."}
   ]
 }
