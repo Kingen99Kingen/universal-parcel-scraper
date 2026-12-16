@@ -235,6 +235,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "DHL needs more of the consignee's details before it can deliver, days after the delivery was scheduled; the parcel moved on between facilities afterwards. The unified feed codes it BA, which stages it in any wording."
+    },
+    {
+      "code": "MD",
+      "wording": "Shipment delivery to be re-scheduled.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "note": "The missed delivery cycle, at the delivery facility minutes after the parcel arrived there and before any round: its delivery put off to a later one, with no attempt at the door. The unified feed codes it MD, which stages it in any wording."
     }
   ]
 }

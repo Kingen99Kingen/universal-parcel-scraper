@@ -210,10 +210,14 @@ describe('DHL Express projection', () => {
       ['Further consignee information needed', 'BA', 'exception'],
       ['Delivery attempt could not be completed', 'ND', 'failed_attempt'],
       ['Returned to shipper', 'RT', 'returned'],
+      ['Shipment delivery to be re-scheduled.', 'MD', 'in_transit'],
     ] as const) {
       for (const coded of [code, null]) expect(dhlExpressStage(description, coded), description).toEqual({ stage, source: 'carrier_map' });
       expect(dhlExpressStage('Synthetic checkpoint', code), code).toEqual({ stage, source: 'carrier_map' });
     }
+    // The missed delivery cycle puts the delivery off to a later round, with no attempt at the door.
+    expect(statusMapAnswer({ carrier: 'dhl-express', providerCode: 'MD', description: 'Shipment delivery to be re-scheduled.' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(dhlExpressStage('Clearance processing complete at EXAMPLE CITY - FRANCE', 'CD').stage).toBe('in_transit');
     expect(dhlExpressStage('Synthetic checkpoint', 'XX').source).not.toBe('carrier_map');
     expect(dhlExpressStage('Customs clearance status updated. Note - The Customs clearance process is under way.'))

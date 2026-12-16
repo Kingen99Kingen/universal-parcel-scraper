@@ -24,6 +24,9 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   ['scheduled to depart on the next planned movement', 'in_transit'],
   // A delivery booked for a later round, as after a failed attempt: not yet with the courier.
   ['shipment is scheduled for delivery', 'in_transit'],
+  // The missed delivery cycle: at the delivery facility, minutes after the parcel arrived and before any round, its
+  // delivery put off to a later one. No attempt at the door.
+  ['shipment delivery to be re-scheduled.', 'in_transit'],
   ['shipment is out with courier for delivery', 'out_for_delivery'],
   ['shipment is on hold', 'exception'],
   // DHL needs more of the consignee's details, such as a fuller address, before it can deliver.
@@ -58,12 +61,13 @@ const PREFIXES: ReadonlyArray<readonly [string, Stage]> = [
  * missort, SM the wait for the next planned movement, CC the wait for the
  * consignee's collection, ND a delivery attempt that could not be completed,
  * RT the return to the shipper, FD the hand-over to a third-party agent that delivers, BA the call for
- * more of the consignee's details. They stage a scan whose wording the map does not know, as in another
+ * more of the consignee's details, MD the missed delivery cycle, a delivery put off to a later round. They stage a scan whose wording the map does not know, as in another
  * language.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['SA', 'accepted'], ['IC', 'customs'], ['CD', 'customs'], ['PY', 'customs'], ['MS', 'exception'], ['SM', 'in_transit'],
   ['CC', 'ready_for_pickup'], ['ND', 'failed_attempt'], ['RT', 'returned'], ['FD', 'in_transit'], ['BA', 'exception'],
+  ['MD', 'in_transit'],
 ]);
 
 // Some pieces of a multi-piece shipment handed over while others are still on the way, written again
