@@ -31,8 +31,10 @@ const FACILITY = /^[A-Za-z][A-Za-z .'-]{0,60} ([A-Z]{2})$/;
 // States split between zones, where the state does not tell the clock.
 const SPLIT_STATES = new Set(['AK', 'FL', 'ID', 'IN', 'KS', 'KY', 'MI', 'ND', 'NE', 'NV', 'OR', 'SD', 'TN', 'TX']);
 // Partners whose names the catalog does not know. Spring's PostNL service is
-// tracked by spring-gds under the same number.
-const VENDORS: ReadonlyMap<string, string> = new Map([['SPRING POST NL', 'spring-gds']]);
+// tracked by spring-gds under the same number. DPD's European network takes a
+// DPD parcel number, which ePost Global links to DPD Germany's tracker; that
+// tracker follows the parcel into the country whose DPD unit delivers it.
+const VENDORS: ReadonlyMap<string, string> = new Map([['SPRING POST NL', 'spring-gds'], ['DPD EU', 'dpd-de']]);
 // GLS's European network, whose tracking runs on Central European time wherever the depot is.
 const GLS_EUROPE = /^GLS ?EU(?:ROPE)?$/i;
 const MAX_ROWS = 500;

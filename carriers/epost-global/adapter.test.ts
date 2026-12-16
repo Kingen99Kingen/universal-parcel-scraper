@@ -291,7 +291,13 @@ describe('ePost Global HTTP adapter', () => {
       Object.assign(details, { Vendor: 'DAI POST', VendorTrackingUrl: 'https://daipost.com/track?tracknbr=NZC999999980', VendorBaseUrl: '' });
     }), ROYAL);
     expect(dai.delivery_carrier).toBe('dai-post');
-    const own = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => { details.Track = ROYAL; }), ROYAL);
+    // DPD's European network: DPD Germany's tracker, which ePost Global links, follows the parcel abroad.
+    const dpd = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
+      Object.assign(details, { Vendor: 'DPD EU', Track: '09990000000001', VendorBaseUrl: '',
+        VendorTrackingUrl: 'https://my.dpd.de/myParcel.aspx?parcelno=09990000000001' });
+    }), ROYAL);
+    expect(dpd).toMatchObject({ delivery_carrier: 'dpd-de', delivery_tracking_number: '09990000000001' });
+    const own =parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => { details.Track = ROYAL; }), ROYAL);
     expect(own.delivery_tracking_number).toBeUndefined();
   });
 
