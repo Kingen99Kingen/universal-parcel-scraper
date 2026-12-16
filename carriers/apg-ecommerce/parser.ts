@@ -1,7 +1,8 @@
 import { load } from 'cheerio';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
-import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { hasPrivateDeliveryDetails, languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -11,7 +12,10 @@ export const PROVIDER = 'APG eCommerce Solutions';
 export const APG_MAX_BYTES = 1024 * 1024;
 const TRACKER = 'https://apgecommerce.com/track-result/';
 const BLOCKED = /_cf_chl_opt|<title>\s*(?:Just a moment|Attention Required|Access Denied)|verify (?:that )?you are human/i;
-const COLUMNS = ['Date', 'Local Time', 'Location', 'Event', 'Event Description'];
+// A scan's clock as the timeline prints it: "01/09/26 · 07:01 GMT".
+const STAMP = /^(\d{2}\/\d{2}\/\d{2}) [·•] ((?:[01]\d|2[0-3]):[0-5]\d GMT)$/;
+const NOT_FOUND = /^We couldn.t find that reference$/i;
+const FAILED = /^Something went wrong\b/i;
 
 export function normalizeApgReference(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -34,43 +38,53 @@ function timestamp(date: string, time: string): string {
   return `${day}T${clock[1]}:00Z`;
 }
 
+/**
+ * The result page's timeline for one reference: the heading repeats the
+ * reference beside a status chip, and each scan gives APG's wording, a
+ * country code and a GMT clock, newest first. A notice that the reference
+ * matches nothing is the missing parcel only when it repeats the reference.
+ */
 export function parseApgHistory(html: string, number: string): CarrierResult {
   if (new TextEncoder().encode(html).byteLength > APG_MAX_BYTES) throw new SchemaError(PROVIDER, 'APG returned an oversized tracking page');
   if (BLOCKED.test(html)) throw new ChallengeError(PROVIDER, 'APG returned browser verification');
   const $ = load(html);
-  const root = $('.tracking-elements > .tracking');
-  const title = root.find('.tracking-head > #tracking-title');
-  if (root.length !== 1 || title.length !== 1 || !/APG\s+eCommerce/i.test($('title').text())) {
+  const stack = $('.apg-track-results > .apg-track-stack');
+  const results = stack.children('article.apg-track-result');
+  const notice = stack.children('.apg-track-error');
+  if (stack.length !== 1 || results.length + notice.length !== 1 || !/APG\s+eCommerce/i.test($('title').text())) {
     throw new SchemaError(PROVIDER, 'APG returned no unique tracking result');
   }
-  const heading = clean(title.text());
-  const missing = /^Reference No\. (\d{14})$/i.exec(heading);
-  const body = root.children('.traking-body');
-  if (missing?.[1] === number && !body.length && !root.find('table').length) {
-    const status = root.find('.tracking-status-text');
-    if (status.length === 1 && /^Sorry, order not found$/i.test(clean(status.text()))) throw new NotFoundError(PROVIDER);
-    throw new NoHistoryError(PROVIDER, 'APG returned a reference without a tracking history');
+  if (notice.length) {
+    const said = clean(notice.children('h1').text());
+    const reference = notice.find('.apg-track-ref');
+    if (NOT_FOUND.test(said) && reference.length === 1) {
+      if (clean(reference.text()) !== number) throw new SchemaError(PROVIDER, 'APG answered for another reference');
+      throw new NotFoundError(PROVIDER);
+    }
+    if (FAILED.test(said)) throw new IndeterminateError(PROVIDER, 'APG could not answer for the reference');
+    throw new SchemaError(PROVIDER, 'APG returned an unknown notice');
   }
-  const tracked = /^Order No\. [A-Z0-9-]{1,80} \/ Tracking No\. (\d{14})$/i.exec(heading);
-  if (tracked?.[1] !== number) throw new SchemaError(PROVIDER, 'APG returned a result for another reference');
+  const heading = results.find('.apg-track-status h1');
+  const reference = clean(heading.contents().filter((_, node) => node.nodeType === 3).text());
+  if (heading.length !== 1 || reference !== number) throw new SchemaError(PROVIDER, 'APG returned a result for another reference');
 
-  const table = body.find('div.tracking-table > table');
-  const headers = table.find('thead > tr > th').toArray().map(cell => clean($(cell).text()));
-  const rows = table.find('tbody > tr').toArray();
-  if (body.length !== 1 || table.length !== 1 || table.children('tbody').length !== 1
-    || headers.length !== COLUMNS.length || !COLUMNS.every((column, index) => headers[index] === column) || rows.length > 500) {
-    throw new SchemaError(PROVIDER, 'APG changed its scan table');
-  }
+  const history = results.children('section.apg-track-history');
+  const rows = history.find('.apg-track-tl > .apg-track-tl-item').toArray();
+  if (history.length !== 1 || rows.length > 500) throw new SchemaError(PROVIDER, 'APG changed its scan timeline');
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   let omitted = false;
   for (const row of rows) {
-    const columns = $(row).children('td');
-    if (columns.length !== COLUMNS.length) throw new SchemaError(PROVIDER, 'APG returned an invalid scan row');
-    const date = clean(columns.eq(0).text()), time = clean(columns.eq(1).text());
-    const location = clean(columns.eq(2).text()), description = clean(columns.eq(4).text());
-    const scanTime = timestamp(date, time);
-    // A description outside APG's short wording (a digit, an address, markup, a link or a signer)
+    const body = $(row).children('.apg-track-tl-body');
+    const said = body.children('h3'), place = body.children('p'), clock = body.children('time');
+    if (body.length !== 1 || said.length !== 1 || clock.length !== 1 || place.length > 1) {
+      throw new SchemaError(PROVIDER, 'APG returned an invalid scan row');
+    }
+    const description = clean(said.text()), location = clean(place.text());
+    const stamp = STAMP.exec(clean(clock.text()));
+    if (!stamp) throw new SchemaError(PROVIDER, 'APG returned an unsupported scan clock');
+    const scanTime = timestamp(stamp[1]!, stamp[2]!);
+    // A wording outside APG's short wording (a digit, an address, markup, a link or a signer)
     // costs only its own row, and a place that is not a country code only that place.
     if (!description || description.length > 140 || /[\d@<>]|https?:/i.test(description) || hasPrivateDeliveryDetails(description)) {
       omitted = true;
@@ -85,11 +99,18 @@ export function parseApgHistory(html: string, number: string): CarrierResult {
   }
   if (!events.length && omitted) throw new SchemaError(PROVIDER, 'APG returned no readable scan');
   if (!events.length) throw new NoHistoryError(PROVIDER, 'APG returned a bound result without scans');
+  // The count above the timeline, when it names more scans than the page lists.
+  const counted = /^(\d{1,4}) events?$/i.exec(clean(history.find('.apg-track-count').text()));
+  const shortened = !!counted && Number(counted[1]) > rows.length;
+  // The box beside the status: the delivery's clock once delivered, else what may be an estimate the adapter does not read.
+  const box = results.find('.apg-track-status .apg-track-eta').children().toArray();
+  const boxed = clean(box.map((part) => $(part).text()).join(' '), 200);
   events.sort((a, b) => b.time!.localeCompare(a.time!));
   const latest = events[0]!;
   const stage = apgEcommerceStage(latest.description!);
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_update: latest.time!, last_status_text: latest.description!, expected_delivery: null,
-    events: events.slice(0, 100), ...(events.length > 100 || omitted ? { history_truncated: true } : {}) };
+    ...unreadEstimates({ 'apg-track-eta': /^Delivered on\b/i.test(boxed) ? null : boxed }),
+    events: events.slice(0, 100), ...(events.length > 100 || omitted || shortened ? { history_truncated: true } : {}) };
 }

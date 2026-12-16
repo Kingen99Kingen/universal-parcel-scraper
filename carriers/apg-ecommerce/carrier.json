@@ -39,7 +39,7 @@
     "canaryUrl": "https://apgecommerce.com/track/",
     "shows": ["status", "history", "location"],
     "scraped": ["status", "history", "location"],
-    "discarded": ["merchant reference", "detailed event text"],
+    "discarded": [],
     "unavailable": []
   },
   "links": [
