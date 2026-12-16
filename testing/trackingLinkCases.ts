@@ -24,7 +24,8 @@ export interface TrackingLinkCase {
    * How the page proves it received the number. By default the number must be
    * looked up, displayed or prefilled. `notFound` is the carrier's specific
    * answer to an unknown number when that answer clears the number from the
-   * page; `none` marks a link that carries no number or one the site ignores.
+   * page, or the rows of a public sample on a page that leaves its number out;
+   * `none` marks a link that carries no number or one the site ignores.
    */
   forwarding?: { notFound: RegExp } | 'none';
 }
@@ -6411,9 +6412,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'platinum-courier', number: 'ZZ-LSK-LCS-0',
     route: /^https:\/\/platinumcourier\.co\.zm\/tracking\?code=ZZ-LSK-LCS-0$/,
     marker: /Customer Tracking Portal|Parcel Not Found/, forwarding: { notFound: /Parcel Not Found/i } },
+  // AmeZam's server looks up `tracking_number` and answers an unknown one with a notice, leaving the field empty.
   { carrier: 'amezam', number: 'AMZ0000000',
     route: /^https:\/\/amezam\.com\/tracking\/\?tracking_number=AMZ0000000$/,
-    marker: /AmeZam Tracking Tool|Tracking Tips/ },
+    marker: /AmeZam Tracking Tool|Tracking Tips/, forwarding: { notFound: /Tracking number not found\./ } },
   // Tinikaa answers an unknown reference at its address with HTTP 404 and names it in the notice.
   { carrier: 'tinikaa', number: 'TIN-PD-00000000',
     route: /^https:\/\/tinikaa\.com\/track\/TIN-PD-00000000$/,
@@ -6966,9 +6968,10 @@ const laterCases: TrackingLinkCase[] = [
     route: /^http:\/\/www\.wto-logistics\.com\.cn\/Kuaidi\/TrackQuery\?key=CHNWTO0000000000199$/,
     marker: /运单查询[\s\S]*实时获取物流信息/ },
   // SkyNet France's tracking page draws the waybill's rows from `par_awb` under its tracking panel, whose heading is in capitals.
+  // The panel no longer prints the waybill: its template shows the code that would.
   { carrier: 'skynet-fr', number: 'FR000421525HD',
     route: /^https:\/\/www\.skynetfrance\.fr\/tracking\.php\?par_awb=FR000421525HD&par_ref=&par_ref_dest=$/,
-    marker: /Tracking \/ Suivi de colis[\s\S]*Expedition livrée/i },
+    marker: /Tracking \/ Suivi de colis[\s\S]*Expedition livrée/i, forwarding: { notFound: /Expedition livrée \/ Shipment delivered/ } },
   // The public form's lookup renders the waybill at its address; an unknown one gets the form again with its notice.
   { carrier: 'triton-express', number: 'HER00000001',
     route: /^https:\/\/login\.tritonexpress\.co\.za\/triton\/trackit\?waybillNo=HER00000001&pUser=PUBLIC&pLevel=P$/,
