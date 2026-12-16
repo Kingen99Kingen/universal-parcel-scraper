@@ -144,6 +144,22 @@ describe('Stone3PL', () => {
     expect(stone3plStage('Some Long Synthetic Place Name, Arrived at origin facility')).toBeUndefined();
   });
 
+  it("reads an air line's scans from its data to DHL eCommerce's hand-over in the United States", () => {
+    const stage = (description: string) => statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description });
+    expect(['Parcel Data Received', 'Parcel information received'].map(stage)).toEqual(Array(2).fill({ kind: 'mapped', stage: 'registered' }));
+    expect(stage('Synthetic Town Parcel received at Synthetic Town Sorting Centre.')).toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(['Synthetic Town Parcel processed at Synthetic Town Sorting Centre.', 'Synthetic Town Parcel departure in Synthetic Town Sorting Centre.',
+      'Parcel departure in Transit Facility, Parcel Departure', 'Parcel is leaving Airport, Parcel Leaving Port', 'Custom clearance completed',
+      'Parcel arrives at Airport, Parcel Arrival', 'ABC Depart from the destination distribution center.',
+      'In transit, Cargo is handed over to delivery network.', 'Example Town, ZZ, US PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER',
+      'Example Town, ZZ, US PROCESSED',
+      'Example Town, ZZ, US TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US',
+    ].map(stage)).toEqual(Array(11).fill({ kind: 'mapped', stage: 'in_transit' }));
+    // The customs broker at the destination, in the line's spelling.
+    expect(stage('Customs clearance agent received the shipment in destnation country.')).toEqual({ kind: 'mapped', stage: 'customs' });
+    expect(stone3plStage('Returned, ZZ, US PROCESSED')).toBeUndefined();
+  });
+
   it('works through the public tracker with universal providers disabled', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => json(fixture()));
     const answer = await createTracker({ providers: [], fetcher }).track({ number: NUMBER, carrier: 'stone3pl' });

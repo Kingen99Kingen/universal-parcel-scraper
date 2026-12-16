@@ -15,6 +15,9 @@ export function stone3plUnsigned(wording: string): string {
   return wording.replace(SIGNER, '').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
 }
 
+// A town a scan names, or the map's "…" for it.
+const TOWN = String.raw`(?:…|[a-z][a-z .'-]{0,40})`;
+
 // A sea freight line's scans that carry a count, a date, a bag or a vessel; the map lists each with "…" for it. The
 // waybill made before the warehouse scans the parcel in, with the pieces scanned so far ("[0/1]"), is the order; the
 // loading, sailing and arrival forecasts and the bag and vessel named are the way there.
@@ -27,10 +30,18 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^ship name and voyage: \S.*$/, 'in_transit'],
   // The destination's customs holding the shipment, the border agency named in brackets.
   [/^customs held \[[^\]]*\]$/, 'customs'],
+  // A line partner's sorting centre in China names its town before the wording and in it: "TOWN Parcel received at
+  // TOWN Sorting Centre.", the first scan of the parcel itself, then its processing and departure there.
+  [new RegExp(`^(?:${TOWN} )?parcel received at ${TOWN} sorting centre\\.?$`), 'accepted'],
+  [new RegExp(`^(?:${TOWN} )?parcel (?:processed at|departure in) ${TOWN} sorting centre\\.?$`), 'in_transit'],
+  // The destination's distribution centre, named by its airport's code first.
+  [/^(?:…|[a-z]{3}) depart from the destination distribution center\.?$/, 'in_transit'],
 ];
 
-// The place some scans name before their wording: "PLACE, Arrived at origin facility".
+// The place some scans name before their wording: "PLACE, Arrived at origin facility", or DHL eCommerce's town, state and
+// country in the United States: "TOWN, ST, US PROCESSED".
 const PLACE_HEAD = /^([^,\d]{2,40}), (.+)$/;
+const US_PLACE_HEAD = /^([^,\d]{2,40}), [a-z]{2}, [a-z]{2} (.+)$/i;
 
 /**
  * A wording's stage by the map: the whole wording, else what follows the place it names first. A head
@@ -40,7 +51,7 @@ export function stone3plStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
   const whole = WORDINGS.get(normalized) ?? PATTERNS.find(([pattern]) => pattern.test(normalized))?.[1];
   if (whole) return whole;
-  const [, head, tail] = PLACE_HEAD.exec(wording) ?? [];
+  const [, head, tail] = US_PLACE_HEAD.exec(wording) ?? PLACE_HEAD.exec(wording) ?? [];
   if (!head || !tail || head.trim().split(/\s+/).length > 3 || classifyWording(head).source !== 'none') return undefined;
   return WORDINGS.get(normalizeStatusWording(tail));
 }
