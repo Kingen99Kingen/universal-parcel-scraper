@@ -34,7 +34,8 @@ digits and HM.
   facility took the parcel in, moves above that scan.
 - The line's rows carry a code and English and Chinese wording; SwiftX's carry English alone. The
   stage comes from the English: [statuses.json](statuses.json), then the shared rules. SwiftX's
-  "Shipping Label Created" moves nothing.
+  "Shipping Label Created" moves nothing. USPS's rows, copied on a line USPS delivers, carry English
+  alone too; its acceptance takes the parcel over from the line, so it is in transit.
 - `channel_hawbcode` is the delivering network's number, which becomes `delivery_tracking_number`.
   When it is SwiftX's by its own rule and `last_delivery_name` names no other network, the result
   names SwiftX.

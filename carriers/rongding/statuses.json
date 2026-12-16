@@ -19,6 +19,9 @@
     {"wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "SwiftX leaving its destination hub."},
     {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "SwiftX's last-mile warehouse, before the delivery round."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "SwiftX's delivery round."},
-    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "SwiftX's delivery; the record's `track_status` reads `CC` (派送妥投)."}
+    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "SwiftX's delivery; the record's `track_status` reads `CC` (派送妥投)."},
+    {"wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "USPS taking the parcel over from the line days after the import clearance, copied on a line USPS delivers: the line accepted it in Shenzhen, so USPS's acceptance carries it on."},
+    {"wording": "Arrived at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "USPS's facility scans after its acceptance, copied."},
+    {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "USPS leaving a facility, copied."}
   ]
 }

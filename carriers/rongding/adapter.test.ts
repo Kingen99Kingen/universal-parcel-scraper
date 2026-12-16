@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, RONGDING_API, RONGDING_CALLBACK, RongdingTracker, rongdingLookupUrl } from './adapter.js';
@@ -147,5 +148,12 @@ describe('Rongding Supply Chain tracking lookup', () => {
     expect(statusMap.stage('DDC', 'Destination country customs clearance completed')).toBe('in_transit');
     expect(statusMap.stage('', 'Shipping Label Created')).toBeUndefined();
     expect(statusMap.gaps.map((gap) => gap.wording)).toEqual(['shipping label created']);
+  });
+
+  it("reads USPS's scans copied on a line USPS delivers as transit, its acceptance from the line included", () => {
+    for (const wording of ['Accepted at USPS Facility', 'Arrived at USPS Facility', 'Departed USPS Facility']) {
+      expect(rongdingStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'rongding', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 });
