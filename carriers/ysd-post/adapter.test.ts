@@ -127,6 +127,11 @@ describe('YSD Post tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: 'Out of Delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: 'QGZ', description: 'In clearance processing - Import' })).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
+    // The destination's import clearance, then its warehouse and facility before the last mile.
+    for (const [description, stage] of [['Customs clearance is in progress', 'customs'], ['Clearance processing completed - Import', 'in_transit'],
+      ['Warehouse pickup', 'in_transit'], ['Arrived at facility', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
     // YanWen's record of the last-mile number keeps the stage of the scan before it, whatever number it names.
     const record = 'YWE/ WWW.YANWENEXPRESS.COM , TEL:+1 (000) 000-/ LAST MILE TRACKING NUMBER:YWE000000000';
     expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: record }))
