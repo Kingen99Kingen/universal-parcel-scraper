@@ -7,7 +7,8 @@ describe('ECMS Express live tracking', () => {
     try {
       const result = await tracker.fetch(process.env.ECMS_EXPRESS_TRACKING_NUMBER!);
       expect(result.events!.length).toBeGreaterThan(0);
-      expect(result.events!.every(event => event.local_time && event.description)).toBe(true);
+      // A partner feed's offset zero gives the instant alone; other scans keep their wall clock.
+      expect(result.events!.every(event => (event.local_time || event.time) && event.description)).toBe(true);
     } finally { await tracker.close(); }
   });
   it.skipIf(!process.env.ECMS_EXPRESS_UNKNOWN_NUMBER)('recognizes an explicit empty lookup after verification', async () => {

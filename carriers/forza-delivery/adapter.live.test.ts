@@ -12,8 +12,8 @@ describe('Forza Delivery live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'forza-delivery', source: 'forza-delivery' });
     expect(answer.attempts[0]).toMatchObject({ source: 'forza-delivery', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan keeps its wall clock to the second, without an offset, and its stage id.
-    expect(answer.result.events.every((event) => event.description && !event.time && event.provider_code
+    // Every scan keeps its wall clock to the second and its stage id; an instant only comes with how its zone was chosen.
+    expect(answer.result.events.every((event) => event.description && (!event.time || event.time_zone_basis) && event.provider_code
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
   }, 75_000);
 

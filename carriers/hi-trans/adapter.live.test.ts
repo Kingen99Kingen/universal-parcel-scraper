@@ -18,8 +18,8 @@ describe('Hi-Trans Express live retrieval', () => {
   }, 90_000);
 
   it.skipIf(!process.env.HI_TRANS_UNKNOWN_NUMBER || !process.env.FLARESOLVERR_URL)('reads an unknown number as not found', async () => {
-    const answer = await tracker().track({ number: process.env.HI_TRANS_UNKNOWN_NUMBER!, carrier: 'hi-trans' });
-    expect(answer.attempts[0]).toMatchObject({ source: 'hi-trans', kind: 'not_found' });
+    await expect(tracker().track({ number: process.env.HI_TRANS_UNKNOWN_NUMBER!, carrier: 'hi-trans' }))
+      .rejects.toMatchObject({ attempts: [{ source: 'hi-trans', kind: 'not_found' }] });
   }, 90_000);
 
   it.skipIf(!process.env.HI_TRANS_TRACKING_NUMBER)('meets Cloudflare’s check or the page without the browser service', async () => {

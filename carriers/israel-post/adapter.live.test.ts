@@ -12,8 +12,8 @@ describe('Israel Post live guest tracking', () => {
       expect(answer.result.events.every(e => e.description && /^\d{4}-\d{2}-\d{2}$/.test(String(e.local_time)))).toBe(true);
     }, 45_000);
   }
-  it.skipIf(!process.env.ISRAEL_POST_UNKNOWN_NUMBER)('does not confirm an echoed empty item', async () => {
+  it.skipIf(!process.env.ISRAEL_POST_UNKNOWN_NUMBER)('reads an echoed empty item as unknown', async () => {
     const direct = adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-    await expect(direct.recognize!(process.env.ISRAEL_POST_UNKNOWN_NUMBER!)).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(direct.recognize!(process.env.ISRAEL_POST_UNKNOWN_NUMBER!)).resolves.toMatchObject({ known: false });
   }, 30_000);
 });
