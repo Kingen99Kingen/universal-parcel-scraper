@@ -19,7 +19,7 @@ import { chinaPostAirline, chinaPostDestinationScan } from '../china-post/status
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, yunExpressOriginLeg } from './clock.js';
-import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressNotice, keepBrokerAfterClearance, readDhlRoundLoading, withoutMarkup, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
+import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, keepBrokerAfterClearance, readDhlRoundLoading, withoutMarkup, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const API = 'https://services.yuntrack.com/Track/Query';
 const MAX_BYTES = 1_000_000;
@@ -74,6 +74,22 @@ const GOFO_FACILITY = /^arrived at gofo\b/;
  * the office's clock.
  */
 const LA_POSTE_UTC = new Set(['arrived at destination', 'handled by local carrier', 'transport to delivery centre']);
+
+/**
+ * YunExpress's notice that DHL has the parcel's data names the destination country while the
+ * parcel is still in China: that country is no place the parcel has been, but its clock is the
+ * notice's: the latest-scan record states the country's offset for it. A country of several
+ * clocks keeps the place, which the facade reads.
+ */
+function destinationPreAdvice(description: string, location: string, country: string) {
+  const zone = isYunExpressDhlPreAdvice(description) && location === country && !hasSeveralClocks(country) ? mainZone(country) : null;
+  if (!zone) return undefined;
+  return (clock: { time?: string; local_time?: string }): CarrierEvent => {
+    if (clock.time || !clock.local_time) return { ...clock, location: '' };
+    const time = firstOccurrence(DateTime.fromISO(clock.local_time, { zone })).toISO({ suppressMilliseconds: true })!;
+    return { ...clock, time, time_zone: zone, time_zone_basis: 'destination', location: '' };
+  };
+}
 
 /**
  * Dates the rows without a place that China's leg holds, up to the flight
@@ -342,7 +358,9 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       if (seen.has(key)) continue;
       seen.add(key);
       const classified = yunExpressStatus(description, exactLast ? last.TrackingStatus : undefined);
-      const event: CarrierEvent = { ...clock, description, location, ...(classified ? { stage: classified.stage } : {}) };
+      const preAdvice = destinationPreAdvice(description, location, country);
+      const event: CarrierEvent = { ...(preAdvice ? preAdvice(clock) : { ...clock, location }), description,
+        ...(classified ? { stage: classified.stage } : {}) };
       // A relayed notice leaves the status to the scan before it.
       if (!decider && (classified || !isYunExpressNotice(description))) {
         current = classified;

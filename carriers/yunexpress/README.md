@@ -93,7 +93,9 @@ reply is inconclusive when its latest summary does not match the first scan.
 A shorter projection than the returned raw history is incomplete. An older row
 with a place but no wording is skipped. Each row joins wording and place with
 `----`; a dash given as the place is no place, and neither is the depot DPD's data
-records ("Sender goods issue") name while the parcel is still in China. A partner's place can give its
+records ("Sender goods issue") name while the parcel is still in China, nor the destination
+country DHL's pre-advice ("Shipment in transit to DHL") names before the flight out. The
+pre-advice keeps that country's clock, the offset its latest-scan record states. A partner's place can give its
 town twice ("MADRID, MADRID, ES"), which is read once, and the row takes over
 the one an app stored with the repeat.
 

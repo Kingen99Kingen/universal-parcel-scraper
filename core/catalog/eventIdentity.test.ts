@@ -1119,6 +1119,16 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...incoming, location: 'EXAMPLE, ES' }, { ...stored, location: 'EXAMPLE, EXAMPLE, ES' })).toBe(true);
   });
 
+  it("lets YunExpress's DHL pre-advice without a place take over the row stored with the destination country as its place", () => {
+    const policy = sameInstantIdentityPolicy('yunexpress', { supportsScanMatching: true });
+    const incoming = { stage: 'in_transit', description: 'Shipment in transit to DHL', location: '', providerCode: '' };
+    expect(policy?.matches?.(incoming, { ...incoming, location: 'DE' })).toBe(true);
+    for (const different of [
+      { ...incoming, location: 'Sample Town, DE' },
+      { ...incoming, description: 'Shipment is in transit to carrier', location: 'DE' },
+    ]) expect(policy?.matches?.(incoming, different)).toBe(false);
+  });
+
   it('lets a China Post arrival or departure YunExpress relays take over the row stored with its office in the wording', () => {
     const policy = sameInstantIdentityPolicy('yunexpress', { supportsScanMatching: true });
     const stored = { stage: 'in_transit', description: '邮件离开【示例市国际互换局】，正在发往下一站', location: '示例省示例市', providerCode: '' };

@@ -473,6 +473,29 @@ describe('YunExpress captured response projection', () => {
     expect(parse(placing({ 5: '', 6: '', 13: '' }), NUMBER).events?.filter((event) => event.time)).toHaveLength(1);
   });
 
+  it("names no place for DHL's pre-advice, which gives the destination country while the parcel is in China, and keeps that country's clock", () => {
+    const china = Object.fromEntries([7, 9, 10, 11, 12].map((at) => [at, 'Mainland China, CN']));
+    const payload = placing({ ...china, 8: 'DE' });
+    const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
+    rows[8]!.ProcessContent = 'Shipment in transit to DHL----DE';
+    payload.ResultList[0].TrackInfo.DestinationCountryCode = 'DE';
+    const result = parse(payload, NUMBER);
+    expect(result.events?.[8]).toEqual({ description: 'Shipment in transit to DHL', location: '', stage: 'in_transit',
+      time: '2026-03-12T13:39:00+01:00', local_time: '2026-03-12T13:39:00', time_zone: 'Europe/Berlin', time_zone_basis: 'destination' });
+    expect(result.events?.[9]).toMatchObject({ location: 'Mainland China, CN' });
+    // The latest scan keeps the offset its record states.
+    rows[0]!.ProcessContent = 'Shipment in transit to DHL----DE';
+    Object.assign(payload.ResultList[0].TrackInfo.LastTrackEvent, { ProcessContent: 'Shipment in transit to DHL', ProcessLocation: 'DE', GmtProcessTimezone: 'GMT+01:00' });
+    expect(parse(payload, NUMBER).events?.[0]).toMatchObject({ location: '', time: '2026-03-20T13:39:00+01:00' });
+    // A country that is not the destination, or a destination of several clocks, keeps the place for the facade.
+    for (const country of ['FR', 'US']) {
+      payload.ResultList[0].TrackInfo.DestinationCountryCode = country;
+      rows[8]!.ProcessContent = `Shipment in transit to DHL----${country === 'FR' ? 'DE' : 'US'}`;
+      expect(parse(payload, NUMBER).events?.[8], country).toMatchObject({ location: country === 'FR' ? 'DE' : 'US' });
+      expect(parse(payload, NUMBER).events?.[8]!.time, country).toBeUndefined();
+    }
+  });
+
   it("dates the flight's arrival and import customs without a place on the clock of the airport the flight lands at", () => {
     const payload = placing({ 0: '', 1: '', 4: 'US', 5: '' });
     const info = payload.ResultList[0].TrackInfo;

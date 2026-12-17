@@ -567,6 +567,17 @@ export function isYunExpressDataRecord(description: string): boolean {
   return DATA_RECORDS.has(normalizeStatusWording(description));
 }
 
+const DHL_PRE_ADVICE = normalizeStatusWording('Shipment in transit to DHL');
+
+/**
+ * Whether the wording is YunExpress's notice that DHL has the parcel's data. It comes before the
+ * export clearance and the flight out, while the parcel is still in China, and names the
+ * destination country as its place, on that country's clock.
+ */
+export function isYunExpressDhlPreAdvice(description: string): boolean {
+  return normalizeStatusWording(description) === DHL_PRE_ADVICE;
+}
+
 /** Whether the wording is a relayed notice the map gives no stage on purpose. */
 export function isYunExpressNotice(description: string): boolean {
   return NOTICES.has(normalizeStatusWording(description));
