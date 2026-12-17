@@ -80,7 +80,9 @@ partner's pickup-shop record relayed in place of a wording (the shop's fields,
 then `_store_type;pudo_id;pudo_name;…`) is no scan: its shop name and town are
 the pickup point. NZ Post's internal record, relayed with its event code first
 ("Cbin internal code only"), is no scan either and is left out, so it never
-stands as the last status.
+stands as the last status. Its parcel held at the depot until the recipient
+contacts the branch ("Hldfr8 …"), which 4PX files under its in-transit code
+(`FPX_M_IT`), reads as a problem, as the delivering partner's own copy does.
 A US partner's postcode that 4PX writes twice at the end of a place
 (`…,CA,90058 90058`) is kept once.
 

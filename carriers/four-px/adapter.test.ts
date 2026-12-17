@@ -7,7 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { readNewestStage } from '../../core/result/unstaged.js';
 import { adapter, FourPxTracker, parse } from './adapter.js';
-import { statusMap } from './status.js';
+import { fourPxStatus, statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
@@ -207,6 +207,15 @@ describe('4PX result projection', () => {
     const result = parse(payload, NUMBER);
     expect(result.last_status_text).toBe('Redel item has been sent for redelivery');
     expect(result.events!.some((event) => /internal code only/i.test(event.description ?? ''))).toBe(false);
+  });
+
+  it("reads NZ Post's parcel held at its depot until the recipient calls as a problem, though 4PX files it as in transit", () => {
+    const payload = fixture();
+    const tracks = payload.data[0].tracks;
+    payload.data[0].tracks = [{ ...tracks[0], tkCode: 'FPX_M_IT', tkDesc: 'Hldfr8 item has been held in the depot. please contact your local branch',
+      tkLocation: 'EXAMPLE BRANCH (AKL)' }, ...tracks.slice(1)];
+    expect(parse(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(fourPxStatus('FPX_M_IT', 'Your parcel is in transit to delivery depot')).toMatchObject({ stage: 'in_transit' });
   });
 
   it("names a US partner's postcode once where 4PX writes it twice", () => {
