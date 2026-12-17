@@ -105,6 +105,9 @@ describe('TForce Logistics final mile tracker', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'tforce-logistics', providerCode: null, description: 'Status' }))
       .toMatchObject({ kind: 'intentional_gap' });
+    // A delivery put off after the round: a delay on the way, not an attempt.
+    expect(statusMapAnswer({ carrier: 'tforce-logistics', providerCode: null, description: 'Delivery Delayed' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });
 

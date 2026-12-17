@@ -19,6 +19,7 @@
     {"wording": "Shortage", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The package was expected but missing from the load."},
     {"wording": "Exception", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "A generic exception row; the reason, such as short cartons, is printed in its location column."},
     {"wording": "Expected By", "language": "en", "confirmedBy": "portal", "note": "Delivery estimate shown at the top of the history, not an event."},
-    {"wording": "Estimated Delivery Date", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Delivery estimate shown at the top of the history, a month and day without a time; not an event."}
+    {"wording": "Estimated Delivery Date", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Delivery estimate shown at the top of the history, a month and day without a time; not an event."},
+    {"wording": "Delivery Delayed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The delivery put off that evening, after a round that did not deliver: the package waits for a later round, a delay rather than an attempt or an exception, as UPS's map reads its delays."}
   ]
 }
