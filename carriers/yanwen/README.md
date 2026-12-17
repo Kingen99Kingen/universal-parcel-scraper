@@ -46,7 +46,8 @@ Colis Privé's scans in French read as Colis Privé's map reads them, its
 take-over after the handover as transit, so the way to a relay point after a
 missed delivery is not yet a parcel waiting there, whatever the category says.
 So is GAASH's way to the pickup point in Israel, which the category files as
-out for delivery.
+out for delivery. Its arrival there, relayed with the point's address and
+opening hours, is ready to collect, as GAASH's map reads it.
 A partner's wording that came with its accents misread ("reÃ§u") is read back.
 USPS's "Shipping Label Created, USPS Awaiting Item", relayed while Yanwen still
 has the parcel in China, is a notice: it keeps the stage of the scan before it

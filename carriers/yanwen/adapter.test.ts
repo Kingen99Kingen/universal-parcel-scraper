@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, parse, YanwenTracker, yanwenTrackingUrl } from './adapter.js';
 import { sameInstantIdentityPolicy } from './app.js';
 import { InvalidInputError } from '../../core/errors/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { statusMap, yanwenCategory, yanwenStatus } from './status.js';
@@ -766,8 +767,20 @@ describe('Yanwen result projection', () => {
 
   it("reads a Czech last mile's dispatch between its depots and its arrival at the delivering depot as transit", () => {
     for (const wording of ['Packet has been prepared to be dispatched from depo - Example, Street 1 to depo, Example - Town, Street 2/3.',
-      'Your parcel has arrived at the depot Example, Street 4. We’re now preparing it for delivery.']) {
+      'Your parcel has arrived at the depot Example, Street 4. We’re now preparing it for delivery.',
+      'Packet has been prepared to be dispatched from depo, Example - Town, Street 5/6 to Z-BOX Example Town 7, Street, Example 8/9.']) {
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('in_transit');
+    }
+  });
+
+  it("reads GAASH's arrival at a pickup point, relayed with the point's address and hours, as ready to collect", () => {
+    const wording = 'Arrived at pickup location->Name:Sample Shop,CityName:Sample Town,StreetName:Sample Street 1,HouseNumber:,'
+      + 'ZipCode:0000000,OpeningHours:Mon,Tue: 09:00-13:00, 16:00-19:00';
+    expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description: wording })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    expect(yanwenStatus(wording)).toEqual({ status: 'out_for_delivery', stage: 'ready_for_pickup' });
+    // The local courier's receipt without a stop and its delivery station before the round are on the way.
+    for (const description of ['Received', 'Arriving at the delivery station']) {
+      expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
   });
 

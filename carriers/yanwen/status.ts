@@ -367,6 +367,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Vehicle Arrives at the cargo terminal', { status: 'in_transit', stage: 'in_transit' }],
   ['Inbound', { status: 'in_transit', stage: 'in_transit' }],
   ['Local Courier Pickup', { status: 'in_transit', stage: 'in_transit' }],
+  // That local courier's receipt of the parcel, worded without a stop, then its arrival at the delivery station an hour
+  // before the round: on the way.
+  ['Received', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arriving at the delivery station', { status: 'in_transit', stage: 'in_transit' }],
   // A forwarder's line in Chinese after Yanwen's batch delivery to it: the export declaration and the hand-over before
   // the trunk flight, the flight under LH20 and LH30, the import clearance under way and done, and the destination's
   // central warehouse. The destination can come first in 【】 ("【…】清关完成").
@@ -457,13 +461,21 @@ const forwarderRelayedStage = (normalized: string): Stage | undefined =>
   (FORWARDER_RELAYED.some((pattern) => pattern.test(normalized)) ? 'in_transit' : undefined);
 
 // A Czech last mile's scans after Yanwen's batch handover, each naming its depot and the depot's street: its dispatch
-// from one depot to the next and its arrival at the depot that prepares the delivery.
+// from one depot to the next or to one of its Z-BOX lockers, named with its street too, and its arrival at the depot that
+// prepares the delivery.
 const CZECH_DEPOT_RELAYED: readonly RegExp[] = [
   /^packet has been prepared to be dispatched from depo - [^.]{1,80} to depo, [^.]{1,80}\.?$/u,
+  /^packet has been prepared to be dispatched from depo, .{1,100} to z-box .{1,100}$/u,
   /^your parcel has arrived at the depot [^.]{1,80}\. we[’']re now preparing it for delivery\.?$/u,
 ];
 const czechDepotRelayedStage = (normalized: string): Stage | undefined =>
   (CZECH_DEPOT_RELAYED.some((pattern) => pattern.test(normalized)) ? 'in_transit' : undefined);
+
+// GAASH's arrival at the pickup point in Israel, relayed with the point's name, address and opening hours after an
+// arrow: "Arrived at pickup location->Name:…,CityName:…,StreetName:…,HouseNumber:…,ZipCode:…,OpeningHours:…". GAASH's own
+// map reads the arrival, its code 15, as ready to collect.
+const PICKUP_POINT = /^arrived at pickup location->name:.{1,120},cityname:.{0,80},streetname:.{0,120},housenumber:.{0,30},zipcode:.{0,30},openinghours:.{0,240}$/u;
+const pickupPointRelayedStage = (normalized: string): Stage | undefined => (PICKUP_POINT.test(normalized) ? 'ready_for_pickup' : undefined);
 
 // Colis Privé's scans in French on its lines into France, Belgium and Luxembourg, after Yanwen's batch handover: read as
 // Colis Privé's own map reads them, its take-over of the parcel as that handover, in transit. Its driver's receipt
@@ -480,7 +492,7 @@ const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
 // Australia's, then YWE's, then iMile's in Germany, which open with iMile's centre in 【】 as iMile writes them.
 const relayedStage = (normalized: string): Stage | undefined => chinaPostRelayedStage(normalized) ?? jAndTAuRelayedStage(normalized)
   ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized)
-  ?? forwarderRelayedStage(normalized) ?? czechDepotRelayedStage(normalized);
+  ?? forwarderRelayedStage(normalized) ?? czechDepotRelayedStage(normalized) ?? pickupPointRelayedStage(normalized);
 
 function relayedStatus(description: string): ClassifiedStatus | undefined {
   const stage = relayedStage(normalizeStatusWording(description));
