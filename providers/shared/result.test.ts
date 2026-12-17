@@ -278,6 +278,33 @@ describe('shared provider result', () => {
     for (const wording of ['↓配達予定', '→配達完了']) expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording }), wording).toEqual({ kind: 'unknown' });
   });
 
+  it("reads an air freight forwarder's milestones, GDEX's stations, a translated distribution, Portuguese steps and a signed-for parcel relayed by a provider", () => {
+    for (const [wording, stage] of [
+      ['Actual Pickup Time', 'accepted'], ['Received at Origin', 'accepted'], ['Received at airline', 'in_transit'],
+      ['Handover Freight to Forwarder', 'in_transit'], ['Freight Recovered at', 'in_transit'], ['Freight Recovered at Testport', 'in_transit'], ['Freight Recovered', 'in_transit'],
+      ['Inbound to ABC station', 'in_transit'], ['Outbound from XYZ station', 'in_transit'],
+      ['Broadcast in distribution (AT-1234 Testland)', 'in_transit'], ['Broadcast in distribution (DE-12345 Testland)', 'in_transit'],
+      ['Recebimento de cargas no armazém Courier', 'in_transit'], ['O pacote unitizada está finalizada', 'in_transit'],
+      ['Pacote liberado aguadando a coleta de Last Mile', 'in_transit'], ['Pacote liberado aguardando a coleta de last mile', 'in_transit'],
+      ['Coletado por Last Mile', 'in_transit'], ['O pacote foi assinado', 'delivered'], ['Package has been signed for', 'delivered'],
+    ] as const) {
+      expect(classifyEvent(wording).stage, wording).toBe(stage);
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
+    // Notices beside those steps keep the stage the parcel had: paperwork, a forecast without its date, a broker's or
+    // a support ticket's notice, and a feed's note that it resumed the parcel's events.
+    for (const wording of ['All Export Documents Received', 'Estimated Pick Up Date', 'Broker Notified', 'Ticket created',
+      'Turning event back on; connect issue (too many 123 events) has been resolved']) {
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording }), wording)
+        .toEqual({ kind: 'intentional_gap', note: expect.any(String) });
+    }
+    // A station named in full, a receipt that names neither the origin nor the airline, and a buying agent's warehouse
+    // signing for the goods are not these steps.
+    expect(classifyEvent('Inbound to Main station').stage).not.toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'Received at' })).toEqual({ kind: 'unknown' });
+    expect(classifyEvent('Package signed by warehouse').stage).toBe('accepted');
+  });
+
   it("reads DHL's \"Available for pickup shortly\" relayed by a provider as on its way to the outlet, as DHL does", () => {
     expect(classifyEvent('Available for pickup shortly').stage).toBe('in_transit');
     expect(classifyEvent('Will be available for collection tomorrow').stage).toBe('in_transit');

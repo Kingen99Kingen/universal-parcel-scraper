@@ -701,6 +701,27 @@ function providerWordingStage(description: string): Stage | undefined {
   // GLS Italy's receiving depot booking the delivery for the next business day, as its own map reads it: the parcel
   // waits there.
   if (/^delivery scheduled for first next business day[.!]?$/i.test(value)) return 'in_transit';
+  // An air freight forwarder's milestones, as Ship24 relays them naming no carrier: the shipper's freight collected and
+  // received at the origin; then the airline's receipt, its hand-over of the freight to the forwarder after the landing,
+  // and the forwarder recovering it, with or without "at" and the place, as Team Worldwide's map reads its "FREIGHT
+  // RECOVERED": each a leg on the way.
+  if (/^actual pick ?up time[.!]?$|^received at origin[.!]?$/i.test(value)) return 'accepted';
+  if (/^received at airline[.!]?$|^handover freight to forwarder[.!]?$|^freight recovered(?: at(?: [^.]{1,60})?)?[.!]?$/i.test(value)) return 'in_transit';
+  // GDEX's station scans, the station named by its three-letter code, as its own map reads them when the providers
+  // relay them without the carrier.
+  if (/^(?:inbound to|outbound from) [a-z]{3} station[.!]?$/i.test(value)) return 'in_transit';
+  // "Sendung in Verteilung" machine-translated as "Broadcast in distribution", with the Austrian or German postcode and
+  // region of the centre in brackets: the parcel sorted there on its way, as Posta bez hranic reads that wording.
+  if (/^broadcast in distribution \([a-z]{2}-\d{4,5} [^()]{1,40}\)$/i.test(value)) return 'in_transit';
+  // Anjun's steps in Portuguese, as its own map reads them when the providers relay them without the carrier: the
+  // courier terminal abroad receiving the cargo, the parcel's unit closed, the parcel released to wait for the last mile
+  // (Anjun's "aguadando", or spelt right) and collected by it, then signed for.
+  if (/^recebimento de cargas no armazem courier[.!]?$|^o pacote unitizad[ao] esta finalizad[ao][.!]?$|^pacote liberado (?:aguardando|aguadando) a coleta d[eo] last mile[.!]?$|^coletado por last mile[.!]?$/i.test(value)) return 'in_transit';
+  if (/^o pacote foi assinado[.!]?$/i.test(value)) return 'delivered';
+  // A parcel signed for, after the self-pickup shelf or a round, as the providers relay a Chinese line's "已签收" in
+  // English and as JD's "Your package has been signed for" reads: the recipient has it. A buying agent's warehouse
+  // signing for the goods names itself ("signed by warehouse").
+  if (/^package has been signed for[.!]?$/i.test(value)) return 'delivered';
   // MRW's delivery address lacking details, as its own map reads it: the wording names no attempt.
   if (/^direccion entrega incompleta[.!]?$/i.test(value)) return 'exception';
   // A return on its way back to the sender, as other unfinished returns.

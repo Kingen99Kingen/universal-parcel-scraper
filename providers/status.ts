@@ -35,6 +35,10 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   // An ocean line's schedule and paperwork, as Ship24 relays them beside the vessel's departure and arrival.
   ['customer documentation cut-off', "An ocean line's deadline for the shipper's documents, dated when it is due: no scan, and the providers leave it out."],
   ['all import documents received', "An ocean line's record that the import paperwork arrived, while the cargo was at sea: it moves nothing, so it keeps the stage the parcel already had."],
+  // An air freight forwarder's paperwork and forecasts, as Ship24 relays them beside its pickup and the flight.
+  ['all export documents received', "An air freight forwarder's record that the export paperwork arrived, before the freight was collected: it moves nothing, so it keeps the stage the parcel already had."],
+  ['estimated pick up date', "An air freight forwarder's forecast of the collection, relayed without its date before the collection itself: it moves nothing, so it keeps the stage the parcel already had."],
+  ['broker notified', "An air freight forwarder's notice to the customs broker, in the minute after the customs entry: not a scan, so it keeps the stage the parcel already had."],
   // Detail lines that sit beside different scans, headings, and a code relayed without its wording.
   ['filiale / agentur', 'A German detail line that sits beside different scans: no step of its own.'],
   ['packstation', 'A detail line naming a Packstation, before the parcel was collected: no step of its own.'],
@@ -116,6 +120,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['line_order_confirm_success', "A Chinese consolidator's code for the line's order confirmed, in the minute of its centre's dispatch: paperwork, not a scan."],
   ['parcel manifested to carrier', "A forwarder's manifest of the parcel to the next carrier, after its own transit scans: data sent, not a scan."],
   ['consignee notified', "An air cargo line's notice to the consignee, in the minute of its arrival at the terminal: not a scan."],
+  ['ticket created', 'A support ticket opened about the parcel, relayed between its scans: not a scan, so it keeps the stage the parcel already had.'],
   ['reprint label', 'A label printed again, minutes after the origin hub took the parcel in: paperwork, not a scan.'],
   ['delivery instructions are provided by the recipient', "The delivering carrier's record that the recipient gave delivery instructions, without its full stop: not a scan."],
   ['change to new delivery date', 'A new delivery date recorded between transit scans: a notice, not a scan.'],
@@ -245,6 +250,10 @@ export const statusMap: CarrierStatusMap = {
     }
     // A code relayed in place of a scan's wording, such as 110 or 4500.
     if (/^\d{1,6}$/.test(wording)) return "A bare code relayed in place of a scan's wording: it names no step.";
+    // A tracking feed's system note that it resumed the parcel's events after too many came in, with their count.
+    if (/^turning event back on; connect issue \(too many \d{1,5} events\) has been resolved\.?$/.test(wording)) {
+      return "A tracking feed's system note that it resumed the parcel's events after an overload: not a scan, so it keeps the stage the parcel already had.";
+    }
     if (LOCAL_POST_NUMBER.test(wording)) {
       return "ParcelsApp's note of the local post's number for the parcel: not a scan, so it keeps the stage the parcel already had.";
     }
