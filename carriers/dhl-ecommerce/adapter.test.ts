@@ -572,6 +572,19 @@ describe('DHL eCommerce Webtrack', () => {
         ['CANADA', expect.any(String)],
         ['UNITED STATES', '2026-07-08T10:20:00'],
       ]);
+    // A copy without a place on the local clock, beside the town's on a zone's clock without its seconds, is one scan too.
+    const gbPayload = webtrack();
+    gbPayload.packages[0]!.events = [
+      { ...scan('542', 'ARRIVED AT DELIVERY TERMINAL', '11:49:50', ''), date: '2026-12-08' },
+      { ...scan('542', 'ARRIVED AT DELIVERY TERMINAL', '11:49:00', 'Sampleton Presort, GB'), date: '2026-12-08', timeZone: 'GMT' },
+      { ...scan('575', 'ARRIVED AT LOCAL DISTRIBUTION CENTER', '11:48:50', ''), date: '2026-12-08' },
+      { ...scan('575', 'ARRIVED AT LOCAL DISTRIBUTION CENTER', '11:48:00', 'Sampleton Presort, GB'), date: '2026-12-08', timeZone: 'GMT' },
+    ];
+    expect(parseDHLEcommerceWebtrackResponse(gbPayload, NUMBER).events?.map((event) => [event.description, event.location, event.time ?? event.local_time]))
+      .toEqual([
+        ['ARRIVED AT DELIVERY TERMINAL', 'Sampleton Presort, GB', '2026-12-08T11:49:00.000Z'],
+        ['ARRIVED AT LOCAL DISTRIBUTION CENTER', 'Sampleton Presort, GB', '2026-12-08T11:48:00.000Z'],
+      ]);
     // A code it does not list is read with its link; without one, no partner is named.
     Object.assign(payload.packages[0]!, { dspName: 'NEW_PARTNER', dspUrl: 'https://daipost.com/track?tracknbr=00399999999999999999999' });
     expect(parseDHLEcommerceWebtrackResponse(payload, NUMBER)).toMatchObject({ delivery_carrier: 'dai-post' });

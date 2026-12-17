@@ -375,11 +375,11 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
     const stage = stageFor({ description });
     const scan: CarrierEvent = { ...clock, description: stage === 'delivered' ? 'Delivered' : description, location, stage };
     // Webtrack can list one scan twice, under one id with two spellings of its place
-    // ("Town, AU" and "Town, City, AU"), or with the country alone on its local clock
-    // ("UNITED STATES" at LT) beside the town on a zone's ("Town, ST, US" at ET). The row
-    // with an instant, then the fuller place, is kept.
+    // ("Town, AU" and "Town, City, AU"), or with the country alone or no place on its local
+    // clock ("UNITED STATES" at LT) beside the town on a zone's ("Town, ST, US" at ET), where
+    // the zone's copy can drop the seconds. The row with an instant, then the fuller place, is kept.
     const id = clean(event.primaryEventId, 80);
-    const key = [id, clean(event.date, 32), clean(event.time, 32), description].join('|');
+    const key = [id, clean(event.date, 32), clean(event.time, 32).slice(0, 5), description].join('|');
     const twin = id ? keys.indexOf(key) : -1;
     if (twin >= 0 && samePlace(events[twin]!.location ?? '', location)) {
       const kept = events[twin]!;
