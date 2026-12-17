@@ -124,6 +124,10 @@ No account, cookie, fingerprint or issued token is used.
 - `kpost-tracking` copies Korea Post's rows without offsets. An item posted in Korea keeps Korea's clock until
   it leaves, as [Korea Post](../../carriers/korea-post/README.md)'s adapter dates it, whatever the place: an
   office written as a code (`KG.` and the office) would otherwise read as Kyrgyzstan's.
+- `epostglobal-tracking` copies ePost Global's rows without offsets, its partners' rows after its handover
+  among them. Those are read as [ePost Global](../../carriers/epost-global/README.md)'s adapter reads them: a
+  wall clock, or GLS's or Royal Mail's clock. Read on ePost Global's Californian clock, DPD's depot scans
+  came hours after the lookup that returned them.
 - `dpd-uk-tracking` names the network that recorded a scan as its location. A DPD network
   abroad named with its country ("Dpd (schweiz) Ag") gives its wall clock without an offset,
   which is read on that country's clock, as [DPD UK](../../carriers/dpd-uk/README.md)'s adapter

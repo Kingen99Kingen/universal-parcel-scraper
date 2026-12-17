@@ -31,6 +31,7 @@ import { seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
 import { dpdNetworkZone } from '../../carriers/dpd-uk/clock.js';
 import { ELTA_RELAY_ZONE, eltaRelayedRow } from '../../carriers/elta/clock.js';
+import { epostGlobalCopyZone, epostGlobalOwnRow } from '../../carriers/epost-global/status.js';
 import { gofoScanZone } from '../../carriers/gofo/clock.js';
 import { huahanRelayZones } from '../../carriers/huahan/clock.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
@@ -322,6 +323,19 @@ function historyZones(events: readonly unknown[], journey: Journey): Map<unknown
     if (scans.length) read(scans.map((scan) => scan.status), journey).forEach((zone, index) => zone && zones.set(scans[index], zone));
   }
   return zones;
+}
+
+/** ePost Global's feed, whose partners' rows its own tracker keeps on their wall clocks. */
+const EPOST_GLOBAL_FEED = 'epostglobal-tracking';
+
+/** The feed a scan came from (`courier.crawler_code`). */
+function feedCode(scan: Record<string, unknown>): string | null {
+  return isRecord(scan.courier) && typeof scan.courier.crawler_code === 'string' ? scan.courier.crawler_code : null;
+}
+
+/** The wordings of one feed's scans, newest first. */
+function feedStatuses(events: readonly unknown[], code: string): string[] {
+  return events.flatMap((scan) => isRecord(scan) && feedCode(scan) === code && typeof scan.status === 'string' ? [scan.status] : []);
 }
 
 function feedOf(scan: Record<string, unknown>): Feed | null {
@@ -744,6 +758,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
   const numbers = parcelNumbers(data, number);
   const named = data.events.some((raw) => isRecord(raw) && namedNumbers(raw).some((value) => numbers.has(value)));
   const histories = historyZones(data.events, journey);
+  const epostFeed = feedStatuses(data.events, EPOST_GLOBAL_FEED);
   const recorders = recorderZones(data.events);
   const readings: Reading[] = [];
   for (const raw of data.events) {
@@ -779,7 +794,12 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const unnamed = feed || (forwarding && isRecord(raw.courier) && raw.courier.crawler_code === 'mainfreight-tracking');
     // Correos's copy of an origin post's scan takes that post's clock, or keeps its wall clock.
     const sent = wall ? correosOriginCopy(raw, journey) : undefined;
-    const placed = !wall ? null : carrierZone(relayed ?? eltaRelayZone(raw)) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw))
+    // A partner's row ePost Global relays after its handover, as ePost Global's own tracker reads it: a wall clock, or
+    // the zone of a partner it names one for. Read on ePost Global's Californian clock, DPD's depot scans came hours
+    // after the check that returned them.
+    const epost = wall && epostFeed.length && feedCode(raw) === EPOST_GLOBAL_FEED && typeof raw.status === 'string'
+      && !epostGlobalOwnRow(raw.status) ? epostGlobalCopyZone(raw.status, epostFeed) : undefined;
+    const placed = !wall || epost === null ? null : epost !== undefined ? carrierZone(epost) : carrierZone(relayed ?? eltaRelayZone(raw)) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw))
       ?? carrierZone(recorders.get(raw))
       ?? (sent !== undefined ? carrierZone(sent) : placedZone(journey, raw, wall, feed)
         ?? (unnamed ? null : carrierZone(scanCourierZone(journey, raw, wall) ?? namedZone(journey, wall, raw))));
