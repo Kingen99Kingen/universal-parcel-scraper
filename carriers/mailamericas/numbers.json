@@ -381,6 +381,18 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a MailAmericas label to Peru the app tracked, which the tracker answered: ML, PE, seven digits and R. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "MLBB999999990XX",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-17",
+      "expect": {
+        "carrier": "mailamericas",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of the MailAmericas labels to Barbados the app tracked, which the tracker answered: ML, BB, nine digits and XX. Its serial sits far beyond the range in use."
     }
   ]
 }
