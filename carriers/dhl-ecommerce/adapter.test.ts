@@ -537,17 +537,18 @@ describe('DHL eCommerce Webtrack', () => {
   });
 
   it('hands over to a partner named by its Webtrack code or its link, and lists a doubled scan once', () => {
-    const scan = (primaryEventId: string, primaryEventDescription: string, time: string, location: string) =>
+    // Webtrack sends the scan's id as a number.
+    const scan = (primaryEventId: number, primaryEventDescription: string, time: string, location: string) =>
       ({ primaryEventId, primaryEventDescription, date: '2026-07-08', time, timeZone: 'LT', location });
     const payload = webtrack();
     Object.assign(payload.packages[0]!, { dspName: 'DAI_DIRECT', deliveryConfirmationNumber: '00399999999999999999999', events: [
-      scan('77', 'CLEARED CUSTOMS', '11:31:00', 'Sampleton, AU'),
-      scan('77', 'CLEARED CUSTOMS', '11:31:00', 'Sampleton, Exampleville, AU'),
-      scan('76', 'HANDED OVER TO PARTNER CARRIER', '11:30:00', 'Sampleton, Exampleville, AU'),
-      scan('76', 'HANDED OVER TO PARTNER CARRIER', '11:30:00', 'Sampleton, AU'),
+      scan(77, 'CLEARED CUSTOMS', '11:31:00', 'Sampleton, AU'),
+      scan(77, 'CLEARED CUSTOMS', '11:31:00', 'Sampleton, Exampleville, AU'),
+      scan(76, 'HANDED OVER TO PARTNER CARRIER', '11:30:00', 'Sampleton, Exampleville, AU'),
+      scan(76, 'HANDED OVER TO PARTNER CARRIER', '11:30:00', 'Sampleton, AU'),
       // The same wording at the same minute in two different places is two scans.
-      scan('75', 'PROCESSED AT TRANSIT FACILITY', '09:00:00', 'Otherton, AU'),
-      scan('75', 'PROCESSED AT TRANSIT FACILITY', '09:00:00', 'Elsewhere, AU'),
+      scan(75, 'PROCESSED AT TRANSIT FACILITY', '09:00:00', 'Otherton, AU'),
+      scan(75, 'PROCESSED AT TRANSIT FACILITY', '09:00:00', 'Elsewhere, AU'),
     ] });
     const result = parseDHLEcommerceWebtrackResponse(payload, NUMBER);
     expect(result).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'dai-post', delivery_tracking_number: '00399999999999999999999' });
@@ -560,11 +561,11 @@ describe('DHL eCommerce Webtrack', () => {
     // The country alone on the local clock and the town on a zone's are one scan, kept with its instant.
     const usPayload = webtrack();
     usPayload.packages[0]!.events = [
-      { ...scan('540', 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'UNITED STATES') },
-      { ...scan('540', 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'Sampleton, NY, US'), timeZone: 'ET' },
+      { ...scan(540, 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'UNITED STATES') },
+      { ...scan(540, 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'Sampleton, NY, US'), timeZone: 'ET' },
       // Another country, or the same wording at another time, is another scan.
-      { ...scan('540', 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'CANADA') },
-      { ...scan('540', 'PROCESSED THROUGH USPS SORT FACILITY', '10:20:00', 'UNITED STATES') },
+      { ...scan(540, 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'CANADA') },
+      { ...scan(540, 'PROCESSED THROUGH USPS SORT FACILITY', '10:20:00', 'UNITED STATES') },
     ];
     expect(parseDHLEcommerceWebtrackResponse(usPayload, NUMBER).events?.map((event) => [event.location, event.time ?? event.local_time]))
       .toEqual([
@@ -575,10 +576,10 @@ describe('DHL eCommerce Webtrack', () => {
     // A copy without a place on the local clock, beside the town's on a zone's clock without its seconds, is one scan too.
     const gbPayload = webtrack();
     gbPayload.packages[0]!.events = [
-      { ...scan('542', 'ARRIVED AT DELIVERY TERMINAL', '11:49:50', ''), date: '2026-12-08' },
-      { ...scan('542', 'ARRIVED AT DELIVERY TERMINAL', '11:49:00', 'Sampleton Presort, GB'), date: '2026-12-08', timeZone: 'GMT' },
-      { ...scan('575', 'ARRIVED AT LOCAL DISTRIBUTION CENTER', '11:48:50', ''), date: '2026-12-08' },
-      { ...scan('575', 'ARRIVED AT LOCAL DISTRIBUTION CENTER', '11:48:00', 'Sampleton Presort, GB'), date: '2026-12-08', timeZone: 'GMT' },
+      { ...scan(542, 'ARRIVED AT DELIVERY TERMINAL', '11:49:50', ''), date: '2026-12-08' },
+      { ...scan(542, 'ARRIVED AT DELIVERY TERMINAL', '11:49:00', 'Sampleton Presort, GB'), date: '2026-12-08', timeZone: 'GMT' },
+      { ...scan(575, 'ARRIVED AT LOCAL DISTRIBUTION CENTER', '11:48:50', ''), date: '2026-12-08' },
+      { ...scan(575, 'ARRIVED AT LOCAL DISTRIBUTION CENTER', '11:48:00', 'Sampleton Presort, GB'), date: '2026-12-08', timeZone: 'GMT' },
     ];
     expect(parseDHLEcommerceWebtrackResponse(gbPayload, NUMBER).events?.map((event) => [event.description, event.location, event.time ?? event.local_time]))
       .toEqual([
