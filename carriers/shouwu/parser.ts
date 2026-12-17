@@ -43,6 +43,8 @@ const MAX_ENTRIES = 20;
 const CLOCK_SLACK_S = 600;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
+/** The stages that bear out an Undelivered status: the round it failed, or what followed the failure. */
+const FAILURE_EVIDENCE: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'returned', 'exception']);
 // Shouwu writes its receipt on schedule, two hours after the order data; one written a day or more after it is the
 // handover itself, which the first movement follows within a day.
 const ORDER_DATA = 'Shipment information received';
@@ -310,7 +312,11 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
   }
 
   const { status: code, country, events } = found;
-  const summary = code ? shouwuStatusStage(code) : undefined;
+  const coded = code ? shouwuStatusStage(code) : undefined;
+  // Undelivered speaks of a failed round: with no round, failure, pickup, return or problem among the scans, as for a
+  // parcel still moving between USPS facilities days before its delivery, it says more than they do, and they decide.
+  const summary = coded === 'failed_attempt' && events.length && !events.some((event) => FAILURE_EVIDENCE.has(event.stage!))
+    ? undefined : coded;
   // A record of the booking logged after the parcel moved is no step back.
   const scanned = events.find((event) => event.stage && event.stage_source !== 'none' && event.stage !== 'registered')
     ?? events.find((event) => event.stage && event.stage_source !== 'none');

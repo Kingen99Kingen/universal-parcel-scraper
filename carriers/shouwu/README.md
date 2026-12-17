@@ -32,7 +32,9 @@ numbers `shouwu-1` offers.
 - `order.traceStatus` is one of four codes the page labels Preparing, In Transit, Undelivered
   and Delivered. It decides the stage, as on the page. The page explains Preparing as a parcel
   at the warehouse and In Transit as anything from the handover to delivery in the destination
-  country, so the newest staged scan refines a status within what it covers. A status without
+  country, so the newest staged scan refines a status within what it covers. Undelivered with no
+  round, failure, pickup, return or problem among the scans, as while USPS still moves the parcel
+  between facilities days before delivering it, says more than they do: the scans decide. A status without
   scans is a summary. Scans have no code; the status map stages the wording seen on them, such as
   the warehouse's intake and processing as accepted, and the shared rules stage the rest.
   A last mile's sentence that Shouwu relays between the country's code and its own Chinese label,

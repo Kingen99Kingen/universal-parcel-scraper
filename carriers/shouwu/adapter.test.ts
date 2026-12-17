@@ -326,6 +326,9 @@ describe('Shouwu International HTTP adapter', () => {
       .toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'wording:language' });
     expect(staged('TRACE_STATUS_FAILED', [trace(1776327314, 'Out for Delivery')]))
       .toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
+    // Undelivered while the parcel still moves between facilities, with no round or failure among the scans: they decide.
+    expect(staged('TRACE_STATUS_FAILED', [trace(1776327314, 'Arrived at USPS Facility'), trace(1776290728, 'Departed USPS Facility')]))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
     // Shouwu's own rows take the parcel through the flight and the clearance abroad, and the
     // delivering partner's pickup from its depot there is no step back to a handover.
     expect(staged('TRACE_STATUS_ON_THE_WAY', [trace(1777710000, 'Your consignment has been picked up'), trace(1777540000, '已交仓扫描'),
