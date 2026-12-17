@@ -10,7 +10,8 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site answers curl with Cloudflare's block page, so its tracking has not been seen.
+Its site answers German networks with Cloudflare's block page and Taiwanese ones with its
+tracker, an ASP.NET page that takes several numbers. No public number shows a found reply.
 
 ## Testing
 

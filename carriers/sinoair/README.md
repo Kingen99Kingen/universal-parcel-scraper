@@ -10,7 +10,8 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its site answers with a WAF block, so its tracking page could not be read.
+Its tracking page posts a JSON list of numbers to `www.sinoex.com.cn/track` and answers
+without a check, but no public number shows a found reply, so its fields are unknown.
 
 ## Testing
 

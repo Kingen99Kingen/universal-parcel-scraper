@@ -14,8 +14,9 @@ seven. Yamato, Sagawa and other Japanese carriers print the same shape, so no ru
 
 ## Why there is no adapter
 
-Its firewall answers HTTP 403 to requests from Europe, though archived lookups show its replies
-without a CAPTCHA.
+Its firewall answers HTTP 403 to requests from Europe. A Japanese network gets the tracker with
+one GET and no CAPTCHA, but the tracker forgets numbers within months and none of the archived
+numbers is still known, so a live found reply cannot be checked.
 
 ## Links
 

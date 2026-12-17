@@ -28,7 +28,8 @@ limits tracking to six months and reports expired history as a service error, ra
 missing parcel. Additional details require the tracking session returned by a successful lookup.
 
 The iGHTK Android app (`vn.ghtk.ightk.ez`) opens only with a phone-number login, and its parcel
-lists and details need that session. It never calls the tracker's lookup, so GHTK stays on
+lists and details need that session. It never calls the tracker's lookup. The browser service passes the checkbox, but no public
+number is younger than six months, so a found reply has not been seen and GHTK stays on
 universal providers.
 
 ## Testing
