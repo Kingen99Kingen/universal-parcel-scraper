@@ -95,7 +95,9 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   writes it, apart from the airport cities and airports abroad its flight remarks name only in Chinese, such
   as 安克雷奇 for Anchorage, which read in English in the remark and the place. A remark about a courier or a signature
   may name a person there, so it gets none, and neither does a delivered scan, a country code
-  given twice ("AU,AU") or the time SF says it will next update the shipment ("at 【22日凌晨】").
+  given twice ("AU,AU"), a node abroad SF names only by country, "CB" (cross-border), a role and a
+  node code ("CN CB Subcontractor01AB"), or the time SF says it will next update the shipment
+  ("at 【22日凌晨】").
 - SF words customs clearance the same at origin and at destination (`605`, `15`, `16`, `18`). One before
   the first flight, with a flight after it, is the export clearance and reads in transit; without a
   later flight it stays customs, since a shipment by road may be cleared on import before any flight.

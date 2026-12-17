@@ -336,6 +336,19 @@ describe('SF Express public route parsing', () => {
     expect(centres[1]).toMatchObject({ description: routes[4]!.remark, location: 'Sample Town' });
   });
 
+  it('names no place for a node SF names by country and node code alone, and keeps the scan', () => {
+    const value = copy(); const routes = value.result[0]!.routes;
+    routes[2]!.remark = 'The shipment has arrived at 【ZZ CB Subcontractor01AB】';
+    routes[3]!.remark = 'Shipment loaded at 【ZZ CB 02A】, prepare to send to next station';
+    routes[1]!.remark = 'The shipment has arrived at 【ZZ Sample Town Subcontractor 03A】';
+    const events = parse(value, NUMBER).events!;
+    expect(events[3]).toMatchObject({ description: routes[2]!.remark });
+    expect(events[3]).not.toHaveProperty('location');
+    expect(events[2]).toMatchObject({ description: routes[3]!.remark });
+    expect(events[2]).not.toHaveProperty('location');
+    expect(events[4]?.location).toBe('ZZ Sample Town Subcontractor 03A');
+  });
+
   it('reads customs clearance before the first flight as the export clearance, in transit, and customs after it as customs', () => {
     const value = copy(); const routes = value.result[0]!.routes;
     const scan = (scanDateTime: string, opCode: string, remark: string) => ({ ...routes[0]!, scanDateTime, opCode, remark });
