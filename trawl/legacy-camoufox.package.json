@@ -1,0 +1,12 @@
+{
+  "name": "upc-legacy-camoufox",
+  "private": true,
+  "dependencies": {
+    "camoufox-js": "0.13.0"
+  },
+  "overrides": {
+    "fingerprint-generator": "2.1.90",
+    "header-generator": "2.1.90",
+    "generative-bayesian-network": "2.1.90"
+  }
+}

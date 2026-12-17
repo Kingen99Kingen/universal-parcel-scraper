@@ -214,6 +214,14 @@ Camoufox 159 removed `humanize`: the pointer jumps straight to each position a h
 to, so a slider drag that should look human moves in steps of its own. The browser's `fill` reaches
 a field as a paste, which some forms drop; China Post's helper types its number instead.
 
+The helpers that tick Google's reCAPTCHA checkbox (DHL Poland, Correos de Costa Rica, PasarEX, Freight
+Aero, Kuwait Post, Ghana Post and Poste Italiane) run in a second browser: TRAWL's Camoufox build launched
+through camoufox-js 0.13, TRAWL 1's launcher. From a residential address the checkbox passes that identity
+and turns away the one the official launcher generates. The pool keeps the official launcher, under
+which Australia Post and SF Express read more often. The second browser is shared by those lookups,
+closes after fifteen idle minutes or forty runs, and a lookup it cannot start in time runs in the pool
+([legacy-camoufox.mjs](legacy-camoufox.mjs)).
+
 ## Fresh contexts
 
 Helpers that read one lookup in one fresh context share its lifecycle through
@@ -544,6 +552,8 @@ A nightly workflow builds this image on each new TRAWL release and reports in an
 whether the patches still apply. `node scripts/trawl-upstream.mjs --write` moves the pins
 to that release. Compare the service's answers with the pinned release before deploying:
 a build does not show a changed deadline or a field missing from a reply.
+camoufox-js 0.13 is pinned apart, by `legacy-camoufox.package.json` and its lockfile, and runs on
+TRAWL's Playwright and Camoufox build: after an upgrade, check that the reCAPTCHA helpers still launch.
 
 ## License
 

@@ -112,24 +112,29 @@ test('through a request proxy, reads the page from the context opened there and 
   assert.equal(unproxied, 0); assert.equal(g.state.sent, 0); assert.equal(failed.status, 'error');
 });
 
-test('the installer runs PasarEX through a request proxy from a fresh context there, and unproxied without one', async () => {
+test('the installer runs PasarEX in the legacy browser, through a request proxy from a fresh context there, and unproxied without one', async () => {
   const source = readFileSync(new URL('./install.mjs', import.meta.url), 'utf8');
   const start = source.indexOf("  // Through a proxy PasarEX's helper");
   const end = source.indexOf('\n  if (carrierPage && freightAeroBrowserNumber', start);
-  assert.ok(start >= 0 && end > start);
-  const block = vm.runInNewContext('`' + source.slice(start, end) + '`', {});
-  const opens = [], runs = [];
+  const helper = source.indexOf('  const legacyRun = ');
+  assert.ok(start >= 0 && end > start && helper >= 0);
+  const block = vm.runInNewContext('`' + source.slice(helper, source.indexOf('\n', helper)) + '\n' + source.slice(start, end) + '`', { reserveMs: 2500 });
+  const opens = [], runs = [], legacies = [];
+  const legacy = { browser: 'legacy', noteTemporaryContext: 'legacy note', requestBrowserReplacement: 'legacy replace' };
   const dispatch = vm.runInNewContext(`(async function({ proxyUrl, carrierRequest = true }) {
     const carrierRun = { url, capture, handle, tier: 3, maxTimeout: 1000 };
     ${block}
     return 'generic';
   })`, { url, capture, handle: { browser: 'browser', noteTemporaryContext: 'note', requestBrowserReplacement: 'replace' },
-    budget: { signal: 'signal' }, pasarexBrowserNumber, solveDhlPolandNative: () => {},
+    budget: { signal: 'signal', remaining: () => 40_000 }, pasarexBrowserNumber, solveDhlPolandNative: () => {},
+    legacyCamoufox: { run: async (handle, budget, steps) => { legacies.push({ handle, budget }); return steps(legacy); } },
     runPasarexBrowser: async options => { runs.push(options); return options.openContext ? options.openContext() : 'direct'; },
     newWanbContext: async (browser, options) => { opens.push({ browser, options }); return 'context'; } });
   assert.equal(await dispatch({ proxyUrl: 'http://fixture:opaque@proxy.invalid:8080' }), 'context');
-  assert.deepEqual(JSON.parse(JSON.stringify(opens)), [{ browser: 'browser', options: { proxy: 'http://fixture:opaque@proxy.invalid:8080', onCreated: 'note',
-    requestReplacement: 'replace' } }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(opens)), [{ browser: 'legacy', options: { proxy: 'http://fixture:opaque@proxy.invalid:8080', onCreated: 'legacy note',
+    requestReplacement: 'legacy replace' } }]);
+  assert.equal(legacies[0].handle.browser, 'browser'); assert.equal(legacies[0].budget.signal, 'signal');
+  assert.equal(runs[0].handle, legacy); assert.equal(runs[0].maxTimeout, 37_500);
   assert.equal(runs[0].signal, 'signal'); assert.equal(typeof runs[0].solveNativeCaptcha, 'function');
   assert.equal(await dispatch({}), 'direct');
   assert.equal(opens.length, 1);

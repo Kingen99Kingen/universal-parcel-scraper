@@ -4,6 +4,7 @@ import { fastRecaptchaAudio } from '/app/packages/tiers/src/utils/recaptcha-audi
 import { logTierFailures } from '/app/apps/api/src/tier-failure-log.mjs';
 import { trawlLicense } from '/app/packages/tiers/src/utils/license.mjs';
 import { fedexBrowserPool } from '/app/packages/tiers/src/utils/fedex-session.mjs';
+import { checkLegacyCamoufox, installLegacyCamoufox } from '/app/packages/tiers/src/utils/legacy-camoufox.mjs';
 import { isolateSiteCookies } from '/app/packages/tiers/src/utils/site-cookies.mjs';
 import { forgetUspsOutageSessions, keepUspsSession, listenAfterUspsWarmup, plainUspsBrowsers } from '/app/packages/tiers/src/utils/usps-tracking.mjs';
 
@@ -59,24 +60,31 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   const carrierPage = !proxyUrl && carrierRequest
   const carrierRun = { url, handle, tier: ${tier}, maxTimeout: budget.remaining() - ${reserveMs}, capture,
     installPolicy: page => installOutboundPolicy(page, validateOutboundUrl) }
+  // The helpers that solve reCAPTCHA's pictures run in the legacy browser, with what remains once it has started.
+  const legacyRun = legacy => ({ handle: legacy, maxTimeout: budget.remaining() - ${reserveMs} })
   if (carrierPage && dhlPolandBrowserNumber(url, capture)) {
-    return await runDhlPolandBrowser({ ...carrierRun,
-      solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
+    return await legacyCamoufox.run(handle, budget, legacy => runDhlPolandBrowser({ ...carrierRun, ...legacyRun(legacy),
+      solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) }))
   }
   if (carrierPage && asendiaBrowserNumber(url, capture)) return await runAsendiaBrowser(carrierRun)
-  if (carrierPage && costaRicaBrowserNumber(url, capture)) return await runCostaRicaBrowser({ ...carrierRun, signal: budget.signal,
-    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
+  if (carrierPage && costaRicaBrowserNumber(url, capture)) return await legacyCamoufox.run(handle, budget, legacy => runCostaRicaBrowser({
+    ...carrierRun, ...legacyRun(legacy), signal: budget.signal,
+    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) }))
   // Through a proxy PasarEX's helper opens its whole context there, for a checkbox the service's own address could not pass.
-  if (carrierRequest && pasarexBrowserNumber(url, capture)) return await runPasarexBrowser({ ...carrierRun, signal: budget.signal,
+  if (carrierRequest && pasarexBrowserNumber(url, capture)) return await legacyCamoufox.run(handle, budget, legacy => runPasarexBrowser({
+    ...carrierRun, ...legacyRun(legacy), signal: budget.signal,
     solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report), ...(proxyUrl ? {
-      openContext: () => newWanbContext(handle.browser, { proxy: proxyUrl, onCreated: handle.noteTemporaryContext,
-        requestReplacement: handle.requestBrowserReplacement }) } : {}) })
-  if (carrierPage && freightAeroBrowserNumber(url, capture)) return await runFreightAeroBrowser({ ...carrierRun, signal: budget.signal,
-    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
-  if (carrierPage && kuwaitPostBrowserNumber(url, capture)) return await runKuwaitPostBrowser({ ...carrierRun, signal: budget.signal,
-    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
-  if (carrierPage && ghanaPostBrowserNumber(url, capture)) return await runGhanaPostBrowser({ ...carrierRun, signal: budget.signal,
-    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
+      openContext: () => newWanbContext(legacy.browser, { proxy: proxyUrl, onCreated: legacy.noteTemporaryContext,
+        requestReplacement: legacy.requestBrowserReplacement }) } : {}) }))
+  if (carrierPage && freightAeroBrowserNumber(url, capture)) return await legacyCamoufox.run(handle, budget, legacy => runFreightAeroBrowser({
+    ...carrierRun, ...legacyRun(legacy), signal: budget.signal,
+    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) }))
+  if (carrierPage && kuwaitPostBrowserNumber(url, capture)) return await legacyCamoufox.run(handle, budget, legacy => runKuwaitPostBrowser({
+    ...carrierRun, ...legacyRun(legacy), signal: budget.signal,
+    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) }))
+  if (carrierPage && ghanaPostBrowserNumber(url, capture)) return await legacyCamoufox.run(handle, budget, legacy => runGhanaPostBrowser({
+    ...carrierRun, ...legacyRun(legacy), signal: budget.signal,
+    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) }))
   // Through a proxy Correios' helper opens its whole context there, a second address with a read window of its own.
   if (carrierRequest && correiosBrowserNumber(url, capture)) return await runCorreiosBrowser({ ...carrierRun, ...(proxyUrl ? {
     openContext: () => newWanbContext(handle.browser, { proxy: proxyUrl, onCreated: handle.noteTemporaryContext,
@@ -133,8 +141,8 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (carrierPage && aeropostBrowserNumber(url, capture)) return await runAeropostBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && mailamericasBrowserNumber(url, capture)) return await runMailamericasBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && posteItalianeBrowserNumber(url, capture)) {
-    return await runPosteItalianeBrowser({ ...carrierRun, signal: budget.signal,
-      solveCaptcha: (page, timeout, signal, report) => solveDhlPolandNative(page, timeout, AbortSignal.any([budget.signal, signal]), report) })
+    return await legacyCamoufox.run(handle, budget, legacy => runPosteItalianeBrowser({ ...carrierRun, ...legacyRun(legacy), signal: budget.signal,
+      solveCaptcha: (page, timeout, signal, report) => solveDhlPolandNative(page, timeout, AbortSignal.any([budget.signal, signal]), report) }))
   }
   if (carrierPage && jAndTBrBrowserNumber(url, capture)) return await runJAndTBrBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && ztoBrowserNumber(url, capture)) {
@@ -200,6 +208,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { transcribeAudio as transcribeMagyarPostaAudio } from "../solvers/stt"\n'
     + 'import { solveRecaptchaV2 as solveDhlPolandNative } from "../utils/dhl-poland-native/recaptcha"\n'
     + 'import { dhlPolandBrowserNumber, runDhlPolandBrowser } from "../utils/dhl-poland-browser.mjs"\n'
+    + 'import { legacyCamoufox } from "../utils/legacy-camoufox.mjs"\n'
     + 'import { asendiaBrowserNumber, runAsendiaBrowser } from "../utils/asendia-browser.mjs"\n'
     + 'import { costaRicaBrowserNumber, runCostaRicaBrowser } from "../utils/correos-costa-rica-browser.mjs"\n'
     + 'import { pasarexBrowserNumber, runPasarexBrowser } from "../utils/pasarex-browser.mjs"\n'
@@ -300,6 +309,10 @@ writeFileSync(browserSessionsPath, plainUspsBrowsers(readFileSync(browserSession
 // or at once when no other container under USPS_WARMUP_PEER is serving.
 const apiIndexPath = '/app/apps/api/src/index.ts';
 writeFileSync(apiIndexPath, listenAfterUspsWarmup(readFileSync(apiIndexPath, 'utf8')));
+
+// The reCAPTCHA helpers' browser launches through camoufox-js 0.13, installed beside TRAWL's launcher.
+installLegacyCamoufox();
+await checkLegacyCamoufox();
 
 // FedEx's verified session keeps its browser: the pool returns to it and holds it past
 // the recycle count. The helper has no dependency on BrowserPool and shares the tier singleton.
