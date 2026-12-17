@@ -18,7 +18,9 @@ state and airport code, kept as the town and state; a row stored with the airpor
 wording is the same scan. Some name a unit's code in capitals after the wording instead, which names no place: the
 row keeps the tracker's wording and its stage comes from the wording before the code. Their clocks carry a day and a month without a year or a zone: the year is the latest
 that puts the clock no later than the next day, and scans keep their wall clocks. The parcel's
-stage is the card's last phase. The delivery scan names who took the parcel, kept as its
+stage is the card's last phase, except after a missed delivery: the rail has no phase for one,
+and its "Saiu para Entrega" keeps the first round's day through every numbered attempt, so the
+newest attempt gives the stage. The delivery scan names who took the parcel, kept as its
 signatory; the phases' headings are not scans.
 
 ## Numbers

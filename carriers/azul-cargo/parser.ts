@@ -98,8 +98,12 @@ export function parseAzulCargo(html: string, raw: string, now = Date.now()): Car
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // The page lists the newest first; equal clocks keep that order.
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
-  const wording = field(card, $, 'Último Status');
   const newest = events[0]!;
+  const phase = field(card, $, 'Último Status');
+  // The rail has no phase for a missed delivery: its "Saiu para Entrega" keeps the first round's day and
+  // covers every attempt after it, so the newest attempt is the parcel's latest state.
+  const attempted = newest.stage === 'failed_attempt' && (phase ? azulCargoStage(phase) : null)?.stage === 'out_for_delivery';
+  const wording = attempted ? '' : phase;
   const current: ClassifiedWording | null = (wording ? azulCargoStage(wording) : null)
     ?? (newest.stage ? { stage: newest.stage as Stage, source: newest.stage_source as ClassifiedWording['source'] } : null);
   const finished = current?.stage === 'delivered' || current?.stage === 'returned';
