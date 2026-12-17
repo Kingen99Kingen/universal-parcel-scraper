@@ -70204,7 +70204,23 @@
     "timezone": "Asia/Jakarta",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "idexpress",
+      "requirements": [
+        {
+          "field": "phoneDigits",
+          "validator": "phoneLastFour",
+          "optional": true,
+          "showsMore": true,
+          "label": "Last 4 digits of the phone number",
+          "type": "text",
+          "help": "ID Express shows a parcel only with the last four digits of the recipient's or sender's phone. Without them, other sources are asked.",
+          "pattern": "^[0-9]{4}$",
+          "maxLength": 4,
+          "inputMode": "numeric",
+          "autoComplete": "off"
+        }
+      ],
+      "recognitionRank": 529
     },
     "canaryUrl": "https://www.idexpress.com/lacak-paket",
     "trackingUrlTemplate": "https://www.idexpress.com/lacak-paket?waybillNo={trackingNumber}",

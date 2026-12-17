@@ -1359,6 +1359,7 @@ import { adapter as icsCourier } from '../carriers/ics-courier/adapter.js';
 import { adapter as icsCouriersUa } from '../carriers/ics-couriers-ua/adapter.js';
 import { adapter as ictGb } from '../carriers/ict-gb/adapter.js';
 import { adapter as ictSouthAfrica } from '../carriers/ict-south-africa/adapter.js';
+import { adapter as idexpress } from '../carriers/idexpress/adapter.js';
 import { adapter as idsLogistik } from '../carriers/ids-logistik/adapter.js';
 import { adapter as iflow } from '../carriers/iflow/adapter.js';
 import { adapter as ikyi } from '../carriers/ikyi/adapter.js';
@@ -4667,6 +4668,7 @@ export const REGISTRY: RegistryDefinition = {
     "ics-couriers-ua": icsCouriersUa,
     "ict-gb": ictGb,
     "ict-south-africa": ictSouthAfrica,
+    "idexpress": idexpress,
     "ids-logistik": idsLogistik,
     "iflow": iflow,
     "ikyi": ikyi,
@@ -8855,7 +8857,7 @@ export const REGISTRY: RegistryDefinition = {
     "ict-gb": "ict-gb",
     "ict-south-africa": "ict-south-africa",
     "ide-supply-chain": "universal",
-    "idexpress": "universal",
+    "idexpress": "idexpress",
     "ids-logistics": "universal",
     "ids-logistik": "ids-logistik",
     "iflow": "iflow",

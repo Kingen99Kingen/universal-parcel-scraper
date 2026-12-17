@@ -1,0 +1,17 @@
+{
+  "code": 0,
+  "data": {
+    "valid": [
+      {
+        "requestNumber": "IDE9900000000001",
+        "errorMessage": ""
+      }
+    ],
+    "invalid": [
+      {
+        "requestNumber": "",
+        "errorMessage": ""
+      }
+    ]
+  }
+}

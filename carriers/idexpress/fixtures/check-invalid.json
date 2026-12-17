@@ -1,0 +1,17 @@
+{
+  "code": 0,
+  "data": {
+    "valid": [
+      {
+        "requestNumber": "",
+        "errorMessage": ""
+      }
+    ],
+    "invalid": [
+      {
+        "requestNumber": "IDE9900000000001",
+        "errorMessage": "Waybill yang tidak ditampilkan berarti sudah selesai dan melewati batas waktu pelacakan sesuai kebijakan perusahaan, untuk menghindari penyalahgunaan informasi pribadi pelanggan."
+      }
+    ]
+  }
+}

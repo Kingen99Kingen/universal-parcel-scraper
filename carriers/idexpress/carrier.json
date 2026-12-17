@@ -18,19 +18,75 @@
   "timezone": "Asia/Jakarta",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "idexpress",
+    "requirements": [
+      {
+        "field": "phoneDigits",
+        "validator": "phoneLastFour",
+        "optional": true,
+        "showsMore": true,
+        "label": "Last 4 digits of the phone number",
+        "type": "text",
+        "help": "ID Express shows a parcel only with the last four digits of the recipient's or sender's phone. Without them, other sources are asked.",
+        "pattern": "^[0-9]{4}$",
+        "maxLength": 4,
+        "inputMode": "numeric",
+        "autoComplete": "off"
+      }
+    ],
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 529
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://www.idexpress.com/lacak-paket?waybillNo={trackingNumber}",
     "searchUrl": "https://www.idexpress.com/lacak-paket",
     "helpUrl": "https://www.idexpress.com/bantuan/hubungi-kami",
     "canaryUrl": "https://www.idexpress.com/lacak-paket",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "ship_date",
+      "sender_name",
+      "origin",
+      "recipient_name",
+      "destination",
+      "driver_name",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "ship_date",
+      "sender_name",
+      "origin",
+      "recipient_name",
+      "destination",
+      "driver_name",
+      "signatory"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {
