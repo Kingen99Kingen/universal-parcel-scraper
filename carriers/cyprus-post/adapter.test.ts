@@ -98,8 +98,10 @@ describe('Cyprus Post tracking adapter', () => {
       ['2026-10-06T11:44:00+03:00', 'Handover item to delivery agent (Inb)', 'EXAMPLE D.P.O., Cyprus', 'out_for_delivery'],
       ['2026-10-06T11:44:00+03:00', 'Receive item at location (Inb)', 'EXAMPLE D.P.O., Cyprus', 'in_transit'],
       ['2026-10-05T14:25:00+03:00', 'Send items to delivery point/ collection point', 'EXAMPLE O/E AIR, Cyprus', 'in_transit'],
-      ['2026-10-05T14:23:00+03:00', 'Receive item from customer (Otb)', 'EXAMPLE O/E AIR, Cyprus', 'accepted'],
+      // A forwarder hands the item over at the office of exchange, on its way: no posting at a counter.
+      ['2026-10-05T14:23:00+03:00', 'Receive item from customer (Otb)', 'EXAMPLE O/E AIR, Cyprus', 'in_transit'],
     ]);
+    expect(result.events!.at(-1)).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     for (const [name, number] of [['collected', KNOWN], ['abroad', KNOWN], ['inbound', INBOUND]] as const) {
       expect(JSON.stringify(parseCyprusPost(page(name), number)), name)
         .not.toMatch(/SIGNER|DISTRICT|AVENUE|Scheduled|Reason|Measure|\b99\d{2,4}\b|ZZ1 1ZZ/);

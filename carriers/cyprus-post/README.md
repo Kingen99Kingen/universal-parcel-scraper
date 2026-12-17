@@ -46,7 +46,9 @@ Each scan has a wall clock, a country, an office or facility, the UPU's IPS even
 the next office and extra information. The names mostly end with their leg: `(Otb)` in the posting
 country, `(Inb)` in the destination and `(Domestic)`. The map reads the name without its leg; the
 shared wording rules read most of these names as no milestone. Wording the map does not know goes
-to the shared rules. Foreign posts' scans relayed to Cyprus Post use the same names.
+to the shared rules. Foreign posts' scans relayed to Cyprus Post use the same names. An item
+received from a customer at an office of exchange (`LARNAKA O/E AIR`) is one a forwarder hands over
+there on its way, after its own transport and customs: in transit, not a posting.
 
 Scans are on the clock of the country they happened in. A Cypriot scan is dated on Nicosia's clock,
 and a foreign one on its country's when that country keeps a single clock; otherwise, and when the

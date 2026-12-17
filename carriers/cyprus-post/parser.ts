@@ -21,6 +21,9 @@ export const CYPRUS_POST_RESULTS = `${CYPRUS_POST_ORIGIN}/en/track-n-trace-resul
 export const CYPRUS_POST_LOOKUP = `${CYPRUS_POST_ORIGIN}/track-and-trace/find`;
 
 const ZONE = 'Asia/Nicosia';
+// An office of exchange ("LARNAKA O/E AIR") takes in the items a forwarder or another post hands over there on their way
+// to the recipient: an acceptance there is a step in transit, not a posting at a counter.
+const OFFICE_OF_EXCHANGE = /\bO\/E\b/i;
 const MAX_FIELDS = 12;
 const MAX_ROWS = 500;
 const FIELD_NAME = /^[A-Za-z0-9_]{1,64}$/;
@@ -205,9 +208,11 @@ export function parseCyprusPost(html: string, rawNumber: string): CarrierResult 
     seen.add(identity);
     scans.push(scan);
   });
-  for (const { event } of scans) {
+  for (const { event, facility } of scans) {
     const classified = cyprusPostStage(event.description!);
-    if (classified) Object.assign(event, { stage: classified.stage, stage_source: classified.source });
+    if (!classified) continue;
+    const handedOver = classified.stage === 'accepted' && OFFICE_OF_EXCHANGE.test(facility);
+    Object.assign(event, { stage: handedOver ? 'in_transit' : classified.stage, stage_source: classified.source });
   }
   // The page lists the scans oldest first, each on its own country's clock;
   // newest first, scans at the same minute keep the page's order reversed.
