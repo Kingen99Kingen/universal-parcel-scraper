@@ -909,6 +909,29 @@ describe('La Poste response normalization', () => {
       .toThrow('different shipment');
   });
 
+  it('takes back the delivery day once an undelivered answer gives none', () => {
+    const waiting = deliveredFixture();
+    const shipment = waiting[0]!.shipment;
+    Object.assign(shipment, { isFinal: false, timeline: [] });
+    shipment.event[1] = { ...shipment.event[1]!, group: 'DISILIEU', code: 'MD2',
+      label: 'Vous avez choisi de vous faire livrer dans un point postal. Votre colis va y être acheminé.' };
+    expect(parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER)).toMatchObject({ expected_delivery: '2026-01-09' });
+    expect(parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER).expected_delivery_withdrawn).toBeUndefined();
+    delete (shipment as Partial<typeof shipment>).estimDate;
+    expect(parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER)).toMatchObject({ expected_delivery: null, expected_delivery_withdrawn: true });
+    // A date La Poste gives in a shape the adapter cannot read takes nothing back.
+    shipment.estimDate = '2026-02-30T18:00:00+01:00';
+    expect(parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER).expected_delivery_withdrawn).toBeUndefined();
+    // Nor does a delivered item, or one another carrier delivers, whose own tracking dates it.
+    shipment.estimDate = '';
+    Object.assign(shipment, { contextData: { partner: { name: 'Posti', reference: 'CW123456785FR' } } });
+    expect(parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER).expected_delivery_withdrawn).toBeUndefined();
+    const delivered = deliveredFixture();
+    Object.assign(delivered[0]!.shipment, { isFinal: false, estimDate: '' });
+    expect(parseLaPosteTrackingResponse(delivered, TRACKING_NUMBER)).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
+    expect(parseLaPosteTrackingResponse(delivered, TRACKING_NUMBER).expected_delivery_withdrawn).toBeUndefined();
+  });
+
   it('rejects null provider codes and impossible calendar dates', () => {
     const nullCode = deliveredFixture();
     nullCode[0]!.returnCode = null as unknown as number;

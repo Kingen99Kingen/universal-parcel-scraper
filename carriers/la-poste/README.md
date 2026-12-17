@@ -168,6 +168,11 @@ share.
   items carry no country either.
 - The delivery estimate is dropped once the shipment is final or delivered: a
   delivered item can stay non-final with its delivery time as the estimate.
+  La Poste stops dating a parcel it still has once that day no longer holds, as
+  after its recipient chose a post point or while the parcel waits there, so an
+  undelivered answer without `estimDate` withdraws the earlier day
+  (`expected_delivery_withdrawn`). An item another carrier delivers does not:
+  that carrier's tracking dates it.
 - Recipient blocks and addresses on the shipment and its events are never read;
   events are built from an allowlist of wording, time, country and codes.
 

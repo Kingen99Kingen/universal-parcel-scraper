@@ -359,6 +359,12 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const partner = isRecord(context.partner) ? context.partner : {};
   const deliveryCarrier = chronopost ? 'chronopost' : carrierIdFromPartner(clean(partner.name, 80), clean(partner.url, 2048));
   const deliveryNumber = !chronopost ? clean(partner.reference, 64).toUpperCase() : shipped !== requested ? shipped : '';
+  const undelivered = shipment.isFinal !== true && latest?.stage !== 'delivered';
+  // La Poste stops dating a parcel it still has once that day no longer holds, as after its recipient chose a post
+  // point or while the parcel waits there: an undelivered answer without a date takes back the one it gave. A parcel
+  // another carrier delivers keeps that carrier's day.
+  const withdrawn = undelivered && events.length > 0 && !deliveryCarrier
+    && (shipment.estimDate === undefined || shipment.estimDate === null || shipment.estimDate === '');
   const result: CarrierResult = {
     status: eventStatus(latestGroup, latestCode, latestLabel, events.length > 0),
     // The status vocabulary has no pickup or customs value; without the stage
@@ -368,7 +374,8 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     last_update: events[0]?.time || (events[0]?.local_time ? null : safeDate(timeline[0]?.date) || null),
     ...(!events[0]?.time && events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     // A delivered item can stay non-final with its delivery time as the estimate.
-    expected_delivery: shipment.isFinal === true || latest?.stage === 'delivered' ? null : expectedDate(shipment.estimDate),
+    expected_delivery: undelivered ? expectedDate(shipment.estimDate) : null,
+    ...(withdrawn ? { expected_delivery_withdrawn: true as const } : {}),
     ...(latest?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
