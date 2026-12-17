@@ -22,13 +22,19 @@ const subCode = (code: string): string => (code === 'InfoReceived_InfoReceived' 
  * 17TRACK's safeguards: generic transit yields to any reading of the wording,
  * a delivery code counts only with wording read as a delivery, and a customs
  * code yields to wording that says customs is done. Otherwise
- * the shared wording rules decide.
+ * the shared wording rules decide. BestFulfill files the last mile's whole leg
+ * under an out-for-delivery sub-status, from the hand-off to the delivery
+ * carrier on, so a scan there that reads as an arrival, a departure or the
+ * partner's collection is in transit.
  */
 export function bestfulfillStage(code: string | null, wording: string): ClassifiedWording | null {
   const seen = ROWS.get(key(code, normalizeStatusWording(wording)));
   if (seen) return { stage: seen, source: 'carrier_map' };
   if (NOTICE_KEYS.has(key(code, normalizeStatusWording(wording)))) return null;
   const worded = classifyWording(wording, 'pending');
+  if (code?.startsWith('OutForDelivery_') && worded.source !== 'none' && (worded.stage === 'in_transit' || worded.stage === 'accepted')) {
+    return { stage: 'in_transit', source: 'carrier_map' };
+  }
   const coded = code ? subStatusStage(subCode(code), worded.source === 'none' ? 'pending' : worded.stage, wording) : undefined;
   // A customs code on a scan that says customs is done ("customs cleared") yields to the wording.
   if (coded && !(coded === 'customs' && worded.source !== 'none' && worded.stage !== 'customs')) return { stage: coded, source: 'carrier_map' };

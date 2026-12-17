@@ -24,7 +24,9 @@ tracking page on bestfulfillpacket.com asks.
 - Each scan carries a 17TRACK-style sub-status, such as `InTransit_PickedUp`, kept as its
   provider code. The code decides the stage where it is specific, with 17TRACK's safeguards:
   generic transit yields to the wording, a delivery code needs a delivery's wording, and a customs
-  code yields to wording that says customs is done. The rows seen are in
+  code yields to wording that says customs is done. BestFulfill files the last mile's whole leg
+  under `OutForDelivery_Other`, from the hand-off to the delivery carrier on, so a scan there worded
+  as an arrival, a departure or the partner's collection is in transit. The rows seen are in
   [`statuses.json`](statuses.json).
 - A United States place's trailing ZIP code is dropped from the location.
 - The last-mile carrier's number comes from the reply's `localNumber`, or else from the scan

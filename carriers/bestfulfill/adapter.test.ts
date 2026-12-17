@@ -145,6 +145,29 @@ describe('BestFulfill Packet status map', () => {
     expect(statusMapAnswer({ carrier: 'bestfulfill', providerCode: 'OutForDelivery_Other', description: 'Out for Delivery' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
+
+  it('reads the last mile it files under an out-for-delivery sub-status by its wording', () => {
+    const scan = (time: string, content: string, status: string, location = '') => ({ time, location, content, status });
+    const reply = { ...fixture(), events: [
+      scan('2026-01-05T14:04:32+08:00', 'Shipment picked up', 'InTransit_PickedUp', 'SAMPLE CITY'),
+      scan('2026-01-09T18:25:00+01:00', 'International flight has arrived', 'InTransit_Other', 'AMS'),
+      scan('2026-01-10T01:06:24+01:00', 'Depart from the destination distribution center.', 'InTransit_CustomsProcessing', 'AMS'),
+      scan('2026-01-10T03:59:19+01:00', 'Arrived processing center', 'OutForDelivery_Other'),
+    ] };
+    expect(parseBestfulfill(reply, NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
+    const cases = [
+      ['【Sample Town】Tu envío ha llegado a【Sample.SC】', 'in_transit'],
+      ['【Sample Town】Tu envío ha salido de【Sample.SC】con destino a【Other.SC】', 'in_transit'],
+      ['【Sample Town】【SMP.pdv】¡Recolección exitosa!. El mensajero de J&T asignado Sample Courier recolectó tu envío.', 'in_transit'],
+      ['【Sample Town】【SMP.pdv】El mensajero de J&T Express Sample-MLS.pcp está en camino a tu domicilio.', 'out_for_delivery'],
+      ['Out for Delivery, Expected Delivery Between 11:15am and 1:15pm', 'out_for_delivery'],
+      ['Item accepted from customs office', 'in_transit'],
+    ] as const;
+    for (const [wording, stage] of cases) {
+      expect(bestfulfillStage('OutForDelivery_Other', wording), wording).toEqual({ stage, source: expect.any(String) });
+      if (stage === 'in_transit') expect(statusMap.stage('OutForDelivery_Other', wording), wording).toBe('in_transit');
+    }
+  });
 });
 
 it('keeps a distinct last-mile number when the history is empty', () => {
