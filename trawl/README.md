@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia and Ghana Post. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia, Ghana Post and Saia. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -30,6 +30,14 @@ the gateway answers `risk_001` and names Cloudflare, and the page repeats the lo
 token. The helper clicks the widget's checkbox when it asks, at most three times, lets through only the
 page's lookups whose body is the whole waybill alone, at most three, and passes on each reply's refusal
 code and scans without couriers' records or coordinates. A refusal keeps its status and no page.
+
+Saia opens its tracker's details page for one eleven-digit PRO. The page earns its Turnstile pass,
+trades it for a temporary token and asks for the PRO's details with the PRO sealed under the key its
+script gives every visitor. The helper clicks the widget's checkbox when it waits, at most three times,
+opens each details request's sealed PRO and lets through only the page's requests for the whole PRO,
+at most two. It passes on the PRO the reply names, its status, weight, estimate, signature, consignee
+and history rows, or the service's error for an unknown PRO, without the shipper, references, driver
+or terminals. A refusal keeps its status and no page.
 
 InPost UK opens its result page for one number in Yodel's layouts. The page runs its own Turnstile
 and posts the number with the token to `/tracking/api`; the helper clicks the widget's checkbox only

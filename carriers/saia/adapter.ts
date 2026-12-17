@@ -1,22 +1,28 @@
 import { createCipheriv, randomBytes } from 'node:crypto';
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, NotFoundError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
+import { accepted, recognizeFromLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { isSaiaNotFound, normalizeSaiaRecognitionNumber, parseSaia, PROVIDER, SAIA_MAX_BYTES, SAIA_ORIGIN, saiaPro } from './parser.js';
+import { retryAfterMs } from '../../core/transport/retryAfter.js';
+import { TRAWL_TRANSPORT_ALLOWANCE_MS } from '../../core/transport/trawl.js';
+import { isRecord } from '../../core/types.js';
+import { isSaiaNotFound, normalizeSaiaRecognitionNumber, parseSaia, PROVIDER, SAIA_MAX_BYTES, SAIA_ORIGIN, saiaPro, saiaTrackingUrl } from './parser.js';
 
 /** The tracking service of Saia's own tracker. */
 export const SAIA_API = `${SAIA_ORIGIN}/api/v1/tracking`;
+/** The details request the tracker's page sends once its Turnstile has passed. */
+export const SAIA_DETAILS_API = `${SAIA_API}/find-full-details`;
 // The key and cipher key the tracker's script gives every visitor, the same for all.
 export const SAIA_API_KEY = '78f81adca28e1fcbae96d3e75cecb645'; // gitleaks:allow
 export const SAIA_CIPHER_KEY = 'Xn2r5u8x/A?D(G+KbPdSgVkYp3s6v9y$'; // gitleaks:allow
 const XSRF_COOKIE = 'tracking-xsrf-token';
 const REDIRECTS = [301, 302, 303, 307, 308];
-// The service's refusal of a session, its answer for an unknown PRO, the
-// firewall's block page and the CDN's failure to reach Saia's servers.
+// The service's refusal of a request without the page's Turnstile pass, its
+// answer for an unknown PRO, the firewall's block page and the CDN's failure to
+// reach Saia's servers.
 const REFUSED = 401;
 const UNKNOWN = 422;
 const BLOCKED = 403;
@@ -81,8 +87,15 @@ function edgeFailure(response: Response): Error | null {
   return null;
 }
 
+/** The service's answer for a PRO it does not show: not found when it names this one as unknown. */
+function unshown(payload: unknown, pro: string): Error {
+  if (isSaiaNotFound(payload, pro)) return new NotFoundError(PROVIDER);
+  return new IndeterminateError(PROVIDER, 'Saia did not complete the lookup');
+}
+
 export class SaiaTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string;
+    trawl?: AdapterEnvironment['trawl'] } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const pro = saiaPro(raw);
@@ -111,35 +124,89 @@ export class SaiaTracker {
         const refused = edgeFailure(details.response);
         if (refused) throw refused;
         const body = decodeText(details.bytes);
-        if (details.response.status === REFUSED) {
-          throw new IndeterminateError(PROVIDER, 'Saia refused the tracking session', { reason: 'session_rejected' });
-        }
-        if (details.response.status === UNKNOWN) {
-          if (isSaiaNotFound(json(body), pro)) throw new NotFoundError(PROVIDER);
-          throw new IndeterminateError(PROVIDER, 'Saia did not complete the lookup');
-        }
+        // The service asks for the pass the page's Turnstile earns, which needs a browser.
+        if (details.response.status === REFUSED) throw new ChallengeError(PROVIDER, 'Saia asked for its Turnstile pass', { status: REFUSED });
+        if (details.response.status === UNKNOWN) throw unshown(json(body), pro);
         return parseSaia(json(body), raw);
       } catch (error) {
         throw withoutSession(error);
       }
     };
     // An attempt that fails to reach Saia, or hangs, gets one more in a new
-    // session: the first gets half of the budget, so the retry fits in the rest.
-    return runSteps({ carrier: 'saia', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    // session: the first gets half of its time, so the retry fits in the rest.
+    // A refusal for want of the Turnstile pass goes to the tracker's page.
+    const trawl = !!this.options.trawl;
+    return runSteps({ carrier: 'saia', budgetMs: context.budgetMs ?? (trawl ? 90_000 : 15_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => attempt(signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => attempt(signal, remainingMs)),
+      { id: 'direct', run: ({ signal, remainingMs }) => attempt(signal, firstAttemptMs(Math.min(15_000, remainingMs))) },
+      networkRetryStep(({ signal, remainingMs }) => attempt(signal, trawl ? Math.min(7500, remainingMs) : remainingMs)),
+      { id: 'trawl', enabled: trawl, recovers: error => carrierErrorKind(error) === 'challenge',
+        run: ({ signal, remainingMs }) => this.browser(raw, signal, remainingMs) },
     ]);
+  }
+
+  /**
+   * The tracker's details page in the browser service: the page earns its Turnstile pass, trades it
+   * for its temporary token and asks for the PRO's details, and the service hands back that reply.
+   */
+  async browser(raw: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+    const trawl = this.options.trawl;
+    if (!trawl) throw new ChallengeError(PROVIDER, 'Saia needs the browser tracking service');
+    const pro = saiaPro(raw);
+    const url = saiaTrackingUrl(pro);
+    const allowance = Math.min(TRAWL_TRANSPORT_ALLOWANCE_MS, Math.max(1000, Math.floor(remainingMs / 10)));
+    const timeoutMs = Math.floor(Math.min(60_000, remainingMs - allowance));
+    if (timeoutMs < 8000) throw new BudgetExceededError(PROVIDER, remainingMs);
+    try {
+      const page = await trawl.scrape({ url, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs,
+        captureResponses: [SAIA_DETAILS_API], settleTimeout: timeoutMs }, { provider: PROVIDER, timeoutMs, signal,
+        fetcher: this.options.fetcher, maxBytes: 4 * SAIA_MAX_BYTES, requireSolved: false, captureWindow: 'last' });
+      signal.throwIfAborted();
+      if (page.url !== url) throw new SchemaError(PROVIDER, 'Saia left its tracking page');
+      const replies = page.capturedResponses.filter(row => row.url === SAIA_DETAILS_API);
+      if (replies.length > 2) throw new SchemaError(PROVIDER, 'Saia returned too many tracking replies');
+      if (replies.some(row => row.trackingNumberSubmitted !== pro)) throw new SchemaError(PROVIDER, 'Saia did not bind the whole tracking request');
+      const row = replies.at(-1);
+      if (row) {
+        if ([REFUSED, BLOCKED, 428].includes(row.status) || row.error === 'challenge-html') {
+          throw new ChallengeError(PROVIDER, 'Saia refused browser verification', { status: row.status });
+        }
+        const retryAfter = retryAfterMs(Object.entries(row.headers).find(([k]) => k.toLowerCase() === 'retry-after')?.[1]);
+        if (row.status === 429) throw new RateLimitedError(PROVIDER, retryAfter);
+        if (row.status === ORIGIN_UNREACHABLE) throw new UpstreamNetworkError(PROVIDER, new Error('Cloudflare could not reach Saia'));
+        if (row.status !== 200 && row.status !== UNKNOWN) throw new UpstreamHttpError(PROVIDER, row.status, retryAfter);
+        if (row.error === 'invalid-json') throw new SchemaError(PROVIDER, 'Saia returned a reply that is not JSON');
+        if (row.error || row.truncated || row.base64Encoded || typeof row.body !== 'string'
+          || new TextEncoder().encode(row.body).byteLength > SAIA_MAX_BYTES) throw new TransportError(PROVIDER, 'Saia returned incomplete tracking data');
+        let data: unknown; try { data = JSON.parse(row.body); } catch { throw new SchemaError(PROVIDER, 'Saia returned a reply that is not JSON'); }
+        if (row.status === UNKNOWN) throw unshown(data, pro);
+        return parseSaia(data, raw);
+      }
+      if ([REFUSED, BLOCKED, 428].includes(page.statusCode)) throw new ChallengeError(PROVIDER, 'Saia refused its tracking page', { status: page.statusCode });
+      if (page.statusCode === 429) throw new RateLimitedError(PROVIDER);
+      if (page.statusCode >= 400) throw new UpstreamHttpError(PROVIDER, page.statusCode);
+      const timing: unknown = Array.isArray(page.raw.timings) ? page.raw.timings.at(-1) : undefined;
+      const reason = isRecord(timing) && typeof timing.reason === 'string' ? timing.reason : '';
+      if (reason === 'saia-runtime') throw new TransportError(PROVIDER, 'Saia could not capture its tracking reply');
+      throw new ChallengeError(PROVIDER, 'Saia did not finish browser verification', { reason: 'verification_unfinished' });
+    } catch (error) {
+      // The outer browser-service request can contain the input or session state.
+      if (error instanceof UpstreamHttpError) throw new UpstreamHttpError(error.provider, error.status, error.retryAfterMs);
+      if (error instanceof UpstreamNetworkError) throw new UpstreamNetworkError(error.provider, error.cause);
+      throw error;
+    }
   }
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new SaiaTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  const options = { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent };
+  const tracker = new SaiaTracker({ ...options, trawl: environment.trawl });
+  const http = new SaiaTracker(options);
   return {
-    id: 'saia', recordsSteps: true, steps: ['direct', 'retry'],
+    id: 'saia', recordsSteps: true, steps: ['direct', 'retry', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
-    // A twelve-digit number is answered for its first eleven digits, which do not bind it.
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    // Plain HTTP only. A twelve-digit number is answered for its first eleven digits, which do not bind it.
+    recognize: (number, context) => recognizeFromLookup(() => http.fetch(number, context),
       () => accepted(() => normalizeSaiaRecognitionNumber(number))),
   };
 };

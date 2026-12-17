@@ -8,8 +8,9 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import type { TrawlCapturedResponse, TrawlClient, TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, SAIA_API, SAIA_API_KEY, SAIA_CIPHER_KEY, saiaEncryptedPro, SaiaTracker } from './adapter.js';
+import { adapter, SAIA_API, SAIA_API_KEY, SAIA_CIPHER_KEY, SAIA_DETAILS_API, saiaEncryptedPro, SaiaTracker } from './adapter.js';
 import { isSaiaNotFound, normalizeSaiaNumber, normalizeSaiaRecognitionNumber, parseSaia, saiaPro, saiaTrackingUrl } from './parser.js';
 import { saiaShipmentStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -293,7 +294,7 @@ describe('Saia tracking adapter', () => {
       [() => reply(BLOCK_PAGE, 403, 'text/html'), 'challenge'],
       [() => reply('<html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>', 200, 'text/html'), 'challenge'],
       [() => reply(BLOCK_PAGE, 422, 'text/html'), 'challenge'],
-      [() => reply('{"error":"Unauthorized Access Detected"}', 401), 'indeterminate'],
+      [() => reply('{"error":"Unauthorized Access Detected"}', 401), 'challenge'],
       [() => reply('{"errors":{"query":{"msg":"Invalid Request."}}}', 400), 'transport'],
       [() => reply('', 429), 'rate_limited'],
       [() => reply('', 500), 'indeterminate'],
@@ -394,5 +395,86 @@ describe('Saia status vocabulary', () => {
     for (const code of ['constructor', 'toString', 'Departed', 'Arrived at Terminal']) expect(statusMap.stage(code, ''), code).toBeUndefined();
     expect(statusMap.stage('departed from  TERMINAL', '')).toBe('in_transit');
     expect(statusMap.gaps).toEqual([]);
+  });
+});
+
+describe('Saia browser recovery', () => {
+  // The service's refusal of a details request without the page's Turnstile pass.
+  const refused = () => reply('{"error":"Unauthorized Access Detected"}', 401);
+  const setup = (rows?: TrawlCapturedResponse[]) => {
+    const row: TrawlCapturedResponse = { url: SAIA_DETAILS_API, status: 200, headers: {}, body: JSON.stringify(fixture('delivered')),
+      trackingNumberSubmitted: DELIVERED, error: null, truncated: false, base64Encoded: false };
+    const page: TrawlScrapeResponse = { url: saiaTrackingUrl(DELIVERED), html: '', cookies: [], userAgent: null, tier: 3, statusCode: 200,
+      capturedResponses: rows ?? [row], raw: {} };
+    const scrape = vi.fn().mockResolvedValue(page);
+    const fetcher = service(refused);
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    const instance = adapter({ fetcher, recorder, env: {}, trawl: { scrape } as unknown as TrawlClient, browserExecutablePath: null });
+    return { instance, fetcher, scrape, page, row, recorder };
+  };
+
+  it('recovers a refusal for want of the Turnstile pass on the tracker’s details page, while recognition stays on HTTP', async () => {
+    const f = setup();
+    await expect(f.instance.track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+    expect(f.fetcher).toHaveBeenCalledTimes(2); expect(f.scrape).toHaveBeenCalledOnce();
+    expect(f.scrape).toHaveBeenCalledWith(expect.objectContaining({ url: `https://www.saia.com/track/details;pro=${DELIVERED}`, skipHttp: true,
+      maxTier: 3, captureResponses: [SAIA_DETAILS_API] }),
+    expect.objectContaining({ signal: expect.any(AbortSignal), requireSolved: false, fetcher: f.fetcher, captureWindow: 'last' }));
+    expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', fallbackReason: 'challenge', outcome: 'ok' }));
+    // A twelve-digit number opens the page of its first eleven digits and keeps those as the canonical number.
+    const twelve = setup();
+    await expect(twelve.instance.track({ number: `${DELIVERED}4` })).resolves.toMatchObject({ canonical_tracking_number: DELIVERED });
+    expect(twelve.scrape.mock.calls[0]![0]).toMatchObject({ url: saiaTrackingUrl(DELIVERED) });
+    await expect(f.instance.recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(f.scrape).toHaveBeenCalledOnce();
+  });
+
+  it('does not open the page after a definite answer or a throttle', async () => {
+    for (const response of [() => reply(notFound(DELIVERED), 422), () => reply('', 429), () => reply('{"proNumber":')]) {
+      const f = setup(); f.fetcher.mockImplementation(async (input) => String(input).endsWith('/surf') ? surf() : response());
+      await expect(f.instance.track({ number: DELIVERED })).rejects.toBeDefined();
+      expect(f.scrape).not.toHaveBeenCalled();
+    }
+  });
+
+  it('keeps unbound replies, another PRO and malformed replies out of the history', async () => {
+    for (const change of [{ trackingNumberSubmitted: undefined }, { trackingNumberSubmitted: IN_TRANSIT }, { body: 'bad' }]) {
+      const f = setup(); Object.assign(f.page.capturedResponses[0]!, change);
+      await expect(f.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'schema' });
+    }
+    const other = setup(); other.row.body = JSON.stringify({ ...fixture('delivered'), proNumber: IN_TRANSIT });
+    await expect(other.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'indeterminate' });
+    const left = setup(); left.page.url = 'https://www.saia.com/track';
+    await expect(left.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'schema' });
+    const many = setup(); many.page.capturedResponses.push(many.row, many.row);
+    await expect(many.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'schema' });
+  });
+
+  it('keeps the service’s unknown PRO, a withheld PRO, refusals, throttles and incomplete captures apart', async () => {
+    for (const [change, kind] of [
+      [{ status: 422, body: JSON.stringify(notFound(DELIVERED)) }, 'not_found'],
+      [{ status: 422, body: JSON.stringify(notFound(IN_TRANSIT)) }, 'indeterminate'],
+      [{ status: 422, body: JSON.stringify({ error: `PRO Number ${DELIVERED} is not available. Contact Customer Service 800-765-7242.` }) }, 'indeterminate'],
+      [{ status: 401, body: null }, 'challenge'], [{ status: 403, body: null }, 'challenge'], [{ error: 'challenge-html' }, 'challenge'],
+      [{ status: 429, body: null, headers: { 'retry-after': '60' } }, 'rate_limited'], [{ status: 503, body: null }, 'maintenance'],
+      [{ truncated: true }, 'transport'], [{ error: 'capture-incomplete', body: null }, 'transport'], [{ error: 'invalid-json', body: null }, 'schema'],
+    ] as const) {
+      const f = setup(); Object.assign(f.page.capturedResponses[0]!, change);
+      await expect(f.instance.track({ number: DELIVERED }), JSON.stringify(change)).rejects.toMatchObject({ kind });
+    }
+    const unfinished = setup([]);
+    await expect(unfinished.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge', reason: 'verification_unfinished' });
+    const broken = setup([]); broken.page.raw = { timings: [{ reason: 'saia-runtime' }] };
+    await expect(broken.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'transport' });
+    const page = setup([]); page.page.statusCode = 403;
+    await expect(page.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge' });
+  });
+
+  it('respects cancellation and leaves the page unopened without the time a browser needs', async () => {
+    const f = setup();
+    await expect(f.instance.track({ number: DELIVERED }, { budgetMs: 100 })).rejects.toBeDefined();
+    expect(f.scrape).not.toHaveBeenCalled();
+    await expect(f.instance.track({ number: DELIVERED }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
+    expect(f.scrape).not.toHaveBeenCalled();
   });
 });

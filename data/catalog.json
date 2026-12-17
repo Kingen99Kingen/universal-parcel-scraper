@@ -117764,7 +117764,8 @@
       "adapter": "saia",
       "recognitionRank": 12,
       "recognitionPattern": "^\\d{11}$",
-      "localClocks": true
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://www.saia.com/track",
     "trackingUrlTemplate": "https://www.saia.com/track/details;pro={trackingNumber}",

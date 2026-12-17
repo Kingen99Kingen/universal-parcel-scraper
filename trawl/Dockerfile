@@ -59,6 +59,7 @@ COPY correios-browser.mjs /app/packages/tiers/src/utils/correios-browser.mjs
 COPY dao-browser.mjs /app/packages/tiers/src/utils/dao-browser.mjs
 COPY skypostal-browser.mjs /app/packages/tiers/src/utils/skypostal-browser.mjs
 COPY best-express-my-browser.mjs /app/packages/tiers/src/utils/best-express-my-browser.mjs
+COPY saia-browser.mjs /app/packages/tiers/src/utils/saia-browser.mjs
 COPY inpost-uk-browser.mjs /app/packages/tiers/src/utils/inpost-uk-browser.mjs
 COPY peddler-browser.mjs /app/packages/tiers/src/utils/peddler-browser.mjs
 COPY rohlig-suus-browser.mjs /app/packages/tiers/src/utils/rohlig-suus-browser.mjs
