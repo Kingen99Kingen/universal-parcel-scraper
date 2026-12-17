@@ -126,21 +126,27 @@ describe('Azul Cargo Express tracking page', () => {
     expect(policy.matches!({ ...incoming, location: '' }, { ...stored, description: 'Saída do voo , ABCDE' })).toBe(false);
   });
 
-  it('reads the newest numbered delivery attempt as the parcel\'s state while the phase stays out for delivery', () => {
+  it('reads the newest numbered delivery attempt, with its reason, as the parcel\'s state while the phase stays out for delivery', () => {
     const scans: Scan[] = [
       { clock: '14 de novembro - 18:40', title: 'Tentativa de Entrega 2', lines: ['Local de entrega fechado'] },
-      { clock: '13 de novembro - 16:05', title: 'Tentativa de Entrega 1', lines: ['Local de entrega fechado'] },
+      { clock: '13 de novembro - 16:05', title: 'Tentativa de Entrega 1', lines: ['Destinatário ausente', 'Terminal de cargas Recife/PE - REC'] },
       { clock: '13 de novembro - 07:10', title: 'Embarque no veículo para transferência , Terminal de cargas Recife/PE - REC' },
     ];
     const result = parseAzulCargo(page(card({ status: 'Saiu para Entrega', scans })), NUMBER, NOW);
-    expect(result.events?.map(event => [event.description, event.stage, event.stage_source])).toEqual([
-      ['Tentativa de Entrega 2', 'failed_attempt', 'carrier_map'],
-      ['Tentativa de Entrega 1', 'failed_attempt', 'carrier_map'],
-      ['Embarque no veículo para transferência', 'in_transit', 'carrier_map'],
+    expect(result.events?.map(event => [event.description, event.location, event.stage, event.stage_source])).toEqual([
+      ['Tentativa de Entrega 2: Local de entrega fechado', undefined, 'failed_attempt', 'carrier_map'],
+      ['Tentativa de Entrega 1: Destinatário ausente', 'Recife, PE', 'failed_attempt', 'carrier_map'],
+      ['Embarque no veículo para transferência', 'Recife, PE', 'in_transit', 'carrier_map'],
     ]);
     // The rail's phase keeps the first round's day and has none for a missed delivery.
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
-      last_status_text: 'Tentativa de Entrega 2', last_update_local: '2026-11-14T18:40:00' });
+      last_status_text: 'Tentativa de Entrega 2: Local de entrega fechado', last_update_local: '2026-11-14T18:40:00' });
+    // An attempt stored before its reason was kept, and one stored with it, read alike.
+    expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Tentativa de Entrega 2' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Tentativa de Entrega 2: Local de entrega fechado' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    // Another scan's lines below its wording are not a reason.
+    const delivered = parseAzulCargo(page(card()), NUMBER, NOW);
+    expect(delivered.events?.map(event => event.description)).not.toContainEqual(expect.stringContaining(':'));
     // Before the first attempt, the phase is the parcel's state.
     expect(parseAzulCargo(page(card({ status: 'Saiu para Entrega', scans: scans.slice(2) })), NUMBER, NOW))
       .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Saiu para Entrega' });

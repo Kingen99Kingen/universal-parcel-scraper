@@ -20,8 +20,9 @@ row keeps the tracker's wording and its stage comes from the wording before the 
 that puts the clock no later than the next day, and scans keep their wall clocks. The parcel's
 stage is the card's last phase, except after a missed delivery: the rail has no phase for one,
 and its "Saiu para Entrega" keeps the first round's day through every numbered attempt, so the
-newest attempt gives the stage. The delivery scan names who took the parcel, kept as its
-signatory; the phases' headings are not scans.
+newest attempt gives the stage. An attempt gives its reason on the line below its wording, kept
+after the wording. The delivery scan names who took the parcel, kept as its signatory; the
+phases' headings are not scans.
 
 ## Numbers
 

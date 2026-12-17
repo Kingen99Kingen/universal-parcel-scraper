@@ -18,6 +18,8 @@ const YEARS_BACK = 4;
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 // "14 de novembro - 17:13": a day, a month and a clock, without a year.
 const CLOCK = /^(\d{1,2}) de ([a-zç]+) - (\d{1,2}):(\d{2})$/i;
+// Every scan counts the volumes it moved, "Volume(s): 1/1".
+const VOLUMES = /^Volume\(s\):\s*\d+\s*\/\s*\d+$/i;
 const BLOCKED = /<title>\s*(?:Access Denied|Request Rejected|403 Forbidden)\s*<\/title>|errors\.edgesuite\.net/i;
 
 /**
@@ -84,15 +86,21 @@ export function parseAzulCargo(html: string, raw: string, now = Date.now()): Car
     const { wording, location: terminal } = azulCargoTitle(title);
     let location = terminal;
     let receiver = '';
+    const notes: string[] = [];
     row.find('.descricaoStatus > p').not('.tituloDescricao, .d-block').each((_line, line) => {
       const text = clean($(line).text(), 200);
-      location ||= azulCargoTerminal(text);
-      receiver = /^Recebido por:\s*(.{1,120})$/.exec(text)?.[1]?.trim() ?? receiver;
+      const place = azulCargoTerminal(text);
+      const taker = /^Recebido por:\s*(.{1,120})$/.exec(text)?.[1]?.trim();
+      location ||= place;
+      receiver = taker ?? receiver;
+      if (text && !place && taker === undefined && !VOLUMES.test(text)) notes.push(text);
     });
     if (!wording) throw new SchemaError(PROVIDER, 'Azul Cargo Express returned a scan without wording');
     const classified = azulCargoStage(wording);
     if (receiver && classified?.stage === 'delivered' && !signedBy) signedBy = receiver;
-    events.push({ local_time: clock, description: wording, ...(location ? { location } : {}),
+    // A delivery attempt gives its reason on the line below it, "Local de entrega fechado": it stays with the attempt.
+    const reason = classified?.stage === 'failed_attempt' ? notes.slice(0, 2).join('; ') : '';
+    events.push({ local_time: clock, description: reason ? `${wording}: ${reason}` : wording, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   });
   if (!events.length) throw new NoHistoryError(PROVIDER);
