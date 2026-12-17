@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
@@ -879,6 +881,19 @@ describe('DHL public tracking normalization', () => {
     expect(parseDHLTrackingResponse(payload, '340434509999999994')).toMatchObject({ status: 'unknown', events: [] });
     expect(() => parseDHLTrackingResponse({ sendungen: [{ id: '00340434509999999987', sendungNichtGefunden: { keineDatenVerfuegbar: true } }] }, '340434509999999994'))
       .toThrow('matching shipment');
+  });
+
+  it('offers DHL first for an SSCC under Conrad Electronic\'s GS1 company prefix whose check digit holds, and asks it', () => {
+    for (const sscc of ['00340161380000000017', '00040161380000000016']) {
+      expect(detectCarrierMatch(sscc)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['dhl'] });
+      expect(detectCarrierMatch(sscc).candidates[0]).toBe('dhl');
+      expect(recognitionAskedCarriers(sscc)[0]).toBe('dhl');
+    }
+    // A wrong check digit, the next company prefix and the SSCC without its (00) are not offered to DHL.
+    for (const number of ['00340161380000000018', '00340161390000000016', '340161380000000017']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('dhl');
+      expect(recognitionAskedCarriers(number), number).not.toContain('dhl');
+    }
   });
 });
 

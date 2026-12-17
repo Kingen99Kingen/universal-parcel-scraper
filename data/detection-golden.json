@@ -2013,6 +2013,26 @@
     ]
   },
   {
+    "input": "00340161389999999999",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "swiss-post-cargo",
+      "usps",
+      "nz-post",
+      "dsv"
+    ],
+    "preferred": [
+      "dhl"
+    ],
+    "asked": [
+      "dhl",
+      "swiss-post-cargo",
+      "dsv"
+    ]
+  },
+  {
     "input": "00340306576911969135",
     "carrier": "unknown",
     "confidence": "low",

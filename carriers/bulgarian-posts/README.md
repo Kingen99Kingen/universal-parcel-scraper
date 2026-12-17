@@ -59,8 +59,9 @@ tracking page makes.
 International items carry UPU S10 numbers, which generic postal detection handles; the country
 code at the end names the post that issued them. Bulgarian Posts' tracking page says e-packages
 and domestic items carry thirteen letters and digits starting `PS`, which `bulgarian-posts-1`
-claims. The adapter takes S10 codes from any post with a valid check digit and `PS` numbers;
-anything else is invalid without a request.
+claims. It leaves out `PS`, nine digits and another post's country code, an S10 code of that
+post's `PS` series, such as Royal Mail's `PS…GB`. The adapter takes S10 codes from any post with
+a valid check digit and `PS` numbers; anything else is invalid without a request.
 
 Detection names Bulgarian Posts for the parcel, EMS, tracked and registered items it issues
 (`bulgarian-posts-own`: C, E, L or R first, `BG` last, a passing check digit), which its lookup

@@ -98,7 +98,7 @@
     },
     {
       "id": "bulgarian-posts-1",
-      "pattern": "^PS[0-9A-Z]{11}$",
+      "pattern": "^PS(?!\\d{9}(?!BG)[A-Z]{2}$)[0-9A-Z]{11}$",
       "confidence": "high"
     },
     {

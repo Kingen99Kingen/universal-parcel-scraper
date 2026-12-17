@@ -94,6 +94,11 @@ how a consumer learns that DHL holds one behind a postcode.
   DHL Paket's parcels run under `40434647`, so only `40434640` is left out. No
   DHL rule claims `4043366`, a wholesaler's prefix seen on DB Schenker road
   shipments.
+- Conrad Electronic's GS1 company prefix is `4016138`, as
+  [Verified by GS1](https://www.gs1.org/services/verified-by-gs1) lists it, and DHL Paket answers
+  the SSCCs on its parcels. `dhl-conrad-sscc` offers DHL first for an SSCC under it whose check
+  digit holds, and recognition asks DHL about it. The prefix is the shipper's, not DHL's, so
+  the rule stays low.
 - Readers also type those SSCCs without their `00` application identifier.
   Eighteen digits in DHL Paket's own prefixes whose GS1 check digit holds are
   the same SSCC, so they are DHL's; the adapter asks DHL for the twenty-digit
@@ -103,7 +108,8 @@ how a consumer learns that DHL holds one behind a postcode.
   others also use twelve digits, so a passing check only adds DHL to the
   suggestions. Recognition asks DHL about these through the direct session alone: DHL's
   explicit no-data answer is unknown, and a rejected session stays inconclusive rather than
-  opening the browser. Recognition does not ask DHL about the other numbers it only suggests.
+  opening the browser. Of the other numbers it only suggests, recognition asks DHL about Conrad's
+  SSCCs alone.
 - Sessions are replaced at 100 minutes because DHL's edge stops answering a
   session about two hours old instead of rejecting it. Without the cap, the
   lookup that crosses that age waits out the 15-second timeout before renewing.

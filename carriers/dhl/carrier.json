@@ -41,7 +41,7 @@
     ],
     "recognition": {
       "rank": 999,
-      "pattern": "^\\d{12}$"
+      "pattern": "^(?:\\d{12}|00\\d4016138\\d{10})$"
     },
     "localClocks": true,
     "browser": true
@@ -172,6 +172,13 @@
       "pattern": "^34043(?!400|447|4640|489|525|533|537|542|571|579|580)(?:38[3-9]|39\\d|[45]\\d{2})\\d{10}$",
       "confidence": "high",
       "checksum": "gs1"
+    },
+    {
+      "id": "dhl-conrad-sscc",
+      "pattern": "^00\\d4016138\\d{10}$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "sscc"
     },
     {
       "id": "dhl-7",
