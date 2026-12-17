@@ -109261,7 +109261,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^BNI\\d{9}$",
+        "confidence": "high"
+      }
+    ]
   },
   "postnet-za": {
     "displayName": "PostNet",

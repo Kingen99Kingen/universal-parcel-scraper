@@ -8,10 +8,22 @@
       "derivedFrom": "invented",
       "shapeConfirmed": "2026-10-19",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "postmedia-parcel-services",
+        "confidence": "high"
       },
       "note": "Invented placeholder for BNI and nine digits; every archived lookup on the tracker also carries the recipient's postal code, so none is kept. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "BNI999999990",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-17",
+      "expect": {
+        "carrier": "postmedia-parcel-services",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of parcels the app followed that Postmedia's tracker answered: BNI and nine digits. Its serial sits far beyond the range in use."
     }
   ]
 }

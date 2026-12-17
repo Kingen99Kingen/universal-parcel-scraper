@@ -222,12 +222,18 @@ describe('Postmedia Parcel Services HTTP adapter', () => {
       .rejects.toThrow('Postmedia Parcel Services requires the delivery postcode');
   });
 
-  it('reads only the number from a tracker link, and is never asked to recognize one', () => {
+  it('reads only the number from a tracker link, and names Postmedia for BNI and nine digits without recognition', () => {
     for (const path of ['/', '/track-your-shipment', '/fr/track-your-shipment']) {
       expect(parseTrackingInput(`https://postmediaparcelservices.com${path}?bniTrackingID=${DELIVERED}&bniPostalCode=Z9Z+9Z9`))
         .toMatchObject({ trackingNumber: DELIVERED, carrier: 'postmedia-parcel-services', source: 'link' });
     }
-    expect(detectCarrierMatch(DELIVERED).candidates ?? []).not.toContain('postmedia-parcel-services');
+    for (const number of [DELIVERED, 'bni 000 000 002']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'postmedia-parcel-services', confidence: 'high' });
+    }
+    for (const number of ['BNI00000001', 'BNI0000000001', 'BNX000000001', 'XBNI000000001', 'BNI00000000A', '000000001']) {
+      expect(detectCarrierMatch(number).carrier, number).not.toBe('postmedia-parcel-services');
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('postmedia-parcel-services');
+    }
     expect(recognitionAskedCarriers(DELIVERED)).not.toContain('postmedia-parcel-services');
     expect(carrier(vi.fn<typeof fetch>())).not.toHaveProperty('recognize');
   });

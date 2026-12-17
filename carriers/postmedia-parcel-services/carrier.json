@@ -93,5 +93,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "postmedia-parcel-services-1",
+      "pattern": "^BNI\\d{9}$",
+      "confidence": "high"
+    }
+  ]
 }

@@ -96561,9 +96561,19 @@
   },
   {
     "input": "BNI999999980",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "postmedia-parcel-services",
+    "confidence": "high",
+    "candidates": [
+      "postmedia-parcel-services"
+    ]
+  },
+  {
+    "input": "BNI999999990",
+    "carrier": "postmedia-parcel-services",
+    "confidence": "high",
+    "candidates": [
+      "postmedia-parcel-services"
+    ]
   },
   {
     "input": "BOBFQK7XZMW",
