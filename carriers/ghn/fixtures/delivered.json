@@ -1,0 +1,283 @@
+{
+  "code": 200,
+  "message": "Success",
+  "code_message": "",
+  "data": {
+    "order_info": {
+      "order_code": "GZZZZZZ1",
+      "status": "delivered",
+      "status_name": "Giao hàng thành công",
+      "order_date": "2026-03-01T02:00:00Z",
+      "picktime": "2026-03-01T09:00:00Z",
+      "leadtime": "2026-03-04T16:59:59Z",
+      "leadtime_order": {
+        "from_estimate_date": "2026-03-03T17:00:00Z",
+        "to_estimate_date": "2026-03-04T16:59:59Z"
+      },
+      "journey_eta": null,
+      "shop_id": 9000002,
+      "to_address": "PRIVATE 4 Đường Mẫu, Hà Nội",
+      "to_address_v2": "",
+      "is_new_to_address": false,
+      "from_address": "PRIVATE 5 Đường Mẫu, Hồ Chí Minh",
+      "cod_transaction_id": "PRIVATE",
+      "partial_return_code": ""
+    },
+    "is_sender": false,
+    "tracking_logs": [
+      {
+        "status": "ready_to_pick",
+        "status_name": "Chờ lấy hàng",
+        "action_at": "2026-03-01T02:00:00Z",
+        "action_code": "",
+        "location": {
+          "address": "",
+          "warehouse_id": 0
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "picking",
+        "status_name": "Đang lấy hàng",
+        "action_at": "2026-03-01T03:10:00Z",
+        "action_code": "",
+        "location": {
+          "address": "Bưu cục Mẫu 1, 1 Đường Mẫu, Phường Mẫu, Quận Mẫu, Hồ Chí Minh",
+          "warehouse_id": 0
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "Nhân Viên Mẫu",
+          "employee_id": 9000001,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "picked",
+        "status_name": "Đã lấy",
+        "action_at": "2026-03-01T05:20:00Z",
+        "action_code": "",
+        "location": {
+          "address": "Bưu cục Mẫu 1, 1 Đường Mẫu, Phường Mẫu, Quận Mẫu, Hồ Chí Minh",
+          "warehouse_id": 0
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "Nhân Viên Mẫu",
+          "employee_id": 9000001,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "storing",
+        "status_name": "Lưu kho",
+        "action_at": "2026-03-01T09:30:00Z",
+        "action_code": "RECEIVE_FROM_CLIENT",
+        "location": {
+          "address": "Bưu cục Mẫu 1, 1 Đường Mẫu, Phường Mẫu, Quận Mẫu, Hồ Chí Minh",
+          "warehouse_id": 1
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "transporting",
+        "status_name": "Đang luân chuyển hàng giao",
+        "action_at": "2026-03-02T01:00:00Z",
+        "action_code": "ARRIVE_AT_SORTING",
+        "location": {
+          "address": "Kho phân loại Mẫu, 2 Đường Mẫu, Huyện Mẫu, Hà Nội",
+          "warehouse_id": 2
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "transporting",
+        "status_name": "Đang luân chuyển hàng giao",
+        "action_at": "2026-03-02T01:00:00Z",
+        "action_code": "ARRIVE_AT_SORTING",
+        "location": {
+          "address": "Kho phân loại Mẫu, 2 Đường Mẫu, Huyện Mẫu, Hà Nội",
+          "warehouse_id": 2
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "sorting",
+        "status_name": "Đang phân loại hàng giao",
+        "action_at": "2026-03-02T02:15:00Z",
+        "action_code": "UNPACKED_AT_SORTING",
+        "location": {
+          "address": "Kho phân loại Mẫu, 2 Đường Mẫu, Huyện Mẫu, Hà Nội",
+          "warehouse_id": 2
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "storing",
+        "status_name": "Lưu kho",
+        "action_at": "2026-03-03T00:40:00Z",
+        "action_code": "RECEIVED_AT_LASTMILE",
+        "location": {
+          "address": "Bưu cục Mẫu 2, 3 Đường Mẫu, Quận Mẫu, Hà Nội",
+          "warehouse_id": 3
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "delivering",
+        "status_name": "Đang giao hàng",
+        "action_at": "2026-03-03T01:30:00Z",
+        "action_code": "ADD_DELIVERY_TRIP",
+        "location": {
+          "address": "Bưu cục Mẫu 2, 3 Đường Mẫu, Quận Mẫu, Hà Nội",
+          "warehouse_id": 3
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "Nhân Viên Mẫu",
+          "employee_id": 9000001,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "delivery_fail",
+        "status_name": "Giao thất bại",
+        "action_at": "2026-03-03T06:05:00Z",
+        "action_code": "",
+        "location": {
+          "address": "Bưu cục Mẫu 2, 3 Đường Mẫu, Quận Mẫu, Hà Nội",
+          "warehouse_id": 3
+        },
+        "reason": "Người nhận hẹn lại ngày giao",
+        "reason_code": "GHN-DFC1A0",
+        "executor": {
+          "name": "Nhân Viên Mẫu",
+          "employee_id": 9000001,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "delivery_fail_to_storing",
+        "status_name": "Lưu kho",
+        "action_at": "2026-03-03T11:00:00Z",
+        "action_code": "",
+        "location": {
+          "address": "Bưu cục Mẫu 2, 3 Đường Mẫu, Quận Mẫu, Hà Nội",
+          "warehouse_id": 3
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "delivering",
+        "status_name": "Đang giao hàng",
+        "action_at": "2026-03-04T01:20:00Z",
+        "action_code": "ADD_DELIVERY_TRIP",
+        "location": {
+          "address": "Bưu cục Mẫu 2, 3 Đường Mẫu, Quận Mẫu, Hà Nội",
+          "warehouse_id": 3
+        },
+        "reason": "Gọi 0900 000 000 trước khi giao",
+        "reason_code": "",
+        "executor": {
+          "name": "Nhân Viên Mẫu",
+          "employee_id": 9000001,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "delivered",
+        "status_name": "Giao hàng thành công",
+        "action_at": "2026-03-04T03:45:00Z",
+        "action_code": "",
+        "location": {
+          "address": "Bưu cục Mẫu 2, 3 Đường Mẫu, Quận Mẫu, Hà Nội",
+          "warehouse_id": 3
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "Nhân Viên Mẫu",
+          "employee_id": 9000001,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "finish",
+        "status_name": "Hoàn tất",
+        "action_at": "2026-03-05T10:00:00Z",
+        "action_code": "",
+        "location": {
+          "address": "",
+          "warehouse_id": 0
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      }
+    ],
+    "redelivery_confirmation": null
+  }
+}

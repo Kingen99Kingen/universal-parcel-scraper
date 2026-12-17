@@ -7413,6 +7413,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'rhenus-it': 'An unknown number opens the same service-unavailable page as an outage and gives no shipment identifier.',
   'best-express-th': 'the tracking page shows a waybill only after BEST\'s rotate picture is turned upright, which the daily link check does not do; native retrieval solves it before asking',
   'best-express-my': 'the tracking page asks BEST\'s gateway for a waybill only after Cloudflare\'s Turnstile check passes, which the daily link check does not wait for; native retrieval passes it in the browser service',
+  ghn: 'the tracker shows an order only with the last four digits of a phone, after Cloudflare\'s Turnstile check passes, so the link opens the form with the order code filled in; native retrieval gets the pass in the browser service',
   'best-express-vn': 'the tracking page shows a waybill only after BEST\'s rotate picture is turned upright, which the daily link check does not do; native retrieval solves it before asking',
   peddler: 'the tracker answers only after its Turnstile, so the link opens the form with the number filled in; native retrieval submits it in a scoped browser helper',
   'rohlig-suus': 'the order page asks for its order only with its own invisible reCAPTCHA token, which the daily link check does not wait for; native retrieval captures that lookup in a scoped browser helper',

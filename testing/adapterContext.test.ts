@@ -87,6 +87,7 @@ const BROWSER_ONLY: Readonly<Record<string, readonly (keyof Browsers)[]>> = {
   peddler: ['service'],
   'best-express-my': ['service'],
   'buffalo-ex': ['service'],
+  ghn: ['service'],
   'rohlig-suus': ['service'],
   'apm-logistics': ['service'],
   depo: ['service'],

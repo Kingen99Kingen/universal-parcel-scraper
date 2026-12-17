@@ -85,6 +85,8 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (carrierPage && skypostalBrowserNumber(url, capture)) return await runSkypostalBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && bestMyBrowserNumber(url, capture)) return await runBestMyBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && buffaloBrowserRequest(url, capture)) return await runBuffaloBrowser({ ...carrierRun, signal: budget.signal })
+  if (carrierPage && ghnBrowserNumber(url, capture)) return await runGhnBrowser({ ...carrierRun, signal: budget.signal,
+    waitCloudflare: waitPaxelCloudflare })
   if (carrierPage && saiaBrowserNumber(url, capture)) return await runSaiaBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && inpostUkBrowserNumber(url, capture)) return await runInpostUkBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && peddlerBrowserNumber(url, capture)) return await runPeddlerBrowser({ ...carrierRun, signal: budget.signal })
@@ -209,6 +211,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { skypostalBrowserNumber, runSkypostalBrowser } from "../utils/skypostal-browser.mjs"\n'
     + 'import { bestMyBrowserNumber, runBestMyBrowser } from "../utils/best-express-my-browser.mjs"\n'
     + 'import { buffaloBrowserRequest, runBuffaloBrowser } from "../utils/buffalo-ex-browser.mjs"\n'
+    + 'import { ghnBrowserNumber, runGhnBrowser } from "../utils/ghn-browser.mjs"\n'
     + 'import { saiaBrowserNumber, runSaiaBrowser } from "../utils/saia-browser.mjs"\n'
     + 'import { inpostUkBrowserNumber, runInpostUkBrowser } from "../utils/inpost-uk-browser.mjs"\n'
     + 'import { peddlerBrowserNumber, runPeddlerBrowser } from "../utils/peddler-browser.mjs"\n'

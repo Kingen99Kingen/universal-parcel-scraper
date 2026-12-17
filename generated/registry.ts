@@ -1060,6 +1060,7 @@ import { adapter as gexinInternational } from '../carriers/gexin-international/a
 import { adapter as gfsExpress } from '../carriers/gfs-express/adapter.js';
 import { adapter as ghanaPost } from '../carriers/ghana-post/adapter.js';
 import { adapter as ghapex } from '../carriers/ghapex/adapter.js';
+import { adapter as ghn } from '../carriers/ghn/adapter.js';
 import { adapter as gianspeed } from '../carriers/gianspeed/adapter.js';
 import { adapter as gigLogistics } from '../carriers/gig-logistics/adapter.js';
 import { adapter as gigantexpress } from '../carriers/gigantexpress/adapter.js';
@@ -4370,6 +4371,7 @@ export const REGISTRY: RegistryDefinition = {
     "gfs-express": gfsExpress,
     "ghana-post": ghanaPost,
     "ghapex": ghapex,
+    "ghn": ghn,
     "gianspeed": gianspeed,
     "gig-logistics": gigLogistics,
     "gigantexpress": gigantexpress,
@@ -8395,7 +8397,7 @@ export const REGISTRY: RegistryDefinition = {
     "ghana-post": "ghana-post",
     "ghapex": "ghapex",
     "ghl-logistics": "universal",
-    "ghn": "universal",
+    "ghn": "ghn",
     "ghtk": "universal",
     "gianspeed": "gianspeed",
     "giant-express": "universal",

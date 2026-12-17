@@ -1,0 +1,78 @@
+{
+  "code": 200,
+  "message": "Success",
+  "code_message": "",
+  "data": {
+    "order_info": {
+      "order_code": "GZZZZZZ2",
+      "status": "transporting",
+      "status_name": "Đang luân chuyển hàng giao",
+      "order_date": "2026-03-10 08:00:00",
+      "leadtime": "2026-03-13T23:59:59",
+      "leadtime_order": {
+        "from_estimate_date": "",
+        "to_estimate_date": "2026-03-13T23:59:59"
+      },
+      "to_address": "PRIVATE 6 Đường Mẫu, Đà Nẵng",
+      "from_address": "PRIVATE 7 Đường Mẫu, Hồ Chí Minh"
+    },
+    "is_sender": true,
+    "tracking_logs": [
+      {
+        "status": "transporting",
+        "status_name": "Đang luân chuyển hàng giao",
+        "action_at": "2026-03-11 07:05:00",
+        "action_code": "ARRIVE_AT_SORTING",
+        "location": {
+          "address": "Kho phân loại Mẫu, 2 Đường Mẫu, Huyện Mẫu, Hà Nội",
+          "warehouse_id": 2
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "picked",
+        "status_name": "",
+        "action_at": "2026-03-10 15:20:00",
+        "action_code": "",
+        "location": {
+          "address": "Bưu cục Mẫu 1, 1 Đường Mẫu, Phường Mẫu, Quận Mẫu, Hồ Chí Minh",
+          "warehouse_id": 1
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "Nhân Viên Mẫu",
+          "employee_id": 9000001,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      },
+      {
+        "status": "ready_to_pick",
+        "status_name": "Chờ lấy hàng",
+        "action_at": "2026-03-10 08:00:00",
+        "action_code": "",
+        "location": {
+          "address": "",
+          "warehouse_id": 0
+        },
+        "reason": "",
+        "reason_code": "",
+        "executor": {
+          "name": "",
+          "employee_id": 0,
+          "client_id": 0,
+          "operation_partner": ""
+        }
+      }
+    ],
+    "redelivery_confirmation": null
+  }
+}

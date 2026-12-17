@@ -1,0 +1,6 @@
+{
+  "code": 400,
+  "message": "phone verify fail",
+  "code_message": "PHONE_VERIFY_FAIL",
+  "data": null
+}

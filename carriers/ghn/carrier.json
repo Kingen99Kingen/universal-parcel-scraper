@@ -20,19 +20,77 @@
   "timezone": "Asia/Ho_Chi_Minh",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ghn",
+    "requirements": [
+      {
+        "field": "phoneDigits",
+        "validator": "phoneLastFour",
+        "optional": true,
+        "showsMore": true,
+        "label": "Last 4 digits of the phone number",
+        "type": "text",
+        "help": "GHN shows a parcel only with the last four digits of the recipient's or sender's phone. Without them, other sources are asked.",
+        "pattern": "^[0-9]{4}$",
+        "maxLength": 4,
+        "inputMode": "numeric",
+        "autoComplete": "off"
+      }
+    ],
+    "steps": [
+      "trawl"
+    ],
+    "browser": true,
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "eta",
+    "eta_window"
+  ],
   "portal": {
     "url": "https://donhang.ghn.vn/?order_code={trackingNumber}",
     "searchUrl": "https://donhang.ghn.vn/",
     "helpUrl": "https://ghn.vn/pages/lien-he",
     "canaryUrl": "https://donhang.ghn.vn/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "eta_window",
+      "progress_rail",
+      "failed_delivery_reason",
+      "recipient_address",
+      "sender_address",
+      "staff_details",
+      "payment_details",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "eta",
+      "eta_window",
+      "failed_delivery_reason"
+    ],
+    "discarded": [
+      "progress_rail",
+      "recipient_address",
+      "sender_address",
+      "staff_details",
+      "payment_details",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight"
+    ]
   },
   "links": [
     {
