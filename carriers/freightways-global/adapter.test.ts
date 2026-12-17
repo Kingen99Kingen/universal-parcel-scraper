@@ -81,6 +81,17 @@ describe('Freightways Global inbound history', () => {
     for (const countryHint of [undefined, 'NZ']) expect(recognitionAskedCarriers('PHC999000107', { countryHint }).slice(0, 2)).toEqual(['post-haste', 'freightways-global']);
     expect(recognitionAskedCarriers('PHC999000107', { countryHint: 'CA' })[0]).toBe('purolator');
   });
+  it('suggests and asks about a PHC label printed after the sender\'s account, which its page answers with the label', async () => {
+    const ALIAS = '0004321PHC999000107', html = readFileSync(new URL('./fixtures/post-haste.html', import.meta.url), 'utf8');
+    expect(detectCarrierMatch(ALIAS)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['freightways-global'] });
+    for (const countryHint of [undefined, 'NZ']) expect(recognitionAskedCarriers(ALIAS, { countryHint })).toEqual(['freightways-global']);
+    for (const near of ['0004321PHC99900010', '0004321PHC9990001070', '0004321NZC999000107', 'A004321PHC999000107', '0000000000000PHC999000107']) {
+      expect(detectCarrierMatch(near).candidates ?? [], near).not.toContain('freightways-global');
+    }
+    const environment = { recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null,
+      fetcher: vi.fn<typeof fetch>().mockResolvedValue(new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } })) } as never;
+    await expect(adapter(environment).recognize!(ALIAS, {})).resolves.toMatchObject({ known: true });
+  });
   it('asks about a GSS alias in New Zealand, and reads another GoSweetSpot shipper\'s job under one as not its own', async () => {
     expect(detectCarrierMatch(GSS)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['freightways-global'] });
     for (const countryHint of [undefined, 'NZ']) expect(recognitionAskedCarriers(GSS, { countryHint })).toEqual(['freightways-global']);

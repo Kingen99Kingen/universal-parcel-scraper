@@ -28,7 +28,7 @@
     ],
     "recognition": {
       "rank": 668,
-      "pattern": "^(?:PHC\\d{9}|GSS\\d{14})$"
+      "pattern": "^(?:\\d{0,12}PHC\\d{9}|GSS\\d{14})$"
     },
     "localClocks": true
   },
@@ -90,6 +90,12 @@
     {
       "id": "freightways-global-1",
       "pattern": "^PHC\\d{9}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    },
+    {
+      "id": "freightways-global-account",
+      "pattern": "^\\d{1,12}PHC\\d{9}$",
       "confidence": "low",
       "servedCountriesOnly": true
     },

@@ -235,6 +235,21 @@
         ]
       },
       "note": "Made-up number in the layout of the imports this tracker follows for Post Haste from the day the label is allocated abroad: PHC and nine digits; no public page shows one."
+    },
+    {
+      "number": "0004321PHC999000107",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-17",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "freightways-global"
+        ]
+      },
+      "note": "Made-up number in the layout of a label a New Zealand reader typed with the sender's account number before PHC and nine digits, which this tracker answered with the import's label; no public page shows one."
     }
   ]
 }
