@@ -41,8 +41,9 @@ Tracked through the lookup its tracking page makes.
   UTC clock, and the tracker's summary method gives the same digits without a zone. They are
   wall clocks to the second. The countries share UTC−06:00, but a milestone names no office or
   country, so the clocks stay `local_time`.
-- A milestone's `stageId` stages it through [status.ts](status.ts); an id the map does not know
-  goes to the shared wording rules. Its description is the page's title, then its description
+- A milestone's `stageId` stages it through [status.ts](status.ts), a validated incident (50) by
+  the reason its title gives after a dash; an id or reason the map does not know goes to the
+  shared wording rules. Its description is the page's title, then its description
   when that says more. Incidents (`stageId` 45) put their classification first, as the page does,
   and are staged by that wording.
 - Descriptions lose phone numbers. A clause naming who took the parcel stays, and the scan is

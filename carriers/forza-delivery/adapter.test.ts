@@ -311,4 +311,15 @@ describe('Forza Delivery status vocabulary', () => {
     expect(forzaStage('99', 'Entregado')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(forzaStage('45', 'Sample event')).toBeNull();
   });
+
+  it('reads a validated incident by its reason, with or without the reason repeated as its description', () => {
+    const reason = 'Incidencia Validada - Datos de dirección de entrega incorrectos';
+    for (const description of [reason, `${reason}: Datos de dirección de entrega incorrectos`]) {
+      expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: '50', description }), description).toEqual({ kind: 'mapped', stage: 'exception' });
+      expect(forzaStage('50', description), description).toEqual({ stage: 'exception', source: 'carrier_map' });
+    }
+    // Another reason of the code, and the reason under another code, stay unread by the map.
+    expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: '50', description: 'Incidencia Validada - Sample reason' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: '99', description: reason })).toEqual({ kind: 'unknown' });
+  });
 });

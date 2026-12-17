@@ -8,6 +8,7 @@
     {"code": "10", "wording": "En Inventario", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "Counted in a facility's stock between arrivals."},
     {"code": "19", "wording": "En Tránsito", "language": "es", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "4", "wording": "En ruta", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "note": "On the courier's round; the delivery followed it the same day."},
-    {"code": "5", "wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live"}
+    {"code": "5", "wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live"},
+    {"code": "50", "wording": "Incidencia Validada - Datos de dirección de entrega incorrectos", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "A validated incident, hours after the round went out: the delivery address's data is wrong, the reason given again as the description. The parcel waits until the address is put right. Other reasons of the code stay unread."}
   ]
 }
