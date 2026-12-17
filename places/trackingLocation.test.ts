@@ -106,6 +106,22 @@ describe('tracking places', () => {
     expect(trackingLocationCountry('Shenzhen, CN', { countries: ['ES'] })).toBe('CN');
     expect(trackingLocationCountry('Shenzhen, CN', { countries: ['IT'] })).toBe('CN');
     expect(trackingLocationCountry('Bruxelles, BE', { countries: ['DE'] })).toBe('BE');
+    // An Australian state's code alone is that state on a parcel in Australia, South Australia's (Saudi Arabia's) too,
+    // unless the parcel may also be in the country the code names.
+    for (const state of ['SA', 'NSW', 'VIC', 'QLD', 'WA', 'TAS', 'NT', 'ACT']) {
+      expect(trackingLocationCountry(state, { countries: ['AU'] })).toBe('AU');
+      expect(trackingPlace(state, { countries: ['CN', 'AU'] })).toEqual({ country: 'AU', place: state });
+    }
+    expect(trackingLocationCountry('SA', { countries: ['SA', 'AU'] })).toBe('SA');
+    expect(trackingLocationCountry('SA', { countries: ['GB'] })).toBe('SA');
+    expect(trackingLocationCountry('SA')).toBe('SA');
+    expect(trackingLocationCountry('NSW', { countries: ['GB'] })).toBeNull();
+    // Other countries' codes alone stay countries' codes: "DE" on a parcel from the US is Germany, not Delaware.
+    expect(trackingLocationCountry('DE', { countries: ['US'] })).toBe('DE');
+    expect(trackingLocationCountry('CA', { countries: ['US'] })).toBe('CA');
+    expect(trackingLocationCountry('PR', { countries: ['BR'] })).toBe('PR');
+    expect(trackingLocationCountries([{ location: 'EXAMPLE TOWN, AU' }, { location: 'SA' }, { location: 'VIC' }], ['CN', 'AU'])
+      .map(({ country }) => country)).toEqual(['AU', 'AU', 'AU']);
     // With nothing known of the parcel, a code a state or canton shares names no country.
     expect(trackingLocationCountry('EXAMPLE TOWN, DE', { countries: ['GB'] })).toBe('DE');
     expect(trackingLocationCountry('EXAMPLE TOWN, DE')).toBeNull();

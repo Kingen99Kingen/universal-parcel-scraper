@@ -173,6 +173,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   nothing known, a code a US, Canadian or Australian state, a Swiss canton or an Italian
   province in brackets shares names no country ("Wilmington, DE", "TORINO (TO)"). Square brackets
   set a country or a code apart as round ones do ("EXAMPLE TOWN [France]", "…, 00000, [US]").
+  A code alone names a country, as carriers write "DE" or "CA" alone, except an Australian
+  state's as Australia's carriers print it ("NSW", "SA") on a parcel in Australia and not also
+  in the country the code names: South Australia's is Saudi Arabia's.
 - `trackingLocationCountries` reads a parcel's scans that way. A country's code after a comma
   or in brackets that is also a region's code of the country the scans on either side agree on
   is dropped, the town kept, when the parcel could not have flown there and back in the time

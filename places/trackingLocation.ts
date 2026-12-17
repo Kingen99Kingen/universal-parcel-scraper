@@ -141,11 +141,21 @@ export function militaryPostOffice(location: string): boolean {
   return MILITARY_POST_OFFICE.test(location.trim());
 }
 
+// Australia's states as its carriers print them, alone in a scan's place ("NSW", "SA"). Elsewhere a code alone names a
+// country: carriers write "DE" or "CA" alone for Germany or Canada on parcels whose other countries have states.
+const AUSTRALIAN_STATES = new Set(['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA']);
+const australianState = (country: string, code: string) => country === 'AU' && AUSTRALIAN_STATES.has(code);
+
 /**
- * The country a field names: a code by `codeCountry`, a country's code written alone by itself, else a country's name
- * ("UK" is no country's code).
+ * The country a field names: a code by `codeCountry`, an Australian state's code alone on a parcel in Australia that
+ * is not also in the country that code names (South Australia's is Saudi Arabia's), a country's code written alone by
+ * itself, else a country's name ("UK" is no country's code).
  */
 function fieldCountry(field: string, location: string, display: boolean, context: PlaceContext, form: CodeForm): string | null {
+  if (location === field && AUSTRALIAN_STATES.has(field)) {
+    const known = [context.placed, ...(context.countries ?? [])];
+    if (known.includes('AU') && !known.includes(field)) return 'AU';
+  }
   if (/^[A-Z]{2}$/.test(field) && location !== field) {
     const country = codeCountry({ code: field, form }, context);
     if (country || regionCodes.has(field)) return country;
@@ -217,8 +227,8 @@ export function trackingPlace(location: string, context: PlaceContext = {}): Tra
     const code = own ?? (regionCodes.has(field) && named.has(field) ? field : null);
     if (!code || (country && code !== country)) break;
     country = code;
-    // A region's code stays with its town: "BENTIVOGLIO (BO)" is in Italy.
-    if (own && own !== field && subdivisionOf(own, field)) break;
+    // A region's code stays with its town: "BENTIVOGLIO (BO)" is in Italy, and a state's alone stays the place.
+    if (own && own !== field && (subdivisionOf(own, field) || australianState(own, field))) break;
     kept -= 1;
     if (!own) break;
   }
