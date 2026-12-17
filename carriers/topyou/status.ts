@@ -51,6 +51,16 @@ export const lastmileNumber = (wording: string): string | undefined => LASTMILE.
 /** Whether TopYou relays the scan from iMile: iMile's step label and a sentence iMile's map knows. */
 export const isImileRelay = (wording: string): boolean => imileRelayStage(wording) !== undefined;
 
+// GOFO's scans TopYou relays in English, in France, Italy and the Netherlands: its regional depot,
+// sorting centre, local depot and delivery round. TopYou's own first-mile sorting scans name the first mile.
+const GOFO_RELAY = new RegExp(`^(?:${[
+  'arrived at gofo\\b.*', 'arrived at sorting center', '(?:the package left|package departed from|departed from the) sorting center',
+  '(?:arrived at|departed from) the local depot', 'arrived in your region', 'preparing for delivery', 'the driver is out for delivery',
+].join('|')})$`, 'i');
+
+/** Whether TopYou relays the scan from GOFO, by GOFO's English wording. */
+export const isGofoRelay = (wording: string): boolean => GOFO_RELAY.test(wording.trim());
+
 /**
  * A scan's stage: its wording in TopYou's map, then a delivered or returned
  * code, then iMile's map for a scan relayed from iMile, then the shared

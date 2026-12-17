@@ -9,7 +9,7 @@ import { createTracker } from '../../facade/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { adapter, TOPYOU_API, TopyouTracker } from './adapter.js';
 import { normalizeTopyouNumber, parseTopyou } from './parser.js';
-import { statusMap, topyouStage } from './status.js';
+import { isGofoRelay, statusMap, topyouStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const DELIVERED = 'TYZRZ0000000001YQ';
@@ -178,6 +178,39 @@ describe('TopYou HTTP adapter', () => {
       ['2026-04-18T06:18:31Z', '20', 'in_transit'],
       ['2026-04-17T18:00:00+08:00', '20', 'in_transit'],
     ]);
+  });
+
+  it('reads GOFO’s scans it relays stated +08:00 on UTC wall clocks, and its own first-mile sorting scans on China’s', () => {
+    // GOFO dates its arrival in the recipient's region 04:47:57Z; TopYou relays it as 04:47:57 "+08:00".
+    const relayed = changed('in-transit', (track) => {
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push(...[
+        ['2026/04/17 18:00:00', 'Shipment is out for delivery'],
+        ['2026/04/17 21:10:05', 'Arrived at GOFO Regional Destination Facility'],
+        ['2026/04/17 23:30:20', 'Departed from the sorting center'],
+        ['2026/04/18 01:26:59', 'Arrived at the local depot'],
+        ['2026/04/18 04:07:37', 'Departed from the local depot'],
+        ['2026/04/18 04:47:57', 'Arrived in your region'],
+        ['2026/04/18 05:21:41', 'Preparing for delivery'],
+        ['2026/04/18 06:02:10', 'The driver is out for delivery'],
+      ].map(([changeDate, record], index) => ({ ...last, id: `90003${index}`, changeDate, location: null, record, status: '20' })));
+    });
+    expect(scans(parseTopyou(relayed, IN_TRANSIT)).slice(0, 8)).toEqual([
+      ['2026-04-18T06:02:10Z', '20', 'out_for_delivery'],
+      ['2026-04-18T05:21:41Z', '20', 'in_transit'],
+      ['2026-04-18T04:47:57Z', '20', 'in_transit'],
+      ['2026-04-18T04:07:37Z', '20', 'in_transit'],
+      ['2026-04-18T01:26:59Z', '20', 'in_transit'],
+      ['2026-04-17T23:30:20Z', '20', 'in_transit'],
+      ['2026-04-17T21:10:05Z', '20', 'in_transit'],
+      // The hand-over to GOFO is TopYou's own wording, and keeps its reading.
+      ['2026-04-17T18:00:00+08:00', '20', 'in_transit'],
+    ]);
+    // TopYou's own sorting scans at the first mile are not GOFO's.
+    expect(['Arrived at the first mile sorting center', 'Departed from the first mile sorting center', 'Inbound in sorting center',
+      'Outbound in sorting center', 'Shipment is out for delivery', 'Arrived at the local depot today'].some(isGofoRelay)).toBe(false);
+    expect(['Arrived at sorting center', 'Package departed from sorting center', 'The package left sorting center', ' preparing for delivery ',
+      'ARRIVED IN YOUR REGION'].every(isGofoRelay)).toBe(true);
   });
 
   it('reads its own end of the clearance on China’s clock when it comes without an offset', () => {

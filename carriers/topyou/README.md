@@ -32,8 +32,9 @@ States, come without an offset and keep their wall clock, which their place date
 and Italy come with the destination's offset on a UTC wall clock: stated `+01:00`, each came an hour
 before GOFO's own instant for it and showed twice beside GOFO's scan. DPD's in Austria come the same
 way, each at DPD's own instant read as UTC. So a relayed scan's clock other than `+08:00` is read as UTC. iMile's in Germany state TopYou's own `+08:00` on a UTC wall
-clock, eight hours before iMile's instants, so a scan relayed from iMile is read as UTC whatever
-it states. TopYou's hand-over and delivery rows on such a parcel had UTC wall clocks too, but they
+clock, eight hours before iMile's instants, and so do GOFO's in the Netherlands and some in France,
+eight hours before GOFO's: a scan relayed from iMile, or in GOFO's English wording, is read as UTC
+whatever it states. TopYou's hand-over and delivery rows on such a parcel had UTC wall clocks too, but they
 are worded as on its other lines, so they keep their reading. TopYou's own end of the
 destination's clearance ("Shipment completed the customs clearance process at destination") and
 its post line's airline legs and clearances ("Airline arrived at destination country", "Export

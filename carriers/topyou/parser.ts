@@ -7,7 +7,7 @@ import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { alpha3Country } from '../../places/alpha3.js';
-import { isImileRelay, lastmileNumber, topyouStage, withoutLastmile } from './status.js';
+import { isGofoRelay, isImileRelay, lastmileNumber, topyouStage, withoutLastmile } from './status.js';
 
 export const PROVIDER = 'TopYou';
 // A long history is a few kilobytes.
@@ -62,10 +62,11 @@ const OWN_ZONE = 'Asia/Shanghai';
  * come either as a wall clock without an offset, which their place dates
  * (USPS's), or on a UTC wall clock under another offset: GOFO's scans in
  * France and Italy, stated +01:00, came an hour before GOFO's own instants
- * for them, and iMile's in Germany, stated +08:00 like TopYou's own, eight
- * hours before iMile's.
+ * for them, and iMile's in Germany and GOFO's in the Netherlands, stated
+ * +08:00 like TopYou's own, eight hours before iMile's and GOFO's: a scan
+ * relayed from either is read as UTC whatever it states.
  */
-function scanClock(row: Record<string, unknown>, description: string, imile: boolean): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> {
+function scanClock(row: Record<string, unknown>, description: string, relayed: boolean): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> {
   const match = CLOCK.exec(text(row, 'changeDate', 32));
   const zone = text(row, 'timeZone', 8);
   const local = match ? `${match[1]}-${match[2]}-${match[3]}T${match[4]}` : '';
@@ -75,7 +76,7 @@ function scanClock(row: Record<string, unknown>, description: string, imile: boo
     throw new SchemaError(PROVIDER, 'TopYou returned an invalid scan time');
   }
   if (!zone && !OWN_WITHOUT_OFFSET.test(description)) return { local_time: local };
-  const instant = explicitOffsetTime(`${local}${!zone || (zone === OWN_OFFSET && !imile) ? OWN_OFFSET : '+00:00'}`);
+  const instant = explicitOffsetTime(`${local}${!zone || (zone === OWN_OFFSET && !relayed) ? OWN_OFFSET : '+00:00'}`);
   if (!instant) throw new SchemaError(PROVIDER, 'TopYou returned an invalid scan time');
   // An instant deduced for an own line without an offset says which clock read it.
   return zone ? { time: instant.iso } : { time: instant.iso, local_time: local, time_zone: OWN_ZONE, time_zone_basis: 'carrier' };
@@ -107,10 +108,10 @@ function projectRow(row: Record<string, unknown>): { key: string; clock: string;
   const description = withoutLastmile(text(row, 'record')).replace(DANGLING, '');
   if (!description) throw new SchemaError(PROVIDER, 'TopYou returned a scan without wording');
   const code = cleanScalar(row.status, 8);
-  const imile = isImileRelay(description);
-  const clock = scanClock(row, description, imile);
-  // TopYou's own scans state China's offset; the delivery carriers' relayed scans state another, or iMile's the same.
-  const location = place(row, text(row, 'timeZone', 8) === OWN_OFFSET && !imile);
+  const relayed = isImileRelay(description) || isGofoRelay(description);
+  const clock = scanClock(row, description, relayed);
+  // TopYou's own scans state China's offset; the delivery carriers' relayed scans state another, or iMile's and GOFO's the same.
+  const location = place(row, text(row, 'timeZone', 8) === OWN_OFFSET && !relayed);
   const staged = topyouStage(code, description);
   const event: CarrierEvent = {
     ...clock,
