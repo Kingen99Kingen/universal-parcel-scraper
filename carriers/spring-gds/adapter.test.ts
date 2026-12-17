@@ -920,6 +920,16 @@ describe('PostNL domestic tracker', () => {
     expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: 'A24', description: 'Notifications: reminder 24 hours in parcel machine' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: '1/transit', description: 'Notifications: reminder 5 hours in parcel locker' }).kind).not.toBe('intentional_gap');
+    // The numbered reminder of a parcel left at a PostNL outlet, a day after.
+    const outlet = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 4, message: 'Synthetic phase' }, observations: [
+      { observationDate: '2026-05-13T09:32:00+02:00', observationCode: 'A25', description: 'Reminder service notifications (1)' },
+      { observationDate: '2026-05-12T09:32:00+02:00', observationCode: 'J02', description: 'Shipment to be collected at PostNL outlet' },
+      { observationDate: '2026-05-11T22:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+    ] })), barcode);
+    expect(outlet).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Reminder service notifications (1)' });
+    expect(outlet.events?.map((event) => [event.provider_code, event.stage])).toEqual([['A25', undefined], ['J02', 'ready_for_pickup'], ['B01', 'accepted']]);
+    expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: 'A25', description: 'Reminder service notifications (2)' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
   });
 
   it('keeps the stage of the scan before a notice that names no step, also when it is the newest observation', () => {

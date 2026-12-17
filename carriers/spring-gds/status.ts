@@ -198,9 +198,10 @@ export function postNLDomesticNote(description: string): boolean {
   return DOMESTIC_NOTES.has(labelKey(description));
 }
 
-// The domestic tracker's reminder (observation codes A27, A24) that the parcel still waits in a parcel locker or machine, hours after it was put there.
-const LOCKER_REMINDER = /^notifications: reminder \d{1,3} hours? in parcel (?:locker|machine)$/;
-const LOCKER_REMINDER_NOTE = "PostNL's reminder to the recipient (observation codes A27, A24) that the parcel still waits in a parcel locker or machine: not a scan, so it keeps the stage of the scan before it.";
+// The domestic tracker's reminder (observation codes A27, A24) that the parcel still waits in a parcel locker or machine, hours after it
+// was put there, or (A25, numbered) at a PostNL outlet, a day after it was left there.
+const LOCKER_REMINDER = /^(?:notifications: reminder \d{1,3} hours? in parcel (?:locker|machine)|reminder service notifications \(\d{1,2}\))$/;
+const LOCKER_REMINDER_NOTE = "PostNL's reminder to the recipient (observation codes A27, A24, A25) that the parcel still waits in a parcel locker or machine or at a PostNL outlet: not a scan, so it keeps the stage of the scan before it.";
 
 /** Whether a domestic tracker observation is the reminder of a parcel waiting in a locker, which the summary passes over. */
 export function postNLLockerReminder(description: string): boolean {

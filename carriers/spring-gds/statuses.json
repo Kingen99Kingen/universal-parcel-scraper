@@ -297,6 +297,15 @@
       "note": "A label of PostNL's domestic tracker, hours after the parcel was put in a parcel locker to collect: a reminder to the recipient, not a scan, so it keeps the stage of the scan before it."
     },
     {
+      "code": "A25",
+      "wording": "Reminder service notifications (1)",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "A label of PostNL's domestic tracker, numbered, a day after the parcel was left at a PostNL outlet to collect (J02): a reminder to the recipient, not a scan, so it keeps the stage of the scan before it."
+    },
+    {
       "code": "A24",
       "wording": "Notifications: reminder 24 hours in parcel machine",
       "language": "en",
