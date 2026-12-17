@@ -40,7 +40,7 @@ import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import { keepsZone } from '../../places/zones.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
-import { brandCarrierForNumber, courierZone, universalCarrierHints } from '../shared/hints.js';
+import { brandCarrierForNumber, courierClocks, courierZone, universalCarrierHints } from '../shared/hints.js';
 import { localEvent, numberOf, place, result, type UniversalSource } from '../shared/result.js';
 import { ship24CourierCode } from './couriers.js';
 import { Ship24HttpClient } from './http.js';
@@ -554,11 +554,28 @@ function scanCourierZone(journey: Journey, scan: Record<string, unknown>, wall: 
  * names keeps at that moment (La Poste and its Chronopost leg), else the zone
  * routing passes for the parcel's carrier.
  */
-function namedZone(journey: Journey, wall: string): string | null {
+function namedZone(journey: Journey, wall: string, scan?: Record<string, unknown>): string | null {
   if (journey.international) return null;
   const zones = journey.couriers.map((name) => courierZone(name, journey.number, wall));
   const named = zones.length && zones.every((zone): zone is string => zone !== null) ? sharedClockZone(zones, wall) : null;
-  return named ?? journey.fallback;
+  return named ?? routedZone(journey, wall, scan);
+}
+
+/**
+ * The zone routing passes for the parcel's carrier, unless the courier the
+ * scan names, else every courier the reply names, keeps only other clocks:
+ * DPD's scans of a parcel routed as ePost Global's keep a European clock,
+ * not Los Angeles's. Such a scan keeps its wall clock.
+ */
+function routedZone(journey: Journey, wall: string, scan?: Record<string, unknown>): string | null {
+  const zone = journey.fallback;
+  const own = scan && isRecord(scan.courier) && isRecord(scan.courier.translation) ? scan.courier.translation.name : undefined;
+  const names = typeof own === 'string' && own.length <= 80 ? [own] : journey.couriers;
+  const elsewhere = (name: string) => {
+    const clocks = courierClocks(name, journey.number);
+    return clocks.length > 0 && clocks.every((clock) => !sharedClockZone([zone!, clock], wall));
+  };
+  return zone && names.length && names.every(elsewhere) ? null : zone;
 }
 
 /** The country a scan's location names ("USA", "US  NY  EXAMPLE TOWN"), or null. */
@@ -765,7 +782,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const placed = !wall ? null : carrierZone(relayed ?? eltaRelayZone(raw)) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw))
       ?? carrierZone(recorders.get(raw))
       ?? (sent !== undefined ? carrierZone(sent) : placedZone(journey, raw, wall, feed)
-        ?? (unnamed ? null : carrierZone(scanCourierZone(journey, raw, wall) ?? namedZone(journey, wall))));
+        ?? (unnamed ? null : carrierZone(scanCourierZone(journey, raw, wall) ?? namedZone(journey, wall, raw))));
     readings.push({ event: parsed, wall, feed, country: feed?.country ?? locationCountry(raw.location), zone: placed?.zone ?? null, basis: placed?.basis,
       upu: isRecord(raw.courier) && raw.courier.crawler_code === UPU_FEED, zulu: zuluWall(raw),
       courier: isRecord(raw.courier) && typeof raw.courier.crawler_code === 'string' ? raw.courier.crawler_code : undefined });

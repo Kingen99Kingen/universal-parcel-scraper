@@ -203,7 +203,10 @@ No account, cookie, fingerprint or issued token is used.
 
   Then, for a parcel not known to cross a border: the clock of the courier the scan names,
   or the one clock the parts of a joined name keep, else the clock every courier the reply
-  names keeps at that moment, else the zone routing passes for the parcel's carrier.
+  names keeps at that moment, else the zone routing passes for the parcel's carrier. That
+  zone is skipped when the courier the scan names, else each one the reply names, keeps only
+  other clocks: DPD's scans of a parcel routed as ePost Global's stay wall clocks rather
+  than Los Angeles's.
   Last, a GOFO scan at a town the stations do not list, in a reply where no GOFO scan is
   placed, is read on Pacific time, Ship24's own label: three hours late in the East, but
   the reply keeps the instants it had.

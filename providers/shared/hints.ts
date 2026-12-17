@@ -59,6 +59,19 @@ export function courierZone(name: string, number: string, wall: string): string 
 }
 
 /**
+ * Every clock a courier name can keep: its catalog carrier's, the country it
+ * names, or each of its brand's networks' ("DPD"). Empty when the name says
+ * nothing of its clock, so that it rules no zone out.
+ */
+export function courierClocks(name: string, number: string): string[] {
+  const carrier = carrierIdFromName(name) ?? brandCarrierForNumber(name, number);
+  const zone = carrier ? carrierTimezone(carrier) : 'UTC';
+  if (zone !== 'UTC') return [zone];
+  const country = carrierNameCountryZone(name);
+  return country ? [country] : brandTimeZones(name);
+}
+
+/**
  * Detection rules whose check digit the carrier's own adapter verifies before
  * any request: it refuses a number that fits the rule but fails the check as
  * invalid input, whatever other carriers' rules make of the number. Other

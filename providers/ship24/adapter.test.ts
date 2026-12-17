@@ -76,6 +76,22 @@ describe('Ship24 result parsing', () => {
     ]);
   });
 
+  it('leaves a courier that keeps only other clocks off the zone routing passes', () => {
+    // Routing passes ePost Global's Los Angeles clock; DPD's networks keep none that reads 08:15 as Los Angeles does.
+    const dpd = { slug: 'dpd-tracking', crawler_code: 'dpd-tracking', country_code: null, translation: { name: 'DPD' } };
+    const epost = { crawler_code: 'epost-global-tracking', translation: { name: 'ePost Global' } };
+    const parsed = parseShip24Response({ data: { tracking_number: number,
+      couriers: [{ translation: { name: 'DPD' } }, { translation: { name: 'ePost Global' } }],
+      events: [
+        { timestamp: '2026-12-16T08:15:42', status: 'Parcel out for delivery', courier: dpd },
+        { timestamp: '2026-12-14T18:00:00', status: 'Shipment received', location: 'Example City', courier: epost },
+      ] } }, number, 'America/Los_Angeles');
+    expect(parsed.events?.map((event) => [event.time, event.local_time, event.time_zone])).toEqual([
+      [undefined, '2026-12-16T08:15:42', undefined],
+      ['2026-12-15T02:00:00.000Z', undefined, 'America/Los_Angeles'],
+    ]);
+  });
+
   it('reads offset-less scans named "Correos de España" on Correos\'s Madrid clock', () => {
     const result = parseShip24Response({ data: { tracking_number: number,
       couriers: [{ translation: { name: 'Correos de España' } }],
