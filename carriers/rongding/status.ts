@@ -18,10 +18,14 @@ const GAPS = ENTRIES.filter((entry) => entry.unmapped)
   .map((entry) => ({ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }));
 const GAP_WORDINGS = new Set(GAPS.map((gap) => gap.wording));
 
+// A last-mile network's facility taking the parcel in, named by a code that varies: "Parcel received by ABC01.".
+const FACILITY_RECEIPT = /^parcel received by [a-z]{2,6}\d{1,3}\.?$/;
+
 /** The map's stage for a wording, null for one that moves nothing. */
 function mappedStage(wording: string): Stage | null | undefined {
   const text = normalizeStatusWording(wording);
-  return GAP_WORDINGS.has(text) ? null : WORDINGS.get(text);
+  if (GAP_WORDINGS.has(text)) return null;
+  return WORDINGS.get(text) ?? (FACILITY_RECEIPT.test(text) ? 'in_transit' : undefined);
 }
 
 /** A scan's stage: the map, else the shared wording rules, else nothing. */

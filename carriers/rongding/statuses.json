@@ -22,6 +22,11 @@
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "SwiftX's delivery; the record's `track_status` reads `CC` (派送妥投)."},
     {"wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "USPS taking the parcel over from the line days after the import clearance, copied on a line USPS delivers: the line accepted it in Shenzhen, so USPS's acceptance carries it on."},
     {"wording": "Arrived at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "USPS's facility scans after its acceptance, copied."},
-    {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "USPS leaving a facility, copied."}
+    {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "USPS leaving a facility, copied."},
+    {"wording": "Parcel received by ABC01.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "Another US last-mile network's facility taking the parcel in, days after the line's import clearance, copied without its code; the facility's code varies, and the map reads any."},
+    {"wording": "Parcel departed from Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "That network's facility sending the parcel on, copied."},
+    {"wording": "In Processing at Transit Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "That network's transit facility at work on the parcel, copied."},
+    {"wording": "In Transit to Next Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "That network carrying the parcel to its next facility, copied."},
+    {"wording": "In transit - departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "That network's departure from its transit facility, copied."}
   ]
 }

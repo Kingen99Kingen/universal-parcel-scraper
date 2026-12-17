@@ -156,4 +156,13 @@ describe('Rongding Supply Chain tracking lookup', () => {
       expect(statusMapAnswer({ carrier: 'rongding', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
   });
+
+  it("reads another US network's copied facility rows as transit, its receipt whatever facility code it names", () => {
+    for (const wording of ['Parcel received by ABC01.', 'Parcel received by XYZ12', 'Parcel departed from Facility.', 'In Processing at Transit Facility.',
+      'In Transit to Next Facility.', 'In transit - departure']) {
+      expect(rongdingStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'rongding', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'rongding', providerCode: null, description: 'Parcel received by the recipient.' })).toEqual({ kind: 'unknown' });
+  });
 });
