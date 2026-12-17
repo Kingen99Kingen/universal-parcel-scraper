@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter } from './adapter.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { adapter, TENANT } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'TEST0000000001';
@@ -32,6 +34,23 @@ describe('Wochi International Logistics', () => {
       ['http://175.178.67.204:8082/selectTrack.htm?documentCode=TEST0000000001', 'GET'], ['http://175.178.67.204:8082/trackIndex.htm', 'POST'],
     ]);
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+  });
+
+  it('reads its rows from the warehouse to the local provider, and the flight booked whatever its date as a notice', () => {
+    for (const [code, description, stage] of [['ARRIVAL', '到达收货点', 'accepted'], ['SHIPMENT', '货物离开操作中心', 'in_transit'],
+      [null, '国内清关完成', 'in_transit'], [null, '航班配载中', 'in_transit'], [null, '航班已起飞/The flight has taken off', 'in_transit'],
+      [null, '航班已到达/The flight has arrived', 'in_transit'], [null, '清关中/Customs clearance in progress', 'customs'],
+      [null, '清关完成/Customs clearance completed', 'in_transit'], [null, '交本地服务商/Contact local service providers', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'wochi-international', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
+      expect(TENANT.stage(code, normalizeStatusWording(description)), description).toBe(stage);
+    }
+    for (const description of ['预计1.15航班', '预计12.3航班']) {
+      expect(statusMapAnswer({ carrier: 'wochi-international', providerCode: null, description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+      expect(TENANT.notice?.(null, normalizeStatusWording(description)), description).toBe(true);
+    }
+    expect(TENANT.notice?.(null, normalizeStatusWording('航班配载中'))).toBe(false);
+    expect(statusMapAnswer({ carrier: 'wochi-international', providerCode: null, description: '预计航班' })).toEqual({ kind: 'unknown' });
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

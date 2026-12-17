@@ -1,15 +1,17 @@
 import type { AdapterFactory } from '../../core/adapter/index.js';
 import { HualeiTracker, type HualeiTenant } from '../gzyl/hualei.js';
+import { isWochiNotice, wochiStage } from './status.js';
 
 /** Wochi International Logistics's tenant of the Hualei platform, which answers over plain HTTP only. */
 export const ORIGIN = 'http://175.178.67.204:8082';
 
 /**
- * No Wochi International Logistics record has been seen, so the tenant names no number shape, partner or wording of its
- * own: the shared rules stage the rows they read. Rows a partner abroad writes can come on its clock,
- * which the record does not name, so every row keeps its wall clock.
+ * The tenant names no number shape or partner of its own. Its map stages the wordings its records carry, reads the
+ * flight booked for the parcel as a notice and leaves the rest to the shared rules. Rows a partner abroad writes can
+ * come on its clock, which the record does not name, so every row keeps its wall clock.
  */
-export const TENANT: HualeiTenant = { carrier: 'wochi-international', provider: 'Wochi International Logistics', origin: ORIGIN, stage: () => undefined, wallClocks: true };
+export const TENANT: HualeiTenant = { carrier: 'wochi-international', provider: 'Wochi International Logistics', origin: ORIGIN, stage: wochiStage,
+  notice: (_code, wording) => isWochiNotice(wording), wallClocks: true };
 
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new HualeiTracker(TENANT, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
