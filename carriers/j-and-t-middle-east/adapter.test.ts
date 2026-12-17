@@ -264,6 +264,8 @@ describe('J&T Express Middle East HTTP adapter', () => {
       expect(statusMapAnswer({ carrier: 'j-and-t-middle-east', providerCode: entry.code, description: entry.wording }))
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }
+    // The return to the sender after failed rounds, under the code of the transit labels.
+    expect(statusMapAnswer({ carrier: 'j-and-t-middle-east', providerCode: '5', description: 'Return' })).toEqual({ kind: 'mapped', stage: 'returned' });
     expect(statusMapAnswer({ carrier: 'j-and-t-middle-east', providerCode: '9', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(jAndTMiddleEastStage('Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(jAndTMiddleEastStage('Problem shipment')).toBeNull();

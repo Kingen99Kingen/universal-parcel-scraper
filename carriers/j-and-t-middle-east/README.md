@@ -37,7 +37,8 @@ lookup its tracking page makes.
 - A pickup after a scan that moved the parcel, as an import's clearance and transit at the
   gateway branch, is J&T collecting it for the last mile, so it reads as in transit.
 - `Abnormal Parcel`, J&T's problem parcel, is an exception. Right after the courier's round
-  (`Delivering`) it is that round failing, a failed attempt.
+  (`Delivering`) it is that round failing, a failed attempt. `Return`, after such rounds, is the parcel on its way
+  back to the sender.
 - A scan's location is its branch's town and province. The sentence under each label
   (`customerTracking`) is free text with, as in J&T's other trackers, the courier's name and
   phone. It is not read, nor are the fields for the courier, the signer and the branch's
