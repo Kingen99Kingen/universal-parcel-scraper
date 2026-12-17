@@ -44,6 +44,12 @@ carrier, asks for the delivery country and postcode beside the number. Maersk's 
 - No sender, recipient, signature, weight or proof of delivery.
 - The numbers Maersk gives Cainiao's parcels, `1MCAINIXX` and ten digits, are tracked under
   [AliExpress](../aliexpress/README.md): Cainiao's tracker holds the journey from China as well.
+- TrackYourParcel's own numbers, `TYP`, four letters and eight digits, and the shop order numbers
+  it also takes are unknown to Maersk's parcel tracker, so the adapter does not track them.
+  TrackYourParcel shows such a parcel, with its last-mile carrier and that carrier's number, after
+  a `POST` of its form to `/track/form` with the session's CSRF token, the destination country's
+  three-letter code and the postcode. A shop's link to `index.php` with a `HASH` opens the same
+  page without them.
 
 ## Numbers
 
