@@ -238,6 +238,9 @@ describe('DHL Freight status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'dhl-freight', providerCode: null, description: 'Out for Collection' }))
       .toEqual({ kind: 'mapped', stage: 'registered' });
+    // A hold until the next delivery day of an area not served daily: the goods wait at the terminal.
+    expect(statusMapAnswer({ carrier: 'dhl-freight', providerCode: null,
+      description: 'Shipment on hold - Non daily delivery. - To be delivered in the next delivery cycle' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'dhl-freight', providerCode: null, description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     // A reason the event table does not list keeps its family's stage.
     expect(dhlFreightStage('Not Collected - synthetic reason')).toEqual({ stage: 'registered', source: 'carrier_map' });
