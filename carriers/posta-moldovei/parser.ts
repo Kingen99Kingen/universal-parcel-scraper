@@ -89,7 +89,14 @@ export function parsePostaMoldovei(payload: unknown, rawNumber: string): Carrier
   });
   // The service lists scans newest first. Different offices can use different local clocks.
 
-  const latest = events[0]!;
+  // UPU's final delivery record also records a delivery that failed: the office's reason for it, scanned at the same
+  // second ("Addressee not available, Customer notified"), says so, and the record reads as that reason.
+  const reasons = events.map(event => /^record final delivery$/i.test(event.description!.trim())
+    ? events.find(other => other.local_time === event.local_time && other.stage === 'failed_attempt') : undefined);
+  reasons.forEach((reason, index) => {
+    if (reason) events[index] = { ...events[index]!, stage: reason.stage, stage_source: reason.stage_source };
+  });
+  const latest = reasons[0] ?? events[0]!;
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
   return {

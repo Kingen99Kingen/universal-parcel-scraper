@@ -76,6 +76,20 @@ describe('Poșta Moldovei parser', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
+  it('reads a final delivery record scanned with a reason for not delivering as that reason', () => {
+    const log = failedAttempt.shipping_logs[0]!;
+    const at = (description: string) => ({ ...log, created_at: '2026-07-08T07:15:30Z', description });
+    const reason = at('Addressee not available, Customer notified'), record = at('Record Final Delivery');
+    for (const logs of [[record, reason], [reason, record]]) {
+      const result = parsePostaMoldovei({ shipping_logs: [...logs, ...failedAttempt.shipping_logs] }, NUMBER);
+      expect(result).toMatchObject({ current_stage: 'failed_attempt',
+        last_status_text: 'Addressee not available, Customer notified', last_update_local: '2026-07-08T09:15:30' });
+      expect(result.events!.slice(0, 2).map((event) => event.stage)).toEqual(['failed_attempt', 'failed_attempt']);
+    }
+    const delivered = parsePostaMoldovei({ shipping_logs: [record, { ...reason, created_at: '2026-07-08T07:15:29Z' }] }, NUMBER);
+    expect(delivered).toMatchObject({ current_stage: 'delivered', last_status_text: 'Record Final Delivery' });
+  });
+
   it('treats an empty history as no history and a changed reply as schema drift', () => {
     expect(() => parsePostaMoldovei({ shipping_logs: [] }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     const log = failedAttempt.shipping_logs[0]!;
