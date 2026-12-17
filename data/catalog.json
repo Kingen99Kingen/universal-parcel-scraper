@@ -42410,7 +42410,8 @@
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "dragonfly-au"
+      "adapter": "dragonfly-au",
+      "recognitionRank": 614
     },
     "canaryUrl": "https://dragonflyshipping.com.au/track-your-package/",
     "trackingUrlTemplate": "https://dragonflyshipping.com.au/track-your-package/?tracking-id={trackingNumber}",
@@ -42426,7 +42427,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^DRNFLY\\d{12}$",
+        "confidence": "low"
+      }
+    ]
   },
   "dragonfly-nl": {
     "displayName": "Dragonfly Netherlands",

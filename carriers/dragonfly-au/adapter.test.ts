@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { DragonflyAuTracker } from './adapter.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter, DragonflyAuTracker } from './adapter.js';
 import { normalizeDragonflyAuNumber, parseDragonflyAu } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
 import numbers from './numbers.json' with { type: 'json' };
@@ -81,6 +84,24 @@ describe('Dragonfly Australia retrieval', () => {
     expect(init?.signal).toBeInstanceOf(AbortSignal);
     expect(new Headers(init?.headers).has('Cookie')).toBe(false);
     expect(normalizeDragonflyAuNumber(' drnfly-000023971907 ')).toBe(DELIVERED);
+  });
+
+  it('offers Dragonfly Australia for DRNFLY and twelve digits, and recognizes a number by the same request', async () => {
+    for (const number of [DELIVERED, ADDRESS, ATTEMPT, ROUND]) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dragonfly-au'] });
+      expect(recognitionAskedCarriers(number), number).toContain('dragonfly-au');
+    }
+    for (const number of [DELIVERED.slice(0, -1), `${DELIVERED}0`, `DRNFLZ${DELIVERED.slice(6)}`]) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dragonfly-au');
+    }
+    const carrier = (response: Response) => adapter({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(response),
+      recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    const reply = (name: string) => new Response(JSON.stringify(fixture(name)));
+    await expect(carrier(reply('delivered')).recognize!(DELIVERED)).resolves.toMatchObject({ known: true, finished: true });
+    await expect(carrier(reply('not-found')).recognize!(DELIVERED)).resolves.toEqual({ known: false });
+    // The block page is no answer about the parcel.
+    await expect(carrier(new Response('<!DOCTYPE html><title>Attention Required! | Cloudflare</title>', { status: 403 })).recognize!(DELIVERED))
+      .rejects.toMatchObject({ kind: 'challenge' });
   });
 
   it('rejects invalid input and already aborted lookups before I/O', async () => {

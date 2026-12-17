@@ -20,7 +20,10 @@
     "adapter": "dragonfly-au",
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 614
+    }
   },
   "capabilities": [
     "history",
@@ -63,5 +66,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "dragonfly-au-drnfly",
+      "pattern": "^DRNFLY\\d{12}$",
+      "confidence": "low"
+    }
+  ]
 }

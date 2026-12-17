@@ -19,6 +19,10 @@ start with `DRNFLY`.
   (590), an address the driver could not deliver to (595) and a parcel brought back to the
   station for another day (610) are failed attempts.
 - Scan times are epoch milliseconds, so events keep their instants.
+- `dragonfly-au-drnfly` offers Dragonfly Australia for `DRNFLY` and twelve digits, the shape of
+  every public sample, with low confidence: Dragonfly documents no format and the brand also
+  delivers in Canada and the Netherlands. Recognition asks the service, the same request as
+  tracking, and the service answers only Australian parcels.
 - The hour window the page shows once a driver has the parcel is the delivery estimate, and before
   that the day of the service's own estimate.
 
@@ -29,7 +33,6 @@ start with `DRNFLY`.
 - The page names no sender and the service no recipient. Current replies carry no scan place; the
   suburb older replies put on a round or a delivery is the recipient's and is dropped.
 - The service keeps a parcel for a few months; an older number answers not found.
-- Detection has no rule for `DRNFLY` numbers, so they need the carrier chosen or a portal link.
 
 ## Testing
 

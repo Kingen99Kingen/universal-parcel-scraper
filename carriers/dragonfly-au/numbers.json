@@ -16,7 +16,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "dragonfly-au"
+        ]
       },
       "note": "A tracking link of the Australian Dragonfly portal archived in the Wayback Machine, with the tracking service's reply archived beside it. A later capture of the service (https://web.archive.org/web/20261124063550/https://dragonflyshipping.com.au/cfworker/v3/tracking/DRNFLY000023971907/) answers it with a delivered history."
     },
@@ -35,7 +38,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "dragonfly-au"
+        ]
       },
       "note": "The Wayback Machine archived the Australian tracking service's reply: an address problem on a round, a return to the station and a later delivery."
     },
@@ -54,7 +60,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "dragonfly-au"
+        ]
       },
       "note": "The Wayback Machine archived the Australian tracking service's reply: a failed attempt, the parcel back at the station and prepared for another round."
     },
@@ -73,7 +82,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "dragonfly-au"
+        ]
       },
       "note": "The Wayback Machine archived the Australian tracking service's reply for a parcel out for delivery, with the hour window the page shows."
     }

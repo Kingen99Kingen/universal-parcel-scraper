@@ -1442,12 +1442,6 @@
     "reason": "DSC's AWB numbers are eight bare digits, a length other carriers share, so no rule claims them."
   },
   {
-    "carrier": "dragonfly-au",
-    "pattern": "^DRNFLY\\d{12}$",
-    "kind": "open",
-    "reason": "Every public Dragonfly Australia number is DRNFLY and twelve digits, but Dragonfly documents no format and the brand also delivers in Canada and the Netherlands, so no rule claims it yet. Select Dragonfly Australia or use a portal link."
-  },
-  {
     "carrier": "dropp",
     "pattern": "^DR[0-9A-Z]{11}$",
     "kind": "by_design",

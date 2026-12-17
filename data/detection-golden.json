@@ -102641,26 +102641,46 @@
   {
     "input": "DRNFLY000020465971",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "dragonfly-au"
+    ],
+    "asked": [
+      "dragonfly-au"
+    ]
   },
   {
     "input": "DRNFLY000020665131",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "dragonfly-au"
+    ],
+    "asked": [
+      "dragonfly-au"
+    ]
   },
   {
     "input": "DRNFLY000020896056",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "dragonfly-au"
+    ],
+    "asked": [
+      "dragonfly-au"
+    ]
   },
   {
     "input": "DRNFLY000023971907",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "dragonfly-au"
+    ],
+    "asked": [
+      "dragonfly-au"
+    ]
   },
   {
     "input": "DS0123456789RR",
