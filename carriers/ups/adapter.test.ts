@@ -441,12 +441,15 @@ describe('UPS structured response', () => {
       ['X9', 'The customer requested UPS contact them before submitting to Customs. Once contact is made, processing will continue.', 'customs'],
       // That hold resolved once UPS reached the customer: the parcel goes on.
       ['X9', 'A hold on your package has been resolved.', 'in_transit'],
+      // A parcel at import whose shipment data did not come ahead of it, held there until UPS has it.
+      ['C2', 'Your package arrived at Import without prior notification. UPS is working to resolve the issue.', 'customs'],
     ] as const) {
       expect(statusMapAnswer({ carrier: 'ups', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
       expect(parseUPSTrackingResponse(withScans([scan(code, description, '20260905 10:55:00'), scan('IP', 'Import Scan', '20260905 06:47:00')],
         { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY).events?.[0], description).toMatchObject({ stage, stage_source: 'carrier_map' });
     }
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'XZ', description: 'Wording UPS has not used before' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: 'C2', description: 'Wording UPS has not used before' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'ups', providerCode: '45', description: 'The package has been damaged.' })).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'OC', description: 'Arrived at Facility' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // A location scan the same minute as that arrival, and the forwarding to the destination city's facility after one.

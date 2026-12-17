@@ -221,12 +221,16 @@ const CUSTOMS_CONTACT = /^the customer requested ups contact them before submitt
 // That hold resolved, hours later under X9: the customer was reached and the parcel goes on.
 const HOLD_RESOLVED = /^a hold on your package has been resolved\.?$/i;
 
+// The import facility's parcel whose shipment data did not come ahead of it (C2): held at import until UPS has it.
+const IMPORT_UNANNOUNCED = /^your package arrived at import without prior notification\b/i;
+
 /** The stage a scan's `actCode` stands for, or undefined when the code is not mapped. */
 export function upsActivityStage(code: string, description = ''): Stage | undefined {
   if (isUpsReturnStart(code, description)) return 'exception';
   const normalized = code.trim().toUpperCase();
   if (normalized === 'DP' && TO_UPS.test(description.trim())) return 'accepted';
   if (normalized === 'A7' && NEW_ADDRESS.test(description)) return 'in_transit';
+  if (normalized === 'C2' && IMPORT_UNANNOUNCED.test(description.trim())) return 'customs';
   if (normalized === 'XZ' || normalized === 'X9') {
     const text = description.trim();
     if (CUSTOMS_MOVED_ON.test(text) || (normalized === 'X9' && HOLD_RESOLVED.test(text))) return 'in_transit';
