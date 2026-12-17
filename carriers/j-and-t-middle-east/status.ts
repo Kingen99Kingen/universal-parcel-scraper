@@ -26,4 +26,6 @@ export function jAndTMiddleEastStage(label: string): ClassifiedWording | null {
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => jAndTMiddleEastMappedStage(wording),
   gaps: [],
+  returnTrip: 'After a return this map reads (`Return`), the movements, rounds and signature are the parcel on its way back '
+    + 'to the sender, as the adapter reads them.',
 };

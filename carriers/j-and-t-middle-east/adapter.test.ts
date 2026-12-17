@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { returnTripStart, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
@@ -122,6 +122,30 @@ describe('J&T Express Middle East HTTP adapter', () => {
         .map(([scanTime, status, statusCode]) => ({ ...first, scanTime, status, statusCode })).reverse();
     }), IN_TRANSIT);
     expect(early.current_stage).toBe('exception');
+  });
+
+  it('reads the scans after the return as the way back to the sender, the signature as the parcel back with its sender', () => {
+    const rows = [['2026-07-01 09:00:00', 'Order creation', 1], ['2026-07-02 10:08:40', 'Delivering', 5], ['2026-07-02 12:30:50', 'Abnormal Parcel', 6],
+      ['2026-07-03 09:00:00', 'Changed Add.', 5], ['2026-07-04 08:00:00', 'Return', 5], ['2026-07-04 20:00:00', 'In transit', 5],
+      ['2026-07-06 10:00:00', 'Delivering', 5]] as const;
+    const result = parseJAndTMiddleEast(changed('in-transit', (answer) => {
+      const first = answer.details.at(-1)!;
+      answer.details = rows.map(([scanTime, status, statusCode]) => ({ ...first, scanTime, status, statusCode })).reverse();
+    }), IN_TRANSIT);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivering' });
+    expect(result.events!.map((event) => [event.stage, event.provider_leg ?? null])).toEqual([['returned', 'return'], ['returned', 'return'],
+      ['returned', 'return'], ['in_transit', null], ['failed_attempt', null], ['out_for_delivery', null], ['registered', null]]);
+    const back = parseJAndTMiddleEast(changed('in-transit', (answer) => {
+      const first = answer.details.at(-1)!;
+      answer.details = [...rows, ['2026-07-06 15:00:00', 'Signed', 5] as const]
+        .map(([scanTime, status, statusCode]) => ({ ...first, scanTime, status, statusCode })).reverse();
+    }), IN_TRANSIT);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
+    expect(back.delivered_at).toBeUndefined();
+    expect(back.events![0]).toMatchObject({ stage: 'returned', description: 'Returned to the sender', original_description: 'Signed', provider_leg: 'return' });
+    // A universal provider's copy reads the trip back from the same label.
+    expect(returnTripStart('j-and-t-middle-east')!('Return')).toBe(true);
+    expect(returnTripStart('j-and-t-middle-east')!('In transit')).toBe(false);
   });
 
   it('reads the unknown-waybill code as not found, a captcha request as a challenge and a waybill without scans as listed with no history', () => {

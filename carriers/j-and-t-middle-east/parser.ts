@@ -34,6 +34,25 @@ const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 const PROBLEM_PARCEL = normalizeStatusWording('Abnormal Parcel');
 
+// The stages a movement after the return began takes as the way back to the sender.
+const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'delivered']);
+
+/**
+ * From the oldest scan the map reads as the return (`Return`), the scans are the way back: they carry
+ * `provider_leg` `return`, and a movement, round or signature among them is the parcel going back to its
+ * sender, not a delivery to the recipient. Events are newest first, and change in place.
+ */
+function wayBack(events: CarrierEvent[]): void {
+  let start = events.length - 1;
+  while (start >= 0 && !(events[start]!.stage === 'returned' && events[start]!.stage_source === 'carrier_map')) start--;
+  for (let index = start; index >= 0; index--) {
+    const event = events[index]!;
+    events[index] = { ...event, ...(TRIP.has(event.stage ?? '') ? { stage: 'returned', stage_source: 'carrier_map' } : {}),
+      ...(event.stage === 'delivered' ? { description: 'Returned to the sender', original_description: event.description! } : {}),
+      provider_leg: 'return' };
+  }
+}
+
 /** A waybill for J&T Express Middle East's tracker, in upper case; anything else is not one it issues. */
 export function normalizeJAndTMiddleEastNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
@@ -157,6 +176,7 @@ export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResu
     if (event.stage && event.stage !== 'registered') moved = true;
     if (event.stage) previous = event.stage as Stage;
   }
+  wayBack(newestFirst);
 
   const newest = newestFirst[0]!;
   const staged = newestFirst.find((event) => event.stage);
