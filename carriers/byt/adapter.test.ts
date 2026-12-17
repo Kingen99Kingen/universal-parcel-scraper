@@ -356,4 +356,18 @@ describe('BYT tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
   });
+
+  it('reads a partner sorting centre’s scans, the import clearance’s submission, the failed attempt and the pickup point', () => {
+    const readings = [
+      ['Barcode scanning', 'in_transit'],
+      ['Packaged', 'in_transit'],
+      ['Leaving Scan', 'in_transit'],
+      ['The package is being submitted for customs clearance', 'customs'],
+      ['Case Fail,The recipient was not present during delivery', 'failed_attempt'],
+      ['ARRIVED AT PICKUP POINT', 'ready_for_pickup'],
+    ] as const;
+    for (const [description, stage] of readings) {
+      expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
 });
