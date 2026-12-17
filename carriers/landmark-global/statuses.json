@@ -186,6 +186,14 @@
       "note": "Evri's depot hands the parcel to its courier, who confirms receipt before the delivery round."
     },
     {
+      "wording": "Parcel forwared to Deliverer",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "A German partner's depot handing the parcel to its courier, in its spelling, at the minute of its \"Out for Delivery\": a hand-over before the round, as Evri's."
+    },
+    {
       "wording": "Item deposited to local postal operator",
       "language": "en",
       "stage": "in_transit",

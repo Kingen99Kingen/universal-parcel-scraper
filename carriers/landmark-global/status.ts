@@ -42,8 +42,9 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Shipment has departed from depot',
     // A delivery partner's hub after Landmark's export, not the parcel's acceptance.
     'Parcel received at HUB', 'Received at Hermes hub',
-    // Evri's depot handing the parcel to its courier, who confirms receipt before delivering.
-    'Out For Delivery To Courier',
+    // Evri's depot handing the parcel to its courier, who confirms receipt before delivering, and a German partner's
+    // depot doing the same in its own spelling, at the minute of its "Out for Delivery".
+    'Out For Delivery To Courier', 'Parcel forwared to Deliverer',
     // The hand-over to the destination's postal operator for the last mile, which the shared rules read as a delivery,
     // and Landmark's own notice of it, whose delivery "in the coming days" is still to come.
     'Item deposited to local postal operator',
