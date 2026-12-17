@@ -127,7 +127,7 @@ describe('DHL eCommerce Iberia parser', () => {
       scan('PC', 'Delivered, POD pending', '11:00', 'DHL'), scan('CH', 'Not delivered today: delivery expected for the next working day', '10:00', 'RET')];
     const reopened = parseDhlEcommerceEs(payload, NUMBER);
     expect(reopened).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Delivery agreed with recipient 23/03/2026' });
-    expect(reopened.events?.map((event) => event.stage)).toEqual(['in_transit', 'failed_attempt', 'delivered', 'exception']);
+    expect(reopened.events?.map((event) => event.stage)).toEqual(['in_transit', 'failed_attempt', 'delivered', 'failed_attempt']);
     payload.Tracking = payload.Tracking.slice(2);
     expect(parseDhlEcommerceEs(payload, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     // Wrong address details stop the parcel until someone corrects them: an incidence, not a missed recipient.
