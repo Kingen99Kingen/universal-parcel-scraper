@@ -1488,6 +1488,11 @@ describe('JS Express status vocabulary', () => {
     expect(jsExpressStage(usps)?.stage).toBe('accepted');
   });
 
+  it('reads the hand-over to DPD after the destination\'s clearance as the parcel on its way', () => {
+    expect(jsExpressStage('Parcel handed to DPD', 'OIT')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'Parcel handed to DPD' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
   it('reads the return delivered to the returns service that takes parcels back for the sender as returned', () => {
     expect(jsExpressStage('Returned to Pactic', 'DRS')).toEqual({ stage: 'returned', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DRS', description: 'Returned to Pactic' })).toEqual({ kind: 'mapped', stage: 'returned' });
