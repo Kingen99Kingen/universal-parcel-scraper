@@ -52,6 +52,7 @@
     {"wording": "The next stop is … Airport in …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight's next stop, the destination's airport and its place, a day after the airport's arrival in China: on the way there. Read by its pattern."},
     {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The air leg loaded onto its flight at the transshipment hub in Hong Kong, after the airport in China: on the way."},
     {"wording": "DEPART ORIGIN AIRPORT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight leaving the airport of origin, in the air leg's capitals, at the minute of the uplift: on the way."},
-    {"wording": "ARRIVED AT DESTINATION AIRPORT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The air leg landing at the destination's airport, the day after the flight left the airport of origin: on the way, before the import."}
+    {"wording": "ARRIVED AT DESTINATION AIRPORT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The air leg landing at the destination's airport, the day after the flight left the airport of origin: on the way, before the import."},
+    {"wording": "COLLECTED FROM AIRPORT TERMINAL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The air leg's agent collecting the parcel from the destination's airport terminal, the day after the landing: on the way, before the import and the delivering network."}
   ]
 }
