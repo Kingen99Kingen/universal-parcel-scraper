@@ -20205,7 +20205,8 @@
     "timezone": "Asia/Kuala_Lumpur",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "best-express-my",
+      "browser": true
     },
     "canaryUrl": "https://www.best-inc.my/track",
     "trackingUrlTemplate": "https://www.best-inc.my/track?bills={trackingNumber}",
@@ -57032,7 +57033,13 @@
     "timezone": "Africa/Accra",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ghana-post",
+      "refresh": {
+        "minMinutes": 60,
+        "afterFailureMinutes": 60
+      },
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://epstools.ghanapost.com.gh/tracklocal.php",
     "trackingSearchUrl": "https://epstools.ghanapost.com.gh/tracklocal.php",

@@ -225,6 +225,7 @@ import { statusMap as baridAlMaghrib } from '../../carriers/barid-al-maghrib/sta
 import { statusMap as barq } from '../../carriers/barq/status.js';
 import { statusMap as belpost } from '../../carriers/belpost/status.js';
 import { statusMap as bermudaPost } from '../../carriers/bermuda-post/status.js';
+import { statusMap as bestExpressMy } from '../../carriers/best-express-my/status.js';
 import { statusMap as bestExpressTh } from '../../carriers/best-express-th/status.js';
 import { statusMap as bestExpressVn } from '../../carriers/best-express-vn/status.js';
 import { statusMap as bestfulfill } from '../../carriers/bestfulfill/status.js';
@@ -493,6 +494,7 @@ import { statusMap as geodis } from '../../carriers/geodis/status.js';
 import { statusMap as geodisPl } from '../../carriers/geodis-pl/status.js';
 import { statusMap as geniki } from '../../carriers/geniki-taxydromiki/status.js';
 import { statusMap as gfsExpress } from '../../carriers/gfs-express/status.js';
+import { statusMap as ghanaPost } from '../../carriers/ghana-post/status.js';
 import { statusMap as gigLogistics } from '../../carriers/gig-logistics/status.js';
 import { statusMap as globalBusinessTw } from '../../carriers/global-business-tw/status.js';
 import { statusMap as gkGlobalKr } from '../../carriers/gk-global-kr/status.js';
@@ -1982,7 +1984,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'andesmar-cargas': andesmarCargas, andreani, anjun, anousith, anserx, anteraja, 'apc-overnight': apcOvernight, 'apc-postal-logistics': apcPostalLogistics,
   'apple-express': appleExpress, 'aqx-logistics': aqxLogistics, aquiline, aramex, 'aramex-au': aramexAu,
   'aramex-nz': aramexNz, 'aras-kargo': arasKargo, 'arrow-xl': arrowXl, asendia, 'asl-track': aslTrack, 'asyad-express': asyadExpress, 'atlantic-courier': atlanticCourier, 'ats-healthcare': atsHealthcare, 'australia-post': australiaPost, 'austrian-post': austrianPost, averitt, aymakan, azerpost, 'azul-cargo': azulCargo, 'bangladesh-post': bangladeshPost,
-  'barid-al-maghrib': baridAlMaghrib, barq, belpost, 'bermuda-post': bermudaPost, 'bfe-express': bfeExpress, 'best-express-th': bestExpressTh, 'best-express-vn': bestExpressVn, 'best-overnite-express': bestOverniteExpress, bestfulfill, 'better-trucks': betterTrucks, 'bex-express': bexExpress, 'bjs-home-delivery': bjsHomeDelivery, blackhaul, blitznow, 'blue-dart': blueDart, 'blue-express': blueExpress, blueex, 'bluegrace-logistics': bluegraceLogistics, bombino, 'booths-logistics': boothsLogistics,
+  'barid-al-maghrib': baridAlMaghrib, barq, belpost, 'bermuda-post': bermudaPost, 'bfe-express': bfeExpress, 'best-express-my': bestExpressMy, 'best-express-th': bestExpressTh, 'best-express-vn': bestExpressVn, 'best-overnite-express': bestOverniteExpress, bestfulfill, 'better-trucks': betterTrucks, 'bex-express': bexExpress, 'bjs-home-delivery': bjsHomeDelivery, blackhaul, blitznow, 'blue-dart': blueDart, 'blue-express': blueExpress, blueex, 'bluegrace-logistics': bluegraceLogistics, bombino, 'booths-logistics': boothsLogistics,
   bookurier, 'border-express': borderExpress, bosta, 'box-now': boxNow, boxc, boxtal, bpost, braspress, brics56, 'global-express-tz': globalExpressTz, 'bring-posten': bringPosten, 'bringer-parcel': bringerParcel, brt, 'bulgarian-posts': bulgarianPosts, bulongguoji, 'burd-delivery': burdDelivery, bussgods, byt,
   byhd, 'c-chez-vous': cChezVous, c3x, cacesa, 'cambodia-post': cambodiaPost, 'canada-post': canadaPost, canpar, cargomini, cargus, 'castle-parcels': castleParcels, castores, cautcurier, 'cbl-logistica': cblLogistica, ccfs, cdek, cdl, celeritas, celero, centex,
   'central-transport': centralTransport, 'ceska-posta': ceskaPosta, 'ceva-logistics': cevaLogistics, chazki, chilexpress, 'china-post': chinaPost,
@@ -2006,7 +2008,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'flash-express-ph': flashExpressPh,
   'flashbird-ca': flashbirdCa,
   fleetex, fleetoptics, fliway, flippost, flipxpress, fmx, followmont, 'fm-transportes': fmTransportes, 'forward-air': forwardAir, 'forza-delivery': forzaDelivery, 'four-px': fourPx, 'four-seasons-fly': fourSeasonsFly, foxpost, 'franch-express': franchExpress, fukuyama, fynex, gaash, garudavega, gati, gdex,
-  'gebrueder-weiss': gebruederWeiss, geis, 'gel-express': gelExpress, 'geniki-taxydromiki': geniki, geodis, 'geodis-pl': geodisPl, 'gfs-express': gfsExpress, dealfy: gfsExpress, 'gig-logistics': gigLogistics, 'global-delivery-network': globalDeliveryNetwork, 'gls-ch': glsCh, 'gls-cz': glsOnline, 'gls-de': glsDe, 'gls-es': glsEs, 'gls-fr': glsFr, 'gls-hu': glsOnline, 'gls-it': glsIt, 'gls-nl': glsNl, 'gls-ro': glsOnline, 'gls-si': glsOnline, 'gls-sk': glsOnline, 'gls-us': glsUs,
+  'gebrueder-weiss': gebruederWeiss, geis, 'gel-express': gelExpress, 'geniki-taxydromiki': geniki, geodis, 'geodis-pl': geodisPl, 'gfs-express': gfsExpress, dealfy: gfsExpress, 'ghana-post': ghanaPost, 'gig-logistics': gigLogistics, 'global-delivery-network': globalDeliveryNetwork, 'gls-ch': glsCh, 'gls-cz': glsOnline, 'gls-de': glsDe, 'gls-es': glsEs, 'gls-fr': glsFr, 'gls-hu': glsOnline, 'gls-it': glsIt, 'gls-nl': glsNl, 'gls-ro': glsOnline, 'gls-si': glsOnline, 'gls-sk': glsOnline, 'gls-us': glsUs,
   globalpost, 'gms-worldwide': gmsWorldwide, 'go-express': goExpress, 'go-logistics-au': goLogisticsAu, go4, gobolt, gofo, 'gofo-ca': gofoCa, 'gofo-es': gofoEs, 'gofo-fr': gofoFr, 'gofo-it': gofoIt, 'gofo-nl': gofoNl, 'gogo-xpress': gogoXpress,
   'grand-slam-express': grandSlamExpress, 'gruber-logistics': gruberLogistics, 'gs-postbox': gsPostbox, 'gsi-express': gsiExpress, 'gta-airskip': gtaAirskip, 'gtl-goto': gtlGoto, guatex, gzyl,
   hanjin, 'happy-post': happyPost, haypost, hcrd, 'hct-logistics': hctLogistics, hdgj, helthjem, heppner, hepsijet, hermes, 'hermes-at': hermesAt, 'hermes-de': hermesDe, hhh, hitch, hispapost, hjyt, 'home-delivery-team': homeDeliveryTeam, homexpress, 'hongkong-post': hongkongPost, 'hongtai-logistics': hongtaiLogistics, 'horche-global': horcheGlobal,

@@ -16,18 +16,51 @@
   "timezone": "Africa/Accra",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ghana-post",
+    "steps": [
+      "trawl"
+    ],
+    "browser": true,
+    "localClocks": true,
+    "refresh": {
+      "minMinutes": 60,
+      "afterFailureMinutes": 60
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "signed_by"
+  ],
   "portal": {
     "searchUrl": "https://epstools.ghanapost.com.gh/tracklocal.php",
     "helpUrl": "https://www.ghanapost.com.gh/contact",
     "canaryUrl": "https://epstools.ghanapost.com.gh/tracklocal.php",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "signatory",
+      "scan_times"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
   "detection": []

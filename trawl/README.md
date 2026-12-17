@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK and SkyPostal. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia and Ghana Post. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -24,6 +24,12 @@ Turnstile widget holds a token. The page seals its lookup and the reply with a p
 gives every visitor; the helper opens the request to keep only the single lookup of the whole number,
 and opens the reply to pass on the scans' fields the adapter reads, without the token, the visitor's
 details or the proof of delivery. A refusal keeps its status and no page.
+
+BEST Express Malaysia opens its tracker with the waybill in the address; the page looks it up at once,
+the gateway answers `risk_001` and names Cloudflare, and the page repeats the lookup with its Turnstile
+token. The helper clicks the widget's checkbox when it asks, at most three times, lets through only the
+page's lookups whose body is the whole waybill alone, at most three, and passes on each reply's refusal
+code and scans without couriers' records or coordinates. A refusal keeps its status and no page.
 
 InPost UK opens its result page for one number in Yodel's layouts. The page runs its own Turnstile
 and posts the number with the token to `/tracking/api`; the helper clicks the widget's checkbox only
@@ -683,3 +689,10 @@ does not fetch a missing intermediate, so the browser cannot open the site itsel
 relays the site's own requests over Node's TLS with the system roots and that intermediate,
 which it bundles; reCAPTCHA and other hosts load directly. The relay keeps the page's cookies,
 refuses redirects and images, and caps each response.
+
+Ghana Post's local tracker posts its form back to its own page with a reCAPTCHA answer. The
+helper enters the number, ticks the checkbox or, outside the audio pause, solves it by audio,
+and clicks the form's button. The form's own script no longer loads, so the browser sends the
+form as a native POST. Only that main-frame POST, with the whole number and one answer, goes
+out, once. The helper returns the number the page names and the rows of its local and foreign
+tables; the token, cookies and page HTML stay in the context.

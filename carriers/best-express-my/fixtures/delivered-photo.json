@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "errorCode": null,
+  "data": {
+    "expressList": [
+      {
+        "expressId": "60850316232139",
+        "currentScanType": "Sign",
+        "currentScanTypeCode": "Sign",
+        "isReturn": false,
+        "expressUser": {
+          "senderName": null,
+          "addresseeName": null,
+          "addresseeProvName": null
+        },
+        "traceDetails": [
+          {
+            "seqNum": 1,
+            "acceptTime": 1672911314262,
+            "acceptAddress": "Kajang",
+            "remark": "Kajang【SGKJG04】,【SGKJG04/0182781788】Pickup",
+            "scanTypeCode": "01"
+          },
+          {
+            "seqNum": 2,
+            "acceptTime": 1672970349697,
+            "acceptAddress": "Wangsa Maju",
+            "remark": "Wangsa Maju【KLTUL】,【Pandiyan Shanmugam/0183291373】delivery on the way",
+            "scanTypeCode": "04"
+          },
+          {
+            "seqNum": 3,
+            "acceptTime": 1672989522152,
+            "acceptAddress": "Wangsa Maju",
+            "remark": "Wangsa Maju【KLTUL】,Photo sign POD",
+            "scanTypeCode": "17"
+          }
+        ]
+      }
+    ],
+    "notMatchCodeList": []
+  }
+}

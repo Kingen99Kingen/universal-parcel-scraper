@@ -1,4 +1,11 @@
 {
   "carrier": "ghana-post",
-  "entries": []
+  "entries": [
+    {"wording": "ITEM RECIEVED AT ORIGIN FACILTY", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The local table's acceptance at the office of posting, spelled as the tracker writes it."},
+    {"code": "CR", "wording": "CR: CLEARANCE RELEASE.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The foreign table's release from customs; the parcel goes on its way."},
+    {"code": "DF", "wording": "DF: DEPART FACILITY.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "TR", "wording": "TR: RECORD OF TRANSIT.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "WC", "wording": "WC: WITH DELIVERING COURIER.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"code": "OK", "wording": "OK: DELIVERY.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The foreign table's delivery; who collected it follows the wording."}
+  ]
 }

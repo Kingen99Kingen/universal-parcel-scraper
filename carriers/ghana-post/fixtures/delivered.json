@@ -1,0 +1,38 @@
+{
+  "kind": "history",
+  "number": "EG044177885GH",
+  "local": [
+    {
+      "clock": "Thu, 5 Jan 2023: 02:20:00 PM",
+      "location": "GENERAL POST OFFICE",
+      "statement": "ITEM RECIEVED AT ORIGIN FACILTY"
+    }
+  ],
+  "foreign": [
+    {
+      "clock": "Mon, 9 Jan 2023 13:32:00",
+      "location": "",
+      "statement": "OK: DELIVERY. Collectd By: ALEX G"
+    },
+    {
+      "clock": "Mon, 9 Jan 2023 13:29:00",
+      "location": "",
+      "statement": "WC: WITH DELIVERING COURIER."
+    },
+    {
+      "clock": "Mon, 9 Jan 2023 07:00:00",
+      "location": "",
+      "statement": "TR: RECORD OF TRANSIT."
+    },
+    {
+      "clock": "Mon, 9 Jan 2023 03:30:00",
+      "location": "CINCINNATI",
+      "statement": "DF: DEPART FACILITY."
+    },
+    {
+      "clock": "Sun, 8 Jan 2023 23:43:00",
+      "location": "CINCINNATI",
+      "statement": "CR: CLEARANCE RELEASE."
+    }
+  ]
+}

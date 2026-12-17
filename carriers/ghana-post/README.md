@@ -1,6 +1,34 @@
 # Ghana Post
 
-Ghana Post parcels use enabled universal providers. There is no dedicated adapter.
+Ghana Post is Ghana's national postal service. Its local tracker lists an item's scans in Ghana
+and, for items that leave or enter the country, the scans of the leg abroad.
+
+## How it works
+
+One `trawl` step: the tracker at `epstools.ghanapost.com.gh/tracklocal.php` answers only after a
+Google reCAPTCHA v2 checkbox, so the browser service opens it, enters the number, ticks the
+checkbox or solves it by audio, and sends the form
+([helper](../../trawl/ghana-post-browser.mjs)). The form posts the number and the checkbox's
+answer back to the same page, which returns the result as HTML. The helper binds that one
+request to the whole number and returns the number the page names and the rows of its two
+tables. The answer, cookies and page HTML stay in the browser.
+
+## Notes
+
+- "Local Tracking Information for" the number lists Ghana's scans, on Ghana's clock, which keeps
+  UTC all year. "Foreign Tracking Information" lists the leg abroad, each row opening with a
+  two-letter event code (`OK: DELIVERY.`). The page gives no zone for those rows, and they are
+  written where the parcel was, so they keep their wall clocks.
+- The two tables are separate legs, so the rows are ordered newest first by their wall clocks.
+- The foreign delivery names who collected the item, which becomes the signatory.
+- "No tracking information record on parcel." is the page's answer for a number it does not know.
+  A page without that notice and without a table is not a missing item.
+
+## Limitations
+
+Without the browser service there is no lookup. Google refuses the reCAPTCHA's audio from
+addresses it marks as automated, and the checkbox then asks for pictures, so a browser service on
+such an address gets a challenge. The page has no ETA, weight, sender or recipient.
 
 ## Numbers
 
@@ -9,22 +37,11 @@ postal detection handles these numbers, so no rule for Ghana Post claims them.
 
 ## Links
 
-Ghana Post's local tracker at `epstools.ghanapost.com.gh/tracklocal.php` posts the number with
-a reCAPTCHA through a full-page form POST to the same URL and has no address for one item.
-
-## Why there is no adapter
-
-The local tracker checks the solved Google reCAPTCHA checkbox answer before returning a
-result. Missing or empty answers produce "Please complete the reCAPTCHA." The native form
-POST navigates to an HTML document, including its missing-record notice. Browser capture
-must observe that navigation and bind the submitted number before parsing the result.
-
-The homepage opens this tracker. Its international tracker uses the UPU's Global Track &
-Trace, already covered by the UPU provider. The Speedlink app's guest route serves Swoove
-deliveries; coverage of Ghana Post postal items is unconfirmed. A dated positive and an
-automated verification control are still missing, so there is no dedicated adapter.
+The form posts the number with the checkbox's answer and shows the result on the same page, so
+there are no tracking links. The homepage opens this tracker. Its international tracker uses the
+UPU's Global Track & Trace, already covered by the UPU provider.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/ghana-post`, with `FLARESOLVERR_URL` and optionally
+`GHANA_POST_TRACKING_NUMBER` and `GHANA_POST_UNKNOWN_NUMBER` set outside the repository.

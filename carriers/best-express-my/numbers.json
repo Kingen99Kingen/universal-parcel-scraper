@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -42,7 +42,7 @@
           "russian-post"
         ]
       },
-      "note": "Looked up on BEST Express Malaysia's own tracker, as an archived address shows; the opened capture holds only the page shell, so the history was not visible."
+      "note": "Looked up on BEST Express Malaysia's own tracker, as an archived address shows. The tracker answers it with its delivery in Kuala Lumpur, signed for."
     },
     {
       "number": "60850316232139",
@@ -55,7 +55,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "review"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -82,8 +82,7 @@
           "jadlog"
         ]
       },
-      "note": "TrackShip's BEST Express MY page gives it as a tracking number example. BEST's tracker answers it with a server error rather than a history, as for the archived waybill.",
-      "quarantine": true
+      "note": "TrackShip's BEST Express MY page gives it as a tracking number example. The tracker answers it with its collection in Kajang and its delivery in Wangsa Maju, photographed rather than signed."
     }
   ]
 }

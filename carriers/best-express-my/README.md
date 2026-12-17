@@ -1,6 +1,7 @@
 # BEST Express Malaysia
 
-BEST Express Malaysia parcels use enabled universal providers. There is no dedicated adapter.
+BEST Express Malaysia parcels are read from the tracker on [best-inc.my](https://www.best-inc.my/track),
+through the browser service, which lets the page answer its own Cloudflare Turnstile.
 
 BEST Express Malaysia is the Malaysian parcel network of BEST Inc. It runs its own tracker at
 best-inc.my, a separate site from the Vietnamese one that `best-express-vn` covers, on the
@@ -18,22 +19,31 @@ Malaysia for this prefix at low confidence: other carriers also print fourteen d
 `best-inc.my/track?bills={number}` opens the tracker with the number filled in; the site's
 tracking form builds that address, and archived lookups use it.
 
-## Why there is no adapter
+## Retrieval
 
-The tracker posts waybills to `www.best-inc.my/express-cc/express/expresslistinfo`, which
-answers `risk_001` until it gets a verification. Its runtime configuration chooses Cloudflare
-Turnstile: the page then repeats the lookup with `captchaProvider=cloudflare` and the Turnstile
-token. BEST's own picture verification no longer passes for this tracker. An ordinary browser
-gets the token without a challenge, and a made-up waybill then gets a clean empty history, but
-the archived public waybill gets a server error (`NULL_POINTER_EXCEPTION`) rather than a
-history. Without a public waybill the tracker reads, an adapter cannot be proven; the reply has
-[BEST Express Vietnam](../best-express-vn/README.md)'s shape.
+The page looks the waybill up as it opens, with a POST to
+`www.best-inc.my/express-cc/express/expresslistinfo`. The gateway answers `risk_001` and names
+Cloudflare as the check it wants, so the page shows a Turnstile widget and repeats the lookup with
+`captchaProvider=cloudflare` and the widget's token. The browser service's
+[helper](../../trawl/best-express-my-browser.mjs) opens that address, clicks the widget's checkbox
+when it asks, lets through only the page's lookups of the whole waybill and hands back their
+replies, without couriers' records or coordinates. The reply has the shape of
+[BEST Express Vietnam](../best-express-vn/README.md)'s and is read by its parser, in English as
+Thailand's is; a delivery's scan names who signed before "POD", or reads "Photo sign POD" when the
+courier photographed it instead.
 
-The official [BEST Express MY Android app](https://play.google.com/store/apps/details?id=com.best.android.malaysiauser)
-is another endpoint lead. Its guest tracking flow uses the same lookup rather than a separate
-tracking API.
+BEST's own picture verification, which the Vietnamese and Thai trackers ask for, does not open
+this gateway: it asks for Turnstile alone.
+
+## Limitations
+
+Every lookup opens the page in the browser service, so the adapter does not recognize numbers.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+```sh
+FLARESOLVERR_URL=http://127.0.0.1:8191 npx vitest run --config vitest.carriers-live.config.ts carriers/best-express-my/adapter.live.test.ts
+```
+
+The live test tracks a public sample in `numbers.json` through the browser service at
+`FLARESOLVERR_URL`; `BEST_EXPRESS_MY_TRACKING_NUMBER` tracks another shipment.

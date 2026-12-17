@@ -19,19 +19,48 @@
   "timezone": "Asia/Kuala_Lumpur",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "best-express-my",
+    "steps": [
+      "trawl"
+    ],
+    "browser": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "signed_by"
+  ],
   "portal": {
     "url": "https://www.best-inc.my/track?bills={trackingNumber}",
     "searchUrl": "https://www.best-inc.my/track",
     "helpUrl": "https://www.best-inc.my/contactus",
     "canaryUrl": "https://www.best-inc.my/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "driver_name",
+      "contact_details",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "signatory"
+    ],
+    "discarded": [
+      "driver_name",
+      "contact_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {

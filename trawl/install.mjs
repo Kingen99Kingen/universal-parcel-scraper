@@ -75,12 +75,15 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
   if (carrierPage && kuwaitPostBrowserNumber(url, capture)) return await runKuwaitPostBrowser({ ...carrierRun, signal: budget.signal,
     solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
+  if (carrierPage && ghanaPostBrowserNumber(url, capture)) return await runGhanaPostBrowser({ ...carrierRun, signal: budget.signal,
+    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
   // Through a proxy Correios' helper opens its whole context there, a second address with a read window of its own.
   if (carrierRequest && correiosBrowserNumber(url, capture)) return await runCorreiosBrowser({ ...carrierRun, ...(proxyUrl ? {
     openContext: () => newWanbContext(handle.browser, { proxy: proxyUrl, onCreated: handle.noteTemporaryContext,
       requestReplacement: handle.requestBrowserReplacement }) } : {}) })
   if (carrierPage && daoBrowserNumber(url, capture)) return await runDaoBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && skypostalBrowserNumber(url, capture)) return await runSkypostalBrowser({ ...carrierRun, signal: budget.signal })
+  if (carrierPage && bestMyBrowserNumber(url, capture)) return await runBestMyBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && inpostUkBrowserNumber(url, capture)) return await runInpostUkBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && peddlerBrowserNumber(url, capture)) return await runPeddlerBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && rohligSuusBrowserNumber(url, capture)) return await runRohligSuusBrowser({ ...carrierRun, signal: budget.signal })
@@ -198,9 +201,11 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { pasarexBrowserNumber, runPasarexBrowser } from "../utils/pasarex-browser.mjs"\n'
     + 'import { freightAeroBrowserNumber, runFreightAeroBrowser } from "../utils/freight-aero-browser.mjs"\n'
     + 'import { kuwaitPostBrowserNumber, runKuwaitPostBrowser } from "../utils/kuwait-post-browser.mjs"\n'
+    + 'import { ghanaPostBrowserNumber, runGhanaPostBrowser } from "../utils/ghana-post-browser.mjs"\n'
     + 'import { correiosBrowserNumber, runCorreiosBrowser } from "../utils/correios-browser.mjs"\n'
     + 'import { daoBrowserNumber, runDaoBrowser } from "../utils/dao-browser.mjs"\n'
     + 'import { skypostalBrowserNumber, runSkypostalBrowser } from "../utils/skypostal-browser.mjs"\n'
+    + 'import { bestMyBrowserNumber, runBestMyBrowser } from "../utils/best-express-my-browser.mjs"\n'
     + 'import { inpostUkBrowserNumber, runInpostUkBrowser } from "../utils/inpost-uk-browser.mjs"\n'
     + 'import { peddlerBrowserNumber, runPeddlerBrowser } from "../utils/peddler-browser.mjs"\n'
     + 'import { rohligSuusBrowserNumber, runRohligSuusBrowser } from "../utils/rohlig-suus-browser.mjs"\n'

@@ -269,6 +269,7 @@ import { adapter as bergenTransportSentral } from '../carriers/bergen-transport-
 import { adapter as bermudaContainerLine } from '../carriers/bermuda-container-line/adapter.js';
 import { adapter as bermudaPost } from '../carriers/bermuda-post/adapter.js';
 import { adapter as bestCourierRo } from '../carriers/best-courier-ro/adapter.js';
+import { adapter as bestExpressMy } from '../carriers/best-express-my/adapter.js';
 import { adapter as bestExpressTh } from '../carriers/best-express-th/adapter.js';
 import { adapter as bestExpressVn } from '../carriers/best-express-vn/adapter.js';
 import { adapter as bestFreightCn } from '../carriers/best-freight-cn/adapter.js';
@@ -1056,6 +1057,7 @@ import { adapter as gesDongfangHuanqiu } from '../carriers/ges-dongfang-huanqiu/
 import { adapter as getLogistics } from '../carriers/get-logistics/adapter.js';
 import { adapter as gexinInternational } from '../carriers/gexin-international/adapter.js';
 import { adapter as gfsExpress } from '../carriers/gfs-express/adapter.js';
+import { adapter as ghanaPost } from '../carriers/ghana-post/adapter.js';
 import { adapter as ghapex } from '../carriers/ghapex/adapter.js';
 import { adapter as gianspeed } from '../carriers/gianspeed/adapter.js';
 import { adapter as gigLogistics } from '../carriers/gig-logistics/adapter.js';
@@ -3574,6 +3576,7 @@ export const REGISTRY: RegistryDefinition = {
     "bermuda-container-line": bermudaContainerLine,
     "bermuda-post": bermudaPost,
     "best-courier-ro": bestCourierRo,
+    "best-express-my": bestExpressMy,
     "best-express-th": bestExpressTh,
     "best-express-vn": bestExpressVn,
     "best-freight-cn": bestFreightCn,
@@ -4361,6 +4364,7 @@ export const REGISTRY: RegistryDefinition = {
     "get-logistics": getLogistics,
     "gexin-international": gexinInternational,
     "gfs-express": gfsExpress,
+    "ghana-post": ghanaPost,
     "ghapex": ghapex,
     "gianspeed": gianspeed,
     "gig-logistics": gigLogistics,
@@ -7107,7 +7111,7 @@ export const REGISTRY: RegistryDefinition = {
     "bert-and-you": "universal",
     "best-courier-ro": "best-courier-ro",
     "best-express-kh": "universal",
-    "best-express-my": "universal",
+    "best-express-my": "best-express-my",
     "best-express-sg": "universal",
     "best-express-th": "best-express-th",
     "best-express-vn": "best-express-vn",
@@ -8382,7 +8386,7 @@ export const REGISTRY: RegistryDefinition = {
     "gf-logistikk": "universal",
     "gfs-deliver": "universal",
     "gfs-express": "gfs-express",
-    "ghana-post": "universal",
+    "ghana-post": "ghana-post",
     "ghapex": "ghapex",
     "ghl-logistics": "universal",
     "ghn": "universal",
