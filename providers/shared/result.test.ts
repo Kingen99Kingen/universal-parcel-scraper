@@ -105,6 +105,9 @@ describe('shared provider result', () => {
       ['Freight on Hand', 'in_transit'], ['Consignee Notified. Flight KE0313', 'in_transit'], ['Cargo Delivered. Flight KE0313', 'in_transit'],
       // The same receipt in an airline's status line with its code, flight and pieces.
       ['Received from shipper (RCS). Flight: XX0000. Pieces: 1', 'in_transit'], ['Cargo received (FOH). Flight: XX0000. Pieces: 12.', 'in_transit'],
+      // And in another airline's line with the pieces and weight: the booking first, then the receipt and the manifest.
+      ['Booking confirmed, Qty: 2, Weight: 35', 'registered'], ['Received from Shipper, Qty: 2, Weight: 35', 'in_transit'],
+      ['Manifested, Qty: 2', 'in_transit'], ['Manifested, Qty: 2, Weight: 35.5', 'in_transit'],
       ['Site scan', 'in_transit'], ['site scan.', 'in_transit'], ['HUB Storage', 'in_transit'], ['Registered by last mile carrier', 'in_transit'],
       ['Placed in Parcelshop/Parcel locker', 'ready_for_pickup'],
     ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
@@ -115,6 +118,7 @@ describe('shared provider result', () => {
       'Consignee Notified', 'Consignee Notified. Flight', 'Site scan pending', 'HUB Storage fee', 'Registered by carrier', 'Placed in Parcelshop',
       'Waiting for pick up', 'Shipment picked', 'Order Shipped', 'Last mile label is printed',
       'Received from shipper (RCS)', 'Cargo received (FOH). Flight: XX0000', 'Received from shipper. Flight: XX0000. Pieces: 1',
+      'Booking confirmed', 'Manifested, Qty: two', 'Received from Shipper, Weight: 35',
       // An airline's booking of the forwarder's master bill can come days before the parcel's own label.
       'Booked. Flight KE0313']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'pending', stage_source: 'none' });

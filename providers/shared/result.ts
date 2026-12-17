@@ -496,6 +496,11 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
     .test(description)) return 'registered';
   // The same booking in that status line: "Shipment booked (BKD). Flight: XX0000. Pieces: 1".
   if (/^shipment booked \(bkd\)\. flight: [a-z0-9]{2}\d{1,4}[a-z]?\. pieces: \d{1,4}\.?$/i.test(description)) return 'registered';
+  // The same steps in another airline's status line, with the pieces and the weight: the booking ("Booking confirmed, Qty: 1,
+  // Weight: 2") before the airline has the freight, then its receipt from the shipper and the freight manifested on a flight
+  // ("Manifested, Qty: 1"), an air leg.
+  if (/^booking confirmed, qty: \d{1,4}(?:, weight: \d{1,6}(?:[.,]\d{1,3})?)?\.?$/i.test(description)) return 'registered';
+  if (/^(?:received from shipper|manifested), qty: \d{1,4}(?:, weight: \d{1,6}(?:[.,]\d{1,3})?)?\.?$/i.test(description)) return 'in_transit';
   // A site's scan (FedEx International Connect's 217), a hub's storage (Pactic's 15) and a last mile's registration of the parcel: on the way.
   if (/^(?:site scan|hub storage|registered by last mile carrier)\.?$/i.test(description)) return 'in_transit';
   // A parcel shop or locker holding the parcel for the recipient, as Pactic's 30 and WanbExpress's partner read it.
