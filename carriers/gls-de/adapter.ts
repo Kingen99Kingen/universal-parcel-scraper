@@ -18,7 +18,9 @@ import {
   GLSSwitzerlandTrackingError,
   normalizeGLSSwitzerlandPostcode,
   normalizeGLSSwitzerlandTrackingNumber,
+  parseGLSParcel,
   parseGLSSwitzerlandTrackingResponse,
+  selectGLSDetail,
   selectGLSParcel,
 } from '../gls-ch/adapter.js';
 
@@ -99,7 +101,7 @@ export class GLSGermanyTracker {
       parcelNumber, postcode, this.now(), cleanScalar(owner?.code, 64), 'any',
     ), budget, true);
     try {
-      const result = parseGLSSwitzerlandTrackingResponse(detail, parcelNumber);
+      const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, number));
       // Both services use CET/CEST; expose the regional timezone to clients.
       return { ...result, ...glsDeliveryReference(summary), timezone: 'Europe/Berlin' };
     } catch (error) {

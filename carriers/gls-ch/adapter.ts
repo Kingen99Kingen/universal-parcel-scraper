@@ -204,15 +204,43 @@ function parcelRows(payload: unknown): JsonObject[] {
   throw new SchemaError(PROVIDER, 'GLS did not return tracking details');
 }
 
+/** Whether an overview answers a parcel number of 11 or 12 digits with a single row naming only its Track ID. */
+function trackIdUnit(parcels: readonly JsonObject[], trackingNumber: string): boolean {
+  if (!/^\d{11,12}$/.test(trackingNumber) || parcels.length !== 1) return false;
+  const named = responseIdentifiers(parcels[0]!);
+  return named.length > 0 && named.every((identifier) => trackIdKind(identifier) === 'track_id');
+}
+
+/** Whether a row names a parcel number, or the first 11 digits of a 12-digit one. */
+function namesNumber(parcel: JsonObject, trackingNumber: string): boolean {
+  return responseIdentifiers(parcel).some((identifier) => identifier === trackingNumber
+    || (/^\d{12}$/.test(trackingNumber) && /^\d{11}$/.test(identifier) && trackingNumber.slice(0, 11) === identifier));
+}
+
 /**
  * The number the detail request asks for: the parcel number the overview translated the
- * request into, or the eight-character Track ID asked when GLS keeps it as the parcel's unit
- * number, as for a GLS Denmark parcel whose Danish numbers are only references. Null otherwise.
+ * request into, or the eight-character Track ID GLS keeps as the parcel's unit number, as for a
+ * GLS Denmark parcel whose Danish numbers are only references, when it was asked or the overview
+ * filed the number asked under it alone. Null otherwise.
  */
 export function glsDetailParcelNumber(parcel: JsonObject, rawTrackingNumber: string): string | null {
   const unit = normalizedResponseIdentifier(parcel.tuNo);
   if (/^\d{11,14}$/.test(unit)) return unit;
-  return trackIdKind(unit) === 'track_id' && unit === normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber) ? unit : null;
+  const asked = normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber);
+  return trackIdKind(unit) === 'track_id' && (unit === asked || trackIdUnit([parcel], asked)) ? unit : null;
+}
+
+/**
+ * The detail's row for the number the detail asked for. Asked by the Track ID an overview filed a parcel number under,
+ * it has to name that number: else it is another shipment.
+ */
+export function selectGLSDetail(payload: unknown, parcelNumber: string, rawTrackingNumber: string): JsonObject {
+  const parcel = selectGLSParcel(payload, parcelNumber);
+  const asked = normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber);
+  if (trackIdKind(parcelNumber) === 'track_id' && /^\d{11,12}$/.test(asked) && !namesNumber(parcel, asked)) {
+    throw new SchemaError(PROVIDER, 'GLS returned a different shipment');
+  }
+  return parcel;
 }
 
 export function selectGLSParcel(payload: unknown, rawTrackingNumber: string): JsonObject {
@@ -223,11 +251,7 @@ export function selectGLSParcel(payload: unknown, rawTrackingNumber: string): Js
   // recipient API can return the first 11 digits for the latter (ShipIT docs:
   // https://gls-shipit.gls-group.eu/webservices/5_0_15/doxygen/WS-REST-API/rest_tracking.html).
   // Bind that alias to the exact prefix; never accept an unrelated numeric ID.
-  const matching = parcels.filter((parcel) => responseIdentifiers(parcel).some((identifier) => (
-    identifier === trackingNumber
-    || (/^\d{12}$/.test(trackingNumber) && /^\d{11}$/.test(identifier)
-      && trackingNumber.slice(0, 11) === identifier)
-  )));
+  const matching = parcels.filter((parcel) => namesNumber(parcel, trackingNumber));
   if (matching.length === 1) return matching[0]!;
   // A Track ID, eight characters or the six letters of a notification card, is
   // translated by the overview endpoint to its numeric parcel number and is not
@@ -236,6 +260,10 @@ export function selectGLSParcel(payload: unknown, rawTrackingNumber: string): Js
   const kind = trackIdKind(trackingNumber);
   if (kind && parcels.length === 1
     && !responseIdentifiers(parcels[0]!).some((identifier) => trackIdKind(identifier) === kind)) return parcels[0]!;
+  // GLS can also file a parcel number under the parcel's Track ID alone: the overview answers it with one row that
+  // names no number, only that Track ID. A row that names any other number stays another shipment, and the detail
+  // asked by the Track ID has to name the number (`selectGLSDetail`).
+  if (trackIdUnit(parcels, trackingNumber)) return parcels[0]!;
   if (matching.length > 1) throw new SchemaError(PROVIDER, 'GLS returned an ambiguous shipment');
   // GLS Netherlands' fourteen-digit parcel numbers, outside the `00` form numbers from abroad take,
   // are filed in the overview under another GLS number that does not echo them: its row neither
@@ -595,7 +623,7 @@ export class GLSSwitzerlandTracker {
       this.now(),
       ownerCode(parcel),
     ), budget, GLS_DETAIL_NOT_FOUND, GLS_POSTCODE_MISMATCH);
-    const result = parseGLSSwitzerlandTrackingResponse(detail, parcelNumber);
+    const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, trackingNumber));
     const overviewResult = parseGLSSwitzerlandTrackingResponse(overview, trackingNumber);
     return { ...result, ...glsDeliveryReference(overviewResult) };
   }

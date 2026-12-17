@@ -79,6 +79,20 @@ describe('GLS Germany', () => {
     await expect(new GLSGermanyTracker().fetch(NUMBER, '10115')).rejects.toThrow('different shipment');
   });
 
+  it('reads a number GLS files under its Track ID alone, and its details only once they name it', async () => {
+    const filed = () => Response.json({ tuStatus: [{ ...parcel('AB12CD34'), references: [] }] });
+    const named = { ...parcel('AB12CD34'), references: [{ type: 'PARCELNUMBER', name: '', value: `${NUMBER}8` }] };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(filed())
+      .mockResolvedValueOnce(filed()).mockResolvedValueOnce(Response.json(named))
+      .mockResolvedValueOnce(filed()).mockResolvedValueOnce(Response.json({ ...parcel('AB12CD34'), references: [] }));
+    const tracker = new GLSGermanyTracker({ fetcher });
+    await expect(tracker.fetch(`${NUMBER}8`, '')).resolves.toMatchObject({ status: 'delivered', summary_only: true });
+    await expect(tracker.fetch(`${NUMBER}8`, '10115')).resolves.toMatchObject({ status: 'delivered', timezone: 'Europe/Berlin' });
+    expect(String(fetcher.mock.calls[2]![0])).toContain('/rstt028/AB12CD34?');
+    await expect(tracker.fetch(`${NUMBER}8`, '10115')).rejects.toThrow('different shipment');
+  });
+
   it('rejects a different overview before sending the postcode', async () => {
     const fetcher = vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({ tuStatus: [parcel('99999999999')] })));

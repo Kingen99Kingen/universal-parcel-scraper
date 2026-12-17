@@ -576,6 +576,31 @@ describe('GLS Switzerland tracker', () => {
     expect(() => glsSwitzerlandDetailApiUrl('ABCDEF', '8000')).toThrow('numeric parcel number');
   });
 
+  it('takes a parcel number GLS files under its Track ID alone, once the details by that Track ID name it', async () => {
+    const row = (deliveredOverviewFixture().tuStatus as JsonObject[])[0]!;
+    const filed = () => Response.json({ tuStatus: [{ ...row, tuNo: OFFICIAL_TEST_TRACK_ID, owners: [] }] });
+    // Without the postcode the overview's status is the answer.
+    expect(parseGLSSwitzerlandTrackingResponse({ tuStatus: [{ ...row, tuNo: OFFICIAL_TEST_TRACK_ID }] }, OFFICIAL_TEST_PARCEL_NUMBER))
+      .toMatchObject({ status: 'delivered' });
+    // A row that names another number, or two rows, stay another shipment.
+    for (const rows of [
+      [{ ...row, tuNo: OFFICIAL_TEST_TRACK_ID, references: [{ type: 'PARCELNUMBER', name: '', value: '993990103199' }] }],
+      [{ ...row, tuNo: OFFICIAL_TEST_TRACK_ID }, { ...row, tuNo: 'ZZ9ZZ99Z' }],
+    ]) {
+      expect(() => parseGLSSwitzerlandTrackingResponse({ tuStatus: rows }, OFFICIAL_TEST_PARCEL_NUMBER)).toThrow('different shipment');
+    }
+    expect(glsDetailParcelNumber({ tuNo: OFFICIAL_TEST_TRACK_ID }, OFFICIAL_TEST_PARCEL_NUMBER)).toBe(OFFICIAL_TEST_TRACK_ID);
+    // With the postcode, the details asked by the Track ID have to name the number, or its first 11 digits.
+    const named = { ...detailedFixture(OFFICIAL_TEST_TRACK_ID), references: [{ type: 'PARCELNUMBER', name: '', value: OFFICIAL_TEST_PARCEL_NUMBER.slice(0, 11) }] };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(filed()).mockResolvedValueOnce(Response.json(named))
+      .mockResolvedValueOnce(filed()).mockResolvedValueOnce(Response.json(detailedFixture(OFFICIAL_TEST_TRACK_ID)));
+    const tracker = new GLSSwitzerlandTracker({ timeoutMs: 1_000, now: () => FIXED_MILLIS, fetcher });
+    await expect(tracker.fetch(OFFICIAL_TEST_PARCEL_NUMBER, '8000')).resolves.toMatchObject({ status: 'delivered' });
+    expect(String(fetcher.mock.calls[1]?.[0])).toBe(glsSwitzerlandDetailApiUrl(OFFICIAL_TEST_TRACK_ID, '8000', FIXED_MILLIS));
+    await expect(tracker.fetch(OFFICIAL_TEST_PARCEL_NUMBER, '8000')).rejects.toThrow('different shipment');
+  });
+
   it.each(['E609', 'E800'])('asks for the postcode again when GLS has the parcel but not for that postcode (%s)', async (lastError) => {
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json(deliveredOverviewFixture()))

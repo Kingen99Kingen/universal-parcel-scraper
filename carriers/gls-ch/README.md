@@ -48,7 +48,12 @@ upstream error.
   first 11 digits (documented in GLS ShipIT), so that alias is accepted by exact
   prefix only. A Track ID is not echoed, so a single result is accepted,
   unless it names another Track ID of the same kind (8 characters, or a card's
-  6 letters). Two matches are ambiguous; none is a different shipment, except
+  6 letters). GLS can also file a parcel number of 11 or 12 digits under its
+  Track ID alone: a single overview row naming nothing but that Track ID is
+  accepted, its status read without a postcode, and with one the details are
+  asked by the Track ID and must name the number or its first 11 digits. A row
+  naming any other number stays a different shipment.
+  Two matches are ambiguous; none is a different shipment, except
   for a GLS Netherlands parcel number of 14 digits outside the `00` form: the
   overview files it under another GLS number without echoing it, so its answer
   is inconclusive (`filed_under_other_number`).
