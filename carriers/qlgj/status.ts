@@ -1,20 +1,23 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
 
 // Its notes on the booked flight name the day by month and ordinal: "Estimated departure is November 22nd", or on
-// another line "Expected flight on Nov. 26th". The day becomes an ellipsis.
+// another line "Expected flight on Nov. 26th", or by month and day in figures: "Expected flight date is 11-26.". The
+// day becomes an ellipsis.
 const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is |expected flight on )[a-z]+\.? \d{1,2}(?:st|nd|rd|th)$/;
+const FLIGHT_DATE = /^(expected flight date is )\d{1,2}-\d{1,2}\.?$/;
 // The flight's landing names the airport: "Arrived at Sample Airport". The name becomes an ellipsis.
 const AIRPORT = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
 
 // China Post's labels on its leg name a place or an office in 【】: "邮件到达处理中心【东莞市】". The name becomes an ellipsis.
 const BRACKETED = /【[^【】]+】/g;
 
-const key = (wording: string): string => wording.replace(ESTIMATED_DAY, '$1…').replace(AIRPORT, '$1…$2').replace(BRACKETED, '【…】');
+const key = (wording: string): string => wording.replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
+  .replace(AIRPORT, '$1…$2').replace(BRACKETED, '【…】');
 
 /** The stage Qilin's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
 export function qlgjStage(_code: string | null, wording: string): Stage | undefined {
@@ -28,14 +31,15 @@ export function qlgjEnglish(_code: string | null, wording: string): string | und
 
 /**
  * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: the booked flight's
- * departure or arrival day, before it flies. A forecast, not a movement, so it keeps the stage of the scan before it.
+ * departure or arrival day, before it flies, or a row naming only the country. Neither is a movement, so it keeps the
+ * stage of the scan before it.
  */
-export const isQlgjFlightNotice = (wording: string): boolean => WORDINGS.unstaged(key(wording));
+export const isQlgjNotice = (wording: string): boolean => WORDINGS.unstaged(key(wording));
 
-const FLIGHT_NOTE = "The booked flight's departure or arrival day, before it flies: a forecast, so the parcel keeps the stage of the scan before it.";
+const NOTES = new Map(statuses.entries.flatMap(entry => entry.stage === null && entry.note
+  ? [[normalizeStatusWording(entry.wording), entry.note] as const] : []));
 
-export const statusMap: CarrierStatusMap = { stage: qlgjStage, gaps: [],
-  gapNote: (_code, wording) => (isQlgjFlightNotice(wording) ? FLIGHT_NOTE : undefined) };
+export const statusMap: CarrierStatusMap = { stage: qlgjStage, gaps: [], gapNote: (_code, wording) => NOTES.get(key(wording)) };
 
 // DHL's sentences the tracker copies on the line into Europe, on DHL's wall clock where it scanned the parcel, most
 // without a place, and those from Germany before the parcel leaves for the destination country.

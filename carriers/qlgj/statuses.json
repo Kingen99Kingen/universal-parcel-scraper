@@ -512,6 +512,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "Sameday's round in Bulgaria, as Sameday's own map reads its code 4/33, after its local agency took the parcel in."
+    },
+    {
+      "wording": "Package has been packed and shipped.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The parcel packed and sent on from the site in China, days after it left for the airport and before the flight's booking."
+    },
+    {
+      "wording": "CN",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "A row naming only the country, China, without a place or a move, minutes before the booked flight's day: the parcel keeps the stage of the scan before it."
+    },
+    {
+      "wording": "Expected flight date is …",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "Names the booked flight's day by month and day in figures, read as an ellipsis, before the take-off. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
     }
   ]
 }

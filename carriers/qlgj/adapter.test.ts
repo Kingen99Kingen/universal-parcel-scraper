@@ -157,10 +157,15 @@ describe('Qilin International tracking adapter', () => {
       ['邮件离开【示例营业部】，正在发往【样例中心】', 'in_transit'], ['目的国清关完成【ATH】', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
-    for (const description of ['Estimated departure is March 5th', 'Estimated arrival date is March 22nd', 'Expected flight on Mar. 5th']) {
+    for (const description of ['Estimated departure is March 5th', 'Estimated arrival date is March 22nd', 'Expected flight on Mar. 5th',
+      'Expected flight date is 3-05.', 'CN']) {
       expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     }
+    expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description: 'Expected flight date is 3-05.' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/by month and day in figures/) });
+    expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description: 'Package has been packed and shipped.' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(qlgjEnglish(null, normalizeStatusWording('航班已抵达'))).toBe('Flight arrived');
   });
 

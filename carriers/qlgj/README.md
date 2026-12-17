@@ -29,8 +29,9 @@ Recognition asks the same lookup: a row says Qilin holds the number.
   the line to Europe. It is named only when DHL's rule claims the number whole.
 - Some rows are worded only in Chinese; the adapter shows them in English.
 - Its notes on the booked flight name the day, as "Estimated departure is" and a month and ordinal,
-  and its landing names the airport: the map reads the day and the airport as an ellipsis. The
-  notes are forecasts, listed without a stage: each keeps the stage of the scan before it.
+  or as a month and day in figures, and its landing names the airport: the map reads the day and
+  the airport as an ellipsis. The notes are forecasts, listed without a stage: each keeps the stage
+  of the scan before it. So does a row that names only the country.
 
 ## Numbers
 
