@@ -135,10 +135,15 @@ places without a depot code and a clock that the change to or from summer time
 repeats or skips. A scan BRT dates by its day alone, as it does a delivery
 round, keeps that day as `local_time`, and the catalog's `dateOnlyScans` tells
 consumers no copy has its clock; a date that is no calendar day remains
-provider text. BRT's collection scan, COLLECTED (RITIRATA), carries the end of the pickup
-round, 12:00 or 18:00, and can be entered before that time. The adapter keeps the clock, ahead
-of the lookup or not, for the host to flag: the collection itself took place, so holding the
-scan back would hide it, and dating it otherwise would change its key between lookups.
+provider text. BRT lists a delivery round from the day before, dated by the
+round's day: a scan dated by a day that has not begun on any clock its place
+may keep is held back from the scans and named as a planned step
+(`planned_events`) until that day. BRT dates its collection and departure
+scans, COLLECTED (RITIRATA) and DEPARTED (PARTITA), on the hour that ends the
+depot's round, 12:00 or 18:00 for a collection, and can enter them hours
+before. A scan dated more than five minutes after the lookup is held back until
+it is due (`plannedScans`): it comes back then at the same instant, so its key
+does not change, and a shipment with no other scan reads as listed.
 BRT delivers only in Italy, so its catalog zone is Rome's: a host starts such a day there, and a local time no place settles is dated on
 it. The newest scan, when dated, gives the last update
 and, for a delivery, the delivery instant. Source order determines current

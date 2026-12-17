@@ -5,6 +5,7 @@ import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { brandCarrierIds } from '../../core/catalog/hints.js';
 import { isBrtCustomerParcelId, isBrtTrackingNumber } from '../../core/detection/brt.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -203,6 +204,19 @@ function scanClock(date: string, clock: string, zones: readonly string[] | null)
   return raw ? { provider_time_text: raw } : {};
 }
 
+// The zone furthest ahead of UTC, for a place no zone settles.
+const LATEST_ZONE = 'Etc/GMT-14';
+
+/**
+ * Whether a scan is dated by a day alone that has not begun on any clock its place may keep, as
+ * BRT dates the delivery round it lists from the day before: the plan's, not a scan yet.
+ */
+function comingDay(event: CarrierEvent, zones: readonly string[] | null, readAt: number): boolean {
+  const day = event.local_time;
+  return typeof day === 'string' && day.length === 10
+    && (zones ?? [LATEST_ZONE]).every((zone) => day > (DateTime.fromMillis(readAt, { zone }).toISODate() ?? day));
+}
+
 /**
  * The DPD network that delivers a parcel BRT sent abroad: the one in the single
  * country that the DPD depot of its newest scan is named after ("DPD DE …",
@@ -249,12 +263,12 @@ function brtStatus(label: string, partner: BrtOriginPartner | null): ClassifiedS
  * Projects one BRT detail page. A parcel ID's page does not repeat the ID, so
  * it is only read together with the shipment's parcel list naming that ID.
  */
-export function parseBrt(html: string, raw: string, parcelList?: string): CarrierResult {
-  return readBrt(html, raw, parcelList).result;
+export function parseBrt(html: string, raw: string, parcelList?: string, readAt = Date.now()): CarrierResult {
+  return readBrt(html, raw, parcelList, readAt).result;
 }
 
-/** One BRT detail page with the partner that brought the shipment to BRT, if any. */
-export function readBrt(html: string, raw: string, parcelList?: string): {
+/** One BRT detail page, read at `readAt`, with the partner that brought the shipment to BRT, if any. */
+export function readBrt(html: string, raw: string, parcelList?: string, readAt = Date.now()): {
   result: CarrierResult; partner: BrtOriginPartner | null;
   /** The DPD number of a parcel BRT sent abroad, while no DPD network abroad has it yet. */
   onward: string | null } {
@@ -301,18 +315,24 @@ export function readBrt(html: string, raw: string, parcelList?: string): {
     return mapped?.stage === 'out_for_delivery' && !deliveredHome && dpdNetwork(location)
       ? { status: 'in_transit', stage: 'in_transit' } : mapped;
   };
-  const events = scans.map(({ date, clock, location, label }): CarrierEvent => {
+  const read = scans.map(({ date, clock, location, label }) => {
     const mapped = staged(label, location);
     const zones = clockZones(location, deliveredHome || location === origin);
     // A delivery reads as BRT's DELIVERED, or as its CONSEGNATA on the Italian page.
     const delivered = brtEnglishLabel(label) ? 'Consegnata' : 'Delivered';
-    return { description: mapped?.status === 'delivered' ? delivered : label, provider_status: label,
+    const event: CarrierEvent = { description: mapped?.status === 'delivered' ? delivered : label, provider_status: label,
       ...(mapped ? { stage: mapped.stage } : {}), ...(location && !isBrtCarrierDepot(location) ? { location } : {}),
       ...scanClock(date, clock, zones) };
+    return { event, location, coming: comingDay(event, zones, readAt) };
   });
+  // A round on a day still to come is held back from the scans as a planned step until that day.
+  const listed = read.filter((scan) => !scan.coming);
+  const upcoming = plannedEvents(read.filter((scan) => scan.coming).map((scan) => plannedEvent(scan.event)));
+  if (!listed.length) throw new NoHistoryError('BRT', 'BRT lists only a delivery round still to come', { reason: 'listed', plannedEvents: upcoming });
+  const events = listed.map((scan) => scan.event);
   // Source order also carries undated scans and clocks of several zones, so scans are never sorted.
   const latest = events[0]!;
-  let mapped = staged(String(latest.provider_status), scans[0]!.location);
+  let mapped = staged(String(latest.provider_status), listed[0]!.location);
   // A shipment sent back reads DELIVERED once it reaches its sender again.
   if (mapped?.stage === 'delivered' && events.slice(1).some((event) => event.stage === 'returned')) {
     mapped = { status: 'exception', stage: 'returned' };
@@ -337,6 +357,7 @@ export function readBrt(html: string, raw: string, parcelList?: string): {
     ...(mapped?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     ...(partner ? { delivery_carrier: partner, delivery_tracking_number: dpdNumber } : {}),
+    ...(upcoming.length ? { planned_events: upcoming } : {}),
     events: events.slice(0, 100) }, partner: broughtBy, onward: exported && !partner ? dpdNumber : null };
 }
 

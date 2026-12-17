@@ -5,6 +5,7 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { BrtTracker, adapter, type BrtOriginLookup, type BrtRelabelLookup } from './adapter.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
@@ -210,6 +211,46 @@ describe('BRT direct tracking', () => {
     const moving = parseBrt(changed(parcelPage, $ => $('.table_stato_dati').first().find('tr').slice(1, 5).remove()), SHIPMENT);
     expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-09-02T08:32:00+02:00' });
     expect(moving.last_update_local).toBeUndefined(); expect(moving.delivered_at).toBeUndefined();
+  });
+
+  it('holds back a delivery round BRT lists the day before, dated by its day alone, until that day', () => {
+    // The parcel reached its delivering depot on the 2nd, and BRT already lists the next day's round.
+    const page = changed(parcelPage, $ => {
+      const rows = $('.table_stato_dati').first().find('tr');
+      rows.eq(4).children('td').first().text('03.09.2026');
+      rows.slice(1, 4).remove();
+    });
+    const before = parseBrt(page, SHIPMENT, undefined, Date.parse('2026-09-02T21:59:00Z'));
+    expect(before).toMatchObject({ current_stage: 'in_transit', last_status_text: 'ARRIVED AT DEPOT', last_update: '2026-09-02T08:32:00+02:00',
+      planned_events: [{ local_time: '2026-09-03', description: 'FOR DELIVERY', location: 'TEST DEPOT (991)', stage: 'out_for_delivery' }] });
+    expect(before.events!.map(event => event.description)).not.toContain('FOR DELIVERY');
+    // From midnight in Rome the round is the newest scan.
+    const due = parseBrt(page, SHIPMENT, undefined, Date.parse('2026-09-02T22:00:00Z'));
+    expect(due).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'FOR DELIVERY', last_update: null, last_update_local: '2026-09-03' });
+    expect(due.planned_events).toBeUndefined();
+    // A page listing nothing else is a shipment BRT knows without a scan yet, with its round planned.
+    const alone = changed(page, $ => $('.table_stato_dati').first().find('tr').slice(2).remove());
+    expect(() => parseBrt(alone, SHIPMENT, undefined, Date.parse('2026-09-02T21:59:00Z'))).toThrowError(expect.objectContaining({ reason: 'listed',
+      plannedEvents: [expect.objectContaining({ local_time: '2026-09-03', stage: 'out_for_delivery' })] }));
+  });
+
+  it('holds back a collection or departure BRT dates at the end of its round, after the lookup, until it is due', () => {
+    expect(adapter(environment(vi.fn<typeof fetch>())).plannedScans).toBe(true);
+    // Collected and sent on the 1st: BRT entered both scans before the hours that end their rounds, 18:00 and 21:00 in Rome.
+    const page = changed(parcelPage, $ => $('.table_stato_dati').first().find('tr').slice(1, 6).remove());
+    const at = (now: string) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(now);
+      try { return finishAdapterAnswer('brt', parseBrt(page, SHIPMENT), true); } finally { vi.useRealTimers(); }
+    };
+    const early = at('2026-09-01T12:20:00Z');
+    expect(early.events!.map(event => event.description)).toEqual(['SHIPPING INFO SENT TO BRT']);
+    expect(early).toMatchObject({ current_stage: 'registered', last_update: '2026-08-27T14:31:00+02:00' });
+    // A clock a few minutes fast is no plan: the collection shows from 17:55, at its own instant.
+    const collected = at('2026-09-01T15:55:00Z');
+    expect(collected.events!.map(event => event.time)).toEqual(['2026-09-01T18:00:00+02:00', '2026-08-27T14:31:00+02:00']);
+    expect(collected).toMatchObject({ current_stage: 'accepted', last_status_text: 'COLLECTED' });
+    expect(at('2026-09-01T19:00:00Z')).toMatchObject({ current_stage: 'in_transit', last_status_text: 'DEPARTED', last_update: '2026-09-01T21:00:00+02:00' });
   });
 
   it('keeps wall clocks at the DPD network\'s depots abroad and at places that are not BRT depots', () => {

@@ -203,7 +203,8 @@ export const adapter: AdapterFactory = environment => {
     chronopost: (number, context) => chronopost.fetch(number, context),
     dpd: (number, context) => dpd.fetch(number, '', context).then(stagedDpdLeg),
   }, group: (number, context) => group.fetch(number, '', context), relabeled });
-  return { id: 'brt', recordsSteps: true, steps: ['direct', 'partner', 'group', 'relabel'],
+  // BRT dates a collection or departure by the end of its round, and can enter it before then.
+  return { id: 'brt', recordsSteps: true, plannedScans: true, steps: ['direct', 'partner', 'group', 'relabel'],
     track: (input, context) => tracking.fetch(input.number, context, readerLanguage(input, ['it']) ?? 'en'),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeBrtNumber(number))) };
 };
