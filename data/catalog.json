@@ -1827,6 +1827,10 @@
       {
         "pattern": "^GL\\d{9}FR$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^MK\\d{9}FR$",
+        "confidence": "low"
       }
     ]
   },

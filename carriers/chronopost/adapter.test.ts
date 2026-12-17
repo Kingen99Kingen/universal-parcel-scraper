@@ -780,6 +780,10 @@ describe('Chronopost direct tracking', () => {
     expect(detectCarrierMatch('GL999999998FR')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('GL999999998FR')[0]).toBe('chronopost');
     for (const other of ['GL99999998FR', 'GL9999999998FR', 'GL999999998FX']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
+    // MK too: Chronopost's tracker answered such a parcel with its shipper's pre-advice.
+    expect(detectCarrierMatch('MK999999998FR')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
+    expect(recognitionAskedCarriers('MK999999998FR')[0]).toBe('chronopost');
+    for (const other of ['MK99999998FR', 'MK9999999998FR', 'ML999999998FR', 'MK999999998FX']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
     expect(recognitionCandidates('RA123456785IR').map(candidate => candidate.carrier)).toContain('chronopost');
     // From abroad, another post's item and DPD's fourteen digits are asked of Chronopost once the others miss them.
     const chronopost = (number: string, countryHint: string) =>

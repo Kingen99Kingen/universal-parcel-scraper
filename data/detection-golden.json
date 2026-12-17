@@ -117068,6 +117068,17 @@
     "candidates": []
   },
   {
+    "input": "MK999999998FR",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chronopost"
+    ],
+    "asked": [
+      "chronopost"
+    ]
+  },
+  {
     "input": "MKRI260070952",
     "carrier": "unknown",
     "confidence": "none",
