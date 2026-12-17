@@ -349,4 +349,11 @@ describe('Techlink status vocabulary', () => {
       + 'during delivery attempt. Please provide alternative delivery instructions or schedule. For assistance, contact SwiftX at +1 000-000-0000' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
+
+  it("reads a delivering partner's hub scans as transit and its delivery to the customer as delivered", () => {
+    for (const [code, description, stage] of [['InTransit_Other', 'Scan In - Hub', 'in_transit'], ['InTransit_Other', 'Scan Out - Hub', 'in_transit'],
+      ['Delivered_Other', 'Parcel Delivered to Customer', 'delivered']] as const) {
+      expect(statusMapAnswer({ carrier: 'techlink', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
 });
