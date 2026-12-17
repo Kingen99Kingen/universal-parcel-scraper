@@ -170,6 +170,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['At parcel delivery centre.', { status: 'in_transit', stage: 'in_transit' }],
   ['Out for delivery.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Shipping Label Created', { status: 'pending', stage: 'registered' }],
+  // Royal Mail's notice that the sender has despatched the item, before Royal Mail has it, as Royal Mail's map reads it.
+  ['Sender has despatched item', { status: 'pending', stage: 'registered' }],
   // The same label in YunExpress's own words, before the carrier has the parcel.
   ['Shipper created a label, Carrier\'s has not received the package yet.', { status: 'pending', stage: 'registered' }],
   // The US partner's collection of the parcel for the last-mile carrier, its first scan after the label, as GOFO's and 4PX's maps read it.
@@ -256,8 +258,13 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // GOFO's line haul between its facilities, relayed without the next one.
   ['In Transit', { status: 'in_transit', stage: 'in_transit' }],
   ["Arrived at Carrier's Delivery Station", { status: 'in_transit', stage: 'in_transit' }],
+  // GOFO's round that found the business closed, with its request to contact the sender: a missed delivery, as GOFO's
+  // map reads its code 206, another round after it.
+  ['Delivery Exception, Business Closed. Please contact the sender.', FAILED_ATTEMPT],
   ["Votre colis est en transit sur nos plateformes logistiques.", { status: 'in_transit', stage: 'in_transit' }],
   ["Votre Colissimo est en transit sur nos plateformes logistiques.", { status: 'in_transit', stage: 'in_transit' }],
+  // Colissimo's sort into the round at its delivery site, as La Poste reads its code MD1.
+  ["Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.", { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ["Arrived at Pickup Facility", { status: 'in_transit', stage: 'in_transit' }],
   // Aramex's rows in Australia, relayed in capitals for a parcel it collects from the sender there and delivers: its
   // manifest, its notice before its courier has the parcel, the courier's pickup, its depot sending the parcel on and
