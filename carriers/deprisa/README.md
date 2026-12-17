@@ -19,13 +19,15 @@ search box and opens no parcel from its address.
 
 ## Why there is no adapter
 
-The tracker reads a guía's scans with `POST /api/tracking` and `/api/tracking/{number}/events`
-on deprisa.com, each sent with a Google reCAPTCHA v3 token or a session token bought with one.
-The sender, recipient and proof of delivery also need a code sent to the recipient's phone.
-The site refuses networks in many countries, Germany, Switzerland, Mexico and Brazil among
-them: Azure Front Door answers HTTP 403 with its block page, while Colombian, US and Spanish
-networks get the site. The API host the former tracker read is gone, and Deprisa has no
-tracking app.
+The tracker buys a session with a Google reCAPTCHA v3 token (action `tracking_search`) at
+`POST /api/tracking/session`, then reads a guía's scans with `POST /api/tracking` and
+`/api/tracking/{number}/events` on deprisa.com. The sender, recipient and proof of delivery
+also need a code sent to the recipient's phone. The browser service's Chromium gets the
+tracker page and a token, but Deprisa refuses its score: the session answers
+`RECAPTCHA_FAILED` and the lookup `CAPTCHA_REQUIRED`, including after a typed search. The
+site still refuses networks in some countries, Switzerland among them, with Azure Front
+Door's HTTP 403 block page. The API host the former tracker read is gone, and Deprisa has
+no tracking app.
 
 Deprisa's customer portal on `conectados.deprisa.com` is the platform Sending's tracker runs
 on, and its public lookup `pub/locNumSeguimiento.seam` answers from anywhere without a token.
