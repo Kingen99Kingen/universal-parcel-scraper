@@ -65,6 +65,20 @@ test('binds the form\'s main-frame GET with the whole number and one token', () 
     request(f.page, `${RESULT}?old_awb=OTHER1&awb=${number}&g-recaptcha-response=PRIVATE`)]) assert(!pasarexRequestMatches(r, f.page, number));
 });
 
+test('asks reCAPTCHA for English whatever language the tracker chose, and passes other requests on unchanged', async () => {
+  const f = fixture(); let handler; const passed = [];
+  const addresses = ['https://www.google.com/recaptcha/api.js?hl=es', 'https://www.google.com/recaptcha/api.js?render=explicit',
+    'https://www.google.com/recaptcha/api.js?hl=en', 'https://www.google.com/recaptcha/api2/anchor?hl=es', PAGE];
+  f.page.route = async (_, fn) => { handler = fn; };
+  f.page.goto = async () => {
+    for (const address of addresses) await handler({ request: () => ({ url: () => address }), abort: async () => { passed.push('aborted'); },
+      fallback: async overrides => { passed.push(overrides ?? null); } });
+    throw new Error('stop');
+  };
+  await runPasarexBrowser(f.options);
+  assert.deepEqual(passed, [{ url: 'https://www.google.com/recaptcha/api.js?hl=en' }, { url: 'https://www.google.com/recaptcha/api.js?render=explicit&hl=en' }, null, null, null]);
+});
+
 test('captures the bound result page after delayed decoding, without the token or cookies', async () => {
   const f = fixture({ delay: 10 }); const r = await runPasarexBrowser(f.options);
   assert(f.state.observerBeforeNavigation); assert.equal(f.state.opened, url); assert.equal(f.state.filled, number); assert.equal(f.state.sent, 1); assert.equal(f.state.closed, 1);

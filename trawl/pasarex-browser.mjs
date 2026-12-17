@@ -5,6 +5,7 @@ import { RECAPTCHA_ANCHOR, solveRecaptchaImages } from './recaptcha-image.mjs';
 
 export const PASAREX_PAGE = 'https://tracking.pasarex.com/';
 export const PASAREX_RESULT = 'https://tracking.pasarex.com/tracking';
+const RECAPTCHA_SCRIPT = 'https://www.google.com/recaptcha/api.js';
 const MAX_BODY = 1_000_000;
 // The tracker's only notice, the same for a number it does not hold and for a refused checkbox token.
 const MISSING = 'Guía no encontrada';
@@ -95,6 +96,11 @@ export async function runPasarexBrowser({ url, capture, handle, tier, maxTimeout
       if (address.origin + address.pathname === PASAREX_RESULT) {
         if (expired || sent >= 1 || !pasarexRequestMatches(request, page, number)) return route.abort();
         sent++; bound.add(request);
+      }
+      // The tracker asks reCAPTCHA for its visitor's language, Spanish from an American address, and the picture
+      // solver and the audio transcriber read English.
+      if (address.origin + address.pathname === RECAPTCHA_SCRIPT && address.searchParams.get('hl') !== 'en') {
+        address.searchParams.set('hl', 'en'); return route.fallback({ url: address.href });
       }
       return route.fallback();
     });
