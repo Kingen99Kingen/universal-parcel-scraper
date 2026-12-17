@@ -3,7 +3,7 @@
   "entries": [
     { "code": "PREADVICE", "stage": "registered", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Data entered, parcel not yet with GLS." },
     { "code": "PLANNEDPICKUP", "stage": "registered", "confirmedBy": "prior-art", "firstSeen": "2026-08-30", "note": "" },
-    { "code": "NOTPICKEDUP", "stage": "returned", "confirmedBy": "prior-art", "firstSeen": "2026-08-30", "note": "Uncollected; reported as status 'exception'." },
+    { "code": "NOTPICKEDUP", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-08-30", "note": "Not picked up: the driver of a collection order could not take the parcel from its sender. GLS never had it, so nothing went back." },
     { "code": "INPICKUP", "stage": "accepted", "confirmedBy": "prior-art", "firstSeen": "2026-08-30", "note": "" },
     { "code": "INTRANSIT", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "" },
     { "code": "INWAREHOUSE", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Final parcel center." },

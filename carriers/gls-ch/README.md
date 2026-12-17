@@ -75,6 +75,8 @@ upstream error.
   will not be delivered. A collection order GLS calls off because the driver
   found nothing to take never reached GLS, so nothing went back to the sender;
   its label and driver rows before the cancellation are `registered`.
+  `NOTPICKEDUP` ("Not picked up") is that order's driver failing to take the
+  parcel from its sender, as one away on holiday: `exception` too, not a return.
 - Codes beat wording: codes are stable across languages. Rows without a code use
   wording rules ordered negatives first, then `core/status`'s multilingual
   classifier. A row keeps its event number as `provider_code`, not its status

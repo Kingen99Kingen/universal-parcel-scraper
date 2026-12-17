@@ -16,7 +16,9 @@ export type { ClassifiedStatus };
 
 export const GLS_STATUSES = new Map<string, ClassifiedStatus>([
   ['PREADVICE', { status: 'pending', stage: 'registered' }],
-  ['NOTPICKEDUP', { status: 'exception', stage: 'returned' }],
+  // A collection order whose driver could not take the parcel from its sender, as a sender away on holiday: GLS never
+  // had it, so nothing went back to the sender, and the collection may be booked again.
+  ['NOTPICKEDUP', { status: 'exception', stage: 'exception' }],
   ['PLANNEDPICKUP', { status: 'pending', stage: 'registered' }],
   ['INPICKUP', { status: 'in_transit', stage: 'accepted' }],
   ['INTRANSIT', { status: 'in_transit', stage: 'in_transit' }],

@@ -474,6 +474,22 @@ describe('GLS Switzerland response normalization', () => {
     expect(result.events?.map((event) => event.stage)).toEqual(['exception', 'registered', 'registered']);
   });
 
+  it('reads a collection whose driver could not take the parcel as an exception, not a return', () => {
+    const history = [
+      { date: '2026-06-19', time: '12:38:58', evtDscr: 'The parcel could not be picked up as the customer is on holidays.' },
+      { date: '2026-06-19', time: '06:33:14', evtDscr: 'The driver has received the order to pick up the parcel during the day.' },
+      { date: '2026-06-19', time: '06:02:47', evtDscr: 'The parcel label for the pickup has been produced.' },
+    ];
+    for (const parcel of [{ progressBar: { statusInfo: 'NOTPICKEDUP', statusText: 'Not picked up' }, history }, { progressBar: { statusInfo: 'NOTPICKEDUP' } }]) {
+      const result = parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER, ...parcel }, OFFICIAL_TEST_PARCEL_NUMBER);
+      // GLS never had the parcel: nothing went back to its sender.
+      expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    }
+    const read = parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: { statusInfo: 'NOTPICKEDUP' }, history },
+      OFFICIAL_TEST_PARCEL_NUMBER);
+    expect(read.events?.map((event) => event.stage)).toEqual(['exception', 'registered', 'registered']);
+  });
+
   it('reads a parcel GLS has not been handed as registered when no code names the stage', () => {
     const result = parseGLSSwitzerlandTrackingResponse({
       tuNo: OFFICIAL_TEST_PARCEL_NUMBER,
