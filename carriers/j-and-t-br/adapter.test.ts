@@ -69,11 +69,23 @@ describe('J&T Brazil guest history', () => {
       customerTracking: 'Pedidos.problemáticos.na.transferência.运输问题件', scanTime: '2026-01-21 09:25:53' });
     expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'exception', provider_code: '110', last_status_text: 'Em transferencia' });
   });
-  it('reads the transfers J&T codes 608 as in transit', () => {
+  it("reads J&T's pre-clearance scans, 608, by the line the page shows for each", () => {
     const data = fixture();
-    data.data[0].details.unshift({ ...data.data[0].details[0], code: 608, status: 'Em transferencia', scanTime: '2026-01-21 09:25:53' });
-    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'in_transit', provider_code: '608', last_status_text: 'Em transferencia' });
-    expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '608', description: 'Em transferencia' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    const scan = (scanTime: string, customerTracking?: string) => ({ ...data.data[0].details[0], code: 608, scanTypeName: '清关前',
+      status: 'Em transferencia', customerTracking, scanTime });
+    data.data[0].details = [scan('2026-01-21 11:36:00', 'Revisão de tributo concluída - Remessa liberado'),
+      scan('2026-01-21 07:49:00', 'Iniciado o processo de desembaraço aduaneiro'), scan('2026-01-21 02:45:16', 'Pacote pre alertado para o destino')];
+    const result = parseJAndTBr(data, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'customs', provider_code: '608', last_status_text: 'Revisão de tributo concluída - Remessa liberado' });
+    expect(result.events?.map((event) => [event.description, event.stage])).toEqual([
+      ['Revisão de tributo concluída - Remessa liberado', 'customs'], ['Iniciado o processo de desembaraço aduaneiro', 'customs'],
+      ['Pacote pre alertado para o destino', 'in_transit'],
+    ]);
+    data.data[0].details = [scan('2026-01-21 11:36:00')];
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'customs', last_status_text: 'Em transferencia' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '608', description: 'Pacote pre alertado para o destino' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '608', description: 'Em transferencia' })).toEqual({ kind: 'mapped', stage: 'customs' });
   });
   it('preserves stated offsets and rejects invalid clocks, including rows beyond the result cap', () => {
     const data = fixture(); data.data[0].details[0].scanTime = '2026-01-20 16:33:39-03:00';

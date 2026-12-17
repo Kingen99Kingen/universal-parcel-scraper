@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { isJAndTBrPageLine, jAndTBrStage } from './status.js';
+import { isJAndTBrPageLine, jAndTBrLineStage, jAndTBrStage } from './status.js';
 export const PROVIDER = 'J&T Express Brazil';
 export const JT_BR_PAGE = 'https://www.jtexpress.com.br/trajectoryQuery';
 export const JT_BR_API = 'https://official.jtjms-br.com/official/logisticsTracking/queryPodTracking';
@@ -88,8 +88,8 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
     const code = typeof value.code === 'number' && Number.isSafeInteger(value.code) ? String(value.code)
       : typeof value.code === 'string' && /^[A-Z0-9_-]{1,30}$/.test(value.code) ? value.code : null;
     if (!code) throw new SchemaError(PROVIDER, 'J&T Brazil returned an invalid milestone code');
-    const stage = jAndTBrStage(code);
     const line = scanLine(value.customerTracking);
+    const stage = (line?.description ? jAndTBrLineStage(line.description) : undefined) ?? jAndTBrStage(code);
     return { ...clock(value.scanTime), provider_code: code, description: line?.description ?? value.status.trim(),
       ...(line?.location ? { location: line.location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
   });

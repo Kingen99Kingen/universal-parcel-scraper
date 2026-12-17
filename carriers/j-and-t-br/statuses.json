@@ -108,11 +108,37 @@
     {
       "code": "608",
       "wording": "Em transferencia",
-      "stage": "in_transit",
+      "stage": "customs",
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "Worded like the transfers 50 and 90, and came three times over a day, hours apart, as they do; no collection scan was listed before them."
+      "note": "J&T's pre-clearance scan (清关前) of a parcel from abroad, worded like the transfers; its page line, kept when known, tells the step. Without one it reads as customs, as two of its three known lines do."
+    },
+    {
+      "code": "608",
+      "wording": "Pacote pre alertado para o destino",
+      "stage": "in_transit",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The destination's pre-alert, sent before the flight, as Wangjing's tracker reads the same line."
+    },
+    {
+      "code": "608",
+      "wording": "Iniciado o processo de desembaraço aduaneiro",
+      "stage": "customs",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17"
+    },
+    {
+      "code": "608",
+      "wording": "Revisão de tributo concluída - Remessa liberado",
+      "stage": "customs",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The tax review, not the clearance: customs releases the parcel in a later scan, as Wangjing's tracker reads it too."
     },
     {
       "code": "94",
