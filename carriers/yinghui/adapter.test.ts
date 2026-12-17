@@ -71,6 +71,8 @@ describe('Yinghui International tracking lookup', () => {
     const changed = fixture('record.xml').replace('newbillid="YHGJWL9999S998"', 'newbillid="YHGJWL9999S990"');
     expect(parseYinghui(changed, 'YHGJWL9999S990')).toMatchObject({ canonical_tracking_number: NUMBER });
     expect(() => parseYinghui(fixture('record.xml'), 'YHGJWL9999S990')).toThrow('another number');
+    // The tracker also finds a record by its corporate waybill: that number is the one asked, under the record's own waybill.
+    expect(parseYinghui(fixture('record.xml'), 'YH0000000000')).toMatchObject({ canonical_tracking_number: NUMBER });
   });
 
   it('reads a track without a partner number as not found and an empty record as a lost session', async () => {

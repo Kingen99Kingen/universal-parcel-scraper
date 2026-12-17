@@ -74,12 +74,14 @@ function wallClock(value: string, provider: string): string {
 
 /**
  * The record `?action=repeat` gives for one waybill: `xdoc > xout > track`, whose attributes name
- * the waybill (`billid`, the changed number `newbillid` and the partner's `transbillid`), the line
+ * the waybill (`billid`, the changed number `newbillid`, the partner's `transbillid` and the corporate
+ * waybill `corpbillid`, each a number the tracker finds the record by), the line
  * (`rchannelid`) and the destination (`countryEn`), and whose `trackitem` children are the rows,
  * newest first, each a wall clock (`sdate`), a place and a text (`intro`). A track without
  * `transbillid` is the tracker's answer for a number it does not know. The rows keep their wall
  * clocks: the forwarder writes China's and relays a partner's scans abroad on the facility's.
- * The customer's reference and the weight are never read.
+ * The customer's reference and the weight are never read, and the corporate waybill only binds the record
+ * to the number asked.
  */
 export function parseKingtransRecord(xml: string, raw: string, tenant: KingtransTenant): CarrierResult {
   const { provider } = tenant;
@@ -92,7 +94,7 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
   // Without the session the list request opened, the record is empty.
   if (!tracks.length) throw new SchemaError(provider, `${provider} returned a record without the number`);
   if (tracks.length > 10) throw new SchemaError(provider, `${provider} returned an invalid record`);
-  const numbersOf = (index: number) => ['billid', 'newbillid', 'transbillid']
+  const numbersOf = (index: number) => ['billid', 'newbillid', 'transbillid', 'corpbillid']
     .map((name) => normalizeTrackingNumber(clean(tracks.eq(index).attr(name) ?? '', 64)));
   const index = tracks.toArray().findIndex((_, position) => numbersOf(position).includes(number));
   // The tracker's answer about a number other than the one asked: it says nothing about this one.
