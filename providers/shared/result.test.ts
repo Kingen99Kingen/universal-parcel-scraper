@@ -29,6 +29,15 @@ describe('shared provider result', () => {
     expect(classifyEvent('Customs data received').stage).toBe('customs');
   });
 
+  it("reads USPS's items it cannot forward as the return starting, as it reads Refused, over a provider's declared stage too", () => {
+    const returning = { stage: 'exception', stage_source: 'wording:provider' };
+    for (const wording of ['Refused', 'Forward Expired', 'Forward Expired, SAMPLE CITY, CA 90000', 'Moved, Left no Address']) {
+      expect(classifyEvent(wording), wording).toEqual(returning);
+      expect(classifyEvent(wording, 'in_transit'), wording).toEqual(returning);
+    }
+    for (const wording of ['Forwarded', 'Forward', 'Moved']) expect(classifyEvent(wording).stage_source, wording).toBe('none');
+  });
+
   it('reads an import clearance stopped by an invalid tariff code as a problem, as ParcelsApp relays it', () => {
     for (const wording of ['Invalid HSCode', 'Invalid HS code.']) expect(classifyEvent(wording), wording).toEqual({ stage: 'exception', stage_source: 'wording:provider' });
     expect(classifyEvent('Invalid HSCode corrected').stage_source).toBe('none');

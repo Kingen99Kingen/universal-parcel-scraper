@@ -92,6 +92,10 @@ describe('USPS status vocabulary', () => {
     expect(uspsStage('Forward Expired')).toBe('returned');
     expect(statusMapAnswer({ carrier: 'usps', description: 'FORWARD EXPIRED' })).toEqual({ kind: 'mapped', stage: 'returned' });
     expect(uspsStage('Forwarded')).toBe('in_transit');
+    // An addressee gone without a forwarding order: nothing is left to resolve, so the item goes back too.
+    expect(uspsStage('Moved, Left no Address')).toBe('returned');
+    expect(statusMapAnswer({ carrier: 'usps', description: 'MOVED, LEFT NO ADDRESS, SAMPLE CITY, CA 90000' })).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(uspsStage('Moved')).toBeNull();
     expect(uspsStage('Pre-Shipment')).toBe('registered');
     // A label printed at the counter, dated by its day alone; the scan of the item that follows is the acceptance.
     expect(uspsStage('Shipping Label Printed at Post Office')).toBe('registered');
@@ -205,7 +209,7 @@ describe('USPS rendered page', () => {
     expect(out.events?.some(event => event.provider_leg)).toBe(false);
   });
 
-  it('reads an expired forwarding order after a delivery to the mailbox as the return', () => {
+  it('reads an expired forwarding order after a delivery to the mailbox, and an addressee moved without one, as the return', () => {
     const scan = (detail: string, date: string) => `<div class="tb-step collapsed"><div><p class="tb-status-detail">${detail}</p>`
       + `<p class="tb-location">EXAMPLE CITY, CA 00000</p><p class="tb-date">${date}</p></div></div>`;
     const steps = TIMELINE_PAGE.slice(TIMELINE_PAGE.indexOf('<div class="tb-step current-step">'), TIMELINE_PAGE.indexOf('<div class="tb-step"><p'));
@@ -232,6 +236,14 @@ describe('USPS rendered page', () => {
       ['Return to Sender Processed', 'returned', 'return'],
       ['Forward Expired', 'returned', 'return'],
       ['Delivered', 'delivered', null],
+      ['Out for Delivery', 'out_for_delivery', null],
+    ]);
+    // An addressee who moved without a forwarding order starts the return the same way, at the round that found them gone.
+    const out = scan('Out for Delivery', 'March 12, 2025 8:02 AM');
+    const moved = parseUSPSTrackingHtml(page('Alert', 'Moved, Left no Address', 'March 12, 2025 1:05 PM', out), DELIVERED_NUMBER);
+    expect(moved).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Moved, Left no Address' });
+    expect(moved.events?.map(event => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
+      ['Moved, Left no Address', 'returned', 'return'],
       ['Out for Delivery', 'out_for_delivery', null],
     ]);
   });

@@ -85,6 +85,7 @@ describe('a provider copy of a USPS return', () => {
     expect(starts('Return to Sender Processed')).toBe(true);
     expect(starts('REFUSED')).toBe(true);
     expect(starts('Forward Expired')).toBe(true);
+    expect(starts('Moved, Left no Address')).toBe(true);
     expect(starts('Forwarded')).toBe(false);
     expect(starts('Arrived at USPS Facility')).toBe(false);
     expect(returnTripStart('la-poste')).toBeUndefined();

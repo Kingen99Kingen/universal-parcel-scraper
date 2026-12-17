@@ -16,8 +16,11 @@ import { trackingLanguageStage, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 // USPS's "Refused" is the addressee refusing the item, which USPS returns to the sender. "Forward Expired" is the
-// addressee's mail-forwarding order having expired: USPS cannot forward the item and returns it to the sender too.
-const RETURNED_TERMS = ['return to sender', 'returned to sender', 'returning to sender', 'refused', 'forward expired'];
+// addressee's mail-forwarding order having expired, and "Moved, Left no Address" the addressee gone without one: USPS
+// cannot forward the item and returns it to the sender too. Unlike an address USPS could not deliver to, there is
+// no address left to resolve, so the item does not go out again.
+const RETURNED_TERMS = ['return to sender', 'returned to sender', 'returning to sender', 'refused', 'forward expired',
+  'moved, left no address'];
 // An address the carrier could not deliver to ("Insufficient Address", "No Such Number", "Addressee Unknown") ends the round;
 // the item can go out again once the address is resolved. A destination post abroad reports its own
 // unsuccessful delivery as "Attempted Delivery Abroad", or its round finding nobody as "Addressee not available - Will
@@ -127,6 +130,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => uspsStage(wording) ?? undefined,
   gaps: [{ wording: 'reminder to schedule redelivery of your item', note: REMINDER_NOTE },
     { wording: 'delivery delay, local weather issue', note: "A notice that local weather delays the delivery, after the round began: not a scan, so the item keeps the stage of the scan before it." }],
-  returnTrip: "After Return to Sender Processed, Refused or Forward Expired, USPS's facility, out-for-delivery, missed-delivery and delivery scans are "
+  returnTrip: "After Return to Sender Processed, Refused, Forward Expired or Moved, Left no Address, USPS's facility, out-for-delivery, missed-delivery and delivery scans are "
     + 'the item on its way back to the sender, as the adapter reads them.',
 };

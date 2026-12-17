@@ -324,6 +324,10 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (reported !== undefined) return reported ? sourceEventStage(reported, includeBroadMovement) : undefined;
   if (nonterminalEnglishReturn(description)) return 'exception';
   if (/returned to (?:the )?sender/i.test(description)) return 'returned';
+  // USPS's item it cannot forward, and so sends back to the sender, as an aggregator relays it: the addressee's
+  // forwarding order expired ("Forward Expired") or they moved without one ("Moved, Left no Address"). It starts the
+  // return, as "Return to Sender Processed" and "Refused" do, which these rules read the same way.
+  if (/\bforward expired\b|\bmoved,? left no (?:forwarding )?address\b/i.test(description)) return 'exception';
   if (/not delivered|could not.*deliver|unable to deliver|delivery failed/i.test(description)) return 'failed_attempt';
   // A notice card left for the recipient ends the attempt, as Canada Post reads it.
   if (/^notice (?:card )?left\b/i.test(description)) return 'failed_attempt';

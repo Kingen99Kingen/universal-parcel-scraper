@@ -550,6 +550,17 @@ describe('status map answers', () => {
     expect(answer('unknown', null, 'No Such Number')).toEqual(mapped('failed_attempt'));
   });
 
+  it("answers USPS's items it cannot forward, as an aggregator relays them, as the return starting, as Refused is", () => {
+    for (const wording of ['Return to Sender Processed', 'Refused', 'Forward Expired', 'Forward Expired, SAMPLE CITY, CA 90000',
+      'SAMPLE CITY,CA,90000, Forward Expired', 'Moved, Left no Address', 'MOVED, LEFT NO ADDRESS, SAMPLE CITY, CA 90000']) {
+      expect(answer('unknown', null, wording), wording).toEqual(mapped('exception'));
+    }
+    // A forwarded item, and a bare forward or move, say nothing of a return.
+    for (const wording of ['Forwarded', 'Forwarded, SAMPLE CITY, CA 90000', 'Forward', 'Moved', 'Forwarding Expired']) {
+      expect(answer('unknown', null, wording), wording).toEqual(unknown);
+    }
+  });
+
   it("answers Thailand Post's scan codes, and leaves its call and COD payment out on purpose", () => {
     expect(answer('thailand-post', '3', 'Posting/Collection [ EXAMPLE Posting Center ]')).toEqual(mapped('accepted'));
     expect(answer('thailand-post', '31', 'Out for delivery [ EXAMPLE Post Office ]')).toEqual(mapped('out_for_delivery'));
