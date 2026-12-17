@@ -2,6 +2,57 @@
   "carrier": "flyking",
   "records": [
     {
+      "number": "302697194",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.flyking.in/track/",
+        "date": "2026-12-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "jadlog",
+          "nationex",
+          "tforce-freight",
+          "xpo-ltl"
+        ]
+      },
+      "note": "The first example the tracker's number field shows, which the tracker answers with its delivery in Raipur."
+    },
+    {
+      "number": "262042276",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.flyking.in/track/",
+        "date": "2026-12-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie",
+          "jadlog",
+          "nationex"
+        ]
+      },
+      "note": "The second example the tracker's number field shows, which the tracker answers with its booking at the Mumbai hub and its forwarding to Bengaluru."
+    },
+    {
       "number": "221602856",
       "role": "shipment",
       "evidence": "public_shipment_report",
@@ -23,7 +74,7 @@
           "nationex"
         ]
       },
-      "note": "A ConsumerComplaints complaint on the Flyking Courier Services page gives it as the C/N number of a packet sent from Bhubaneswar to Deoghar and not delivered."
+      "note": "A ConsumerComplaints complaint on the Flyking Courier Services page gives it as the C/N number of a packet sent from Bhubaneswar to Deoghar and not delivered. The tracker knows it but holds no scan for it."
     },
     {
       "number": "369065443",

@@ -165,6 +165,7 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'fastship-th': 'the tracker names its field search, which the check reads as a site search',
   'fiege-netherlands': 'websped-netherlands.fiege.com answers the United States with a firewall\'s block page; to European networks it shows its search field',
   'first-delivery-tn': 'www.firstdeliverygroup.com answers only Tunisian networks; an archived copy shows its waybill number field',
+  flyking: 'www.flyking.in answers only Indian networks; to an Indian network it shows its C\'Note number field',
   fragilepak: 'the Expecting a Delivery page has no field; its "Track Delivery" link opens the tracker on tracking.agentgrid.net, which does not answer European networks',
   'ftd-nz': 'the FTD number field on www.ftd.nz/query/ shows only on desktop-size screens, which the phone-size check does not use',
   gcx: 'info.gcx.co.il, the tracker framed on the page, does not answer connections from outside Israel; an archived copy shows its HAWB number field',

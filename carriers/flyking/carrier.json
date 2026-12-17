@@ -18,17 +18,53 @@
   "timezone": "Asia/Kolkata",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "flyking",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "signed_by"
+  ],
   "portal": {
-    "canaryUrl": "https://www.flyking.in/TrackYourParcel.aspx",
-    "shows": [],
-    "scraped": [],
+    "url": "https://www.flyking.in/track/?cn={trackingNumber}",
+    "searchUrl": "https://www.flyking.in/track/",
+    "canaryUrl": "https://www.flyking.in/track/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "signatory"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight",
+      "proof_of_delivery",
+      "offset_timestamps",
+      "service_name"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.flyking.in",
+        "flyking.in"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "cn"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -978,6 +978,7 @@ import { adapter as flowProgressiveLogistics } from '../carriers/flow-progressiv
 import { adapter as flyTime } from '../carriers/fly-time/adapter.js';
 import { adapter as flyingLeopardsExpress } from '../carriers/flying-leopards-express/adapter.js';
 import { adapter as flyingparcel } from '../carriers/flyingparcel/adapter.js';
+import { adapter as flyking } from '../carriers/flyking/adapter.js';
 import { adapter as fmTransportes } from '../carriers/fm-transportes/adapter.js';
 import { adapter as fmdDistribution } from '../carriers/fmd-distribution/adapter.js';
 import { adapter as fmx } from '../carriers/fmx/adapter.js';
@@ -4282,6 +4283,7 @@ export const REGISTRY: RegistryDefinition = {
     "fly-time": flyTime,
     "flying-leopards-express": flyingLeopardsExpress,
     "flyingparcel": flyingparcel,
+    "flyking": flyking,
     "fm-transportes": fmTransportes,
     "fmd-distribution": fmdDistribution,
     "fmx": fmx,
@@ -8252,7 +8254,7 @@ export const REGISTRY: RegistryDefinition = {
     "flying-fish-shipping": "universal",
     "flying-leopards-express": "flying-leopards-express",
     "flyingparcel": "flyingparcel",
-    "flyking": "universal",
+    "flyking": "flyking",
     "flynas": "universal",
     "flyone-cargo": "universal",
     "flyt-express": "universal",

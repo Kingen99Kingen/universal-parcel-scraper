@@ -1,4 +1,11 @@
 {
   "carrier": "flyking",
-  "entries": []
+  "entries": [
+    {"wording": "Booked · for {place}", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The note is booked at a branch or hub for the destination branch the row names."},
+    {"wording": "Forwarded to {place}", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The note leaves the scanning branch or hub for the one the row names."},
+    {"wording": "Out for delivery · area {place}", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The note is out for delivery on the delivery area the row names."},
+    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The tracker words the delivery, then who received the note; the adapter keeps the receiver out of the wording."},
+    {"code": "state-moving", "wording": "On the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Flyking's state for a note between booking and delivery, the badge beside its number."},
+    {"code": "state-delivered", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Flyking's state for a delivered note, the badge beside its number."}
+  ]
 }

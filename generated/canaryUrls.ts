@@ -1354,7 +1354,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"flyegypt":"https://flyegypt.com/"',
   '"flying-fish-shipping":"https://ffl-tech.com/"',
   '"flyingparcel":"https://flyingparcel.ca/"',
-  '"flyking":"https://www.flyking.in/TrackYourParcel.aspx"',
+  '"flyking":"https://www.flyking.in/track/"',
   '"flynas":"https://www.flynas.com/en"',
   '"flyone-cargo":"https://flyone.eu/en/Do-Business-with-FLYONE/Cargo"',
   '"flyt-express":"https://t.17track.net/"',

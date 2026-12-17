@@ -1442,6 +1442,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"flyegypt":{"helpUrl":"https://flyegypt.com/contactus"}',
   '"flying-leopards-express":{"trackingSearchUrl":"http://njfeibao.com/"}',
   '"flyingparcel":{"trackingSearchUrl":"https://flyingparcel.ca/#/queryOrder"}',
+  '"flyking":{"trackingSearchUrl":"https://www.flyking.in/track/"}',
   '"flyone-cargo":{"helpUrl":"https://flyone.eu/en/Contact/Contact-us"}',
   '"flyt-express":{"helpUrl":"https://www.flytexpress.com/Home/Content?id=3a1341cb-42dd-e075-3b62-555dea451b2d&item=ContactUs&language=0"}',
   '"flywin-international":{"trackingSearchUrl":"https://flywin-international.com/track","helpUrl":"https://flywin-international.com/contact"}',

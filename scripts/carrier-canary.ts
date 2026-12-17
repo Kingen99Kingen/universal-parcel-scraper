@@ -27,7 +27,7 @@ export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'dpd-ru': 'mydpd.dpd.kz does not answer connections from the United States; European networks get its tracking page',
   'fiege-netherlands': 'websped-netherlands.fiege.com answers the United States with a firewall\'s block page (HTTP 500); European networks get its home page',
   'first-delivery-tn': 'www.firstdeliverygroup.com answers only Tunisian networks',
-  flyking: 'www.flyking.in resets every HTTPS connection and serves its tracker over plain HTTP to Indian networks only',
+  flyking: 'www.flyking.in answers only Indian networks; others get HTTP 403',
   'iran-post': 'tracking.post.ir answers only Iranian networks',
   'jet-logistic': 'jetlogistic.kz, on rika.kz\'s server, lets Node\'s connections from the runner\'s network time out; a browser there and French, German and American networks get its home page',
   jcex: 'track.jcex.com\'s CDN refuses connections from Europe, the Americas and most of Asia',

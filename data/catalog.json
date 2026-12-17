@@ -53377,10 +53377,24 @@
     "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "flyking",
+      "localClocks": true
     },
-    "canaryUrl": "https://www.flyking.in/TrackYourParcel.aspx",
-    "linkRules": [],
+    "canaryUrl": "https://www.flyking.in/track/",
+    "trackingUrlTemplate": "https://www.flyking.in/track/?cn={trackingNumber}",
+    "trackingSearchUrl": "https://www.flyking.in/track/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.flyking.in",
+          "flyking.in"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "cn"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "flynas": {
