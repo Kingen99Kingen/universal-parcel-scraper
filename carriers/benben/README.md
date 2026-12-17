@@ -22,8 +22,9 @@ reads as [GZYL's README](../gzyl/README.md) describes.
 
 - [status.ts](status.ts) maps the warehouse's receipt (`ARRIVAL`), whose wording "Arrive at the
   delivery point" means where the shipper hands the parcel over, and its departure (`SHIPMENT`),
-  the line's own rows up to the destination airport, and the row naming the last-mile number as a
-  notice that moves nothing. The delivering carrier's rows go through the shared rules.
+  the line's own rows up to the destination airport, the row naming the last-mile number as a
+  notice that moves nothing, and the rows it copies from SwiftX, from its first hub to the
+  delivery. Other delivering carriers' rows go through the shared rules.
 - Rows keep their wall clocks: they come from the warehouse, the airports and the destination.
 - Rows written well before their own clocks, such as the flight's, are named as written ahead
   rather than kept as scans.

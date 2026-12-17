@@ -13,8 +13,8 @@ const LAST_MILE = /^(last mile tracking number:) ?[a-z0-9]{6,40}$/;
 const key = (wording: string): string => wording.replace(LAST_MILE, '$1 …');
 
 /**
- * The stage Benben's map gives a row, by its `normalizeStatusWording` wording. The
- * delivering carrier's wordings are left to the shared wording rules.
+ * The stage Benben's map gives a row, by its `normalizeStatusWording` wording: the line's own and
+ * those it copies from SwiftX. Other delivering carriers' wordings are left to the shared wording rules.
  */
 export function benbenStage(_code: string | null, wording: string): Stage | undefined {
   return WORDINGS.stage(key(wording));

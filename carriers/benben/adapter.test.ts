@@ -89,6 +89,11 @@ describe('Benben tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'benben', description: 'Arrived at airport of Destination' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'benben', providerCode: 'ARRIVAL', description: 'Arrive at the delivery point' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
+    // SwiftX's rows the line copies, from its destination hub to the delivery.
+    for (const [description, stage] of [['Arrived at Destination Hub', 'in_transit'], ['Departed Destination Hub', 'in_transit'],
+      ['Arrived At Warehouse', 'in_transit'], ['Out for Delivery', 'out_for_delivery'], ['Delivered', 'delivered']] as const) {
+      expect(statusMapAnswer({ carrier: 'benben', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
     expect(carrier.portal.url).toBe('http://119.29.253.160:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
     expect(carrier.links).toEqual([{ domains: ['119.29.253.160'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
