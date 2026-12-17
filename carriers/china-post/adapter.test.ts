@@ -297,11 +297,21 @@ describe('China Post adapter', () => {
 
   it('records the same stage for every mapped code, label and relayed row', () => {
     expect(statuses.carrier).toBe('china-post');
-    for (const entry of statuses.entries as { code?: string; wording?: string; stage: string }[]) {
+    for (const entry of statuses.entries as { code?: string; wording?: string; stage: string | null }[]) {
       const mapped = entry.code ? chinaPostCodeStatus(entry.code)?.stage
         : chinaPostStateStatus(entry.wording!)?.stage ?? chinaPostRelayedStage(entry.wording!);
-      expect(mapped, entry.code ?? entry.wording).toBe(entry.stage);
+      // A code listed without a stage is a notice the code map leaves alone.
+      expect(mapped ?? null, entry.code ?? entry.wording).toBe(entry.stage);
     }
+  });
+
+  it('leaves the notice of the delivery day without a stage, by its code and dated wording only', () => {
+    for (const description of ['邮件于3月8日投递', '邮件于12月1日投递']) {
+      expect(statusMapAnswer({ carrier: 'china-post', providerCode: '705', description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    }
+    expect(statusMapAnswer({ carrier: 'china-post', providerCode: '705', description: '邮件于3月8日投递失败' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'china-post', providerCode: null, description: '邮件于3月8日投递' })).toEqual({ kind: 'unknown' });
   });
 
   it('shows every state label in English, which its map answers with the same stage', () => {

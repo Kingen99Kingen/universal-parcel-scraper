@@ -368,6 +368,12 @@ export function chinaPostLabelPlace(wording: string): string | undefined {
   return named && /^\p{L}[\p{L}\p{M} .'·-]{0,39}$/u.test(named) ? named : undefined;
 }
 
+// The notice of the day the item is to be delivered (705), "邮件于…月…日投递", logged the day before that delivery.
+const DELIVERY_DAY_CODE = '705';
+const DELIVERY_DAY = /^邮件于(?:\d{4}年)?\d{1,2}月\d{1,2}日投递$/u;
+const DELIVERY_DAY_NOTE = 'A notice of the day the item is to be delivered (705), logged before that delivery: it moves nothing, '
+  + 'so the parcel keeps the stage of the scan before it.';
+
 /**
  * What the map says about one scan by its code and wording. A mapped code
  * decides. Otherwise the scan was staged by its state label, which is its
@@ -378,6 +384,7 @@ export function chinaPostLabelPlace(wording: string): string | undefined {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => chinaPostCodeStatus(code ?? '')?.stage ?? WORDINGS.stage(wording),
   gaps: [],
+  gapNote: (code, wording) => (code === DELIVERY_DAY_CODE && DELIVERY_DAY.test(wording) ? DELIVERY_DAY_NOTE : undefined),
 };
 
 const CHINESE_REGIONS = new Intl.DisplayNames(['zh-Hans'], { type: 'region' });

@@ -226,6 +226,13 @@
       "note": "Scan code (operationCode). 您的邮件已代签收…成功退回至寄件人 (returned to the sender); the text carries a signer and phones, so the state label 已退回 is shown."
     },
     {
+      "code": "705",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "Scan code (operationCode). 邮件于…月…日投递 (the item is to be delivered on the day it names), logged the day before that delivery: a notice of the delivery day that moves nothing, so the parcel keeps the stage of the scan before it. The map leaves this wording alone without a stage; another wording of the code stays unread."
+    },
+    {
       "wording": "运送中",
       "language": "zh",
       "english": "In transit",
