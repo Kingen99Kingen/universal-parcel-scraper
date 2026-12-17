@@ -58,6 +58,8 @@ COPY ghana-post-browser.mjs /app/packages/tiers/src/utils/ghana-post-browser.mjs
 COPY correios-browser.mjs /app/packages/tiers/src/utils/correios-browser.mjs
 COPY dao-browser.mjs /app/packages/tiers/src/utils/dao-browser.mjs
 COPY skypostal-browser.mjs /app/packages/tiers/src/utils/skypostal-browser.mjs
+COPY buffalo-ex-browser.mjs /app/packages/tiers/src/utils/buffalo-ex-browser.mjs
+COPY buffalo-ex-ocr.py /app/packages/tiers/src/utils/buffalo-ex-ocr.py
 COPY best-express-my-browser.mjs /app/packages/tiers/src/utils/best-express-my-browser.mjs
 COPY saia-browser.mjs /app/packages/tiers/src/utils/saia-browser.mjs
 COPY inpost-uk-browser.mjs /app/packages/tiers/src/utils/inpost-uk-browser.mjs

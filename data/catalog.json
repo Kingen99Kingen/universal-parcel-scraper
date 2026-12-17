@@ -24400,7 +24400,23 @@
     "timezone": "Africa/Johannesburg",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "buffalo-ex",
+      "requirements": [
+        {
+          "field": "phoneDigits",
+          "validator": "phoneLastFour",
+          "optional": true,
+          "showsMore": true,
+          "label": "Last 4 digits of the recipient's phone",
+          "type": "text",
+          "help": "BUFFALO's tracker shows a parcel only with the last four digits of the recipient's phone. Without them, other sources are asked.",
+          "pattern": "^[0-9]{4}$",
+          "maxLength": 4,
+          "inputMode": "numeric",
+          "autoComplete": "off"
+        }
+      ],
+      "browser": true
     },
     "canaryUrl": "https://www.buffaloex.com/tracks.html",
     "trackingUrlTemplate": "https://www.buffaloex.com/tracks.html?order={trackingNumber}",

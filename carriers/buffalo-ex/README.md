@@ -1,9 +1,48 @@
 # BUFFALO
 
-BUFFALO parcels use enabled universal providers. There is no dedicated adapter.
-
 BUFFALO International Logistics ships parcels from China to South Africa, clears them through
 South African customs and delivers them from its own depots or hands them to a local courier.
+Tracked through its tracker at `www.buffaloex.com/tracks.html`, with the last four digits of the
+recipient's phone that the tracker asks for.
+
+## How it works
+
+1. `trawl`: the browser service opens the tracker and fills its form with the number and the
+   digits, BUFFALO's [own helper](../../trawl/buffalo-ex-browser.mjs) in the service. The page asks
+   `track-captcha-status.html` whether it wants a five-character image code and a Cloudflare
+   Turnstile check. A local OCR process reads the code, in lower case, which the form accepts;
+   an unreadable image is refreshed. When the page asks for Turnstile, the page's own widget
+   runs. The helper posts the form at most four times, for refused codes, and returns the
+   replies to the posts of this number with these digits, without the values posted back.
+
+- The digits come from the optional `phoneDigits` input. Without them the tracker shows
+  nothing, so the adapter asks for them before any request and other sources are asked.
+- The digits travel to the service in the page address's fragment, which no request carries.
+  The helper opens the tracker without them and types them into the form's field.
+- The tracker answers an unknown number and wrong digits with the same notice, "Sorry, no trace
+  information was found for this waybill", which is `input_required` with the reason
+  `phone_digits_mismatch`.
+- A refused code or Turnstile check after the helper's tries is a challenge; the firewall's
+  page or HTTP 418 a challenge.
+- The reply lists one item per order, headed `Order No:` and `Custom No:`. The order asked must
+  be among them; a custom number asked answers with the order number as the canonical number.
+- The adapter takes no route that skips the phone check. The older JSON records the page's code
+  still names, on `customer.buffaloex.co.za` and `index.buffaloex.com`, stay unused.
+
+## Notes
+
+- Each row states its clock with the offset of the system that wrote it, `GMT+8` in China and
+  `GMT+2` in South Africa, and keeps it. The list stays in the page's order, newest first.
+- A row's location is the depot it names in square brackets. The customs reference and the
+  proof-of-delivery images are not read.
+- `statuses.json` records BUFFALO's sentences and the local courier's scans the tracker and the
+  providers show after the hand-over; the map reads them for every source.
+
+## Limitations
+
+- The reply's list comes from the former tracker's archived replies and the current page's
+  styles, until a lookup with a reader's digits confirms it.
+- No ETA, weight or recipient details.
 
 ## Numbers
 
@@ -13,33 +52,17 @@ two letters and YQ, with letter codes that vary (SK and BU, CL and another pair)
 with BUFFALO's order confirmation when the last of those two is a digit.
 The high-confidence rule claims both layouts, the second with a letter or a digit last: the BUFZA
 prefix and YQ suffix are BUFFALO's own. The former tracker used fifteen-digit order numbers; no rule claims
-them, since many carriers print bare digit runs of that length. The customs reference the
-tracker shows next to the number is not a tracking number.
+them, since many carriers print bare digit runs of that length. The tracker also takes the
+sender's number, which it calls the custom number.
 
-## Why there is no adapter
-
-Its tracker asks for the last four digits of the recipient's phone number beside the order
-number, with an image code and, when its `track-captcha-status.html` call says so, a Cloudflare
-Turnstile check, before it shows a history, and its app tracks only a signed-in customer's orders.
-An adapter would take the phone digits as an optional input, as J&T Express China's does, and
-leave numbers without them to the providers.
-
-## Retrieval lead
-
-The JSON record the page's older code calls on `customer.buffaloex.co.za` now redirects to a
-sign-in page, and the one on `index.buffaloex.com` answers the firewall's HTTP 418 page. Domestic
-South African orders start `BUFEX-` and belong to BUFFALO's South African site. Its
-[tracker](https://www.buffaloex.co.za/track.html) can return HTTP 418 with an access-block page
-and the cookie names `HWWAFSESID` and `HWWAFSESTIME`; the block page holds no tracking form or
-verification control.
+Domestic South African orders start `BUFEX-` and belong to BUFFALO's South African site, whose
+[tracker](https://www.buffaloex.co.za/track.html) answers HTTP 418 with Huawei Cloud's
+access-block page.
 
 Yanwen hands some of its parcels for South Africa to BUFFALO's warehouse in Guangzhou. Yanwen's
 tracker finds such a parcel by BUFFALO's number, binds it on the page and shows Yanwen's pickup,
 BUFFALO's rows and the South African courier's rounds under Yanwen's own number. It does not
-know the parcels BUFFALO takes from other senders, so it is no tracker for BUFFALO's numbers on
-its own: an adapter could ask it first and leave a number it does not know to the providers
-rather than call it not found. A tracking directory says BUFFALO also tracks a parcel by its
-sender's number, in Yanwen's layout among others, which it calls a custom number.
+know the parcels BUFFALO takes from other senders.
 
 ## Statuses
 
@@ -47,15 +70,14 @@ ParcelsApp relays the local courier's round as "SCAN VEHICLE DEPARTURE" early in
 and the parcel back at the depot undelivered that evening as a bare "RETURNS"; it leaves again on
 the next round, and after rounds like these goes back to the sender. The courier collecting the
 parcel from BUFFALO's depot, after the customs release and the hubs, is "COLLECTED". A courier's
-trip after the parcel is "Scanned into cage" and before the delivery is "In trip". Rules scoped
-to BUFFALO and ParcelsApp read the departure and the trip as out for delivery, the return as a
-failed attempt and the collection as in transit; elsewhere a vehicle can leave for another depot,
-a trip can run between depots, the word can name a return to the sender, and a collection is the
-acceptance.
+trip after the parcel is "Scanned into cage" and before the delivery is "In trip". The map reads
+the departure and the trip as out for delivery and the return as a failed attempt; a rule scoped
+to BUFFALO and ParcelsApp reads the collection as in transit. Elsewhere a vehicle can leave for
+another depot, a trip can run between depots, the word can name a return to the sender, and a
+collection is the acceptance.
 
-Providers also relay BUFFALO's own statuses. Rules scoped to BUFFALO read "International Shipping",
-the parcel gone from China, and "Dispatching", at the depot before a driver takes it, as in transit
-from any provider.
+"International Shipping" is the parcel gone from China and "Dispatching" the parcel at the depot
+before a driver takes it: both in transit. "Driver Pick the Order" is out for delivery.
 
 A depot taking the parcel back from the courier, "Returned to BUFFALO warehouse[…]" with the depot's code, is
 an exception: no round goes on.
@@ -72,5 +94,9 @@ the tracker opens with an empty form. Archived lookups used the former `track.ht
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+```sh
+FLARESOLVERR_URL=… npx vitest run carriers/buffalo-ex/adapter.live.test.ts
+```
+
+The control asks a public sample with made-up digits. `BUFFALO_EX_TRACKING_NUMBER` and
+`BUFFALO_EX_PHONE_DIGITS` look up a parcel with its recipient's digits.

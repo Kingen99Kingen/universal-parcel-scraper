@@ -1,0 +1,59 @@
+import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+
+// A depot, warehouse or bag the row names in square brackets.
+const NAMED = String.raw`\[[^\]]{1,40}\]`;
+
+/**
+ * BUFFALO's tracker words each row as a short sentence, some with the depot in square brackets,
+ * and shows the local courier's own scans after the hand-over. The providers relay the same rows.
+ * The map reads the sentences `statuses.json` records, in `normalizeStatusWording` form.
+ */
+const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
+  [/^order confirmed$/u, 'registered'],
+  [/^enter warehouse$/u, 'accepted'],
+  [new RegExp(`^scanned in at buffalo china warehouse(?:: ?${NAMED})?$`, 'u'), 'accepted'],
+  [/^(?:outbound from buffalo china warehouse|out of warehouse)$/u, 'in_transit'],
+  [/^(?:international|air) shipping$/u, 'in_transit'],
+  [/^(?:arrival at south africa customs|at destination|clearance|clearance finished|tax paid)$/u, 'customs'],
+  [/^customs vat and duty can be paid now, please pay in time$/u, 'customs'],
+  [/^inbound$/u, 'in_transit'],
+  [/^air dc (?:ready to collect|collected|received) the parcel$/u, 'in_transit'],
+  [/^buffalo airport warehouse received$/u, 'in_transit'],
+  [new RegExp(`^buffalo ${NAMED} received$`, 'u'), 'in_transit'],
+  [/^transit the parcel from [a-z]{2,10} to [a-z]{2,10}$/u, 'in_transit'],
+  [/^[a-z]{2,10} dc received the parcel$/u, 'in_transit'],
+  [new RegExp(`^pack completed in ${NAMED}(?:${NAMED})?$`, 'u'), 'in_transit'],
+  [new RegExp(`^in transit from ${NAMED} to ${NAMED}$`, 'u'), 'in_transit'],
+  [new RegExp(`^(?:receive in|transit to buffalo) ${NAMED}$`, 'u'), 'in_transit'],
+  // At the depot minutes before a driver takes the parcel: not the round itself.
+  [/^dispatching$/u, 'in_transit'],
+  [/^driver pick the order$/u, 'out_for_delivery'],
+  // The hand-over to a local courier, whose own scans follow.
+  [/^(?:transit to thirdparty express|waybill imported|scanned into depot at(?: .{1,60})?)$/u, 'in_transit'],
+  [/^the parcel has been picked up from buffalo\. site: .{1,80}$/u, 'in_transit'],
+  [/^(?:scan vehicle departure|in trip)$/u, 'out_for_delivery'],
+  // The courier's parcel back at the depot undelivered after a round; it leaves again on the next.
+  [/^returns$/u, 'failed_attempt'],
+  // A depot taking the parcel back from the courier: no round goes on.
+  [new RegExp(`^returned to buffalo warehouse${NAMED}$`, 'u'), 'exception'],
+  [/^client received$/u, 'delivered'],
+];
+
+function mapped(wording: string): Stage | undefined {
+  return WORDINGS.find(([pattern]) => pattern.test(wording))?.[1];
+}
+
+/** A row's stage: the map, else the shared wording rules, else nothing. */
+export function buffaloStage(description: string): ClassifiedWording | null {
+  const stage = mapped(normalizeStatusWording(description));
+  if (stage) return { stage, source: 'carrier_map' };
+  const worded = classifyWording(description, 'in_transit');
+  return worded.source === 'none' ? null : worded;
+}
+
+export const statusMap: CarrierStatusMap = {
+  stage: (code, wording) => (code ? undefined : mapped(wording)),
+  gaps: [],
+  wholeWording: true,
+};

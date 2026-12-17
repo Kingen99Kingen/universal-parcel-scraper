@@ -355,6 +355,7 @@ import { adapter as brt } from '../carriers/brt/adapter.js';
 import { adapter as bruneiPost } from '../carriers/brunei-post/adapter.js';
 import { adapter as bsb } from '../carriers/bsb/adapter.js';
 import { adapter as bspTrans } from '../carriers/bsp-trans/adapter.js';
+import { adapter as buffaloEx } from '../carriers/buffalo-ex/adapter.js';
 import { adapter as buhoLogistics } from '../carriers/buho-logistics/adapter.js';
 import { adapter as bulgarianPosts } from '../carriers/bulgarian-posts/adapter.js';
 import { adapter as bulletCourier } from '../carriers/bullet-courier/adapter.js';
@@ -3664,6 +3665,7 @@ export const REGISTRY: RegistryDefinition = {
     "brunei-post": bruneiPost,
     "bsb": bsb,
     "bsp-trans": bspTrans,
+    "buffalo-ex": buffaloEx,
     "buho-logistics": buhoLogistics,
     "bulgarian-posts": bulgarianPosts,
     "bullet-courier": bulletCourier,
@@ -7258,7 +7260,7 @@ export const REGISTRY: RegistryDefinition = {
     "bts-uz": "universal",
     "btx-global-logistics": "universal",
     "budbee": "universal",
-    "buffalo-ex": "universal",
+    "buffalo-ex": "buffalo-ex",
     "buge-logistics": "universal",
     "buho-logistics": "buho-logistics",
     "bulgarian-posts": "bulgarian-posts",
