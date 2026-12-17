@@ -23,6 +23,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 618
+    },
     "localClocks": true
   },
   "capabilities": [

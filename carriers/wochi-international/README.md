@@ -33,10 +33,11 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so the corpus holds no sample.
-Its tracker answers waybills of `WC`, ten digits and `CN`, which universal providers also name as
-its; `wochi-international-1` suggests that layout at low confidence. Other parcels reach it by an
-explicit carrier or a universal provider's carrier name.
+No public page shows one of its numbers or states their layout, so the corpus holds only a
+synthetic sample. Its tracker answers waybills of `WC`, ten digits and `CN`, which universal
+providers also name as its; `wochi-international-1` suggests that layout at low confidence, and
+recognition asks Wochi about it. Other parcels reach it by an explicit carrier or a universal
+provider's carrier name.
 
 ## Links
 

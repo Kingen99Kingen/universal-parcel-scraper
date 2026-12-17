@@ -615,6 +615,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "whiz-delivery": 104,
   "wiio": 61,
   "winit": 855,
+  "wochi-international": 618,
   "wooliiporter": 6,
   "xcargo": 603,
   "xd-express": 298,

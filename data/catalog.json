@@ -148137,6 +148137,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "wochi-international",
+      "recognitionRank": 618,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://175.178.67.204:8082/trackIndex.htm?documentCode={trackingNumber}",
