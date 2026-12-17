@@ -90,6 +90,13 @@
       "pattern": "^AU\\d{13}$",
       "confidence": "low",
       "preferred": true
+    },
+    {
+      "id": "ubi-smart-parcel-2",
+      "pattern": "^0059352978\\d{10}$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "sscc"
     }
   ]
 }

@@ -14,9 +14,13 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
   .mockResolvedValueOnce(reply(shared('page-unknown.html').replaceAll('NOTFOUND000001', UNKNOWN)));
 
 describe('Wochi International Logistics', () => {
-  it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
+  it('takes the forwarder’s names, suggests its WC waybills and reads the number out of a link to its tracker', () => {
     for (const name of ['Wochi International Logistics', 'WCWL', '沃驰国际物流', '深圳市沃驰国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('wochi-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('wochi-international');
+    expect(detectCarrierMatch('WC0000000017CN')).toMatchObject({ confidence: 'low', candidates: ['wochi-international'] });
+    for (const number of ['WC000000017CN', 'WC00000000017CN', 'WC0000000017US']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('wochi-international');
+    }
     expect(parseTrackingInput(`http://175.178.67.204:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'wochi-international' });
   });

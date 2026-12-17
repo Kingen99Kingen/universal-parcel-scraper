@@ -6233,6 +6233,17 @@
     "reason": "An SSCC behind the 00 identifier names its shipper, not its carrier. Swiss Post Cargo and DSV track them, and the broad NZ Post and USPS 20-digit candidates accept them too; anonymous recognition must establish the carrier."
   },
   {
+    "shape": "9{20} behind the 00 identifier, under Team Global Express's GS1 company prefix with extension 5",
+    "carriers": [
+      "nz-post",
+      "swiss-post-cargo",
+      "dsv",
+      "usps",
+      "ubi-smart-parcel"
+    ],
+    "reason": "An SSCC behind the 00 identifier names its issuer, not the tracker that answers it. UBI Smart Parcel's tracker answers SSCCs of Australian parcels under Team Global Express's company prefix, so UBI is preferred for them; Swiss Post Cargo and DSV track SSCCs, and the broad NZ Post and USPS 20-digit candidates accept them too, so anonymous recognition must establish the carrier."
+  },
+  {
     "shape": "H and fifteen digits that pass the Evri check",
     "carriers": [
       "evri",

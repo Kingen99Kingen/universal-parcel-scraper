@@ -401,6 +401,15 @@ describe('SkyPostal numbers', () => {
   it('claims its own prefix', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'skypostal' });
   });
+
+  it('suggests the SP labels of Brazil shipments, with eleven digits or the twelve of recent hub scans', () => {
+    for (const number of ['SP00000000017BR', 'SP000000000017BR']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ confidence: 'low', candidates: expect.arrayContaining(['skypostal']) });
+    }
+    for (const number of ['SP0000000017BR', 'SP0000000000017BR', 'SP000000000017US']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('skypostal');
+    }
+  });
 });
 
 describe('SkyPostal status vocabulary', () => {

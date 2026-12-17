@@ -56241,6 +56241,10 @@
       {
         "pattern": "^MY\\d{11}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^GDSP\\d{11}$",
+        "confidence": "high"
       }
     ]
   },
@@ -125530,6 +125534,10 @@
       {
         "pattern": "^SP\\d{11}BR$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^SP\\d{12}BR$",
+        "confidence": "low"
       }
     ]
   },
@@ -141084,6 +141092,12 @@
         "pattern": "^AU\\d{13}$",
         "confidence": "low",
         "preferred": true
+      },
+      {
+        "pattern": "^0059352978\\d{10}$",
+        "confidence": "low",
+        "checksum": "sscc",
+        "preferred": true
       }
     ]
   },
@@ -148138,7 +148152,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^WC\\d{10}CN$",
+        "confidence": "low"
+      }
+    ]
   },
   "wodatong": {
     "displayName": "Wodatong International Freight",

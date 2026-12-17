@@ -335,6 +335,18 @@
         "confidence": "high"
       },
       "note": "An archived lookup on GDEX's current tracking page passes it as the consignment number; the opened capture shows no history."
+    },
+    {
+      "number": "GDSP99999999901",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-17",
+      "expect": {
+        "carrier": "gdex",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel the app followed: GDSP and eleven digits, which GDEX's app search answered with its scans and a universal tracker listed as GDEX's. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
     }
   ]
 }

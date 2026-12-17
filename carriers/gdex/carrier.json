@@ -87,6 +87,11 @@
       "id": "gdex-1",
       "pattern": "^MY\\d{11}$",
       "confidence": "high"
+    },
+    {
+      "id": "gdex-2",
+      "pattern": "^GDSP\\d{11}$",
+      "confidence": "high"
     }
   ]
 }

@@ -12,8 +12,8 @@ export const PROVIDER = 'GDEX';
 // A long history is a few kilobytes.
 export const GDEX_MAX_BYTES = 256 * 1024;
 const ZONE = 'Asia/Kuala_Lumpur';
-// Consignment notes print ten digits, or MY and eleven digits.
-const NUMBER = /^(?:\d{10}|MY\d{11})$/;
+// Consignment notes print ten digits, or MY or GDSP and eleven digits.
+const NUMBER = /^(?:\d{10}|(?:MY|GDSP)\d{11})$/;
 // "2026-05-04T17:45:18", optionally with a fraction of a second.
 const WALL = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?$/;
 const MAX_ROWS = 500;
@@ -22,7 +22,7 @@ const MAX_EVENTS = 100;
 /** A GDEX consignment number, in upper case; anything else is not one GDEX issues. */
 export function normalizeGdexNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'GDEX consignment numbers are ten digits, or MY and eleven digits');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'GDEX consignment numbers are ten digits, or MY or GDSP and eleven digits');
   return number;
 }
 

@@ -13,6 +13,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 const DELIVERED = 'MY00000000017';
 const IN_TRANSIT = 'MY00000000024';
 const UNKNOWN = 'MY00000000031';
+const MARKETPLACE = 'GDSP00000000024';
 
 type Row = Record<string, unknown>;
 type Entry = Row & { trackingNumber: string; valid: unknown; data: (Row & { trackStatuses: Row[] }) | null };
@@ -45,6 +46,12 @@ describe('GDEX HTTP adapter', () => {
     expect(init).not.toHaveProperty('body');
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'gdex', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for a GDSP consignment as the app does for an MY one', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(changed('in-transit', (body) => { entry(body).trackingNumber = MARKETPLACE; })));
+    await expect(new GdexTracker({ fetcher }).fetch(' gdsp 0000 0000 024 ', { budgetMs: 1000 })).resolves.toMatchObject({ current_stage: 'in_transit' });
+    expect(String(fetcher.mock.calls[0]![0])).toBe(`${GDEX_API}?search=${MARKETPLACE}`);
   });
 
   it('reads a delivered history on Malaysia’s clock, with a failed round the category files as in transit', () => {
@@ -195,7 +202,8 @@ describe('GDEX HTTP adapter', () => {
 
   it('rejects numbers GDEX does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['MY0000000001', 'MY000000000170', 'SG00000000017', '000000001', 'SAMPLETRACKING', `MY${'0'.repeat(70)}`]) {
+    for (const number of ['MY0000000001', 'MY000000000170', 'SG00000000017', 'GDSP0000000001', 'GDLZ00000000017', '000000001', 'SAMPLETRACKING',
+      `MY${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
@@ -228,8 +236,10 @@ describe('GDEX HTTP adapter', () => {
 });
 
 describe('GDEX numbers', () => {
-  it('claims MY and eleven digits, and leaves ten digits to the carriers that share them', () => {
+  it('claims MY or GDSP and eleven digits, and leaves ten digits to the carriers that share them', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'gdex', confidence: 'high' });
+    expect(detectCarrierMatch(MARKETPLACE)).toMatchObject({ carrier: 'gdex', confidence: 'high' });
+    expect(detectCarrierMatch('GDSP0000000002')?.carrier).not.toBe('gdex');
     expect(detectCarrierMatch('0000000017')?.carrier).not.toBe('gdex');
   });
 });

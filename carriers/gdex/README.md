@@ -35,8 +35,9 @@ country. Tracked through the guest lookup of its mobile app.
 ## Numbers
 
 GDEX consignment numbers are ten digits or `MY` and eleven digits, as lookups archived from
-GDEX's tracking pages show. `gdex-1` claims the `MY` layout. Ten digits are also DHL Express
-waybills and other carriers' numbers, so no rule claims them. The samples and their sources are
+GDEX's tracking pages show. The app's search also answers `GDSP` and eleven digits, a layout
+universal trackers list as GDEX's. `gdex-1` claims the `MY` layout and `gdex-2` the `GDSP` one.
+Ten digits are also DHL Express waybills and other carriers' numbers, so no rule claims them. The samples and their sources are
 in [`numbers.json`](numbers.json).
 
 ## Links

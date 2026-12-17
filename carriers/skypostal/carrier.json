@@ -95,6 +95,11 @@
       "id": "skypostal-2",
       "pattern": "^SP\\d{11}BR$",
       "confidence": "low"
+    },
+    {
+      "id": "skypostal-3",
+      "pattern": "^SP\\d{12}BR$",
+      "confidence": "low"
     }
   ]
 }

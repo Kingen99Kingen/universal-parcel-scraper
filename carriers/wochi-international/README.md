@@ -33,9 +33,10 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so there is no rule and the corpus
-holds no sample. Detection never offers the carrier: parcels reach it by an explicit carrier or a
-universal provider's carrier name.
+No public page shows one of its numbers or states their layout, so the corpus holds no sample.
+Its tracker answers waybills of `WC`, ten digits and `CN`, which universal providers also name as
+its; `wochi-international-1` suggests that layout at low confidence. Other parcels reach it by an
+explicit carrier or a universal provider's carrier name.
 
 ## Links
 
