@@ -366,6 +366,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "The destination's import release after the landing: the parcel goes on."
+    },
+    {
+      "wording": "Arrived At The Delivery Company",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The last-mile carrier taking the parcel in, two days after the destination's import release: on its way, not the round."
     }
   ]
 }

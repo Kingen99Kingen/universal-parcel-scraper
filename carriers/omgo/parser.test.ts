@@ -127,6 +127,8 @@ describe('OMGO tracking parser', () => {
     expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual([...Array(5).fill(['in_transit', 'carrier_map']),
       ['registered', 'carrier_map']]);
     expect(omgoStage('Inbound scan【Another reference 2】')).toBe('in_transit');
+    // The last-mile carrier taking the parcel in after the import release: not yet the round.
+    expect(omgoStage('Arrived At The Delivery Company')).toBe('in_transit');
   });
 
   it('rejects malformed JSON and blocked HTML distinctly', () => {
