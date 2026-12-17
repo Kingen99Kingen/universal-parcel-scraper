@@ -421,6 +421,15 @@
     },
     {
       "code": "RU",
+      "wording": "Verzögerung bei der Bearbeitung der Sendung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-28",
+      "note": "A notice of a delay in processing the parcel, logged between the logistics centre's processing and the round the same morning: nothing stopped, so the parcel goes on in transit, as the other delay notice does."
+    },
+    {
+      "code": "RU",
       "wording": "Zustellung nach Terminvereinbarung",
       "language": "de",
       "stage": "in_transit",

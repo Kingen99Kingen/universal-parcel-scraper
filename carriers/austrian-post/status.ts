@@ -88,6 +88,9 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'sendung konnte nicht an der lieferadresse zugestellt werden. weitere info folgt in kürze': { status: 'exception', stage: 'failed_attempt' },
   // A notice (RU) of a delay from an unforeseen obstacle to the delivery, with no attempt at the door: the parcel goes on.
   'verzögerung - unvorhersehbares zustellhindernis': SUMMARY.IV,
+  // A notice (RU) of a delay in processing the parcel, between the logistics centre's processing and the round the same
+  // morning: nothing stopped, the parcel goes on.
+  'verzögerung bei der bearbeitung der sendung': SUMMARY.IV,
   // A notice (RU, reason TV) after the round that the parcel will be delivered on an appointment with the recipient, in
   // German and in the page's English: it is off that round and waits for the agreed delivery.
   'zustellung nach terminvereinbarung': SUMMARY.IV,

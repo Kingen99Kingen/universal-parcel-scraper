@@ -75,6 +75,12 @@ describe('Austrian Post public tracking', () => {
     expect(parseAustrianPostResponse(early, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery' });
   });
 
+  it('reads a delay in processing as the parcel going on, by its event status and by the map', () => {
+    const wording = 'Verzögerung bei der Bearbeitung der Sendung';
+    expect(austrianPostEventStatus('RU', '', wording)).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'austrian-post', providerCode: 'RU', description: wording })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
   it('follows the newest scan past acceptance when a partner abroad files the parcel under accepted again', () => {
     // The round, a delivery put off to an appointment, then a parcel station abroad taking the parcel in (ANI, reason
     // PSP), which the read words "unknown" and the summary files under accepted (AN).
