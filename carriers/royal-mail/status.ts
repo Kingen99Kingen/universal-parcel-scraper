@@ -17,7 +17,8 @@ const FAILED_ATTEMPT_TERMS = [
 ];
 const EXCEPTION_TERMS = ['exception', 'delayed', 'delay', 'damaged', 'lost', 'customs charges', 'held'];
 
-const OUT_FOR_DELIVERY_TERMS = ['out for delivery', 'out-for-delivery', 'on delivery'];
+// "Due to be delivered today", the round, as EVKPD and EVGPD read it, also comes without its code.
+const OUT_FOR_DELIVERY_TERMS = ['out for delivery', 'out-for-delivery', 'on delivery', 'due to be delivered today'];
 const READY_FOR_PICKUP_TERMS = ['ready for collection', 'ready to collect', 'available for collection'];
 const REGISTERED_TERMS = ['manifest', 'label created', 'information received', 'order received', 'sender preparing'];
 const ACCEPTED_TERMS = ['accepted', 'received', 'item received', 'collected', 'posted', 'handed over'];

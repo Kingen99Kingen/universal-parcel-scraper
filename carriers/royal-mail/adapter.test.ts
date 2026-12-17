@@ -59,6 +59,8 @@ describe('Royal Mail status vocabulary', () => {
     expect(royalMailStage('Delivery attempted')).toBe('failed_attempt');
     expect(royalMailStage('Sender preparing item')).toBe('registered');
     expect(royalMailStage('Your item will be delivered tomorrow')).toBeNull();
+    // The round's wording without its code.
+    expect(statusMap.stage(null, 'due to be delivered today')).toBe('out_for_delivery');
     expect(royalMailStage('Arrived at delivery office')).toBe('in_transit');
     expect(royalMailStage('Item has cleared customs')).toBe('in_transit');
     expect(royalMailStage('Item held by customs')).toBe('customs');
