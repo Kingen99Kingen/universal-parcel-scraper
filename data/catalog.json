@@ -129261,12 +129261,34 @@
     "timezone": "Asia/Dhaka",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "steadfast",
+      "requirements": [
+        {
+          "field": "trackingUrl",
+          "validator": "steadfastCapabilityUrl",
+          "optional": true,
+          "label": "Steadfast tracking link",
+          "type": "url",
+          "placeholder": "https://steadfast.com.bd/tl/…",
+          "help": "The link in Steadfast's text message opens the parcel; its tracker opens nothing from the tracking code alone."
+        }
+      ],
+      "localClocks": true,
+      "linkToken": true
     },
     "canaryUrl": "https://steadfast.com.bd/tracking",
     "trackingSearchUrl": "https://steadfast.com.bd/tracking",
     "helpUrl": "https://steadfast.com.bd/contact",
     "linkRules": [
+      {
+        "domains": [
+          "steadfast.com.bd",
+          "www.steadfast.com.bd"
+        ],
+        "path": "^/tl?/([A-Za-z0-9_-]{20,64})/?$",
+        "keepsCapabilityUrl": true,
+        "lettersOnlyIds": true
+      },
       {
         "domains": [
           "steadfast.com.bd",

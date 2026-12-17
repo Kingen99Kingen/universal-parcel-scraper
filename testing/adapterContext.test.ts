@@ -1812,6 +1812,8 @@ function credential(validator: string, number: string, carrier: string): string 
       return `https://api.7hoursexpress.com/tracking/?objectId=${number}`;
     case 'pickupMtaaniCapabilityUrl':
       return `https://new.pickupmtaani.com/track-package?package=${number}`;
+    case 'steadfastCapabilityUrl':
+      return `https://steadfast.com.bd/tl/${'A'.repeat(32)}`;
     case 'freightwaysCapabilityUrl': {
       const receiver = carrierLinkRules(carrier as CarrierId).find((rule) => rule.keepsCapabilityUrl)!.domains[0];
       return `https://${receiver}/?consignmentid=CU..${number}.Z.0000000.1`;

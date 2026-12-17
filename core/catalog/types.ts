@@ -19,6 +19,7 @@ export type CarrierInputValidator =
   | 'truskCapabilityUrl'
   | 'sevenHoursCapabilityUrl'
   | 'pickupMtaaniCapabilityUrl'
+  | 'steadfastCapabilityUrl'
   | 'freightwaysCapabilityUrl'
   | 'amazonShareUrl'
   | 'mendrixCapabilityUrl'

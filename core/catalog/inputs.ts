@@ -7,8 +7,9 @@ import { validateDachserTrackingUrl } from './urls.js';
 import { validatePlanzerSharedUrl } from './urls.js';
 import { validateInstaboxTrackingUrl } from './urls.js';
 import { validateTruskTrackingUrl } from './urls.js';
-import { SEVEN_HOURS_HOST, validateSevenHoursTrackingUrl } from './urls.js';
+import { SEVEN_HOURS_HOST, STEADFAST_HOST, validateSevenHoursTrackingUrl } from './urls.js';
 import { validatePickupMtaaniTrackingUrl } from './urls.js';
+import { validateSteadfastTrackingUrl } from './urls.js';
 import { validateFreightwaysTrackingUrl } from './urls.js';
 import { validateAmazonShareUrl } from './urls.js';
 import { validateMendrixTrackingUrl } from './urls.js';
@@ -64,6 +65,7 @@ function capabilityUrl(validator: CarrierInputValidator, value: string, tracking
     case 'truskCapabilityUrl': return validateTruskTrackingUrl(value, trackingNumber);
     case 'sevenHoursCapabilityUrl': return validateSevenHoursTrackingUrl(value, trackingNumber);
     case 'pickupMtaaniCapabilityUrl': return validatePickupMtaaniTrackingUrl(value, trackingNumber);
+    case 'steadfastCapabilityUrl': return validateSteadfastTrackingUrl(value, trackingNumber);
     case 'freightwaysCapabilityUrl': return validateFreightwaysTrackingUrl(value, trackingNumber, carrierId);
     case 'amazonShareUrl': return validateAmazonShareUrl(value, trackingNumber);
     case 'mendrixCapabilityUrl': return validateMendrixTrackingUrl(value, trackingNumber, carrierId);
@@ -86,14 +88,15 @@ function typedCapabilityUrl(validator: CarrierInputValidator, id: string): strin
   switch (validator) {
     case 'sevenHoursCapabilityUrl': return `https://${SEVEN_HOURS_HOST}/tracking/?objectId=${encodeURIComponent(id)}`;
     case 'truskCapabilityUrl': return `https://track.trusk.com/${encodeURIComponent(id)}`;
+    case 'steadfastCapabilityUrl': return `https://${STEADFAST_HOST}/tl/${encodeURIComponent(id)}`;
     default: return undefined;
   }
 }
 
 /**
  * The tracking link a carrier's lookup reads an id's letter case from, built from the id as the reader typed it and
- * checked by the carrier's own validator: 7 Hours Express's and Trusk's, whose trackers match the case that the
- * stored number, in capitals, loses. Null for a carrier that builds none, or an id its link cannot name.
+ * checked by the carrier's own validator: 7 Hours Express's, Trusk's and Steadfast's, whose trackers match the case
+ * that the stored number, in capitals, loses. Null for a carrier that builds none, or an id its link cannot name.
  */
 export function capabilityUrlFromTyped(carrierId: string, typed: string): string | null {
   const id = typed.trim();
@@ -185,6 +188,7 @@ export function normalizeCarrierInputs(
       case 'truskCapabilityUrl':
       case 'sevenHoursCapabilityUrl':
       case 'pickupMtaaniCapabilityUrl':
+      case 'steadfastCapabilityUrl':
       case 'freightwaysCapabilityUrl':
       case 'amazonShareUrl':
       case 'mendrixCapabilityUrl':

@@ -146,6 +146,53 @@ export function validatePickupMtaaniTrackingUrl(rawUrl: string, trackingNumber: 
   return `https://${PICKUP_MTAANI_HOST}/track-package?package=${code}`;
 }
 
+/** The host of Steadfast Courier's tracking pages. */
+export const STEADFAST_HOST = 'steadfast.com.bd';
+// The private code of the recipient's text message, as Steadfast's tracking form takes it.
+const STEADFAST_TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
+// Steadfast's own tracking codes, which its page shows: SFR, the date, ST and nine hexadecimal
+// characters, or the older eight to eleven hexadecimal characters.
+const STEADFAST_CODE = /^(?:SFR\d{6}ST[0-9A-F]{9}|[0-9A-F]{8,11})$/;
+
+/**
+ * The tracking number a Steadfast link's private code stands for: the code in capitals without its
+ * hyphens and underscores, as a tracking number keeps letters and digits. The link keeps the code.
+ */
+export function steadfastLinkNumber(code: string): string {
+  return code.replace(/[-_]/g, '').toUpperCase();
+}
+
+/**
+ * A Steadfast tracking link from the recipient's text message, `https://steadfast.com.bd/tl/<code>`
+ * (or `/t/<code>`), kept as `/tl/<code>`. The code opens the parcel to whoever holds the link, and the
+ * tracking code alone opens nothing, so the link carries it. It goes with the number its code stands
+ * for, or with a Steadfast tracking code typed beside it, which the page it opens must show.
+ */
+export function validateSteadfastTrackingUrl(rawUrl: string, trackingNumber: string): string {
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { throw new TypeError('Paste the complete Steadfast tracking link'); }
+  const path = /^\/tl?\/([^/]+)\/?$/.exec(url.pathname);
+  if (rawUrl.length > 4096 || url.protocol !== 'https:' || (url.hostname !== STEADFAST_HOST && url.hostname !== `www.${STEADFAST_HOST}`)
+    || url.username || url.password || (url.port && url.port !== '443') || url.hash || !path) {
+    throw new TypeError(`Steadfast tracking links must open https://${STEADFAST_HOST}/tl/`);
+  }
+  const code = path[1]!;
+  // The page answers a tracking code in place of the private code as an expired link.
+  if (STEADFAST_CODE.test(code.toUpperCase())) {
+    throw new TypeError('Paste the link from Steadfast’s text message: a tracking code in the link opens nothing');
+  }
+  const number = normalizeTrackingNumber(trackingNumber);
+  if (!STEADFAST_TOKEN.test(code) || (steadfastLinkNumber(code) !== steadfastLinkNumber(number) && !STEADFAST_CODE.test(number))) {
+    throw new TypeError('The Steadfast link must be the one for this parcel');
+  }
+  for (const [key, value] of url.searchParams) {
+    if (!/^utm_(?:source|medium|campaign|content|term)$/.test(key) || value.length > 256) {
+      throw new TypeError('The Steadfast link contains an unsupported parameter');
+    }
+  }
+  return `https://${STEADFAST_HOST}/tl/${code}`;
+}
+
 // The Freightways networks' domains. Their receiver sites and older ITNG
 // servlet look a customer printed label up with the sender's account.
 const FREIGHTWAYS_DOMAINS: Readonly<Record<string, string>> = {

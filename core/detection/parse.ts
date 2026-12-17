@@ -83,6 +83,11 @@ function cleanLinkTrackingNumber(raw: string, carrier: CarrierId): string {
     const joined = first.replace(/[\s.]/g, '').toUpperCase();
     if (CARRIER_DEFINITIONS[carrier].detectionRules.some(rule => ruleFits(rule, joined, first))) return first;
   }
+  // A Steadfast text message's private code stands for the number in capitals without its hyphens and
+  // underscores; the link it came from keeps the code.
+  if (carrier === 'steadfast' && /^[A-Za-z0-9_-]{20,64}$/.test(first) && !/^SFR\d{6}ST[0-9A-F]{9}$/i.test(first)) {
+    return first.replace(/[-_]/g, '').toUpperCase();
+  }
   return parts.length > 1 && parts.every((part) => normalizeTrackingNumber(part).length >= 8 && validTrackingNumber(part)) ? parts[0]! : first;
 }
 

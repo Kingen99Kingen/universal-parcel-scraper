@@ -2569,6 +2569,7 @@ import { adapter as starSpeed } from '../carriers/star-speed/adapter.js';
 import { adapter as starexAz } from '../carriers/starex-az/adapter.js';
 import { adapter as starken } from '../carriers/starken/adapter.js';
 import { adapter as starlinksGlobal } from '../carriers/starlinks-global/adapter.js';
+import { adapter as steadfast } from '../carriers/steadfast/adapter.js';
 import { adapter as stgLtl } from '../carriers/stg-ltl/adapter.js';
 import { adapter as sto } from '../carriers/sto/adapter.js';
 import { adapter as stone3pl } from '../carriers/stone3pl/adapter.js';
@@ -5876,6 +5877,7 @@ export const REGISTRY: RegistryDefinition = {
     "starex-az": starexAz,
     "starken": starken,
     "starlinks-global": starlinksGlobal,
+    "steadfast": steadfast,
     "stg-ltl": stgLtl,
     "sto": sto,
     "stone3pl": stone3pl,
@@ -10928,7 +10930,7 @@ export const REGISTRY: RegistryDefinition = {
     "staron": "universal",
     "start-today": "universal",
     "startrans": "universal",
-    "steadfast": "universal",
+    "steadfast": "steadfast",
     "sterne": "universal",
     "stg-ltl": "stg-ltl",
     "sto": "sto",

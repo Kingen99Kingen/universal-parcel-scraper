@@ -1501,6 +1501,7 @@ import { statusMap as szhst56 } from '../../carriers/szhst56/status.js';
 import { statusMap as xydwl } from '../../carriers/xydwl/status.js';
 import { statusMap as flyingparcel } from '../../carriers/flyingparcel/status.js';
 import { statusMap as flyking } from '../../carriers/flyking/status.js';
+import { statusMap as steadfast } from '../../carriers/steadfast/status.js';
 import { statusMap as hlyex } from '../../carriers/hlyex/status.js';
 import { statusMap as juyuanwuliu } from '../../carriers/juyuanwuliu/status.js';
 import { statusMap as qingewuliu } from '../../carriers/qingewuliu/status.js';
@@ -2259,6 +2260,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   xydwl,
   flyingparcel,
   flyking,
+  steadfast,
   hlyex,
   juyuanwuliu,
   qingewuliu,

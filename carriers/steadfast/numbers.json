@@ -219,6 +219,101 @@
         ]
       },
       "note": "A tracking_code in the sample replies of the Laravel package README published by Steadfast IT."
+    },
+    {
+      "number": "SFR260709STD2FD98BBD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260711134304/https://steadfast.com.bd/tl/hag1nMYC44KU7KTAzZLZCvBGMFDKOdM8",
+        "date": "2026-07-11",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "steadfast",
+        "confidence": "high"
+      },
+      "note": "An archived tracking link from a recipient's text message opens Steadfast's page for the parcel, headed with this tracking code."
+    },
+    {
+      "number": "SFR260908STC9D19C2BD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260918150219/https://steadfast.com.bd/tl/ilVhadqKLLE3DDguBSEXandufAhWnnc7",
+        "date": "2026-09-18",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "steadfast",
+        "confidence": "high"
+      },
+      "note": "An archived tracking link from a recipient's text message opens Steadfast's page for the parcel, headed with this tracking code."
+    },
+    {
+      "number": "SFR260921ST400DF75BD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260923120851/https://steadfast.com.bd/tl/PonqYh9AGEYErZGTU70Ehe-uYAURoYFb",
+        "date": "2026-09-23",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "steadfast",
+        "confidence": "high"
+      },
+      "note": "An archived tracking link from a recipient's text message opens Steadfast's page for the parcel, headed with this tracking code."
+    },
+    {
+      "number": "SFR260715STE826352BD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260715154952/https://steadfast.com.bd/tl/PRfZSFxT4TZL0yBlFBMy6Dr9racJitdM",
+        "date": "2026-07-15",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "steadfast",
+        "confidence": "high"
+      },
+      "note": "An archived tracking link from a recipient's text message opens Steadfast's page for the parcel, headed with this tracking code."
+    },
+    {
+      "number": "SFR260519ST4B5C24CBD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260519185829/https://steadfast.com.bd/tl/rhfpT0SW7gAOlWi_fB_8y-FyaiqCGHF9",
+        "date": "2026-05-19",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "steadfast",
+        "confidence": "high"
+      },
+      "note": "An archived tracking link from a recipient's text message opens Steadfast's page for the parcel, headed with this tracking code."
     }
   ]
 }

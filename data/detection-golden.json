@@ -127489,6 +127489,46 @@
     ]
   },
   {
+    "input": "SFR260519ST4B5C24CBD",
+    "carrier": "steadfast",
+    "confidence": "high",
+    "candidates": [
+      "steadfast"
+    ]
+  },
+  {
+    "input": "SFR260709STD2FD98BBD",
+    "carrier": "steadfast",
+    "confidence": "high",
+    "candidates": [
+      "steadfast"
+    ]
+  },
+  {
+    "input": "SFR260715STE826352BD",
+    "carrier": "steadfast",
+    "confidence": "high",
+    "candidates": [
+      "steadfast"
+    ]
+  },
+  {
+    "input": "SFR260908STC9D19C2BD",
+    "carrier": "steadfast",
+    "confidence": "high",
+    "candidates": [
+      "steadfast"
+    ]
+  },
+  {
+    "input": "SFR260921ST400DF75BD",
+    "carrier": "steadfast",
+    "confidence": "high",
+    "candidates": [
+      "steadfast"
+    ]
+  },
+  {
     "input": "SFYD26099215028",
     "carrier": "sfyd-express",
     "confidence": "high",

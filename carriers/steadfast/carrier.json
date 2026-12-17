@@ -18,20 +18,84 @@
   "timezone": "Asia/Dhaka",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "steadfast",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "requirements": [
+      {
+        "field": "trackingUrl",
+        "validator": "steadfastCapabilityUrl",
+        "optional": true,
+        "label": "Steadfast tracking link",
+        "type": "url",
+        "placeholder": "https://steadfast.com.bd/tl/…",
+        "help": "The link in Steadfast's text message opens the parcel; its tracker opens nothing from the tracking code alone."
+      }
+    ],
+    "localClocks": true,
+    "linkToken": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://steadfast.com.bd/tracking",
     "helpUrl": "https://steadfast.com.bd/contact",
     "canaryUrl": "https://steadfast.com.bd/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "canonical_tracking_number",
+      "customer_reference",
+      "weight",
+      "cod_amount",
+      "recipient_name",
+      "recipient_address",
+      "recipient_phone",
+      "driver_name",
+      "driver_phone",
+      "sender_name",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "canonical_tracking_number",
+      "remarks"
+    ],
+    "discarded": [
+      "customer_reference",
+      "weight",
+      "cod_amount",
+      "recipient_name",
+      "recipient_address",
+      "recipient_phone",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
+    ],
+    "unavailable": [
+      "eta",
+      "proof_of_delivery"
+    ]
   },
   "links": [
+    {
+      "domains": [
+        "steadfast.com.bd",
+        "www.steadfast.com.bd"
+      ],
+      "path": "^/tl?/([A-Za-z0-9_-]{20,64})/?$",
+      "keepsCapabilityUrl": true,
+      "lettersOnlyIds": true
+    },
     {
       "domains": [
         "steadfast.com.bd",
