@@ -1,4 +1,6 @@
 {
   "carrier": "yibai-supply-chain",
-  "entries": []
+  "entries": [
+    {"wording": "Acceptance, Sent To Sampleland", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The line that takes the parcel abroad, naming the country it sends it to, a day after the firm's sorting centre sent it on: a hand-over on the way. Read with any country named."}
+  ]
 }

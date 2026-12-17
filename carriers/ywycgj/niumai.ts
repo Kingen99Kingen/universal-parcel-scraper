@@ -14,11 +14,12 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
+import { NIUMAI_SENT_TO, statusMap } from './status.js';
 
 export interface NiumaiTenant {
   /** The catalog id. */
@@ -44,14 +45,11 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|a
 // The waybill's own status, as the page names it: 已送达, 扣关, 地址错误, 快件丢失, 退件 and 其它异常. It stages the
 // parcel only when no row's wording does.
 const STATUS_STAGES: Readonly<Record<number, Stage>> = { 6: 'delivered', 9: 'customs', 10: 'exception', 11: 'exception', 12: 'returned', 13: 'exception' };
-// No firm's own wordings have been seen: rows take the shared wording rules alone.
-const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 // The line that carries some firms' parcels abroad names the reference of the carrier that takes the parcel on, after
 // a departure or alone ("Departed … Facility, Carrier Tracking Number: …"), and the country it sends the parcel to
 // ("Acceptance, Sent To …"). The newest reference is the delivery number, and the country the parcel's destination,
 // by which the shared hand-off proposes that country's post for a postal item.
 const CARRIER_REFERENCE = /(?:^|[,，]\s*)Carrier Tracking Number\s*[:：]\s*([A-Z0-9]{4,40})$/i;
-const SENT_TO = /^Acceptance,\s*Sent To\s+([A-Z][A-Z .'-]{1,40})$/i;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' && Number.isFinite(value) ? String(value) : '');
@@ -94,8 +92,9 @@ function rowTime(value: unknown, provider: string): Pick<CarrierEvent, 'time' | 
 /**
  * The reply for one number. Code 101 is a number the firm does not hold; any other code but 0 is an unfinished lookup.
  * The waybill must carry the number asked among its numbers. Its rows are read as the page reads them, newest first,
- * each with its text and place, and staged by the shared wording rules; the waybill's delivered, customs, returned or
- * exception status stages the parcel when no row does. A waybill with no row yet is listed without a history.
+ * each with its text and place, and staged by the family's map, else the shared wording rules; the waybill's delivered,
+ * customs, returned or exception status stages the parcel when no row does. A waybill with no row yet is listed without
+ * a history.
  */
 export function parseNiumaiReply(body: string, raw: string, tenant: NiumaiTenant): CarrierResult {
   const { provider } = tenant;
@@ -130,7 +129,8 @@ export function parseNiumaiReply(body: string, raw: string, tenant: NiumaiTenant
     const key = JSON.stringify([when, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const worded = classifyWording(description, 'in_transit');
+    const mapped = statusMap.stage(null, normalizeStatusWording(description));
+    const worded = mapped ? { stage: mapped, source: 'carrier_map' } : classifyWording(description, 'in_transit');
     events.push({ ...when, description, ...(location ? { location } : {}),
       ...(worded.source === 'none' ? {} : { stage: worded.stage, stage_source: worded.source }) });
   }
@@ -139,10 +139,10 @@ export function parseNiumaiReply(body: string, raw: string, tenant: NiumaiTenant
   const at = (event: CarrierEvent) => event.time ?? event.local_time ?? '';
   if (events.length > 1 && at(events[0]!) < at(events.at(-1)!)) events.reverse();
   const latest = events[0]!;
-  const lead = leadingScan(events, STATUS_MAP);
+  const lead = leadingScan(events, statusMap);
   const delivery = events.map((event) => CARRIER_REFERENCE.exec(event.description ?? '')?.[1]?.toUpperCase())
     .find((reference) => reference && reference !== number);
-  const destination = events.map((event) => countryCode(SENT_TO.exec(event.description ?? '')?.[1])).find(Boolean);
+  const destination = events.map((event) => countryCode(NIUMAI_SENT_TO.exec(event.description ?? '')?.[1])).find(Boolean);
   const stage = (lead?.stage as Stage | undefined) ?? (typeof waybill.status === 'number' ? STATUS_STAGES[waybill.status] : undefined);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

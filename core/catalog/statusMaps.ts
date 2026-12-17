@@ -1117,6 +1117,9 @@ import { statusMap as yusuda } from '../../carriers/yusuda/status.js';
 import { statusMap as yuxinLogistics } from '../../carriers/yuxin-logistics/status.js';
 import { statusMap as hainanAirlinesCargo } from '../../carriers/hainan-airlines-cargo/status.js';
 import { statusMap as yilongLogistics } from '../../carriers/yilong-logistics/status.js';
+import { statusMap as ywycgj } from '../../carriers/ywycgj/status.js';
+import { statusMap as yibaiSupplyChain } from '../../carriers/yibai-supply-chain/status.js';
+import { statusMap as zjhcexp } from '../../carriers/zjhcexp/status.js';
 import { statusMap as yurticiKargo } from '../../carriers/yurtici-kargo/status.js';
 import { statusMap as yypost } from '../../carriers/yypost/status.js';
 import { statusMap as zajel } from '../../carriers/zajel/status.js';
@@ -2062,7 +2065,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   vimenpaq, 'vinted-go': vintedGo, vipex, vozovoz, 'vrl-logistics': vrlLogistics, 'vt-freight-express': vtFreightExpress, vyang, wahana, wanbexpress, wedo, 'we-world-express': weWorldExpress, 'western-post': westernPost, whistl, 'whiz-delivery': whizDelivery, wiio, winit, 'wld-express': wldExpress, wokexp, wooliiporter, 'x-express-rs': xExpressRs, 'xde-logistics': xdeLogistics, xdp, xgs, 'xinghe-freight': xingheFreight, xingyunyi, xlcourier, 'xpo-ltl': xpoLtl, 'xpress-courier-link': xpressCourierLink, xpressbees, 'xs-express': xsExpress, 'xyl-ships': xylShips,
   'jet-global': jetGlobal,
   'srh-express': srhExpress,
-  yalidine, yamato, yanwen, 'yaoqi-logistics': yaoqiLogistics, ycex, 'ycs-logistics': ycsLogistics, ydh, 'yilong-logistics': yilongLogistics, 'youbang-express': youbangExpress, yto, yunexpress, yunda, yusuda, 'yuxin-logistics': yuxinLogistics, 'hainan-airlines-cargo': hainanAirlinesCargo, ywbz, ywe, yypost, zto, 'zto-freight': ztoFreight, 'zto-international': ztoInternational,
+  yalidine, yamato, yanwen, 'yaoqi-logistics': yaoqiLogistics, ycex, 'ycs-logistics': ycsLogistics, ydh, 'yilong-logistics': yilongLogistics, 'yibai-supply-chain': yibaiSupplyChain, ywycgj, zjhcexp, 'youbang-express': youbangExpress, yto, yunexpress, yunda, yusuda, 'yuxin-logistics': yuxinLogistics, 'hainan-airlines-cargo': hainanAirlinesCargo, ywbz, ywe, yypost, zto, 'zto-freight': ztoFreight, 'zto-international': ztoInternational,
   'yurtici-kargo': yurticiKargo, zajel, zajil, zecheng, zeleris, 'zhongzhou-logistics': zhongzhouLogistics, 'zoom-ve': zoomVe, 'zr-express': zrExpress, zxsy,
   'bob-go': bobGo, 'melhor-envio': melhorEnvio, dypaq, navex, 'x-trac': xTrac, 'big-smart': bigSmart, deliveright, 'pelican-express': pelicanExpress,
   'a-hartrodt': aHartrodt, 'air-europa-cargo': airEuropaCargo, navlungo, genei, parcel2go, 'ots-astracon': otsAstracon,

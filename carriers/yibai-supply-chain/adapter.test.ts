@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseNiumaiReply } from '../ywycgj/niumai.js';
@@ -55,6 +56,20 @@ describe('Yibai Supply Chain on Niumai’s order system', () => {
     for (const traces of [own, [rows[3]!]]) {
       const read = parseNiumaiReply(JSON.stringify({ code: 0, data: { no: UNKNOWN, status: 5, traces } }), UNKNOWN, YIBAI);
       expect(read).not.toHaveProperty('delivery_tracking_number');
+    }
+  });
+
+  it('reads the line’s acceptance naming the country it sends the parcel to as a hand-over on the way, as every Niumai firm', () => {
+    const rows = [
+      { happened_at: '2026-12-02T10:00:00.000Z', place: '', detail: 'Acceptance, Sent To Sampleland' },
+      { happened_at: '2026-12-01T12:11:10.000Z', place: 'EXAMPLE', detail: 'Departed from sorting center' },
+    ];
+    const result = parseNiumaiReply(JSON.stringify({ code: 0, data: { no: UNKNOWN, status: 5, traces: rows } }), UNKNOWN, YIBAI);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    for (const firm of ['yibai-supply-chain', 'ywycgj', 'zjhcexp']) {
+      expect(statusMapAnswer({ carrier: firm, providerCode: null, description: 'Acceptance, Sent To Sampleland' }), firm).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(statusMapAnswer({ carrier: firm, providerCode: null, description: 'Acceptance' }), firm).toEqual({ kind: 'unknown' });
     }
   });
 

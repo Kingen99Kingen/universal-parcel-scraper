@@ -23,13 +23,14 @@ tracking page, `www.ywycgj.cn:8080/track.html`, is the guest tracker of Niumai's
 - The line that takes some firms' parcels abroad names the reference of the carrier that takes the parcel on ("…,
   Carrier Tracking Number: …") and the country it sends the parcel to ("Acceptance, Sent To …"). The newest reference
   is the delivery number and the country the destination, so a postal item is followed at that country's post. The rows
-  keep their text.
+  keep their text. The acceptance comes after the firm's sorting centre sent the parcel on, so the family's map, in
+  [status.ts](status.ts), reads it as in transit for every firm; other rows take the shared wording rules.
 - The site, the tracking page and the API answer over plain HTTP only.
 
 ## Limitations
 
 - No Yicheng International parcel has been seen found under a public number: the found reply is read as the tracking
-  page reads it, and rows are staged by the shared wording rules. The live check covers the route and its not-found
+  page reads it, and rows are staged as above. The live check covers the route and its not-found
   answer.
 - The destination is a country id the page resolves with another request, and is not read. No delivery estimate.
 
