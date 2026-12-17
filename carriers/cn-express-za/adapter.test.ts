@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, CnExpressTracker, normalizeCnExpressNumber, parseCnExpressReply } from './adapter.js';
@@ -99,6 +100,12 @@ describe('CN Express', () => {
       ['registered', 'carrier_map'],
     ]);
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+  });
+
+  it('reads a partner’s Spanish manifest as the data and its international transit as on the way', () => {
+    expect(statusMapAnswer({ carrier: 'cn-express-za', providerCode: null, description: 'Manifestado' })).toEqual({ kind: 'mapped', stage: 'registered' });
+    expect(statusMapAnswer({ carrier: 'cn-express-za', providerCode: null, description: 'En Transito Internacional' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
   it('orders scans that come oldest first and drops repeats and empty rows', () => {
