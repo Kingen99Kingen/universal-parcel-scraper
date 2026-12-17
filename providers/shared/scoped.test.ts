@@ -263,6 +263,24 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage('Pickup completed', { carrier: 'four-px', provider: 'Ship24' })).toBeUndefined();
   });
 
+  it("reads the Canadian partner's delivery task on a parcel ParcelsApp files under WMYC as JS Express's map reads it", () => {
+    expect(scopedWordingStage('TASK ASSIGNED', { carrier: 'wmyc', provider: 'ParcelsApp' })).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'TASK ASSIGNED' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(scopedWordingStage('Task assigned', { carrier: 'four-px', provider: 'ParcelsApp' })).toBeUndefined();
+    expect(scopedWordingStage('TASK ASSIGNED', { carrier: 'wmyc', provider: '17TRACK' })).toBeUndefined();
+    // ParcelsApp names WMYC beside Yanwen and the partner, so each row names its carrier.
+    const read = withScopedWording({
+      tracking_provider: 'ParcelsApp', status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
+      reported_carriers: ['WMYC', 'Yanwen Logistics', 'eMile'],
+      events: [
+        { time: '2031-02-14T16:28:20.000Z', description: 'ORDER SORTED', stage: 'in_transit', stage_source: 'wording:language', reporting_carrier: 'WMYC' },
+        { time: '2031-02-14T14:43:10.000Z', description: 'TASK ASSIGNED', stage: 'pending', stage_source: 'none', reporting_carrier: 'WMYC' },
+      ],
+    }, 'ParcelsApp');
+    expect(read.events?.[1]).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(read.current_stage).toBe('in_transit');
+  });
+
   it("reads CTT Express's depot hold after a failed delivery, relayed without its code, as its map reads the code", () => {
     for (const provider of ['17TRACK', 'ParcelsApp']) {
       expect(scopedWordingStage('Almacenado temporalmente', { carrier: 'ctt-express', provider })).toBe('exception');
