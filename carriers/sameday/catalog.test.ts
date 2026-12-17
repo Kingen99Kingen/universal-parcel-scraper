@@ -16,6 +16,15 @@ describe('Sameday detection', () => {
     }
   });
 
+  it('offers Sameday for an AWB that starts with 2 only when LN, LL or HD follows the client code', () => {
+    for (const number of ['2QXZLN99999999990', '2Q9ZLL999999990', '2QXZHD999999999001']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['sameday'] });
+    }
+    for (const number of ['2QXZZ99999999990', '2QXZZZ99999999990', '3QXZLN99999999990', '20XZLN99999999990']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('sameday');
+    }
+  });
+
   it('offers Sameday for a parcel number, the AWB and a three-digit suffix starting with 0', () => {
     for (const number of ['1ZZZ0000000001001', '1ZZZZ000000000001012', '1ZZ9LN0000000001001', '1ZZZ000000001001']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['sameday'] });

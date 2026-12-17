@@ -44490,6 +44490,17 @@
     ]
   },
   {
+    "input": "2QXZLN99999999990",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "sameday"
+    ],
+    "asked": [
+      "sameday"
+    ]
+  },
+  {
     "input": "2X0010421551",
     "carrier": "unknown",
     "confidence": "low",

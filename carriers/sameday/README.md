@@ -26,7 +26,8 @@ HTML, 403 and 429 replies and malformed JSON are never read as not found.
   `#` dropped. A number without a digit is refused before any request.
 - An AWB starts with `1` and a three-character client code. Detection offers Sameday when the
   code is letters, or when it holds a digit and `LN`, `LL` or `HD` follows, with nine to twelve digits
-  as after a code of letters. Both shapes also take a parcel number, the AWB and a three-digit
+  as after a code of letters. Sameday's tracker also holds AWBs that start with `2`; detection
+  offers those only with `LN`, `LL` or `HD` after the code. Both shapes also take a parcel number, the AWB and a three-digit
   suffix from `001`, as Sameday's own SDK tests number the parcels; the suffix starts with `0`,
   which keeps longer numbers out. A code of two letters and a digit is only offered as `XL`, a client
   seen on a Sameday parcel, with eleven digits: First Line and OnTrac print other two letters
