@@ -202,9 +202,11 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
     } else if (event.stage) previous = event.stage;
   }
 
-  const newest = events[0]!;
   const current = events.find((event) => event.stage && event.stage_source !== 'none');
   const stage = current?.stage as Stage | undefined;
+  // Once the parcel is delivered or back with its sender, a later notice, such as the receiver's authority to leave,
+  // concerns a delivery already made: the outcome stays the status line.
+  const shown = stage === 'delivered' || stage === 'returned' ? current! : events[0]!;
   // The page shows the estimate as still to be confirmed while the sender's
   // details are all there is.
   const announced = events.every((event) => event.provider_code === 'manifest');
@@ -212,9 +214,9 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
-    last_status_text: newest.description!,
+    last_status_text: shown.description!,
     last_update: null,
-    last_update_local: newest.local_time,
+    last_update_local: shown.local_time,
     expected_delivery: expected,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -193,6 +193,9 @@ Parsing, in order:
   stored in its earlier wording at its instant and place, and a place-less scan the row
   showing its wall clock under another deduced zone. A step reworded and re-zoned between
   two reads matches neither way.
+- ePost Global relays USPS's airline acceptance and departure in the event codes' words, at
+  the minute USPS shows "Arrived" and "Departed" in the same city. For a parcel ePost Global
+  handed over, USPS's scan takes over ePost's row and ePost's copy is left out.
 - The reminder to book a redelivery, days after a missed delivery, is a notice: it keeps the
   stage of the scan before it with no source of its own.
 - "Available for Pickup" and a hold at the post office are stage `ready_for_pickup` but result

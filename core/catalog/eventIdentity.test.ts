@@ -1272,7 +1272,7 @@ describe('same-instant identity policies', () => {
   it('lets a USPS scan whose delivery window or transit forecast USPS rewrote take over its row, and a place-less one by wall clock', () => {
     expect(sameInstantIdentityPolicy('usps')).toBeUndefined();
     const policy = sameInstantIdentityPolicy('usps', { supportsScanMatching: true });
-    expect(policy).toMatchObject({ storedSources: ['usps'], matchEachScan: true, matchWallClock: true });
+    expect(policy).toMatchObject({ storedSources: ['usps', 'epost-global'], matchEachScan: true, matchWallClock: true });
     const round = { stage: 'out_for_delivery', description: 'Out for Delivery, Expected Delivery by 9:00pm', location: 'EXAMPLE CITY, CA 00000', providerCode: '' };
     for (const description of ['Out for Delivery, Expected Delivery Between 1:15pm and 4:15pm', 'Out for Delivery']) {
       expect(policy?.matches?.({ ...round, description }, round)).toBe(true);
@@ -1284,6 +1284,17 @@ describe('same-instant identity policies', () => {
     for (const description of ['Arrived at USPS Regional Facility', 'Departed USPS Facility', '']) {
       expect(policy?.matches?.({ ...step, description }, step)).toBe(false);
     }
+    // ePost Global relays USPS's airline scans in the event codes' words.
+    const flight = { stage: 'in_transit', description: 'Departed', location: 'EXAMPLE CITY, UNITED STATES', providerCode: '' };
+    const relayed = { ...flight, description: 'ORIGIN AIRLINE CARRIER DEPARTED/UPLIFT', location: 'Example City, US', providerCode: 'AT' };
+    expect(policy?.matches?.(flight, relayed)).toBe(true);
+    expect(policy?.matches?.({ ...flight, description: 'Arrived' }, { ...relayed, description: 'ACCEPTED BY ORIGIN AIRLINE CARRIER', providerCode: 'AP' }))
+      .toBe(true);
+    expect(policy?.matches?.({ ...flight, description: 'Arrived' }, relayed)).toBe(false);
+    expect(policy?.matches?.({ ...flight, location: 'OTHER CITY, UNITED STATES' }, relayed)).toBe(false);
+    expect(policy?.matches?.({ ...flight, location: '' }, { ...relayed, location: '' })).toBe(false);
+    // Its own scans still need the same place.
+    expect(policy?.matches?.(flight, { ...flight, location: 'EXAMPLE CITY, IL 00000' })).toBe(false);
     // A departure USPS re-dates up to a day on.
     expect(policy?.redatedScans?.withinHours).toBe(24);
     for (const description of ['Departed USPS Facility', 'Departed USPS Regional Facility', 'Departed Post Office']) {

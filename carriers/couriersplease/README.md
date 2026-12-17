@@ -48,7 +48,8 @@ collection points such as newsagencies. Tracked through the lookup its tracking 
   `provider_code`. A failed delivery's kind also covers parcels held for a problem or refused,
   so the wording comes first. A new delivery date and the receiver's delivery instructions move
   nothing, whether or not the notice names the new day: each keeps the stage of the scan before
-  it, as a notice.
+  it, as a notice. Once the parcel is delivered or returned, a notice listed after it, such as
+  the receiver's authority to leave, does not replace the outcome as the status.
 - The estimate is the details' `Delivery ETA` until the parcel is delivered or returned. While
   the sender's details are the only row, the page shows it as still to be confirmed, so there
   is none.

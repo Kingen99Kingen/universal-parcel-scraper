@@ -339,4 +339,17 @@ describe('CouriersPlease status vocabulary', () => {
       ['status', 'registered', 'none'], ['manifest', 'registered', 'carrier_map']]);
     expect(result).toMatchObject({ current_stage: 'registered', current_stage_source: 'carrier_map' });
   });
+
+  it('keeps the delivery as the status line when the receiver\'s authority to leave is listed after it', () => {
+    const body = changed('delivered', (entry) => {
+      entry.trakingInfo[0]!.tracker.track!.push({ date: '6 Mar 2026', time: '12:29 pm', action: 'Delivery instructions - Authority to Leave (ATL)',
+        nodeType: 'status', contractor: null, stateName: null, datetime: null });
+    });
+    const result = parseCouriersPlease(body, DELIVERED);
+    expect(result.events!.slice(0, 2).map((event) => [event.local_time, event.stage, event.stage_source, event.description])).toEqual([
+      ['2026-03-06T12:29:00', 'delivered', 'none', 'Delivery instructions - Authority to Leave (ATL)'],
+      ['2026-03-06T12:05:00', 'delivered', 'carrier_map', 'Delivered with Authority to Leave (ATL)']]);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: 'Delivered with Authority to Leave (ATL)', last_update_local: '2026-03-06T12:05:00' });
+  });
 });

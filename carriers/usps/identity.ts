@@ -13,16 +13,33 @@ function lastingWording(description: string): string {
   return wording;
 }
 
-// A scan takes over the row stored in its earlier wording at its instant and place. A place-less
-// scan is dated on a deduced zone that a later scan can change: it takes over the row showing its
-// wall clock under another offset. USPS re-dates a facility's departure up to a day on, after
-// listing it, and then lists only the new time: it moved one ten and a half hours on.
+/**
+ * USPS's airline scans as ePost Global relays them, in the event codes' words (AP and AT), where
+ * USPS's tracking says "Arrived" and "Departed" at the same minute in the same city.
+ */
+const RELAYED: ReadonlyMap<string, string> = new Map([
+  ['accepted by origin airline carrier', 'arrived'],
+  ['origin airline carrier departed/uplift', 'departed'],
+]);
+
+/** A place's city: ePost Global names the country by its code, USPS by its name. */
+const city = (location: string): string => location.split(',')[0]!.replace(/\s+/g, ' ').trim().toLowerCase();
+
+// A scan takes over the row stored in its earlier wording at its instant and place, or ePost
+// Global's copy of it for a parcel ePost handed over. A place-less scan is dated on a deduced zone
+// that a later scan can change: it takes over the row showing its wall clock under another offset.
+// USPS re-dates a facility's departure up to a day on, after listing it, and then lists only the
+// new time: it moved one ten and a half hours on.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
-  sourceCarrierId: 'usps', storedSources: ['usps'], requireProviderCode: false,
+  sourceCarrierId: 'usps', storedSources: ['usps', 'epost-global'], requireProviderCode: false,
   matchEachScan: true,
-  matches: (incoming, stored) => lastingWording(incoming.description) !== ''
-    && lastingWording(incoming.description) === lastingWording(stored.description)
-    && incoming.location.trim() === stored.location.trim(),
+  matches: (incoming, stored) => {
+    const [shown, saved] = [lastingWording(incoming.description), lastingWording(stored.description)];
+    if (shown === '') return false;
+    if (shown === saved) return incoming.location.trim() === stored.location.trim();
+    return (RELAYED.get(shown) === saved || RELAYED.get(saved) === shown)
+      && city(incoming.location) !== '' && city(incoming.location) === city(stored.location);
+  },
   matchWallClock: true,
   redatedScans: { withinHours: 24, scan: scan => /^departed\b/.test(lastingWording(scan.description)) },
 };
