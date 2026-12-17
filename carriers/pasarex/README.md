@@ -11,16 +11,19 @@ opens `https://tracking.pasarex.com/?awb=<number>`, ticks the checkbox and sends
 ([helper](../../trawl/pasarex-browser.mjs)). The checkbox passes without a picture from a
 residential address Google has not flagged. Elsewhere it asks for pictures, which the service's
 picture solver answers with a local object detector; audio, which Google refuses from the
-service's address for hours at a time, comes last. The tracker asks reCAPTCHA for its visitor's
-language, Spanish from an American address, and the helper asks for English instead, the only
-language the solver and the transcriber read. The form sends `GET /tracking` with `awb` and the
-checkbox's `g-recaptcha-response` token, and the page comes back rendered on the server, in
-English whatever language the browser asks for. The helper binds that one request to the whole
-number and returns the number the page names and its rows. The token stays in the browser.
+service's address for hours at a time, comes last. The form sends `GET /tracking` with `awb` and
+the checkbox's `g-recaptcha-response` token, and the page comes back rendered on the server. The
+helper binds that one request to the whole number and returns the number the page names and its
+rows. The token stays in the browser.
+
+The tracker picks its language by the visitor's address, whatever the browser asks for: English
+from Europe, Spanish from the Americas. The parser reads the English page, so a proxy has to leave
+from outside the Americas. The helper asks reCAPTCHA for English whatever the page chose, since
+the picture solver and the transcriber read only English.
 
 A `retry` step reads the page once more through the proxy `PASAREX_BROWSER_PROXY_URL` names, such
-as a residential exit Google refuses less often than the service's own address, when the first
-read did not get past the checkbox or its token was refused. Without it there is no second read,
+as a European residential exit Google refuses less often than the service's own address, when the
+first read did not get past the checkbox or its token was refused. Without it there is no second read,
 and a history, a not-found or a rate limit never starts one. The read through the proxy never
 falls back to the service's own address.
 
