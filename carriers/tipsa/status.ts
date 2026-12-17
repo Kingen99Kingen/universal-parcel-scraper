@@ -23,6 +23,9 @@ const LABELS = new Map<string, ClassifiedStatus>([
   ['FALTAN DATOS / DATOS INCORRECTOS', { status: 'exception', stage: 'failed_attempt' }],
   // The address was found closed on the round.
   ['CERRADO', { status: 'exception', stage: 'failed_attempt' }],
+  // The round ended before the courier reached the parcel, which goes back to the agency for another day: a delay on
+  // TIPSA's side, nobody tried the recipient.
+  ['REPROGRAMADA: FALTA DE TIEMPO', { status: 'in_transit', stage: 'in_transit' }],
   // Between hub scans, before the destination agency reads the parcel.
   ['PENDIENTE DE LLEGADA', { status: 'in_transit', stage: 'in_transit' }],
   // Held at the agency after a missed round, both lines at the same minute.
