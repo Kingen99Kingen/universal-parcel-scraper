@@ -13,8 +13,8 @@ describe('shapes valid only beside the carrier name', () => {
     expect(CARRIER_DEFINITIONS.airmee.namedOnlyRules).toEqual([{ pattern: '^(?=[A-Z]*\\d)[A-Z0-9]{6}$', confidence: 'low' }]);
     expect(CARRIER_DEFINITIONS.airmee.detectionRules.map((rule) => rule.pattern)).toEqual(['^AM\\d{9}$']);
     expect(DETECTION_RULE_IDS.airmee).toEqual(['airmee-1']);
-    expect(CARRIER_DEFINITIONS['trans-o-flex'].detectionRules).toEqual([]);
-    expect(DETECTION_RULE_IDS['trans-o-flex']).toEqual([]);
+    expect(CARRIER_DEFINITIONS['trans-o-flex'].detectionRules.map((rule) => rule.pattern)).toEqual(['^\\d{17}49\\d{5}$']);
+    expect(DETECTION_RULE_IDS['trans-o-flex']).toEqual(['trans-o-flex-barcode']);
     for (const [code, carrier] of [[AIRMEE, 'airmee'], [TRANS_O_FLEX, 'trans-o-flex']] as const) {
       expect(detectCarrierMatch(code).candidates).not.toContain(carrier);
       expect(recognitionAskedCarriers(code)).not.toContain(carrier);

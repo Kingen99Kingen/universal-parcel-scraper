@@ -9,7 +9,11 @@ delivery postcode and house number.
 trans-o-flex support quoted two numbers on the O2 help forum, each eleven digits, a hyphen and
 thirteen digits. Shippers' links to the tracker pass the same barcode as twenty-four digits,
 which end in `49` and the five-digit delivery postcode. Twenty-four digits is a length other
-carriers share, so no rule claims them; a pasted tracker link names trans-o-flex in either form.
+carriers share, but none of their samples has `49` in that place, so `trans-o-flex-barcode`
+suggests trans-o-flex first for that layout, with low confidence. About one InPost number in a
+hundred has it too; InPost's own preferred prefixes keep InPost ahead of trans-o-flex for those.
+Recognition does not ask trans-o-flex, whose tracker needs the house number. A pasted tracker link
+names trans-o-flex in either form.
 
 The seventeen digits before `49` start with the shipper's own prefix and carry no check digit, as
 the barcodes in links archived from the former tracker on `track.tof.de` show. A number quoted

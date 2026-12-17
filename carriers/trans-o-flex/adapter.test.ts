@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { activeRequirements } from '../../core/catalog/index.js';
 import { carrierCapabilityUrl, normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { parseTrackingInput } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { UniversalTracker } from '../../providers/universal.js';
@@ -69,6 +69,17 @@ describe('trans-o-flex inputs', () => {
       .toThrow(expect.objectContaining({ kind: 'input_required', field: 'postcode' }));
     expect(transOFlexSearchUrl(transOFlexQuery({ number: REF, trackingUrl: kept })))
       .toBe(`${TRANS_O_FLEX_API}?ref=${REF}&type=ref&zip=1010&streetno=7%2F1&lang=de&detailed=true`);
+  });
+});
+
+describe('trans-o-flex detection', () => {
+  it('suggests trans-o-flex first for twenty-four digits that end in 49 and a postcode, behind InPost\'s own prefixes', () => {
+    expect(detectCarrierMatch('289999999999999994910115')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['trans-o-flex'] });
+    expect(detectCarrierMatch('289999999999999994910115').candidates[0]).toBe('trans-o-flex');
+    expect(detectCarrierMatch('629999999999999994910115').candidates.slice(0, 2)).toEqual(['inpost', 'trans-o-flex']);
+    for (const number of ['289999999999999994810115', '28999999999999999491011', '2899999999999999949101150']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('trans-o-flex');
+    }
   });
 });
 

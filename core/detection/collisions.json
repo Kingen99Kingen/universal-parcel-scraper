@@ -2161,6 +2161,18 @@
     "reason": "Ciblex full label barcodes share the 24-digit space with bpost, InPost and the EURODIS barcodes Austrian Post sends abroad; native recognition must establish the carrier."
   },
   {
+    "shape": "9{24}",
+    "carriers": [
+      "austrian-post",
+      "bpost",
+      "ciblex",
+      "inpost",
+      "express-one",
+      "trans-o-flex"
+    ],
+    "reason": "Ciblex full label barcodes share the 24-digit space with bpost, InPost and the EURODIS barcodes Austrian Post sends abroad; native recognition must establish the carrier. trans-o-flex barcodes, which end in 49 and the delivery postcode, are 24 digits too; its rule suggests it first for that layout only."
+  },
+  {
     "shape": "DD or LD followed by six letters or digits",
     "carriers": [
       "gls-ch",

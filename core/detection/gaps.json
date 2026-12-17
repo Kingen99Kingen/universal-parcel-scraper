@@ -5040,12 +5040,6 @@
     "reason": "Qxpress lookups for JP and seven digits show no history, so nothing tells who issues them or whether they are tracking numbers."
   },
   {
-    "carrier": "trans-o-flex",
-    "pattern": "^\\d{24}$",
-    "kind": "by_design",
-    "reason": "Without its hyphen the number is twenty-four digits, a length shared by several carriers."
-  },
-  {
     "carrier": "transcorp",
     "pattern": "^\\d{10}$",
     "kind": "by_design",

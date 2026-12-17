@@ -122,6 +122,12 @@
   ],
   "detection": [
     {
+      "id": "trans-o-flex-barcode",
+      "pattern": "^\\d{17}49\\d{5}$",
+      "confidence": "low",
+      "preferred": true
+    },
+    {
       "id": "trans-o-flex-named",
       "pattern": "^\\d{10}$",
       "confidence": "low",

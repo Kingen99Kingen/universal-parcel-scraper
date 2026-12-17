@@ -137924,7 +137924,13 @@
         "keepsCapabilityUrl": true
       }
     ],
-    "detectionRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^\\d{17}49\\d{5}$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ],
     "namedOnlyRules": [
       {
         "pattern": "^\\d{10}$",
