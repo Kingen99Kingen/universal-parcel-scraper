@@ -112,6 +112,12 @@
       "pattern": "^00\\d{18}$",
       "confidence": "low",
       "checksum": "sscc"
+    },
+    {
+      "id": "dsv-mydsv",
+      "pattern": "^DSV\\d{7}$",
+      "confidence": "low",
+      "preferred": true
     }
   ]
 }

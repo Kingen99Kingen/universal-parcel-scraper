@@ -1628,6 +1628,26 @@
     ]
   },
   {
+    "input": "00193529789999999906",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "team-global-express",
+      "swiss-post-cargo",
+      "usps",
+      "nz-post",
+      "dsv"
+    ],
+    "preferred": [
+      "team-global-express"
+    ],
+    "asked": [
+      "team-global-express",
+      "swiss-post-cargo",
+      "dsv"
+    ]
+  },
+  {
     "input": "0020 1000 4133 1740 8562 5338 724P",
     "carrier": "unknown",
     "confidence": "none",
@@ -3544,6 +3564,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "team-global-express",
       "ubi-smart-parcel",
       "swiss-post-cargo",
       "usps",
@@ -3551,9 +3572,11 @@
       "dsv"
     ],
     "preferred": [
+      "team-global-express",
       "ubi-smart-parcel"
     ],
     "asked": [
+      "team-global-express",
       "ubi-smart-parcel",
       "swiss-post-cargo",
       "dsv"
@@ -30859,6 +30882,17 @@
   },
   {
     "input": "1ONBLN542507899",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "sameday"
+    ],
+    "asked": [
+      "sameday"
+    ]
+  },
+  {
+    "input": "1Q9QHD999999990",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
@@ -94182,20 +94216,35 @@
   {
     "input": "AMZNL000001037508",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "dragonfly-nl"
+    ],
+    "asked": [
+      "dragonfly-nl"
+    ]
   },
   {
     "input": "AMZNL000008403664",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "dragonfly-nl"
+    ],
+    "asked": [
+      "dragonfly-nl"
+    ]
   },
   {
     "input": "AMZNL000009134020",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "dragonfly-nl"
+    ],
+    "asked": [
+      "dragonfly-nl"
+    ]
   },
   {
     "input": "AMZPSR020816106",
@@ -102474,6 +102523,21 @@
     "confidence": "high",
     "candidates": [
       "dealersend"
+    ]
+  },
+  {
+    "input": "DSV9999990",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dsv",
+      "australia-post"
+    ],
+    "preferred": [
+      "dsv"
+    ],
+    "asked": [
+      "dsv"
     ]
   },
   {

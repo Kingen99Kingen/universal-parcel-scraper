@@ -23,7 +23,8 @@ thirteen digits, issued in one dense run; `ubi-smart-parcel-1` offers that shape
 confidence, so recognition asks UBI about it. The tracker also answers SSCCs on Australian
 parcels under Team Global Express's GS1 company prefix (`00`, extension `5`, `9352978`, as
 [Verified by GS1](https://www.gs1.org/services/verified-by-gs1) lists it); `ubi-smart-parcel-2`
-offers UBI first for them when the check digit holds. Parcels to Canada carry a sixteen-digit Canada
+offers UBI for them when the check digit holds, right after Team Global Express, whose own item
+barcodes they are. Parcels to Canada carry a sixteen-digit Canada
 Post number from the start, a length several carriers share. The tracker also finds a parcel by
 its partner's number, such as an Australia Post barcode: those numbers stay with the partner, and
 recognition never claims a parcel found that way.

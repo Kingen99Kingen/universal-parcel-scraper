@@ -19,13 +19,15 @@ delivers carry `AMZNL` numbers.
   (590) and a parcel brought back to the depot for another day (610) are failed attempts.
 - Scan times are epoch milliseconds, so events keep their instants.
 - The hour window the page shows once a driver has the parcel is the delivery estimate.
+- `dragonfly-nl-amznl` offers Dragonfly for `AMZNL` and twelve digits with low confidence, as
+  Amazon also hands parcels to other networks, so recognition asks the service, the same request
+  as tracking.
 
 ## Limitations
 
 - The page names no sender and the service no recipient. Scan places in current replies are
   empty, so events have no location. The delivery place a delivered scan describes is dropped.
 - The service keeps a parcel for a few months; an older number answers not found.
-- Detection has no rule for `AMZNL` numbers, so they need the carrier chosen or a portal link.
 
 ## Testing
 

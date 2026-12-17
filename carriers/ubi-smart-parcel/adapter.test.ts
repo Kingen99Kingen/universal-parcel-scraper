@@ -295,8 +295,9 @@ describe('UBI Smart Parcel tracking adapter', () => {
     for (const number of ['AU000000000001', 'AU00000000000170', 'AX0000000000017']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('ubi-smart-parcel');
     }
-    // An SSCC under Team Global Express's GS1 company prefix, which UBI's tracker answers, whose check digit holds; one with another check digit or prefix is not offered to UBI.
-    expect(detectCarrierMatch('00593529780000000107')).toMatchObject({ confidence: 'low', preferred: ['ubi-smart-parcel'] });
+    // An SSCC under Team Global Express's GS1 company prefix, which UBI's tracker answers, whose check digit holds, offered after
+    // Team Global Express; one with another check digit or prefix is not offered to UBI.
+    expect(detectCarrierMatch('00593529780000000107')).toMatchObject({ confidence: 'low', preferred: ['team-global-express', 'ubi-smart-parcel'] });
     expect(recognitionAskedCarriers('00593529780000000107')).toContain('ubi-smart-parcel');
     for (const number of ['00593529780000000100', '00593529790000000107', '00393529780000000107']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('ubi-smart-parcel');

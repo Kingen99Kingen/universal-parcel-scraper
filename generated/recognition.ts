@@ -170,6 +170,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "dpdex": 79,
   "dpex": 772,
   "dragon-star-curier": 828,
+  "dragonfly-nl": 617,
   "drop2shop": 871,
   "dropp": 807,
   "dsv": 436,

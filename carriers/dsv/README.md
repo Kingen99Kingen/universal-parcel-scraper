@@ -68,7 +68,8 @@ references, goods and the packages' own rows are not read.
 ## Recognition
 
 Recognition asks the former DB Schenker tracker about an STT straight away, puzzle included, as
-myDSV's search does not know them; any other number takes the ordinary lookup. It waits three
+myDSV's search does not know them; any other number, `DSV` and seven digits included, takes the
+ordinary lookup. It waits three
 seconds at most. A later answer leaves DSV offered by its detection rule alone; a number neither
 tracker knows is unknown.
 
@@ -107,7 +108,9 @@ digits whose first two letters are a European country code, the layout DB Schenk
 links name an STT. It also offers DSV among other carriers, with low confidence, for a package's
 SSCC behind its `00` with a valid check digit: the SSCC carries the GS1 company prefix of whoever
 issued it, usually the shipper, so it names no carrier, and the user picks DSV. The shorter STTs
-share their layout with other carriers and are not offered. A link names DSV whatever the number: myDSV's search with `query`, and the former DB
+share their layout with other carriers and are not offered, except `DSV` and seven digits: myDSV's
+search knows shipments by numbers of that layout, which name DSV, so it is offered for them with
+low confidence. A link names DSV whatever the number: myDSV's search with `query`, and the former DB
 Schenker tracker with `refNumber`, as DSV's header form and Self-services open it on
 `www.dsv.com/mydsv/tracking-public` and `mydsv.dsv.com/app/tracking-public`.
 

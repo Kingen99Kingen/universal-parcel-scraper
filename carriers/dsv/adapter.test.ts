@@ -401,10 +401,22 @@ describe('DSV former DB Schenker tracker', () => {
     } finally {
       vi.useRealTimers();
     }
-    // Any other number takes the ordinary lookup.
+    // Any other number takes the ordinary lookup, myDSV's own `DSV` and seven digits included, though their layout is an STT's.
     const booking = routes('search-road', null, 'statuses-road');
     await expect(carrier(booking).recognize!(BOOKING)).resolves.toMatchObject({ known: true });
     expect(booking.mock.calls.every(([url]) => String(url).startsWith('https://mydsv.com/app/search/'))).toBe(true);
+    const own = 'DSV9999990';
+    const mydsv = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.startsWith(DSV_SEARCH_ENDPOINT)) return reply(text('search-road').replaceAll(BOOKING, own));
+      return url.startsWith(DSV_STATUSES_ENDPOINT) ? reply(text('statuses-road')) : reply('{}', 404);
+    });
+    expect(dsvSchenkerRoute(own)).toBe('stt');
+    await expect(carrier(mydsv).recognize!(own)).resolves.toMatchObject({ known: true });
+    expect(mydsv.mock.calls.every(([url]) => String(url).startsWith('https://mydsv.com/app/search/'))).toBe(true);
+    expect(detectCarrierMatch(own)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(recognitionAskedCarriers(own)).toContain('dsv');
+    for (const number of ['DSV999999', 'DSV99999901', 'DSX9999990']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dsv');
   });
 
   it('reads an STT the former tracker does not know as unknown, and gives up on one it answers late', async () => {

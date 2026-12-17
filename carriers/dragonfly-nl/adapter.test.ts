@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { DragonflyNlTracker } from './adapter.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter, DragonflyNlTracker } from './adapter.js';
 import { normalizeDragonflyNlNumber, parseDragonflyNl } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
 import numbers from './numbers.json' with { type: 'json' };
@@ -80,6 +83,18 @@ describe('Dragonfly Netherlands retrieval', () => {
     expect(init?.signal).toBeInstanceOf(AbortSignal);
     expect(new Headers(init?.headers).has('Cookie')).toBe(false);
     expect(normalizeDragonflyNlNumber(' amznl-000009134020 ')).toBe(DELIVERED);
+  });
+
+  it('offers Dragonfly for AMZNL and twelve digits, and recognizes a number by the same request', async () => {
+    for (const number of [DELIVERED, LOST, ARCHIVED]) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dragonfly-nl'] });
+      expect(recognitionAskedCarriers(number), number).toContain('dragonfly-nl');
+    }
+    for (const number of ['AMZNL00000913402', 'AMZNL0000091340201', 'AMZDE000009134020']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dragonfly-nl');
+    const carrier = (body: unknown) => adapter({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(body))),
+      recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(carrier(fixture('delivered')).recognize!(DELIVERED)).resolves.toMatchObject({ known: true, finished: true });
+    await expect(carrier(fixture('not-found')).recognize!(DELIVERED)).resolves.toEqual({ known: false });
   });
 
   it('rejects invalid input and already aborted lookups before I/O', async () => {

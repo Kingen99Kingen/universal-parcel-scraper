@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -14,6 +15,7 @@ const DELIVERED = '9900000000017';
 const IN_TRANSIT = 'SMPL000001';
 const UNKNOWN = '9900000000000';
 const REFERENCE = 'ORDER0000123';
+const ITEM = '00093500000000017013';
 const DELIVERED_ID = '0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c';
 const IN_TRANSIT_ID = '1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d';
 
@@ -142,6 +144,20 @@ describe('Team Global Express HTTP adapter', () => {
       .resolves.toMatchObject({ canonical_tracking_number: IN_TRANSIT, current_stage: 'in_transit' });
   });
 
+  it('finds a shipment by an item’s SSCC once its page names the item, and reports the shipment’s own number', async () => {
+    const term = (number: string) => fixture('search-delivered').replace(`<span class="srch-term"> ${DELIVERED}</span>`, `<span class="srch-term"> ${number}</span>`);
+    expect(parseTeamGlobalExpressSearch(term(ITEM), ITEM)).toEqual({ id: DELIVERED_ID, shipment: DELIVERED, item: true });
+    await expect(carrier(site(term(ITEM), fixture('details-delivered'))).track({ number: ITEM }))
+      .resolves.toMatchObject({ canonical_tracking_number: DELIVERED, current_stage: 'delivered' });
+    await expect(carrier(site(term(ITEM), fixture('details-delivered'))).recognize!(ITEM)).resolves.toMatchObject({ known: true, finished: true });
+    // The search also matches card numbers and references a row does not show: the page must list the number as an item.
+    const other = '00093500000000017037';
+    await expect(carrier(site(term(other), fixture('details-delivered'))).track({ number: other }))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'Team Global Express matched a shipment that does not name the number' });
+    const twoRows = term(ITEM).replace(/(<tr class="grid-row data-row[\s\S]*?<\/tr>)/, '$1$1').replace('<b>1 shipment</b>', '<b>2 shipments</b>');
+    expect(() => parseTeamGlobalExpressSearch(twoRows, ITEM)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
   it('reads the search’s empty answer as not found and a page without the shipment as inconclusive', async () => {
     expect(() => parseTeamGlobalExpressSearch(fixture('search-not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     await expect(carrier(site(fixture('search-not-found'), '')).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
@@ -155,11 +171,15 @@ describe('Team Global Express HTTP adapter', () => {
     expect(parseTeamGlobalExpressSearch(search, DELIVERED)).toEqual({ id: DELIVERED_ID, shipment: DELIVERED });
     for (const [html, number] of [
       [search, '9900000000024'],
-      [search.replace(`<span class="shipNo">${DELIVERED}`, '<span class="shipNo">9900000000024'), DELIVERED],
       [search.replace(/(<tr class="grid-row data-row[\s\S]*?<\/tr>)/, '$1$1'), DELIVERED],
     ] as const) {
       expect(() => parseTeamGlobalExpressSearch(html, number), number).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }
+    // The only row, naming another shipment, stands only if that shipment's page lists the number as an item.
+    const renamed = search.replace(`<span class="shipNo">${DELIVERED}`, '<span class="shipNo">9900000000024');
+    expect(parseTeamGlobalExpressSearch(renamed, DELIVERED)).toEqual({ id: DELIVERED_ID, shipment: '9900000000024', item: true });
+    expect(() => parseTeamGlobalExpressDetails(page('details-delivered', (summary) => { summary.consignmentNumber = '9900000000024'; }), DELIVERED,
+      { id: DELIVERED_ID, shipment: '9900000000024', item: true })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => delivered(page('details-delivered', (summary) => { summary.consignmentNumber = '9900000000024'; })))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Team Global Express answered for another shipment' }));
     expect(() => delivered(page('details-delivered', (summary) => { summary.consignmentId = IN_TRANSIT_ID; })))
@@ -258,6 +278,16 @@ describe('Team Global Express HTTP adapter', () => {
       .resolves.toMatchObject({ carrier: 'team-global-express', source: 'team-global-express', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.every(([url]) => String(url).startsWith('https://www.myteamge.com/'))).toBe(true);
     for (const number of [DELIVERED, IN_TRANSIT, '990000000017', '990000017']) expect(detectCarrierMatch(number).carrier).not.toBe('team-global-express');
+  });
+
+  it('offers Team Global Express first for an SSCC under its GS1 company prefix whose check digit holds, ahead of UBI', () => {
+    expect(detectCarrierMatch('00193529789999999906')).toMatchObject({ carrier: 'unknown', candidates: ['team-global-express', 'swiss-post-cargo', 'usps', 'nz-post', 'dsv'] });
+    expect(detectCarrierMatch('00593529789999999904').candidates.slice(0, 2)).toEqual(['team-global-express', 'ubi-smart-parcel']);
+    expect(recognitionAskedCarriers('00593529789999999904')).toEqual(expect.arrayContaining(['team-global-express', 'ubi-smart-parcel']));
+    // A wrong check digit, another company prefix and a number without the 00 identifier are not its own.
+    for (const number of ['00193529789999999907', '00193529799999999905', '193529789999999906']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('team-global-express');
+    }
   });
 });
 

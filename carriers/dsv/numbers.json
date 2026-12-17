@@ -261,6 +261,22 @@
         ]
       },
       "note": "An archived link to DB Schenker's public tracking page asks for it as an STT. Its first two letters are a country code."
+    },
+    {
+      "number": "DSV9999990",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-17",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dsv",
+          "australia-post"
+        ]
+      },
+      "note": "Made-up number in the layout of a shipment the app followed that myDSV's search found: DSV and seven digits. No public page shows a whole number in this shape. Its digits sit far beyond the range in use."
     }
   ]
 }

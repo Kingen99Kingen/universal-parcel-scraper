@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 
 describe('Sameday detection', () => {
-  it('offers Sameday for an AWB whose client code holds a digit before LN or LL', () => {
-    for (const number of ['1ZZ9LN999999980', '1XZ9LN000000000001', '1ZZ9LL000000001', '1XZ9LL999999999980']) {
+  it('offers Sameday for an AWB whose client code holds a digit before LN, LL or HD', () => {
+    for (const number of ['1ZZ9LN999999980', '1XZ9LN000000000001', '1ZZ9LL000000001', '1XZ9LL999999999980', '1Q9QHD999999990', '1Q9QHD999999999001']) {
       expect(detectCarrierMatch(number), number).toMatchObject({
         carrier: 'unknown', confidence: 'low', candidates: ['sameday'],
       });
     }
   });
 
-  it('needs a letter to open the client code, LN or LL after it and nine to twelve digits before any parcel suffix', () => {
-    for (const number of ['10Z9LN000000001', '1ZZ9LX000000001', '1ZZ9NL000000001', '1ZZ9LN00000001', '1ZZ9LL0000000000101']) {
+  it('needs a letter to open the client code, LN, LL or HD after it and nine to twelve digits before any parcel suffix', () => {
+    for (const number of ['10Z9LN000000001', '1ZZ9LX000000001', '1ZZ9NL000000001', '1ZZ9LN00000001', '1ZZ9LL0000000000101', '1Q9QDH999999990', '1Q9QHD99999999', '10Q9HD999999990']) {
       expect(detectCarrierMatch(number).candidates).not.toContain('sameday');
     }
   });

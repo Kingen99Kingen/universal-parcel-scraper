@@ -231,6 +231,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "team-global-express",
           "ubi-smart-parcel",
           "swiss-post-cargo",
           "usps",

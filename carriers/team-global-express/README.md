@@ -31,6 +31,9 @@ Zealand through NZ National Networks' Fast Tracker.
   number, else among its references. The shipment page must name the same shipment and id.
   Several matching rows are inconclusive. A match through a reference reports the shipment's own
   number as the canonical one.
+- The search also finds a shipment by an item's barcode, which its row does not show. The only
+  row of such a search is used once the shipment page's scans name the number as one of their
+  items (`itemId`); the shipment's own number is then the canonical one.
 - Fast Tracker matches whole numbers only. Its notice must name the consignment asked, and each
   item row and page the consignment and the item.
 - Recognition makes the same requests.
@@ -65,8 +68,8 @@ Zealand through NZ National Networks' Fast Tracker.
 - MyTeamGE gives no offset timestamps and no delivery time as an instant.
 - Fast Tracker opens a page per item, so a consignment of more than ten items is read by its
   first ten and its history is marked as cut.
-- The search also matches references and card numbers that a row does not show. Such a match is
-  inconclusive.
+- The search also matches references and card numbers that a row does not show. Unless the
+  shipment page lists the number as an item, such a match is inconclusive.
 
 ## Numbers
 
@@ -80,8 +83,12 @@ shared widely. The twelve-digit numbers seen, Keke International's hand-over amo
 the remainder of the first eleven divided by seven, a check digit Sagawa's, Japan Post's and many
 other carriers' numbers carry too. A low-confidence rule offers Team Global Express for the New
 Zealand layout, beside [Post Haste](../post-haste/README.md), whose parcels app readers tracked
-share it, and leaves out a container number's `U`, `J` or `Z` as the fourth letter. No rule claims
-the others, so a lookup needs the carrier named. The samples and their
+share it, and leaves out a container number's `U`, `J` or `Z` as the fourth letter. Item barcodes
+are SSCCs under Team Global Express's GS1 company prefix `9352978`, as
+[Verified by GS1](https://www.gs1.org/services/verified-by-gs1) lists it: `team-global-express-sscc`
+offers Team Global Express first for them when the check digit holds, ahead of
+[UBI Smart Parcel](../ubi-smart-parcel/README.md), whose tracker answers some of them too. No rule
+claims the others, so a lookup needs the carrier named. The samples and their
 sources are in [`numbers.json`](numbers.json).
 
 ## Links

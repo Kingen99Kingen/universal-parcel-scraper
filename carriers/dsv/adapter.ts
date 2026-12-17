@@ -22,6 +22,8 @@ const DEFAULT_BUDGET_MS = 15_000;
 // details take under a second at most times, and a slower answer leaves DSV
 // offered by its detection rule alone.
 const RECOGNITION_MS = 3_000;
+// myDSV's own shipment numbers: an STT's layout, but its search knows them.
+const MYDSV_NUMBER = /^DSV\d{7}$/;
 // The former DB Schenker tracker's longest wait. It answers within a second,
 // but at times holds an STT's details for half a minute, and a package's
 // search for a quarter of a minute before them; a later reply is given up,
@@ -169,7 +171,7 @@ export class DsvTracker {
   /**
    * Whether DSV knows a number, within three seconds. An STT goes straight to
    * the former DB Schenker tracker, as myDSV's search does not know them; any
-   * other number takes the ordinary lookup. A number neither tracker knows is
+   * other number, myDSV's own `DSV` and seven digits included, takes the ordinary lookup. A number neither tracker knows is
    * unknown here, though tracking leaves it inconclusive.
    */
   recognize(raw: string, context: TrackingContext = {}): Promise<Recognition> {
@@ -177,7 +179,7 @@ export class DsvTracker {
     const budgetMs = Math.min(context.budgetMs ?? longest, longest);
     return recognizeFromLookup(() => {
       const number = normalizeDsvNumber(raw);
-      if (dsvSchenkerRoute(number) !== 'stt') return this.fetch(number, { ...context, budgetMs });
+      if (dsvSchenkerRoute(number) !== 'stt' || MYDSV_NUMBER.test(number)) return this.fetch(number, { ...context, budgetMs });
       return runSteps({ carrier: 'dsv', budgetMs, signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
         { id: 'schenker', run: ({ signal, remainingMs }) => this.schenkerShipment(number, 'stt', signal, remainingMs) },
       ]);

@@ -20,7 +20,10 @@
     "adapter": "dragonfly-nl",
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 617
+    }
   },
   "capabilities": [
     "history",
@@ -63,5 +66,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "dragonfly-nl-amznl",
+      "pattern": "^AMZNL\\d{12}$",
+      "confidence": "low"
+    }
+  ]
 }

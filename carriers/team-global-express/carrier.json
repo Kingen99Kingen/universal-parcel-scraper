@@ -130,6 +130,13 @@
       "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
       "confidence": "low",
       "servedCountriesOnly": true
+    },
+    {
+      "id": "team-global-express-sscc",
+      "pattern": "^00\\d9352978\\d{10}$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "sscc"
     }
   ]
 }

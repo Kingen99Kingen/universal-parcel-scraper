@@ -6242,15 +6242,27 @@
     "reason": "An SSCC behind the 00 identifier names its shipper, not its carrier. Swiss Post Cargo and DSV track them, and the broad NZ Post and USPS 20-digit candidates accept them too; anonymous recognition must establish the carrier."
   },
   {
+    "shape": "9{20} behind the 00 identifier, under Team Global Express's GS1 company prefix with an extension other than 5",
+    "carriers": [
+      "nz-post",
+      "swiss-post-cargo",
+      "dsv",
+      "usps",
+      "team-global-express"
+    ],
+    "reason": "An SSCC behind the 00 identifier names its issuer, not the tracker that answers it. MyTeamGE finds the item barcodes Team Global Express issues under its own company prefix on their shipments, so it is preferred for them; Swiss Post Cargo and DSV track SSCCs, and the broad NZ Post and USPS 20-digit candidates accept them too, so anonymous recognition must establish the carrier."
+  },
+  {
     "shape": "9{20} behind the 00 identifier, under Team Global Express's GS1 company prefix with extension 5",
     "carriers": [
       "nz-post",
       "swiss-post-cargo",
       "dsv",
       "usps",
-      "ubi-smart-parcel"
+      "ubi-smart-parcel",
+      "team-global-express"
     ],
-    "reason": "An SSCC behind the 00 identifier names its issuer, not the tracker that answers it. UBI Smart Parcel's tracker answers SSCCs of Australian parcels under Team Global Express's company prefix, so UBI is preferred for them; Swiss Post Cargo and DSV track SSCCs, and the broad NZ Post and USPS 20-digit candidates accept them too, so anonymous recognition must establish the carrier."
+    "reason": "An SSCC behind the 00 identifier names its issuer, not the tracker that answers it. UBI Smart Parcel's tracker answers SSCCs of Australian parcels under Team Global Express's company prefix, and MyTeamGE finds Team Global Express's own item barcodes on their shipments, so both are preferred for them, Team Global Express first; Swiss Post Cargo and DSV track SSCCs, and the broad NZ Post and USPS 20-digit candidates accept them too, so anonymous recognition must establish the carrier."
   },
   {
     "shape": "H and fifteen digits that pass the Evri check",
@@ -8782,6 +8794,14 @@
       "bookurier"
     ],
     "reason": "Bookurier's tracker sends BOK numbers to its own network; Australia Post's ten-character consignment rule only suggests the shape, so the high-confidence Bookurier rule decides."
+  },
+  {
+    "shape": "DSV followed by seven digits",
+    "carriers": [
+      "australia-post",
+      "dsv"
+    ],
+    "reason": "myDSV's search knows shipments by DSV and seven digits, which name DSV, so its low-confidence rule is preferred; Australia Post's ten-character consignment rule takes the shape too, so the number stays a suggestion, DSV first."
   },
   {
     "shape": "KAR followed by seven digits",

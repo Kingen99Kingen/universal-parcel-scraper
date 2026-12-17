@@ -64,10 +64,15 @@ function unexpected(html: string, message: string): never {
   throw new SchemaError(PROVIDER, message);
 }
 
-/** The shipment a search found for the number: the id its page opens with, and its own number. */
+/**
+ * The shipment a search found for the number: the id its page opens with, and its own number.
+ * `item` marks the only shipment of a search whose row does not name the number, which its page
+ * must list as one of its items.
+ */
 export interface TeamGlobalExpressMatch {
   id: string;
   shipment: string;
+  item?: true;
 }
 
 const own = (value: string) => normalizeTrackingNumber(clean(value, 80)).toUpperCase();
@@ -76,8 +81,9 @@ const own = (value: string) => normalizeTrackingNumber(clean(value, 80)).toUpper
  * The quick search's answer for one number. It heads the rows with the term
  * it searched and how many shipments matched, and says so when none did. A
  * row counts when its shipment number is the number asked, else when its
- * references name it; the search also matches other references and card
- * numbers that a row does not show.
+ * references name it; the search also matches item barcodes, other references
+ * and card numbers that a row does not show. The only row of such a search is
+ * kept as a match its shipment page must confirm by its items.
  */
 export function parseTeamGlobalExpressSearch(html: string, raw: string): TeamGlobalExpressMatch {
   const number = normalizeTeamGlobalExpressNumber(raw);
@@ -105,10 +111,10 @@ export function parseTeamGlobalExpressSearch(html: string, raw: string): TeamGlo
   const named = rows.filter((row) => row.shipment === number);
   const referenced = named.length ? named : rows.filter((row) => row.references.includes(number));
   if (referenced.length > 1) throw new IndeterminateError(PROVIDER, 'Team Global Express matched several shipments');
-  const match = referenced[0];
+  const match = referenced[0] ?? (rows.length === 1 && count[1] === '1' ? rows[0] : undefined);
   if (!match) throw new IndeterminateError(PROVIDER, 'Team Global Express matched a shipment that does not name the number');
   if (!SHIPMENT_ID.test(match.id)) throw new SchemaError(PROVIDER, 'Team Global Express returned an invalid shipment id');
-  return { id: match.id, shipment: match.shipment };
+  return { id: match.id, shipment: match.shipment, ...(referenced.length ? {} : { item: true as const }) };
 }
 
 /** A value the shipment page's script assigns, which the server writes as JSON on one line. */
@@ -212,6 +218,11 @@ export function parseTeamGlobalExpressDetails(html: string, raw: string, match: 
   const list = Array.isArray(rows) ? rows : isRecord(rows) && !Object.keys(rows).length ? [] : null;
   if (!list) throw new SchemaError(PROVIDER, 'Team Global Express returned a shipment with invalid scans');
   if (list.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Team Global Express returned an oversized history');
+  // A search by an item's barcode: the shipment's scans must name it as one of their items.
+  if (match.item && !list.some((row) => isRecord(row) && Array.isArray(row.itemEvents)
+    && row.itemEvents.some((event) => isRecord(event) && own(text(event, 'itemId', 80)) === number))) {
+    throw new IndeterminateError(PROVIDER, 'Team Global Express matched a shipment that does not name the number');
+  }
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
