@@ -9,6 +9,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { TrawlClient } from '../../core/transport/trawl.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -853,6 +854,60 @@ describe('Chronopost direct tracking', () => {
       expect(found).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
       expect(found.events).toHaveLength(7);
       expect(fetcher).toHaveBeenCalledTimes(2);
+    });
+
+    describe('when Cloudflare challenges the fragment', () => {
+      const challenge = () => new Response('<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title></head></html>',
+        { status: 403, headers: { 'cf-mitigated': 'challenge' } });
+      // The page as the browser renders it: the page's own fields name the parcel, and its script inserts the fragment.
+      const rendered = (banner: string, url = page('suivi-page')) => new Response(JSON.stringify({ url, tier: 2, statusCode: 200,
+        html: `<html><body><input type="hidden" id="numeroLT" value="${number}"/>${(JSON.parse(fragment(banner)) as { top: string }).top}</body></html>` }));
+      const challenged = (reply: () => Response, first = challenge) => {
+        const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(fixture)).mockImplementationOnce(async () => first())
+          .mockImplementationOnce(async () => reply());
+        const trawl = new TrawlClient('http://trawl.internal:8191', fetcher);
+        return { fetcher, result: new ChronopostTracker({ fetcher, trawl, userAgent: 'Synthetic host/1.0' }).fetch(number) };
+      };
+
+      it('reads the estimate from the page the browser service renders', async () => {
+        const { fetcher, result } = challenged(() => rendered(estimated.replace('<br/>', '<br>')));
+        await expect(result).resolves.toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-06 08:00–13:00' });
+        const [url, init] = fetcher.mock.calls[2]!;
+        expect(String(url)).toBe('http://trawl.internal:8191/scrape');
+        expect(JSON.parse(String(init!.body))).toMatchObject({ url: page('suivi-page'), skipHttp: true, maxTier: 3 });
+      });
+
+      it.each<[string, () => Response]>([
+        ['another page', () => rendered(estimated, 'https://www.chronopost.fr/fr')],
+        ['a page without an estimate', () => rendered("Colis en cours d'acheminement")],
+        ['an unsolved page', () => new Response(JSON.stringify({ url: page('suivi-page'), tier: 1, statusCode: 200, html: '<html></html>' }))],
+        ['a failed browser', () => new Response('{"error":"Max tier reached without success"}', { status: 500 })],
+      ])('keeps the history without an estimate for %s', async (_, reply) => {
+        const { fetcher, result } = challenged(reply);
+        await expect(result).resolves.toMatchObject({ current_stage: 'in_transit', expected_delivery: null, events: expect.any(Array) });
+        expect(fetcher).toHaveBeenCalledTimes(3);
+      });
+
+      it("records the browser's read as the lookup's trawl step, without it for recognition", async () => {
+        const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(fixture)).mockResolvedValueOnce(challenge())
+          .mockResolvedValueOnce(new Response('{"error":"Max tier reached without success"}', { status: 500 }));
+        const steps: Array<[string, number, string]> = [];
+        const recorder = { step: ({ step, attempt, outcome }: { step: string; attempt: number; outcome: string }) => {
+          steps.push([step, attempt, outcome]);
+        }, lookup() {} };
+        const made = adapter({ fetcher, trawl: new TrawlClient('http://trawl.internal:8191'), browserExecutablePath: null, env: {}, recorder });
+        await expect(made.track({ number })).resolves.toMatchObject({ expected_delivery: null });
+        expect(steps).toEqual([['direct', 1, 'ok'], ['trawl', 2, 'indeterminate']]);
+        fetcher.mockResolvedValueOnce(new Response(fixture));
+        await made.recognize!(number);
+        expect(fetcher).toHaveBeenCalledTimes(4);
+      });
+
+      it('asks the browser service only after a refusal', async () => {
+        const { fetcher, result } = challenged(() => rendered(estimated), () => new Response('Unavailable', { status: 503 }));
+        await expect(result).resolves.toMatchObject({ expected_delivery: null });
+        expect(fetcher.mock.calls.map(([url]) => String(url))).not.toContain('http://trawl.internal:8191/scrape');
+      });
     });
 
     it('is not asked once the parcel has arrived, beside a chosen day or window, nor to recognize a parcel', async () => {

@@ -5,6 +5,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import type { TrawlClient } from '../../core/transport/trawl.js';
 import { fetchChronopostEstimate } from './estimate.js';
 import { CHRONOPOST_MAX_BYTES, CHRONOPOST_NAMESPACE, normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
 
@@ -16,7 +17,8 @@ const ON_ITS_WAY: ReadonlySet<string> = new Set(['registered', 'accepted', 'in_t
 const RESERVE_MS = 500;
 
 export class ChronopostTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string;
+    trawl?: TrawlClient | null } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}, estimate = true): Promise<CarrierResult> {
     const number = normalizeChronopostNumber(raw);
@@ -38,16 +40,18 @@ export class ChronopostTracker {
     };
     // A request that fails to reach Chronopost, or hangs, gets one more try:
     // the first gets half of the budget, so the retry fits in the rest.
+    let attempts = 0;
     const result = await runSteps({ carrier: 'chronopost', budgetMs, signal: context.signal,
       recorder: this.options.recorder }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
+      { id: 'direct', run: ({ signal, remainingMs, attempt }) => { attempts = attempt; return read(signal, firstAttemptMs(remainingMs)); } },
+      networkRetryStep(({ signal, remainingMs, attempt }) => { attempts = attempt; return read(signal, remainingMs); }),
     ]);
     // The tracking service gives no delivery estimate but a chosen day or window; the public page
     // gives one while the parcel is on its way. A day before the newest scan's has passed.
     if (!estimate || result.expected_delivery || !ON_ITS_WAY.has(result.current_stage ?? '')) return result;
     try {
       const found = await fetchChronopostEstimate(number, { signal: context.signal, fetcher: this.options.fetcher,
+        trawl: this.options.trawl, recorder: this.options.recorder, attempt: attempts + 1,
         userAgent: userAgentOf(this.options.userAgent), remainingMs: deadline - performance.now() - RESERVE_MS });
       const latest = (result.last_update ?? result.events?.[0]?.local_time ?? '').slice(0, 10);
       if (found?.expected_delivery && found.expected_delivery.slice(0, 10) >= latest) Object.assign(result, found);
@@ -58,11 +62,14 @@ export class ChronopostTracker {
 }
 
 export const adapter: AdapterFactory = environment => {
-  const tracker = new ChronopostTracker(environment);
+  const options = { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent };
+  const tracker = new ChronopostTracker({ ...options, trawl: environment.trawl });
+  // HTTP recognition asks no estimate, and has no browser to ask it with.
+  const browserless = new ChronopostTracker(options);
   return {
-    id: 'chronopost', recordsSteps: true, steps: ['direct', 'retry'],
+    id: 'chronopost', recordsSteps: true, steps: ['direct', 'retry', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context, false),
+    recognize: (number, context) => recognizeFromLookup(() => browserless.fetch(number, context, false),
       () => accepted(() => normalizeChronopostNumber(number))),
   };
 };

@@ -24,9 +24,14 @@ parcel is on its way and no scan names a day, the tracker asks the page's
 names the page as its referrer; Cloudflare refuses it otherwise. Its banner's
 "Date de livraison estimée", a day and its slot, becomes the expected delivery
 when it names the requested parcel, unless it falls before the newest scan's day.
-The estimate is optional: within at most four seconds of what is left of the
-budget, a refusal or any other reply leaves the history without one.
-Recognition does not ask for it.
+Cloudflare challenges the fragment from server and proxy addresses, whatever
+the request says. After that 403 the
+browser service, when configured, opens the page, which asks the fragment
+itself, and the rendered banner gives the estimate. Clearance cookies the
+browser earns do not carry over to plain HTTP. The estimate is optional: within
+at most four seconds of what is left of the budget for the fragment, then
+fifteen for the browser, a refusal or any other reply leaves the history
+without one. Recognition does not ask for it.
 
 ## Routing and interpretation
 

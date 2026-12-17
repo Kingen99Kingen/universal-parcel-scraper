@@ -19,11 +19,14 @@
     "mode": "automatic",
     "adapter": "chronopost",
     "steps": [
-      "direct"
+      "direct",
+      "retry",
+      "trawl"
     ],
     "recognition": {
       "rank": 890
     },
+    "browser": true,
     "localClocks": true
   },
   "capabilities": [
