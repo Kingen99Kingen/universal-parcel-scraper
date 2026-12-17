@@ -22,7 +22,9 @@ them on the member that answers, until it fails too.
 
 ## Notes
 
-Only scan-table rows become events, in the portal's newest-first order. Domestic scans use
+Only scan-table rows become events, in the portal's newest-first order. The summary's status gives
+the parcel's state, unless it repeats an older row, as a network delay does once the hub's arrival
+scan follows: the newest row then does, when its wording is known. Domestic scans use
 India time; unresolved date labels stay separate from timestamps. Unknown wording keeps
 its text without inheriting the shipment's current status. An unresolved date retains
 its valid clock without creating an instant. Recipient and reference-number

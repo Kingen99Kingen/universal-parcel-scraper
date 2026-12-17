@@ -60,10 +60,14 @@ export function parseBlueDart(html: string, number: string): CarrierResult {
   if (!events.length) throw new IndeterminateError('Blue Dart', 'Blue Dart returned no scan history');
   // The portal lists newest first; unresolved dates cannot reorder that evidence.
   const latest = events[0]!;
+  // The summary can keep an older row's words after newer scans, as a network delay before the
+  // hub's arrival scan; the newest row then speaks for the parcel when its wording is known.
   const summary = fields.get('Status') ?? '';
-  const mapped = classifyBlueDartStatus(summary);
+  const summaryRow = events.findIndex(event => event.description?.toLowerCase() === summary.toLowerCase());
+  const current = summaryRow > 0 && latest.stage && latest.description ? latest.description : summary;
+  const mapped = classifyBlueDartStatus(current);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
-    last_status_text: summary || latest.description, last_update: latest.time ?? null, timezone: 'Asia/Kolkata',
+    last_status_text: current || latest.description, last_update: latest.time ?? null, timezone: 'Asia/Kolkata',
     ...(mapped?.status === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     expected_delivery: null, events: events.slice(0, 100) };
 }

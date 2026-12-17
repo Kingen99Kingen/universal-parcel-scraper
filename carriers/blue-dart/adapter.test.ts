@@ -44,6 +44,21 @@ describe('Blue Dart direct tracking', () => {
     expect(result.events?.map(e => e.stage)).toEqual(['failed_attempt', 'failed_attempt', 'in_transit']);
     expect(result).not.toHaveProperty('delivered_at');
   });
+  it('takes the newest scan over a summary that repeats an older row, as a network delay before the hub\'s arrival', () => {
+    const delayed = (summary: string, newest: string) => html
+      .replace('<th>Status</th><td>Shipment Delivered</td>', `<th>Status</th><td>${summary}</td>`)
+      .replace('<td>Example Facility</td><td>Shipment Delivered</td><td>03 Jan 2026</td><td>14:00</td>',
+        `<td>Example Hub</td><td>${newest}</td><td>03 Jan 2026</td><td>14:00</td>`)
+      .replace('<td>Example Facility</td><td>Shipment Out For Delivery</td>', '<td>Example Hub</td><td>Network Delay, Will Impact Delivery</td>');
+    const result = parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Shipment Arrived At Hub'), NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment Arrived At Hub' });
+    expect(result.events?.map(e => e.stage)).toEqual(['in_transit', 'exception', 'in_transit']);
+    // The summary stands when it is the newest row's, or when the newest row's wording is unknown.
+    expect(parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Network Delay, Will Impact Delivery'), NUMBER))
+      .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });
+    expect(parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Some New Wording'), NUMBER))
+      .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });
+  });
   it('rejects wrong and duplicate summaries and treats an empty shell as schema failure', () => {
     for (const value of [html.replace(NUMBER, '00000000002'), html + html, '<html>Unavailable</html>']) {
       expect(() => parseBlueDart(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
