@@ -326,6 +326,11 @@
         "confidence": "low"
       },
       {
+        "pattern": "^GFIT\\d{14}$",
+        "confidence": "low",
+        "checksum": "gofo-europe"
+      },
+      {
         "pattern": "^UUSC\\d{12}$",
         "confidence": "low"
       },
@@ -5878,6 +5883,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "aramex",
+      "recognitionRank": 616,
+      "recognitionPattern": "^\\d{10}$",
       "localClocks": true
     },
     "canaryUrl": "https://www.aramex.com/us/en/track/shipments",

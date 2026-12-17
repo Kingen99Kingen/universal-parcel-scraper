@@ -21,6 +21,10 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 616,
+      "pattern": "^\\d{10}$"
+    },
     "localClocks": true
   },
   "capabilities": [

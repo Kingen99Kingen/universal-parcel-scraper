@@ -8128,6 +8128,14 @@
     "reason": "GFUS waybills are GOFO's: its tracker knows each one from the label. GOFO delivers AliExpress parcels in the United States under them, and Cainiao's tracker follows those from China while GOFO shows only the label. GOFO's rule is high confidence; AliExpress's low rule names Cainiao as an origin beside GOFO, asked when GOFO shows only the label."
   },
   {
+    "shape": "GFIT followed by fourteen digits",
+    "carriers": [
+      "aliexpress",
+      "gofo-it"
+    ],
+    "reason": "GFIT waybills are GOFO Italy's: its tracker knows each one from the label. GOFO Italy delivers AliExpress parcels under them, and Cainiao's tracker follows those from China while GOFO Italy shows only the label. GOFO Italy's rule is high confidence with its check digit; AliExpress's low rule, with the same check, names Cainiao as an origin beside GOFO Italy, asked when GOFO Italy shows only the label."
+  },
+  {
     "shape": "UUSC followed by twelve digits",
     "carriers": [
       "aliexpress",

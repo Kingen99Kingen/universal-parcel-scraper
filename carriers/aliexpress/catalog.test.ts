@@ -205,6 +205,49 @@ describe('partner numbers Cainiao follows', () => {
     });
   });
 
+  describe('GOFO Italy GFIT waybills, which Cainiao follows for AliExpress parcels', () => {
+    const gfit = 'GFIT00000000000019';
+    const delivered = JSON.parse(readFileSync(new URL('../gofo-it/fixtures/delivered.json', import.meta.url), 'utf8')) as {
+      data: Record<string, unknown>[];
+    };
+    // GOFO Italy's answer before its first scan: the label alone.
+    const labelled = (() => {
+      const shipment = delivered.data[0]!;
+      const list = shipment.trackEventList as Record<string, unknown>[];
+      const label = list[list.length - 1]!;
+      return { ...delivered, data: [{ ...shipment, status: 'Label Created', trackEventCount: 1, lastTrackEvent: label, trackEventList: [label] }] };
+    })();
+    const cainiaoMoving = { ...inTransit, module: [{ ...inTransit.module[0], mailNo: gfit, destCountry: 'Italy' }] };
+    const fetcher = (gofo: unknown, cainiao: unknown) => vi.fn<typeof fetch>((input) => Promise.resolve(new Response(
+      JSON.stringify(String(input).startsWith('https://global.cainiao.com/') ? cainiao : gofo),
+      { headers: { 'Content-Type': 'application/json' } })));
+    const asked = (calls: ReturnType<typeof fetcher>) => calls.mock.calls
+      .map(([input]) => String(input).startsWith('https://global.cainiao.com/') ? 'aliexpress' : 'gofo-it');
+
+    it('names GOFO Italy, which issues them, and keeps Cainiao as an origin beside it', () => {
+      expect(detectCarrierMatch(gfit)).toEqual({
+        carrier: 'gofo-it', confidence: 'high', candidates: ['gofo-it'], preferred: [], origins: ['aliexpress'],
+      });
+      expect(recognitionAskedCarriers(gfit)).toEqual([]);
+      // A failing check digit, the thirteen-digit series and another country's GOFO waybills list no origin.
+      for (const number of ['GFIT00000000000018', 'GFIT0000000000001', 'CIIT00000000000019', 'GFES00000000000019']) {
+        expect(detectCarrierMatch(number).origins ?? [], number).not.toContain('aliexpress');
+      }
+    });
+
+    it('files one Cainiao follows under AliExpress while GOFO Italy shows only the label, and asks only GOFO Italy once it has scanned it', async () => {
+      const calls = fetcher(labelled, cainiaoMoving);
+      await expect(createTracker({ fetcher: calls, providers: [] }).track({ number: gfit })).resolves.toMatchObject({
+        carrier: 'aliexpress', source: 'aliexpress', handoff: { carrier: 'gofo-it', number: gfit, confirmed: true },
+      });
+      expect(asked(calls)).toEqual(['gofo-it', 'aliexpress', 'gofo-it']);
+      const scanned = fetcher(delivered, cainiaoMoving);
+      await expect(createTracker({ fetcher: scanned, providers: [] }).track({ number: gfit }))
+        .resolves.toMatchObject({ carrier: 'gofo-it', source: 'gofo-it', result: { status: 'delivered' } });
+      expect(asked(scanned)).toEqual(['gofo-it']);
+    });
+  });
+
   describe('SpeedX SPX numbers, which Cainiao follows for AliExpress parcels', () => {
     const spx = 'SPXAAA999999999980';
     const delivered = readFileSync(new URL('../speedx/fixtures/delivered.rsc', import.meta.url), 'utf8');

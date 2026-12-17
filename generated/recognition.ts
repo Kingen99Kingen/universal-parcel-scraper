@@ -38,6 +38,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "apc-overnight": 220,
   "apple-express": 761,
   "aquiline": 74,
+  "aramex": 616,
   "aramex-au": 445,
   "aramex-nz": 444,
   "aras-kargo": 420,

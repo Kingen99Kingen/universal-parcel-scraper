@@ -23,6 +23,11 @@ a check digit: the second, fourth, … twelfth digits are doubled, nine less abo
 last brings the sum to a multiple of ten. GOFO does not publish it. Detection asks for it.
 No check digit is known for the thirteen-digit numbers and the `CI` ones, which stay unchecked.
 
+Cainiao's tracker follows `GFIT` waybills of AliExpress parcels from China, before GOFO Italy
+scans them. Detection lists [AliExpress](../aliexpress/README.md) in `origins` for a `GFIT`
+waybill whose check digit holds, so while GOFO Italy holds only the label the tracker asks
+Cainiao, files a moving parcel under AliExpress and proposes GOFO Italy.
+
 ## Notes
 
 The latest summary must match the first scan. The client renders the list in

@@ -168,6 +168,12 @@
       "confidence": "low"
     },
     {
+      "id": "aliexpress-gfit",
+      "pattern": "^GFIT\\d{14}$",
+      "confidence": "low",
+      "checksum": "gofo-europe"
+    },
+    {
       "id": "aliexpress-uusc",
       "pattern": "^UUSC\\d{12}$",
       "confidence": "low"

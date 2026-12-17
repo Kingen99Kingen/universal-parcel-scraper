@@ -13,6 +13,11 @@ return the requested shipment number. No account, cookie bootstrap or browser is
 The portal may redirect that link once to a regional English tracking page; the signed
 query must remain unchanged.
 
+Recognition makes the same overview request and stops at the card. A card for the requested
+number is known and Aramex's own "No results found" answer is unknown; any other page stays
+inconclusive. Preflight then asks Aramex beside DHL Express about ten digits that pass the
+shared check.
+
 Global Shopper numbers can be submitted with an explicit Aramex selection. Their
 numeric shape alone does not select Aramex automatically.
 

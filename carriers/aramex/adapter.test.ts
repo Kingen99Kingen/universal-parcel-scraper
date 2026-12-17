@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
-import { AramexTracker } from './adapter.js';
+import { adapter, AramexTracker } from './adapter.js';
 import { aramexDetailUrl, normalizeAramexNumber, parseAramex } from './parser.js';
 import { classifyAramexStatus, isAramexNote } from './status.js';
 
@@ -181,5 +182,20 @@ describe('Aramex numbers', () => {
     for (const other of ['9999999994', '999999995', '99999999995']) {
       expect(detectCarrierMatch(other).candidates, other).not.toContain('aramex');
     }
+  });
+
+  it('is asked beside DHL Express about ten digits that pass the check, and knows only a number its card lists', async () => {
+    expect(recognitionAskedCarriers('9999999995').slice(0, 2)).toEqual(['dhl-express', 'aramex']);
+    expect(recognitionAskedCarriers('9999999994')).not.toContain('aramex');
+    const recognize = (...pages: string[]) => {
+      const fetcher = vi.fn<typeof fetch>();
+      for (const page of pages) fetcher.mockResolvedValueOnce(new Response(page));
+      return adapter({ fetcher } as never).recognize!(NUMBER, { budgetMs: 1000 });
+    };
+    await expect(recognize(overview(), html)).resolves.toMatchObject({ known: true });
+    await expect(recognize('<div class="track-shipment-list"><h5>No results found with current selection, please enter a different tracking number.</h5></div>'))
+      .resolves.toEqual({ known: false });
+    // A page without the card or Aramex's own miss is no answer.
+    await expect(recognize('<html><body>Checking your browser</body></html>')).rejects.toMatchObject({ kind: 'schema' });
   });
 });
