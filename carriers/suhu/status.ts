@@ -26,6 +26,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['3041', 'in_transit'], // Prepared for the last mile's hand-over, minutes after the destination's clearance started.
   ['3001', 'in_transit'], // Accepted by last-mile carrier.
   ['3002', 'in_transit'], // The package left sorting center: the last mile's sorting centre sending the parcel on.
+  ['3009', 'out_for_delivery'], // The last mile's round.
+  ['3010', 'delivered'], // Delivered by the last mile's postman, after its round.
 ]);
 
 /**

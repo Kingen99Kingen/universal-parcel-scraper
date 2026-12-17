@@ -321,6 +321,9 @@ describe('Suhu Express status vocabulary', () => {
   it('leaves an unknown code to the shared rules', () => {
     // The last mile's hand-over being prepared is read by its code, whatever the wording.
     expect(statusMap.stage('3041', 'sample wording')).toBe('in_transit');
+    // The last mile's round and its delivery.
+    expect(statusMapAnswer({ carrier: 'suhu', providerCode: '3009', description: 'Out for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'suhu', providerCode: '3010', description: 'Delivered by post man' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMap.stage('3999', 'delivered')).toBeUndefined();
     expect(suhuMappedStage(null)).toBeUndefined();
     expect(suhuStage('3999', 'Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
