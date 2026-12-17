@@ -22,7 +22,8 @@ adapter is GZYL's with this carrier's id: the same requests, steps and not-found
   rows written ahead and scripted delivery row are held back here too, as is every row written
   with the script but the order's registration, and a universal provider's copies of them. The
   script can be in China Post's words, its Hong Kong acceptance included, all written in one
-  second ahead of their clocks.
+  second ahead of their clocks, or written in one second days after them, from the order to an
+  import customs hold.
 - A not-found leaves the enabled universal providers to answer.
 
 ## Limitations

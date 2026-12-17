@@ -66,7 +66,9 @@ which takes HTTPS only, lists the carrier instead of probing it.
   Shenshijie's, Xinghe Freight's and Yusuda's whole feed as one such script, from one template to a delivery no later
   scan followed: there a second in which a row was written more than half an hour before its own
   clock is the script's, and every row of it but the order's registration is held back, however
-  soon its clock. A universal provider's copies of these four carry no creation times, so every
+  soon its clock. So is a second whose rows are dated more than a day apart: the platform can
+  write the whole script after the days it dates, up to an import customs hold, and scans are
+  written as they happen. A universal provider's copies of these four carry no creation times, so every
   one but the registration is set aside when the provider's answer is read. The page shows no
   creation times, so a row dated after the lookup on Beijing time is held back too. An order
   whose rows are all held back has no history yet. Either way the clocks of the rows written

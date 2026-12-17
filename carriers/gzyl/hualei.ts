@@ -225,10 +225,12 @@ const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 // hours keep the rows a script dates within hours of its writing, GZYL's order row and
 // Meiteshun's collection, which a shorter margin would hold back with the rest. A tenant whose
 // whole feed is the script (`oneBatch`) keeps only the order's registration from it: half an hour
-// ahead of its writing is enough to tell its second from a scan's.
+// ahead of its writing is enough to tell its second from a scan's, and so are rows written in one
+// second more than a day apart, a script written after the days it dates.
 const WRITTEN_AHEAD_MS = 12 * 3_600_000;
 const SCRIPT_BATCH_MS = 6 * 3_600_000;
 const ONE_BATCH_LEAD_MS = 30 * 60_000;
+const ONE_BATCH_SPAN_MS = 24 * 3_600_000;
 // The kind of the rows the platform's custom track product (轨迹定制) writes to a script: they
 // can have a parcel abroad before it reaches the airport.
 const CUSTOM_TRACK = 'CO_C_CR';
@@ -410,10 +412,18 @@ function forecasts(rows: readonly HualeiRow[], clocks: readonly string[]): boole
 /**
  * The same for a tenant whose whole feed is the script (`oneBatch`): a row written more than twelve
  * hours before its own clock, or in a second in which a row was written more than half an hour before
- * its own, unless it registers the order.
+ * its own, unless it registers the order. A second whose rows the platform dates more than a day apart
+ * is the script's too, written after the days it dates: scans are written as they happen.
  */
 function oneBatchForecasts(rows: readonly HualeiRow[], clocks: readonly string[], registrations: readonly boolean[]): boolean[] {
   const script = new Set(rows.filter((row, index) => writtenAhead(row, clocks[index]!, ONE_BATCH_LEAD_MS)).map((row) => row.written));
+  const dated = new Map<string, number[]>();
+  rows.forEach((row, index) => {
+    const at = DateTime.fromISO(clocks[index]!, { zone: 'UTC' });
+    if (!row.written || !CLOCK.test(row.written) || !at.isValid) return;
+    dated.set(row.written, [...dated.get(row.written) ?? [], at.toMillis()]);
+  });
+  for (const [written, times] of dated) if (Math.max(...times) - Math.min(...times) > ONE_BATCH_SPAN_MS) script.add(written);
   return rows.map((row, index) => writtenAhead(row, clocks[index]!) || !registrations[index] && script.has(row.written));
 }
 

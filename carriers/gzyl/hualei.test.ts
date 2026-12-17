@@ -228,6 +228,19 @@ describe('Hualei track interface', () => {
     expect(descriptions(followed)).toEqual(['The import customs keep it for inspection', 'local carrier Agent Import customs clearance', 'Item arrives at destination airport',
       'Departing from the airport', 'Goods leave the operation center', 'Order information received']);
     expect(descriptions(fixture('track'))).toHaveLength(7);
+    // The whole script written in one second days after the clocks it dates is no scans' either.
+    const backfilled = edited((record) => { for (const row of record.trackDetails) row.track_createdate = '2026-03-09 22:41:56'; });
+    expect(descriptions(backfilled)).toEqual(['Order information received']);
+    expect(parseHualeiTrack(backfilled, NUMBER, GZYL, after)).toMatchObject({ current_stage: 'registered',
+      written_ahead: expect.arrayContaining(['2026-03-06T15:10:42+08:00']) });
+    expect(descriptions(backfilled, XINGHE_FREIGHT)).toEqual(['Order information received']);
+    expect(descriptions(backfilled, scanned)).toHaveLength(7);
+    // Rows written together after the clocks they date, within a day of each other, stay.
+    const caughtUp = edited((record) => {
+      for (const row of record.trackDetails) row.track_createdate = row.track_date;
+      for (const row of record.trackDetails.slice(3, 5)) row.track_createdate = '2026-03-03 18:00:00';
+    });
+    expect(descriptions(caughtUp)).toHaveLength(7);
     // A creation time it cannot read is no evidence either way.
     expect(descriptions(edited((record) => { for (const row of record.trackDetails) row.track_createdate = ''; }))).toHaveLength(7);
   });
