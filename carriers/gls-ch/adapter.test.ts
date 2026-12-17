@@ -371,6 +371,8 @@ describe('GLS Switzerland response normalization', () => {
   it.each([
     ['The parcel has been released by customs.', 'in_transit'],
     ['The parcel has been handed over to GLS.', 'accepted'],
+    // The shipper's handover, worded with the shipper.
+    ['The parcel was handed over by the shipper to GLS.', 'accepted'],
     ['The parcel has not been handed over to GLS.', 'registered'],
     ['The parcel has not been released by customs.', 'customs'],
     ['The parcel is in delivery.', 'out_for_delivery'],

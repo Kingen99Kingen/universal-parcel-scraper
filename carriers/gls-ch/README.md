@@ -83,7 +83,8 @@ upstream error.
   shop names itself, but the progress bar then reads `DELIVERED`.
 - "The parcel has not been handed over to GLS." is `registered`: GLS knows of
   the parcel but does not have it. It is checked before the "handed over to
-  GLS" acceptance. So is "The parcel was provided by the sender for collection by
+  GLS" acceptance, which "The parcel was handed over by the shipper to GLS." words
+  with the shipper. So is "The parcel was provided by the sender for collection by
   GLS.", the sender's note before GLS collects it.
 - "The parcel has reached the ParcelShop." before any scan of GLS's own is the
   sender's drop-off, `accepted`: GLS collects the parcel from the shop next.

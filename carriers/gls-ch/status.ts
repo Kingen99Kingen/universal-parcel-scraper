@@ -124,7 +124,8 @@ export function classifyDescription(description: string): ClassifiedStatus {
   if (/(data (?:was )?entered|preadvice|announced|label created)/.test(value)) {
     return { status: 'pending', stage: 'registered' };
   }
-  if (/^(?:the )?parcel (?:was|has been) handed over to gls$/.test(value)) {
+  // The shipper's handover ("handed over by the shipper to GLS") is the same acceptance.
+  if (/^(?:the )?parcel (?:was|has been) handed over (?:by the (?:shipper|sender) )?to gls$/.test(value)) {
     return { status: 'in_transit', stage: 'accepted' };
   }
   if (/^(?:the )?parcel (?:was|has been) released by customs$/.test(value)) {
