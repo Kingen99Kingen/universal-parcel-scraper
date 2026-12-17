@@ -831,15 +831,17 @@ function originRelayed(relay: OriginRelay, origin: string, raw: Record<string, u
 }
 
 /**
- * An India Post take-off, which India Post dates with the departure airport's
+ * An India Post take-off, landing or bag unloading, which India Post dates with an airport's
  * wall clock labelled UTC, and 17TRACK takes the label at its word: it showed
  * a Mumbai take-off 5.5 hours late and one from Frankfurt 2 hours late
- * (checked 2026-10-08). India Post's own adapter places them in the airport's
- * zone; 17TRACK's row says nothing reliable about when the flight left.
+ * (checked 2026-10-08), and an unloading at Paris an hour late. India Post's own adapter places
+ * them in the airport's zone, a landing's and an unloading's by the flight route 17TRACK leaves
+ * out; 17TRACK's row says nothing reliable about when they came.
  */
 const TAKE_OFF = /^(?:aircraft departure|uplift)$/i;
-function misdatedTakeOff(carrierName: unknown, raw: Record<string, unknown>): boolean {
-  return typeof carrierName === 'string' && carrierIdFromName(carrierName) === 'india-post' && TAKE_OFF.test(text(raw.description));
+const AIRPORT_CLOCK = /^(?:aircraft departure|uplift|aircraft arrival in transit country|bag unloaded at destination airport)$/i;
+function misdatedAirportRow(carrierName: unknown, raw: Record<string, unknown>): boolean {
+  return typeof carrierName === 'string' && carrierIdFromName(carrierName) === 'india-post' && AIRPORT_CLOCK.test(text(raw.description).trim());
 }
 
 /**
@@ -1300,8 +1302,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const unplaced = wall !== null && !placed?.isValid;
       latest.see(wall ?? String(raw.time_iso ?? raw.time_utc).slice(0, 19), unplaced, daiPost ? 'DAI Post' : undefined);
       // With no zone for the facility it is a wall time, counted like a row without a date.
-      // A take-off is counted the same way, but the scans before it still say where the parcel is.
-      if (unplaced || misdatedTakeOff(name, raw)) undated++;
+      // An India Post airport row is counted the same way, but the scans before it still say where the parcel is.
+      if (unplaced || misdatedAirportRow(name, raw)) undated++;
       // A clock read on a zone 17TRACK did not give names it, as a deduced clock does; UTC's needs no name.
       else events.push(placed && chosen && chosen.zone !== 'UTC' ? { ...parsed, time_zone: chosen.zone, time_zone_basis: chosen.basis } : parsed);
     }

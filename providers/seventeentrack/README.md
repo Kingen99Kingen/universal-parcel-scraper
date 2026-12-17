@@ -406,11 +406,14 @@ carrier.
   wall clock read as UTC and shown on Paris's clock, as La Poste's own feed does
   ([La Poste](../../carriers/la-poste/README.md)): it is read in the country's zone, or stays
   a wall time where the country has several. A parcel's partner scans keep 17TRACK's reading.
-- India Post dates a take-off with the departure airport's wall clock labelled UTC, and
-  17TRACK keeps the label: a Mumbai take-off showed 5.5 hours late, a Frankfurt one 2 hours
-  late. India Post rows worded `Aircraft Departure` or `UPLIFT` are counted in
-  `undated_event_count` instead of dated. The scans before one still describe the parcel,
-  so the reply stays conclusive. India Post's own adapter places take-offs.
+- India Post dates a take-off, a landing and a bag's unloading with an airport's wall clock
+  labelled UTC, and 17TRACK keeps the label: a Mumbai take-off showed 5.5 hours late, a
+  Frankfurt one 2 hours late, an unloading at Paris an hour late. A landing's and an
+  unloading's airport is the flight route's end, which 17TRACK leaves out. India Post rows
+  worded `Aircraft Departure`, `UPLIFT`, `Aircraft arrival in Transit country` or `Bag
+  unloaded at destination Airport` are counted in `undated_event_count` instead of dated.
+  The scans before one still describe the parcel, so the reply stays conclusive. India
+  Post's own adapter places them.
 - India Post's rows from the destination's post have that office's wall clock under India's
   offset: Sydney's office of exchange came five and a half hours late against India Post's own
   row and Australia Post's scan. As India Post's adapter reads them, they run from the first row
