@@ -336,6 +336,26 @@ describe('China Post trace projection', () => {
     expect(parseChinaPostTraces(late({ operationCode: '999', operation: '邮件状态变更', stateDesc: '未知状态' }), NUMBER).last_status_text).toBe('邮件状态变更');
   });
 
+  it('reads a delivery logged after the return to the sender as that return', () => {
+    const delivered = (codes: readonly string[]) => parseChinaPostTraces(edit('delivered', (mail) => {
+      mail.receiverCountryName = '爱尔兰';
+      mail.mailInfoCount = codes.length;
+      const base = scan(mail, 0);
+      const rows: Record<string, Record<string, unknown>> = {
+        EXA: { operationCode: 'EXA', operation: '送交出口海关', stateDesc: '清关中' },
+        '705': { operationCode: '705', operation: '邮件于12月16日投递', stateDesc: '运送中' },
+        '711': { operationCode: '711', operation: '已退回', stateDesc: '已退回' },
+        '704': { operationCode: '704', operation: '已妥投', stateDesc: '已签收' },
+      };
+      mail.mailInfos = codes.map((code, index) => ({ ...base, ...rows[code], orgCode: '', orgName: '示例市揽投部', time: `2026-12-1${5 + index} 09:00:00` }));
+    }), NUMBER);
+    // Oldest first: an item bound abroad stopped at export, sent back, then delivered at the sender's own office.
+    expect(delivered(['EXA', '705', '711', '704'])).toMatchObject({ status: 'exception', current_stage: 'returned',
+      events: [{ provider_code: '704', stage: 'returned' }, { provider_code: '711', stage: 'returned' }, {}, {}] });
+    // Without the return, the delivery stands.
+    expect(delivered(['EXA', '705', '704'])).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
   it("dates China Post's own scans abroad on China's clock and the destination post's by their place", () => {
     const result = dateLocalClocks('china-post', parseChinaPostTraces(edit('delivered', (mail) => {
       mail.receiverCountryName = '日本';

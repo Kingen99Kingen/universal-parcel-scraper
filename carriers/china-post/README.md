@@ -184,7 +184,8 @@ record, only its time and office are, for the acceptance event. Domestic EMS
 scan texts embed courier names, mobile numbers and branch phones, so each text
 is cut at its first clause. A text that still names a person, a phone, a signer or
 an unrecognised bracketed value is replaced by its state label: a return to
-sender (711) reads "已退回", shown as "Returned".
+sender (711) reads "已退回", shown as "Returned". A delivery logged after that return, as at an office
+in China for an item bound abroad, is the return delivered to its sender and reads returned.
 
 ## Limitations
 

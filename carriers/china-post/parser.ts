@@ -139,6 +139,8 @@ const DESTINATION_CLOCK = new Set(['459', '460', '461', '462', '463', '485', '48
 // six hours after the flight left China.
 const ARRIVED_ABROAD = '516';
 const DESTINATION_ARRIVAL = '459';
+/** The item handed back to its sender (您的邮件已代签收…成功退回至寄件人). */
+const RETURNED_TO_SENDER = '711';
 
 function scanOffice(scan: Record<string, unknown>): string {
   return JSON.stringify([wallClock(scan.time)?.slice(0, 16) ?? '', cleanScalar(scan.orgCode, 8).toUpperCase(), clean(scan.orgName, 100)]);
@@ -255,9 +257,10 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
   const seen = new Set<string>();
   const arrivals = new Set(scans.flatMap((scan) => (isRecord(scan) && cleanScalar(scan.operationCode, 16) === DESTINATION_ARRIVAL
     && atDestination(scan, destination) ? [scanOffice(scan)] : [])));
+  const returnedAt = scans.findIndex((scan) => isRecord(scan) && cleanScalar(scan.operationCode, 16) === RETURNED_TO_SENDER);
   // Scans arrive oldest first. Reversal keeps the service's order: Chinese
   // and foreign wall clocks cannot be compared to sort them.
-  for (const scan of [...scans].reverse()) {
+  for (const [newerScans, scan] of [...scans].reverse().entries()) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'China Post returned an invalid scan');
     const code = cleanScalar(scan.operationCode, 16);
     const state = clean(scan.stateDesc, 40);
@@ -265,7 +268,11 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     if (!description) throw new SchemaError(PROVIDER, 'China Post returned a scan without a readable status');
     const local = atDestination(scan, destination);
     const location = placeOfScan(scan, local ? country : undefined);
-    const status = chinaPostStatus(code, state);
+    const coded = chinaPostStatus(code, state);
+    // A delivery logged after the item went back to its sender, as at an office in China for an item bound abroad,
+    // is that return delivered, not the item reaching its addressee.
+    const status = coded?.stage === 'delivered' && returnedAt >= 0 && scans.length - 1 - newerScans > returnedAt
+      ? chinaPostStatus(RETURNED_TO_SENDER, '') : coded;
     // The destination post's own scan keeps its wall clock alone, for its place to date.
     const time = scanTime(scan.time);
     const copied = DESTINATION_CLOCK.has(code) || (code === ARRIVED_ABROAD && arrivals.has(scanOffice(scan)));
