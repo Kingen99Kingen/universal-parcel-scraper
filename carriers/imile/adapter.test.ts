@@ -1067,6 +1067,9 @@ describe('iMile status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'imile', providerCode: '1003', description: 'User not at home' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    // A line's closing sentence for the delivery, under a code of its own.
+    expect(statusMapAnswer({ carrier: 'imile', providerCode: '2067', description: 'Parcel already finished delivery.' }))
+      .toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'imile', providerCode: '1003', description: 'Wrong Address(Insufficient address details)' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'imile', providerCode: '1003', description: 'Wrong phone number' }))

@@ -112,6 +112,9 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // naming who took the parcel: "【centre】Delivered, receiver type:【Self or Family】.".
   ['delivered', 'delivered'],
   ['your package was received', 'delivered'],
+  // A closing sentence for the delivery (`2067`), written weeks after a city distribution centre took the parcel in,
+  // with no round before it: the delivery done.
+  ['parcel already finished delivery', 'delivered'],
   ['order delivery failed, returning to sender', 'exception'],
   // The third failed attempt (`2084`), at the minute the return starts.
   ['we failed to deliver your order', 'failed_attempt'],
