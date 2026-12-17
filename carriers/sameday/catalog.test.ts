@@ -16,11 +16,12 @@ describe('Sameday detection', () => {
     }
   });
 
-  it('offers Sameday for an AWB that starts with 2 only when LN, LL or HD follows the client code', () => {
-    for (const number of ['2QXZLN99999999990', '2Q9ZLL999999990', '2QXZHD999999999001']) {
+  it('offers Sameday for an AWB that starts with 2 or 4 only when LN, LL or HD follows the client code', () => {
+    for (const number of ['2QXZLN99999999990', '2Q9ZLL999999990', '2QXZHD999999999001', '4QXZLN999999990', '4QXZLN999999999990', '4Q9ZHD999999990']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['sameday'] });
     }
-    for (const number of ['2QXZZ99999999990', '2QXZZZ99999999990', '3QXZLN99999999990', '20XZLN99999999990']) {
+    for (const number of ['2QXZZ99999999990', '2QXZZZ99999999990', '3QXZLN99999999990', '20XZLN99999999990',
+      '4QXZZ99999999990', '4QXZZZ999999990', '40XZLN999999990', '5QXZLN999999990', '4QXZLN99999999']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('sameday');
     }
   });
