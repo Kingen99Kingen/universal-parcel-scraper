@@ -7,7 +7,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // Released for the collection, which comes days later: the sender still has the parcel.
   ['LIBERADO PARA COLETA', 'registered'],
   ['OBJETO POSTADO', 'accepted'],
+  // Correios's posting after the unit's cut-off time (its PO/09), read as its posting is.
+  ['OBJETO POSTADO APÓS O HORÁRIO LIMITE DA UNIDADE', 'accepted'],
   ['OBJETO EM TRANSFERÊNCIA', 'in_transit'],
+  // Correios's route correction for a missorted item it forwards again (its FC/03), between transfers.
+  ['OBJETO EM CORREÇÃO DE ROTA', 'in_transit'],
   ['OBJETO SAIU PARA ENTREGA AO DESTINATÁRIO', 'out_for_delivery'],
   ['OBJETO ENTREGUE AO DESTINATÁRIO', 'delivered'],
   // Correios's wording for a round where nobody at the address knew the recipient, as Correios reads it.

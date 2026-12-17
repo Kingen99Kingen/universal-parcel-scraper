@@ -161,6 +161,13 @@ describe('Onlog Express guest response parser', () => {
       .toEqual({ kind: 'mapped', stage: 'exception' });
   });
 
+  it('reads Correios’s posting after the cut-off as the posting and its route correction as on the way', () => {
+    const readings = [['OBJETO POSTADO APÓS O HORÁRIO LIMITE DA UNIDADE', 'accepted'], ['OBJETO EM CORREÇÃO DE ROTA', 'in_transit']] as const;
+    for (const [description, stage] of readings) {
+      expect(statusMapAnswer({ carrier: 'onlog-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('retains unknown native wording without a guessed stage', () => {
     const result = parseOnlogExpress(payload([{ wording: 'OBJETO COM NOVA FORMULAÇÃO', clock: '01/04/2026 10:00' }]), NUMBER);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'OBJETO COM NOVA FORMULAÇÃO' });
