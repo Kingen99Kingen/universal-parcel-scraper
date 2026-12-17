@@ -32,7 +32,10 @@
       "rank": 729
     },
     "localClocks": true,
-    "browser": true
+    "browser": true,
+    "browserRecognition": {
+      "rank": 120
+    }
   },
   "capabilities": [
     "history",

@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, pbkdf2, randomBytes, randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
-import { accepted, recognizeFromLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError,
   UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
@@ -220,5 +220,15 @@ export const adapter: AdapterFactory = (environment) => {
     track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeFromLookup(() => http.fetch(number, context),
       () => accepted(() => normalizeSkypostalNumber(number))),
+    // The firewall turns away the direct request, so the page confirms a number in the browser service.
+    // A throttle, a refused number or a broken reply from the HTTP read stands, and the page is not asked.
+    recognizeWithBrowser: (number, context, previous) => {
+      if (['rate_limited', 'schema', 'invalid_input'].includes(carrierErrorKind(previous) ?? '')) return Promise.reject(previous);
+      if (!accepted(() => normalizeSkypostalNumber(number))) return Promise.resolve({ known: false, lastActivityAt: null });
+      return recognizeFromBrowserLookup(() => runSteps({ carrier: 'skypostal', budgetMs: context?.budgetMs ?? 20_000, signal: context?.signal,
+        recorder: environment.recorder ?? NOOP_RECORDER }, [
+        { id: 'trawl', run: ({ signal, remainingMs }) => tracker.browser(number, signal, remainingMs) },
+      ]));
+    },
   };
 };

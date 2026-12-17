@@ -30,7 +30,8 @@ on its tracker. Tracked through the lookup its tracking page makes.
 - The gateway allows twenty lookups a minute from one address, then answers 429 with
   `Retry-After`. It answers a request it cannot open with its own 403 JSON, which the adapter
   reports as a changed reply; any other 403 is a challenge.
-- Recognition makes the `direct` request only.
+- HTTP recognition makes the `direct` request only. Browser recognition opens the page through
+  the `trawl` step, unless the `direct` request was throttled, refused the number or broke.
 
 ## Notes
 

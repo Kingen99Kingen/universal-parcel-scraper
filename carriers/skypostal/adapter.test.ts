@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { ChallengeError, InvalidInputError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
@@ -389,6 +390,23 @@ describe('SkyPostal browser recovery', () => {
     await expect(blocked.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge' });
     const moved = setup(); moved.page.url = 'https://www.skypostal.com/';
     await expect(moved.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'schema' });
+  });
+  it('confirms a number through the page in browser recognition, unless the HTTP read was throttled, refused it or broke', async () => {
+    const f = setup();
+    await expect(f.instance.recognizeWithBrowser!(DELIVERED)).resolves.toMatchObject({ known: true, lastActivityAt: null,
+      lastActivityLocal: '2026-05-20T16:40:12', finished: true, result: expect.objectContaining({ current_stage: 'delivered' }) });
+    expect(f.fetcher).not.toHaveBeenCalled(); expect(f.scrape).toHaveBeenCalledOnce();
+    expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', outcome: 'ok' }));
+    const unknown = setup(); unknown.row.body = JSON.stringify(fixture('not-found'));
+    await expect(unknown.instance.recognizeWithBrowser!(DELIVERED)).resolves.toEqual({ known: false, lastActivityAt: null });
+    const after = setup();
+    for (const previous of [new RateLimitedError('skypostal'), new SchemaError('skypostal', 'changed'), new InvalidInputError('skypostal', 'refused')]) {
+      await expect(after.instance.recognizeWithBrowser!(DELIVERED, {}, previous)).rejects.toBe(previous);
+    }
+    expect(after.scrape).not.toHaveBeenCalled();
+    await expect(after.instance.recognizeWithBrowser!(DELIVERED, {}, new ChallengeError('skypostal', 'blocked'))).resolves.toMatchObject({ known: true });
+    await expect(after.instance.recognizeWithBrowser!('0000000')).resolves.toEqual({ known: false, lastActivityAt: null });
+    expect(after.scrape).toHaveBeenCalledOnce();
   });
   it('leaves the page alone without the time it needs', async () => {
     const f = setup();

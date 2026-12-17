@@ -125559,6 +125559,7 @@
       "mode": "automatic",
       "adapter": "skypostal",
       "recognitionRank": 729,
+      "browserRecognitionRank": 120,
       "localClocks": true,
       "browser": true
     },
