@@ -175,8 +175,13 @@ describe('Posti projection', () => {
     hit(data).events = [{ eventDescription: 'Item has been registered', city: ' ulkomailla ', timestamp: '2026-01-13T16:00:00Z' }];
     expect(parse(data, 'CE123456785FI').events?.[0]?.location).toBe('');
     // Nor is "Posti kuljetus" ("Posti transport"), on a scan between two sites, a place.
-    hit(data).events = [{ eventDescription: 'The item is in transport', city: 'Posti kuljetus', timestamp: '2026-01-13T16:00:00Z' }];
-    expect(parse(data, 'CE123456785FI').events?.[0]?.location).toBe('');
+    for (const city of ['Posti kuljetus', 'Postikuljetus']) {
+      hit(data).events = [{ eventDescription: 'The item is in transport', city, timestamp: '2026-01-13T16:00:00Z' }];
+      expect(parse(data, 'CE123456785FI').events?.[0]?.location).toBe('');
+    }
+    // A town whose name only begins with it keeps its place.
+    hit(data).events = [{ eventDescription: 'Item accepted from transport', city: 'Postikuljetuskeskus', timestamp: '2026-01-13T16:00:00Z' }];
+    expect(parse(data, 'CE123456785FI').events?.[0]?.location).toBe('Postikuljetuskeskus');
   });
 
   it('rejects wrong, duplicate and multi-parcel identities', () => {

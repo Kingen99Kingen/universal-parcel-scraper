@@ -12,9 +12,12 @@ export function isPostiAbroadLabel(location: string): boolean {
   return label(location) === 'ULKOMAILLA';
 }
 
-/** Whether a scan's town names no place: the abroad label, or "Posti kuljetus" ("Posti transport") on a scan between two sites. */
+/**
+ * Whether a scan's town names no place: the abroad label, or "Posti kuljetus" ("Posti transport"), also written as one
+ * word, on a scan between two sites.
+ */
 export function isPostiPlacelessLabel(location: string): boolean {
-  return isPostiAbroadLabel(location) || label(location) === 'POSTI KULJETUS';
+  return isPostiAbroadLabel(location) || label(location).replace(/ /g, '') === 'POSTIKULJETUS';
 }
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('fi-FI');
