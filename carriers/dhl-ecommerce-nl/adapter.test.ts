@@ -148,6 +148,11 @@ describe('DHL eCommerce Netherlands parser', () => {
     expect(normalizeDhlEcommerceNlNumber('00340433820000000005')).toBe('00340433820000000005');
     expect(normalizeDhlEcommerceNlNumber('00340435330000000007')).toBe('00340435330000000007');
     expect(() => normalizeDhlEcommerceNlNumber('1234567890')).toThrow(InvalidInputError);
+    // DHL Paket's international parcels, which this network delivers in the Netherlands.
+    expect(normalizeDhlEcommerceNlNumber('cx 123 456 785 de')).toBe('CX123456785DE');
+    for (const other of ['CX12345678DE', 'CX123456785NL', 'RX123456785DE', 'C1123456785DE']) {
+      expect(() => normalizeDhlEcommerceNlNumber(other), other).toThrow(InvalidInputError);
+    }
   });
 
   it('gives every recorded code a wording and a known stage', () => {
