@@ -85,6 +85,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['61', 'returned'],
   ['146', 'returned'], // Sent back from a pickup point.
   ['147', 'returned'],
+  // DEVOLUÇÃO POR NC: sent back to the merchant, seen after the recipient cancelled (CANCELADO PELO DESTINATARIO).
+  ['120', 'returned'],
   // Held at a distribution centre after failed deliveries, or given back by Correios.
   ['25', 'exception'],
   ['26', 'exception'],

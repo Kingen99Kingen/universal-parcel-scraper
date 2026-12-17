@@ -85,6 +85,7 @@
     {"code": "110", "wording": "PARADO EM POSTO FISCAL", "language": "pt", "stage": "exception", "confirmedBy": "bundle", "note": "Held at a state tax checkpoint."},
     {"code": "111", "wording": "RETIRADO DA AWB MASTER ANTERIOR", "language": "pt", "confirmedBy": "bundle", "unmapped": true},
     {"code": "112", "wording": "EM ANÁLISE DA PREVENÇÃO", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
+    {"code": "120", "wording": "DEVOLUÇÃO POR NC", "language": "pt", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "Sent back to the merchant, after the recipient cancelled (CANCELADO PELO DESTINATARIO) on the round's day."},
     {"code": "127", "wording": "Transferência para ECT", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "note": "On its way to Correios (ECT), after REDESPACHADO CORREIO."},
     {"code": "128", "wording": "DISPONÍVEL PARA RETIRADA", "language": "pt", "stage": "ready_for_pickup", "confirmedBy": "bundle"},
     {"code": "129", "wording": "Embarque em transbordo", "language": "pt", "stage": "in_transit", "confirmedBy": "live"},
