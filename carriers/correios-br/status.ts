@@ -8,6 +8,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'BDE/01': { status: 'delivered', stage: 'delivered' },
   'BDI/01': { status: 'delivered', stage: 'delivered' },
   'BDR/70': { status: 'delivered', stage: 'delivered' },
+  // The delivery recorded by another unit, hours after the delivering unit's own (BDE/01).
+  'BDR/01': { status: 'delivered', stage: 'delivered' },
   'BDE/10': { status: 'exception', stage: 'failed_attempt' },
   'BDE/20': { status: 'exception', stage: 'failed_attempt' },
   'BDR/20': { status: 'exception', stage: 'failed_attempt' },
