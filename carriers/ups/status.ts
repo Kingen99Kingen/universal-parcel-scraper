@@ -84,8 +84,8 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['XD', 'accepted'], ['ZO', 'accepted'], ['9K', 'accepted'], ['9D', 'accepted'], ['PU', 'accepted'], ['PC', 'accepted'],
   ['PT', 'accepted'], ['AG', 'accepted'], ['OR', 'accepted'],
   // Facility scans, export and import scans. OC is worded "Arrived at Facility" too, ZT "Package processed" and ZU
-  // "Departed UPS Facility".
-  ['ZT', 'in_transit'], ['ZU', 'in_transit'],
+  // "Departed UPS Facility". JY is the transfer to the export processing site, after the facility scans at origin.
+  ['ZT', 'in_transit'], ['ZU', 'in_transit'], ['JY', 'in_transit'],
   // UPS Mail Innovations: the order shipped, the parcel on its way to the Mail Innovations facility and its arrival at
   // a UPS facility, in transit after the last one, the post office's receipt, its destination sort facility's
   // acceptance and its arrival at a USPS facility, a hand-over on the way (DQ, ZZ), and its round.
@@ -102,11 +102,12 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // A cross-border feed's milestones, in three digits on a parcel from abroad: received into UPS possession at the
   // origin, then its departure, its customs clearance and its confirmed arrival in the destination country.
   ['002', 'accepted'], ['005', 'in_transit'], ['009', 'in_transit'], ['007', 'in_transit'],
-  // A notice that the package is on its way, without a facility, UPS planning the delivery or forwarding the
+  // A notice that the package is on its way, without a facility (DA, and 4F days after the export processing site
+  // received it), UPS planning the delivery or forwarding the
   // parcel to its facility in the destination city (I8, and 77 in the same words after an arrival scan), the package
   // in transit while UPS schedules its delivery (SX), its delivery to be rescheduled (02), and a package held at the
   // facility until the shipment's other packages arrive (72, hours after its arrival scan).
-  ['DA', 'in_transit'], ['I8', 'in_transit'], ['77', 'in_transit'], ['SX', 'in_transit'], ['02', 'in_transit'], ['72', 'in_transit'],
+  ['DA', 'in_transit'], ['4F', 'in_transit'], ['I8', 'in_transit'], ['77', 'in_transit'], ['SX', 'in_transit'], ['02', 'in_transit'], ['72', 'in_transit'],
   // Delays and new delivery plans: a late flight, a possible delay, a new
   // plan, a delivery a day early, a Saturday delivery requested, a day's delay for weather
   // or for a labor dispute outside UPS, a delivery a business day later than expected, and

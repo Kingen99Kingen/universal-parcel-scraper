@@ -120,6 +120,9 @@ describe('UPS status vocabulary', () => {
     expect(codes.length).toBeGreaterThan(30);
     for (const { code, stage, wording } of codes) expect(upsActivityStage(code, wording), code).toBe(stage);
     for (const code of ['', 'XX', 'constructor', 'toString', '__proto__']) expect(upsActivityStage(code)).toBeUndefined();
+    // The transfer to the export processing site, and the notice that the package is on its way after it.
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: 'JY', description: 'Transferred to Export Process Site' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: '4F', description: 'Your package is in transit.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
   it('maps the progress token, the prose, and nothing else', () => {
