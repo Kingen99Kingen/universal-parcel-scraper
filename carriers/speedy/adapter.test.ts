@@ -336,6 +336,22 @@ describe('Speedy through a Chrome reached over DevTools', () => {
     await expect(tracker.fetch(COLLECTED, { budgetMs: 12_000 })).resolves.toMatchObject({ current_stage: 'delivered' });
   });
 
+  it('leaves TRAWL the time its page needs when the Chrome waits out a refused page, if the budget has room for both', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] });
+    try {
+      const { devtools, scrape, tracker } = devtoolsTracker(visit(null, 403), page([{}]));
+      devtools.mockImplementation(async ({ timeoutMs }) => { await new Promise((resolve) => setTimeout(resolve, timeoutMs)); return visit(null, 403); });
+      const lookup = tracker.fetch(COLLECTED, { budgetMs: 60_000 });
+      await vi.advanceTimersByTimeAsync(60_000);
+      await expect(lookup).resolves.toMatchObject({ current_stage: 'delivered' });
+      expect(devtools.mock.calls[0]![0].timeoutMs).toBeLessThanOrEqual(34_000);
+      expect(scrape.mock.calls[0]![0].maxTimeout).toBeGreaterThanOrEqual(10_000);
+    } finally { vi.useRealTimers(); }
+    const short = devtoolsTracker(visit({}), page([{}]));
+    await expect(short.tracker.fetch(COLLECTED, { budgetMs: 30_000 })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(short.devtools.mock.calls[0]![0].timeoutMs).toBeGreaterThan(25_000);
+  });
+
   it('confirms a number through the page alone, without TRAWL', async () => {
     const { devtools, fetcher, tracker } = devtoolsTracker(visit({}));
     await expect(tracker.browse(COLLECTED)).resolves.toMatchObject({ current_stage: 'delivered' });

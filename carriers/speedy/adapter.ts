@@ -94,7 +94,10 @@ export class SpeedyTracker {
     const challenged = (error: unknown) => carrierErrorKind(error) === 'challenge';
     const devtools = this.options.devtools ?? null;
     return [{ id: 'browser', enabled: Boolean(devtools), recovers: challenged, run: async ({ signal, remainingMs }) => {
-      const timeoutMs = Math.floor(Math.min(40_000, remainingMs - 1_000));
+      // A refused page keeps the Chrome to its deadline, since its check may still pass: with TRAWL behind it,
+      // the Chrome leaves that step the time its page needs, when the budget has room for both.
+      const shared = remainingMs - 1_000 - (trawl ? PAGE_MIN_MS + TRAWL_TRANSPORT_ALLOWANCE_MS : 0);
+      const timeoutMs = Math.floor(Math.min(40_000, shared >= PAGE_MIN_MS ? shared : remainingMs - 1_000));
       if (timeoutMs < PAGE_MIN_MS) throw new BudgetExceededError(PROVIDER, remainingMs);
       const visit = await devtools!({ page: speedyTrackingUrl(number), request: speedyPageRequest(number), timeoutMs, signal });
       signal.throwIfAborted();

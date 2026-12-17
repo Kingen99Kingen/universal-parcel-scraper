@@ -16,7 +16,9 @@ the endpoint behind MySpeedy's public tracker.
    ordinary Chrome with a window that the lookup watches through the Network and Page domains
    alone, without running script in the page. `parcel-scraper devtools-browser` serves such a
    Chrome, as [ARCHITECTURE.md](../../ARCHITECTURE.md) describes. A page that
-   sends no request did not pass its check, and the lookup goes on to `trawl`.
+   sends no request did not pass its check, and the lookup goes on to `trawl`. A refused
+   page keeps the Chrome until its deadline, since the check may still pass, so when the
+   budget holds both, the Chrome stops in time to leave `trawl` the time its page needs.
 3. `trawl`: the private browser service opens the tracker page for the number, in English.
    The page passes its Turnstile check and asks the endpoint for the number with its token,
    and the service's capture helper keeps that one reply for the whole number. The token stays in the
