@@ -41,6 +41,8 @@ its tracking page as a fallback.
   code is checked at the door, not at a pickup point.
 - The estimate is `03-Oct-2026` on the page and `10/3/2026`, month first, in the service's reply.
   Both give the weight in kilograms. The parcel count and the origin are not kept.
+- An estimate for a day before the newest scan's is dropped: SMSA keeps the first one after a rerouting to a new
+  address while the parcel travels on.
 - Not used: `track.smsaexpress.com/secom/smsamobileapp.asmx`, the app's lookup for fifteen-digit
   numbers, refuses the passkey the app ships. `mobileapi.smsaexpress.com` hosts the app's other
   services, such as rates and pickups, none of them tracking. `track.smsaexpress.com` itself

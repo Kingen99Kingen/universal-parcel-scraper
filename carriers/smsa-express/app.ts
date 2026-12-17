@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
-import { normalizeSmsaNumber, PROVIDER, SMSA_BLOCKED, SMSA_MAX_SCANS, smsaScanStageOf, smsaSignedBy, smsaWording } from './parser.js';
+import { normalizeSmsaNumber, PROVIDER, SMSA_BLOCKED, SMSA_MAX_SCANS, smsaEstimate, smsaScanStageOf, smsaSignedBy, smsaWording } from './parser.js';
 
 /** The tracking service of SMSA's Android app, which answers plain HTTP only. */
 export const SMSA_APP_ENDPOINT = 'http://strack.cloudapp.net/trackSMSA.svc';
@@ -138,7 +138,9 @@ export function parseSmsaApp(xml: string, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    expected_delivery: done ? null : estimate(text(details, 'EDD', TRACK, 20)),
+    // The app writes instants in UTC, so the newest scan's day is a day early at most (after 21:00 UTC): a stale
+    // estimate then stays one more day.
+    expected_delivery: done ? null : smsaEstimate(estimate(text(details, 'EDD', TRACK, 20)), newest.time?.slice(0, 10)),
     ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),

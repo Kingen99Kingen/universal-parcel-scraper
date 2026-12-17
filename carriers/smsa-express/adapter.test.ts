@@ -111,6 +111,10 @@ describe('SMSA Express app service', () => {
     for (const estimate of ['<EDD i:nil="true"/>', '<EDD>2026-10-14</EDD>', '<EDD>13/14/2026</EDD>']) {
       expect(parseSmsaApp(app('in-transit').replace('<EDD>10/14/2026</EDD>', estimate), TRANSIT).expected_delivery, estimate).toBeNull();
     }
+    // One for a day before the newest scan's has passed under later scans, as after a rerouting: none. The newest
+    // scan's own day keeps it.
+    expect(parseSmsaApp(app('in-transit').replace('<EDD>10/14/2026</EDD>', '<EDD>10/11/2026</EDD>'), TRANSIT).expected_delivery).toBeNull();
+    expect(parseSmsaApp(app('in-transit').replace('<EDD>10/14/2026</EDD>', '<EDD>10/12/2026</EDD>'), TRANSIT).expected_delivery).toBe('2026-10-12');
     const odd = parseSmsaApp(app('delivered').replace('<ShipmentWeight>12.5</ShipmentWeight>', '<ShipmentWeight>12,5 KG</ShipmentWeight>')
       .replace('<ShipmentDestCountry>SA</ShipmentDestCountry>', '<ShipmentDestCountry>Saudi</ShipmentDestCountry>'), DELIVERED);
     expect(odd).not.toHaveProperty('weight_kg');
@@ -233,6 +237,9 @@ describe('SMSA Express tracking page', () => {
     // A page without an estimate, or with a summary it cannot read, keeps the scans.
     const bare = parseSmsa(page('in-transit').replace('<p dir="ltr">14-Oct-2026</p>', '<p dir="ltr"></p>'), TRANSIT);
     expect(bare.expected_delivery).toBeNull();
+    // An estimate whose day later scans have passed, as after a rerouting, is none; the newest scan's own day keeps it.
+    expect(parseSmsa(page('in-transit').replace('<p dir="ltr">14-Oct-2026</p>', '<p dir="ltr">11-Oct-2026</p>'), TRANSIT).expected_delivery).toBeNull();
+    expect(parseSmsa(page('in-transit').replace('<p dir="ltr">14-Oct-2026</p>', '<p dir="ltr">12-Oct-2026</p>'), TRANSIT).expected_delivery).toBe('2026-10-12');
     const odd = parseSmsa(page('delivered').replace('<p>12.5 KG</p>', '<p>12.5 LB</p>').replace('<p>Example Town, SA</p>', '<p>Example Town</p>'), DELIVERED);
     expect(odd).not.toHaveProperty('weight_kg');
     expect(odd).not.toHaveProperty('destination_country');

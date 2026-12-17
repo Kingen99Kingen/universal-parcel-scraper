@@ -52,6 +52,14 @@ export function smsaSigner(wording: string): string {
   return /\p{L}/u.test(name) ? name : '';
 }
 
+
+/**
+ * SMSA's estimate while it still stands. One for a day before the newest scan's has passed under later scans, as
+ * after a rerouting to a new address, which leaves the first estimate in place: the parcel has none then.
+ */
+export function smsaEstimate(estimate: string | null, newestDay: string | undefined): string | null {
+  return estimate && !(newestDay && estimate < newestDay) ? estimate : null;
+}
 /** The signer the newest delivery scan names, when the parcel is delivered. */
 export function smsaSignedBy(events: readonly CarrierEvent[], stage: Stage | undefined): string {
   if (stage !== 'delivered') return '';
@@ -180,7 +188,7 @@ export function parseSmsa(html: string, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: done ? null : estimate,
+    expected_delivery: done ? null : smsaEstimate(estimate, newest.local_time?.slice(0, 10)),
     ...(kilograms ? { weight_kg: kilograms } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(signer ? { signed_by: signer } : {}),
