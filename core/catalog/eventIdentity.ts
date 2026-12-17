@@ -63,6 +63,7 @@ import { sameInstantIdentityPolicy as mrw } from '../../carriers/mrw/identity.js
 import { sameInstantIdentityPolicy as nacex } from '../../carriers/nacex/identity.js';
 import { sameInstantIdentityPolicy as nzPost } from '../../carriers/nz-post/identity.js';
 import { sameInstantIdentityPolicy as packeta } from '../../carriers/packeta/identity.js';
+import { sameInstantIdentityPolicy as pdu } from '../../carriers/pdu/identity.js';
 import { sameInstantIdentityPolicy as pengyou } from '../../carriers/pengyou/identity.js';
 import { sameInstantIdentityPolicy as pitneyBowes } from '../../carriers/pitney-bowes/identity.js';
 import { sameInstantIdentityPolicy as posMalaysia } from '../../carriers/pos-malaysia/identity.js';
@@ -152,7 +153,7 @@ export interface SameInstantIdentityPolicy {
 }
 
 const policies: ReadonlyMap<string, SameInstantIdentityPolicy> = new Map(
-  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsItaly, gofoFrance, gofoItaly, gzyl, hermesGermany, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, nzPost, packeta, parcelforce, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, royalMail, russianPost, sfExpress, shouwu, speedpak, speedy, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
+  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsItaly, gofoFrance, gofoItaly, gzyl, hermesGermany, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, nzPost, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, royalMail, russianPost, sfExpress, shouwu, speedpak, speedy, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
 );
 
 const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();

@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { pduStage, pduState } from './status.js';
+import { pduBareCode, pduStage, pduState } from './status.js';
 
 export const PROVIDER = 'PDU';
 export const PDU_MAX_BYTES = 512_000;
@@ -75,7 +75,8 @@ function scanOf(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'PDU returned an invalid scan');
   const written = text(row, 'trackDescription', 300);
   const coded = CODED.exec(written);
-  const description = coded ? clean(coded[2], 300) : written;
+  // A bare code, as Moovin's "INROUTE", is shown in the words it stands for.
+  const description = coded ? clean(coded[2], 300) : pduBareCode(written)?.wording ?? written;
   const state = text(row, 'trackStatus', 40);
   if (!description && !state) throw new SchemaError(PROVIDER, 'PDU returned a scan without a wording');
   if (state && !/^[A-Z_]{2,40}$/.test(state)) throw new SchemaError(PROVIDER, 'PDU returned an invalid scan state');
@@ -85,7 +86,7 @@ function scanOf(row: unknown): Scan {
   const time = timeOf(row);
   return {
     event: {
-      time, description: wording, ...(coded && description !== written ? { original_description: written } : {}),
+      time, description: wording, ...(description && description !== written ? { original_description: written } : {}),
       ...(location ? { location } : {}), ...(state ? { provider_code: state } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     },
@@ -131,7 +132,9 @@ export function parsePdu(payload: unknown, rawNumber: string): CarrierResult {
   const events = scans.map(({ event }) => event);
   const latest = events[0]!;
   const scanned = events.find(event => event.stage);
-  const byState = stated !== undefined && STATE_DECIDES.has(stated.stage) && scanned?.stage !== stated.stage;
+  // A failed attempt carries the delivery exception the parcel's state names (Moovin's FAILED).
+  const carried = scanned?.stage === stated?.stage || (stated?.stage === 'exception' && scanned?.stage === 'failed_attempt');
+  const byState = stated !== undefined && STATE_DECIDES.has(stated.stage) && !carried;
   const stage = (byState ? stated.stage : scanned?.stage ?? stated?.stage) as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
   return {

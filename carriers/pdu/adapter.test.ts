@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -71,6 +72,68 @@ describe('PDU guest adapter', () => {
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'En tránsito nacional' });
     expect(pduStage('DELIVERY', 'Unmapped wording')).toBe('in_transit');
     expect(pduStage('DELIVERY', 'salida a ruta')).toBe('out_for_delivery');
+  });
+
+  it("words the bare codes PDU passes on from Moovin, Costa Rica's last mile, and reads a failed round as a failed attempt", () => {
+    const scan = (trackStatus: string, trackDescription: string, trackRealTime: string) => ({
+      signedPhoto: false, trackCnTime: '', trackDescription, trackRealTime, trackStatus, trackTimeZone: 'UTC-6',
+    });
+    const history = [
+      scan('DELIVERY_EXCEPTION', 'FAILED', '2026-03-12 14:06:44'),
+      scan('TRANSIT', 'COORDINATE', '2026-03-12 14:05:46'),
+      scan('DELIVERY', 'INROUTE', '2026-03-12 09:02:42'),
+      scan('FINAL_COLLECTING', 'INMOOVIN', '2026-03-11 11:22:37'),
+      scan('TRANSIT', 'FIRSTWAREHOUSEENTRY', '2026-03-11 11:22:37'),
+      scan('COLLECTING', 'CUSTOMSREALEASE', '2026-03-11 10:13:11'),
+      scan('COLLECTING', 'CUSTOMSCLEARED', '2026-03-10 23:57:55'),
+      scan('COLLECTING', 'CUSTOMSENTRY', '2026-03-10 21:51:39'),
+      scan('TRANSIT', 'OUTCOUNTRY', '2026-02-27 04:25:59'),
+      scan('TRANSIT', 'PREPARE', '2026-02-27 04:25:58'),
+    ];
+    const reply = (state: string, scans: ReturnType<typeof scan>[]) => changed(d => {
+      const track = d.data.orderTracks[0];
+      track.destinationCountry = 'CR';
+      track.trackStatus = state;
+      track.trackDetailList = scans;
+    });
+    const failed = parsePdu(reply('DELIVERY_EXCEPTION', history), NUMBER);
+    expect(failed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery attempt failed' });
+    expect(failed.provider_code).toBeUndefined();
+    expect(failed.events!.map(({ description, original_description, stage }) => [description, original_description, stage])).toEqual([
+      ['Delivery attempt failed', 'FAILED', 'failed_attempt'],
+      ['Delivery being arranged', 'COORDINATE', 'in_transit'],
+      ['Out for delivery with the courier', 'INROUTE', 'out_for_delivery'],
+      ["At Moovin's hub", 'INMOOVIN', 'in_transit'],
+      ["Arrived at the delivery company's warehouse", 'FIRSTWAREHOUSEENTRY', 'in_transit'],
+      ['Released by customs', 'CUSTOMSREALEASE', 'in_transit'],
+      ['Cleared by customs', 'CUSTOMSCLEARED', 'in_transit'],
+      ['Arrived at customs', 'CUSTOMSENTRY', 'customs'],
+      ['On its way to the destination country', 'OUTCOUNTRY', 'in_transit'],
+      ['Shipment being prepared', 'PREPARE', 'registered'],
+    ]);
+    expect(failed.events![0]).toMatchObject({ time: '2026-03-12T14:06:44-06:00', provider_code: 'DELIVERY_EXCEPTION' });
+    expect(failed.events![0]!.location).toBeUndefined();
+    // The cancellation after a failed round stays under the state PDU files it in.
+    const cancelled = parsePdu(reply('TRANSIT', [scan('TRANSIT', 'CANCEL', '2026-03-12 22:49:16'), ...history]), NUMBER);
+    expect(cancelled).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Delivery cancelled' });
+    // A problem the parcel's state names, under a scan that is no failed attempt, still decides.
+    expect(parsePdu(reply('DELIVERY_EXCEPTION', history.slice(1)), NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery Exception' });
+    // Rows stored under the bare codes read so too.
+    expect(pduStage('DELIVERY', 'inroute')).toBe('out_for_delivery');
+    expect(pduStage('DELIVERY_EXCEPTION', 'failed')).toBe('failed_attempt');
+    expect(pduStage('TRANSIT', 'coordinate')).toBe('in_transit');
+    expect(pduStage('DELIVERY', 'Entregado en ruta')).toBe('in_transit');
+  });
+
+  it('lets a scan stored under its bare code keep its row once worded', () => {
+    const policy = sameInstantIdentityPolicy('pdu', { supportsScanMatching: true });
+    expect(policy).toMatchObject({ storedSources: ['pdu'], matchEachScan: true });
+    const round = { stage: 'out_for_delivery', description: 'Out for delivery with the courier', location: '', providerCode: 'DELIVERY' };
+    expect(policy?.matches?.(round, { ...round, stage: 'in_transit', description: 'INROUTE' })).toBe(true);
+    expect(policy?.matches?.(round, round)).toBe(true);
+    expect(policy?.matches?.(round, { ...round, description: 'INROUTE', providerCode: 'TRANSIT' })).toBe(false);
+    expect(policy?.matches?.(round, { ...round, description: 'INMOOVIN' })).toBe(false);
+    expect(policy?.matches?.(round, { ...round, description: 'INROUTE', location: 'Example' })).toBe(false);
   });
 
   it("takes the parcel's final state when no scan carries it", () => {

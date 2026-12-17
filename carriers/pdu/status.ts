@@ -40,14 +40,51 @@ export const PDU_WORDINGS: Readonly<Record<string, Stage>> = {
 
 const WORDINGS = new Map(Object.entries(PDU_WORDINGS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
+/** A bare code's wording, and its stage where it is finer than the state PDU files the scan under. */
+interface BareCode {
+  readonly wording: string;
+  readonly stage?: Stage;
+}
+
+/**
+ * The codes PDU passes on bare, with no wording, from Moovin, its last mile in Costa Rica, whose code for
+ * its hub names it (`INMOOVIN`). A round (`INROUTE`, under `DELIVERY`) ends in a failed attempt (`FAILED`,
+ * under `DELIVERY_EXCEPTION`), and the parcel goes back to the hub for the next one. `COORDINATE` comes
+ * between the round and its failure and `CANCEL` after it, both under `TRANSIT`, whose stage they keep.
+ * The round's wording is not the `DELIVERY` state's label, which stays in transit.
+ */
+const BARE_CODES: ReadonlyMap<string, BareCode> = new Map<string, BareCode>([
+  ['PREPARE', { wording: 'Shipment being prepared', stage: 'registered' }],
+  ['OUTCOUNTRY', { wording: 'On its way to the destination country' }],
+  ['CUSTOMSENTRY', { wording: 'Arrived at customs', stage: 'customs' }],
+  ['CUSTOMSCLEARED', { wording: 'Cleared by customs' }],
+  ['CUSTOMSREALEASE', { wording: 'Released by customs' }],
+  ['FIRSTWAREHOUSEENTRY', { wording: "Arrived at the delivery company's warehouse" }],
+  ['INMOOVIN', { wording: "At Moovin's hub" }],
+  ['INROUTE', { wording: 'Out for delivery with the courier', stage: 'out_for_delivery' }],
+  ['COORDINATE', { wording: 'Delivery being arranged' }],
+  ['FAILED', { wording: 'Delivery attempt failed', stage: 'failed_attempt' }],
+  ['CANCEL', { wording: 'Delivery cancelled' }],
+]);
+
+/** The bare code a scan is written as, with its wording and stage, or undefined for any other text. */
+export function pduBareCode(written: string): BareCode | undefined {
+  return BARE_CODES.get(written.trim().toUpperCase());
+}
+
+// The bare codes' wordings, staged as the codes are.
+const BARE_WORDINGS = new Map([...BARE_CODES.values()].flatMap(({ wording, stage }) => (stage ? [[normalizeStatusWording(wording), stage] as const] : [])));
+
 /** A state's label and stage, or undefined for a name the page's script does not list. */
 export function pduState(name: string): PduState | undefined {
   return STATES.get(name);
 }
 
-/** A scan's stage: its wording's where the map knows it, else its state's. */
+/** A scan's stage: its wording's or bare code's where the map knows it, else its state's. */
 export function pduStage(state: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(normalizeStatusWording(wording)) ?? (state ? STATES.get(state)?.stage : undefined);
+  const normalized = normalizeStatusWording(wording);
+  return WORDINGS.get(normalized) ?? BARE_WORDINGS.get(normalized) ?? pduBareCode(wording)?.stage
+    ?? (state ? STATES.get(state)?.stage : undefined);
 }
 
 export const statusMap: CarrierStatusMap = {
