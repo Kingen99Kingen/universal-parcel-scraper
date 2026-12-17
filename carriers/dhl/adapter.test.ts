@@ -1173,10 +1173,25 @@ describe('DHL recipient postcode', () => {
     const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(config()).mockResolvedValueOnce(page());
     const tracker = new DHLTracker({ trawl: null });
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'route_failed', status: 404 });
-    fetcher.mockResolvedValueOnce(new Response(null, { status: 410 }));
+    // The session kept from the first lookup is renewed once over HTTP; no browser is asked, since the route failing
+    // for a fresh session is no session to renew.
+    fetcher.mockResolvedValueOnce(new Response(null, { status: 410 })).mockResolvedValueOnce(config('renewed'))
+      .mockResolvedValueOnce(new Response(null, { status: 410 }));
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'route_failed', status: 410 });
-    // No browser is asked: the route failing is no session to renew.
-    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher).toHaveBeenCalledTimes(5);
+    expect(String(fetcher.mock.calls[3]![0])).toBe(CONFIG);
+  });
+
+  it('renews a kept session once when DHL\'s route fails for it, and reads the fresh session\'s answer', async () => {
+    const fetcher = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(config()).mockResolvedValueOnce(Response.json(shipment()))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(config('renewed')).mockResolvedValueOnce(Response.json(shipment()));
+    const tracker = new DHLTracker({ trawl: null });
+    await tracker.fetch(NUMBER);
+    await expect(tracker.fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'in_transit' });
+    expect(fetcher).toHaveBeenCalledTimes(5);
+    expect(new Headers(fetcher.mock.calls[4]![1]?.headers).get('verfolgen-CSRF-token')).toBe('renewed');
   });
 
   it('tells a postcode DHL refuses from a failed request', async () => {

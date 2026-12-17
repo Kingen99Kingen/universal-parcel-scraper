@@ -15,7 +15,8 @@ such.
    language in German. The token rotates through a response header. The session is kept in memory and
    replaced after 100 minutes. A rejected session (redirect, 401/403/419, or a
    non-JSON body) or an interrupted read gets one fresh session inside this
-   step; a fresh session rejected outright goes straight to `trawl`.
+   step, as does a 404 or 410 for a session kept from an earlier lookup; a fresh
+   session rejected outright goes straight to `trawl`.
 2. `trawl`: only when a browser service is configured, and only after a
    rejected session or a network failure. The service solves the tracking page
    (`skipHttp`, up to tier 3); its cookies and user agent seed a new HTTP

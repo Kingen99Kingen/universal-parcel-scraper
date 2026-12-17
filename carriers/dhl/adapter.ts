@@ -467,6 +467,11 @@ function renewable(error: unknown): boolean {
   return error instanceof DHLSessionError || error instanceof UpstreamNetworkError;
 }
 
+/** DHL's route failing (404 or 410): for a session kept from an earlier lookup, one fresh session tells its age from an outage. */
+function routeFailed(error: unknown): boolean {
+  return error instanceof IndeterminateError && error.reason === 'route_failed';
+}
+
 /** What every request of one lookup shares: a signal that aborts on the caller's signal or a spent budget, and when that budget ends. */
 type Limits = Pick<LookupBudget, 'signal' | 'deadline'>;
 
@@ -709,8 +714,9 @@ export class DHLTracker {
       return await session.fetch(number, limits, postcode, language);
     } catch (error) {
       // A fresh session that was rejected outright needs a browser, not a
-      // second identical attempt; a cached one may simply have expired.
-      if (!renewable(error) || (!cached && !(error instanceof UpstreamNetworkError))) throw error;
+      // second identical attempt; a cached one may simply have expired, and
+      // DHL's route failing for it may be its age too.
+      if (!(renewable(error) || (cached && routeFailed(error))) || (!cached && !(error instanceof UpstreamNetworkError))) throw error;
       if (over(limits.signal, limits.deadline)) throw error;
       return await this.open(new DHLSession(this.directTimeoutMs, this.fetcher)).fetch(number, limits, postcode, language);
     }
