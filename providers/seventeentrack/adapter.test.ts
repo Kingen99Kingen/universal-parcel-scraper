@@ -1205,7 +1205,7 @@ describe('17TRACK result parsing', () => {
     expect(other.events?.[0]?.time).toBe('2026-10-22T14:35:00.000Z');
   });
 
-  it("reads PostNL's UTC records on UTC, Aramex's rows on their country's clock and SDH's American towns on their state's", () => {
+  it("reads PostNL's UTC records on UTC and its copies of the destination's scans on its clock, Aramex's rows on their country's and SDH's American towns on their state's", () => {
     const row = (offset: string, date: string, time: string, description: string, location: string, sub_status = 'InTransit_Other') => ({
       time_iso: `${date}T${time}${offset}`, time_utc: null, time_raw: { date, time, timezone: null }, description, location, stage: null, sub_status });
     const reply = (provider: Record<string, unknown>, events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
@@ -1226,6 +1226,26 @@ describe('17TRACK result parsing', () => {
       ['2026-11-01T09:10:00.000Z', undefined, undefined],
       ['2026-11-01T07:10:00.000Z', undefined, undefined],
     ]);
+
+    // PostNL International Mail's copies of the destination post's arrival and customs scans show that post's wall clock.
+    const bound = (country: string, events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200, shipment: {
+      latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country } },
+      tracking: { providers: [{ provider: { key: 14044, name: 'PostNL International Mail', country: 'NL' }, events }] } } }] });
+    const destination = [
+      row('+01:00', '2026-12-14', '09:52:00', 'The item is released by customs', ''),
+      row('+01:00', '2026-12-14', '09:52:00', 'The item is at customs', ''),
+      row('+01:00', '2026-12-14', '09:24:00', 'The item has been processed in the country of destination', ''),
+      // PostNL's own scan keeps 17TRACK's reading.
+      row('+01:00', '2026-12-05', '11:00:00', 'The item is ready for shipment', ''),
+    ];
+    expect(clocks(bound('RU', destination))).toEqual([
+      ['2026-12-14T06:52:00.000Z', 'Europe/Moscow', 'destination'],
+      ['2026-12-14T06:52:00.000Z', 'Europe/Moscow', 'destination'],
+      ['2026-12-14T06:24:00.000Z', 'Europe/Moscow', 'destination'],
+      ['2026-12-05T10:00:00.000Z', undefined, undefined],
+    ]);
+    // A destination on several clocks keeps 17TRACK's reading.
+    expect(clocks(bound('US', destination.slice(2, 3)))).toEqual([['2026-12-14T08:24:00.000Z', undefined, undefined]]);
 
     // Aramex's portal shows the same digits at the scan's place; 17TRACK labels them with the Emirates' +04:00.
     expect(clocks(reply({ key: 100006, name: 'Aramex', country: 'SA' }, [

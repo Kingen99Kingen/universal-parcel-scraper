@@ -1,3 +1,5 @@
+import { countryCode, countryTimeZone } from '../../core/time/index.js';
+
 /**
  * PostNL's customs stamps, which its own feed dates as UTC instants to the fraction of a second wherever it dates
  * its other scans locally (adapter.ts). Universal providers that copy them give their UTC digits.
@@ -16,3 +18,25 @@ export const POSTNL_ACCEPTANCE_STAMP = /^(?:consignment received at the postnl a
  * and the processing record. Universal providers that copy them give their UTC digits.
  */
 export const POSTNL_UTC_RECORD = /^(?:the shipping label has been created|the item is being processed)[.!]?$/i;
+
+/**
+ * The destination post's scans that PostNL's tracker copies: the arrival in the destination country, its customs and the
+ * release there (X02 to X04 in its feed), as PostNL words them and as PostNL International Mail words the destination
+ * post's own events. They keep the destination's wall clock (`observationClock` in adapter.ts), which universal providers
+ * that copy them label with Amsterdam's offset: Russian Post's arrival at 14:18 Moscow time came at 11:18 UTC, not 13:18.
+ */
+export const POSTNL_DESTINATION_SCAN = new RegExp('^(?:yes! your shipment has arrived in the destination country'
+  + '|arrived in destination country, customs clearance in progress|shipment has been released from customs and forwarded to the addressee'
+  + '|the item has been processed in the country of destination|the item is (?:at|released by) customs)[.!]?$', 'i');
+
+/**
+ * The zone of the destination's wall clock on PostNL's copies of its scans: Moscow's for Russia, since mail from the
+ * Netherlands enters Russia through the Moscow exchange offices, else the country's when it keeps one clock. Null for the
+ * Netherlands, a country with several clocks, and Spain and Portugal, whose islands keep other clocks than the mainland.
+ */
+export function postnlDestinationZone(destination: string | null | undefined): string | null {
+  const country = countryCode(destination);
+  if (!country || country === 'NL') return null;
+  const zone = country === 'RU' ? 'Europe/Moscow' : countryTimeZone(country);
+  return zone && !['Europe/Madrid', 'Europe/Lisbon'].includes(zone) ? zone : null;
+}

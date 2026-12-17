@@ -131,7 +131,10 @@ capture failure.
   Netherlands are on Amsterdam's clock, and its export record ("Shipment is ready for
   transport to the country of destination") to the second is a UTC stamp. On a Dutch item to
   Russia, read on the Moscow clock routing passes, the receipt came two hours before Russian
-  Post's acceptance and the export record three hours before its despatch.
+  Post's acceptance and the export record three hours before its despatch. PostNL's copies of
+  the destination post's arrival and customs scans are on the destination's clock when it keeps
+  one, Moscow's for Russia, as PostNL's adapter reads them: read on Amsterdam's, Russian Post's
+  arrival came two hours late.
   Cainiao's scans keep its feed's wall clock, each at its site's, as Cainiao's own offsets
   showed on two parcels. Its steps in China, from the seller's to the departing flight, are
   read on China's clock by their wording ([shared with ParcelsApp](../../carriers/aliexpress/clock.ts)),

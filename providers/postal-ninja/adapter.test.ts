@@ -194,6 +194,26 @@ describe('Postal Ninja result parsing', () => {
       dsc: 'On the way. Shipped from Germany' }]), item, 'Europe/Moscow', 'russian-post'))).toEqual(['2026-11-21T12:02:00.000Z']);
   });
 
+  it("reads PostNL's copies of the destination post's arrival and customs scans on the destination's clock", () => {
+    // PostNL's tracker shows Russian Post's arrival and customs at Moscow's wall clock; its scans in the Netherlands keep Amsterdam's.
+    const item = 'RR123456785NL';
+    const scans = [
+      { ds: 'PostNL', dt: '2026-12-01T10:00:00', dsc: 'Shipment received by PostNL' },
+      { ds: 'PostNL', dt: '2026-12-10T14:18:00', dsc: 'Yes! Your shipment has arrived in the destination country' },
+      { ds: 'PostNL', dt: '2026-12-10T15:31:00', dsc: 'Arrived in destination country, customs clearance in progress' },
+    ];
+    const zones = (destCn: string) => parsePostalNinjaResponse(postal(item, destCn, scans), item, 'Europe/Moscow', 'russian-post').events
+      ?.map((scan) => [scan.time, scan.time_zone, scan.time_zone_basis]) ?? [];
+    expect(zones('RU')).toEqual([
+      ['2026-12-10T12:31:00.000Z', 'Europe/Moscow', 'destination'], ['2026-12-10T11:18:00.000Z', 'Europe/Moscow', 'destination'],
+      ['2026-12-01T09:00:00.000Z', 'Europe/Amsterdam', 'carrier']]);
+    expect(zones('FI').slice(0, 2)).toEqual([
+      ['2026-12-10T13:31:00.000Z', 'Europe/Helsinki', 'destination'], ['2026-12-10T12:18:00.000Z', 'Europe/Helsinki', 'destination']]);
+    // A destination on several clocks keeps Amsterdam's.
+    expect(zones('US').slice(0, 2)).toEqual([
+      ['2026-12-10T14:31:00.000Z', 'Europe/Amsterdam', 'carrier'], ['2026-12-10T13:18:00.000Z', 'Europe/Amsterdam', 'carrier']]);
+  });
+
   it('places a fixed clock\'s scans beside other services\', which borrow the carrier\'s zone or keep their wall times', () => {
     // Swiss Post keeps Zurich time for its own scans, and the destination post's
     // clock for those it relays from it; the other services relay the same scans

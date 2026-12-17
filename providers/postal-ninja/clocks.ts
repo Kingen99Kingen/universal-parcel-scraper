@@ -10,7 +10,7 @@
  */
 import { CAINIAO_CHINA_ZONE, cainiaoInChina } from '../../carriers/aliexpress/clock.js';
 import { royalMailLabelsPartners, royalMailPartnerWall } from '../../carriers/royal-mail/clock.js';
-import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
+import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
 import { uspsScanZone } from '../../carriers/usps/clock.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
@@ -446,7 +446,10 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
   const relayed = service === 'Swiss Post' ? at(swissPostDestinationZone(description, location, journey.destination), 'destination')
     : at(berlinCopyZone(service, location), 'carrier') ?? at(russianPostOriginZone(service, description, journey.number), 'carrier');
   if (relayed) return relayed;
-  // PostNL's scans in the Netherlands, on its feed's local clock (`feedCopy`) whatever carrier the lookup is for: on a Dutch
+  // PostNL's copies of the destination post's arrival and customs scans, on the destination's clock as PostNL's adapter reads them.
+  const copied = service === POSTNL && POSTNL_DESTINATION_SCAN.test(description.trim()) ? at(postnlDestinationZone(journey.destination), 'destination') : null;
+  if (copied) return copied;
+  // PostNL's other scans in the Netherlands, on its feed's local clock (`feedCopy`) whatever carrier the lookup is for: on a Dutch
   // item to Russia, its receipt came at the minute of Russian Post's acceptance, read on the Moscow clock routing passes.
   if (service === POSTNL && (locationCountry(locationParts(location)) ?? 'NL') === 'NL') return at(AMSTERDAM, 'carrier');
   if (UTC_POSTS.has(service)) {

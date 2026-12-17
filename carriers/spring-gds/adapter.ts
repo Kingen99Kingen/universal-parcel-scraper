@@ -46,6 +46,7 @@ import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTim
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { postnlDestinationZone } from './clock.js';
 import { categoryKey, postNLCode, postNLDomesticNote, postNLDomesticNotice, postNLDomesticStage, postNLLockerReminder, postNLStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
@@ -208,16 +209,15 @@ type ObservationClock = { time: ParsedTime | null } & Pick<CarrierEvent, 'local_
  * export record (X01) is written in UTC digits: the destination posts state the export at those digits in UTC, an hour
  * after the label. The arrival in the destination country, its customs and the release there (X02 to X04), and the round
  * there and its new delivery time (Y05, Y07) are written on the destination's wall clock, read on that country's zone when
- * it keeps one. Russia's are read on Moscow's: mail from the Netherlands enters Russia through the Moscow exchange
- * offices. Another destination with several zones keeps the label.
+ * it keeps one (`postnlDestinationZone`). Another destination keeps the label.
  */
 function observationClock(observation: JsonObject, destination: string): ObservationClock {
   const stated = explicitOffsetTime(observation.observationDate);
   const code = text(observation.observationCode).trim().toUpperCase();
   const wall = stated && (code === 'X01' || DESTINATION_CLOCK_CODES.has(code)) ? writtenWall(text(observation.observationDate).trim()) : null;
   if (!wall) return { time: stated };
-  const zone = code === 'X01' ? 'UTC' : destination === 'RU' ? 'Europe/Moscow' : destination !== 'NL' ? countryTimeZone(destination) : null;
-  const time = zone && !['Europe/Madrid', 'Europe/Lisbon'].includes(zone) ? wallInZone(wall, zone) : null;
+  const zone = code === 'X01' ? 'UTC' : postnlDestinationZone(destination);
+  const time = zone ? wallInZone(wall, zone) : null;
   return time ? { time, local_time: wall.replace(/\.000$/, ''), time_zone: zone!, time_zone_basis: code === 'X01' ? 'carrier' : 'destination' }
     : { time: stated };
 }
