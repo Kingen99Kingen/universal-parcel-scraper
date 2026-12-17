@@ -62,8 +62,9 @@ export function parseLexSearch(payload: unknown, number: string, tenant: LexTena
     .some((value) => text(value) && normalizeTrackingNumber(text(value)) === asked)
     && (tenant.matchesPackage?.(item) ?? true));
   if (!own) throw new IndeterminateError(tenant.provider, `${tenant.provider} answered for another number`);
+  // A key can name its leg before a slash, as `domestic_pickup/sign_in_success` does.
   const key = text(own.packageStatus);
-  if (!/^[a-z][a-z0-9_]{1,63}$/.test(key)) throw new SchemaError(tenant.provider, `${tenant.provider} returned an invalid package status`);
+  if (!/^[a-z][a-z0-9_]{1,62}(?:\/[a-z][a-z0-9_]{1,62})?$/.test(key)) throw new SchemaError(tenant.provider, `${tenant.provider} returned an invalid package status`);
   const mapped = lexStatus(key);
   return {
     status: mapped?.stage ? languageStageStatus(mapped.stage) : 'unknown',

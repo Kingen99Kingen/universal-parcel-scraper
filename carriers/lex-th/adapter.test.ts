@@ -23,6 +23,19 @@ describe('LEX Thailand guest tracking', () => {
     expect(() => parseLexThaiSearch(unknown, 'LEXDO9900000007')).toThrow(expect.objectContaining({ kind: 'not_found' }));
   });
 
+  it('reads a status key that names its leg before a slash', () => {
+    const data = structuredClone(found);
+    data.data[0]!.packageStatus = 'domestic_pickup/sign_in_success';
+    expect(parseLexThaiSearch(data, number)).toMatchObject({ current_stage: 'accepted',
+      provider_code: 'domestic_pickup/sign_in_success', last_status_text: 'Order Collected' });
+    data.data[0]!.packageStatus = 'domestic_pickup/sign_in_failure';
+    expect(parseLexThaiSearch(data, number)).toMatchObject({ current_stage: 'registered', last_status_text: 'Order not received' });
+    for (const key of ['domestic_pickup/', '/sign_in_success', 'domestic_pickup/sign_in/success', 'Domestic_pickup/sign_in_success']) {
+      data.data[0]!.packageStatus = key;
+      expect(() => parseLexThaiSearch(data, number), key).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+  });
+
   it('tracks only through the Thai tenant and the supplied transport', async () => {
     const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(found)));
     const tracker = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null,

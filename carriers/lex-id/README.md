@@ -24,7 +24,8 @@ Recognition asks the same search: a listed package says LEX holds the number.
 - The status keys and the titles the page shows for them come from the page's script and are mapped
   by key in [statuses.json](statuses.json). Several titles are shared by keys of different stages, so
   a title alone stages nothing. A few keys say a driver is sought or assigned without saying for which
-  leg, and stay without a stage.
+  leg, and stay without a stage. The first-mile pickup's keys name their leg before a slash
+  (`domestic_pickup/sign_in_success`).
 - The search finds a number only with the hyphen after LXAD, which detection removes; the adapter puts
   it back. The package code and the first and last mile networks are not kept.
 - [lex.ts](lex.ts) is the client of Lazada's LEX platform; each site sets its host, its numbers and its

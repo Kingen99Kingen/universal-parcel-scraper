@@ -18,6 +18,14 @@
       "note": "The tracking page's text for this status: Your order is ready to be collected."
     },
     {
+      "code": "domestic_pickup/sign_in_failure",
+      "wording": "Order not received",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "note": "The tracking page's text for this status: Your order could not be collected, followed by the reason's code."
+    },
+    {
       "code": "domestic_handover_accepted",
       "wording": "The package has been received by the Delivery Service",
       "stage": "accepted",
@@ -40,6 +48,14 @@
       "language": "en",
       "confirmedBy": "bundle",
       "note": "The tracking page's text for this status: The seller has dropped off your order at the first-mile network station."
+    },
+    {
+      "code": "domestic_pickup/sign_in_success",
+      "wording": "Order Collected",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "note": "The tracking page's text for this status: Your order has been collected by the first-mile network."
     },
     {
       "code": "domestic_ib_success_in_sort_center",
