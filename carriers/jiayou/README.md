@@ -28,9 +28,11 @@ No account, cookie or browser is needed.
   province and are on that province's clock, and the airport rows naming Toronto on Toronto's. Rows naming only
   Canada are written on either clock (a flight's booking from China on China's), and the partners' data rows name no
   place: those keep their wall clock alone.
-- The partner whose own newest row names it (UniUni, or NB for Neighbour Express) is reported as the delivery carrier,
-  else the one whose notice says it expects the parcel. Both track the parcel under JiaYou's number, so no other
-  number is reported.
+- The partner whose own newest row names it (UniUni, NB for Neighbour Express, or Canada Post) is reported as the
+  delivery carrier, else Canada Post when JiaYou assigns the parcel a number of sixteen digits, else the one whose
+  notice says it expects the parcel. UniUni and Neighbour Express track the parcel under JiaYou's number; Canada Post
+  tracks it under the sixteen digits, reported as its delivery number. The number JiaYou assigns a parcel UniUni
+  delivers is another of its own references.
 - `statuses.json` writes a booked flight's or sailing's date as `…`. Those bookings, and the partners' notices that
   they expect the parcel, move nothing.
 
@@ -38,7 +40,6 @@ No account, cookie or browser is needed.
 
 - No delivery estimate, weight, sender or recipient.
 - The partners' rows are copies; their own trackers show more of the last mile.
-- Canada Post's copied rows do not name it, so it is not reported as the delivery carrier.
 
 ## Numbers
 

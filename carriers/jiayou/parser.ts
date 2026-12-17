@@ -116,21 +116,29 @@ function eventsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {
   return events.reverse();
 }
 
-const PARTNERS: readonly (readonly [RegExp, string])[] = [[/\buniuni\b/i, 'uniuni'], [/\bNB\b/, 'neighbour-express']];
+const PARTNERS: readonly (readonly [RegExp, string])[] = [[/\buniuni\b/i, 'uniuni'], [/\bNB\b/, 'neighbour-express'],
+  [/\bCanada Post\b/i, 'canada-post']];
 const partnersIn = (description: string) => PARTNERS.filter(([name]) => name.test(description)).map(([, id]) => id);
+// The number a parcel gets for its last mile. UniUni's is another of JiaYou's references; Canada Post's, sixteen digits.
+const ASSIGNED = /^New tracking number assigned:?\s*(\d{16})\.?$/i;
 
 /**
- * The partner that delivers in Canada: the one the newest row of its own names, else the one a notice says expects
- * the parcel when the notices name only one. Both partners track the parcel under JiaYou's number.
+ * The partner that delivers in Canada: the one the newest row of its own names, else Canada Post when JiaYou assigns
+ * the parcel one of its numbers, else the one a notice says expects the parcel when the notices name only one. UniUni
+ * and Neighbour Express track the parcel under JiaYou's number, Canada Post under the one assigned.
  */
-function deliveryCarrier(events: readonly CarrierEvent[]): string | undefined {
+function deliveryCarrier(events: readonly CarrierEvent[]): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const assigned = events.map((event) => ASSIGNED.exec(event.description!)?.[1]).find(Boolean);
+  const partner = (carrier: string | undefined) => (!carrier ? {}
+    : { delivery_carrier: carrier, ...(carrier === 'canada-post' && assigned ? { delivery_tracking_number: assigned } : {}) });
   for (const event of events) {
     if (PRE_ALERT.test(event.description!)) continue;
     const named = partnersIn(event.description!);
-    if (named.length === 1) return named[0];
+    if (named.length === 1) return partner(named[0]);
   }
+  if (assigned) return partner('canada-post');
   const alerted = new Set(events.filter((event) => PRE_ALERT.test(event.description!)).flatMap((event) => partnersIn(event.description!)));
-  return alerted.size === 1 ? [...alerted][0] : undefined;
+  return partner(alerted.size === 1 ? [...alerted][0] : undefined);
 }
 
 const sameNumber = (value: unknown) => (typeof value === 'string' ? value.toUpperCase().replace(/\s+/gu, '') : '');
@@ -161,7 +169,6 @@ export function parseJiayouReply(body: string, raw: string, readAt = Date.now())
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const partner = deliveryCarrier(events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -169,7 +176,7 @@ export function parseJiayouReply(body: string, raw: string, readAt = Date.now())
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...(partner ? { delivery_carrier: partner } : {}),
+    ...deliveryCarrier(events),
     events,
   };
 }

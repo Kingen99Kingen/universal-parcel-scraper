@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, JIAYOU_CAPTCHA, JIAYOU_PAGE, JIAYOU_SEARCH, jiayouCodeRefused, JiayouTracker, normalizeJiayouNumber,
@@ -131,6 +132,25 @@ describe('JiaYou Express', () => {
       'Item in transit'].map(answer)).toEqual(Array(5).fill({ kind: 'mapped', stage: 'in_transit' }));
     expect(answer('Item out for delivery')).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(answer('Delivered to your community mailbox, parcel locker or apt./condo mailbox')).toEqual({ kind: 'mapped', stage: 'delivered' });
+  });
+
+  it('names Canada Post with the sixteen digits JiaYou assigns the parcel for it, never the reference it assigns for UniUni', () => {
+    // Made up: a parcel JiaYou hands to Canada Post, under the number Canada Post tracks it by.
+    const assigned = [row('2026-11-20 15:58:00', 'Dongguan', 'The package has arrived at the warehouse and scanning is complete'),
+      row('2026-11-20 15:58:00', 'China', 'New tracking number assigned 9999999999999991')];
+    const sent = parseJiayouReply(reply(assigned), UNKNOWN, READ_AT);
+    expect(sent).toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: '9999999999999991' });
+    expect(deliveryHandoff('jiayou', UNKNOWN, sent)).toEqual({ carrier: 'canada-post', number: '9999999999999991', basis: 'partner' });
+    // Canada Post's own row names it too.
+    const released = row('2026-11-27 17:18:00', 'MISSISSAUGA', 'Item was released by Customs and is now with Canada Post for processing');
+    expect(parseJiayouReply(reply([...assigned, released]), UNKNOWN, READ_AT))
+      .toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: '9999999999999991' });
+    expect(parseJiayouReply(reply([released]), UNKNOWN, READ_AT)).toMatchObject({ delivery_carrier: 'canada-post' });
+    expect(parseJiayouReply(reply([released]), UNKNOWN, READ_AT).delivery_tracking_number).toBeUndefined();
+    // The number assigned to a parcel UniUni delivers is another of JiaYou's references, which UniUni tracks it by.
+    const returned = parseJiayouReply(RETURNED, numberOf(RETURNED), READ_AT);
+    expect(returned.delivery_carrier).toBe('uniuni');
+    expect(returned.delivery_tracking_number).toBeUndefined();
   });
 
   it('reads an entry without rows as not found, a wrong or expired code as refused, and drops rows after the lookup', () => {
