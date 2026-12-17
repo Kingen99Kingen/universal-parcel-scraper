@@ -19,10 +19,13 @@ const SIGNATORY = /(?:签收人|signed (?:for )?by|signatory)[\s\S]*$/i;
 const LOST_SPACE = /(?<=[\p{L}\p{N}])\?(?=[\p{L}\p{N}])/gu;
 // GBK has no ô, ç or î either, so a French row the tracker copies from the destination's post loses them to `?` too,
 // as Colissimo's "Votre Colissimo va bient?t nous être confié !" and "Il sera mis en livraison au plus t?t.". In the
-// words those rows use the letter comes back.
+// words those rows use the letter comes back. So does the ç or ã of J&T Express Brazil's customs rows, copied on lines
+// into Brazil: "Iniciado o processo de desembara?o aduaneiro", "A remessa foi desembara?ada pela aduana", "Revis?o de
+// tributo concluída".
 const LOST_LETTERS: readonly (readonly [RegExp, string])[] = [
   [/(?<=\b(?:bien)?t)\?(?=t\b)/gi, 'ô'], [/(?<=\b(?:entre|dé|de)p)\?(?=ts?\b)/gi, 'ô'],
   [/(?<=\bre)\?(?=u(?:e|s|es)?\b)/gi, 'ç'], [/(?<=\bbo)\?(?=tes?\b)/gi, 'î'],
+  [/(?<=\bdesembara)\?(?=(?:o|ad[ao]s?)\b)/gi, 'ç'], [/(?<=\brevis)\?(?=o\b)/gi, 'ã'],
 ];
 const restoreLetters = (value: string): string => LOST_LETTERS.reduce((text, [lost, letter]) => text.replace(lost, letter), value);
 

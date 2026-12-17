@@ -1,18 +1,17 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
-import { edPostEnglish, edPostStage, isEdPostCopiedRow, isEdPostDhlGermanRow, isEdPostDhlRow, isEdPostNotice } from './status.js';
+import {
+  edPostEnglish, edPostStage, isEdPostCopiedRow, isEdPostDhlGermanRow, isEdPostDhlRow, isEdPostNotice, withoutGluedStatus,
+} from './status.js';
 
 export const PROVIDER = 'ED POST';
 // The tracker the site's header links to; its tracking page reaches the same one through `/sz56t` on port 80.
 export const ED_POST_ORIGIN = 'http://www.666post.com:8082';
 
-// The status the tracker glues to the end of a row it copies from DHL: "…to DHLtransit".
-const GLUED_STATUS = /(?<=\S)transit$/i;
-
-/** A row's wording without the status the tracker glues to the rows it copies from DHL. */
+/** A row's wording without the status the tracker glues to the rows it copies from the delivery carrier. */
 export function splitEdPostRow(content: string, location: string): { content: string; location: string } {
-  return { content: isEdPostDhlRow(content) ? content.replace(GLUED_STATUS, '') : content, location };
+  return { content: withoutGluedStatus(content), location };
 }
 
 /**

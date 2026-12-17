@@ -347,6 +347,11 @@ describe('Hualei track interface', () => {
     expect(hualeiScanText('Votre colis a été re?u au dép?t, puis à l\'entrep?t, avant la Bo?te aux lettres'))
       .toBe('Votre colis a été reçu au dépôt, puis à l\'entrepôt, avant la Boîte aux lettres');
     expect(hualeiScanText('Bientot?arrive')).toBe('Bientot arrive');
+    // So does the ç or ã of J&T Express Brazil's customs rows.
+    expect(hualeiScanText('Iniciado o processo de desembara?o aduaneiro')).toBe('Iniciado o processo de desembaraço aduaneiro');
+    expect(hualeiScanText('A remessa foi desembara?ada pela aduana')).toBe('A remessa foi desembaraçada pela aduana');
+    expect(hualeiScanText('Revis?o de tributo concluída - Remessa liberado')).toBe('Revisão de tributo concluída - Remessa liberado');
+    expect(hualeiScanText('Revis?ones?done')).toBe('Revis ones done');
     // A tenant whose copied rows hold letters GBK cannot carry, as Finnish ä, keeps each question mark as received.
     expect(hualeiScanText('L?hetys noudettavissa')).toBe('L hetys noudettavissa');
     expect(hualeiScanText('L?hetys noudettavissa', 500, { lostLetters: true })).toBe('L?hetys noudettavissa');

@@ -1087,6 +1087,27 @@ describe('same-instant identity policies', () => {
     ]) expect(policy?.matches?.(different, stored), different.description).toBe(false);
   });
 
+  it('lets an ED POST row take over the row stored with the status the tracker glues to it and a space for a letter GBK lost', () => {
+    const policy = sameInstantIdentityPolicy('ed-post', { supportsScanMatching: true });
+    for (const [was, now] of [
+      ['A remessa foi desembara ada pela aduanatransit', 'A remessa foi desembaraçada pela aduana'],
+      ['Revis o de tributo concluída - Remessa liberadotransit', 'Revisão de tributo concluída - Remessa liberado'],
+      ['【Exampletown】Arrival【F EXA-RJ】transit', '【Exampletown】Arrival【F EXA-RJ】'],
+    ] as const) {
+      const stored = { stage: 'customs', description: was, location: '', providerCode: '' };
+      const incoming = { stage: 'in_transit', description: now, location: '', providerCode: '' };
+      expect(policy?.matches?.(incoming, stored), was).toBe(true);
+      for (const different of [
+        { ...incoming, description: 'A remessa foi desembaraçada' },
+        { ...incoming, location: 'Sample Town' },
+        { ...stored },
+      ]) expect(policy?.matches?.(different, stored), `${was} ${different.description}`).toBe(false);
+    }
+    // A row the adapter reads as stored is no reread.
+    const same = { stage: 'in_transit', description: 'Package present in Brazil', location: '', providerCode: '' };
+    expect(policy?.matches?.(same, { ...same, description: 'Package present in Brazil' })).toBe(false);
+  });
+
   it('lets a JRT row beside a country’s code in upper case take over the same row stored beside it in lower case', () => {
     const policy = sameInstantIdentityPolicy('jrt', { supportsScanMatching: true });
     const stored = { stage: 'registered', description: 'the instruction data for this shipment have been provided by the sender to dhl electronically', location: 'de', providerCode: '' };

@@ -2,7 +2,7 @@
 
 Tracks shipments of ED POST (易德国际, 易德供应链有限公司), a Guangzhou cross-border forwarder whose
 site is 666post.com and whose European lines hand parcels to GOFO in the Netherlands and DHL in
-Germany, on its own tenant of the Hualei (华磊) forwarder platform. The client is shared with
+Germany, and its line to Brazil to J&T Express Brazil, on its own tenant of the Hualei (华磊) forwarder platform. The client is shared with
 [GZYL](../gzyl/README.md), whose README describes the platform; this carrier keeps its host, its
 clocks and its status map.
 
@@ -28,7 +28,12 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   carrier keep that carrier's wall clock: GOFO's label row reads exactly seven hours before the
   order's registration. DHL's rows are dated on DHL's clock in Germany
   ([dhl-rows.ts](../gzyl/dhl-rows.ts)); GOFO's keeps its wall clock alone.
-- The tracker glues its own status to the end of DHL's sentences (`…to DHLtransit`); it is dropped.
+- The tracker glues its own status to the end of the rows it copies from the delivery carrier
+  (DHL's `…to DHLtransit`, J&T Express Brazil's `【…】Arrival【…】transit`); it is dropped.
+- J&T Express Brazil's rows name the city, branch, courier or signee in brackets, the courier's
+  name glued to the words around it; the map reads them by those words. GBK loses the ç and ã of
+  its customs rows, which the shared cleaning puts back. A row stored with the glued status, or with
+  a space for the lost letter, is taken over by the same row read now ([identity.ts](identity.ts)).
 - The booked flight's departure (`Estimated flight departure time (ETD: …)`) and DHL's
   preferred-neighbour row are notices: they keep the stage of the scan before them.
 - The tracker writes the spaces of its registration row as question marks; the shared cleaning

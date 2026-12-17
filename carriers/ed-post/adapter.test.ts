@@ -94,12 +94,63 @@ describe('ED POST tracking adapter', () => {
     expect(result.planned_events).toEqual([expect.objectContaining({ description: 'Out of warehouse, waiting for matching flight', location: 'CN' })]);
   });
 
+  it('reads J&T Express Brazil’s rows it copies on the line into Brazil, without the glued status and with the letters GBK lost', () => {
+    const reply = fixture('landed');
+    const record = reply[0].data[0];
+    // Invented rows in the shapes the tracker copies, newest first, each written a few minutes after its clock.
+    const rows: [string, string][] = [
+      ['2026-11-24 20:49:00', '【Exampletown】Recceived！Recceived by【outros】，In case of doubt, please contact：0000000000，If there is any excption or complaint, please contact the network：0000000000'],
+      ['2026-11-24 09:39:00', '【Exampletown】【F EXA-RJ】J&T courierE****eDelivering，If there is any excption or complaint, please contact the network: 0000000000'],
+      ['2026-11-23 22:00:00', '【Exampletown】Arrival【F EXA-RJ】transit'],
+      ['2026-11-23 10:00:00', '【Guarulhos】Departed【PA EXAMPLE-SP】Shipped for【SP EXA】transit'],
+      ['2026-11-22 18:00:00', '【Guarulhos】【PA EXAMPLE-SP】Your J&T CourierE****ePicked up。If there is any excption or complaint, please contact the network: 0000000000'],
+      ['2026-11-22 08:00:00', 'A remessa foi desembara?ada pela aduanatransit'],
+      ['2026-11-21 08:00:00', 'Package present in Braziltransit'],
+      ['2026-11-20 12:00:00', 'Revis?o de tributo concluída - Remessa liberadotransit'],
+      ['2026-11-20 10:00:00', 'Iniciado o processo de desembara?o aduaneirotransit'],
+      ['2026-11-19 10:00:00', 'Pacote pre alertado para o destinotransit'],
+      ['2026-11-18 10:00:00', 'Package?details?received'],
+    ];
+    const written = (clock: string) => clock.replace(/:00$/, ':30');
+    Object.assign(record, {
+      consigneeCountry: 'BR', trackContent: rows[0]![1], trackDate: rows[0]![0],
+      trackDetails: rows.map(([clock, content], index) => ({ ...record.trackDetails[0], track_content: content, track_date: clock,
+        track_createdate: written(clock), track_id: String(900 + index), track_location: '', track_status: '' })),
+    });
+    const result = parseEdPostTrack(reply, GOFO_LINE, READ_AT)!;
+    expect(result.events!.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      [rows[0]![1], 'delivered', 'carrier_map'],
+      [rows[1]![1], 'out_for_delivery', 'carrier_map'],
+      ['【Exampletown】Arrival【F EXA-RJ】', 'in_transit', 'carrier_map'],
+      ['【Guarulhos】Departed【PA EXAMPLE-SP】Shipped for【SP EXA】', 'in_transit', 'carrier_map'],
+      [rows[4]![1], 'in_transit', 'carrier_map'],
+      ['A remessa foi desembaraçada pela aduana', 'in_transit', 'carrier_map'],
+      ['Package present in Brazil', 'in_transit', 'carrier_map'],
+      ['Revisão de tributo concluída - Remessa liberado', 'customs', 'carrier_map'],
+      ['Iniciado o processo de desembaraço aduaneiro', 'customs', 'carrier_map'],
+      ['Pacote pre alertado para o destino', 'in_transit', 'carrier_map'],
+      ['Package details received', 'registered', 'carrier_map'],
+    ]);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // A courier's pickup or round in J&T UK's spacing, or without a name, reads the same.
+    for (const [wording, stage] of [
+      ['【Exampletown】【EXA001】Your J&T Courier Picked up。If there is any exception or complaint, please contact the network：0000', 'in_transit'],
+      ['【Exampletown】【EXA001】J&T courier Sam Example Delivering, If there is any exception or complaint, please contact the network: 0000', 'out_for_delivery'],
+      ['【Exampletown】Received!Received by【Example Person】', 'delivered'],
+    ] as const) expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    // A row that only starts like them is left to the shared rules.
+    for (const wording of ['【Exampletown】Arrival【EXA001】Shipped for', 'Your J&T Courier Picked up', '【Exampletown】J&T courier on the way']) {
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBeUndefined();
+    }
+  });
+
   it('reads a delivery carrier’s copied row as a wall clock and the forwarder’s own on Beijing’s', () => {
     const clock = (content: string) => edPostClock({ clock: '2026-11-13 04:53:02', content, location: '', code: '' });
     expect(['Shipment not yet received or processed', 'The shipment is in transit to DHLtransit'].map(clock)).toEqual(['wall', 'wall']);
     expect(['Package?details?received', 'Departed from airport of Origin', '货物离开操作中心'].map(clock)).toEqual(Array(3).fill('platform'));
     expect(splitEdPostRow('The shipment is in transit to DHLtransit', '')).toEqual({ content: 'The shipment is in transit to DHL', location: '' });
     expect(splitEdPostRow('In transit', '')).toEqual({ content: 'In transit', location: '' });
+    expect(splitEdPostRow('【Exampletown】Arrival【EXA001】transit', '')).toEqual({ content: '【Exampletown】Arrival【EXA001】', location: '' });
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {

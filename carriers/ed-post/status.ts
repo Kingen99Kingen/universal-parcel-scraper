@@ -11,9 +11,21 @@ const ETD = /^(estimated flight departure time \(etd\s*[:：]\s*)[^)]*\)$/;
 
 const key = (wording: string): string => wording.replace(ETD, '$1…)');
 
-/** The stage ED POST's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
+// J&T Express Brazil's scans the tracker copies on the line into Brazil, each naming its city, branch, courier or
+// signee in its own words: the courier's name comes glued to the words around it ("J&T courierA****sDelivering，").
+const JT_BRAZIL: readonly (readonly [RegExp, Stage])[] = [
+  [/^(?:【[^【】]{1,80}】){1,2}your j&t courier.{0,80}?picked up\s*[。.]/, 'in_transit'],
+  [/^【[^【】]{1,80}】(?:departed【[^【】]{1,80}】shipped for【[^【】]{1,80}】|arrival【[^【】]{1,80}】)$/, 'in_transit'],
+  [/^(?:【[^【】]{1,80}】){1,2}j&t courier.{0,80}?delivering\s*[，,]/, 'out_for_delivery'],
+  [/^【[^【】]{1,80}】rec+eived\s*[！!]\s*rec+eived by\s*【[^【】]{0,80}】/, 'delivered'],
+];
+
+/**
+ * The stage ED POST's map gives a row, by its `normalizeStatusWording` wording, or J&T Express Brazil's copied scan
+ * by its words around the names. A row's kind code decides nothing.
+ */
 export function edPostStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.stage(key(wording));
+  return WORDINGS.stage(key(wording)) ?? JT_BRAZIL.find(([pattern]) => pattern.test(wording))?.[1];
 }
 
 /** The English the adapter shows for a row the forwarder words only in Chinese. */
@@ -44,5 +56,13 @@ const GOFO_ROW = /^shipment not yet received or processed$/i;
 export const isEdPostDhlRow = (wording: string): boolean => DHL_SENTENCE.test(wording.trim());
 /** Whether a DHL row is one from Germany, before the parcel leaves for the destination country. */
 export const isEdPostDhlGermanRow = (wording: string): boolean => DHL_GERMAN_ROW.test(wording);
+// The status the tracker glues to the end of a row it copies from the delivery carrier: DHL's "…to DHLtransit", J&T
+// Express Brazil's "【…】Arrival【…】transit" and "Package present in Braziltransit". None of the forwarder's own
+// wordings ends so.
+const GLUED_STATUS = /(?<=\S)transit$/i;
+
+/** A row's wording without the status the tracker glues to the rows it copies from the delivery carrier. */
+export const withoutGluedStatus = (content: string): string => content.replace(GLUED_STATUS, '');
+
 /** Whether a row is one the tracker copies from the delivery carrier, on that carrier's wall clock. */
 export const isEdPostCopiedRow = (wording: string): boolean => isEdPostDhlRow(wording) || GOFO_ROW.test(wording.trim());
