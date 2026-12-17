@@ -75,6 +75,8 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^on the way,? in transit, arriving on time -> your package is moving within the usps network\b/, 'in_transit'],
   [/^on the way, departed usps facility -> your item departed our usps facility\b/, 'in_transit'],
   [/^on the way, arrived at usps facility -> your item arrived at our usps facility\b/, 'in_transit'],
+  // USPS's round with the window it expects to deliver in: "Out for Delivery, Expected Delivery Between 9:00am and 1:00pm".
+  [/^out for delivery, expected delivery between \d{1,2}:\d{2} ?[ap]m and \d{1,2}:\d{2} ?[ap]m$/, 'out_for_delivery'],
   // The partner's sort and departure in China after its collection, naming the facility's town.
   [/^arrived at sort facility [a-z][a-z .-]{1,60}$/, 'in_transit'],
   [/^departed facility in [a-z][a-z .-]{1,60}$/, 'in_transit'],

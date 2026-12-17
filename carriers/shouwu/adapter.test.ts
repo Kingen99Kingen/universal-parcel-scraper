@@ -933,6 +933,17 @@ describe('Shouwu International status vocabulary', () => {
     }
   });
 
+  it("reads a last mile's hubs and sorting, USPS's mailbox delivery and its round with a window, and the Spanish last mile's return to the line's warehouse", () => {
+    for (const [description, stage] of [['Hub sorted', 'in_transit'], ['Despatched from Sorting Facility', 'in_transit'], ['Arrival TS Hub', 'in_transit'],
+      ['Delivered, In/At Mailbox', 'delivered'], ['Out for Delivery, Expected Delivery Between 9:00am and 1:00pm', 'out_for_delivery'],
+      ['Out for Delivery, Expected Delivery Between 11:30am and 3:45pm', 'out_for_delivery'], ['Devolución', 'exception'],
+      ['Delivery failed - Returned to overseas warehouse', 'returned'], ['Shipped, awaiting scanning.warehouse', 'in_transit'],
+      ['Your shipment has arrived at sorting center', 'in_transit']] as const) {
+      expect(shouwuStage(description), description).toEqual({ stage, source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('maps every status it recorded to the stage recorded for it, and keeps the page’s labels off scan wording', () => {
     for (const entry of statuses.entries as { code?: string; wording: string; stage: string | null }[]) {
       if (!entry.code && entry.stage === null) {
