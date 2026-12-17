@@ -327,6 +327,13 @@ describe('Correos Express direct tracking', () => {
     const incident = edit($ => $('tbody tr').first().find('td').last().text('ESTACIONADO'));
     expect(parseCorreosExpress(incident, NUMBER).expected_delivery).toBeNull();
   });
+
+  it('reads a parcel parked at the depot after its round (ESTACIONADO) as a failed attempt, as the localizador does', () => {
+    expect(classifyCorreosExpressStatus('ESTACIONADO')).toEqual(classifyCorreosExpressStatus(correosExpressCodeLabel('X090060R')!));
+    const parked = edit($ => $('tbody tr').first().find('td').last()
+      .text('ESTACIONADO. Su envío no ha podido ser entregado por no localizar al destinatario.'));
+    expect(parseCorreosExpress(parked, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', expected_delivery: null });
+  });
 });
 
 describe('Correos Express scan clocks', () => {

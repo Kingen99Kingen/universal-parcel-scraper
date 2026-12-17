@@ -32,7 +32,9 @@ const labels: Record<string, ClassifiedStatus> = {
   // The pickup point's holding period ended and the parcel goes back.
   'EL PERIODO DE RECOGIDA DEL ENVIO EN EL PUNTO DE CONVENIENCIA SELECCIONADO HA FINALIZADO Y SE PROCEDERA A SU DEVOLUCION A ORIGEN':
     { status: 'exception', stage: 'returned' },
-  ESTACIONADO: { status: 'exception', stage: 'exception' },
+  // Parked at the delivery depot once a round ended without a delivery, as its explanation says; the localizador's
+  // Estacionado (X09) is the same failed round, and a new round or a pickup point follows.
+  ESTACIONADO: { status: 'exception', stage: 'failed_attempt' },
   // The accompanying carrier wording describes a rescheduled delivery after
   // an unsuccessful attempt, with the new delivery still in the future.
   'NUEVO REPARTO': { status: 'in_transit', stage: 'in_transit' },
