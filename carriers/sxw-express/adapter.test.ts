@@ -84,7 +84,8 @@ it("reads the last mile's pickup from the line after the import release as trans
   for (const description of ['The parcel has been successfully picked up and is being prepared for transportation. Customer service',
     'The parcel is dispatched from the transit center to the next destination',
     'The parcel arrives at the distribution center and is prepared for transport to the next destination.',
-    'Arrived at the sorting center', 'Departed from the sorting center', 'Arrived at the local depot', 'Processing at transit facility']) {
+    'Arrived at the sorting center', 'Departed from the sorting center', 'Arrived at the local depot', 'Processing at transit facility',
+    'Departed Origin Hub', 'Arrived at Destination Hub', 'Received by the delivery company - (A-SCAN)']) {
     expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
   }
 });
