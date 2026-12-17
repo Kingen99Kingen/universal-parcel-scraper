@@ -447,6 +447,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered": ["delivered","en"],
       "delivered by mailbox": ["delivered_mailbox","en"],
       "delivered to letterbox": ["delivered_mailbox","en"],
+      "delivered, in/at mailbox": ["delivered_mailbox","en"],
       "departed from sort facility": ["departed_sorting_center","en"],
       "international flight has departed": ["flight_departed","en"],
       "out for delivery": ["out_for_delivery","en"],
