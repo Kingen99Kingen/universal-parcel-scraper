@@ -154,7 +154,9 @@ describe('Stone3PL', () => {
       'In transit, Cargo is handed over to delivery network.', 'Example Town, ZZ, US PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER',
       'Example Town, ZZ, US PROCESSED',
       'Example Town, ZZ, US TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US',
-    ].map(stage)).toEqual(Array(11).fill({ kind: 'mapped', stage: 'in_transit' }));
+      // DHL eCommerce's label and its wait for the parcel, written while the line holds it.
+      'Example Town, ZZ, US LABEL CREATED', 'Example Town, ZZ, US EN ROUTE TO DHL ECOMMERCE OR AWAITING PROCESSING',
+    ].map(stage)).toEqual(Array(13).fill({ kind: 'mapped', stage: 'in_transit' }));
     // The customs broker at the destination, in the line's spelling.
     expect(stage('Customs clearance agent received the shipment in destnation country.')).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(stone3plStage('Returned, ZZ, US PROCESSED')).toBeUndefined();
