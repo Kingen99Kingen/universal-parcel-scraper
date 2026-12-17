@@ -801,7 +801,8 @@ wrote well before its own clock, as forwarders that write a whole timeline when 
 created do, is a forecast too, and the adapter leaves it out, along with a fallback's copies
 of it when nothing else remains. A carrier that enters some scans at their planned time, such
 as a departure at its schedule, has an adapter with `plannedScans`: its scans dated more than
-five minutes after the lookup are held back until they are due. Other scans dated ahead keep
+five minutes after the lookup are held back until they are due, and a held delivery takes
+`delivered_at` and `signed_by` with it. Other scans dated ahead keep
 their time for the host to flag. A tracker whose plan writes the delivery round and the delivery,
 which no scan follows, holds those back as written ahead whatever their clocks
 ([`written.ts`](core/result/written.ts)), and providers' copies of them are set aside
