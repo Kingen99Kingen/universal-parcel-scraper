@@ -24,7 +24,10 @@
     "steps": [
       "direct"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 611
+    }
   },
   "capabilities": [
     "history",
@@ -78,5 +81,13 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "la-poste-tunisienne-s10",
+      "pattern": "^[A-Z]{2}\\d{9}TN$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "s10"
+    }
+  ]
 }

@@ -14,7 +14,8 @@ const FAILING: Record<string, string> = {
   'an-post-1': 'RR123456789IE', 'austrian-post-2': 'RR123456789AT', 'bpost-3': 'RR123456789BE', 'bring-posten-1': 'RR123456789NO',
   'canada-post-2': 'RR123456789CA', 'china-post-1': 'RR123456789CN', 'correios-br-1': 'RR123456789BR', 'correos-chile-2': 'RR123456789CL',
   'ctt-1': 'RR123456789PT', 'hongkong-post-1': 'RR123456789HK', 'india-post-1': 'RR123456789IN',
-  'japan-post-1': 'RR123456789JP', 'nz-post-1': 'RR123456789NZ', 'poczta-polska-s10': 'RR123456789PL',
+  'japan-post-1': 'RR123456789JP', 'la-poste-tunisienne-s10': 'RR123456789TN', 'nz-post-1': 'RR123456789NZ',
+  'poczta-polska-s10': 'RR123456789PL',
   'postnord-2': 'RR123456789SE', 'thailand-post-1': 'RR123456789TH', 'ukrposhta-s10': 'RR123456789UA',
   'usps-s10': 'RR123456789US',
 };

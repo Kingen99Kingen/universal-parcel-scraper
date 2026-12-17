@@ -83927,6 +83927,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "la-poste-tunisienne",
+      "recognitionRank": 611,
       "localClocks": true
     },
     "canaryUrl": "https://www.poste.tn/",
@@ -83945,7 +83946,14 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{2}\\d{9}TN$",
+        "confidence": "low",
+        "checksum": "s10",
+        "preferred": true
+      }
+    ]
   },
   "laar-courier": {
     "displayName": "Laar Courier",

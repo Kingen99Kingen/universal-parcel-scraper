@@ -44,9 +44,11 @@ so the default budget is thirty.
 
 La Poste Tunisienne and its express service Rapid-Poste track letters, parcels and EMS items,
 domestic and international, by UPU S10 numbers ending in `TN`. The adapter accepts S10 items
-with a valid check digit. Generic postal detection handles these numbers, so no rule for La
-Poste Tunisienne claims them and recognition does not propose it. International EMS items
-handed to DHL also show a DHL waybill on the tracker; that number is DHL's.
+with a valid check digit. A low, preferred rule makes it the first carrier recognition asks
+about an S10 number ending `TN`, while international mail stays selected: the suffix names the
+issuer, and a Tunisian item abroad may be delivered by another post. Recognition reaches the
+tracker only through a consumer's Tunisian route (Network access above). International EMS
+items handed to DHL also show a DHL waybill on the tracker; that number is DHL's.
 
 ## Links
 

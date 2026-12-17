@@ -83,8 +83,8 @@ export const ADAPTER_CHECKED_RULES: ReadonlySet<string> = new Set([
   'fedex-3', 'fedex-label-barcode', 'fedex-4',
   // S10 postal items.
   'an-post-1', 'austrian-post-2', 'bpost-3', 'bring-posten-1', 'canada-post-2', 'china-post-1', 'correios-br-1',
-  'correos-chile-2', 'ctt-1', 'hongkong-post-1', 'india-post-1', 'japan-post-1', 'nz-post-1', 'poczta-polska-s10', 'postnord-2',
-  'thailand-post-1', 'ukrposhta-s10', 'usps-s10',
+  'correos-chile-2', 'ctt-1', 'hongkong-post-1', 'india-post-1', 'japan-post-1', 'la-poste-tunisienne-s10', 'nz-post-1',
+  'poczta-polska-s10', 'postnord-2', 'thailand-post-1', 'ukrposhta-s10', 'usps-s10',
 ]);
 
 /**

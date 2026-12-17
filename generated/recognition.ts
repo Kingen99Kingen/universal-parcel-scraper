@@ -342,6 +342,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "la-poste": 1000,
   "la-poste-burkina-faso": 635,
   "la-poste-senegal": 892,
+  "la-poste-tunisienne": 611,
   "laar-courier": 648,
   "labaih": 788,
   "landmark-global": 56,
