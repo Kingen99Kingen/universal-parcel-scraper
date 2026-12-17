@@ -132,11 +132,14 @@ describe('YSD Post tracking adapter', () => {
       ['Warehouse pickup', 'in_transit'], ['Arrived at facility', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
-    // YanWen's record of the last-mile number keeps the stage of the scan before it, whatever number it names.
-    const record = 'YWE/ WWW.YANWENEXPRESS.COM , TEL:+1 (000) 000-/ LAST MILE TRACKING NUMBER:YWE000000000';
-    expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: record }))
-      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
-    expect(YSD_POST.notice?.(null, normalizeStatusWording(record))).toBe(true);
+    // YanWen's and iMile's records of the last-mile number keep the stage of the scan before them, whatever number they name.
+    for (const record of ['YWE/ WWW.YANWENEXPRESS.COM , TEL:+1 (000) 000-/ LAST MILE TRACKING NUMBER:YWE000000000',
+      'IMILE/ HTTPS://WWW.IMILE.COM/CN-ZH/EXAMPLE/TRACKING , TEL:+00 000000000/ LAST MILE TRACKING NUMBER:6000000000000']) {
+      expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: record }), record)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+      expect(YSD_POST.notice?.(null, normalizeStatusWording(record)), record).toBe(true);
+    }
+    expect(YSD_POST.notice?.(null, normalizeStatusWording('IMILE/ HTTPS://WWW.IMILE.COM/CN-ZH/EXAMPLE , TEL:+00 0/ DELIVERED'))).toBe(false);
     expect(YSD_POST.notice?.(null, normalizeStatusWording('Shipping Order Created.'))).toBe(false);
   });
 
