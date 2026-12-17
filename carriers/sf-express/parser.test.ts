@@ -108,6 +108,7 @@ describe('SF Express public route parsing', () => {
       ['98', '', 'in_transit', 'in_transit'], // In transit
       ['649', '', 'in_transit', 'in_transit'], // Shipment in transit at a country or town
       ['310', '', 'in_transit', 'in_transit'], // A truck on a long-distance run near a city
+      ['306', '', 'in_transit', 'in_transit'], // The truck held up by traffic, on the best route
       ['115', '', 'in_transit', 'in_transit'], // On the flight between two places
       ['116', '', 'in_transit', 'in_transit'], // A flight's stopover
       ['302', '', 'in_transit', 'in_transit'], // Departed for the next centre
