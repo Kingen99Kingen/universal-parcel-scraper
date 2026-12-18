@@ -68,7 +68,7 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^shipment started the customs clearance process at origin \| (?:export declaration data has been prepared|the export declaration has been submitted|origin customs has accepted the declaration)\.?$/, 'in_transit'],
   // The origin's exchange office taking the parcel in and sorting it, before the operation centre's departure.
   [/^shipment arrived at a carrier facility \| (?:the parcel is on the exchange office intake line|the initial sorting scan at the exchange office is complete)\.?$/, 'in_transit'],
-  [/^(?:the shipment has been loaded onto the delivery vehicle|shipment is out for delivery) \| (?:delivery to the recipient address is in progress|the courier has the shipment for delivery|the courier is heading to the delivery address|the delivery round is still open|the out-for-delivery scan is on record|the parcel is still out with the courier|the shipment has not been signed for|the shipment is on the delivery route|the shipment has been processed in the parcel center of origin)\.?$/, 'out_for_delivery'],
+  [/^(?:the shipment has been loaded onto the delivery vehicle|shipment is out for delivery) \| (?:delivery to the recipient address is in progress|the courier has the shipment for delivery|the courier is heading to the delivery address|the delivery round is still open|the out-for-delivery scan is on record|the parcel is still out with the courier|the shipment has not been signed for|the shipment is on the delivery route)\.?$/, 'out_for_delivery'],
   // USPS's status title can be followed by its free-text description with the time and place.
   [/^delivered, front door\/porch -> your item was delivered at the front door or porch\b/, 'delivered'],
   [/^delivered, in\/at mailbox -> your item was delivered in or at the mailbox\b/, 'delivered'],
@@ -151,9 +151,19 @@ const USPS_PLACE = /^[a-z][a-z .'-]{0,40}(?: [a-z]{2} [a-z][a-z &-]{1,60}|, [a-z
  * which iMile's labels read as other lines relaying iMile do.
  */
 function mappedStage(wording: string): Stage | undefined {
-  return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? wording)) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
+  return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? wording)) ?? pipedDetail(wording) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
     ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording) ?? imileLabelledStage(wording)
     ?? WORDINGS.get(unstopped(USPS_PLACE.exec(wording)?.[1] ?? '')) ?? undefined;
+}
+
+// The line's milestone, a pipe, then the scan it stands for in the delivering carrier's words: "Shipment is out for
+// delivery | Arrived at sorting center". The milestone can run ahead of the parcel (out for delivery on the day of a
+// sorting centre's arrival, or of DHL's first parcel centre), so a scan the map reads on its own gives the row its stage.
+const PIPED_DETAIL = /^[^|]{1,120} \| (.+)$/;
+
+function pipedDetail(wording: string): Stage | undefined {
+  const detail = PIPED_DETAIL.exec(wording)?.[1];
+  return detail === undefined ? undefined : WORDINGS.get(unstopped(detail));
 }
 
 function withoutCarrierNote(wording: string): Stage | undefined {

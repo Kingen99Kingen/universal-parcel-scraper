@@ -116,6 +116,9 @@ numbers `shouwu-1` offers.
   be the same words ("Out for delivery Out for delivery"), and a last mile's note can repeat its
   scan ("Delivery failed, Carrier note: Delivery failed"). Such wording is read once, and a row
   stored with it said twice keeps its identity.
+- Shouwu also writes its milestone, a pipe, then the scan it stands for ("Shipment is out for
+  delivery | Arrived at sorting center"). The milestone can run ahead of the parcel, so a scan the
+  map reads on its own gives the row its stage.
 - A last mile's notice can name the recipient's e-mail address, as DPD's "Predict information sent
   to: …". Results drop it, as they do for every carrier.
 - The destination is `order.countryCodeTwo`. The status text (`traceStatusDesc`) and the

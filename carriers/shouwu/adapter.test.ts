@@ -68,6 +68,10 @@ it.each([
   ['The shipment has been loaded onto the delivery vehicle | The parcel is still out with the courier.', 'out_for_delivery'],
   ['The shipment has been loaded onto the delivery vehicle | The shipment is on the delivery route.', 'out_for_delivery'],
   ['The shipment has been loaded onto the delivery vehicle | The shipment has not been signed for.', 'out_for_delivery'],
+  // The milestone runs ahead of the scan after its pipe, which the map reads on its own: the scan's stage stands.
+  ['Shipment is out for delivery | Arrived at sorting center', 'in_transit'],
+  ['The shipment has been loaded onto the delivery vehicle | The shipment has been processed in the parcel center of origin', 'in_transit'],
+  ['The shipment has been loaded onto the delivery vehicle | Arrived at sorting center.', 'in_transit'],
   ['Delivered, Front Door/Porch -> Your item was delivered at the front door or porch at noon.', 'delivered'],
   ['Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 9:15 am on December 1, 2026 in EXAMPLE TOWN, NY 10001.', 'delivered'],
   ['On the way in transit, arriving on time -> Your package is moving within the USPS network.', 'in_transit'],
