@@ -919,6 +919,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // küldemény átvétele a kicserélőben".
   if (/^(?:load vehicle|scan ok gateway)$/.test(text)
     || /^(?:the )?item in process in office of exchange\b/.test(text)
+    // A post's office of exchange taking the item in, as a provider relays the UPU event: "Item received at inbound office
+    // of exchange". It is no acceptance from the sender.
+    || /^(?:the )?item received at (?:the )?(?:inbound|outbound|inward|outward) office of exchange$/.test(text)
     || /^acceptance of (?:the )?incoming (?:shipment|item|mail) at the exchange office$/.test(text)
     // China Post's office of exchange as 17TRACK words it: "In exchange office. The shipment has reached …".
     || /^in (?:the )?exchange office\b/.test(text)
@@ -1311,6 +1314,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // An airline's receipt of the freight off a flight, as ParcelsApp relays it with the pieces and weight: "Received from
   // Flight, qty: 2, weight: 328".
   if (/^received from flight\b/.test(text)) return 'in_transit';
+  // A forwarder's city legs as ParcelsApp relays them: "arrival city", then "leave the city" on the way to the round.
+  if (/^leave the city$/.test(text)) return 'in_transit';
   if (/^enviad[oa]$|\bclasificad[oa]s?\b|\bclasificacion\b|\ben ruta\b|\ben camino\b|\bcargad[oa]s? (?:en (?:el )?|al )vehiculo\b|\bllegad[oa]s? (?:a|al|en)\b|\bllegada (?:a|al|en|de)\b|\bha llegado\b|\bllego (?:a|al)\b|\bsalida (?:de|del|desde)\b|\b(?:ha )?salido (?:de|del)\b|\bsalio (?:de|del)\b|\ben destino\b|\b(?:agencia|delegacion|plataforma|oficina|franquicia) (?:de )?destino\b|\b(?:unidad|centro|oficina|delegacion|base|agencia|plataforma) de reparto\b|\bcentro (?:de )?(?:clasificacion|distribucion|tratamiento|logistico|operaciones|operativo)\b|\blectura\b|\bleid[oa]s?\b|\brecepcionad[oa]s?\b|\bprocesad[oa]s?\b|\bexpedid[oa]s?\b|\btriagem\b|\btriad[oa]s?\b|\bem tratamento\b|\btratad[oa]s?\b|\bcentro (?:de )?(?:distribuicao|tratamento|triagem|operacional)\b|\bchegad[ao] (?:a|ao|no|na|em)\b|\bchegou (?:a|ao|no|na|em)\b|\bsaida (?:do|da|de|dos|das)\b|\bsaiu (?:do|da|de|dos|das)\b|\bem rota\b|\ba caminho\b|\bencaminhad[oa]s?\b|\b(?:em )?transferencia\b|\btransferid[oa]s?\b|\bprocessad[oa]s?\b|\brecebid[oa] (?:no|na|em) (?:centro|armazem|unidade|plataforma)\b|\brecibid[oa] en (?:el |la |nuestr[oa] )?(?:almacen|centro|delegacion|plataforma|hub|agencia)\b/.test(text)) return 'in_transit';
   // Accepted by a post, the whole scan, in Ukrainian ("Прийнято") or Russian ("Принято").
   if (/^(?:приинято|принято)$/.test(text)) return 'accepted';

@@ -154,6 +154,12 @@ describe('classifyWording', () => {
     expect(classifyWording('Hora estimada de salida 12/18 18:55', 'pending')).toEqual({ stage: 'pending', source: 'none' });
   });
 
+  it("reads a post's office of exchange taking the item in, and a forwarder's city departure, as in transit", () => {
+    for (const wording of ['Item received at inbound office of exchange', 'Item received at outbound office of exchange', 'leave the city']) {
+      expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'in_transit', source: 'wording:language' });
+    }
+  });
+
   it("reads DHL's simplified delivery to a business customer, booked at the parcel center, as delivered", () => {
     for (const wording of ['Vereinfachte Zustellung', 'Vereinfachte Firmenzustellung']) {
       expect(classifyWording(wording), wording).toEqual({ stage: 'delivered', source: 'wording:language' });
