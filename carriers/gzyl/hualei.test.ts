@@ -567,6 +567,18 @@ describe('Hualei tracker', () => {
     expect(whole).toHaveBeenCalledTimes(1);
   });
 
+  it('takes a Latin place whose letter GBK lost from the page, which shows its UTF-8 read as Latin-1', () => {
+    // A German place: the interface gives a question mark for each byte of its ü, the page those bytes as Latin-1.
+    const wording = 'The shipment has been processed in the delivery base.';
+    const lost = edited((record) => record.trackDetails.unshift(row('2026-03-06 09:00:00', wording, 'M??nchen')));
+    const shown = page('page').replace('<table style="table-layout:fixed;display: inline-table;">', `$&
+                        <tr><td>2026-03-06 09:00:00</td><td>M&Atilde;&frac14;nchen</td><td>${wording}</td></tr>`);
+    expect(parseHualeiTrack(lost, NUMBER, GZYL, READ_AT, shown)!.events![0]).toMatchObject({ description: wording, location: 'München' });
+    // A page whose place has another length puts nothing right.
+    expect(parseHualeiTrack(lost, NUMBER, GZYL, READ_AT, shown.replace('M&Atilde;&frac14;nchen', 'Mnchen'))!.events![0])
+      .toMatchObject({ location: 'M??nchen' });
+  });
+
   it('asks the page with the form’s field when the interface has no row', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(tracker(fetcher).fetch('notfound000001', { budgetMs: 5000 })).rejects.toMatchObject({ kind: 'not_found' });

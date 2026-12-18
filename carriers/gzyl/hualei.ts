@@ -24,6 +24,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { HualeiOcr } from './ocr.js';
@@ -262,6 +263,12 @@ const LOST_TO_GBK = /^(?=[^?]*\?)[\s\p{P}\p{S}]*$/u;
 
 /** Whether a row's wording or place reached the track interface with only question marks, spaces and punctuation left of it. */
 export const hualeiLostToGbk = (value: string): boolean => LOST_TO_GBK.test(value);
+
+// A place's letter that GBK has no room for, as a German town's ö, comes with a question mark for each byte of its
+// UTF-8 ("K??ln"), and the page has those bytes read as Latin-1 ("KÃ¶ln"), which `repairMisreadUtf8` puts right. Only
+// places: a wording keeps the marks it came with, as the status maps know it ("destina??o").
+const LOST_LETTER = /\p{L}\?{2,}\p{L}/u;
+const lostPlace = (value: string): boolean => hualeiLostToGbk(value) || LOST_LETTER.test(value);
 
 /**
  * Delivery carriers by the channel label a record names in `channel_name`, in
@@ -697,13 +704,13 @@ function shownAs(given: string, shown: string): boolean {
 function restoreLostRows(rows: readonly HualeiRow[], shown: readonly HualeiRow[]): HualeiRow[] {
   const taken = new Set<number>();
   return rows.map((row) => {
-    if (!hualeiLostToGbk(row.content) && !hualeiLostToGbk(row.location)) return row;
+    if (!hualeiLostToGbk(row.content) && !lostPlace(row.location)) return row;
     const index = shown.findIndex((other, at) => !taken.has(at) && other.clock === row.clock
-      && !hualeiLostToGbk(other.content) && !hualeiLostToGbk(other.location)
+      && !hualeiLostToGbk(other.content) && !lostPlace(other.location)
       && shownAs(row.content, other.content) && shownAs(row.location, other.location));
     if (index < 0) return row;
     taken.add(index);
-    return { ...row, content: shown[index]!.content, location: shown[index]!.location };
+    return { ...row, content: shown[index]!.content, location: repairMisreadUtf8(shown[index]!.location) };
   });
 }
 
@@ -712,8 +719,9 @@ function losesText(payload: unknown): boolean {
   const reply: unknown = Array.isArray(payload) ? payload[0] : undefined;
   const records: readonly unknown[] = isRecord(reply) && Array.isArray(reply.data) ? reply.data : [];
   return records.some((record) => isRecord(record) && Array.isArray(record.trackDetails)
-    && (record.trackDetails as unknown[]).some((row) => isRecord(row) && [row.track_content, row.track_location]
-      .some((value) => typeof value === 'string' && hualeiLostToGbk(clean(value)))));
+    && (record.trackDetails as unknown[]).some((row) => isRecord(row)
+      && ((typeof row.track_content === 'string' && hualeiLostToGbk(clean(row.track_content)))
+        || (typeof row.track_location === 'string' && lostPlace(clean(row.track_location))))));
 }
 
 /** The first number whose own high-confidence rule names a carrier the tenant hands to without naming it. */
@@ -920,7 +928,7 @@ export function parseHualeiTrack(payload: unknown, raw: string, tenant: HualeiTe
   // On a tenant that names its own numbers, a tracking number of another shape is the delivery carrier's.
   const downstream = tenant.ownNumber && tracking && !own(tracking) ? tracking : '';
   const given = details.map((row) => trackRow(row, provider));
-  const rows = page !== undefined && given.some((row) => hualeiLostToGbk(row.content) || hualeiLostToGbk(row.location))
+  const rows = page !== undefined && given.some((row) => hualeiLostToGbk(row.content) || lostPlace(row.location))
     ? restoreLostRows(given, shownRows(page, number, tenant)) : given;
   // Else the number the newest row that hands the parcel on names, the rows coming newest first.
   const handed = downstream || text(record, 'business_channeltransfercode', provider, 64) || !tenant.handOff ? ''

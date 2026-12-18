@@ -431,6 +431,30 @@ describe('SXW Express tracking adapter', () => {
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-11-27T15:40:00', time_zone_basis: 'carrier', stage_source: 'carrier_map' });
   });
 
+  it("dates DHL Paket's rows on Germany's clock from DHL's first parcel centre on, where DHL's own scans of the same steps fall", () => {
+    // A synthetic record shaped like a parcel to Germany: SXW copies DHL's rows at DHL's wall clock, with no place
+    // before them that puts the parcel abroad, so Beijing's clock would date each seven hours before DHL's own scan.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-11-21 08:00:00', track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'DE', trackDetails: [
+      row('2026-11-20 13:45:45', 'Delivery successful', ''),
+      row('2026-11-20 08:51:59', 'The shipment has been loaded onto the delivery vehicle.', 'Example'),
+      row('2026-11-20 05:58:35', 'The shipment has been processed in the delivery base.', 'Example'),
+      row('2026-11-19 23:04:54', 'The shipment has been processed in the destination parcel center.', 'Example'),
+      row('2026-11-19 12:51:00', 'The shipment has been processed in the parcel center of origin.', 'Example'),
+      row('2026-11-19 04:00:06', 'Arrived At The Delivery Company', 'Germany'),
+      row('2026-11-18 13:37:36', 'Released From Import Customs', 'Example International Airport - Netherlands'),
+    ] });
+    const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-21T00:00:00Z'))!;
+    expect(result.events?.map((event) => [event.time, event.time_zone])).toEqual([
+      ['2026-11-20T13:45:45+01:00', 'Europe/Berlin'], ['2026-11-20T08:51:59+01:00', 'Europe/Berlin'],
+      ['2026-11-20T05:58:35+01:00', 'Europe/Berlin'], ['2026-11-19T23:04:54+01:00', 'Europe/Berlin'],
+      ['2026-11-19T12:51:00+01:00', 'Europe/Berlin'], ['2026-11-19T04:00:06+08:00', undefined], ['2026-11-18T13:37:36+08:00', undefined],
+    ]);
+    expect(result.events?.[0]).toMatchObject({ local_time: '2026-11-20T13:45:45', time_zone_basis: 'carrier', stage: 'delivered' });
+  });
+
   it('reads the rows after the shipper took the parcel back as the parcel sent again', () => {
     const payload = JSON.parse(own('track.json'));
     const row = (date: string, content: string, location: string) =>

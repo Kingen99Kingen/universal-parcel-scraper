@@ -163,7 +163,10 @@ which takes HTTPS only, lists the carrier instead of probing it.
   posts the number to the tracking page, which is UTF-8, and takes that wording and place from the
   page's row on the same clock that reads the same where the interface has no `?`. The row keeps
   the interface's kind code and creation time. Without a page that shows the number as one
-  shipment, the row stays as it came.
+  shipment, the row stays as it came. A place whose letter GBK lacks, as a German town's ö, comes
+  with a `?` for each byte of the letter's UTF-8 ("K??ln"), and the page shows those bytes read as
+  Latin-1 ("KÃ¶ln"): such a place is taken from the page and put right. A wording keeps the marks
+  it came with, as the status maps know it.
 - A partner's row can come with its markup, escaped or not, such as DHL's help link; scan text
   keeps the words without it.
 - A row worded with a mark alone, such as ".", names nothing: a row with a place reads as that

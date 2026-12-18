@@ -71,6 +71,10 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   the moves that follow one.
 - A row at a place with no words, only a mark such as ".", or none, reads as that place and moves
   nothing; a row stored with the mark is taken over by it.
+- DHL Paket's rows, which SXW copies in DHL's English for a parcel to Germany, are on Germany's
+  clock from DHL's first scan in a parcel centre on, whatever their place: read on Beijing's clock
+  when no row before them places the parcel abroad, they came seven hours before DHL's own scans
+  of the same steps.
 - Some lines run through CNE Express, whose rows SXW copies ("Departure Scan", "Arrived At The
   Delivery Company"). CNE's tracker does not know SXW's numbers, and SXW's record gives the last
   mile's number rather than CNE's, so there is no hand-off to CNE to follow.
