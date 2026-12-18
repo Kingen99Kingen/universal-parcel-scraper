@@ -182,6 +182,10 @@ describe('status map answers', () => {
     // The destination carrier's scans under IA or without a code; its record of a redirection moves nothing.
     expect(answer('huahan', 'IA', 'In Transit, Shipment remained at sorting hub')).toEqual(mapped('in_transit'));
     expect(answer('huahan', null, 'Delivery planned in the route of the courier')).toEqual(mapped('in_transit'));
+    // Evri's depot holding the parcel, without its apostrophes, until its round, whose window comes without a code.
+    expect(answer('huahan', 'IA', 'Your parcel is at the delivery depot and well let you know when its out for delivery')).toEqual(mapped('in_transit'));
+    expect(answer('huahan', 'IA', "Your parcel is at the delivery depot and we'll let you know when it's out for delivery.")).toEqual(mapped('in_transit'));
+    expect(answer('huahan', null, 'Your local courier will deliver your parcel between 12:30 and 14:30 today')).toEqual(mapped('out_for_delivery'));
     expect(answer('huahan', null, 'We will pick up your parcel from the sender soon.')).toEqual(mapped('registered'));
     expect(answer('huahan', null, 'The courier will deliver the parcel soon. Additional details are available in the SAMEDAY app, email or SMS.'))
       .toEqual(mapped('out_for_delivery'));

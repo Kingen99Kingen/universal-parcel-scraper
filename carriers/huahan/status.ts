@@ -247,6 +247,10 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [uspsRelay('insufficient address'), 'failed_attempt'],
   [uspsRelay('return to sender processed'), 'returned'],
   // The American courier's facility taking the parcel in, named by its code.
+  // Evri's scans on the British line, relayed under IA and without a code, with their apostrophes dropped: the parcel at
+  // the delivery depot until a round takes it, as Evri's own map reads it, then the round's window for the day.
+  [/^your parcel is at the delivery depot and we'?ll let you know when it'?s out for delivery\.?$/, 'in_transit'],
+  [/^your local courier will deliver your parcel between \d{1,2}:\d{2} and \d{1,2}:\d{2} today\.?$/, 'out_for_delivery'],
   [/^parcel received by [a-z]{2,6}\d{1,3}\.?$/, 'in_transit'],
   [/^in transit, arriving on time\b/, 'in_transit'],
   // J&T Express Mexico's rows in its English, under ND and IA, with its towns and sites in 【】: a site's arrival, its
