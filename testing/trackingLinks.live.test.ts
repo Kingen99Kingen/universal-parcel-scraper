@@ -35,9 +35,12 @@ describe('UI tracking links (rendered public pages)', () => {
     let documentStatus: number | undefined;
     let wafAction: string | null = null;
     let sliderCheck = false;
+    let turnstile = false;
     page.on('response', (response) => {
       // The page's own search can be the reply refused, with the page itself served.
       if (isAlibabaSliderCheck(response.headers())) sliderCheck = true;
+      // A page can hold its lookup until Cloudflare's invisible Turnstile check passes.
+      if (/^https:\/\/challenges\.cloudflare\.com\/cdn-cgi\/challenge-platform\/.*\/turnstile\//.test(response.url())) turnstile = true;
       if (response.request().isNavigationRequest() && response.frame() === page.mainFrame()) {
         documentStatus = response.status();
         // AWS WAF answers its check in place of the page, often with HTTP 202 and an empty document.
@@ -112,6 +115,8 @@ describe('UI tracking links (rendered public pages)', () => {
           verdict = trackingPageVerdict({ status, url: page.url(), title: await page.title(), text },
             testCase.route, testCase.marker, testCase.shipmentNotFound);
           if ((wafAction !== null || sliderCheck) && verdict !== 'tracking-page') verdict = 'blocked';
+          // The tracker's own route with no answer, while a Turnstile check ran, is the check holding the lookup.
+          if (turnstile && verdict === 'unverified') verdict = 'blocked';
           // A tracker that serves its route with its not-found status can show the
           // notice only after its lookup answers, so keep reading until it does.
           const noticePending = testCase.shipmentNotFound?.status === status && testCase.route.test(page.url());
