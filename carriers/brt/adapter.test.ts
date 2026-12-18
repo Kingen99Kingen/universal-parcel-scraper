@@ -120,6 +120,17 @@ describe('BRT direct tracking', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|SpeChkCde|123456789|990000000001/);
   });
 
+  it('reads a parcel list that masks each parcel ID but its last four digits', async () => {
+    const masked = (id: string) => parcelList.replaceAll(`<td>${PARCEL_ID}</td>`, `<td>${id}</td>`);
+    const read = (list: string) => new BrtTracker({ fetcher: vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(parcelPage)).mockResolvedValueOnce(response(list)) }).fetch(PARCEL_ID);
+    await expect(read(masked(`${'*'.repeat(11)}${PARCEL_ID.slice(-4)}`))).resolves.toMatchObject({ current_stage: 'delivered' });
+    // Other visible digits, another length or a wholly masked ID name another parcel.
+    for (const id of [`${'*'.repeat(11)}0016`, `${'*'.repeat(12)}${PARCEL_ID.slice(-4)}`, '*'.repeat(15), `${'*'.repeat(12)}${PARCEL_ID.slice(-3)}`]) {
+      await expect(read(masked(id))).rejects.toMatchObject({ kind: 'schema' });
+    }
+  });
+
   it('refuses a parcel ID its parcel list does not name, and never follows another shipment\'s list', async () => {
     const twice = (detail: string, list = parcelList) => vi.fn<typeof fetch>()
       .mockResolvedValueOnce(response(detail)).mockResolvedValueOnce(response(list));

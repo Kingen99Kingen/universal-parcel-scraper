@@ -107,6 +107,17 @@ function senderName(parcel: Record<string, unknown>): string | null {
   return cleanScalar(parcel.sender.displayName, 120) || null;
 }
 
+/**
+ * Whether a parcel URN names the whole barcode. Evri keys a parcel's URN by its
+ * parcel id, a barcode and the day that barcode was issued.
+ */
+export function evriUkUrnNames(urn: unknown, number: string): urn is string {
+  if (typeof urn !== 'string') return false;
+  const parts = urn.split(':');
+  return parts.length === 7 && parts.slice(0, 4).join(':') === 'urn:parcel_id:barcode:date' && /^\d{1,30}$/.test(parts[4]!)
+    && parts[5] === number && /^\d{4}-\d{2}-\d{2}$/.test(parts[6]!);
+}
+
 /** The redacted anonymous feed contains scans; ownership fields are unnecessary. */
 export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string): CarrierResult {
   const number = normalizeEvriUkNumber(raw);
@@ -122,8 +133,12 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
     throw new SchemaError('Evri UK', 'Evri UK did not return the requested parcel');
   }
   const barcodes = identifiers.filter(id => isRecord(id) && id.type === 'BARCODE');
-  if (!barcodes.length || barcodes.some(id => !isRecord(id) || id.value !== number)
-    || (expectedUrn !== undefined && parcel.uniqueId !== expectedUrn)) {
+  // A relabelled parcel, such as a customer return whose label replaces the code
+  // its request issued, lists only its current barcode. The URN the whole barcode
+  // asked resolved to still binds its history.
+  if (!barcodes.length || (expectedUrn === undefined
+    ? barcodes.some(id => !isRecord(id) || id.value !== number)
+    : !evriUkUrnNames(expectedUrn, number) || parcel.uniqueId !== expectedUrn)) {
     throw new SchemaError('Evri UK', 'Evri UK did not return the requested parcel');
   }
   if (!Array.isArray(parcel.trackingEvents) || parcel.trackingEvents.length > 500) throw new SchemaError('Evri UK', 'Evri UK returned invalid tracking events');

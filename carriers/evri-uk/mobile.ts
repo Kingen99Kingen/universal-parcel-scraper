@@ -3,7 +3,7 @@ import type { Recognition } from '../../core/adapter/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { normalizeEvriUkNumber, parseEvriUk } from './parser.js';
+import { evriUkUrnNames, normalizeEvriUkNumber, parseEvriUk } from './parser.js';
 
 export const EVRI_UK_MOBILE_API = 'https://tracking.platform-apis.evri.com/v1';
 /** The history service answered and confirmed no domestic parcel activity; the page asks the same service. */
@@ -67,9 +67,7 @@ async function guarded<T>(options: MobileOptions, run: () => Promise<T>): Promis
 
 function boundUrn(identifier: unknown, number: string): string {
   const urn = isRecord(identifier) ? identifier.urn : undefined;
-  if (typeof urn !== 'string' || !new RegExp(`^urn:parcel_id:barcode:date:\\d{1,30}:${number}:\\d{4}-\\d{2}-\\d{2}$`).test(urn)) {
-    throw new SchemaError('Evri UK', 'Evri UK did not return the requested parcel');
-  }
+  if (!evriUkUrnNames(urn, number)) throw new SchemaError('Evri UK', 'Evri UK did not return the requested parcel');
   return urn;
 }
 

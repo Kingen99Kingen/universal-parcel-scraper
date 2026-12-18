@@ -53,12 +53,26 @@ describe('Evri UK anonymous history', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|FUTURE_STAGE|proof/);
   });
 
-  it.each(['wrong barcode', 'contradictory barcode', 'wrong urn'])('rejects %s', (kind) => {
+  it.each(['wrong barcode', 'contradictory barcode'])('rejects a %s without the URN it was asked under', (kind) => {
     const payload = history();
     if (kind === 'wrong barcode') payload.results[0].parcelIdentifiers[0].value = 'H000000000000002';
     if (kind === 'contradictory barcode') payload.results[0].parcelIdentifiers.push({ type: 'BARCODE', value: 'H000000000000002' });
-    if (kind === 'wrong urn') payload.results[0].uniqueId += ':different';
+    expect(() => parseEvriUk(payload, NUMBER)).toThrow('requested parcel');
+  });
+
+  it('rejects a history under another URN, or a URN for another barcode', () => {
+    const other = URN.replace(NUMBER, 'H000000000000002');
+    const payload = history(); payload.results[0].uniqueId += ':different';
     expect(() => parseEvriUk(payload, NUMBER, URN)).toThrow('requested parcel');
+    const foreign = history(); foreign.results[0].uniqueId = other;
+    expect(() => parseEvriUk(foreign, NUMBER, other)).toThrow('requested parcel');
+  });
+
+  it('reads a relabelled return, which lists only its new barcode, under the URN the whole barcode resolved to', () => {
+    const payload = history();
+    payload.results[0].returnParcel = true;
+    payload.results[0].parcelIdentifiers = [{ type: 'BARCODE', value: 'H000000000000002' }];
+    expect(parseEvriUk(payload, NUMBER, URN)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
   it.each([{}, { results: [], failures: [] }, { results: [null], failures: [] }, { results: [], failures: [{}] }])('rejects incomplete envelopes: %j', payload => {
@@ -306,8 +320,10 @@ describe('Evri UK guest API', () => {
     const empty = history(); empty.results = [];
     await expect(read(service([reference(), Response.json(empty)]).fetcher)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'parcel_unconfirmed' });
     await expect(read(service([reference(), rejected(400)]).fetcher)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'parcel_unconfirmed' });
-    const foreign = history(); foreign.results[0].parcelIdentifiers[0].value = 'H000000000000002';
+    const foreign = history(); foreign.results[0].uniqueId = URN.replace(NUMBER, 'H000000000000002');
     await expect(read(service([reference(), Response.json(foreign)]).fetcher)).rejects.toMatchObject({ kind: 'schema' });
+    const relabelled = history(); relabelled.results[0].parcelIdentifiers[0].value = 'H000000000000002';
+    await expect(read(service([reference(), Response.json(relabelled)]).fetcher)).resolves.toMatchObject({ current_stage: 'delivered' });
   });
 
   it.each([
@@ -506,13 +522,14 @@ describe('Evri UK page protocol', () => {
     expect(result).not.toHaveProperty('payload');
   });
 
-  it('rejects contradictory history barcodes and exports only the exact lookup identity', async () => {
+  it('binds history by its URN and exports only the exact lookup identity', async () => {
     const payload = history();
     payload.results[0].parcelIdentifiers.push({ type: 'MERCHANT_REFERENCE', value: 'PRIVATE_MARKER' });
+    payload.results[0].parcelIdentifiers.push({ type: 'BARCODE', value: 'H000000000000002' });
     const success = await inPage([keys(), Response.json(search()), Response.json(payload)]);
     expect(success.result.kind).toBe('ok');
-    expect(JSON.stringify(success.result)).not.toContain('PRIVATE_MARKER');
-    payload.results[0].parcelIdentifiers.push({ type: 'BARCODE', value: 'H000000000000002' });
+    expect(JSON.stringify(success.result)).not.toMatch(/PRIVATE_MARKER|H000000000000002/);
+    payload.results[0].uniqueId += ':different';
     const wrong = await inPage([keys(), Response.json(search()), Response.json(payload)]);
     expect(wrong.result.kind).toBe('identity');
     expect(wrong.result).not.toHaveProperty('payload');

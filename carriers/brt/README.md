@@ -32,6 +32,8 @@ Fifteen-digit parcel IDs, printed on the parcel label, go through the form's
 parcel search, which only covers about the last two months. Its result page does
 not repeat the parcel ID, so a second request reads the shipment's own parcel
 list and the result is accepted only when that list names the requested ID.
+For some shipments the list masks each ID but its last four digits with
+asterisks; such an ID names it when its length and those digits agree.
 Fifteen digits opening 089 rank BRT first (`brt-parcel-id-089`): the app's parcels of that
 shape are BRT's, and about one in ten passes FedEx's check digit, which would otherwise put FedEx first.
 

@@ -20,7 +20,10 @@ both know is left for the reader to choose.
 over plain HTTP. `GET tracking.platform-apis.evri.com/v1/parcels/reference/{barcode}`
 resolves the barcode to a parcel URN, and `GET /v1/parcels/?uniqueIds={urn}`
 returns its history. Both carry the app's guest key in the `apiKey` header,
-without an account, postcode or WAF token.
+without an account, postcode or WAF token. The URN names the parcel's id, the
+barcode and the day that barcode was issued, and binds the history: a
+relabelled parcel, such as a customer return whose label replaces the code its
+request issued, lists only its new barcode.
 
 The app receives that key from Firebase Remote Config, under
 `enterprise_tracking_api_key_android_string`. It is the same for every install

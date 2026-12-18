@@ -108,6 +108,16 @@ export function brtParcelListPath(html: string, number: string): string {
   return `${url.pathname}${url.search}`;
 }
 
+/**
+ * Whether a parcel list's cell names the parcel ID. For some shipments BRT masks
+ * each ID in the list but its last four characters with asterisks: such a cell
+ * names it when its length and visible characters agree.
+ */
+function namesParcel(cell: string, number: string): boolean {
+  const visible = /^\*+([0-9A-Z]{4,})$/.exec(cell)?.[1];
+  return cell === number || (visible !== undefined && cell.length === number.length && number.endsWith(visible));
+}
+
 /** Whether BRT's parcel list for the shipment names the requested parcel ID. */
 export function brtParcelListNames(html: string, number: string): boolean {
   const $ = load(html);
@@ -116,7 +126,7 @@ export function brtParcelListNames(html: string, number: string): boolean {
   if (tables.length !== 1) throw new SchemaError('BRT', 'BRT parcel list changed');
   const rows = tables.find('tr').slice(1).toArray();
   if (rows.length === 0 || rows.length > 500) throw new SchemaError('BRT', 'BRT parcel list changed');
-  return rows.some((row) => $(row).children('td').toArray().some((cell) => clean($(cell).text(), 40) === number));
+  return rows.some((row) => $(row).children('td').toArray().some((cell) => namesParcel(clean($(cell).text(), 40), number)));
 }
 
 // BRT's depots in Italy keep Italian civil time: DPD's tracking of the same

@@ -73,9 +73,9 @@ export async function requestEvriUkInPage({ number, budgetMs }: { number: string
       || !result.parcelIdentifiers.every(id => record(id) && typeof id.type === 'string' && typeof id.value === 'string')) {
       return { kind: 'identity' as const, phase };
     }
+    // A relabelled parcel lists only its current barcode; the URN binds its history.
     const returnedBarcodes = result.parcelIdentifiers.filter(id => record(id) && id.type === 'BARCODE');
-    if (!returnedBarcodes.length || returnedBarcodes.some(id => !record(id) || id.value !== number)
-      || result.uniqueId !== urn) return { kind: 'identity' as const, phase };
+    if (!returnedBarcodes.length || result.uniqueId !== urn) return { kind: 'identity' as const, phase };
     if (!Array.isArray(result.trackingEvents) || result.trackingEvents.length > 500) {
       return { kind: 'schema' as const, phase };
     }
