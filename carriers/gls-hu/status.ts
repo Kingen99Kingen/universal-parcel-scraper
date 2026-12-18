@@ -29,11 +29,13 @@ export const STAGES: ReadonlyMap<string, Stage> = new Map([
 ]);
 
 // Notices that are no movement, so the parcel keeps the stage it had: the label for a collection printed and handed to
-// the courier ("P&S/P&R label printed", "… received by courier"), and the driver choosing another delivery
-// ("Alternative delivery"), whose place the next scan names, as a ParcelShop.
+// the courier ("P&S/P&R label printed", "… received by courier"), the collection's driver finding nothing to take
+// ("No parcel for pick-up"), and the driver choosing another delivery ("Alternative delivery"), whose place the next
+// scan names, as a ParcelShop.
 export const NOTICES: ReadonlyMap<string, string> = new Map([
   ['84', "GLS's label for a collection, printed: the order for a pickup, not a movement, so the parcel keeps the stage it had."],
   ['85', "GLS's label for a collection, handed to the courier: the order for a pickup, not a movement, so the parcel keeps the stage it had."],
+  ['87', "No parcel for a collection's driver to take: the pickup is called off, not a movement, so the parcel keeps the stage it had."],
   ['58', 'The driver choosing another delivery, whose place the next scan names, as a ParcelShop: the parcel keeps the stage it had.'],
 ]);
 // A parcel placed in a GLS locker ("Placed in GLS Locker", "Uloženo do Parcel Boxu"): by its sender before GLS moved it,

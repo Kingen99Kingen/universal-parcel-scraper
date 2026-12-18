@@ -66,11 +66,18 @@ function stageScans(scans: CarrierEvent[]): CarrierEvent[] {
 
 /**
  * The overview's answer with GLS Online's scans: the overview keeps the parcel's status, as the
- * group's service gives it, and the scans give its history, places and last update.
+ * group's service gives it, and the scans give its history, places and last update. A collection
+ * GLS called off after delivering the parcel leaves it delivered.
  */
 export function withGLSOnlineScans(summary: CarrierResult, scans: readonly CarrierEvent[] | null): CarrierResult {
   if (!scans?.length) return summary;
   const result: CarrierResult = { ...summary, events: [...scans], ...(scans[0]!.local_time ? { last_update_local: scans[0]!.local_time } : {}) };
   delete result.summary_only;
+  // The overview's heading reads CANCELED when GLS calls a collection off, its driver having found nothing to take
+  // ("No parcel for pick-up"). After GLS Online's delivery scan that is a later collection order's, not the parcel's.
+  const moved = scans.find((scan) => scan.stage_source === 'carrier_map');
+  if (moved?.stage === 'delivered' && summary.current_stage === 'exception' && /\bcancell?ed\b/i.test(summary.last_status_text ?? '')) {
+    return { ...result, status: 'delivered', current_stage: 'delivered', last_status_text: moved.description ?? 'Delivered' };
+  }
   return result;
 }

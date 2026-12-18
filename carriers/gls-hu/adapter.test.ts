@@ -226,7 +226,7 @@ describe('GLS Online', () => {
     // A locker drop's stage depends on whether GLS had moved the parcel, and a notice keeps the stage before it.
     expect(statusMap.stage('97', 'Placed in GLS Locker')).toBeUndefined();
     expect(statusMap.gapNote?.('97', 'Placed in GLS Locker')).toMatch(/locker/);
-    expect(statusMap.gaps.map((gap) => gap.code)).toEqual(['84', '85', '58']);
+    expect(statusMap.gaps.map((gap) => gap.code)).toEqual(['84', '85', '87', '58']);
     expect(statusMap.stage(null, 'Delivered')).toBeUndefined();
   });
 });

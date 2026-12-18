@@ -20,14 +20,17 @@ Hungary, through the group's tracking service under Hungary's own path.
 - The overview has no scans: the group's page shows them only with the delivery postcode. GLS
   Online lists them for the bare number, each with its wall clock, read in the network's zone,
   GLS's two-digit status code and the depot's town or the hub's country. The codes are the same
-  in every national network and stage the scans; the parcel's status stays the overview's. The
+  in every national network and stage the scans; the parcel's status stays the overview's, but
+  for a collection GLS calls off after the delivery scan (heading CANCELED), which is a later
+  pickup order's and leaves the parcel delivered. The
   page's heading must name the whole requested number, which it gives an 11-digit number as its
   10 digits after the zero. Its info column is left out: beside the delivery window it holds the
   sender's MyGLS account and ParcelShop ids.
 - A locker drop (`97`) before GLS moved the parcel is the sender handing it over, read as the
   acceptance; after, it is GLS's locker for the recipient, ready for pickup, as is the driver's
   delivery to a parcel locker (`54`) after the round began. A collection label
-  (`84`, `85`) and the driver choosing another delivery (`58`) keep the stage before them.
+  (`84`, `85`), a collection's driver finding nothing to take (`87`) and the driver choosing
+  another delivery (`58`) keep the stage before them.
 - When GLS Online fails, shows its search form for a number it does not know, as for a parcel
   only the group's service tracks, or returns another page, the answer is the overview's status
   alone, marked `summary_only`, which a fuller history from an enabled universal provider
