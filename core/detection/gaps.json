@@ -6726,12 +6726,6 @@
     "reason": "A confirmed AKIS Express waybill has S followed by nine digits. Detection only offers Australia Post for this sample."
   },
   {
-    "carrier": "ambro-express",
-    "pattern": "^2\\d{12}$",
-    "kind": "open",
-    "reason": "Confirmed Ambro Express waybills start with 2 and have thirteen digits. The current results offer several carriers without including Ambro Express."
-  },
-  {
     "carrier": "bel",
     "pattern": "^BEL\\d{9}$",
     "kind": "open",

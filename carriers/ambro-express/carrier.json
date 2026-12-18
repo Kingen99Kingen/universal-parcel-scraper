@@ -26,6 +26,10 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 306,
+      "servedCountriesOnly": true
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -57,5 +61,11 @@
       "fragment": "^([A-Za-z0-9]{13})$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "ambro-express-1",
+      "pattern": "^2[01]\\d{11}$",
+      "confidence": "low"
+    }
+  ]
 }

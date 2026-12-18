@@ -14,8 +14,13 @@ scan locations or offsets.
 
 ## Numbers
 
-Select Ambro Express explicitly or open its tracking page with the shipment number
-in the URL fragment.
+Its shipment numbers are thirteen digits. The public samples and the parcels app readers tracked
+open with 20 or 21, so those make Ambro Express a low-confidence candidate (`ambro-express-1`).
+Thirteen digits are many carriers' layout, so recognition asks Ambro Express beside the others only
+for lookups from Poland and the neighbours it serves, and last from elsewhere. The form's `Nie
+znaleziono` is a positive not-found, so recognition uses the same lookup. Other numbers are tracked
+when Ambro Express is chosen, or from its tracking page with the shipment number in the URL
+fragment.
 
 ## Testing
 

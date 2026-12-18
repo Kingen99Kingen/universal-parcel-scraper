@@ -1,15 +1,12 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext, type TrackingInput } from '../../core/adapter/index.js';
 import { TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { normalizeNumber, parseTracking, PROVIDER } from './parser.js';
 
-export const adapter: AdapterFactory = environment => ({
-  id: 'ambro-express',
-  recordsSteps: true,
-  steps: ['direct'],
-  track: (input, context = {}) => {
+export const adapter: AdapterFactory = (environment) => {
+  const track = (input: TrackingInput, context: TrackingContext = {}) => {
     context.signal?.throwIfAborted();
     const number = normalizeNumber(input.number);
     return runSteps({
@@ -37,5 +34,13 @@ export const adapter: AdapterFactory = environment => ({
       const body = decodeText(bytes);
       return parseTracking(body);
     } }]);
-  },
-});
+  };
+  return {
+    id: 'ambro-express',
+    recordsSteps: true,
+    steps: ['direct'],
+    track,
+    // The form's not-found is a positive answer, so the lookup itself recognizes a number.
+    recognize: (number, context) => recognizeFromLookup(() => track({ number }, context), () => accepted(() => normalizeNumber(number))),
+  };
+};
