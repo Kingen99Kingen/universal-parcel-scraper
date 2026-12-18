@@ -6,6 +6,11 @@ providers are asked. No phone number, email address, account or CAPTCHA is submi
 
 Porterbuddy, the Oslo home delivery of Instabox Norway AS, goes by Instabox here.
 
+Detection offers Instabox, at low confidence, for CSG and fifteen digits, a parcel id Instabox's
+own tracker gives. Its other ids open with letters that vary between parcels, a shape other
+carriers share, so the user picks Instabox for those. Without the notification link nothing
+confirms a number: Instabox's page asks the recipient to verify for any id.
+
 The tracking page renders the complete parcel journey as literal React Flight records. The
 adapter parses those records without executing scripts, reads the `ParcelJourneyItems`
 component and requires the displayed parcel ID to match the request. Component ids and bundle

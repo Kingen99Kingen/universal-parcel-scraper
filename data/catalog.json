@@ -70994,7 +70994,12 @@
         "keepsCapabilityUrl": true
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^CSG\\d{15}$",
+        "confidence": "low"
+      }
+    ]
   },
   "installog": {
     "displayName": "Installog",

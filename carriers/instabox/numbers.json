@@ -209,6 +209,28 @@
         ]
       },
       "note": "Looked up on Instabox's own tracking API, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "CSG011000001347072",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260714170348/https://track.instabox.com/sv-SE/CSG011000001347072/verify",
+        "date": "2026-07-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "instabox"
+        ]
+      },
+      "note": "Archived on Instabox's own tracker. The archive's capture of the parcel's recipient page, opened from its notification link, gives it as the tracking id of an instabox express parcel."
     }
   ]
 }

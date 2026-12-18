@@ -75,5 +75,11 @@
       "keepsCapabilityUrl": true
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "instabox-csg",
+      "pattern": "^CSG\\d{15}$",
+      "confidence": "low"
+    }
+  ]
 }

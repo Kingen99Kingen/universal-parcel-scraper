@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { validateInstaboxTrackingUrl } from '../../core/catalog/urls.js';
-import { parseTrackingInput } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
@@ -37,6 +37,14 @@ describe('Instabox notifications', () => {
     expect(() => parseInstabox(fixture().replace('ParcelJourneyItems', 'AnotherComponent'), number)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseInstabox(fixture().replace('15:00:00.123Z', '15:00:00'), number)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseInstabox('<script>globalThis.executed=true</script>', number)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('offers Instabox for CSG and fifteen digits only', () => {
+    const csg = 'CSG990000000000001';
+    expect(detectCarrierMatch(csg)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['instabox'] });
+    for (const other of [csg.slice(0, -1), `${csg}0`, `CSH${csg.slice(3)}`, csg.slice(3)]) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('instabox');
+    }
   });
 
   it('binds a notification to one carrier host, one full identifier and one verification code', () => {
