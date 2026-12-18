@@ -10,7 +10,7 @@ import { normalizeSwftboxNumber, parseSwftboxReply, PROVIDER, SWFTBOX_MAX_BYTES 
 export { normalizeSwftboxNumber, parseSwftboxReply, swftboxStage } from './parser.js';
 
 /** The tracker's site, sent as the origin. */
-export const SWFTBOX_SITE = 'https://t.swftbox.com';
+export const SWFTBOX_SITE = 'https://t2.swftbox.com';
 /** The tracker's page for one id, sent as the referrer. */
 export const swftboxPage = (number: string) => `${SWFTBOX_SITE}/${encodeURIComponent(number)}`;
 /** The GraphQL service the page asks. */

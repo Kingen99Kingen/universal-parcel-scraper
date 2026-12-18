@@ -35,7 +35,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"c-chez-vous":"https://www.cchezvous.fr/suivi-colis"',
   '"heppner":"https://myportal.heppner-group.com/tracking"',
   '"ciblex":"https://secure.extranet.ciblex.fr/extranet/client/corps.php"',
-  '"paack":"https://mydeliveries.paack.app/tracking"',
+  '"paack":"https://paack.co/shipments/tracking"',
   '"asendia":"https://a1.asendiausa.com/tracking/"',
   '"shipup":"https://t.17track.net/"',
   '"india-post":"https://myspeedpost.com/track"',

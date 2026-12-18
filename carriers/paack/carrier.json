@@ -51,10 +51,10 @@
     "pickup_point"
   ],
   "portal": {
-    "url": "https://mydeliveries.paack.app/tracking?tracking_number={trackingNumber}",
-    "searchUrl": "https://mydeliveries.paack.app/tracking",
+    "url": "https://paack.co/shipments/tracking?tracking_number={trackingNumber}",
+    "searchUrl": "https://paack.co/shipments/tracking",
     "helpUrl": "https://help.paack.app/es/support/home",
-    "canaryUrl": "https://mydeliveries.paack.app/tracking",
+    "canaryUrl": "https://paack.co/shipments/tracking",
     "shows": [
       "status",
       "history",

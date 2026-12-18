@@ -1,5 +1,5 @@
 /**
- * swftbox's tracker on t.swftbox.com. For an id of eight or ten letters and digits, the page asks the GraphQL query
+ * swftbox's tracker on t2.swftbox.com. For an id of eight or ten letters and digits, the page asks the GraphQL query
  * `OrderBySwftboxTracking` of `slifer.swftbox.com/graphql`, which answers without a login: the order's id
  * (`swftboxTracking`), its status, whether it is a return pickup (`isReverse`) or leaves the country
  * (`isInternational`, `isRemote`), its delivery window (`timing`) and its history (`statusHistory`: `date`, `status`,

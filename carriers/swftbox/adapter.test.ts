@@ -108,7 +108,7 @@ describe('swftbox tracker', () => {
   };
 
   it('asks the page’s query with the id and reads its answers', async () => {
-    expect(swftboxPage(NUMBER)).toBe(`https://t.swftbox.com/${NUMBER}`);
+    expect(swftboxPage(NUMBER)).toBe(`https://t2.swftbox.com/${NUMBER}`);
     expect(JSON.parse(swftboxRequest(NUMBER)).query).toMatch(/OrderBySwftboxTracking\(swftboxTracking: \$swftboxTracking\)[\s\S]*date: occurredAt/);
     await expect(tracker(json(found)).tracker.fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
     await expect(tracker(json(missing)).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
