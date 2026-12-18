@@ -77,6 +77,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['User not at home', FAILED_ATTEMPT],
   // A last mile's round that found the recipient out, in English, the hour after its round out for delivery.
   ['Recipient absent at the first passage', FAILED_ATTEMPT],
+  // Japan Post's round and, the hour after it with no delivery, the attempt that found the recipient out, which Japan
+  // Post's own English words "Absence. Attempted delivery.", in YunExpress's words for them.
+  ['Out of delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Attempt to deliver', FAILED_ATTEMPT],
   // The sorting before import customs, and the last-mile carrier's steps it relays up to the delivery round.
   ['Processing at sort facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at destination', { status: 'in_transit', stage: 'in_transit' }],

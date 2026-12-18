@@ -894,6 +894,8 @@
       "firstSeen": "2026-11-20",
       "note": "Relayed from DPD Switzerland at the second of DPD's own PARCEL_OUT_FOR_DELIVERY row, the morning after its arrival at the delivery depot."
     },
+    {"wording": "Out of delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "Relayed from Japan Post: its round, the morning after the delivering post office's scan."},
+    {"wording": "Attempt to deliver", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "Relayed from Japan Post the hour after its round, with no delivery: the attempt that found the recipient out, which Japan Post's own English words \"Absence. Attempted delivery.\"."},
     {
       "wording": "Item is out for delivery",
       "stage": "out_for_delivery",
