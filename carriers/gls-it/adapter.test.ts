@@ -3,12 +3,13 @@ import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { finishAdapterAnswer } from '../../core/adapter/run.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { relayedWordingStage } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { adapter, GLSItalyTracker, glsItalyLookupUrl } from './adapter.js';
 import { normalizeGLSItalyNumber, parseGLSItaly, parseGLSItalyReply } from './parser.js';
-import { glsItalyEnglish, glsItalyScanStage } from './status.js';
+import { glsItalyEnglish, glsItalyItalian, glsItalyScanStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = 'ZZ900000001';
@@ -81,6 +82,14 @@ describe('GLS Italy direct tracking', () => {
     expect(hub('2026-12-07')).toBe('2026-12-07T05:24:00+01:00');
     // Another clock at the hub leaves the day as written.
     expect(hub('2026-12-03', '05:25:00')).toBe('2026-12-03T05:24:00+01:00');
+    // The Italian locale's sentences date it the same way.
+    const italian = parseGLSItaly(shipment((row) => {
+      row.history.unshift(
+        { time: '05:24:00', date: '2026-12-07', evtDscr: 'In transito.', address: { city: 'Hub Internazionale' } },
+        { time: '05:24:00', date: '2026-12-03', evtDscr: "Inoltrata all'estero", address: { city: 'Hub Internazionale' } },
+      );
+    }), NUMBER, 'it').events!.find((event) => event.description === "Inoltrata all'estero")!;
+    expect(italian).toMatchObject({ time: '2026-12-07T05:24:00+01:00', stage: 'in_transit' });
   });
 
   it('takes the stage from the newest scan, the rail only when its sentence says nothing, and the return flag first', () => {
@@ -172,6 +181,66 @@ describe('GLS Italy direct tracking', () => {
       expect(shown.description, entry.wording).not.toBe(entry.wording);
       expect(glsItalyScanStage(shown.description!), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
+  });
+
+  it('keeps the Italian locale\'s sentences, shows an English one in Italian and stages each as its English', () => {
+    const italian = parseGLSItaly(shipment((row) => {
+      row.history[0]!.evtDscr = 'Consegnata.';
+      row.history[1]!.evtDscr = 'Delivery scheduled during the day.';
+    }), NUMBER, 'it');
+    expect(italian.events![0]).toMatchObject({ description: 'Consegnata.', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(italian.events![1]).toMatchObject({ description: 'Consegna prevista nel corso della giornata odierna.', stage: 'out_for_delivery' });
+    expect(italian.events![3]).toMatchObject({ stage: 'failed_attempt',
+      description: 'Destinatario assente al primo passaggio. Prego prenotare la consegna entro 3 giorni lavorativi, seguendo le istruzioni ricevute via mail o sms.' });
+    expect(italian.events!.at(-1)).toMatchObject({ stage: 'registered',
+      description: "La spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione." });
+    expect(italian).toMatchObject({ last_status_text: 'Consegnata.', current_stage: 'delivered', signed_by: 'PR**** RE********' });
+    for (const entry of statuses.entries) {
+      if (!('wording' in entry) || entry.language !== 'it' || !('english' in entry)) continue;
+      // Each Italian sentence stays itself, and its English shows it, both at the English's stage.
+      for (const sentence of [entry.wording, entry.english!]) {
+        const shown = parseGLSItaly(shipment((row) => { row.history[0]!.evtDscr = sentence; }), NUMBER, 'it');
+        expect(shown.events![0], sentence).toMatchObject({ description: entry.wording, stage: entry.stage, stage_source: 'carrier_map' });
+        expect(shown.current_stage, sentence).toBe(entry.stage);
+      }
+      expect(glsItalyItalian(entry.english!), entry.english).toBe(entry.wording);
+    }
+    // Two group sentences share one Italian sentence, which reads as the first in English.
+    expect(glsItalyItalian('The parcel has left the parcel center.')).toBe('Partita dalla sede mittente. In transito.');
+    expect(glsItalyEnglish('Partita dalla sede mittente. In transito.')).toBe('Shipped from sending Depot. In transit.');
+    // The shop receiving the parcel is no delivery, a held parcel no movement, and a wrong address a failed attempt.
+    for (const [description, stage] of [
+      ['Spedizione consegnata al parcel shop', 'ready_for_pickup'],
+      ['Spedizione consegnata', 'delivered'],
+      ['Spedizione ferma', 'in_transit'],
+      ['Indirizzo errato, ti invitiamo a contattare il mittente per programmare la riconsegna.', 'failed_attempt'],
+      ['Spedizione in giacenza presso la sede GLS, siamo in attesa di istruzioni. Ti invitiamo a contattare il mittente per programmare la riconsegna.', 'exception'],
+      ['Zona servita in 72 ore, effettueremo la consegna entro i prossimi tre giorni lavorativi.', 'in_transit'],
+      ['Consegna prenotata il 06/11/26', 'in_transit'],
+    ] as const) {
+      expect(glsItalyScanStage(description), description).toEqual({ stage, source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'gls-it', description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    // The Italian locale marks a group sentence it has no Italian for; the mark is dropped.
+    const electric = parseGLSItaly(shipment((row) => { row.history[0]!.evtDscr = '#Your parcel was delivered with an electric vehicle.'; }), NUMBER, 'it');
+    expect(electric.events![0]).toMatchObject({ description: 'Your parcel was delivered with an electric vehicle.', stage: 'delivered' });
+    expect(parseGLSItaly(shipment((row) => { row.history[0]!.evtDscr = '#Your parcel was delivered with an electric vehicle.'; }), NUMBER).events![0])
+      .toMatchObject({ description: 'Your parcel was delivered with an electric vehicle.', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'gls-it', description: '#Your parcel was delivered with an electric vehicle.' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    // The Italian not-found notice is a missing shipment in the Italian locale too.
+    expect(() => parseGLSItalyReply(404, { exceptionText: 'Non sono stati trovati risultati.' }, NUMBER, 'it')).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+
+  it('lets a scan worded in the other locale take over its stored row', () => {
+    const policy = sameInstantIdentityPolicy('gls-it', { supportsScanMatching: true });
+    const english = { stage: 'failed_attempt', location: 'Milano', providerCode: '',
+      description: 'Incorrect address, please contact sender to schedule redelivery.' };
+    const italian = { ...english, description: 'Indirizzo errato, ti invitiamo a contattare il mittente per programmare la riconsegna.' };
+    expect(policy).toMatchObject({ storedSources: ['gls-it'], requireProviderCode: false, matchEachScan: true });
+    expect(policy?.matches?.(italian, english)).toBe(true);
+    expect(policy?.matches?.(english, italian)).toBe(true);
+    expect(policy?.matches?.({ ...italian, location: 'Roma' }, english)).toBe(false);
+    expect(policy?.matches?.({ ...italian, description: 'Spedizione ferma' }, english)).toBe(false);
   });
 
   it('binds the reply to the whole shipment number', () => {
@@ -320,6 +389,28 @@ describe('GLS Italy direct tracking', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     await expect(instance.track({ number: '00000000000' })).rejects.toMatchObject({ kind: 'invalid_input' });
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks the Italian locale for a reader who reads Italian and the English one otherwise', async () => {
+    const urls: string[] = [];
+    const fetcher = vi.fn<typeof fetch>(async (url) => {
+      urls.push(String(url));
+      return reply(shipment((row) => { row.history[0]!.evtDscr = 'Delivered.'; }));
+    });
+    const instance = adapter(environment(fetcher));
+    expect(glsItalyLookupUrl(NUMBER)).toBe('https://gls-group.com/app/service/open/rest/IT/en/rstt030?match=ZZ900000001&type=NAT&caller=witt002');
+    expect(glsItalyLookupUrl(NUMBER, 'it')).toBe('https://gls-group.com/app/service/open/rest/IT/it/rstt030?match=ZZ900000001&type=NAT&caller=witt002');
+    for (const language of ['it', 'it-IT', 'IT', 'it_CH']) {
+      expect(await instance.track({ number: NUMBER, language }), language).toMatchObject({ last_status_text: 'Consegnata.', status: 'delivered' });
+      expect(urls.pop(), language).toBe(glsItalyLookupUrl(NUMBER, 'it'));
+    }
+    for (const language of [undefined, null, 'en', 'en-GB', 'fr', 'de-CH', 'italian']) {
+      expect(await instance.track({ number: NUMBER, language }), String(language)).toMatchObject({ last_status_text: 'Delivered.', status: 'delivered' });
+      expect(urls.pop(), String(language)).toBe(glsItalyLookupUrl(NUMBER));
+    }
+    // Recognition asks in English whatever the reader reads.
+    await instance.recognize!(NUMBER);
+    expect(urls.pop()).toBe(glsItalyLookupUrl(NUMBER));
   });
 
   it('keeps the failure taxonomy, retries a failed connection once and bounds bodies', async () => {

@@ -46,25 +46,56 @@ export const GLS_ITALY_SCANS: Readonly<Record<string, Stage>> = {
   // The group's sentence for a delivery by an electric van, the delivery row itself at its instant: GLS Germany sets it
   // beside a delivery row, but a shipment GLS Italy forwards abroad can have it as its only one.
   'Your parcel was delivered with an electric vehicle.': 'delivered',
+  'The parcel has been delivered.': 'delivered',
+  // The receiving depot books the delivery for its next round, after its arrival scan: the parcel waits there.
+  'Delivery is expected on the first available business day.': 'in_transit',
+  // The round's driver found the address wrong; the depot then holds the parcel until the sender gives instructions.
+  'Incorrect address, please contact sender to schedule redelivery.': 'failed_attempt',
+  'Shipment in storage at GLS Depot, we are awaiting instructions. Please contact sender to schedule redelivery.': 'exception',
 };
 
 /**
- * The Italian sentences the English locale sometimes answers with instead, and
- * the English the Italian page's scan has in the English locale.
+ * Each sentence of the English locale beside the Italian locale's sentence for the same scan. Either locale sometimes
+ * answers with the other's sentences. The group's departure from a parcel centre has the sending depot's Italian
+ * sentence, so that Italian sentence reads as the sending depot's English one, listed first.
  */
-const GLS_ITALY_ITALIAN: Readonly<Record<string, string>> = {
-  "La spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione.":
-    'The shipment has been created by the sender, we are waiting for it to be entrusted to us for dispatch to its destination.',
-  'Partita dalla sede mittente. In transito.': 'Shipped from sending Depot. In transit.',
-  'In transito.': 'Shipment in transit.',
-  'Arrivata nella Sede GLS locale.': 'Arrived at final Depot.',
-  'Consegna prevista nel corso della giornata odierna.': 'Delivery scheduled during the day.',
-  'Consegnata.': 'Delivered.',
-  'Destinatario assente al primo passaggio. Prego prenotare la consegna entro 3 giorni lavorativi, seguendo le istruzioni ricevute via mail o sms.':
-    'Parcel not delivered as the consignee was absent, please book redelivery within 3 working days as per instructions provided by email or sms.',
-  "Spedizione non in consegna. Il destinatario puo' prenotare la riconsegna tramite link presente in email / sms ricevuto":
-    'Not in delivery. Awaiting instructions by link included in received email or sms',
-};
+const GLS_ITALY_LOCALES: readonly (readonly [english: string, italian: string])[] = [
+  ['The shipment has been created by the sender, we are waiting for it to be entrusted to us for dispatch to its destination.',
+    "La spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione."],
+  ['Shipped from sending Depot. In transit.', 'Partita dalla sede mittente. In transito.'],
+  ['Shipment in transit.', 'In transito.'],
+  ['Arrived at final Depot.', 'Arrivata nella Sede GLS locale.'],
+  ['The shipment has not yet arrived at the receiving GLS Depot.', "La spedizione non e' ancora arrivata presso la sede GLS destinataria."],
+  ['The shipment did not arrive at the receiving GLS Depot.', "La spedizione non e' arrivata presso la sede GLS destinataria."],
+  ['Delivery scheduled during the day.', 'Consegna prevista nel corso della giornata odierna.'],
+  ['Delivery scheduled for first next business day.', 'Consegna prevista per il giorno lavorativo successivo.'],
+  ['Delivery is expected on the first available business day.', "La consegna e' prevista nel primo giorno lavorativo disponibile."],
+  ['Delivery date agreed with recipient.', 'Consegna concordata con il destinatario.'],
+  ['Available for collection at GLS POINT.', 'Disponibile per il ritiro presso GLS POINT.'],
+  ['Delivered.', 'Consegnata.'],
+  ['Parcel not delivered as the consignee was absent, please book redelivery within 3 working days as per instructions provided by email or sms.',
+    'Destinatario assente al primo passaggio. Prego prenotare la consegna entro 3 giorni lavorativi, seguendo le istruzioni ricevute via mail o sms.'],
+  ['Not in delivery. Awaiting instructions by link included in received email or sms',
+    "Spedizione non in consegna. Il destinatario puo' prenotare la riconsegna tramite link presente in email / sms ricevuto"],
+  ['Incorrect address, please contact sender to schedule redelivery.',
+    'Indirizzo errato, ti invitiamo a contattare il mittente per programmare la riconsegna.'],
+  ['Shipment in storage at GLS Depot, we are awaiting instructions. Please contact sender to schedule redelivery.',
+    'Spedizione in giacenza presso la sede GLS, siamo in attesa di istruzioni. Ti invitiamo a contattare il mittente per programmare la riconsegna.'],
+  // The GLS group's sentences for a shipment sent on to another GLS country. The electric delivery has no Italian.
+  ['The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.', 'Spedizione creata, non ancora affidata a GLS'],
+  ['The parcel was handed over to GLS.', 'Spedizione affidata a GLS'],
+  ['The parcel has been picked up by GLS.', 'Spedizione ritirata da GLS'],
+  ['Forwarded abroad', "Inoltrata all'estero"],
+  ['The parcel has left the parcel center.', 'Partita dalla sede mittente. In transito.'],
+  ['The parcel has reached the parcel center.', 'Spedizione arrivata nella sede GLS locale'],
+  ['The parcel has reached the parcel center and was sorted manually.', 'Spedizione arrivata nella sede GLS locale, gestita manualmente'],
+  ['The parcel is stored in the parcel center.', 'Spedizione ferma'],
+  ['The parcel is expected to be delivered during the day.', 'Consegna prevista nel corso della giornata odierna'],
+  // "Delivered at the parcel shop" is the shop receiving it for the recipient, not the delivery.
+  ['The parcel has been delivered at the ParcelShop (see ParcelShop information).', 'Spedizione consegnata al parcel shop'],
+  ['Handing over the parcel to the recipient at the GLS ParcelShop.', 'Consegna della spedizione al destinatario presso un GLS Shop.'],
+  ['The parcel has been delivered.', 'Spedizione consegnata'],
+];
 
 /**
  * The sentences Postal Ninja relays under GLS Italy's name in its own English for the Italian ones, and the English
@@ -90,16 +121,38 @@ export const GLS_ITALY_RAIL: Readonly<Record<string, Stage>> = {
   DELIVERED: 'delivered',
 };
 
-// All by `normalizeStatusWording` form. An Italian sentence has its English's stage.
-const ENGLISH = new Map(Object.entries(GLS_ITALY_ITALIAN).map(([italian, english]) => [normalizeStatusWording(italian), english]));
+// All by `normalizeStatusWording` form. An Italian sentence has its English's stage; the first English listed for one stands for it.
+const ENGLISH = new Map<string, string>();
+const ITALIAN = new Map<string, string>();
+for (const [english, italian] of GLS_ITALY_LOCALES) {
+  if (!ENGLISH.has(normalizeStatusWording(italian))) ENGLISH.set(normalizeStatusWording(italian), english);
+  ITALIAN.set(normalizeStatusWording(english), italian);
+}
 const SCANS = new Map(Object.entries(GLS_ITALY_SCANS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 for (const [italian, english] of ENGLISH) SCANS.set(italian, SCANS.get(normalizeStatusWording(english))!);
 // A relayed sentence has its English's stage too.
 for (const [relayed, english] of Object.entries(GLS_ITALY_RELAYED)) SCANS.set(normalizeStatusWording(relayed), SCANS.get(normalizeStatusWording(english))!);
 
+/** The locales the tracker answers in. */
+export type GLSItalyLocale = 'en' | 'it';
+
 /** The English locale's sentence for an Italian one. */
 export function glsItalyEnglish(sentence: string): string | undefined {
   return ENGLISH.get(normalizeStatusWording(sentence));
+}
+
+/** The Italian locale's sentence for an English one. */
+export function glsItalyItalian(sentence: string): string | undefined {
+  return ITALIAN.get(normalizeStatusWording(sentence));
+}
+
+/**
+ * A scan's sentence in the locale asked for, when the other locale's sentence came instead. The Italian locale marks a
+ * group sentence it has no Italian for with `#` before the English, which is dropped.
+ */
+export function glsItalySentence(sentence: string, locale: GLSItalyLocale): string {
+  const text = sentence.replace(/^#(?=\p{L})/u, '');
+  return (locale === 'it' ? glsItalyItalian(text) : glsItalyEnglish(text)) ?? text;
 }
 
 // The day the recipient booked a redelivery for, after a failed attempt: the parcel waits at the
@@ -116,10 +169,11 @@ export function glsItalyBookedDay(sentence: string): string | undefined {
 }
 
 // The receiving depot serves the recipient's area only every few days, so the shipment waits there.
-const AREA_SERVED = /^area served in \d{1,3} hours, we will deliver within the next [a-z]+ business days\.?$/;
+const AREA_SERVED = /^(?:area served in \d{1,3} hours, we will deliver within the next [a-z]+ business days|zona servita in \d{1,3} ore, effettueremo la consegna entro i prossimi [a-z]+ giorni lavorativi)\.?$/;
 
 /** The stage the map gives a sentence, by `normalizeStatusWording` form. */
-function mappedStage(wording: string): Stage | undefined {
+function mappedStage(normalized: string): Stage | undefined {
+  const wording = normalized.replace(/^#(?=\p{L})/u, '');
   return SCANS.get(wording) ?? (BOOKED.test(paddedDate(wording)) || AREA_SERVED.test(wording) ? 'in_transit' : undefined);
 }
 

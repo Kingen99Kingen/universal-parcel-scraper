@@ -1,4 +1,4 @@
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -7,11 +7,12 @@ import { paused } from '../../core/runner/pause.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { normalizeGLSItalyNumber, parseGLSItalyReply, PROVIDER } from './parser.js';
+import type { GLSItalyLocale } from './status.js';
 
-// The GLS group's tracking service under GLS Italy's own path. With the national
-// type it answers a national shipment number with the whole history, as the
-// Italian tracking page asks it, without a postcode.
-const ENDPOINT = 'https://gls-group.com/app/service/open/rest/IT/en/rstt030';
+// The GLS group's tracking service under GLS Italy's own path, with the page's
+// locale. With the national type it answers a national shipment number with the
+// whole history, as the Italian tracking page asks it, without a postcode.
+const SERVICE = 'https://gls-group.com/app/service/open/rest/IT';
 // A shipment reply is a few kilobytes.
 const MAX_BYTES = 512 * 1024;
 // A bot check or a block page instead of the service's JSON. A page that only
@@ -20,9 +21,9 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>[^<]*(?:just a moment|attenti
 // The pause before a not-found shipment is asked once more.
 const RECHECK_PAUSE_MS = 1_000;
 
-/** The lookup the tracking page makes for a national shipment number, in its English locale. */
-export function glsItalyLookupUrl(raw: string): string {
-  return `${ENDPOINT}?${new URLSearchParams({ match: normalizeGLSItalyNumber(raw), type: 'NAT', caller: 'witt002' })}`;
+/** The lookup the tracking page makes for a national shipment number, in its English locale unless Italian is asked. */
+export function glsItalyLookupUrl(raw: string, locale: GLSItalyLocale = 'en'): string {
+  return `${SERVICE}/${locale}/rstt030?${new URLSearchParams({ match: normalizeGLSItalyNumber(raw), type: 'NAT', caller: 'witt002' })}`;
 }
 
 export class GLSItalyTracker {
@@ -30,10 +31,10 @@ export class GLSItalyTracker {
     /** Ask a shipment the tracker answers not found once more, after a pause. */
     recheckNotFound?: boolean } = {}) {}
 
-  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  async fetch(raw: string, context: TrackingContext = {}, locale: GLSItalyLocale = 'en'): Promise<CarrierResult> {
     const number = normalizeGLSItalyNumber(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
-      const { response, bytes } = await fetchBounded(glsItalyLookupUrl(number), { signal, headers: {
+      const { response, bytes } = await fetchBounded(glsItalyLookupUrl(number, locale), { signal, headers: {
         Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: MAX_BYTES,
         allowHttpStatuses: [404], fetcher: this.options.fetcher });
@@ -46,7 +47,7 @@ export class GLSItalyTracker {
       try { payload = parseJsonBytes(bytes, PROVIDER); } catch (cause) {
         throw new SchemaError(PROVIDER, 'GLS Italy returned invalid tracking JSON', { cause });
       }
-      return parseGLSItalyReply(response.status, payload, raw);
+      return parseGLSItalyReply(response.status, payload, raw, locale);
     };
     // A request that fails to reach GLS, or hangs, gets one more try: the
     // first gets half of the budget, so the retry fits in the rest.
@@ -78,7 +79,8 @@ export const adapter: AdapterFactory = (environment) => {
     id: 'gls-it', recordsSteps: true, steps: ['direct', 'retry', 'recheck'],
     // The receiving depot can date its delay notice at a time still to come: it waits until it is due.
     plannedScans: true,
-    track: (input, context) => tracker.fetch(input.number, context),
+    // The reader's Italian asks the Italian locale; any other language the English one.
+    track: (input, context) => tracker.fetch(input.number, context, readerLanguage(input, ['it']) ?? 'en'),
     recognize: (number, context) => recognizeFromLookup(() => recognition.fetch(number, context),
       () => accepted(() => normalizeGLSItalyNumber(number))),
   };

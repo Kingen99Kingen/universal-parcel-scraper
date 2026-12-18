@@ -8,7 +8,7 @@ import { languageStageStatus, type ClassifiedWording } from '../../core/status/i
 import { zonedTime } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { glsItalyBookedDay, glsItalyEnglish, glsItalyRailStage, glsItalyScanStage } from './status.js';
+import { glsItalyBookedDay, glsItalyEnglish, glsItalyRailStage, glsItalyScanStage, glsItalySentence, type GLSItalyLocale } from './status.js';
 
 export const PROVIDER = 'GLS Italy';
 const ZONE = 'Europe/Rome';
@@ -118,11 +118,13 @@ function consigneeTown(row: JsonObject): string {
  * consignee's town and who signed. The depots, the sender's town, the
  * departure date and the customer's references are never read.
  */
-/** A scan's sentence, shown in English when the English locale answered in Italian. */
-function scanSentence(scan: JsonObject): string {
-  const sentence = textFromHtml(scan.evtDscr, 500);
-  return glsItalyEnglish(sentence) ?? sentence;
+/** A scan's sentence in the locale asked for, when the tracker answered with the other locale's. */
+function scanSentence(scan: JsonObject, locale: GLSItalyLocale): string {
+  return glsItalySentence(textFromHtml(scan.evtDscr, 500), locale);
 }
+
+/** A sentence in English, to recognise a scan whichever locale wrote it. */
+const inEnglish = (sentence: string): string => glsItalyEnglish(sentence) ?? sentence;
 
 /** The town of the depot, the hub or the delivery; the street and the note are not read. */
 function scanPlace(scan: JsonObject): string {
@@ -135,18 +137,19 @@ function scanPlace(scan: JsonObject): string {
  * departure instead, before the parcel was even handed over to GLS: it takes the day of the
  * in-transit scan at its place and clock, when one day is given there.
  */
-function forwardedDays(history: unknown[]): Map<string, string> {
+function forwardedDays(history: unknown[], locale: GLSItalyLocale): Map<string, string> {
   const days = new Map<string, Set<string>>();
   for (const scan of history) {
     if (!isRecord(scan) || typeof scan.date !== 'string' || typeof scan.time !== 'string' || !scan.time.trim()) continue;
-    if (scanSentence(scan) !== 'Shipment in transit.') continue;
+    if (inEnglish(scanSentence(scan, locale)) !== 'Shipment in transit.') continue;
     const key = JSON.stringify([scanPlace(scan), scan.time.trim()]);
     days.set(key, (days.get(key) ?? new Set<string>()).add(scan.date.trim()));
   }
   return new Map([...days].filter(([, dates]) => dates.size === 1).map(([key, dates]) => [key, [...dates][0]!]));
 }
 
-export function parseGLSItaly(payload: unknown, raw: string): CarrierResult {
+/** The national search's reply in the locale it was asked in, English unless Italian was asked. */
+export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLocale = 'en'): CarrierResult {
   const number = normalizeGLSItalyNumber(raw);
   // A label's barcode was asked: the shipment number is the carrier's own.
   const labelled = number !== normalizeTrackingNumber(raw);
@@ -162,14 +165,14 @@ export function parseGLSItaly(payload: unknown, raw: string): CarrierResult {
   const seen = new Set<string>();
   // The note beside the newest delivery: the masked name of who took it.
   let deliveryNote = '';
-  const forwarded = forwardedDays(row.history);
+  const forwarded = forwardedDays(row.history, locale);
   for (const scan of row.history) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'GLS Italy returned an invalid scan');
-    // The English locale was asked: an Italian sentence shows the English one.
-    const description = scanSentence(scan);
+    // A sentence in the other locale shows the asked locale's.
+    const description = scanSentence(scan, locale);
     if (!description) throw new SchemaError(PROVIDER, 'GLS Italy returned a scan without wording');
     const location = scanPlace(scan);
-    const day = description === 'Forwarded abroad' && typeof scan.time === 'string'
+    const day = inEnglish(description) === 'Forwarded abroad' && typeof scan.time === 'string'
       ? forwarded.get(JSON.stringify([location, scan.time.trim()])) : undefined;
     const clock = scanClock(day ? { ...scan, date: day } : scan);
     const key = JSON.stringify([clock, description, location]);
@@ -214,7 +217,7 @@ export function parseGLSItaly(payload: unknown, raw: string): CarrierResult {
  * The tracker's reply to a lookup. Its 404 with the no-results notice is the
  * only missing shipment; any other error reply leaves the answer open.
  */
-export function parseGLSItalyReply(status: number, payload: unknown, raw: string): CarrierResult {
+export function parseGLSItalyReply(status: number, payload: unknown, raw: string, locale: GLSItalyLocale = 'en'): CarrierResult {
   // The number is checked before the reply is read.
   normalizeGLSItalyNumber(raw);
   if (status === 404) {
@@ -225,5 +228,5 @@ export function parseGLSItalyReply(status: number, payload: unknown, raw: string
   if (isRecord(payload) && !('tuStatus' in payload) && 'exceptionText' in payload) {
     throw new IndeterminateError(PROVIDER, 'GLS Italy answered with an error instead of the shipment');
   }
-  return parseGLSItaly(payload, raw);
+  return parseGLSItaly(payload, raw, locale);
 }

@@ -226,6 +226,38 @@
       "note": "The receiving depot agreed a delivery day with the recipient, hours after the round's morning scan (\"Delivery scheduled during the day.\"): the parcel waits at the depot for that day."
     },
     {
+      "wording": "Delivery is expected on the first available business day.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The receiving depot books the delivery for its next round after the arrival scan; the parcel waits there."
+    },
+    {
+      "wording": "Incorrect address, please contact sender to schedule redelivery.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The round's driver could not deliver to the address given; the depot then waits for the sender's instructions."
+    },
+    {
+      "wording": "Shipment in storage at GLS Depot, we are awaiting instructions. Please contact sender to schedule redelivery.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Held at the depot after a failed delivery until the sender gives instructions."
+    },
+    {
+      "wording": "The parcel has been delivered.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The GLS group's sentence for the delivery of a shipment sent on to another GLS country."
+    },
+    {
       "wording": "La spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione.",
       "language": "it",
       "english": "The shipment has been created by the sender, we are waiting for it to be entrusted to us for dispatch to its destination.",
@@ -304,6 +336,185 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
       "note": "The day the recipient booked a redelivery for, as dd/mm/yy, after a failed attempt left the parcel awaiting instructions: it waits at the depot, on its way again. Written in Italian in the English locale too; the day is the estimate while it is the newest scan."
+    },
+    {
+      "wording": "La spedizione non e' ancora arrivata presso la sede GLS destinataria.",
+      "language": "it",
+      "english": "The shipment has not yet arrived at the receiving GLS Depot.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the receiving depot's repeated delay notice."
+    },
+    {
+      "wording": "La spedizione non e' arrivata presso la sede GLS destinataria.",
+      "language": "it",
+      "english": "The shipment did not arrive at the receiving GLS Depot.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the receiving depot's first delay notice."
+    },
+    {
+      "wording": "Consegna prevista per il giorno lavorativo successivo.",
+      "language": "it",
+      "english": "Delivery scheduled for first next business day.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the delivery booked for the next business day."
+    },
+    {
+      "wording": "La consegna e' prevista nel primo giorno lavorativo disponibile.",
+      "language": "it",
+      "english": "Delivery is expected on the first available business day.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the delivery booked for the next round."
+    },
+    {
+      "wording": "Consegna concordata con il destinatario.",
+      "language": "it",
+      "english": "Delivery date agreed with recipient.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the delivery day agreed with the recipient."
+    },
+    {
+      "wording": "Disponibile per il ritiro presso GLS POINT.",
+      "language": "it",
+      "english": "Available for collection at GLS POINT.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the parcel waiting at a GLS Point."
+    },
+    {
+      "wording": "Indirizzo errato, ti invitiamo a contattare il mittente per programmare la riconsegna.",
+      "language": "it",
+      "english": "Incorrect address, please contact sender to schedule redelivery.",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the delivery the address prevented."
+    },
+    {
+      "wording": "Spedizione in giacenza presso la sede GLS, siamo in attesa di istruzioni. Ti invitiamo a contattare il mittente per programmare la riconsegna.",
+      "language": "it",
+      "english": "Shipment in storage at GLS Depot, we are awaiting instructions. Please contact sender to schedule redelivery.",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the parcel held for the sender's instructions."
+    },
+    {
+      "wording": "Zona servita in <n> ore, effettueremo la consegna entro i prossimi due giorni lavorativi.",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the notice that the recipient's area is served every so many hours."
+    },
+    {
+      "wording": "Spedizione creata, non ancora affidata a GLS",
+      "language": "it",
+      "english": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for the GLS group's notice of a parcel not yet handed over."
+    },
+    {
+      "wording": "Spedizione affidata a GLS",
+      "language": "it",
+      "english": "The parcel was handed over to GLS.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for the receipt from GLS Italy in another GLS country."
+    },
+    {
+      "wording": "Spedizione ritirata da GLS",
+      "language": "it",
+      "english": "The parcel has been picked up by GLS.",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for the GLS group's collection from the sender."
+    },
+    {
+      "wording": "Inoltrata all'estero",
+      "language": "it",
+      "english": "Forwarded abroad",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian version of the international hub sending the parcel abroad."
+    },
+    {
+      "wording": "Spedizione arrivata nella sede GLS locale",
+      "language": "it",
+      "english": "The parcel has reached the parcel center.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for the arrival at a GLS group parcel centre."
+    },
+    {
+      "wording": "Spedizione arrivata nella sede GLS locale, gestita manualmente",
+      "language": "it",
+      "english": "The parcel has reached the parcel center and was sorted manually.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for a parcel centre sorting the parcel by hand."
+    },
+    {
+      "wording": "Spedizione ferma",
+      "language": "it",
+      "english": "The parcel is stored in the parcel center.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for a parcel the parcel centre keeps; it has not reached the recipient's depot."
+    },
+    {
+      "wording": "Consegna prevista nel corso della giornata odierna",
+      "language": "it",
+      "english": "The parcel is expected to be delivered during the day.",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for the GLS group's delivery round, without the full stop of GLS Italy's own."
+    },
+    {
+      "wording": "Spedizione consegnata al parcel shop",
+      "language": "it",
+      "english": "The parcel has been delivered at the ParcelShop (see ParcelShop information).",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The ParcelShop receiving the parcel for the recipient, not the delivery to the recipient."
+    },
+    {
+      "wording": "Consegna della spedizione al destinatario presso un GLS Shop.",
+      "language": "it",
+      "english": "Handing over the parcel to the recipient at the GLS ParcelShop.",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for the ParcelShop handing the parcel to the recipient."
+    },
+    {
+      "wording": "Spedizione consegnata",
+      "language": "it",
+      "english": "The parcel has been delivered.",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The Italian locale's words for the GLS group's delivery."
     },
     {
       "code": "PREADVICE",

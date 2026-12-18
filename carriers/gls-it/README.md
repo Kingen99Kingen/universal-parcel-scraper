@@ -5,10 +5,11 @@ tracking page.
 
 ## How it works
 
-1. `direct`: one `GET https://gls-group.com/app/service/open/rest/IT/en/rstt030?match={number}&type=NAT&caller=witt002`,
-   the request the Italian tracking page makes for a national shipment, in its English
-   locale. The JSON reply carries the whole history. No cookie, token, postcode, account or
-   browser is needed.
+1. `direct`: one `GET https://gls-group.com/app/service/open/rest/IT/{locale}/rstt030?match={number}&type=NAT&caller=witt002`,
+   the request the Italian tracking page makes for a national shipment. The locale is `it`
+   when the lookup's `language` is Italian and `en` otherwise; recognition asks in English.
+   The JSON reply carries the whole history. No cookie, token, postcode, account or browser
+   is needed.
 2. `retry`: one more try when the request fails to reach GLS or hangs. The first try gets
    half of the budget.
 3. `recheck`: when tracking, a shipment the tracker answers not found is asked once more after
@@ -34,12 +35,14 @@ numbers, so this adapter does not share their route.
 
 ## Notes
 
-- Scans carry a sentence and no code. The sentences are mapped whole in [status.ts](status.ts);
-  others go to the shared wording rules. The English locale sometimes answers with the Italian
-  sentences. Each is shown in the English locale's words for that scan, which take over a row
-  stored in Italian at the same instant and place. A request that names a language with
-  `Accept-Language` gets an internal error instead. When the newest sentence gives no stage, the
-  current step of the page's progress rail stands in. GLS's return flag makes the shipment
+- Scans carry a sentence and no code. The sentences are mapped whole in [status.ts](status.ts),
+  each English sentence beside its Italian, and an Italian sentence takes its English's stage;
+  others go to the shared wording rules. Either locale sometimes answers with the other's
+  sentences, so each scan is shown in the asked locale's words, which take over a row stored in
+  the other language at the same instant and place. The Italian locale marks a group sentence
+  it has no Italian for with a leading `#`, which is dropped. A request that names a language
+  with `Accept-Language` gets an internal error instead. When the newest sentence gives no
+  stage, the current step of the page's progress rail stands in. GLS's return flag makes the shipment
   returned. The map reads a sentence whole, so a provider that names GLS Italy behind a scan,
   as Postal Ninja does, stages its copy by it; Postal Ninja writes some sentences in its own
   English, recorded beside the English locale's.
