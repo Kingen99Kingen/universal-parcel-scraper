@@ -34,6 +34,9 @@ Recognition asks the same search: a listed package says LEX holds the number.
   parcel, and the read is not repeated. There is no browser step, because a browser on the refused
   address meets the same reCAPTCHA; a consumer whose address is refused routes the site's host
   through another address.
+- Lookups every few minutes bring the bot check on, so the catalog's `refresh` keeps a parcel on
+  LEX Indonesia, Malaysia or Thailand to one lookup an hour, and one every quarter of an hour while it
+  is out for delivery.
 - [lex.ts](lex.ts) is the client of Lazada's LEX platform; each site sets its host, its numbers and its
   clock.
 

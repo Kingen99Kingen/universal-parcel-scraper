@@ -23,7 +23,12 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "refresh": {
+      "minMinutes": 60,
+      "afterFailureMinutes": 60,
+      "outForDeliveryMinutes": 15
+    }
   },
   "capabilities": [
     "provider_code"

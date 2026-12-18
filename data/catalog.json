@@ -85510,7 +85510,12 @@
     "timezone": "Asia/Jakarta",
     "tracking": {
       "mode": "automatic",
-      "adapter": "lex-id"
+      "adapter": "lex-id",
+      "refresh": {
+        "minMinutes": 60,
+        "afterFailureMinutes": 60,
+        "outForDeliveryMinutes": 15
+      }
     },
     "canaryUrl": "https://lex.co.id/",
     "trackingSearchUrl": "https://lex.co.id/tracking",
@@ -85539,7 +85544,12 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "lex-my",
-      "recognitionRank": 11
+      "recognitionRank": 11,
+      "refresh": {
+        "minMinutes": 60,
+        "afterFailureMinutes": 60,
+        "outForDeliveryMinutes": 15
+      }
     },
     "canaryUrl": "https://lex.com.my/",
     "trackingUrlTemplate": "https://lex.com.my/tracking?references={trackingNumber}",
@@ -85578,7 +85588,12 @@
     "timezone": "Asia/Bangkok",
     "tracking": {
       "mode": "automatic",
-      "adapter": "lex-th"
+      "adapter": "lex-th",
+      "refresh": {
+        "minMinutes": 60,
+        "afterFailureMinutes": 60,
+        "outForDeliveryMinutes": 15
+      }
     },
     "canaryUrl": "https://lex.th/tracking",
     "trackingUrlTemplate": "https://lex.th/tracking?references={trackingNumber}",
