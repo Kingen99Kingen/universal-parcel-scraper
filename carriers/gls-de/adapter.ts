@@ -1,5 +1,5 @@
 
-import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
+import { lookupBudget, readerLanguage, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, InputRequiredError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
@@ -23,6 +23,7 @@ import {
   selectGLSDetail,
   selectGLSParcel,
 } from '../gls-ch/adapter.js';
+import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from '../gls-ch/language.js';
 
 // GLS's GROUP recipient service covers the parcels GLS delivers across its
 // network, so the delivery postcode can be any country's. Keep the shared
@@ -64,7 +65,8 @@ export class GLSGermanyTracker {
     this.#userAgent = userAgentOf(userAgent);
   }
 
-  async fetch(rawTrackingNumber: string, rawPostcode: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  /** Read in English, the scans worded for a reader of `language` (`glsWorded`). */
+  async fetch(rawTrackingNumber: string, rawPostcode: string, context: TrackingContext = {}, language: GLSLanguage | 'en' = 'en'): Promise<CarrierResult> {
     const number = normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber);
     // GLS Poland and Austria leave the postcode optional. A typed one is still checked before any request.
     const postcode = rawPostcode.trim() ? normalizeGLSSwitzerlandPostcode(rawPostcode, 'any') : null;
@@ -84,7 +86,7 @@ export class GLSGermanyTracker {
     // status leaves only the postcode to ask for.
     if (!postcode) {
       if (summary.status === 'unknown') throw new InputRequiredError('GLS', 'postcode', 'GLS shows this parcel only with the recipient postcode');
-      return { ...summary, summary_only: true, timezone: 'Europe/Berlin' };
+      return glsWorded({ ...summary, summary_only: true, timezone: 'Europe/Berlin' }, language);
     }
     if (!isRecord(overview) || !Array.isArray(overview.tuStatus)) {
       throw new SchemaError(CARRIER, 'GLS Germany returned an invalid overview');
@@ -103,7 +105,7 @@ export class GLSGermanyTracker {
     try {
       const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, number));
       // Both services use CET/CEST; expose the regional timezone to clients.
-      return { ...result, ...glsDeliveryReference(summary), timezone: 'Europe/Berlin' };
+      return glsWorded({ ...result, ...glsDeliveryReference(summary), timezone: 'Europe/Berlin' }, language);
     } catch (error) {
       if (error instanceof GLSSwitzerlandTrackingError) throw new GLSGermanyTrackingError();
       throw error;
@@ -164,7 +166,7 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'gls-de',
     steps: ['direct'],
-    track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context),
+    track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context, readerLanguage(input, GLS_LANGUAGES) ?? 'en'),
     recognize: async (number, context) => ({ known: await tracker.recognizes(number, context) }),
   };
 };

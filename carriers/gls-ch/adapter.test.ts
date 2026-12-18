@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import type { JsonObject } from '../../core/types.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
+  adapter,
   GLSSwitzerlandTracker,
   GLSSwitzerlandTrackingError,
   glsDetailParcelNumber,
@@ -561,6 +563,23 @@ describe('GLS Switzerland tracker', () => {
       redirect: 'error',
       headers: expect.objectContaining({ Accept: 'application/json' }),
     });
+  });
+
+  it('words the scans for a reader of German, French, Italian, Spanish, Portuguese or Polish, asking in English', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => Response.json(
+      String(url).includes('/rstt029') ? deliveredOverviewFixture() : detailedFixture()));
+    const carrier = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    for (const [language, wording] of [['fr-CH', 'Le colis est livré.'], ['de_CH', 'Das Paket wurde erfolgreich zugestellt.'],
+      ['it', 'Spedizione consegnata'], ['rm-CH', 'The parcel has been delivered.']] as const) {
+      const result = await carrier.track({ number: OFFICIAL_TEST_PARCEL_NUMBER, postcode: '8000', language });
+      expect(result.last_status_text, language).toBe(wording);
+      // GLS's English for the final parcel centre's arrival came in no other language.
+      expect(result.events!.map((event) => event.description), language).toEqual([wording, 'The parcel has reached the final parcel center.']);
+    }
+    // The overview's status, without its pointer to the scans, for a summary without the postcode.
+    await expect(carrier.track({ number: OFFICIAL_TEST_PARCEL_NUMBER, language: 'pl-PL' }))
+      .resolves.toMatchObject({ summary_only: true, last_status_text: 'Paczka doręczona' });
+    expect(fetcher.mock.calls.every(([url]) => String(url).includes('/GROUP/en/'))).toBe(true);
   });
 
   it('asks the details for the Track ID itself when GLS keeps it as the parcel number', async () => {

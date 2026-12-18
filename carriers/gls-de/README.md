@@ -53,6 +53,8 @@ optional for theirs.
   postcode that does not match with a 404 error code, as for a wrong one. A
   Swiss or Liechtenstein postcode typed with its `CH-`, `FL-` or `LI-` prefix
   is sent as its four digits.
+- Scans are worded in the reader's language as in [gls-ch](../gls-ch/README.md), from an
+  English request.
 - The result's timezone is relabelled `Europe/Berlin`. Both services run on
   CET/CEST, so only the label changes.
 - `recognizes(number)`, the adapter's `recognize()`, queries the overview on

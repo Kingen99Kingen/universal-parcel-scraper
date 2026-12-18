@@ -10,7 +10,8 @@
  */
 import { languageStageStatus, trackingLanguageStage, type ClassifiedStatus } from '../../core/status/index.js';
 import { deliveryForecastRemainder } from '../../core/status/language.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { glsEnglish } from './language.js';
 
 export type { ClassifiedStatus };
 
@@ -77,6 +78,12 @@ export const ATTEMPT_MAIL = /^(?:the )?consignee was informed by (?:e-?)?mail ab
 const ATTEMPT_MAIL_GAP = "GLS's email to the recipient about a delivery or pickup attempt, beside the row of that attempt: not a movement, so the parcel keeps the stage it had.";
 
 const LOCKER_DROP = /^(?:the )?parcel has been delivered (?:in|into|to|at) the parcel ?locker\b[^.!]{0,80}[.!]?$/i;
+// A parcel whose locker could not be booked is sent on to a ParcelShop: it has not reached the shop.
+const LOCKER_REDIRECTION = /^failed locker booking: redirection to (?:the )?parcel ?shop[.!]?$/i;
+// GLS's express service: its start centre, hubs and destination centre carry the parcel on, and its delivery vehicle is
+// the round, whose sentence names the agreed time without forecasting a day.
+const EXPRESS_TRANSIT = /^(?:the )?express parcel has (?:reached|left) the (?:start center|hub|destination center)[.!]?$/i;
+const EXPRESS_ROUND = /^(?:the )?express parcel is in the delivery vehicle\b[^.!]{0,80}[.!]?$/i;
 const PICKUP_ORDER = /^(?:the )?(?:parcel label for the pickup has been produced|driver has received the order to pick up the parcel\b.*)[.!]?$/i;
 
 /** Classify a history row that carries no status code, from its wording alone. */
@@ -101,6 +108,8 @@ export function classifyDescription(description: string): ClassifiedStatus {
   // A drop into a parcel locker, where the parcel waits for its recipient: GLS's heading reads it as its ParcelShop
   // arrival, not as the delivery the wording's first words say.
   if (LOCKER_DROP.test(description.trim())) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
+  if (LOCKER_REDIRECTION.test(description.trim()) || EXPRESS_TRANSIT.test(description.trim())) return { status: 'in_transit', stage: 'in_transit' };
+  if (EXPRESS_ROUND.test(description.trim())) return { status: 'out_for_delivery', stage: 'out_for_delivery' };
   const translated = trackingLanguageStage(description);
   if (translated) return { status: languageStageStatus(translated), stage: translated };
   // A delivery notice ("will be delivered tomorrow") is no movement either.
@@ -139,14 +148,8 @@ export function classifyDescription(description: string): ClassifiedStatus {
   return { status: 'unknown', stage: 'in_transit' };
 }
 
-/**
- * What the map says about one scan. A history row keeps its event number as its code, not the
- * status code that staged it, so the wording stages it as a row without a status. Wording the
- * rules do not know stays open, and so do a delivery notice and the ParcelShop arrival, which
- * the scans before it read. The vehicle note and the email about an attempt keep the stage of
- * the scan before it.
- */
-export const statusMap: CarrierStatusMap = {
+/** The map's reading of the service's English sentences. */
+const englishMap: CarrierStatusMap = {
   stage: (_code, wording) => {
     if ([PARCELSHOP_SCAN, VEHICLE_NOTE, ATTEMPT_MAIL].some((rule) => rule.test(wording.trim()))) return undefined;
     const classified = classifyDescription(wording);
@@ -155,4 +158,30 @@ export const statusMap: CarrierStatusMap = {
   gaps: [],
   gapNote: (_code, wording) => (VEHICLE_NOTE.test(wording.trim()) ? VEHICLE_NOTE_GAP
     : ATTEMPT_MAIL.test(wording.trim()) ? ATTEMPT_MAIL_GAP : undefined),
+};
+
+/**
+ * What the map says of a sentence in a reader's language: what it says of the English ones the
+ * sentence words, when it says the same of each (`glsEnglish`).
+ */
+function agreed<T>(wording: string, read: (english: string) => T): T | undefined {
+  const answers = glsEnglish(wording).map((english) => read(normalizeStatusWording(english)));
+  return answers.length && answers.every((answer) => answer === answers[0]) ? answers[0] : undefined;
+}
+
+/**
+ * What the map says about one scan. A history row keeps its event number as its code, not the
+ * status code that staged it, so the wording stages it as a row without a status. Wording the
+ * rules do not know stays open, and so do a delivery notice and the ParcelShop arrival, which
+ * the scans before it read. The vehicle note and the email about an attempt keep the stage of
+ * the scan before it. A sentence in the reader's language reads as its English.
+ */
+export const statusMap: CarrierStatusMap = {
+  stage: (code, wording) => (glsEnglish(wording).length
+    ? agreed(wording, (english) => englishMap.stage(code, english))
+    : englishMap.stage(code, wording)),
+  gaps: [],
+  gapNote: (code, wording) => (glsEnglish(wording).length
+    ? agreed(wording, (english) => statusGapNote(englishMap, code, english))
+    : englishMap.gapNote!(code, wording)),
 };

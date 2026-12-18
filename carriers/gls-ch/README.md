@@ -87,6 +87,18 @@ upstream error.
   wording rules ordered negatives first, then `core/status`'s multilingual
   classifier. A row keeps its event number as `provider_code`, not its status
   code, so the app's review asks those wording rules alone (`statusMap`).
+- The service words a scan in English, German, French, Italian, Spanish, Portuguese and Polish.
+  The adapters always ask for English, which the status map and rules read, then show a reader of
+  one of the other six the service's own sentence for each scan, from `language.ts`: replies the
+  service gave in each language for the same scans. A sentence it gives only in English, marks
+  with `#`, leaves empty or words as another step stays English, as the Spanish hand-over, which
+  reads as the registration before it. The status map reads a sentence of another language as its
+  English, and a scan worded in one language takes over the row stored in another at the same
+  instant and place (`identity.ts`, for GLS Switzerland, Germany, Austria and Poland).
+- The express service's start centre, hubs and destination centre are transit, and its "in the
+  delivery vehicle and will be delivered at the agreed time" is the round, not a forecast.
+  "Failed locker booking: Redirection to Parcelshop" sends the parcel on to a ParcelShop it has
+  not reached: transit.
 - "Handing over the parcel to the recipient at the GLS ParcelShop." is the delivery: the
   shop names itself, but the progress bar then reads `DELIVERED`.
 - "The parcel has not been handed over to GLS." is `registered`: GLS knows of

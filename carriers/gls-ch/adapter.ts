@@ -1,7 +1,7 @@
 
 import { load } from 'cheerio';
 import { DateTime } from 'luxon';
-import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
+import { lookupBudget, readerLanguage, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
@@ -11,6 +11,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from './language.js';
 import { ADDRESS_HOLD, ATTEMPT_MAIL, classifyDescription, GLS_STATUSES, PARCELSHOP_SCAN, STORED, statusCode, VEHICLE_NOTE } from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
@@ -600,7 +601,8 @@ export class GLSSwitzerlandTracker {
     this.#userAgent = userAgentOf(userAgent);
   }
 
-  async fetch(rawTrackingNumber: string, rawPostcode = '', context: TrackingContext = {}): Promise<CarrierResult> {
+  /** Read in English, the scans worded for a reader of `language` (`glsWorded`). */
+  async fetch(rawTrackingNumber: string, rawPostcode = '', context: TrackingContext = {}, language: GLSLanguage | 'en' = 'en'): Promise<CarrierResult> {
     const trackingNumber = normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber);
     // Up to two requests, each with the full request timeout.
     const budget = lookupBudget(context, 2 * this.timeoutMs);
@@ -612,7 +614,7 @@ export class GLSSwitzerlandTracker {
     if (!rawPostcode.trim()) {
       const summary = parseGLSSwitzerlandTrackingResponse(overview, trackingNumber);
       if (summary.status === 'unknown') throw new InputRequiredError(PROVIDER, 'postcode', 'GLS shows this parcel only with the recipient postcode');
-      return summary.events?.length ? summary : { ...summary, summary_only: true };
+      return glsWorded(summary.events?.length ? summary : { ...summary, summary_only: true }, language);
     }
 
     const parcelNumber = glsDetailParcelNumber(parcel, trackingNumber);
@@ -627,7 +629,7 @@ export class GLSSwitzerlandTracker {
     ), budget, GLS_DETAIL_NOT_FOUND, GLS_POSTCODE_MISMATCH);
     const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, trackingNumber));
     const overviewResult = parseGLSSwitzerlandTrackingResponse(overview, trackingNumber);
-    return { ...result, ...glsDeliveryReference(overviewResult) };
+    return glsWorded({ ...result, ...glsDeliveryReference(overviewResult) }, language);
   }
 
   /**
@@ -697,7 +699,7 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'gls-ch',
     steps: ['direct'],
-    track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context),
+    track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context, readerLanguage(input, GLS_LANGUAGES) ?? 'en'),
     recognize: async (number, context) => ({ known: await tracker.recognizes(number, context) }),
   };
 };

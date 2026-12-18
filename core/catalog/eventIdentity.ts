@@ -36,6 +36,7 @@ import { sameInstantIdentityPolicy as farInternational } from '../../carriers/fa
 import { sameInstantIdentityPolicy as fedex } from '../../carriers/fedex/identity.js';
 import { sameInstantIdentityPolicy as firstLine } from '../../carriers/first-line/identity.js';
 import { sameInstantIdentityPolicy as gofoFrance } from '../../carriers/gofo-fr/identity.js';
+import { glsIdentityPolicy } from '../../carriers/gls-ch/identity.js';
 import { sameInstantIdentityPolicy as glsItaly } from '../../carriers/gls-it/identity.js';
 import { sameInstantIdentityPolicy as gofoItaly } from '../../carriers/gofo-it/identity.js';
 import { sameInstantIdentityPolicy as gzyl } from '../../carriers/gzyl/identity.js';
@@ -153,7 +154,7 @@ export interface SameInstantIdentityPolicy {
 }
 
 const policies: ReadonlyMap<string, SameInstantIdentityPolicy> = new Map(
-  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsItaly, gofoFrance, gofoItaly, gzyl, hermesGermany, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, nzPost, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, royalMail, russianPost, sfExpress, shouwu, speedpak, speedy, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
+  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gzyl, hermesGermany, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, nzPost, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, royalMail, russianPost, sfExpress, shouwu, speedpak, speedy, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
 );
 
 const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -191,8 +192,8 @@ function withoutEmails(scan: SameInstantScan): SameInstantScan | undefined {
 
 /**
  * Results drop the e-mail addresses scan words and places name. A scan takes over the row an
- * earlier release stored with one, as its source's policy would match the row without it; a
- * source with no policy needs the same wording and place without it.
+ * earlier release stored with one when it has the row's wording and place without it, or as its
+ * source's policy would match the row without it.
  */
 function emailPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   if (policy && !policy.matches) return policy;
@@ -203,7 +204,7 @@ function emailPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy 
     matches: (incoming, stored) => {
       if (matches(incoming, stored)) return true;
       const read = withoutEmails(stored);
-      return read !== undefined && (policy ? matches(incoming, read) : sameScan(incoming, read));
+      return read !== undefined && (sameScan(incoming, read) || matches(incoming, read));
     },
   };
 }
