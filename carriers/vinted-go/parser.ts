@@ -8,6 +8,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { vintedGoWording, type VintedGoLanguage } from './language.js';
 import { vintedGoCode, vintedGoStage } from './status.js';
 
 export const PROVIDER = 'Vinted Go';
@@ -142,9 +143,11 @@ function collectedAgain(scan: Scan, older: Scan | undefined): boolean {
  * The reply of `GET /public/v3/tracking_events/{number}`. It does not echo the
  * number: the scans belong to the one in the request's path. The pickup
  * point's address, its id, the pickup deadline, banners and questions in the
- * same reply are never read.
+ * same reply are never read. The reply is read in English; the scans are then
+ * worded as the service words them in `language`. A scan without a stage keeps
+ * its English, which the shared wording rules read.
  */
-export function parseVintedGo(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
+export function parseVintedGo(payload: unknown, raw: string, readAt = Date.now(), language: VintedGoLanguage | 'en' = 'en'): CarrierResult {
   const number = normalizeVintedGoNumber(raw);
   if (!isRecord(payload) || !Array.isArray(payload.tracking_events)) throw new SchemaError(PROVIDER, 'Vinted Go returned an unexpected reply');
   const rows = payload.tracking_events as unknown[];
@@ -174,16 +177,17 @@ export function parseVintedGo(payload: unknown, raw: string, readAt = Date.now()
   const known = current.source !== 'none';
   const stage = known ? current.stage : undefined;
   const point = pickupPoint(listed, stage);
+  const worded = (event: Scan['event']) => (event.stage ? { ...event, description: vintedGoWording(event.description, language) } : event);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current.source } : {}),
-    last_status_text: newest.description,
+    last_status_text: worded(newest).description,
     last_update: newest.time,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: newest.time } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...handover(listed, number),
-    events: listed.slice(0, MAX_EVENTS).map((scan) => scan.event),
+    events: listed.slice(0, MAX_EVENTS).map((scan) => worded(scan.event)),
     ...(listed.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
 }

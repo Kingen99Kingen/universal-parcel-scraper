@@ -75,11 +75,18 @@ describe('scan templates', () => {
     expect(scanTemplate('posta-romana', { description: 'In transport' })).toEqual({ id: 'on_the_way', language: 'ro' });
   });
 
-  it('reads a scan by a code whose entry has no wording, or a wording with a placeholder', () => {
+  it('reads a scan by a code whose entry has no wording', () => {
     expect(scanTemplate('ups', { providerCode: 'AR', description: 'Arrived at Facility' }))
       .toEqual({ id: 'arrived_facility', language: 'en' });
-    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'At sorting center in Lille, France' }))
-      .toEqual({ id: 'at_sorting_center', language: 'en' });
+  });
+
+  it('reads a scan the adapter words in the reader\'s language by that language\'s wording', () => {
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/created', description: "Bordereau d'envoi créé" }))
+      .toEqual({ id: 'shipment_info_received', language: 'fr' });
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/created', description: 'Shipment created' }))
+      .toEqual({ id: 'shipment_info_received', language: 'en' });
+    // Vinted Go words a sorting centre, a trip to a town and a trip to a point under one code.
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'Colis arrivé au centre de tri: Lille, FR' })).toBeUndefined();
   });
 
   it('names no template for a scan its carrier left out, or another carrier', () => {

@@ -1,10 +1,11 @@
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { VINTED_GO_LANGUAGES, type VintedGoLanguage } from './language.js';
 import { normalizeVintedGoNumber, parseVintedGo, parseVintedGoMissing, PROVIDER, VINTED_GO_MAX_BYTES } from './parser.js';
 
 // The service the tracker's search box asks before it opens a parcel's page.
@@ -20,10 +21,11 @@ export function vintedGoTrackingUrl(raw: string): string {
 export class VintedGoTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  async fetch(raw: string, context: TrackingContext = {}, language: VintedGoLanguage | 'en' = 'en'): Promise<CarrierResult> {
     const url = vintedGoTrackingUrl(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
-      // The scans are worded in the language asked for; English is the one the map and the place rules read.
+      // The scans are worded in the language asked for. English is asked: the map and the place rules read it,
+      // and other languages leave the point a parcel is on its way to unnamed. The parser words them for the reader.
       const { response, bytes } = await fetchBounded(url, { signal, headers: {
         Accept: 'application/json', 'Accept-Language': 'en', 'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: VINTED_GO_MAX_BYTES, redirect: 'manual',
@@ -39,7 +41,7 @@ export class VintedGoTracker {
         if (CHALLENGE.test(text)) throw new ChallengeError(PROVIDER, 'Vinted Go answered with a browser challenge', { cause: error });
         throw new SchemaError(PROVIDER, 'Vinted Go returned a reply that is not JSON', { cause: error });
       }
-      return parseVintedGo(reply, raw);
+      return parseVintedGo(reply, raw, Date.now(), language);
     };
     // A request that fails to reach Vinted Go, or hangs, gets one more try: the
     // first gets half of the budget, so the retry fits in the rest.
@@ -55,7 +57,8 @@ export const adapter: AdapterFactory = (environment) => {
   const tracker = new VintedGoTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return {
     id: 'vinted-go', recordsSteps: true, steps: ['direct', 'retry'],
-    track: (input, context) => tracker.fetch(input.number, context),
+    // A reader of a language the service words its scans in reads them in it; any other reader in English.
+    track: (input, context) => tracker.fetch(input.number, context, readerLanguage(input, VINTED_GO_LANGUAGES) ?? 'en'),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
       () => accepted(() => normalizeVintedGoNumber(number))),
   };

@@ -541,13 +541,25 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "vinted-go": {
-    codes: {
-      "delivery/in_transit": ["at_sorting_center","en"],
-    },
     wordings: {
+      "a encomenda foi recolhida pelo destinatário": ["collected_by_recipient","pt"],
+      "bordereau d'envoi créé": ["shipment_info_received","fr"],
+      "el destinatario ha recogido el paquete": ["collected_by_recipient","es"],
+      "encomenda deixada em cacifo": ["dropped_off_locker","pt"],
+      "envío creado": ["shipment_info_received","es"],
+      "envio criado": ["shipment_info_received","pt"],
+      "le colis a été déposé en consigne": ["dropped_off_locker","fr"],
+      "le colis a été retiré par le destinataire": ["collected_by_recipient","fr"],
+      "pacco inviato presso il locker": ["dropped_off_locker","it"],
+      "pacco ritirato dal destinatario": ["collected_by_recipient","it"],
+      "pakket is afgegeven bij locker": ["dropped_off_locker","nl"],
+      "pakket is opgehaald door de ontvanger": ["collected_by_recipient","nl"],
+      "paquete dejado en la taquilla": ["dropped_off_locker","es"],
       "parcel was collected by the recipient": ["collected_by_recipient","en"],
       "parcel was dropped off at the locker": ["dropped_off_locker","en"],
       "shipment created": ["shipment_info_received","en"],
+      "spedizione creata": ["shipment_info_received","it"],
+      "zending aangemaakt": ["shipment_info_received","nl"],
     },
   },
   "wanbexpress": {

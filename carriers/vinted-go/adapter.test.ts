@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { adapter, VINTED_GO_ENDPOINT, VintedGoTracker } from './adapter.js';
+import { vintedGoWording, VINTED_GO_LANGUAGES } from './language.js';
 import { normalizeVintedGoNumber, parseVintedGo } from './parser.js';
 import { statusMap, vintedGoStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -251,6 +253,142 @@ describe('Vinted Go HTTP adapter', () => {
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'vinted-go' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'vinted-go', source: 'vinted-go', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.every(([url]) => String(url) === `${VINTED_GO_ENDPOINT}${DELIVERED}`)).toBe(true);
+  });
+});
+
+// The service's sentences as its replies word them in English, French, Spanish, Italian, Portuguese and Dutch, with
+// invented places, points and codes. The Spanish and Dutch ready and redirected sentences end in a comma the
+// adapter leaves out.
+const SENTENCES: readonly (readonly [string, string, string, string, string, string])[] = [
+  ['Shipment created', "Bordereau d'envoi créé", 'Envío creado', 'Spedizione creata', 'Envio criado', 'Zending aangemaakt'],
+  ['Parcel was dropped off at the locker', 'Le colis a été déposé en consigne', 'Paquete dejado en la taquilla', 'Pacco inviato presso il locker',
+    'Encomenda deixada em cacifo', 'Pakket is afgegeven bij locker'],
+  ['Parcel was dropped off at the parcel shop', 'Le colis a été déposé en point relais', 'Paquete dejado en la tienda de paquetería',
+    'Pacco inviato presso il negozio', 'Encomenda deixada em loja de encomendas', 'Pakket is afgegeven bij pakketwinkel'],
+  ['At sorting center in Sampleville, FR', 'Colis arrivé au centre de tri: Sampleville, FR', 'En el centro de clasificación de Sampleville, FR',
+    'Presso il centro di smistamento di Sampleville, FR', 'No centro de triagem: Sampleville, FR', 'In het sorteercentrum in Sampleville, FR'],
+  ['In transit to Sampleville, FR', 'Le colis est en chemin vers Sampleville, FR', 'Paquete de camino a Sampleville, FR',
+    'In transito verso il Sampleville, FR', 'Em trânsito para Sampleville, FR', 'Onderweg naar Sampleville, FR'],
+  ['Sorted for delivery to pick-up point', 'Colis trié et préparé pour la livraison', 'Clasificado para entrega en punto de recogida',
+    'Smistato per la consegna al punto di ritiro', 'A aguardar entrega no ponto de recolha', 'Gesorteerd voor levering aan afhaalpunt'],
+  ['The parcel is on its way to the locker (Example Market)', 'Le colis est en chemin vers le/la consigne', 'Paquete de camino hacia la taquilla',
+    'Il pacco è in viaggio verso il locker', 'A encomenda está a caminho de cacifo (Example Market)', 'Het pakket is onderweg naar locker'],
+  ['The parcel is on its way to the parcel shop (Sample Bakery)', 'Le colis est en chemin vers le/la point relais',
+    'Paquete de camino hacia la tienda de paquetería', 'Il pacco è in viaggio verso il negozio',
+    'A encomenda está a caminho de loja de encomendas (Sample Bakery)', 'Het pakket is onderweg naar pakketwinkel'],
+  ['The parcel is on its way to the disposal (Sample Depot)', 'Le colis est en chemin vers le/la non réclamé', 'Paquete de camino hacia disposal',
+    'Il pacco è in viaggio verso il disposal', 'A encomenda está a caminho de descarte (Sample Depot)', 'Het pakket is onderweg naar niet-opgeëist punt'],
+  ['Shipment was relabelled, new tracking code is SAMPLE0000000001', "L'envoi a été réétiqueté. Le nouveau code de suivi est SAMPLE0000000001",
+    'Envío re-etiquetado. El nuevo código de seguimiento es SAMPLE0000000001',
+    'La spedizione ha una nuova etichetta. Nuovo codice di tracciamento: SAMPLE0000000001',
+    'O envio foi reetiquetado; o novo código de acompanhamento é SAMPLE0000000001', 'Zending is opnieuw gelabeld. Nieuwe trackingcode is SAMPLE0000000001'],
+  ['Parcel redirected to the locker', 'Colis réacheminé vers consigne', 'Paquete redirigido a la taquilla,', 'Pacco reindirizzato al locker',
+    'Encomenda redirecionada para cacifo', 'Pakket is doorgestuurd naar locker,'],
+  ['Parcel redirected to the parcel shop', 'Colis réacheminé vers point relais', 'Paquete redirigido a la tienda de paquetería,',
+    'Pacco reindirizzato al negozio', 'Encomenda redirecionada para loja de encomendas', 'Pakket is doorgestuurd naar pakketwinkel,'],
+  ['Parcel is on the way to Italy', 'Le colis est en chemin vers Italy', 'Paquete de camino a Italy', 'Il pacco è in viaggio verso Italy',
+    'A encomenda está a caminho de Italy', 'Pakket is onderweg naar Italy'],
+  ['Ready to collect at the locker', 'Le colis est prêt à être retiré en consigne', 'Listo para recogida en la taquilla,',
+    'Pronto per il ritiro presso il locker', 'Pronta para recolha: cacifo', 'Pakket is klaar om afgehaald te worden: locker,'],
+  ['Ready to collect at the parcel shop', 'Le colis est prêt à être retiré en point relais', 'Listo para recogida en la tienda de paquetería,',
+    'Pronto per il ritiro presso il negozio', 'Pronta para recolha: loja de encomendas', 'Pakket is klaar om afgehaald te worden: pakketwinkel,'],
+  ['Parcel was collected by the recipient', 'Le colis a été retiré par le destinataire', 'El destinatario ha recogido el paquete',
+    'Pacco ritirato dal destinatario', 'A encomenda foi recolhida pelo destinatário', 'Pakket is opgehaald door de ontvanger'],
+  ['Delivered', 'Colis retiré par le destinataire', 'Entregado', 'Consegnato', 'Entregue', 'Afgeleverd'],
+  ['Return: Parcel will be returned. Reason: pickup time has expired', "Retour: Le colis va être retourné. Motif : n'a pas été retiré à temps",
+    'Devolución: Se realizará la devolución del paquete. Motivo: plazo de recogida finalizado',
+    'Reso: Il pacco verrà restituito. Motivo: periodo per il ritiro scaduto', 'Devolução: A encomenda será devolvida. Motivo: prazo de recolha expirado',
+    'Retour: Pakket wordt teruggestuurd. Reden: afhaaltijd is verstreken'],
+  ['Return: At sorting center in Sampleville, FR', 'Retour: Colis arrivé au centre de tri: Sampleville, FR',
+    'Devolución: En el centro de clasificación de Sampleville, FR', 'Reso: Presso il centro di smistamento di Sampleville, FR',
+    'Devolução: No centro de triagem: Sampleville, FR', 'Retour: In het sorteercentrum in Sampleville, FR'],
+  ['Return: Ready to collect at the locker', 'Retour: Le colis est prêt à être retiré en consigne', 'Devolución: Listo para recogida en la taquilla,',
+    'Reso: Pronto per il ritiro presso il locker', 'Devolução: Pronta para recolha: cacifo', 'Retour: Pakket is klaar om afgehaald te worden: locker,'],
+  ['Shipment was disposed', 'Le colis a été éliminé', 'Envío desechado', 'Spedizione smaltita', 'O envio foi eliminado', 'Het pakket is verwijderd'],
+  ['Parcel lost', 'Colis perdu', 'Paquete perdido', 'Pacco smarrito', 'Encomenda perdida', 'Pakket kwijt'],
+];
+
+describe('Vinted Go in the reader\'s language', () => {
+  const policy = sameInstantIdentityPolicy('vinted-go', { supportsScanMatching: true })!;
+  const scan = (description: string, location = '', providerCode = 'delivery/in_transit') =>
+    ({ stage: 'in_transit', description, location, providerCode });
+
+  it.each(SENTENCES)('words "%s" as the service words it in each of its languages', (english, ...worded) => {
+    VINTED_GO_LANGUAGES.forEach((language, index) => {
+      const sentence = worded[index]!;
+      expect(vintedGoWording(english, language)).toBe(sentence.replace(/,$/, ''));
+      // The scan worded either way takes over the row stored the other way, at its instant.
+      expect(policy.matches!(scan(english), scan(sentence))).toBe(true);
+      expect(policy.matches!(scan(sentence), scan(english))).toBe(true);
+    });
+    expect(vintedGoWording(english, 'en')).toBe(english);
+  });
+
+  it('keeps a sentence the service words only in English, or not as the table holds it, in English', () => {
+    for (const english of ['Shipment was created. Waiting for carrier to deliver to our network', 'The parcel is on its way to the hub (Sample Hub)',
+      'Driver found the locker empty', 'Change: Parcel redirected to Colissimo', 'Return: Parcel lost again', 'At sorting center']) {
+      for (const language of VINTED_GO_LANGUAGES) expect(vintedGoWording(english, language)).toBe(english);
+    }
+  });
+
+  it('reads a reply in English and words its scans in the reader\'s language, with the same stages, places and point', () => {
+    const english = parseVintedGo(fixture('returned'), RETURNED);
+    const french = parseVintedGo(fixture('returned'), RETURNED, Date.now(), 'fr');
+    expect(french.events!.map((event) => event.description)).toEqual([
+      'Retour: Colis arrivé au centre de tri: Sampleville, FR',
+      "Retour: Le colis va être retourné. Motif : n'a pas été retiré à temps",
+      'Le colis est prêt à être retiré en consigne',
+      'Le colis est en chemin vers le/la consigne',
+      'Colis réacheminé vers consigne',
+      'Colis perdu',
+      'Change: Parcel redirected to Colissimo',
+      'Colis arrivé au centre de tri: Sampleville, FR',
+      "Bordereau d'envoi créé",
+    ]);
+    expect(french).toEqual({ ...english, last_status_text: 'Retour: Colis arrivé au centre de tri: Sampleville, FR',
+      events: english.events!.map((event, index) => ({ ...event, description: french.events![index]!.description })) });
+    // Most languages leave the point out of the scan that sends the parcel there; the point is read from English.
+    expect(parseVintedGo(fixture('ready'), READY, Date.now(), 'es')).toMatchObject({ current_stage: 'ready_for_pickup',
+      last_status_text: 'Listo para recogida en la tienda de paquetería', pickup_point: 'Sample Bakery' });
+    expect(parseVintedGo(fixture('ready'), READY, Date.now(), 'pt').events![1]!.description)
+      .toBe('A encomenda está a caminho de loja de encomendas (Sample Bakery)');
+    expect(parseVintedGo(fixture('handover'), HANDOVER, Date.now(), 'nl'))
+      .toMatchObject({ delivery_tracking_number: '990000000001', delivery_carrier: 'mondial-relay' });
+    // A scan of a milestone the map does not know keeps its English, which the shared wording rules read.
+    const payload = fixture('returned');
+    const [first, ...rest] = rows(payload);
+    const unmapped = parseVintedGo({ ...payload, tracking_events: [{ ...first, group: 'unheard_of' }, ...rest] }, RETURNED, Date.now(), 'fr');
+    expect(unmapped.events![0]).not.toHaveProperty('stage');
+    expect(unmapped.events![0]!.description).toBe('Return: At sorting center in Sampleville, FR');
+    expect(unmapped.last_status_text).toBe('Return: At sorting center in Sampleville, FR');
+    expect(unmapped.events![1]!.description).toBe("Retour: Le colis va être retourné. Motif : n'a pas été retiré à temps");
+  });
+
+  it('words the scans for a reader of French, Spanish, Italian, Portuguese or Dutch and in English for anyone else, asking in English', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply('ready'));
+    const tracker = carrier(fetcher);
+    for (const [language, wording] of [['fr-FR', 'Le colis est prêt à être retiré en point relais'], ['es', 'Listo para recogida en la tienda de paquetería'],
+      ['it_IT', 'Pronto per il ritiro presso il negozio'], ['pt-BR', 'Pronta para recolha: loja de encomendas'],
+      ['NL', 'Pakket is klaar om afgehaald te worden: pakketwinkel'], ['de-DE', 'Ready to collect at the parcel shop'],
+      ['en-GB', 'Ready to collect at the parcel shop'], [undefined, 'Ready to collect at the parcel shop'],
+      ['french', 'Ready to collect at the parcel shop']] as const) {
+      await expect(tracker.track({ number: READY, language })).resolves.toMatchObject({ last_status_text: wording, pickup_point: 'Sample Bakery' });
+    }
+    expect(fetcher.mock.calls.every(([, init]) => (init?.headers as Record<string, string>)['Accept-Language'] === 'en')).toBe(true);
+  });
+
+  it('lets a scan worded in another language take over its row only for the same sentence, place, leg and milestone', () => {
+    const stored = scan('At sorting center in Sampleville , FR', 'Sampleville , FR');
+    expect(policy.matches!(scan('In het sorteercentrum in Sampleville, FR', 'Sampleville, FR'), stored)).toBe(true);
+    expect(policy.matches!(scan('In het sorteercentrum in Otherville, FR', 'Otherville, FR'), stored)).toBe(false);
+    expect(policy.matches!(scan('Retour: Colis arrivé au centre de tri: Sampleville, FR', 'Sampleville, FR', ''), { ...stored, providerCode: '' })).toBe(false);
+    expect(policy.matches!(scan('Le colis est en chemin vers Sampleville, FR'), scan('In transit to Otherville, FR'))).toBe(false);
+    expect(policy.matches!(scan('Le colis est prêt à être retiré en consigne', '', 'delivery/ready_for_pickup'),
+      scan('Ready to collect at the parcel shop', '', 'delivery/ready_for_pickup'))).toBe(false);
+    // French words the hand-over to another network and a trip to a town alike; the milestone tells them apart.
+    expect(policy.matches!(scan('Le colis est en chemin vers Italy', '', 'delivery/left_our_network'), scan('Parcel is on the way to Italy', '', 'delivery/left_our_network'))).toBe(true);
+    expect(policy.matches!(scan('Le colis est en chemin vers Italy', '', 'delivery/left_our_network'), scan('In transit to Italy'))).toBe(false);
+    expect(policy.matches!(scan('Driver found the locker empty'), scan('Shipment was created. Waiting for carrier to deliver to our network'))).toBe(false);
   });
 });
 

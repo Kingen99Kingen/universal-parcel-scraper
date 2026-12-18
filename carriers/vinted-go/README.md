@@ -28,8 +28,15 @@ Portugal and Finland. Tracked through the service its tracking page's search box
   `dispose`). The provider code joins them, as in `return/in_transit`. Every movement on the
   return leg is `returned`; a loss stays an exception on any leg. A milestone the map does not
   know is left to the shared wording rules.
-- The service words scans in the language asked for, so English is asked: the stage map, the
-  place rule and the pickup point read English wording.
+- The service words scans in English, French, Spanish, Italian, Portuguese or Dutch, as asked.
+  English is always asked: the place rule and the pickup point read English wording, and the
+  other languages leave out the point a parcel is on its way to. A reader of one of the other
+  five languages then reads each scan as the service words it in that language, from the
+  sentences its replies give ([language.ts](language.ts)); a sentence they do not hold stays in
+  English. At one instant, a scan worded in one language takes over the row stored in another
+  when both are the same sentence at the same place.
+- One code covers a sorting centre, a trip to a town and a trip to a point, so it names no scan
+  template; the wordings that name one are recorded in each language.
 - A collection is written twice under the same milestone: "Parcel was collected by the
   recipient", then a bare "Delivered" within a second. The second line is left out.
 - Clocks are UTC instants. A sorting centre's scan can come dated up to hours after the lookup
