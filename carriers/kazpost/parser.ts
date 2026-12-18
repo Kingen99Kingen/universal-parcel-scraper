@@ -26,6 +26,8 @@ const NOT_FOUND = [
 ];
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied|Attention Required|Just a moment)|requested URL was rejected|_cf_chl_opt|cf-turnstile|ddos-guard|captcha/i;
+// A scan abroad names the foreign post, "VPS", as its office and its town: no place.
+const FOREIGN_POST = /^VPS$/i;
 const DATE = /^\d{2}\.\d{2}\.\d{4}$/;
 const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
 
@@ -114,6 +116,12 @@ function wallClock(date: unknown, time: unknown): string {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
+/** An office's name or town, unless it is the foreign post's. */
+function office(value: unknown, max: number): string {
+  const text = clean(value, max);
+  return FOREIGN_POST.test(text) ? '' : text;
+}
+
 /** The scans as the reply lists them: by day, each day's scans by time, newest first. */
 function scansOf(reply: unknown, number: string): Scan[] {
   let history: Record<string, unknown>;
@@ -136,8 +144,8 @@ function scansOf(reply: unknown, number: string): Scan[] {
       // The page reads a scan's first code.
       const code = clean(activity.status[0], 60);
       if (!code) throw new SchemaError(PROVIDER, 'Kazpost returned a scan without its code');
-      scans.push({ code, local: wallClock(day.date, activity.time), name: clean(activity.name, 160),
-        address: clean(activity.city, 240), index: scans.length });
+      scans.push({ code, local: wallClock(day.date, activity.time), name: office(activity.name, 160),
+        address: office(activity.city, 240), index: scans.length });
     }
   }
   return scans;

@@ -33,6 +33,9 @@ Tracks Kazpost items through the tracking API its page on post.kz reads.
   postcodes of the scanning offices.
 - A scan's date and time are the office's wall clock, with no zone, so the clocks stay
   `local_time`.
+- Abroad, a scan names the foreign post, "VPS", as its office and town, so it has no place. Its
+  clock is the foreign office's, the time that post gives the same scan. A scan of or in the destination
+  country ("…страны назначения") is read on the destination's clock, and the scans after it too.
 - The office a ready scan waits at is the pickup point, and stays so for an item collected there.
 
 ## Limitations

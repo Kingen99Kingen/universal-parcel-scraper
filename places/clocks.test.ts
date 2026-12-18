@@ -327,6 +327,22 @@ describe('dateLocalClocks', () => {
     }
   });
 
+  it('dates a scan of or in the destination country, in Russian, on the destination\'s clock', () => {
+    // Kazpost's lines to the US in its words, and other carriers' Russian ones, a synthetic history.
+    const scan = (description: string) => dated(dateLocalClocks('kazpost', { status: 'in_transit', destination_country: 'US', events: [
+      { local_time: '2026-11-25T17:39:17', description: 'Отправлено из центра сортировки', location: 'Astana, Kazakhstan' },
+      { local_time: '2026-11-28T16:06:00', description },
+    ] }).events![1]);
+    for (const description of ['Прибыло в учреждение обмена страны назначения', 'Предъявлено импортной таможне в стране назначения',
+      'Ваше отправление прибыло в страну назначения. Ожидается таможенное оформление']) {
+      expect(scan(description), description).toEqual(['2026-11-28T16:06:00-05:00', 'America/New_York', 'destination']);
+    }
+    // Sent to the destination country, or on the way to its border, it has not crossed.
+    for (const description of ['Отправлено в страну назначения', 'Заказ на пути к границе страны назначения']) {
+      expect(scan(description), description).toEqual(['2026-11-28T16:06:00+05:00', 'Asia/Almaty', 'neighbour']);
+    }
+  });
+
   it('keeps a flight that took off and awaits its arrival on the clock of the leg it left', () => {
     // HuaHan's US line in its words, a synthetic history: the takeoff is no landing; the arrival is.
     const result = dateLocalClocks('huahan', { status: 'in_transit', destination_country: 'US', events: [

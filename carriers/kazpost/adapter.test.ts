@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, KAZPOST_TRACKING_API, KazpostTracker, kazpostUrls } from './adapter.js';
 import { kazpostJson, normalizeKazpostNumber, parseKazpost } from './parser.js';
 import { isHiddenKazpostCode, kazpostStage, kazpostUndone, kazpostWording, statusMap } from './status.js';
@@ -92,6 +93,25 @@ describe('Kazpost tracking adapter', () => {
     const moved = parseKazpost(summary, later(['DPAY', 'RDR']), PICKUP);
     expect(moved).toMatchObject({ status: 'delivered', last_status_text: 'Успешно вручено адресату' });
     expect(moved).not.toHaveProperty('pickup_point');
+  });
+
+  it('gives no place for the foreign post a scan abroad names, and dates that scan on the destination\'s clock once it says the item got there', () => {
+    // A synthetic item to the US. Abroad, the office and its town are both "VPS".
+    const [summary] = replies('in-transit');
+    const abroad = { ...summary, receiver: { ...(summary.receiver as Json), country: 'US' } };
+    const result = parseKazpost(abroad, history(IN_TRANSIT, [
+      { date: '05.12.2026', activity: [scan('09:12:00', 'EDF', 'VPS', 'VPS')] },
+      { date: '28.11.2026', activity: [scan('16:06:00', 'EMD', 'VPS', 'VPS')] },
+      { date: '25.11.2026', activity: [scan('17:39:17', 'SND', 'Сортировочный центр Астана', 'Астана')] },
+    ]), IN_TRANSIT);
+    expect(result.events!.map(event => event.location ?? null)).toEqual([null, null, 'Сортировочный центр Астана, Астана']);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', destination_country: 'US' });
+    expect(result).not.toHaveProperty('pickup_point');
+    expect(dateLocalClocks('kazpost', result).events!.map(event => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-12-05T09:12:00-05:00', 'America/New_York', 'destination'],
+      ['2026-11-28T16:06:00-05:00', 'America/New_York', 'destination'],
+      ['2026-11-25T17:39:17+05:00', 'Asia/Almaty', 'place'],
+    ]);
   });
 
   it('cancels a corrected scan, keeps a scan listed twice once, and keeps a code nothing words for review', async () => {
