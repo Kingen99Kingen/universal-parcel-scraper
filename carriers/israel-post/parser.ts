@@ -31,6 +31,20 @@ function text(value: unknown): string {
   return clean(value, 500);
 }
 
+/**
+ * The portal writes a row as "<office>, <town> - <words>" and keeps the comma and the dash when the office or the town
+ * is missing (", - <words>", "TEL-AVIV, - <words>"): the missing parts are dropped.
+ */
+export function israelPostDescription(status: string): string {
+  const parts = /^((?:(?! - )[^,])*),(.*?)\s+-\s+(\S[\s\S]*)$/.exec(status);
+  if (!parts) return status;
+  const office = parts[1]!.trim();
+  const town = parts[2]!.trim();
+  if (office && town) return status;
+  const place = office || town;
+  return place ? `${place} - ${parts[3]}` : parts[3]!;
+}
+
 /** The native guest read returns an identity and Maslul, newest first. */
 export function parseIsraelPost(payload: unknown, raw: string): CarrierResult {
   const number = normalizeIsraelPostNumber(raw);
@@ -56,9 +70,9 @@ export function parseIsraelPost(payload: unknown, raw: string): CarrierResult {
     const date = DateTime.fromFormat(written, 'dd/MM/yyyy', { zone: 'UTC' });
     if (!date.isValid) throw new SchemaError(PROVIDER, 'Israel Post returned an invalid event day');
     const code = String(row.CategoryCode);
-    const description = text(row.Status);
+    const description = israelPostDescription(text(row.Status));
     const event: CarrierEvent = { local_time: date.toISODate(), description, provider_code: code };
-    const stage = israelPostStage(code);
+    const stage = israelPostStage(code, description);
     if (stage) Object.assign(event, { stage, stage_source: 'carrier_map' });
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
@@ -68,7 +82,7 @@ export function parseIsraelPost(payload: unknown, raw: string): CarrierResult {
   // Preserve the server's order within a day; there is no time of day to infer.
   events.sort((a, b) => String(b.local_time).localeCompare(String(a.local_time)));
   const newest = events[0]!;
-  const stage = israelPostStage(newest.provider_code!);
+  const stage = israelPostStage(newest.provider_code!, newest.description);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),

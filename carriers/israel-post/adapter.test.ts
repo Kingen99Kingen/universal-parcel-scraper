@@ -88,6 +88,35 @@ describe('Israel Post guest tracking', () => {
     expect(parseIsraelPost(data, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
+  it('drops an empty office or town from the row and reads the delivering courier\'s categories', () => {
+    const data = payload();
+    data.Maslul = [
+      { CategoryCode: 35, StatusDate: '16/03/2026', Status: ', - הפריט נמסר' },
+      { CategoryCode: 33, StatusDate: '16/03/2026', Status: ', - הפריט יצא לחלוקה ' },
+      { CategoryCode: 34, StatusDate: '15/03/2026', Status: ', - כתובת הפריט שגויה מנסים לאתר את כתובת הנמען' },
+      { CategoryCode: 33, StatusDate: '14/03/2026', Status: ', - הפריט בתהליך בדיקת מכס והרשויות   ' },
+      { CategoryCode: 33, StatusDate: '14/03/2026', Status: ', - שלב שעוד לא ראינו' },
+      { CategoryCode: 32, StatusDate: '13/03/2026', Status: 'SYNTHETIC-TOWN, - הפריט נשלח .' },
+      { CategoryCode: 31, StatusDate: '13/03/2026', Status: ', SYNTHETIC-TOWN - שלב שעוד לא ראינו' },
+      { CategoryCode: 3, StatusDate: '12/03/2026', Status: 'סניף לדוגמה, עיר לדוגמה - בתהליך העברה לנמען' },
+    ];
+    const result = parseIsraelPost(data, NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'הפריט נמסר' });
+    expect(result.events!.map(e => [e.provider_code, e.description, e.stage])).toEqual([
+      ['35', 'הפריט נמסר', 'delivered'],
+      ['33', 'הפריט יצא לחלוקה', 'out_for_delivery'],
+      ['34', 'כתובת הפריט שגויה מנסים לאתר את כתובת הנמען', 'failed_attempt'],
+      ['33', 'הפריט בתהליך בדיקת מכס והרשויות', 'customs'],
+      ['33', 'שלב שעוד לא ראינו', 'in_transit'],
+      ['32', 'SYNTHETIC-TOWN - הפריט נשלח .', 'in_transit'],
+      ['31', 'SYNTHETIC-TOWN - שלב שעוד לא ראינו', undefined],
+      ['3', 'סניף לדוגמה, עיר לדוגמה - בתהליך העברה לנמען', 'in_transit'],
+    ]);
+    // Rows stored before the empty parts were dropped read the same.
+    expect(statusMap.stage('33', ', - הפריט יצא לחלוקה')).toBe('out_for_delivery');
+    expect(statusMap.stage('32', 'SYNTHETIC-TOWN, - הפריט נשלח .')).toBe('in_transit');
+  });
+
   it('accepts imported S10 items, domestic courier identifiers and other thirteen-character items without widening detection', async () => {
     for (const number of ['ZZ000000014DE', '00000000001IL', '00000000001RG', 'ZZ0000000000Z']) {
       const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture.replaceAll(NUMBER, number)));

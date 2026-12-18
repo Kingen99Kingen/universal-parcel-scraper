@@ -5,6 +5,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 const CATEGORIES: Readonly<Record<string, Stage>> = {
   // The sender's details for the parcel, received before the post has it.
   '1': 'registered',
+  // "On its way to the country" (בדרך לארץ).
+  '2': 'in_transit',
   '3': 'in_transit',
   '4': 'ready_for_pickup',
   '5': 'delivered',
@@ -12,15 +14,69 @@ const CATEGORIES: Readonly<Record<string, Stage>> = {
   // At the postmen's department the row names, in its town, passing the parcel on to the addressee.
   '8': 'in_transit',
   '23': 'accepted',
+  // "Arrived in the destination country" (הגיע לארץ היעד): the delivering courier's sorting, customs and round.
+  '33': 'in_transit',
+  // "A delivery attempt was made" (בוצע ניסיון מסירה).
+  '34': 'failed_attempt',
+  // "Delivered" (נמסר), as the delivering courier reports it.
+  '35': 'delivered',
+  // "Held for inspection" (המשלוח מעוכב לבדיקה), among customs rows: the result will follow.
+  '44': 'customs',
   // At a sorting centre the row names, which says it will sort the parcel now and send it on to the recipient.
   '45': 'in_transit',
+  // "Released from customs supervision" (המשלוח שוחרר מפיקוח המכס) and passed on.
+  '51': 'in_transit',
 };
 
-export function israelPostStage(code: string): Stage | undefined {
+/**
+ * Categories that cover several steps, read by the row's words first: the words after the office and town the
+ * portal puts before them, without the closing full stop.
+ */
+const WORDINGS: Readonly<Record<string, Readonly<Record<string, Stage>>>> = {
+  // "Intended to be sent to you" (מיועד להישלח אליך): taken in for shipping; at a sorting centre abroad.
+  '9': {
+    'הפריט התקבל למשלוח': 'accepted',
+    'הפריט נמצא במרכז מיון. בחול': 'in_transit',
+  },
+  // "No information" (אין מידע): at a sorting centre; sent on.
+  '31': { 'הפריט נמצא במרכז מיון': 'in_transit' },
+  '32': { 'הפריט נשלח': 'in_transit' },
+  '33': {
+    // Received at a sorting centre; entered sorting; leaving the Modi'in sorting centre on its way.
+    'פריט נקלט במרכז מיון': 'in_transit',
+    'הפריט נכנס לתהליך מיון': 'in_transit',
+    'הפריט יוצא ממרכז מיון במודעין ובשלבי העברה ליעדו': 'in_transit',
+    // Back from the import inspection.
+    'הפריט חזר מבדיקת היבוא': 'in_transit',
+    // Received by the couriers; out for delivery.
+    'הפריט התקבל על ידי השליחים': 'in_transit',
+    'הפריט יצא לחלוקה': 'out_for_delivery',
+  },
+};
+
+/**
+ * In sorting (3) or with the delivering courier (33), a parcel waiting for its customs release, being released or
+ * inspected by customs, or with the post's customs brokerage.
+ */
+const CUSTOMS_CATEGORIES = new Set(['3', '33']);
+const CUSTOMS = /ממתין לשחרור מכס|בתהליך שחרור מהמכס|בדיקת מכס|עמילות המכס/;
+
+function wordsOf(status: string): string {
+  const words = status.replace(/\s+/g, ' ').trim();
+  const dash = words.indexOf(' - ');
+  return (dash < 0 ? words : words.slice(dash + 3)).replace(/\s*\.$/, '').trim();
+}
+
+/** The stage of a row's category, or of its words in a category that covers several steps. */
+export function israelPostStage(code: string, status = ''): Stage | undefined {
+  const words = wordsOf(status);
+  if (CUSTOMS_CATEGORIES.has(code) && CUSTOMS.test(words)) return 'customs';
+  const worded = Object.hasOwn(WORDINGS, code) ? WORDINGS[code]! : undefined;
+  if (worded && Object.hasOwn(worded, words)) return worded[words];
   return Object.hasOwn(CATEGORIES, code) ? CATEGORIES[code] : undefined;
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: code => code ? israelPostStage(code) : undefined,
+  stage: (code, wording) => code ? israelPostStage(code, wording) : undefined,
   gaps: [],
 };

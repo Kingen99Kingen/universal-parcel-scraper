@@ -10,11 +10,65 @@
       "note": "Information received about a parcel to be sent: the sender's data, before the post has the parcel."
     },
     {
+      "code": "2",
+      "wording": "… - הפריט נשלח .",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"on its way to the country\" (בדרך לארץ): sent on from abroad."
+    },
+    {
+      "code": "2",
+      "wording": "בוצע שינוי ניתוב",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: the parcel was rerouted."
+    },
+    {
       "code": "3",
       "wording": "בתהליך מיון",
       "stage": "in_transit",
       "language": "he",
       "confirmedBy": "live"
+    },
+    {
+      "code": "3",
+      "wording": "הפריט ממתין לשחרור מכסי",
+      "stage": "customs",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"in sorting\" (בתהליך מיון), worded as a wait for the customs release."
+    },
+    {
+      "code": "3",
+      "wording": "הפריט ממתין לשחרור מכסי בישראל, הועברה הודעה לנמען .",
+      "stage": "customs",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same: waiting for the customs release in Israel, with a notice sent to the recipient."
+    },
+    {
+      "code": "3",
+      "wording": "פריט נמצא בתהליך שחרור מהמכס חסרה הצהרת מכס",
+      "stage": "customs",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same: in the customs release, a customs declaration missing."
+    },
+    {
+      "code": "3",
+      "wording": "פריט ההותר ע\"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same: released by customs, duties to pay, on its way to the delivery point."
     },
     {
       "code": "4",
@@ -47,11 +101,146 @@
       "note": "At the postmen's department the row names, in its town: the parcel is being passed on to the addressee, before its delivery."
     },
     {
+      "code": "9",
+      "wording": "הפריט התקבל למשלוח.",
+      "stage": "accepted",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"intended to be sent to you\" (מיועד להישלח אליך): taken in for shipping abroad."
+    },
+    {
+      "code": "9",
+      "wording": "הפריט נמצא במרכז מיון. בחול",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: at a sorting centre abroad."
+    },
+    {
       "code": "23",
       "wording": "נקלט למשלוח",
       "stage": "accepted",
       "language": "he",
       "confirmedBy": "live"
+    },
+    {
+      "code": "31",
+      "wording": "… - הפריט נמצא במרכז מיון.",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"no information\" (אין מידע), at the office the row names: the parcel is at a sorting centre."
+    },
+    {
+      "code": "32",
+      "wording": "… - הפריט נשלח .",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"no information\" (אין מידע), at the office the row names: the parcel was sent on."
+    },
+    {
+      "code": "33",
+      "wording": "פריט נקלט במרכז מיון.",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"arrived in the destination country\" (הגיע לארץ היעד), from the delivering courier: received at a sorting centre."
+    },
+    {
+      "code": "33",
+      "wording": "הפריט נכנס לתהליך מיון .",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: the parcel entered sorting."
+    },
+    {
+      "code": "33",
+      "wording": "הפריט יוצא ממרכז מיון במודעין ובשלבי העברה ליעדו.",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: leaving the Modi'in sorting centre on its way to its destination."
+    },
+    {
+      "code": "33",
+      "wording": "הפריט בתהליך בדיקת מכס והרשויות",
+      "stage": "customs",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: being inspected by customs and the authorities."
+    },
+    {
+      "code": "33",
+      "wording": "פריט נמצא בתהליך שחרור מהמכס ממתין לבדיקת נציג המכס",
+      "stage": "customs",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: being released from customs, waiting for a customs officer to inspect it."
+    },
+    {
+      "code": "33",
+      "wording": "הפריט חזר מבדיקת היבוא",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: back from the import inspection, released."
+    },
+    {
+      "code": "33",
+      "wording": "הפריט התקבל על ידי השליחים.",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: received by the couriers, before their round."
+    },
+    {
+      "code": "33",
+      "wording": "הפריט יצא לחלוקה",
+      "stage": "out_for_delivery",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Same category: out for delivery."
+    },
+    {
+      "code": "34",
+      "wording": "כתובת הפריט שגויה מנסים לאתר את כתובת הנמען",
+      "stage": "failed_attempt",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"a delivery attempt was made\" (בוצע ניסיון מסירה): the address is wrong and the courier is trying to find the recipient's."
+    },
+    {
+      "code": "35",
+      "wording": "הפריט נמסר",
+      "stage": "delivered",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"delivered\" (נמסר), from the delivering courier."
+    },
+    {
+      "code": "44",
+      "wording": "בסיום הבדיקה נעדכן בהתקדמות המשלוח שלך",
+      "stage": "customs",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"held for inspection\" (המשלוח מעוכב לבדיקה), among the customs rows: the result will follow."
     },
     {
       "code": "45",
@@ -61,6 +250,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
       "note": "At the sorting centre the row names first: it will sort the parcel now and then send it on to the recipient."
+    },
+    {
+      "code": "51",
+      "wording": "המשלוח שוחרר מפיקוח המכס והועבר להמשך טיפול",
+      "stage": "in_transit",
+      "language": "he",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Category \"released from customs supervision\" (המשלוח שוחרר מפיקוח המכס), passed on."
     }
   ]
 }
