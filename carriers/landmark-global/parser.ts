@@ -30,10 +30,10 @@ const CENTRAL_OFFSETS: Readonly<Record<string, string>> = { CDT: '-05:00', CST: 
 
 /**
  * Rows the page labels with a Central offset that is not their clock. The export from the office of
- * exchange is relayed from the postal network on a round wall clock: the page showed one labelled
- * CST hours before that clock came in Chicago, so its label is not trusted.
+ * exchange and the destination post's round are relayed from the postal network on its wall clock: the
+ * page showed each labelled CST hours before that clock came in Chicago, so their label is not trusted.
  */
-const UNLABELLED_CLOCKS: ReadonlySet<string> = new Set(['Departure from office of exchange']);
+const UNLABELLED_CLOCKS: ReadonlySet<string> = new Set(['Departure from office of exchange', 'Item in delivery']);
 
 function clock(raw: string, shown: string, labelled = true): Pick<CarrierEvent, 'time'> & { local_time?: string; provider_time_text?: string } {
   const validated = /^\d{4}-\d{2}-\d{2} (?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(raw)
