@@ -8939,6 +8939,14 @@
     "reason": "TheLorry's parcel numbers and Australia Post's ten-character consignments share the shape; both rules are low confidence, so the number stays a suggestion."
   },
   {
+    "shape": "ASD followed by seven digits",
+    "carriers": [
+      "australia-post",
+      "lianyu-international"
+    ],
+    "reason": "Lianyu International's tracker answers its tracking numbers, ASD and seven digits, and Australia Post's ten-character consignment rule takes the shape too; both rules are low confidence, so the number stays a suggestion and recognition asks Lianyu International's tracker."
+  },
+  {
     "shape": "SD followed by nine digits",
     "carriers": [
       "gls-it",

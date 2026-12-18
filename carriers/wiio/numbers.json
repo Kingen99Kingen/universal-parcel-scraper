@@ -20,6 +20,21 @@
         ]
       },
       "note": "A store owner's support post names Wiio as the courier for this number; the tracker of Wiio's PD Express line answers it."
+    },
+    {
+      "number": "PD999999999901",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-18",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "wiio"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked that 17TRACK filed under PD, its name for PD Express, and that PD Express's tracker answered: PD and twelve digits. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
     }
   ]
 }

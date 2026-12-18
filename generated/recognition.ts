@@ -359,6 +359,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "latvijas-pasts": 100,
   "leopards-courier": 965,
   "lex-my": 11,
+  "lianyu-international": 307,
   "liccardi": 704,
   "lietuvos-pastas": 895,
   "line-clear": 741,

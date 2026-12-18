@@ -534,9 +534,9 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
       expect(detectCarrierMatch(number).carrier, number).toBe('pargo');
       expect([...recognitionCandidates(number), ...recognitionCandidates(number, { phase: 'browser' })], number).toEqual([]);
     }
-    // Juxi's JXO waybills only suggest it: JX Express opens its name with JX too.
+    // Juxi's JXO waybills name it too: every parcel of the shape was Juxi's.
     for (const number of ['JXOUM9999999901YQ', 'JXOYI9999999901YQ']) {
-      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['juxi-express'] });
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'juxi-express', confidence: 'high' });
       expect(recognitionAskedCarriers(number), number).toEqual([]);
     }
     for (const number of ['JXOUM999999990YQ', 'JXOU9999999901YQ', 'JXOUM9999999901Y', 'JX0UM9999999901YQ']) {
@@ -545,6 +545,21 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     for (const number of ['JXCZO000000001YQ', 'JXCZ0000000001YQ', 'JXCZO0000000001Y', 'JXDZO0000000001YQ', 'JXC1T0000000001YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('juxi-express');
+    }
+  });
+
+  it('suggests the Hualei tenants whose trackers answer LY, ASD and PD numbers and asks their trackers', () => {
+    expect(detectCarrierMatch('LY9999999999901')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['lianyu-international'] });
+    expect(detectCarrierMatch('ASD9999901')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['australia-post', 'lianyu-international'] });
+    expect(detectCarrierMatch('PD999999999901')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['wiio'] });
+    for (const [number, carrier] of [['LY9999999999901', 'lianyu-international'], ['ASD9999901', 'lianyu-international'], ['PD999999999901', 'wiio']] as const) {
+      for (const countryHint of [undefined, 'DE', 'AU']) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).toEqual([carrier]);
+    }
+    for (const number of ['LY999999999990', 'LY99999999999901', 'LY999999999CN', 'ASD999990', 'ASD99999901', 'ASDX9999901']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('lianyu-international');
+    }
+    for (const number of ['PD99999999990', 'PD9999999999901', 'PDN9999999901']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('wiio');
     }
   });
 });

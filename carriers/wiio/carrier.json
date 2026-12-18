@@ -4,6 +4,7 @@
   "aliases": [
     "Wiio Pengda Logistics",
     "Wiio Limited",
+    "PD",
     "PD Express",
     "蓬达",
     "蓬达物流",
@@ -105,6 +106,11 @@
     {
       "id": "wiio-1",
       "pattern": "^ZLX[A-Z]{2}\\d{10}[A-Z]{2}$",
+      "confidence": "low"
+    },
+    {
+      "id": "wiio-2",
+      "pattern": "^PD\\d{12}$",
       "confidence": "low"
     }
   ]

@@ -16,10 +16,10 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Notes
 
-- No Lianyu International parcel has been seen. The tenant answers an unknown number with the platform's own
-  no-row reply and bare echo page, which the shared reader reads unchanged; a found record is read
-  in the layout the platform's other tenants give. Its own wordings have not been seen, so the
-  shared wording rules stage the rows they read, and the rest keep no stage.
+- The tenant answers an unknown number with the platform's own no-row reply and bare echo page,
+  which the shared reader reads unchanged; a found record is read in the layout the platform's
+  other tenants give. The carrier has no status map of its own, so the shared wording rules stage
+  the rows they read, and the rest keep no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
@@ -27,15 +27,17 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Limitations
 
-- No number shape is known, so a delivery carrier's number in the record is not told from the
-  forwarder's own and no delivery carrier is named.
+- A delivery carrier's number in the record is not told from the forwarder's own, so no delivery
+  carrier is named.
 - No delivery estimate or weight.
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so there is no rule and the corpus
-holds no sample. Detection never offers the carrier: parcels reach it by an explicit carrier or a
-universal provider's carrier name.
+A shipment has a number of LY and thirteen digits and a tracking number of ASD and seven digits,
+and the tracker answers either with the same history; the ASD number becomes the canonical
+tracking number. No public page shows either, and no other carrier is known to issue LY and
+thirteen digits, so `lianyu-international-1` and `lianyu-international-2` are low and recognition
+asks the tracker. Australia Post's ten-character consignment rule also takes ASD and seven digits.
 
 ## Links
 

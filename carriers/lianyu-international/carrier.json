@@ -22,6 +22,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 307
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -94,5 +97,16 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "lianyu-international-1",
+      "pattern": "^LY\\d{13}$",
+      "confidence": "low"
+    },
+    {
+      "id": "lianyu-international-2",
+      "pattern": "^ASD\\d{7}$",
+      "confidence": "low"
+    }
+  ]
 }
