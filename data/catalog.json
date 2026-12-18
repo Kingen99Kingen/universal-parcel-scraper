@@ -6460,7 +6460,7 @@
   },
   "1express": {
     "displayName": "1Express",
-    "color": "#333333",
+    "color": "#29166f",
     "countries": [
       "CN",
       "MY"
@@ -23264,6 +23264,7 @@
       "recognitionServedCountriesOnly": true
     },
     "canaryUrl": "https://boxnow.cy/track",
+    "trackingUrlTemplate": "https://boxnow.cy/en/track?track={trackingNumber}",
     "trackingSearchUrl": "https://boxnow.cy/track",
     "helpUrl": "https://www.boxnow.gr/get-in-touch",
     "linkRules": [
@@ -80733,7 +80734,7 @@
   },
   "kec": {
     "displayName": "KEC",
-    "color": "#333333",
+    "color": "#f26f20",
     "countries": [
       "HK",
       "CN"
@@ -88114,6 +88115,7 @@
       "browser": true
     },
     "canaryUrl": "https://www.loggi.com/rastreador/",
+    "trackingUrlTemplate": "https://app.loggi.com/rastreador/{trackingNumber}",
     "helpUrl": "https://ajuda.loggi.com/hc/pt-br",
     "linkRules": [
       {

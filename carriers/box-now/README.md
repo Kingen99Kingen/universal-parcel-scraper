@@ -54,7 +54,9 @@ whether it ends the delivery or starts a return to the sender. The trackers' hom
 ## Links
 
 BOX NOW's sites for Greece, Bulgaria, Croatia, Cyprus and Slovenia open one parcel at `/track`
-with the number in `?track=`. Such links name BOX NOW.
+with the number in `?track=`. Such links name BOX NOW. The catalog links the Cypriot site's
+English page: its tracker asks the API every country's parcels answer, and it shows no
+Cloudflare check.
 
 ## Live test
 

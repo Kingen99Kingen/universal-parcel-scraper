@@ -43,6 +43,7 @@
     "destination_country"
   ],
   "portal": {
+    "url": "https://boxnow.cy/en/track?track={trackingNumber}",
     "searchUrl": "https://boxnow.cy/track",
     "helpUrl": "https://www.boxnow.gr/get-in-touch",
     "canaryUrl": "https://boxnow.cy/track",

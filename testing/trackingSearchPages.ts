@@ -71,6 +71,7 @@ export const carriersWithoutSearchPage: Partial<Record<CarrierId, string>> = {
   ciblex: 'Ciblex shows parcels only in its customer extranet, behind a sign-in',
   doordash: 'DoorDash has no form that takes a DashLink number; the order page opens only from the number in its address, as the merchant\'s link and DoorDash\'s texts give it',
   hipobuy: 'Hipobuy shows parcels only in the buyer\'s account; no public page takes the number',
+  loggi: 'Loggi\'s tracker pages sit behind Cloudflare\'s check and render no form to an automated browser; its links open the parcel\'s own page',
   'honour-lane-shipping': 'CargoLane opens shipment details from the container number in its address. The corporate tracking page shows an empty tracking frame on phones.',
   hubologistics: 'hubologistics.com has no number field, only its quote and sign-in forms; its enquiry page opens an order only from the number in its address',
   'iran-post': 'post.ir and tracking.post.ir refuse many networks outside Iran; its tracker opens a parcel from the number in its address',

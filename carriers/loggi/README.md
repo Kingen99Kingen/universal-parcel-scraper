@@ -33,6 +33,11 @@ shop's order number of a letter prefix and digits, is not offered. Cloudflare ca
 providers remain the fallback. A reused code can require the recipient's postcode on the public
 form; the adapter does not submit recipient verification.
 
+## Links
+
+The catalog links `app.loggi.com/rastreador/{code}`, the page the adapter reads. Cloudflare
+holds automated Chrome on its check there, so the daily link check does not open it.
+
 ## Testing
 
 Set `FLARESOLVERR_URL` and `LOGGI_TRACKING_NUMBER`, then run

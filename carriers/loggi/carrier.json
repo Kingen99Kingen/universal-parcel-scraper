@@ -27,6 +27,7 @@
   },
   "capabilities": ["history", "location"],
   "portal": {
+    "url": "https://app.loggi.com/rastreador/{trackingNumber}",
     "helpUrl": "https://ajuda.loggi.com/hc/pt-br",
     "canaryUrl": "https://www.loggi.com/rastreador/",
     "shows": ["status", "history", "location", "recipient_name", "delivery_comments", "sender_name"],

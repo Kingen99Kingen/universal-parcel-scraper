@@ -75,6 +75,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'despatch-point', number: 'DPT0000000199',
     route: /^https:\/\/despatchpoint\.couriernavigator-secure\.com\/tracking\?consign_note=DPT0000000199$/,
     marker: /It has not been possible to find a matching consignment/ },
+  // BOX NOW's English page fills its search box from the link and asks its API at once.
+  { carrier: 'box-now', number: '0000000199',
+    route: /^https:\/\/boxnow\.cy\/en\/track\?track=0000000199$/,
+    marker: /Tracking number does not exist/ },
   { carrier: 'bnm-logistics', number: 'BNM0000000199',
     route: /^https:\/\/bnmlogistics\.couriernavigator-secure\.com\/tracking\?consign_note=BNM0000000199$/,
     marker: /It has not been possible to find a matching consignment/ },
@@ -7413,6 +7417,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'rhenus-it': 'An unknown number opens the same service-unavailable page as an outage and gives no shipment identifier.',
   'best-express-th': 'the tracking page shows a waybill only after BEST\'s rotate picture is turned upright, which the daily link check does not do; native retrieval solves it before asking',
   'best-express-my': 'the tracking page asks BEST\'s gateway for a waybill only after Cloudflare\'s Turnstile check passes, which the daily link check does not wait for; native retrieval passes it in the browser service',
+  loggi: 'app.loggi.com holds automated Chrome on Cloudflare\'s check before the page renders; native retrieval reads the same page through the browser service',
   ghn: 'the tracker shows an order only with the last four digits of a phone, after Cloudflare\'s Turnstile check passes, so the link opens the form with the order code filled in; native retrieval gets the pass in the browser service',
   'best-express-vn': 'the tracking page shows a waybill only after BEST\'s rotate picture is turned upright, which the daily link check does not do; native retrieval solves it before asking',
   peddler: 'the tracker answers only after its Turnstile, so the link opens the form with the number filled in; native retrieval submits it in a scoped browser helper',
