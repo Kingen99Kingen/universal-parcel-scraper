@@ -363,6 +363,14 @@
       "note": "La Poste's sort into the morning's round (DISTOU/MD1), which La Poste's map reads as out for delivery."
     },
     {
+      "wording": "l'adresse de livraison est incomplète et nous ne pouvons pas vous livrer votre colis. Nous sommes à la recherche d'informations complémentaires nous permettant d'assurer la bonne livraison de votre colis. Vous pouvez contacter notre service clients pour apporter les compléments nécessaires.",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "La Poste's own sentence for a parcel it cannot deliver because the address is incomplete, while it looks for the rest: a problem, as La Poste's map reads an incomplete or wrong address."
+    },
+    {
       "wording": "Accepted at USPS Origin Facility",
       "language": "en",
       "stage": "in_transit",

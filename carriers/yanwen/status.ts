@@ -289,6 +289,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Votre colis est en transit sur nos plateformes logistiques.', { status: 'in_transit', stage: 'in_transit' }],
   ['Votre Colissimo est en cours de traitement sur le site de tri local.', { status: 'in_transit', stage: 'in_transit' }],
   ['Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // Its round that could not deliver for an incomplete address while it looks for the rest: a problem, as La Poste's map
+  // reads an incomplete or wrong address.
+  ["l'adresse de livraison est incomplète et nous ne pouvons pas vous livrer votre colis. Nous sommes à la recherche d'informations complémentaires nous permettant d'assurer la bonne livraison de votre colis. Vous pouvez contacter notre service clients pour apporter les compléments nécessaires.", { status: 'exception', stage: 'exception' }],
   // A forwarder's leg after Yanwen's outbound scan, worded as First Line's and read as its map reads them: the
   // warehouse scans, China's export declaration before the flight, the landing and import release, the broker handing
   // the parcel to GOFO, then GOFO's hubs. GOFO loads the truck minutes before the hub's departure scan: no round yet.

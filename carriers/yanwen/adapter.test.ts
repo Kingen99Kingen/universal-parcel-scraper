@@ -707,6 +707,7 @@ describe('Yanwen result projection', () => {
     }
     // La Poste's own sentences keep the reading of La Poste's codes, and a sentence of neither opening is no relay.
     expect(yanwenStatus('Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.')?.stage).toBe('out_for_delivery');
+    expect(yanwenStatus("l'adresse de livraison est incomplète et nous ne pouvons pas vous livrer votre colis. Nous sommes à la recherche d'informations complémentaires nous permettant d'assurer la bonne livraison de votre colis. Vous pouvez contacter notre service clients pour apporter les compléments nécessaires.")?.stage).toBe('exception');
     expect(yanwenStatus('Le colis est pris en charge')).toBeUndefined();
     // The driver's receipt comes with its accents misread; the wording is read back. The newest scan, on its way to
     // a relay point, gives the status where the category already files the parcel as waiting for pickup.
