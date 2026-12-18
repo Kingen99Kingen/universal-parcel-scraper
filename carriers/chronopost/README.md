@@ -33,6 +33,14 @@ at most four seconds of what is left of the budget for the fragment, then
 fifteen for the browser, a refusal or any other reply leaves the history
 without one. Recognition does not ask for it.
 
+The browser's read is the lookup's `trawl` step, and the whole read its
+`estimate` step: `ok` with a day, else the reason it has none. `no_estimate`
+means Chronopost hides the banner or leaves its day empty, `estimate_passed` a
+day before the newest scan's, `estimate_refused` a refusal with no browser
+service, and `estimate_unread` a reply worded otherwise, for another parcel or
+without the banner the page says it shows. A page that stops giving days then
+shows in the step's counts rather than as parcels without one.
+
 ## Routing and interpretation
 
 Dedicated postal prefixes select Chronopost when their S10 check digit passes

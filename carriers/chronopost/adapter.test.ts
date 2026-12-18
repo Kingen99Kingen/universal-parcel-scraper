@@ -4,11 +4,11 @@ import { AdapterRegistry } from '../../core/adapter/index.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
-import { NotFoundError } from '../../core/errors/index.js';
+import { CarrierError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { NOOP_RECORDER, type StepRecord } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
@@ -811,15 +811,17 @@ describe('Chronopost direct tracking', () => {
     expect(url).toBe('https://ws.chronopost.fr/tracking-cxf/TrackingServiceWS');
     expect(init).toMatchObject({ method: 'POST', headers: { 'User-Agent': 'Synthetic host/1.0' }, cache: 'no-store', signal: expect.any(AbortSignal) });
     expect(init!.body).toContain(`<skybillNumber>${number}</skybillNumber>`);
-    expect(steps).toHaveLength(1);
+    // The 400 ms the history leaves are too few to ask for an estimate, which the estimate step says.
+    expect(steps).toMatchObject([{ step: 'direct', outcome: 'ok' }, { step: 'estimate', attempt: 2, outcome: 'budget' }]);
+    expect(fetcher).toHaveBeenCalledOnce();
     expect(lookups).toHaveLength(1);
   });
 
   describe("the public page's delivery estimate", () => {
     const page = (path: string, skybill = number) => `https://www.chronopost.fr/tracking-no-cms/${path}?listeNumerosLT=${skybill}&langue=fr`;
     // The public page's fragment: its banner states the estimate once for large screens and once for small ones.
-    const fragment = (banner: string, small = banner, skybill = number) => JSON.stringify({ top: '<div class="suivi-de-colis clearfix">'
-      + `<script>console.log("LT : ${skybill}, EstimationDateShowValue: true");</script>`
+    const fragment = (banner: string, small = banner, skybill = number, shown = true) => JSON.stringify({ top: '<div class="suivi-de-colis clearfix">'
+      + `<script>console.log("LT : ${skybill}, EstimationDateShowValue: ${shown}");</script>`
       + `<div class="ch-block-content-title">Informations concernant votre envoi ${skybill}</div>`
       + `<div class="ch-colis-information"><img src="resources/images/icons/information_bleu.png" alt='Information'/>\t${banner}\t</div>`
       + `<div class="ch-colis-information no-desktop">${small}</div></div>`, boutons: null, error: null });
@@ -838,6 +840,29 @@ describe('Chronopost direct tracking', () => {
         'X-Requested-With': 'XMLHttpRequest', 'User-Agent': 'Synthetic host/1.0' } });
       await expect(lookup(() => new Response(fragment('Date de livraison estimée<br/>07/01/2026'))).result)
         .resolves.toMatchObject({ expected_delivery: '2026-01-07' });
+    });
+
+    it.each<[string, () => Response, string, string?]>([
+      ['a day', () => new Response(fragment(estimated)), 'ok'],
+      ['no day', () => new Response(fragment('', '', number, false)), 'not_found', 'no_estimate'],
+      ['an empty day', () => new Response(fragment('Date de livraison estimée<br/>\t de \t à ')), 'not_found', 'no_estimate'],
+      ['a day before the newest scan', () => new Response(fragment('Date de livraison estimée<br/>03/01/2026 de 08:00 à 18:00')),
+        'not_found', 'estimate_passed'],
+      ['a day in other words', () => new Response(fragment('Date de livraison estimée<br/>mardi 6 janvier')), 'schema', 'estimate_unread'],
+      ['no banner on a page that shows one', () => new Response(fragment("Colis en cours d'acheminement")), 'schema', 'estimate_unread'],
+      ['another parcel', () => new Response(fragment(estimated, estimated, 'XT123456802TS')), 'schema', 'estimate_unread'],
+      ['a page', () => new Response('<html><body>Suivi</body></html>'), 'schema', 'estimate_unread'],
+      ['a refusal without a browser service', () => new Response('<html><title>Just a moment...</title></html>', { status: 403 }),
+        'challenge', 'estimate_refused'],
+      ['a failed request', () => new Response('Unavailable', { status: 503 }), 'maintenance'],
+    ])('records the read for %s as the estimate step, with why it gave no day', async (_, reply, outcome, reason) => {
+      const steps: Array<[string, number, string, string?]> = [];
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(fixture)).mockImplementationOnce(async () => reply());
+      const recorder = { step: ({ step, attempt, outcome: kind, error }: StepRecord) => {
+        steps.push(error instanceof CarrierError && error.reason ? [step, attempt, kind, error.reason] : [step, attempt, kind]);
+      }, lookup() {} };
+      await new ChronopostTracker({ fetcher, recorder }).fetch(number);
+      expect(steps).toEqual([['direct', 1, 'ok'], reason ? ['estimate', 2, outcome, reason] : ['estimate', 2, outcome]]);
     });
 
     it.each<[string, () => Response]>([
@@ -897,10 +922,23 @@ describe('Chronopost direct tracking', () => {
         }, lookup() {} };
         const made = adapter({ fetcher, trawl: new TrawlClient('http://trawl.internal:8191'), browserExecutablePath: null, env: {}, recorder });
         await expect(made.track({ number })).resolves.toMatchObject({ expected_delivery: null });
-        expect(steps).toEqual([['direct', 1, 'ok'], ['trawl', 2, 'indeterminate']]);
+        expect(steps).toEqual([['direct', 1, 'ok'], ['trawl', 2, 'indeterminate'], ['estimate', 3, 'indeterminate']]);
         fetcher.mockResolvedValueOnce(new Response(fixture));
         await made.recognize!(number);
         expect(fetcher).toHaveBeenCalledTimes(4);
+      });
+
+      it.each<[string, () => Response, string]>([
+        ['an estimate', () => rendered(estimated), 'ok'],
+        ['another page', () => rendered(estimated, 'https://www.chronopost.fr/fr'), 'schema'],
+        ['a page without its banner', () => rendered("Colis en cours d'acheminement"), 'schema'],
+      ])("counts the browser's read of %s apart from the estimate it gives", async (_, reply, outcome) => {
+        const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(fixture)).mockResolvedValueOnce(challenge())
+          .mockImplementationOnce(async () => reply());
+        const steps: Array<[string, number, string]> = [];
+        const recorder = { step: ({ step, attempt, outcome: kind }: StepRecord) => { steps.push([step, attempt, kind]); }, lookup() {} };
+        await new ChronopostTracker({ fetcher, trawl: new TrawlClient('http://trawl.internal:8191', fetcher), recorder }).fetch(number);
+        expect(steps).toEqual([['direct', 1, 'ok'], ['trawl', 2, 'ok'], ['estimate', 3, outcome]]);
       });
 
       it('asks the browser service only after a refusal', async () => {
@@ -943,7 +981,7 @@ describe('Chronopost direct tracking', () => {
     await vi.advanceTimersByTimeAsync(11_800);
     await expect(lookup).resolves.toMatchObject({ status: expect.any(String), expected_delivery: null });
     expect(ended).toEqual([7_500, 7_800, 11_800]);
-    expect(steps).toEqual([['direct', 'transport'], ['retry', 'ok']]);
+    expect(steps).toEqual([['direct', 'transport'], ['retry', 'ok'], ['estimate', 'transport']]);
     const missing = delayedFetcher([{ afterMs: 10, reply: () => new Response(empty) }]);
     const unknown = expect(new ChronopostTracker({ fetcher: missing.fetcher }).fetch(number)).rejects.toMatchObject({ kind: 'not_found' });
     await vi.advanceTimersByTimeAsync(10);

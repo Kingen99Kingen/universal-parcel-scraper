@@ -50,12 +50,11 @@ export class ChronopostTracker {
     // gives one while the parcel is on its way. A day before the newest scan's has passed.
     if (!estimate || result.expected_delivery || !ON_ITS_WAY.has(result.current_stage ?? '')) return result;
     try {
-      const found = await fetchChronopostEstimate(number, { signal: context.signal, fetcher: this.options.fetcher,
+      Object.assign(result, await fetchChronopostEstimate(number, { signal: context.signal, fetcher: this.options.fetcher,
         trawl: this.options.trawl, recorder: this.options.recorder, attempt: attempts + 1,
-        userAgent: userAgentOf(this.options.userAgent), remainingMs: deadline - performance.now() - RESERVE_MS });
-      const latest = (result.last_update ?? result.events?.[0]?.local_time ?? '').slice(0, 10);
-      if (found?.expected_delivery && found.expected_delivery.slice(0, 10) >= latest) Object.assign(result, found);
-    } catch { /* The estimate is optional: the history stands without it. */ }
+        userAgent: userAgentOf(this.options.userAgent), remainingMs: deadline - performance.now() - RESERVE_MS,
+        notBefore: (result.last_update ?? result.events?.[0]?.local_time ?? '').slice(0, 10) }));
+    } catch { /* The estimate is optional: the history stands without it, and its step says why. */ }
     context.signal?.throwIfAborted();
     return result;
   }
@@ -67,7 +66,7 @@ export const adapter: AdapterFactory = environment => {
   // HTTP recognition asks no estimate, and has no browser to ask it with.
   const browserless = new ChronopostTracker(options);
   return {
-    id: 'chronopost', recordsSteps: true, steps: ['direct', 'retry', 'trawl'],
+    id: 'chronopost', recordsSteps: true, steps: ['direct', 'retry', 'trawl', 'estimate'],
     track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeFromLookup(() => browserless.fetch(number, context, false),
       () => accepted(() => normalizeChronopostNumber(number))),
