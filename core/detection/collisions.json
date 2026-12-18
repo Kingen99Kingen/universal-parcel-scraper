@@ -1670,9 +1670,10 @@
       "mainfreight",
       "postlogistics",
       "ppl",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "Eleven digits in Speedy's 6 series that pass the mod 7 check, passing DHL eCommerce Poland's check",
@@ -1691,9 +1692,10 @@
       "postlogistics",
       "ppl",
       "speedy",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "Eleven digits starting 2 to 9 that pass the mod 7 check, failing DHL eCommerce Poland's check",
@@ -1710,9 +1712,10 @@
       "mainfreight",
       "postlogistics",
       "ppl",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "Eleven digits in Speedy's 6 series that pass the mod 7 check, failing DHL eCommerce Poland's check",
@@ -1730,9 +1733,10 @@
       "postlogistics",
       "ppl",
       "speedy",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "Eleven digits starting 0 or 1 that pass the mod 7 check, passing DHL eCommerce Poland's check",
@@ -1749,9 +1753,10 @@
       "japan-post",
       "mainfreight",
       "postlogistics",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "Eleven digits starting 01 that pass the mod 7 check, failing DHL eCommerce Poland's check",
@@ -1768,27 +1773,10 @@
       "mainfreight",
       "postlogistics",
       "paquetexpress",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Paquetexpress joins them for its 01 series. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
-  },
-  {
-    "shape": "Eleven digits starting 00, 02 to 09 or 1 that pass the mod 7 check, failing DHL eCommerce Poland's check",
-    "carriers": [
-      "aramex",
-      "blue-dart",
-      "coordinadora",
-      "gls-at",
-      "gls-ch",
-      "gls-de",
-      "gls-fr",
-      "gls-pl",
-      "japan-post",
-      "mainfreight",
-      "postlogistics",
-      "nationex"
-    ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Paquetexpress joins them for its 01 series. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "Eleven digits starting 00, 02 to 09 or 1 that pass the mod 7 check, failing DHL eCommerce Poland's check",
@@ -1805,9 +1793,29 @@
       "mainfreight",
       "postlogistics",
       "nationex",
-      "dhl-freight"
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. dhl-freight takes numbers of this shape too."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
+  },
+  {
+    "shape": "Eleven digits starting 00, 02 to 09 or 1 that pass the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "aramex",
+      "blue-dart",
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "japan-post",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "dhl-freight",
+      "fukuyama"
+    ],
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. dhl-freight takes numbers of this shape too. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "10 and nine digits that pass the mod 7 check, failing DHL eCommerce Poland's check",
@@ -1824,9 +1832,10 @@
       "japan-post",
       "mainfreight",
       "postlogistics",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "CDEK's own numbers count up from 10, so it joins the mod 7 carriers and the carriers that accept any eleven digits; nothing in the number decides between them, so it stays a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for nine digits, its shipment numbers, asked only for lookups from Canada."
+    "reason": "CDEK's own numbers count up from 10, so it joins the mod 7 carriers and the carriers that accept any eleven digits; nothing in the number decides between them, so it stays a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for nine digits, its shipment numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "9{10}",
@@ -1844,9 +1853,11 @@
       "dhl-freight",
       "dpd-ie",
       "aramex",
-      "dpd-uk"
+      "dpd-uk",
+      "blue-express",
+      "fukuyama"
     ],
-    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
   },
   {
     "shape": "Ten digits from 30, 33 or 34 that pass the modulo-7 check",
@@ -1865,9 +1876,11 @@
       "dpd-ie",
       "gls-hu",
       "aramex",
-      "dpd-uk"
+      "dpd-uk",
+      "blue-express",
+      "fukuyama"
     ],
-    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. GLS Hungary numbers its national parcels from 30, 33 and 34, and is asked only once the others have missed the number. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. GLS Hungary numbers its national parcels from 30, 33 and 34, and is asked only once the others have missed the number. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
   },
   {
     "shape": "Ten plain digits starting 0 that pass the modulo-7 check",
@@ -1884,9 +1897,11 @@
       "dhl-freight",
       "dpd-ie",
       "aramex",
-      "dpd-uk"
+      "dpd-uk",
+      "blue-express",
+      "fukuyama"
     ],
-    "reason": "ACS Courier and Geniki Taxydromiki numbers are ten plain digits that pass the same check as DHL Express waybills. Packeta prints no leading zero. The number stays a low-confidence suggestion. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
+    "reason": "ACS Courier and Geniki Taxydromiki numbers are ten plain digits that pass the same check as DHL Express waybills. Packeta prints no leading zero. The number stays a low-confidence suggestion. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
   },
   {
     "shape": "Ten digits starting 0 that pass the DHL Express waybill check",
@@ -1901,9 +1916,11 @@
       "dhl-freight",
       "dpd-ie",
       "aramex",
-      "dpd-uk"
+      "dpd-uk",
+      "blue-express",
+      "fukuyama"
     ],
-    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. Packeta's packet ID never starts with 0. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. Packeta's packet ID never starts with 0. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
   },
   {
     "shape": "9{11} starting 2 to 9 that passes the mod 7 and Luhn checks, failing DHL eCommerce Poland's check",
@@ -1921,9 +1938,10 @@
       "old-dominion",
       "postlogistics",
       "ppl",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape and the mod 7 check Aramex, Blue Dart and Japan Post share. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape and the mod 7 check Aramex, Blue Dart and Japan Post share. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "9{11} in Speedy's 6 series that passes the mod 7 and Luhn checks, failing DHL eCommerce Poland's check",
@@ -1942,28 +1960,10 @@
       "postlogistics",
       "ppl",
       "speedy",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape and the mod 7 check Aramex, Blue Dart and Japan Post share. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
-  },
-  {
-    "shape": "9{11} starting 0 or 1 that passes the mod 7 and Luhn checks, failing DHL eCommerce Poland's check",
-    "carriers": [
-      "aramex",
-      "blue-dart",
-      "coordinadora",
-      "gls-at",
-      "gls-ch",
-      "gls-de",
-      "gls-fr",
-      "gls-pl",
-      "japan-post",
-      "mainfreight",
-      "old-dominion",
-      "postlogistics",
-      "nationex"
-    ],
-    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape and the mod 7 check Aramex, Blue Dart and Japan Post share. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape and the mod 7 check Aramex, Blue Dart and Japan Post share. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "9{11} starting 0 or 1 that passes the mod 7 and Luhn checks, failing DHL eCommerce Poland's check",
@@ -1981,9 +1981,30 @@
       "old-dominion",
       "postlogistics",
       "nationex",
-      "dhl-freight"
+      "fukuyama"
     ],
-    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape and the mod 7 check Aramex, Blue Dart and Japan Post share. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. dhl-freight takes numbers of this shape too."
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape and the mod 7 check Aramex, Blue Dart and Japan Post share. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
+  },
+  {
+    "shape": "9{11} starting 0 or 1 that passes the mod 7 and Luhn checks, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "aramex",
+      "blue-dart",
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "japan-post",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "nationex",
+      "dhl-freight",
+      "fukuyama"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape and the mod 7 check Aramex, Blue Dart and Japan Post share. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. dhl-freight takes numbers of this shape too. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "9{13} starting with 8 or 9",
@@ -8987,9 +9008,11 @@
       "dhl-freight",
       "dpd-ie",
       "aramex",
-      "dpd-uk"
+      "dpd-uk",
+      "blue-express",
+      "fukuyama"
     ],
-    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing modulo-7 check prioritizes DHL Express, ACS Courier and Geniki Taxydromiki but does not establish any of them; direct tracking must confirm the carrier. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
+    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing modulo-7 check prioritizes DHL Express, ACS Courier and Geniki Taxydromiki but does not establish any of them; direct tracking must confirm the carrier. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
   },
   {
     "shape": "Ten digits starting 1, with separators Packeta does not print, that fail the DHL Express waybill check",
@@ -9023,9 +9046,11 @@
       "dhl-freight",
       "dpd-ie",
       "aramex",
-      "dpd-uk"
+      "dpd-uk",
+      "blue-express",
+      "fukuyama"
     ],
-    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing waybill check prioritizes DHL Express but does not establish it; direct tracking must confirm the carrier. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
+    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing waybill check prioritizes DHL Express but does not establish it; direct tracking must confirm the carrier. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
   },
   {
     "shape": "Nine digits starting 85 or 86",
@@ -9756,9 +9781,11 @@
       "dhl-freight",
       "dpd-ie",
       "aramex",
-      "dpd-uk"
+      "dpd-uk",
+      "blue-express",
+      "fukuyama"
     ],
-    "reason": "orian numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
+    "reason": "orian numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
   },
   {
     "shape": "QR and eight digits",
@@ -10071,9 +10098,10 @@
       "mainfreight",
       "postlogistics",
       "ppl",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "Eleven digits starting 8 that pass the mod 7 check, failing DHL eCommerce Poland's check",
@@ -10091,9 +10119,10 @@
       "mainfreight",
       "postlogistics",
       "ppl",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "9{11} starting 8 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
@@ -10453,9 +10482,10 @@
       "gls-pl",
       "mainfreight",
       "ppl",
-      "nationex"
+      "nationex",
+      "fukuyama"
     ],
-    "reason": "These numeric waybill layouts overlap for the public BEST China freight reference; their lengths and check digits do not establish shipment ownership. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+    "reason": "These numeric waybill layouts overlap for the public BEST China freight reference; their lengths and check digits do not establish shipment ownership. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
     "shape": "Nineteen digits in OCA's layout that also fit the Hermes Einrichtungs-Service delivery-note layout",

@@ -234,6 +234,15 @@ describe('Blue Express HTTP adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url) === BLUE_EXPRESS_API)).toBe(true);
     expect(detectCarrierMatch(DELIVERED).carrier).not.toBe('blue-express');
   });
+
+  it('suggests Blue Express, never alone, for ten digits whose last is the rest of the others divided by seven', () => {
+    const checked = '9000000004';
+    expect(detectCarrierMatch(checked)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(detectCarrierMatch(checked).candidates).toContain('blue-express');
+    for (const other of ['9000000005', '900000004', '90000000004']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('blue-express');
+    }
+  });
 });
 
 describe('Blue Express status vocabulary', () => {

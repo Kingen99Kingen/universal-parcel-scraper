@@ -51,10 +51,12 @@ and delivers from its own branches across Japan. Tracked through its tracking pa
 
 ## Numbers
 
-The tracking number (お問い合わせ番号) has ten or eleven digits. In the eleven-digit numbers the
-last digit is the rest modulo 7, the same check as Japan Post's registered numbers, so neither
-length tells Fukuyama apart and no rule claims them. The samples and their sources are in
-[`numbers.json`](numbers.json).
+The tracking number (お問い合わせ番号) has ten or eleven digits, and its last digit is the rest of
+the others divided by seven, the check Japan Post's registered numbers use. Neither length tells
+Fukuyama apart, so `fukuyama-1` suggests Fukuyama at low confidence for ten or eleven digits that
+pass the check, and recognition asks its tracker beside the other carriers only for a lookup in
+Japan, or when a provider names Fukuyama (`servedCountryLookupsOnly`). The samples and their
+sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

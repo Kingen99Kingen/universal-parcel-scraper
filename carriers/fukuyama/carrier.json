@@ -89,5 +89,13 @@
       "path": "^/(?:corp/recieve|situation|online)/tracking_no_hunt/([^/?#]+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "fukuyama-1",
+      "pattern": "^\\d{10,11}$",
+      "confidence": "low",
+      "checksum": "mod7",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

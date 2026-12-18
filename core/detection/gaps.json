@@ -577,12 +577,6 @@
     "reason": "Blitz's own numbers; other carriers' rules take the same shape, and that Blitz alone issues it is not established."
   },
   {
-    "carrier": "blue-express",
-    "pattern": "^\\d{10}$",
-    "kind": "by_design",
-    "reason": "Ten digits are shared by several carriers and nothing in the number points to Blue Express."
-  },
-  {
     "carrier": "blueex",
     "pattern": "^\\d{10}$",
     "kind": "by_design",
@@ -1909,18 +1903,6 @@
     "carrier": "freight-club",
     "kind": "by_design",
     "reason": "Freight Club accepts its own booking references and delivery partners’ references. Select it explicitly."
-  },
-  {
-    "carrier": "fukuyama",
-    "pattern": "^\\d{11}$",
-    "kind": "by_design",
-    "reason": "Eleven digits with a mod-7 check digit are also Japan Post registered numbers, and other carriers print bare eleven-digit numbers."
-  },
-  {
-    "carrier": "fukuyama",
-    "pattern": "^\\d{10}$",
-    "kind": "by_design",
-    "reason": "Ten digits are shared by many carriers, Seino among them, and nothing in the number points to Fukuyama."
   },
   {
     "carrier": "fynex",

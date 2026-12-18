@@ -146,12 +146,14 @@
           "relais-colis",
           "estafeta",
           "aramex",
+          "blue-express",
           "box-now",
           "cargus",
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
+          "fukuyama",
           "gls-es"
         ]
       },

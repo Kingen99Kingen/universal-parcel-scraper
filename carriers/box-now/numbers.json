@@ -430,11 +430,13 @@
           "packeta",
           "aramex",
           "acs-courier",
+          "blue-express",
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
+          "fukuyama",
           "geniki-taxydromiki"
         ]
       },
@@ -527,11 +529,13 @@
           "packeta",
           "aramex",
           "acs-courier",
+          "blue-express",
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
+          "fukuyama",
           "geniki-taxydromiki"
         ]
       },

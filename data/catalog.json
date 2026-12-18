@@ -21846,7 +21846,14 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{10}$",
+        "confidence": "low",
+        "checksum": "mod7",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "blue-leopard": {
     "displayName": "Blue Leopard",
@@ -54867,7 +54874,14 @@
         "path": "^/(?:corp/recieve|situation|online)/tracking_no_hunt/([^/?#]+)/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{10,11}$",
+        "confidence": "low",
+        "checksum": "mod7",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "fulai": {
     "displayName": "Fulai International",

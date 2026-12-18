@@ -240,11 +240,13 @@
           "relais-colis",
           "estafeta",
           "aramex",
+          "blue-express",
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "fukuyama"
         ]
       },
       "note": "Published literally as the tracking reference for a Vinted shipment attributed to Mondial Relay. The prefix role is unresolved; do not infer a canonical shipment by removing it. Detection characterizes the normalized input only.",

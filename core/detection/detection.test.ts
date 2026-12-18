@@ -1698,10 +1698,14 @@ describe('checksum rejections', () => {
   it('names the rule whose failed checksum kept its carrier out of the suggestions', () => {
     const waybill = { carrier: 'dhl-express', rule: 'dhl-express-waybill', checksum: 'dhl-express' };
     expect(checksumRejections('1234567890')).toEqual([{ carrier: 'aramex', rule: 'aramex-2', checksum: 'mod7' },
-      { carrier: 'acs-courier', rule: 'acs-courier-1', checksum: 'mod7' }, waybill,
+      { carrier: 'acs-courier', rule: 'acs-courier-1', checksum: 'mod7' },
+      { carrier: 'blue-express', rule: 'blue-express-1', checksum: 'mod7' }, waybill,
+      { carrier: 'fukuyama', rule: 'fukuyama-1', checksum: 'mod7' },
       { carrier: 'geniki-taxydromiki', rule: 'geniki-taxydromiki-1', checksum: 'mod7' }]);
     // ACS and Geniki Taxydromiki print ten plain digits.
-    expect(checksumRejections('1 234 567-890')).toEqual([{ carrier: 'aramex', rule: 'aramex-2', checksum: 'mod7' }, waybill]);
+    expect(checksumRejections('1 234 567-890')).toEqual([{ carrier: 'aramex', rule: 'aramex-2', checksum: 'mod7' },
+      { carrier: 'blue-express', rule: 'blue-express-1', checksum: 'mod7' }, waybill,
+      { carrier: 'fukuyama', rule: 'fukuyama-1', checksum: 'mod7' }]);
     expect(checksumRejections('1234567891')).toEqual([]);
     expect(checksumRejections('RA999999989CH')).toContainEqual({ carrier: 'swiss-post', rule: 'swiss-post-1', checksum: 's10' });
     expect(checksumRejections('RA999999987CH')).toEqual([]);

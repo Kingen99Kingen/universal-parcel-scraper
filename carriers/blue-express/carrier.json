@@ -110,5 +110,13 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "blue-express-1",
+      "pattern": "^\\d{10}$",
+      "confidence": "low",
+      "checksum": "mod7",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

@@ -47,9 +47,12 @@ abroad through customs. Tracked through the scan lookup its tracking page makes.
 ## Numbers
 
 Blue Express tracks a shipment by its service order number (orden de servicio, OS), ten
-digits. Ten bare digits are printed by many carriers and nothing in the number points to Blue
-Express, so no rule claims them. The lookup does not find a shipment by the merchant's order
-reference.
+digits. On every public sample, and on the parcels the app followed that its tracker answered,
+the last digit is the rest of the first nine divided by seven, the check Japan Post's registered
+numbers use, so `blue-express-1` suggests Blue Express at low confidence for ten digits that pass
+it. Other carriers print ten bare digits too, so recognition asks the tracker beside them only
+for a lookup in Chile, or when a provider names Blue Express (`servedCountryLookupsOnly`). The
+lookup does not find a shipment by the merchant's order reference.
 
 ## Links
 

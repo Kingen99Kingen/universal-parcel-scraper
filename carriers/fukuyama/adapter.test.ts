@@ -85,7 +85,7 @@ describe('Fukuyama Transporting tracking page', () => {
     expect(JSON.stringify(result)).not.toMatch(PRIVATE);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(metadata.tracking).toMatchObject({ adapter: 'fukuyama', steps: ['direct', 'retry'], recognition: { rank: 939 }, localClocks: true });
-    expect(metadata.detection).toEqual([]);
+    expect(metadata.detection).toEqual([{ id: 'fukuyama-1', pattern: '^\\d{10,11}$', confidence: 'low', checksum: 'mod7', servedCountryLookupsOnly: true }]);
   });
 
   it('reads a ten-digit number’s page, which pads the number, and leaves out the milestones not reached', () => {
@@ -247,6 +247,15 @@ describe('Fukuyama Transporting tracking page', () => {
 
   it('claims no number by its shape, which Japan Post and others share', () => {
     for (const number of [DELIVERED, IN_TRANSIT, UNKNOWN]) expect(detectCarrierMatch(number).carrier, number).not.toBe('fukuyama');
+  });
+
+  it('suggests Fukuyama for ten or eleven digits whose last is the rest of the others divided by seven', () => {
+    for (const number of ['1000000002', '10999999986']) {
+      expect(detectCarrierMatch(number).candidates, number).toContain('fukuyama');
+    }
+    for (const number of ['1000000003', '10999999980', '100000002', '109999999986']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('fukuyama');
+    }
   });
 });
 
