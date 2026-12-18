@@ -201,17 +201,18 @@ export function upsRecipientAction(code: string): RecipientAction | undefined {
 // The receiver's delivery change that sends the parcel back, as UPS words it under ZC: a return set up, not yet made.
 const RETURN_REQUESTED = /\bthe package will be returned to the sender\b/i;
 // The final attempt that failed and starts the return, as UPS words it under 49: the return under way, not another attempt.
-const RETURN_STARTED = /\bwe are returning this package to the sender\b/i;
+// UPS words the return it starts after the sender's request under JA the same way, contracted ("We're returning …").
+const RETURN_STARTED = /\bwe(?: are|(?:['’]|&#39;)re) returning this package to the sender\b/i;
 // The sender's request to have the parcel back, as UPS words it under 78: a return set up, as the receiver's under ZC.
 const SENDER_RETURN_REQUESTED = /\bwe(?:['’]|&#39;)?ve received a request from the sender to return the package\b/i;
 
 /**
  * Whether a scan starts the parcel's way back to the sender: the receiver's change under ZC, the sender's request under
- * 78 or the final attempt under 49.
+ * 78, the final attempt under 49 or the return under JA.
  */
 export function isUpsReturnStart(code: string | undefined, description = ''): boolean {
   const normalized = (code ?? '').trim().toUpperCase();
-  return (normalized === 'ZC' && RETURN_REQUESTED.test(description)) || (normalized === '49' && RETURN_STARTED.test(description))
+  return (normalized === 'ZC' && RETURN_REQUESTED.test(description)) || ((normalized === '49' || normalized === 'JA') && RETURN_STARTED.test(description))
     || (normalized === '78' && SENDER_RETURN_REQUESTED.test(description));
 }
 
