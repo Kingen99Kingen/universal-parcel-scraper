@@ -143,6 +143,17 @@ describe('classifyWording', () => {
     expect(trackingLanguageStage('Der Kurier hat dieses Paket zur Zustellung erhalten und wird bald eine Lieferzeit festlegen')).toBe('in_transit');
   });
 
+  it("reads ParcelsApp's Spanish relay of a consolidator's steps, and its hand-over to the last mile, as no delivery", () => {
+    for (const wording of ['Escaneo en almacén, embolsado', 'Escanear el recibo', 'Número de guía aérea maestra recibido', 'Salir del almacén',
+      'Llegando al aeropuerto de salida, en proceso de organizar', 'Salió a tiempo del aeropuerto de origen',
+      'Entregado a la empresa de última milla', 'Received from Flight, qty: 2, weight: 328']) {
+      expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'in_transit', source: 'wording:language' });
+    }
+    expect(classifyWording('Se recibió la información del envío', 'pending')).toEqual({ stage: 'registered', source: 'wording:language' });
+    // The flight's planned departure is no step.
+    expect(classifyWording('Hora estimada de salida 12/18 18:55', 'pending')).toEqual({ stage: 'pending', source: 'none' });
+  });
+
   it("reads DHL's simplified delivery to a business customer, booked at the parcel center, as delivered", () => {
     for (const wording of ['Vereinfachte Zustellung', 'Vereinfachte Firmenzustellung']) {
       expect(classifyWording(wording), wording).toEqual({ stage: 'delivered', source: 'wording:language' });
