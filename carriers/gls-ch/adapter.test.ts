@@ -327,6 +327,10 @@ describe('GLS Switzerland response normalization', () => {
     const picked = [handedOver!, { date: '2026-06-19', time: '12:26:47', evtDscr: 'The parcel has been picked up by GLS.' }, entered!];
     expect(read('INTRANSIT', picked)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'The parcel was handed over to GLS.' });
     expect(read('INTRANSIT', picked).events?.map((event) => event.stage)).toEqual(['accepted', 'accepted', 'registered']);
+    // So has an earlier collection that failed, the sender being away.
+    const retried = [...picked.slice(0, 2), { date: '2026-06-19', time: '10:05:12', evtDscr: 'The parcel could not be picked up as the customer is on holidays.' }, entered!];
+    expect(read('INTRANSIT', retried)).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+    expect(read('INTRANSIT', retried).events?.map((event) => event.stage)).toEqual(['accepted', 'accepted', 'exception', 'registered']);
   });
 
   it('reads the newest scan of the day\'s round while the progress bar still reads in transit', () => {
