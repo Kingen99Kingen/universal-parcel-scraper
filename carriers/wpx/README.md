@@ -43,7 +43,9 @@ tracker or hangs gets one more try.
 ## Links
 
 `01000.cxtsoftware.net/rapidship/#/track-order;trackingId=<number>` opens one parcel. Other
-companies use the same host, so the rule is bound to WPX's `01000` subdomain.
+companies use the same host, so the rule is bound to WPX's `01000` subdomain. A browser's first visit
+to a RapidShip portal reloads it once and shows an empty home page; the link opens the parcel from
+the next visit on.
 
 ## Testing
 

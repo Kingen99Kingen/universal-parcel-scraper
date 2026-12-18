@@ -30,6 +30,18 @@ export interface TrackingLinkCase {
   forwarding?: { notFound: RegExp } | 'none';
 }
 
+/**
+ * Trackers that reload a browser's first visit onto an empty home page: their links and search
+ * pages are opened once before the checked visit. RapidShip portals clear their old service
+ * worker on a first visit and lose the route.
+ */
+export const firstVisitReloads: ReadonlySet<CarrierId> = new Set<CarrierId>([
+  'abc-delivery', 'biotouch', 'cfi-delivery', 'clipper-courier-logistics', 'delivery-solutions-of-america',
+  'falcon-express-transportation', 'jes-courier', 'lux-medical-logistics', 'madden-corporation', 'map-transportation',
+  'mgc', 'on-time-couriers', 'one-hour-messenger', 'pearl-transportation', 'rtd-logistics', 'rush-expediting',
+  'vital-delivery-solutions', 'wpx',
+]);
+
 // Rendered pages behind the links the UI shows, checked daily by
 // trackingLinks.live.test.ts. Routes and markers were read from the live pages,
 // independently of the generated link templates, so a template that drifts

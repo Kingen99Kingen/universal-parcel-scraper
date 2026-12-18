@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, it } from 'vitest';
 import { chromium, devices, type Browser, type Frame, type Page, type Response } from 'playwright-core';
 import { CARRIERS } from '../core/catalog/index.js';
 import type { CarrierId } from '../generated/catalog.js';
+import { firstVisitReloads } from './trackingLinkCases.js';
 import { landedAddress, searchPageVerdict } from './trackingLinkProbe.js';
 import { countNumberFields, FIELD_SELECTOR, NUMBER_FIELD_SCRIPT, searchFieldReveals, uncheckedSearchPages } from './trackingSearchPages.js';
 
@@ -15,6 +16,7 @@ const searchPages = [...Object.values(CARRIERS).reduce((pages, carrier) => {
   return pages;
 }, new Map<string, CarrierId[]>())].map(([url, carriers]) => ({
   url, name: carriers.join(', '), reveal: carriers.map((carrier) => searchFieldReveals[carrier]).find(Boolean),
+  revisit: carriers.some((carrier) => firstVisitReloads.has(carrier)),
 }));
 
 /** Visible, enabled fields that are neither a sign-in field nor the site's own search. */
@@ -43,7 +45,7 @@ describe('carrier search pages (rendered at phone size)', () => {
 
   // The app links these pages when a shared parcel hides its number, and it is
   // read mostly on phones, where some trackers drop the field they show on a desktop.
-  it.for(searchPages)('$name shows a field for the number', { timeout: RENDER_WINDOW_MS + 60_000, concurrent: true }, async ({ url, reveal }, context) => {
+  it.for(searchPages)('$name shows a field for the number', { timeout: RENDER_WINDOW_MS + 60_000, concurrent: true }, async ({ url, reveal, revisit }, context) => {
     const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['iPhone 15'];
     const phoneContext = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, locale: 'en-US' });
     const page = await phoneContext.newPage();
@@ -52,6 +54,12 @@ describe('carrier search pages (rendered at phone size)', () => {
       if (response.request().isNavigationRequest() && response.frame() === page.mainFrame()) documentStatus = response.status();
     });
     try {
+      if (revisit) {
+        await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
+        await page.waitForTimeout(5000);
+        // A new document, not a jump within the page the first visit landed on.
+        await page.goto('about:blank');
+      }
       let response: Response | null;
       try {
         response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });

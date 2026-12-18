@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, it } from 'vitest';
 import { chromium, type Browser } from 'playwright-core';
 import { parcelTrackingLinks } from '../core/catalog/parcel.js';
 import { awsWafAction } from '../core/transport/awsWaf.js';
-import { trackingLinkCases } from './trackingLinkCases.js';
+import { firstVisitReloads, trackingLinkCases } from './trackingLinkCases.js';
 import { isAlibabaSliderCheck, landedAddress, trackingPageVerdict } from './trackingLinkProbe.js';
 
 // Navigation and the HTTP fallback get 25 s on top of the longest render window.
@@ -60,6 +60,13 @@ describe('UI tracking links (rendered public pages)', () => {
       if (sent.includes(testCase.number)) lookupObserved = true;
     });
     try {
+      if (firstVisitReloads.has(testCase.carrier)) {
+        await page.goto(link!.url, { waitUntil: 'load', timeout: 20_000 });
+        await page.waitForTimeout(5000);
+        // A new document, not a jump within the page the first visit landed on.
+        await page.goto('about:blank');
+        lookupObserved = false;
+      }
       let response;
       try {
         response = await page.goto(link!.url, { waitUntil: 'commit', timeout: 20_000 });
