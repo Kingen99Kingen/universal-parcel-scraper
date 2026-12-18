@@ -253,6 +253,12 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // The ParcelShop's own scan of that drop, minutes later: after GLS's scans, never a sender's drop-off.
   ['The parcel has reached the ParcelShop.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['The parcel could not be delivered as the consignee was absent.', FAILED_ATTEMPT],
+  // DPD's rows after the hand-over, in its English: the courier taking the parcel out of the terminal, then a parcel
+  // locker or a Parcel shop taking it in and the courier's drop at that pickup point, where it waits for the recipient,
+  // who collects it there later ("Parcel was picked up by consignee from Pickup point.", a delivery).
+  ['Parcel was scanned by courier before going out of terminal for delivery to consignee.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Parcel was inserted in Parcel locker or parcel was collected from courier by Parcel shop.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  ['Parcel was delivered by courier to pickup point.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // GLS's data record before the hand-over, as GLS's own maps read it.
   ['The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.', { status: 'pending', stage: 'registered' }],
   // GOFO's line haul between its facilities, relayed without the next one.
