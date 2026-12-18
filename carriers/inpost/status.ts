@@ -36,6 +36,8 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   'LMD.1004': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'LMD.1005': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'LMD.9001': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  // InPost UK's depot holding the parcel for its recipient to collect, after a round that could not leave it.
+  'LMD.3004': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // The pickup deadline passed ("Upłynął termin odbioru"): nobody tried a delivery, and the return
   // (LMD.9014) has not started yet.
   'LMD.9002': { status: 'exception', stage: 'exception' },
@@ -49,6 +51,9 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   'LMD.9016': { status: 'exception', stage: 'failed_attempt' },
   // "Failed delivery attempt" on the evening of a round; the next round delivers.
   'LMD.9017': { status: 'exception', stage: 'failed_attempt' },
+  // "Point full, we'll be back" after a round left with the parcel: its locker or point was full, so the courier
+  // could not leave it there, and a later round tries again.
+  'LMD.9022': { status: 'exception', stage: 'failed_attempt' },
   'LMD.9014': { status: 'exception', stage: 'returned' },
   // A parcel whose locker is full waits in a nearby one for the same code
   // (LMD.9012). Once that storage expires (LMD.3009), InPost takes it back to

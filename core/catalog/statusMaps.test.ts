@@ -1136,6 +1136,9 @@ describe('status map answers', () => {
     expect(answer('inpost', null, 'Ready for collection')).toEqual(mapped('ready_for_pickup'));
     expect(answer('inpost', null, 'Returned to Sender')).toEqual(mapped('returned'));
     expect(answer('inpost', null, 'Delivered to your neighbour')).toEqual(mapped('delivered'));
+    // A round whose point was full, and InPost UK's depot holding the parcel for collection.
+    expect(answer('inpost', 'LMD.9022', "Point full, we'll be back")).toEqual(mapped('failed_attempt'));
+    expect(answer('inpost', null, 'Ready to collect at the depot')).toEqual(mapped('ready_for_pickup'));
     expect(answer('inpost', 'EOL.1004', 'Synthetic wording')).toEqual(mapped('delivered'));
     // A scan the hub sent without wording keeps its code as its wording.
     expect(answer('inpost', null, 'EOL.1001')).toEqual(mapped('delivered'));
