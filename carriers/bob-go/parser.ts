@@ -1,6 +1,8 @@
+import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -26,6 +28,37 @@ function instant(value: unknown): { time: string; timestamp: number } {
   const parsed = parts ? explicitOffsetTime(`${parts[1]}T${parts[2]}${parts[3]}`) : null;
   if (!parsed) throw new SchemaError(PROVIDER, 'Bob Go returned an invalid checkpoint time');
   return { time: parsed.iso.replace(/\.\d+(?=[+-]|Z$)/, ''), timestamp: parsed.timestamp };
+}
+
+// South Africa's clock, on which Bob Go's estimates fall; it keeps one offset all year.
+const BOB_GO_ZONE = 'Africa/Johannesburg';
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** An estimate field's day on South Africa's clock: a clock with its offset, or a day as written. */
+function estimateDay(value: unknown): string | null {
+  const written = typeof value === 'string' ? value.trim() : '';
+  // A day reads back unchanged only when it is on the calendar.
+  if (DAY.test(written)) {
+    const midnight = Date.parse(`${written}T00:00:00Z`);
+    return Number.isFinite(midnight) && new Date(midnight).toISOString().startsWith(written) ? written : null;
+  }
+  const parts = CLOCK.exec(written);
+  const parsed = parts ? explicitOffsetTime(`${parts[1]}T${parts[2]}${parts[3]}`) : null;
+  return parsed ? DateTime.fromMillis(parsed.timestamp, { zone: BOB_GO_ZONE }).toISODate() : null;
+}
+
+/**
+ * Bob Go's estimate, by its days on South Africa's clock, up to the last day of its window. The window opens when the
+ * service level starts counting, as early as the booking, before any delivery can come: the earliest delivery day, where
+ * it gives one, opens it later.
+ */
+function estimate(shipment: Record<string, unknown>): WindowEstimate | null {
+  const earliest = estimateDay(shipment.shipment_earliest_delivery_date);
+  const last = estimateDay(shipment.shipment_estimated_delivery_date_to) ?? earliest;
+  if (!last) return null;
+  const starts = [estimateDay(shipment.shipment_estimated_delivery_date_from), earliest]
+    .filter((day): day is string => day !== null && day <= last).sort();
+  return windowEstimate(starts.at(-1) ?? last, last);
 }
 
 /** An optional text field; anything but a string is a changed reply. */
@@ -136,6 +169,7 @@ export function parseBobGo(body: string, raw: string): CarrierResult {
   const byState = stated !== undefined && scanned?.stage !== stated;
   const label = text(shipment, 'status_friendly', 80);
   const deliveredAt = stage === 'delivered' ? deliveryTime(events) : null;
+  const window = estimate(shipment);
   const merchant = text(shipment, 'merchant_name', 120);
   const service = text(shipment, 'service_level', 120);
   return {
@@ -144,15 +178,16 @@ export function parseBobGo(body: string, raw: string): CarrierResult {
     last_status_text: byState && label ? label : newest.description!,
     ...(byState ? { provider_code: current } : {}),
     last_update: newest.time!,
-    expected_delivery: null,
+    // A delivered parcel's estimate is spent.
+    ...(window && stage !== 'delivered' ? window : { expected_delivery: null }),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(merchant ? { sender_name: merchant } : {}),
     ...(service ? { service_name: service } : {}),
-    ...unreadEstimates({
+    ...(window ? {} : unreadEstimates({
       shipment_estimated_delivery_date_from: shipment.shipment_estimated_delivery_date_from,
       shipment_estimated_delivery_date_to: shipment.shipment_estimated_delivery_date_to,
       shipment_earliest_delivery_date: shipment.shipment_earliest_delivery_date,
-    }),
+    })),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

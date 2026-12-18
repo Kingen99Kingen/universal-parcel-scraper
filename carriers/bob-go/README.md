@@ -32,8 +32,10 @@ reference. Tracked through the service behind that tracker.
 
 ## Limitations
 
-- The delivery estimate is not read: its layout is not known. When a reply fills it, the result
-  names the field in `unread_estimates`.
+- The delivery estimate is read by its days on South Africa's clock, up to the last day of its
+  window (`shipment_estimated_delivery_date_to`). The window opens when the service level starts
+  counting, as early as the booking, so the earliest delivery day opens it later where Bob Go
+  gives one. A filled estimate in another layout is named in `unread_estimates`.
 
 ## Numbers
 

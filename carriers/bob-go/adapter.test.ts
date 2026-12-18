@@ -77,11 +77,40 @@ describe('Bob Go HTTP adapter', () => {
     const result = parseBobGo(changed((shipment) => {
       shipment.pin = '4321';
       shipment.courier_phone = '000 000 0000';
-      shipment.shipment_estimated_delivery_date_to = '2025-10-11';
+      shipment.shipment_estimated_delivery_date_to = 'next week';
     }), DELIVERED);
     expect(JSON.stringify(result)).not.toMatch(/4321|000 000 0000/);
     expect(result).not.toHaveProperty('pickup_code');
     expect(result.unread_estimates).toEqual(['shipment_estimated_delivery_date_to']);
+  });
+
+  it('reads the estimate by its days in South Africa, from the earliest delivery day to the window\'s last', () => {
+    // Synthetic, in the layout of a reply on its way: the window opens at the booking, and the earliest day is its last.
+    const underway = (estimates: Record<string, string>) => parseBobGo(changed((shipment) => {
+      shipment.status = 'in-transit';
+      shipment.checkpoints = shipment.checkpoints.filter((checkpoint) => checkpoint.status !== 'delivered');
+      Object.assign(shipment, estimates);
+    }), DELIVERED);
+    const booked = { shipment_estimated_delivery_date_from: '2025-10-08 16:00:00+02:00' };
+    const result = underway({ ...booked, shipment_earliest_delivery_date: '2025-10-11 15:00:00+02:00',
+      shipment_estimated_delivery_date_to: '2025-10-11 15:00:00+02:00' });
+    expect(result).toMatchObject({ expected_delivery: '2025-10-11' });
+    expect(result).not.toHaveProperty('expected_delivery_from');
+    expect(result).not.toHaveProperty('unread_estimates');
+    // A later end makes a window; a clock under another offset falls on its day in South Africa.
+    expect(underway({ ...booked, shipment_earliest_delivery_date: '2025-10-10 23:30:00+00:00',
+      shipment_estimated_delivery_date_to: '2025-10-13 15:00:00+02:00' }))
+      .toMatchObject({ expected_delivery_from: '2025-10-11', expected_delivery: '2025-10-13' });
+    // With no earliest day, the window's own start opens it; the earliest day alone is the estimate.
+    expect(underway({ ...booked, shipment_estimated_delivery_date_to: '2025-10-10 15:00:00+02:00' }))
+      .toMatchObject({ expected_delivery_from: '2025-10-08', expected_delivery: '2025-10-10' });
+    expect(underway({ shipment_earliest_delivery_date: '2025-10-10' })).toMatchObject({ expected_delivery: '2025-10-10' });
+    expect(underway({ shipment_earliest_delivery_date: '2025-02-30' })).toMatchObject({ expected_delivery: null, unread_estimates: ['shipment_earliest_delivery_date'] });
+    // A start alone is no estimate, and a delivered parcel's estimate is spent.
+    expect(underway(booked)).toMatchObject({ expected_delivery: null, unread_estimates: ['shipment_estimated_delivery_date_from'] });
+    const delivered = parseBobGo(changed((shipment) => { shipment.shipment_estimated_delivery_date_to = '2025-10-11 15:00:00+02:00'; }), DELIVERED);
+    expect(delivered).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
+    expect(delivered).not.toHaveProperty('unread_estimates');
   });
 
   it('lets the shipment\'s own state lead, keeps an unknown state visible and a repeated checkpoint once', () => {
