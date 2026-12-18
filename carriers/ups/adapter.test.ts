@@ -9,7 +9,7 @@ import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { STATUS_HOLD_MS, UPSStatusHeldError, UPSTracker, parseUPSTrackingHtml, parseUPSTrackingResponse, upsTrackingUrl } from './adapter.js';
 import statuses from './statuses.json' with { type: 'json' };
-import { UPS_PROGRESS_STATUS, upsActivityStage, upsStatus } from './status.js';
+import { isUpsReturnStart, UPS_PROGRESS_STATUS, upsActivityStage, upsStatus } from './status.js';
 
 // 1Z999AA10123456784 is a made-up number in UPS's published format; it is the
 // same value numbers.json records as synthetic. No real shipment, recipient or
@@ -330,6 +330,15 @@ describe('UPS structured response', () => {
     expect(back).toMatchObject({ current_stage: 'returned' });
     expect(back.events?.map((event) => [event.stage, event.provider_leg])).toEqual([
       ['returned', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', undefined], ['failed_attempt', undefined]]);
+    // The sender's request to have the parcel back, and its hold, after the round out for delivery: a return set up.
+    expect(parseUPSTrackingResponse(withScans([
+      scan('T3', 'The sender requested that we hold this package.', '20260907 11:44:00'),
+      scan('78', 'We&#39;ve received a request from the sender to return the package.', '20260907 11:44:00'),
+      scan('OT', 'Out For Delivery Today', '20260907 07:37:00'),
+    ], { progressBarType: 'OutForDelivery' }), TRACKING_NUMBER, TODAY))
+      .toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map',
+        events: [{ stage: 'exception', provider_code: 'T3', provider_leg: 'return' }, { stage: 'exception', provider_code: '78' }, { stage: 'out_for_delivery' }] });
+    expect(isUpsReturnStart('78', "We've received a request from the sender to return the package.")).toBe(true);
     // The same request code for another change keeps the parcel going.
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'ZC', description: 'As requested, the UPS My Choice® delivery change was completed. / The package will be returned to the sender.' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });

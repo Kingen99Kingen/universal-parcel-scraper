@@ -169,6 +169,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['UP', 'exception'],
   // The package damaged, between a facility's arrival and its warehouse scan.
   ['45', 'exception'],
+  // The sender asked UPS to hold the parcel, in the minute of its request to have it back (78): the delivery stops
+  // until the sender says otherwise.
+  ['T3', 'exception'],
   // Delivered to an access point, held there, and UPS's reminder to collect a parcel it holds
   // before the hold ends: it is returned only if no one collects it.
   ['2Q', 'ready_for_pickup'], ['ZP', 'ready_for_pickup'], ['5G', 'ready_for_pickup'],
@@ -199,11 +202,17 @@ export function upsRecipientAction(code: string): RecipientAction | undefined {
 const RETURN_REQUESTED = /\bthe package will be returned to the sender\b/i;
 // The final attempt that failed and starts the return, as UPS words it under 49: the return under way, not another attempt.
 const RETURN_STARTED = /\bwe are returning this package to the sender\b/i;
+// The sender's request to have the parcel back, as UPS words it under 78: a return set up, as the receiver's under ZC.
+const SENDER_RETURN_REQUESTED = /\bwe(?:['’]|&#39;)?ve received a request from the sender to return the package\b/i;
 
-/** Whether a scan starts the parcel's way back to the sender: the receiver's change under ZC or the final attempt under 49. */
+/**
+ * Whether a scan starts the parcel's way back to the sender: the receiver's change under ZC, the sender's request under
+ * 78 or the final attempt under 49.
+ */
 export function isUpsReturnStart(code: string | undefined, description = ''): boolean {
   const normalized = (code ?? '').trim().toUpperCase();
-  return (normalized === 'ZC' && RETURN_REQUESTED.test(description)) || (normalized === '49' && RETURN_STARTED.test(description));
+  return (normalized === 'ZC' && RETURN_REQUESTED.test(description)) || (normalized === '49' && RETURN_STARTED.test(description))
+    || (normalized === '78' && SENDER_RETURN_REQUESTED.test(description));
 }
 
 // The parcel on its way to UPS, as UPS words it under DP before its "in transit to a UPS facility" (AG) and origin scans:
