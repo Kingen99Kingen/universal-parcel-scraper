@@ -24,15 +24,18 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   the warehouse's receipt and departure, which can name the warehouse in English. The rows the line copies from abroad, an airport, warehouse or hub named in English, keep
   their place's wall clock, and GOFO's label is read on Pacific time, as on other lines into the
   United States.
-- The line from the US warehouse copies USPS's rows on Beijing's clock too: a scan USPS's own
-  explanation dates at 12:40 pm Eastern daylight time comes at 00:40 the next day. Its rows are
-  known by USPS's places, which end with the country or a ZIP code, or by naming USPS. The tracker
+- The line from the US warehouse copies its last mile's rows, USPS's or GOFO's, on Beijing's clock
+  too: a scan USPS's own explanation dates at 12:40 pm Eastern daylight time comes at 00:40 the next
+  day, and GOFO's scans and label come thirteen to sixteen hours after their place's clock. Every row
+  of that line is read so. It is known by its warehouse's rows, which name a US state by its code,
+  and by having no row in China. USPS's rows are known on any line by their places, which end with
+  the country or a ZIP code, or by naming USPS, and are read on Beijing's clock there too. The tracker
   copies one scan up to three times, to the second and to the minute, with and without USPS's
   explanation after an arrow: the explanation, the ZIP code and the country are cut, and the scan
   counts once.
 - A record holds the delivery carrier's number in its transfer field without naming a channel:
-  GOFO's on the line to the United States, USPS's on the line from the US warehouse, Royal Mail's
-  on the line to Britain. Each is named only
+  GOFO's on the line to the United States, USPS's or GOFO's on the line from the US warehouse,
+  Royal Mail's on the line to Britain. Each is named only
   when its own rule claims the number whole.
 - The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)"),
   and the line to Britain's booking row the flight's day ("预计安排2026-12-11 航班"); the adapter

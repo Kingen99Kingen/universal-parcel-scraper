@@ -117,6 +117,44 @@ describe('Foshan Qianhe tracking adapter', () => {
     }
   });
 
+  it('reads every row of the line from the US warehouse on the platform’s clock, GOFO’s and its label’s included', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    // Newest first: track_date, track_createdate, place, kind code, wording. GOFO's departure at 4:32 pm Pacific time comes at
+    // 08:32 the next day, written hours later; the row USPS places in the country alone is on the same clock.
+    const rows: Array<[string, string, string, string, string]> = [
+      ['2026-05-22 08:32:24', '2026-05-22 14:21:07', 'EXAMPLE TOWN, CA', '', 'Departed GOFO Regional Hub'],
+      ['2026-05-22 08:26:38', '2026-05-22 14:21:07', 'EXAMPLE TOWN, CA', '', 'Loaded on Vehicle'],
+      ['2026-05-21 22:02:38', '2026-05-22 00:06:51', 'US', '', 'In Transit to Next Facility'],
+      ['2026-05-21 14:49:27', '2026-05-21 20:07:53', 'EXAMPLE CITY, GA', '', 'Arrived at GOFO Regional Hub'],
+      ['2026-05-21 02:04:58', '2026-05-21 02:04:58', '', 'CO_C_CR', 'Package picked up by last-mile carrier'],
+      ['2026-05-20 19:04:58', '2026-05-20 19:04:58', 'NY', 'SHIPMENT', 'Package departed from the warehouse'],
+      ['2026-05-20 18:38:23', '2026-05-20 18:38:23', 'NY', 'ARRIVAL', 'Package received and scanned at warehouse'],
+      ['2026-05-20 01:46:35', '2026-05-22 19:20:47', '', '', 'Shipping Label Created'],
+    ];
+    const template = record.trackDetails[0];
+    record.trackDetails = rows.map(([date, written, location, kind, content], index) => ({ ...template, track_id: String(index + 1),
+      track_date: date, track_createdate: written, track_location: location, track_kind: kind, track_content: content }));
+    Object.assign(record, { trackContent: rows[0]![4], trackDate: rows[0]![0], trackLocation: rows[0]![2], channel_name: '' });
+    const result = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
+    expect(result).toMatchObject({ delivery_carrier: 'gofo', last_update: '2026-05-22T08:32:24+08:00' });
+    expect(result.events?.map((event) => [event.time, event.description, event.location ?? ''])).toEqual([
+      ['2026-05-22T08:32:24+08:00', 'Departed GOFO Regional Hub', 'EXAMPLE TOWN, CA'],
+      ['2026-05-22T08:26:38+08:00', 'Loaded on Vehicle', 'EXAMPLE TOWN, CA'],
+      ['2026-05-21T22:02:38+08:00', 'In Transit to Next Facility', 'US'],
+      ['2026-05-21T14:49:27+08:00', 'Arrived at GOFO Regional Hub', 'EXAMPLE CITY, GA'],
+      ['2026-05-20T19:04:58+08:00', 'Package departed from the warehouse', 'NY'],
+      ['2026-05-20T18:38:23+08:00', 'Package received and scanned at warehouse', 'NY'],
+      ['2026-05-20T01:46:35+08:00', 'Shipping Label Created', ''],
+    ]);
+    expect(result.events?.some((event) => event.local_time || event.time_zone)).toBe(false);
+    // A record with a row in China is on a line from China, where GOFO’s rows keep their wall clock.
+    record.trackDetails.push({ ...template, track_id: '9', track_date: '2026-05-19 10:00:00', track_createdate: '2026-05-19 10:00:00',
+      track_location: '广州', track_kind: '', track_content: '货物已到达仓库' });
+    const china = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
+    expect(china.events?.find((event) => event.description === 'Departed GOFO Regional Hub')).toMatchObject({ local_time: '2026-05-22T08:32:24' });
+  });
+
   it('names Royal Mail on the line to Britain and shows the line’s Chinese rows in English', () => {
     const result = parseHualeiTrack(JSON.parse(own('gb-line.json')), GB_NUMBER, FSQH, READ_AT)!;
     expect(result).toMatchObject({

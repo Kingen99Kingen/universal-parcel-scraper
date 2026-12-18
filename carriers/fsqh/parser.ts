@@ -1,3 +1,4 @@
+import { usStateTimeZone } from '../../core/time/index.js';
 import { isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import type { HualeiRow, HualeiTenant } from '../gzyl/hualei.js';
 import { repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
@@ -26,27 +27,48 @@ export function splitFsqhRow(content: string, location: string): { content: stri
   return { content: parts.content, location: parts.location.replace(COUNTRY, '') };
 }
 
+/** Whether a row is in China: placed in Chinese or at "CN", or worded in Chinese. */
+const inChina = ({ content, location }: HualeiRow): boolean => {
+  const place = location.trim();
+  return place.toUpperCase() === 'CN' || CHINESE.test(place) || CHINESE.test(content);
+};
+
+/** The warehouse's receipt and departure, which the platform stamps as it writes them. */
+const WAREHOUSE = new Set(['ARRIVAL', 'SHIPMENT']);
+
+/**
+ * Whether a record is on the line from the US warehouse: its warehouse's rows name a US state by its code ("NY"),
+ * and no row is in China.
+ */
+function fromUsWarehouse(rows: readonly HualeiRow[]): boolean {
+  const warehouse = rows.filter((row) => WAREHOUSE.has(row.code.trim()));
+  return warehouse.length > 0 && !rows.some(inChina)
+    && warehouse.every((row) => /^[A-Z]{2}$/.test(row.location.trim()) && usStateTimeZone(row.location) !== null);
+}
+
 /**
  * A row's clock. The line's rows in China, placed in Chinese, at "CN" or without a place, or worded
  * in Chinese, are on the platform's Beijing clock, and so is a row the platform stamped as it wrote
  * it, its clock its writing's to the second, as the warehouse's receipt and departure are, whatever
- * place they name. So are the rows the line from the US warehouse copies from USPS: a scan USPS's
- * explanation dates at 12:40 pm Eastern daylight time comes at 00:40 the next day, and its label's
- * copies give the same minute to the second and to the minute. The rows the line copies from abroad,
- * an airport, warehouse or hub named in English, keep that place's wall clock, and so does GOFO's label.
+ * place they name. So is every row of the line from the US warehouse, which copies USPS's and GOFO's
+ * scans on that clock: a scan USPS's explanation dates at 12:40 pm Eastern daylight time comes at
+ * 00:40 the next day, its label's copies give the same minute to the second and to the minute, and
+ * GOFO's hub scans and label come thirteen to sixteen hours after their place's clock. A row copied
+ * from USPS is read so on any line. The rows other lines copy from abroad, an airport, warehouse or
+ * hub named in English, keep that place's wall clock, and so does GOFO's label.
  */
-function fsqhClock({ clock, content, location, written }: HualeiRow): 'platform' | 'wall' {
+function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' {
+  const { clock, content, location, written } = row;
   if (written && written.trim() === clock.trim()) return 'platform';
-  if (isUspsCopy(content, location)) return 'platform';
+  if (isUspsCopy(content, location) || fromUsWarehouse(rows)) return 'platform';
   if (isHualeiUsPartnerRow(content, location)) return 'wall';
-  const place = location.trim();
-  return !place || place.toUpperCase() === 'CN' || CHINESE.test(place) || CHINESE.test(content) ? 'platform' : 'wall';
+  return !location.trim() || inChina(row) ? 'platform' : 'wall';
 }
 
 /**
  * FSQH's own tenant of the Hualei platform. A record holds the delivery carrier's number in its
- * transfer field without a channel: GOFO's on the line to the United States, USPS's on the line from
- * its US warehouse, Royal Mail's on the line to Britain, each claimed whole by its own rule. The
+ * transfer field without a channel: GOFO's on the line to the United States, USPS's or GOFO's on the line
+ * from its US warehouse, Royal Mail's on the line to Britain, each claimed whole by its own rule. The
  * tracker can copy one USPS scan more than once in a minute, to the second and to the minute: it counts once.
  */
 export const FSQH: HualeiTenant = {
