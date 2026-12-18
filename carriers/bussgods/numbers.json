@@ -197,7 +197,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-cz"
         ]
       },
       "note": "Opened capture of Bussgods' tracker shows this ten-digit fraktsedel posted in Gävle."

@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { outsideCountryLast } from '../../core/testing/recognition.js';
 import { GLSNationalTracker, glsNationalOverviewUrl } from '../gls-hu/national.js';
 import { adapter, SLOVENIA } from './adapter.js';
 import delivered from './fixtures/delivered.json' with { type: 'json' };
@@ -65,5 +68,18 @@ describe('GLS Slovenia', () => {
   it('recognizes the parcel by its day in Ljubljana time', async () => {
     await expect(new GLSNationalTracker(SLOVENIA, { fetcher: vi.fn().mockResolvedValue(json(delivered)) }).recognize(NUMBER))
       .resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: `${delivered.tuStatus[0]!.date}T00:00:00`, finished: true });
+  });
+
+  it('is suggested for ten digits from 70, and asked about them from Slovenia beside the others, from elsewhere or no country only last', () => {
+    const number = '7000000001';
+    expect(detectCarrierMatch(number).candidates).toContain('gls-si');
+    for (const miss of ['07000000001', '7100000001', '700000001']) expect(detectCarrierMatch(miss).candidates ?? [], miss).not.toContain('gls-si');
+    const asked = recognitionAskedCarriers(number, { countryHint: 'SI' });
+    expect(asked).toContain('gls-si');
+    expect(recognitionCandidates(number, { countryHint: 'SI' }).find(({ carrier }) => carrier === 'gls-si')).toEqual(expect.objectContaining({ countryMatch: 'home' }));
+    for (const options of [{}, { countryHint: 'FR' }, { countryHint: 'DE' }]) {
+      expect(recognitionAskedCarriers(number, options)).not.toContain('gls-si');
+      expect(outsideCountryLast(number, 'gls-si', options)).toBe(true);
+    }
   });
 });

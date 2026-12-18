@@ -29,7 +29,8 @@
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
-          "gls-es"
+          "gls-es",
+          "gls-sk"
         ]
       },
       "note": "Archived overview of GLS Slovakia's tracking service (national owner SK01) for a national parcel number, which the group path answers as unknown."

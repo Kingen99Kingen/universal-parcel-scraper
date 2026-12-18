@@ -21,10 +21,15 @@ Slovakia, through the group's tracking service under Slovakia's own path.
 - Links to `gls-group.com/SK/` or `gls-group.eu/SK/` name this carrier, whatever the number,
   since that page tracks the same parcels as the adapter.
 
-## Detection
+## Detection and recognition
 
-No rule offers GLS Slovakia: its numbers are bare runs of digits that other carriers print too.
-A parcel is reached by link, name or the carrier picker.
+GLS Slovakia numbers its national parcels in ten digits from 19, as the archived parcels in
+[numbers.json](numbers.json) show, so `gls-sk-1` suggests it for them at low confidence. Other
+carriers' numbers fill that range too, so recognition asks GLS Slovakia about such a number
+beside the others when the lookup comes from Slovakia, and otherwise, or without a
+country, only once every other candidate has missed it, as it asks GLS Hungary. The same
+number written in eleven digits with a leading zero is left to GLS's international
+numbers, which share that shape.
 
 ## Limitations
 

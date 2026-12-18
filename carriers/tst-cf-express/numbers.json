@@ -58,7 +58,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-si"
         ]
       },
       "note": "The example PRO number of TST-CF's XML tracing guide, in its sample request and in its sample result for freight on a terminal's dock."

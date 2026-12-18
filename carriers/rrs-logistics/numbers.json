@@ -130,7 +130,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-cz"
         ]
       },
       "note": "A number kuaidi.com's RRS page lists. RRS's tracker answers it with an order delivered."

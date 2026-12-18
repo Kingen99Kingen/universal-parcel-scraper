@@ -58208,6 +58208,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "gls-cz",
+      "recognitionRank": 596,
+      "recognitionServedCountriesOnly": true,
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
@@ -58232,7 +58234,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^50\\d{8}$",
+        "confidence": "low"
+      }
+    ]
   },
   "gls-es": {
     "displayName": "GLS Spain",
@@ -58611,6 +58618,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "gls-si",
+      "recognitionRank": 613,
+      "recognitionServedCountriesOnly": true,
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
@@ -58635,7 +58644,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^70\\d{8}$",
+        "confidence": "low"
+      }
+    ]
   },
   "gls-sk": {
     "displayName": "GLS Slovakia",
@@ -58651,6 +58665,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "gls-sk",
+      "recognitionRank": 597,
+      "recognitionServedCountriesOnly": true,
       "refresh": {
         "minMinutes": 60,
         "afterFailureMinutes": 240
@@ -58675,7 +58691,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^19\\d{8}$",
+        "confidence": "low"
+      }
+    ]
   },
   "gls-us": {
     "displayName": "GLS US",

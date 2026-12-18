@@ -377,7 +377,8 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-cz"
         ]
       },
       "note": "A waybill typed into DHL's tracking page, archived by the Wayback Machine. DHL's tracking returned an Express shipment delivered from Estonia to Germany."
@@ -453,7 +454,8 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-cz"
         ]
       },
       "note": "A waybill typed into DHL's tracking page, archived by the Wayback Machine. DHL's tracking returned an Express shipment delivered from Finland to the United States."
@@ -645,7 +647,8 @@
           "dpd-uk",
           "fukuyama",
           "geniki-taxydromiki",
-          "gls-es"
+          "gls-es",
+          "gls-sk"
         ]
       },
       "note": "A waybill typed into DHL's tracking page, archived by the Wayback Machine. DHL's tracking returned an Express shipment delivered from Estonia to Germany."
@@ -685,7 +688,8 @@
           "dpd-uk",
           "fukuyama",
           "geniki-taxydromiki",
-          "gls-es"
+          "gls-es",
+          "gls-sk"
         ]
       },
       "note": "A waybill typed into DHL's tracking page, archived by the Wayback Machine. DHL's tracking returned an Express shipment delivered from Turkey to Spain."

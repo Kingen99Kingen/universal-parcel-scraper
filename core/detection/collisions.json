@@ -16,6 +16,40 @@
     "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
   },
   {
+    "shape": "Ten digits that fail the DHL Express waybill check",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "dhl-ecommerce-es",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "gls-cz"
+    ],
+    "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. GLS Czech Republic joins them for ten digits from 50, asked beside them only for lookups from the Czech Republic."
+  },
+  {
+    "shape": "Ten digits that fail the DHL Express waybill check",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "dhl-ecommerce-es",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "gls-si"
+    ],
+    "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. GLS Slovenia joins them for ten digits from 70, asked beside them only for lookups from Slovenia."
+  },
+  {
     "shape": "Ten digits from 30, 33 or 34 that fail the DHL Express waybill check",
     "carriers": [
       "dhl",
@@ -1858,6 +1892,29 @@
       "fukuyama"
     ],
     "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
+  },
+  {
+    "shape": "9{10}",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "dhl-express",
+      "dhl-ecommerce-es",
+      "acs-courier",
+      "geniki-taxydromiki",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "aramex",
+      "dpd-uk",
+      "blue-express",
+      "fukuyama",
+      "gls-cz"
+    ],
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan. GLS Czech Republic joins them for ten digits from 50, asked beside them only for lookups from the Czech Republic."
   },
   {
     "shape": "Ten digits from 30, 33 or 34 that pass the modulo-7 check",
@@ -8991,6 +9048,25 @@
     "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
   },
   {
+    "shape": "Ten digits starting 1 that fail the DHL Express waybill check",
+    "carriers": [
+      "dhl",
+      "dhl-ecommerce-es",
+      "estafeta",
+      "gls-es",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "box-now",
+      "cargus",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "gls-sk"
+    ],
+    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. GLS Slovakia joins them for ten digits from 19, asked beside them only for lookups from Slovakia."
+  },
+  {
     "shape": "Ten digits starting 1 that pass the DHL Express waybill check",
     "carriers": [
       "dhl",
@@ -9013,6 +9089,31 @@
       "fukuyama"
     ],
     "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing modulo-7 check prioritizes DHL Express, ACS Courier and Geniki Taxydromiki but does not establish any of them; direct tracking must confirm the carrier. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
+  },
+  {
+    "shape": "Ten digits starting 1 that pass the DHL Express waybill check",
+    "carriers": [
+      "dhl",
+      "dhl-ecommerce-es",
+      "dhl-express",
+      "estafeta",
+      "gls-es",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "acs-courier",
+      "geniki-taxydromiki",
+      "box-now",
+      "cargus",
+      "dhl-freight",
+      "dpd-ie",
+      "aramex",
+      "dpd-uk",
+      "blue-express",
+      "fukuyama",
+      "gls-sk"
+    ],
+    "reason": "GLS Spain's expedition numbers are ten digits starting 1, which these carriers also accept. A passing modulo-7 check prioritizes DHL Express, ACS Courier and Geniki Taxydromiki but does not establish any of them; direct tracking must confirm the carrier. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan. GLS Slovakia joins them for ten digits from 19, asked beside them only for lookups from Slovakia."
   },
   {
     "shape": "Ten digits starting 1, with separators Packeta does not print, that fail the DHL Express waybill check",

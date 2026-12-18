@@ -34,7 +34,8 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-cz"
         ]
       },
       "note": "A Naver 지식iN question titled 우리택배 배송 언제? giving its waybill. The tracker names it and shows eight scans, from the sending branch through the hub terminal to the delivery the day after the question."
@@ -71,7 +72,8 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-cz"
         ]
       },
       "note": "A Naver 지식iN question giving its 우리택배 waybill, held at the terminal since the day before. The tracker names it and shows six scans, from collection to the delivery two days after the question."
@@ -108,7 +110,8 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-cz"
         ]
       },
       "note": "A Naver 지식iN question tagged 우리택배 and 호남택배, giving the waybill of a customs-cleared parcel with no news since it left the terminal. The tracker names it and shows six scans, from collection at the port to the delivery days after the question."
@@ -145,7 +148,8 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-cz"
         ]
       },
       "note": "A Naver 지식iN question titled with 호남택배 and the waybill. The tracker still names the shipment, with its sending date, but no longer lists a scan."
@@ -182,7 +186,8 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-cz"
         ]
       },
       "note": "A Naver 지식iN question titled with 우리택배 and the waybill. The tracker still names the shipment, with its sending date, but no longer lists a scan."
@@ -219,7 +224,8 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-cz"
         ]
       },
       "note": "A Naver 지식iN question about a 호남택배 parcel shown as arrived at the terminal, giving the waybill. The tracker still names the shipment, with its sending date, but no longer lists a scan."

@@ -27,7 +27,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-si"
         ]
       },
       "note": "Looked up on Linear Logistics' own tracker, as an archived reply shows; the tracker still finds it, delivered."
@@ -58,7 +59,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-si"
         ]
       },
       "note": "Looked up on Linear Logistics' own tracker, as an archived reply shows; the tracker still finds it, delivered."

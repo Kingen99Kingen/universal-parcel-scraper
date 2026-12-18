@@ -27,7 +27,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-cz"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for Shengtai. Shengtai's tracking page answers it with an order taken from Shanghai to Hangzhou and delivered there."

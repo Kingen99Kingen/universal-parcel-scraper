@@ -58,7 +58,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-si"
         ]
       },
       "note": "Archived GLS Slovenia tracking page for a national parcel number, which the tracking service answers under its Slovenian path (national owner SI01) and the group path as unknown."
@@ -89,7 +90,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-si"
         ]
       },
       "note": "Archived GLS Slovenia tracking page for a national parcel number, which the tracking service answers under its Slovenian path (national owner SI01) and the group path as unknown."

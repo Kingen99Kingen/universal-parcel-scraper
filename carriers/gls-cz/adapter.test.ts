@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { outsideCountryLast } from '../../core/testing/recognition.js';
 import { GLSNationalTracker, glsNationalOverviewUrl } from '../gls-hu/national.js';
 import { adapter, CZECH_REPUBLIC } from './adapter.js';
 import delivered from './fixtures/delivered.json' with { type: 'json' };
@@ -52,5 +55,18 @@ describe('GLS Czech Republic', () => {
   it('recognizes the parcel by its day in Prague time', async () => {
     await expect(new GLSNationalTracker(CZECH_REPUBLIC, { fetcher: vi.fn().mockResolvedValue(json(delivered)) }).recognize(NUMBER))
       .resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: `${delivered.tuStatus[0]!.date}T00:00:00`, finished: true });
+  });
+
+  it('is suggested for ten digits from 50, and asked about them from the Czech Republic beside the others, from elsewhere or no country only last', () => {
+    const number = '5000000001';
+    expect(detectCarrierMatch(number).candidates).toContain('gls-cz');
+    for (const miss of ['05000000001', '5100000001', '500000001']) expect(detectCarrierMatch(miss).candidates ?? [], miss).not.toContain('gls-cz');
+    const asked = recognitionAskedCarriers(number, { countryHint: 'CZ' });
+    expect(asked).toContain('gls-cz');
+    expect(recognitionCandidates(number, { countryHint: 'CZ' }).find(({ carrier }) => carrier === 'gls-cz')).toEqual(expect.objectContaining({ countryMatch: 'home' }));
+    for (const options of [{}, { countryHint: 'FR' }, { countryHint: 'DE' }]) {
+      expect(recognitionAskedCarriers(number, options)).not.toContain('gls-cz');
+      expect(outsideCountryLast(number, 'gls-cz', options)).toBe(true);
+    }
   });
 });

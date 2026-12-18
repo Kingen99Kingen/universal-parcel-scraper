@@ -62,7 +62,8 @@
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
-          "gls-es"
+          "gls-es",
+          "gls-sk"
         ]
       },
       "note": "Archived lookup on Fastfrate's own FastNet quick probill tracker; the capture shows the probill's pickup date, pieces, weight and estimated delivery."

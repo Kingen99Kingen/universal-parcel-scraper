@@ -194,7 +194,8 @@
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
-          "gls-es"
+          "gls-es",
+          "gls-sk"
         ]
       },
       "note": "The Recent Comments list on the courier's consumercomplaints.in page quotes it as the tracking number of a parcel lost on its way from Delhi; the complaint body masks it."

@@ -27,7 +27,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-si"
         ]
       },
       "note": "ICL's former tracker, archived by the Wayback Machine, shows ICL receiving this waybill in Hyderabad and FedEx delivering it in Florida."
@@ -89,7 +90,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-si"
         ]
       },
       "note": "ICL's former tracker, archived by the Wayback Machine, shows this waybill picked up in Hyderabad, held for octroi in Bombay and arriving in New York; the archived lookup ends in a comma, which is not part of the number."
@@ -120,7 +122,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "gls-si"
         ]
       },
       "note": "ICL's former tracker, archived by the Wayback Machine, shows this waybill picked up in Hyderabad and passing octroi in Bombay; the archived lookup ends in a comma, which is not part of the number."

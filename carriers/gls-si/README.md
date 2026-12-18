@@ -21,10 +21,15 @@ Slovenia, through the group's tracking service under Slovenia's own path.
 - Links to `gls-group.com/SI/` or `gls-group.eu/SI/` name this carrier, whatever the number,
   since that page tracks the same parcels as the adapter.
 
-## Detection
+## Detection and recognition
 
-No rule offers GLS Slovenia: its numbers are bare runs of digits that other carriers print too.
-A parcel is reached by link, name or the carrier picker.
+GLS Slovenia numbers its national parcels in ten digits from 70, as the archived parcels in
+[numbers.json](numbers.json) show, so `gls-si-1` suggests it for them at low confidence. Other
+carriers' numbers fill that range too, so recognition asks GLS Slovenia about such a number
+beside the others when the lookup comes from Slovenia, and otherwise, or without a
+country, only once every other candidate has missed it, as it asks GLS Hungary. The same
+number written in eleven digits with a leading zero is left to GLS's international
+numbers, which share that shape.
 
 ## Limitations
 
