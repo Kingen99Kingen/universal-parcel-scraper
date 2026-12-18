@@ -46,10 +46,11 @@ Checks, before any history is read:
   host's `isUnannouncedTrackingError()` treats any 404 as "not announced yet", the opposite
   of what expiry means.
 - The tracker gives clocks without an offset in UTC, on every host: it promises US deliveries
-  for 3 AM, the evening before in every US zone. The number's prefix gives the `timezone`
-  (default `Europe/Paris`) and the day of `expected_delivery`. `TBA`, `TBC`, `TBM` and `TBAU` numbers
-  identify no zone and have neither, since a promise's day is the recipient's. A clock that
-  cannot be read keeps its text.
+  for 11 PM Eastern (3 or 4 AM UTC), the evening before in UTC and the same evening in every US zone.
+  The number's prefix gives the `timezone` (default `Europe/Paris`) and the day of `expected_delivery`.
+  `TBA`, `TBC`, `TBM` and `TBAU` numbers name a country but not the recipient's zone: they have no
+  `timezone`, and their promise has a day only when every zone of that country reads the same date
+  then. A clock that cannot be read keeps its text.
 - `delivered_at` is the newest delivery scan's time. A delivered parcel has no
   `expected_delivery`, nor has one Amazon could not deliver or one going back: the tracker's
   summary then names no day, while the reply can still carry the missed promise.

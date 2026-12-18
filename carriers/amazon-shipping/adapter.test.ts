@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AmazonShippingNotFoundError,
   AmazonShippingTracker,
+  amazonShippingTimezone,
   amazonShippingTrackingApiUrl,
   amazonShippingTrackingUrl,
   normalizeAmazonShippingTrackingNumber,
@@ -622,5 +623,24 @@ describe('Amazon Shipping discovery boundaries', () => {
     const mixed = parseAmazonShippingTrackingResponse(unreadable, null);
     expect(mixed.events?.find((event) => event.provider_code === 'Departed')).toMatchObject({ provider_time_text: 'sometime in August' });
     expect(mixed.events?.find((event) => event.provider_code === 'CreationConfirmed')).toMatchObject({ provider_time_text: 'Aug 7, 2026, 23:51:15 +0200' });
+  });
+  it('gives a North American or Australian promise the day every zone of its country reads', () => {
+    const promising = (trackingId: string, date: string) => {
+      const value = outForDeliveryFixture();
+      const progress = JSON.parse(String(value.progressTracker)) as Record<string, unknown>;
+      value.progressTracker = JSON.stringify({ ...progress, expectedDeliveryDate: date });
+      return parseAmazonShippingTrackingResponse({ ...value, trackingId }, amazonShippingTimezone(trackingId), trackingId);
+    };
+    // 11 PM Eastern, in winter and in summer: the same evening from Hawaii to New York.
+    const us = promising('TBA999999999980', 'Dec 20, 2026, 4:00:00 AM');
+    expect(us.expected_delivery).toBe('2026-12-19');
+    expect(us.timezone).toBeUndefined();
+    expect(promising('TBA999999999980', 'Jul 11, 2026, 3:00:00 AM').expected_delivery).toBe('2026-07-10');
+    // Midnight Eastern is the next day in New York and still the evening before in Honolulu.
+    expect(promising('TBA999999999980', 'Dec 20, 2026, 5:00:00 AM').expected_delivery).toBeNull();
+    // Newfoundland is past midnight when Toronto reads 11 PM.
+    expect(promising('TBC999999999980', 'Dec 20, 2026, 4:00:00 AM').expected_delivery).toBeNull();
+    expect(promising('TBAU999999980', 'Dec 19, 2026, 2:00:00 AM').expected_delivery).toBe('2026-12-19');
+    expect(promising('TBAU999999980', 'Dec 19, 2026, 1:00:00 PM').expected_delivery).toBeNull();
   });
 });

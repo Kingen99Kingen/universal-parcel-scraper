@@ -428,12 +428,31 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
     current_stage: active.stage,
     last_status_text: deliveryText ?? active.description,
     last_update: events[0]?.time ?? fallbackUpdate?.iso ?? null,
-    // The promise's day is the recipient's, which a US number does not place.
-    expected_delivery: !due || !expected || !zone ? null : DateTime.fromMillis(expected.timestamp, { zone }).toISODate(),
+    expected_delivery: !due || !expected ? null : promiseDay(expected.timestamp, zone, trackingNumber),
     ...(delivery ? { delivered_at: delivery } : {}),
     ...(zone ? { timezone: zone } : {}),
     events,
   };
+}
+
+// A North American or Australian number names its country, not the recipient's zone. Its promise's day is the one
+// every zone of that country reads at that instant: Amazon promises US deliveries for 11 PM Eastern, the same
+// evening from Hawaii to New York. A promise that falls on two dates across the country has no day.
+const COUNTRY_ZONES: readonly (readonly [prefix: string, zones: readonly string[]])[] = [
+  ['TBAU', ['Australia/Perth', 'Australia/Darwin', 'Australia/Adelaide', 'Australia/Brisbane', 'Australia/Sydney', 'Australia/Hobart']],
+  ['TBA', ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles',
+    'America/Anchorage', 'America/Adak', 'Pacific/Honolulu']],
+  ['TBC', ['America/St_Johns', 'America/Halifax', 'America/Toronto', 'America/Winnipeg', 'America/Regina',
+    'America/Edmonton', 'America/Vancouver']],
+  ['TBM', ['America/Cancun', 'America/Mexico_City', 'America/Mazatlan', 'America/Tijuana']],
+];
+
+function promiseDay(timestamp: number, zone: string | null, trackingNumber: string | undefined): string | null {
+  if (zone) return DateTime.fromMillis(timestamp, { zone }).toISODate();
+  const number = trackingNumber?.toLocaleUpperCase('en-US');
+  const zones = number ? COUNTRY_ZONES.find(([prefix]) => number.startsWith(prefix))?.[1] : undefined;
+  const days = new Set(zones?.map((name) => DateTime.fromMillis(timestamp, { zone: name }).toISODate()));
+  return days.size === 1 ? [...days][0] ?? null : null;
 }
 
 export function amazonShippingTimezone(number: string): string | null {
