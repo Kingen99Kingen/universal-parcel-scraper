@@ -10,7 +10,8 @@ reply and requires at least one leg to name LEX TH. An empty package list means 
 client retries once after a network failure within the same lookup budget.
 
 The guest endpoint gives the current status alone. The detailed history asks for the recipient's
-phone digits. The site can return a slider check, which the client reports as a challenge.
+phone digits. Alibaba's bot check, which can refuse an address on every LEX site at once, is read as
+a challenge, as [LEX Indonesia](../lex-id/README.md) describes.
 
 ## Numbers
 

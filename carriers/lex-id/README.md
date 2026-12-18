@@ -28,6 +28,12 @@ Recognition asks the same search: a listed package says LEX holds the number.
   (`domestic_pickup/sign_in_success`).
 - The search finds a number only with the hyphen after LXAD, which detection removes; the adapter puts
   it back. The package code and the first and last mile networks are not kept.
+- Alibaba's bot check can refuse an address on every Lazada logistics host at once. The search then
+  answers HTTP 200 with a page that sends the browser to a Google reCAPTCHA Enterprise check, or with
+  `FAIL_SYS_USER_VALIDATE` and that page's address; both are read as a challenge, not as a missing
+  parcel, and the read is not repeated. There is no browser step, because a browser on the refused
+  address meets the same reCAPTCHA; a consumer whose address is refused routes the site's host
+  through another address.
 - [lex.ts](lex.ts) is the client of Lazada's LEX platform; each site sets its host, its numbers and its
   clock.
 

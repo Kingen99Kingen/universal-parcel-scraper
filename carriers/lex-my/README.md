@@ -17,8 +17,9 @@ Recognition asks the same search.
 
 - The status keys and titles are the platform's; [statuses.json](statuses.json) repeats LEX Indonesia's
   map, which the status map reads.
-- The search has been seen behind a slider CAPTCHA, which is read as a challenge, not as a missing
-  parcel. The history needs the last digits of the recipient's phone number.
+- Alibaba's bot check is read as a challenge, not as a missing parcel, as
+  [LEX Indonesia](../lex-id/README.md) describes. The history needs the last digits of the recipient's
+  phone number.
 
 ## Numbers
 

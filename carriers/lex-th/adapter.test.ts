@@ -46,4 +46,14 @@ describe('LEX Thailand guest tracking', () => {
       method: 'POST', body: JSON.stringify({ trackingNumbers: [number] }), signal: expect.any(AbortSignal),
     }));
   });
+
+  it('reads the check page Alibaba gives a refused address as a challenge and does not ask again', async () => {
+    // Synthetic, in the layout of the page Alibaba sends a refused address with HTTP 200 in place of the JSON.
+    const punish = 'https://lex.th//api/search_packages/_____tmd_____/punish?x5secdata=synthetic&x5step=1';
+    const page = `<script>sessionStorage.x5referer = window.location.href;var url = window.location.protocol + "//lex.th//api/search_packages/_____tmd_____/punish?x5secdata=synthetic&x5step=1";window.location.replace(url);window._config_ = {"action":"captcha","url":"${punish}"};</script><!--rgv587_flag:sm-->`;
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(page, { headers: { 'Content-Type': 'text/html;charset=UTF-8', bxpunish: '1' } }));
+    const tracker = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(tracker.track({ number })).rejects.toMatchObject({ kind: 'challenge' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
 });
