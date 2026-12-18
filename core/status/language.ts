@@ -922,6 +922,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
     // A post's office of exchange taking the item in, as a provider relays the UPU event: "Item received at inbound office
     // of exchange". It is no acceptance from the sender.
     || /^(?:the )?item received at (?:the )?(?:inbound|outbound|inward|outward) office of exchange$/.test(text)
+    // The mail bag holding the item taken in on arrival, as a provider relays it: "Bag received in destination country".
+    || /^(?:the )?(?:bag|receptacle|item) received in (?:the )?destination country$/.test(text)
     || /^acceptance of (?:the )?incoming (?:shipment|item|mail) at the exchange office$/.test(text)
     // China Post's office of exchange as 17TRACK words it: "In exchange office. The shipment has reached …".
     || /^in (?:the )?exchange office\b/.test(text)
