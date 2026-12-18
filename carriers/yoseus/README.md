@@ -7,8 +7,9 @@ online shoppers' parcels from the United States to China. Its site is yoseus.com
 
 ## Numbers
 
-Its site gives no number layout. kuaidi100's page for the carrier gives a number as the example to type, which
-Yousheng's tracker answers. One number does not show a layout, so there is no rule.
+Its site gives no number layout. kuaidi100's page for the carrier gives a number as the example to type; the
+tracker drops a parcel some time after it ends, and no longer holds that one. One number does not show a layout, so
+there is no rule.
 
 ## How it works
 
