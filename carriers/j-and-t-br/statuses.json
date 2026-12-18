@@ -85,7 +85,51 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "J&T's problem scan (问题件扫描), worded like the transfers; the tracking page's line for it reads 'Pedidos problemáticos na transferência'."
+      "note": "J&T's problem scan (问题件扫描), worded like the transfers; its page line, kept when known, states the problem."
+    },
+    {
+      "code": "110",
+      "wording": "Falha na entrega",
+      "stage": "failed_attempt",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "A failed delivery, after the round (94); the courier's phone that follows is dropped."
+    },
+    {
+      "code": "110",
+      "wording": "Falha na coleta",
+      "stage": "exception",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "The courier could not collect the parcel from its sender, often several times before the collection (10)."
+    },
+    {
+      "code": "110",
+      "wording": "Pedidos problemáticos na transferência",
+      "stage": "exception",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Spelt 'Pedidos.problemáticos.na.transferência.运输问题件' on the page; a transfer usually follows within hours."
+    },
+    {
+      "code": "110",
+      "wording": "Retorno-Pedidos problemáticos na transferência",
+      "stage": "exception",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18"
+    },
+    {
+      "code": "110",
+      "wording": "Retorno-Pedidos problemáticos de devolução",
+      "stage": "exception",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "Spelt 'Retorno-Pedidos.problemáticos.de.devolução.退回问题件' on the page."
     },
     {
       "code": "172",

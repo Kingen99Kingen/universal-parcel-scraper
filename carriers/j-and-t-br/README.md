@@ -31,8 +31,11 @@ Each scan is worded with the line the tracking page shows for it, its bracketed 
 the place: J&T's status reads "Em transferencia" for every arrival and departure alike, while the
 line names the centres. A collection's line names the courier, masked, then adds a contact note
 with a phone number; both are dropped. A line of another shape, which could name a recipient or a
-signer, gives way to J&T's status. Code 110, worded "Em transferencia" too, is J&T's problem scan,
-whose line flags a problem in transfer: it reads as an exception, in J&T's wording. Code 608 is its
+signer, gives way to J&T's status. Code 110, worded "Em transferencia" too, is J&T's problem scan.
+Its line states the problem: a failed delivery reads as a failed attempt; a failed collection, a
+problem in transfer or one on the way back as an exception. The line puts its city in full-width
+brackets or spells J&T's label with dots and its Chinese name, read in words without the name. A
+later scan moves the parcel on, and the problem stays in its history. Code 608 is its
 pre-clearance scan of a parcel from abroad, also worded "Em transferencia": its line, kept, says
 whether it is the destination's pre-alert, read as transit, or a customs step.
 Staff, recipient fields, free-form remarks, signatures and proof-of-delivery data are omitted.
