@@ -35,7 +35,9 @@ Tracks Kazpost items through the tracking API its page on post.kz reads.
   `local_time`.
 - Abroad, a scan names the foreign post, "VPS", as its office and town, so it has no place. Its
   clock is the foreign office's, the time that post gives the same scan. A scan of or in the destination
-  country ("…страны назначения") is read on the destination's clock, and the scans after it too.
+  country ("…страны назначения") is read on the destination's clock, and the scans after it too. In the
+  United States the delivery office's scans (the parcel's arrival there, the round, a failed attempt, the wait
+  for collection and the delivery) are on the clock of the state the receiver's ZIP code gives.
 - The office a ready scan waits at is the pickup point, and stays so for an item collected there.
 
 ## Limitations

@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { countryCode } from '../../core/time/index.js';
+import { countryCode, firstOccurrence, usStateTimeZone, usZipState } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isHiddenKazpostCode, kazpostStage, kazpostUndone, kazpostWording } from './status.js';
@@ -28,6 +28,9 @@ const NOT_FOUND = [
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied|Attention Required|Just a moment)|requested URL was rejected|_cf_chl_opt|cf-turnstile|ddos-guard|captcha/i;
 // A scan abroad names the foreign post, "VPS", as its office and its town: no place.
 const FOREIGN_POST = /^VPS$/i;
+// The destination's delivery office, in the receiver's area: the parcel's arrival there, the round, a failed
+// attempt, the wait for collection and the delivery.
+const DELIVERY_OFFICE = new Set(['EMG', 'EDG', 'EMH', 'EDF', 'EDH', 'EMI']);
 const DATE = /^\d{2}\.\d{2}\.\d{4}$/;
 const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
 
@@ -77,23 +80,39 @@ interface Summary {
   code: string;
   weight?: number;
   country?: string;
+  /** The clock of the receiver's area, in a country of several. */
+  zone?: string;
+}
+
+/**
+ * A US receiver's clock, from the state of its ZIP code. Kazpost writes the code's five digits first, at times
+ * followed by a sixth and the four-digit extension; six digits that start with 0 could be a padded code and are left
+ * out. The code itself is not kept.
+ */
+function receiverZone(country: string | null, postcode: unknown): string | null {
+  if (country !== 'US' || typeof postcode !== 'string') return null;
+  const digits = /^\s*(\d{5,6})(?:-\d{4})?\s*$/.exec(postcode)?.[1];
+  if (!digits || (digits.length === 6 && digits.startsWith('0'))) return null;
+  return usStateTimeZone(usZipState(digits.slice(0, 5)));
 }
 
 /**
  * The item's summary: its status and the code behind it, its weight in
- * kilograms and the receiver's country. Names, addresses, phone numbers and
- * postcodes are left out.
+ * kilograms, the receiver's country and, in the United States, the clock its
+ * ZIP code gives. Names, addresses, phone numbers and postcodes are left out.
  */
 function summaryOf(reply: unknown, number: string): Summary {
   const summary = replyFor(reply, number, 'summary');
   const weight = summary.weight;
   const receiver = isRecord(summary.receiver) ? summary.receiver : {};
   const country = countryCode(receiver.country);
+  const zone = receiverZone(country, receiver.x_postindex);
   return {
     status: clean(summary.status, 200),
     code: clean(summary.status_code, 60),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 ? { weight } : {}),
     ...(country ? { country } : {}),
+    ...(zone ? { zone } : {}),
   };
 }
 
@@ -230,7 +249,16 @@ export function parseKazpost(summaryReply: unknown, historyReply: unknown, rawNu
     };
   }
 
-  const events = shown.map(eventOf);
+  // Abroad, the delivery office's scans are on the receiver's clock rather than the destination's main one: a
+  // delivery in Illinois is on Chicago's clock, not New York's.
+  const events = shown.map((scan) => {
+    const event = eventOf(scan);
+    if (!summary.zone || event.location || !DELIVERY_OFFICE.has(scan.code)) return event;
+    const time = firstOccurrence(DateTime.fromISO(scan.local, { zone: summary.zone }));
+    return time.isValid
+      ? { ...event, time: time.toISO({ suppressMilliseconds: true }), time_zone: summary.zone, time_zone_basis: 'destination' }
+      : event;
+  });
   const latest = events[0]!;
   // A code the map does not know has no stage; the newest scan with one sets the item's.
   const current = events.findIndex(event => event.stage);
@@ -247,7 +275,7 @@ export function parseKazpost(summaryReply: unknown, historyReply: unknown, rawNu
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!,
-    last_update: null,
+    last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...details,

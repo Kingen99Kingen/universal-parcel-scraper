@@ -114,6 +114,30 @@ describe('Kazpost tracking adapter', () => {
     ]);
   });
 
+  it('dates the US delivery office\'s scans on the clock of the receiver\'s state, and the exchange office\'s on the destination\'s', () => {
+    const [summary] = replies('in-transit');
+    const to = (postcode: string) => ({ ...summary, receiver: { ...(summary.receiver as Json), country: 'US', x_postindex: postcode } });
+    const days = history(IN_TRANSIT, [
+      { date: '16.12.2026', activity: [scan('13:49:00', 'EMI', 'VPS', 'VPS')] },
+      { date: '28.11.2026', activity: [scan('16:06:00', 'EMD', 'VPS', 'VPS')] },
+      { date: '25.11.2026', activity: [scan('17:39:17', 'SND', 'Сортировочный центр Астана', 'Астана')] },
+    ]);
+    // A synthetic Illinois ZIP code, as Kazpost writes it: five digits, a sixth and the extension, or five alone.
+    for (const postcode of ['606011-0000', '60601']) {
+      const result = parseKazpost(to(postcode), days, IN_TRANSIT);
+      expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-12-16T13:49:00-06:00', last_update_local: '2026-12-16T13:49:00' });
+      expect(JSON.stringify(result)).not.toContain('60601');
+      expect(dateLocalClocks('kazpost', result).events!.map(event => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+        ['2026-12-16T13:49:00-06:00', 'America/Chicago', 'destination'],
+        ['2026-11-28T16:06:00-05:00', 'America/New_York', 'destination'],
+        ['2026-11-25T17:39:17+05:00', 'Asia/Almaty', 'place'],
+      ]);
+    }
+    // Six digits from 0 could be a padded code; with no state, the destination's clock stays.
+    expect(dateLocalClocks('kazpost', parseKazpost(to('060601'), days, IN_TRANSIT)).events![0]).toMatchObject({
+      time: '2026-12-16T13:49:00-05:00', time_zone: 'America/New_York' });
+  });
+
   it('cancels a corrected scan, keeps a scan listed twice once, and keeps a code nothing words for review', async () => {
     const result = await carrier(serve('in-transit')).track({ number: IN_TRANSIT });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Прибыло в центр сортировки',
