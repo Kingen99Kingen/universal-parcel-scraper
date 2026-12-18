@@ -37,6 +37,7 @@
   "portal": {
     "url": "https://www.far800.com/logistics/result?key={trackingNumber}",
     "searchUrl": "https://www.far800.com/",
+    "helpUrl": "https://www.far800.com/en/service/qa",
     "canaryUrl": "https://www.far800.com/",
     "shows": [
       "status",

@@ -25044,6 +25044,7 @@
     "canaryUrl": "https://tms.byt56.com.cn/trackIndex.htm",
     "trackingUrlTemplate": "https://tms.byt56.com.cn/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "https://tms.byt56.com.cn/trackIndex.htm",
+    "helpUrl": "https://www.byt56.com.cn/contact.html",
     "linkRules": [
       {
         "domains": [
@@ -50159,6 +50160,7 @@
     "canaryUrl": "https://www.far800.com/",
     "trackingUrlTemplate": "https://www.far800.com/logistics/result?key={trackingNumber}",
     "trackingSearchUrl": "https://www.far800.com/",
+    "helpUrl": "https://www.far800.com/en/service/qa",
     "linkRules": [
       {
         "domains": [
@@ -54395,6 +54397,7 @@
     "canaryUrl": "https://freightwaysglobal.co.nz/",
     "trackingUrlTemplate": "https://track.fgmailconnect.co.nz/?id={trackingNumber}",
     "trackingSearchUrl": "https://track.fgmailconnect.co.nz/",
+    "helpUrl": "https://freightwaysglobal.co.nz/contact/",
     "linkRules": [
       {
         "domains": [

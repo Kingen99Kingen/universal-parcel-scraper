@@ -40,6 +40,7 @@
   "portal": {
     "url": "https://tms.byt56.com.cn/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "https://tms.byt56.com.cn/trackIndex.htm",
+    "helpUrl": "https://www.byt56.com.cn/contact.html",
     "canaryUrl": "https://tms.byt56.com.cn/trackIndex.htm",
     "shows": [
       "status",

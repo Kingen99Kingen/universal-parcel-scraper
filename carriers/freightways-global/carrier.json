@@ -42,6 +42,7 @@
   "portal": {
     "url": "https://track.fgmailconnect.co.nz/?id={trackingNumber}",
     "searchUrl": "https://track.fgmailconnect.co.nz/",
+    "helpUrl": "https://freightwaysglobal.co.nz/contact/",
     "canaryUrl": "https://freightwaysglobal.co.nz/",
     "shows": [
       "status",
