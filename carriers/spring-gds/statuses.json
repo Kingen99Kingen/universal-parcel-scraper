@@ -621,6 +621,15 @@
       "note": "A label of PostNL's domestic tracker, also under J12, minutes after the hand-over to a PostNL point (J21): the parcel waits there for the recipient."
     },
     {
+      "code": "X05",
+      "wording": "Shipment to be collected at pick-up location",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "A label of PostNL's domestic tracker after the round that took the parcel to a pick-up location PostNL does not run: the parcel waits there for the recipient, as at a PostNL point (J02)."
+    },
+    {
       "code": "J42",
       "wording": "No space in the parcel locker",
       "language": "en",

@@ -151,6 +151,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['transferred to pick-up location', 'ready_for_pickup'],
   // Observation codes J02 and J12, minutes after that hand-over: the parcel waits there for the recipient.
   ['shipment to be collected at postnl outlet', 'ready_for_pickup'],
+  // Observation code X05, after the round that took it there: the same wait at a pick-up location PostNL does not run.
+  ['shipment to be collected at pick-up location', 'ready_for_pickup'],
   // Observation code J42, before the day's round: the parcel locker the recipient chose has no free compartment, so the
   // parcel goes to a PostNL point instead. Nothing is asked of the recipient.
   ['no space in the parcel locker', 'in_transit'],

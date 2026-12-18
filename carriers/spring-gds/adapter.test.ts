@@ -874,6 +874,7 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage('J42', 'No space in the parcel locker')).toBe('in_transit');
     expect(statusMap.stage('J55', 'Driver is en route to PostNL location')).toBe('in_transit');
     for (const code of ['J02', 'J12']) expect(statusMap.stage(code, 'Shipment to be collected at PostNL outlet')).toBe('ready_for_pickup');
+    expect(statusMap.stage('X05', 'Shipment to be collected at pick-up location')).toBe('ready_for_pickup');
     const missed = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 3, message: 'Synthetic phase' }, observations: [
       { observationDate: '2026-05-12T10:30:00+02:00', observationCode: 'J21', description: 'Transferred to pick-up location' },
       { observationDate: '2026-05-12T09:40:00+02:00', observationCode: 'K70', description: 'Delivery unsuccessful, shipment will go to PostNL outlet' },
