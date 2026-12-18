@@ -3,8 +3,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
  * Speedaf's scan `action` codes. The labels come from the action list in
- * Speedaf's WooCommerce plugin; 80, 191, 350, 361, 375 and 376 are codes its
- * tracker uses that the plugin does not list.
+ * Speedaf's WooCommerce plugin; 80, 191, 350, 361, 375, 376 and the overland
+ * route's 192 and 240 to 254 are codes its tracker uses that the plugin does not list.
  */
 const ACTIONS: ReadonlyMap<string, Stage> = new Map([
   ['10', 'registered'], // Booked.
@@ -15,6 +15,17 @@ const ACTIONS: ReadonlyMap<string, Stage> = new Map([
   ['191', 'in_transit'], // Handed over for the flight.
   ['402', 'in_transit'], // Export declaration, at origin: a step on the way, as export clearances read elsewhere.
   ['220', 'in_transit'], // Flight departed.
+  // The overland route from China to Central Asia: a truck in China, the border town, the export
+  // formalities there, the border crossing, the destination's port of entry, then its import
+  // clearance, which takes days, and its end.
+  ['192', 'in_transit'], // Transporting within China.
+  ['240', 'in_transit'], // Arrived in the border town.
+  ['241', 'in_transit'], // Export formalities in process: a step on the way, as 402.
+  ['250', 'in_transit'], // Export formalities completed.
+  ['251', 'in_transit'], // Passed through the port, shipped on to the destination.
+  ['252', 'in_transit'], // Arrived at the destination's port.
+  ['253', 'customs'], // Import formalities started.
+  ['254', 'in_transit'], // Import formalities completed.
   ['230', 'in_transit'], // Flight arrived.
   ['350', 'customs'], // Collected from the airport for import clearance.
   ['360', 'customs'], // Import clearance, a duty to pay, or a customs query.

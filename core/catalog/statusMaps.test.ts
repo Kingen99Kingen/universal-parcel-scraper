@@ -288,6 +288,10 @@ describe('status map answers', () => {
 
   it("answers Speedaf's tax-day notice as a gap and the Belarus region on JRT's road line", () => {
     expect(answer('speedaf', '90', 'Parcel on the way')).toMatchObject({ kind: 'intentional_gap' });
+    // The overland route's formalities: the export's at the border are a step on the way, the import's are customs until they end.
+    expect(answer('speedaf', '241', 'Export formalities in process')).toEqual(mapped('in_transit'));
+    expect(answer('speedaf', '253', 'Import formalities started')).toEqual(mapped('customs'));
+    expect(answer('speedaf', '254', 'Import formalities completed')).toEqual(mapped('in_transit'));
     expect(answer('jrt', null, '白俄罗斯维捷布斯克州')).toEqual(mapped('in_transit'));
   });
 
