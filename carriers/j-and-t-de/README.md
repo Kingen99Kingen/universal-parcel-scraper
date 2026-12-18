@@ -21,12 +21,19 @@ tracking page makes, on the same J&T platform as `j-and-t-au`, whose
 
 ## Notes
 
-- A scan is a `scanTime` and a sentence, with no status code or place. The map in
+- A scan is a `scanTime`, a sentence and a `trackCode`, with no place. The map in
   `statuses.json` stages the English sentences seen live; other sentences fall to the shared
   wording rules. The van's loading, once for each delivery run, is out for delivery.
 - The delivered scan names the delivery type in `【】` and ends with the customer service line.
   A delivery type the site offers its recipients, such as Left with neighbor, is kept out of
   brackets; anything else in brackets, the customer service line and phone numbers go.
+- The tracker words its sentences in German, French, Spanish, Italian or Chinese when `langType`
+  names one. The adapter asks in English, which the map reads, and words each scan for a reader of
+  those languages with the tracker's own sentence from `language.ts`; at one time, a scan worded in
+  one language takes over the row stored in another (`identity.ts`). Only the German delivered
+  sentence names the delivery type: the others say the recipient took the parcel, so a delivery
+  with a type keeps its English for their readers. The Spanish one keeps its first words, without
+  the region before them or the person who took the parcel.
 - The reply writes `scanTime` in the zone the request names in `timezone`. The adapter names
   `GMT+0000`, so each scan time is an instant in UTC.
 - The page's neighbour and postcode lookups, which show who took a parcel, are not called.

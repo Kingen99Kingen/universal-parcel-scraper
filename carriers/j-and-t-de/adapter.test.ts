@@ -1,12 +1,16 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { J_AND_T_APP_ID, J_AND_T_SIGNING_KEY, jAndTWording } from '../j-and-t-au/official.js';
 import { adapter, J_AND_T_DE_API, JAndTDeTracker } from './adapter.js';
+import { J_AND_T_DE_LANGUAGES, J_AND_T_DE_SENTENCES, jAndTDeEnglish, jAndTDeSentence } from './language.js';
 import { jAndTDeWording, normalizeJAndTDeNumber, parseJAndTDe } from './parser.js';
 import { jAndTDeStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -155,5 +159,99 @@ describe('J&T Express Germany status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'j-and-t-de', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(jAndTDeStage('Synthetic note')).toBeNull();
+  });
+});
+
+describe('J&T Express Germany in the reader\'s language', () => {
+  const answering = (name: string) => vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture(name)));
+  const policy = sameInstantIdentityPolicy('j-and-t-de', { supportsScanMatching: true })!;
+  const scan = (description: string, location = '', providerCode = '') => ({ stage: 'delivered', description, location, providerCode });
+  const descriptions = (result: CarrierResult) => result.events!.map((event) => event.description);
+
+  it('reads the reply in English and words each scan as the tracker words it in the reader\'s language, with the same stages', async () => {
+    const english = await carrier(answering('delivered')).track({ number: DELIVERED });
+    const fetcher = answering('delivered');
+    const german = await carrier(fetcher).track({ number: DELIVERED, language: 'de-DE' });
+    expect(descriptions(german)).toEqual([
+      'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Nachbar.',
+      'Die Sendung ist verladen und wird Ihnen in Kürze zugestellt',
+      'Die Sendung wird vom Umschlagzentrum an den nächsten Bestimmungsort versandt',
+      'Die Sendung ist im Umschlagzentrum eingetroffen und wird für den Weitertransport zur nächsten Station vorbereitet.',
+      'Die Sendung wurde erfolgreich abgeholt und wird derzeit für den Transport vorbereitet',
+    ]);
+    expect(german).toEqual({ ...english, last_status_text: german.events![0]!.description,
+      events: english.events!.map((event, index) => ({ ...event, description: german.events![index]!.description })) });
+    expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ waybillNos: [DELIVERED], langType: 'EN' });
+
+    // The other languages drop the delivery type and say the recipient took the parcel: that scan keeps its English.
+    const french = await carrier(answering('delivered')).track({ number: DELIVERED, language: 'fr' });
+    expect(descriptions(french)).toEqual([english.events![0]!.description, 'Le colis est chargé, la livraison va commencer',
+      'Le colis a quitté le centre de transit pour la prochaine étape',
+      'Le colis est arrivé au centre de transit et est en préparation pour la prochaine étape',
+      'Le colis a été enlevé, en préparation pour le transport']);
+    expect(french.last_status_text).toBe(english.last_status_text);
+  });
+
+  it('words the failed delivery and the return in each language, and keeps English for any other reader', async () => {
+    const worded = async (language?: string) => descriptions(await carrier(answering('returned')).track({ number: RETURNED, language }));
+    expect((await worded('it-IT')).slice(0, 4)).toEqual(['Il reso del pacco è stato completato', 'Il pacco è partito dal centro di smistamento verso la tappa successiva',
+      'Il reso del pacco è iniziato', 'Consegna non riuscita: indirizzo non trovato']);
+    expect((await worded('es')).slice(2, 5)).toEqual(['La devolución del paquete ha comenzado', 'Entrega fallida: dirección no encontrada',
+      'El paquete está cargado, procederemos a la entrega']);
+    expect((await worded('zh-Hans-CN'))[0]).toBe('货物已完成退回');
+    expect((await worded('DE'))[0]).toBe('Die Rücksendung der Lieferung ist abgeschlossen');
+    const english = await worded();
+    for (const language of ['en-GB', 'pt-BR', 'ru', 'german', '']) expect(await worded(language), language).toEqual(english);
+  });
+
+  it('words every sentence the map knows, each back to its own English and stage', () => {
+    const english = statuses.entries.filter((entry) => entry.language === 'en').map((entry) => entry.wording);
+    expect(Object.keys(J_AND_T_DE_SENTENCES)).toEqual(expect.arrayContaining(english));
+    for (const language of J_AND_T_DE_LANGUAGES) {
+      const seen = new Set<string>();
+      for (const [sentence, worded] of Object.entries(J_AND_T_DE_SENTENCES)) {
+        const wording = worded[language];
+        if (!wording) continue;
+        expect(seen.has(wording), wording).toBe(false);
+        seen.add(wording);
+        expect(jAndTDeSentence(sentence.toUpperCase(), language), wording).toBe(wording);
+        expect(jAndTDeEnglish(wording), wording).toBe(sentence);
+        expect(statusMapAnswer({ carrier: 'j-and-t-de', description: wording }), wording)
+          .toEqual(statusMapAnswer({ carrier: 'j-and-t-de', description: sentence }));
+        expect(wording, wording).not.toMatch(/【|】|\+?\d{6,}|hotline|\s[.,]|\s$/u);
+      }
+    }
+    // A delivery type stays English except in German.
+    const mailbox = 'Your package has been successfully delivered. The delivery type is Mailbox.';
+    expect(jAndTDeSentence(mailbox, 'de')).toBe('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Briefkasten.');
+    for (const language of ['fr', 'es', 'it', 'zh'] as const) expect(jAndTDeSentence(mailbox, language)).toBe(mailbox);
+    expect(jAndTDeSentence('Your package has been successfully delivered. The delivery type is Garage.', 'de'))
+      .toBe('Your package has been successfully delivered. The delivery type is Garage.');
+    expect(jAndTDeSentence('Synthetic note', 'de')).toBe('Synthetic note');
+    expect(jAndTDeEnglish('Synthetic note')).toBeUndefined();
+  });
+
+  it('lets a scan worded in another language take over its row only for the same sentence', () => {
+    const stored = scan('Your package has been successfully delivered. The delivery type is Mailbox.');
+    expect(policy).toMatchObject({ sourceCarrierId: 'j-and-t-de', storedSources: ['j-and-t-de'], matchEachScan: true });
+    expect(policy.matches!(scan('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Briefkasten.'), stored)).toBe(true);
+    expect(policy.matches!(stored, scan('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Briefkasten.'))).toBe(true);
+    expect(policy.matches!(scan('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Nachbar.'), stored)).toBe(false);
+    expect(policy.matches!(scan('Ihr Paket wurde erfolgreich zugestellt.'), stored)).toBe(false);
+    expect(policy.matches!(scan('¡Envío entregado!'), scan('Ihr Paket wurde erfolgreich zugestellt.'))).toBe(true);
+    expect(policy.matches!(scan('Ihr Paket wurde erfolgreich zugestellt.', '', '100'), { ...scan('¡Envío entregado!'), providerCode: '101' })).toBe(false);
+    expect(policy.matches!(scan('Synthetic note'), scan('Zxq'))).toBe(false);
+    expect(policy.matches!(stored, stored)).toBe(false);
+  });
+
+  it('records the templated sentences in each language with the template of their English', () => {
+    const translated = statuses.entries.filter((entry) => 'english' in entry) as { wording: string; language: 'de'; english: string; template: string; stage: string }[];
+    expect(new Set(translated.map((entry) => entry.language))).toEqual(new Set(J_AND_T_DE_LANGUAGES));
+    for (const { wording, language, english, template, stage } of translated) {
+      expect(jAndTDeSentence(english, language), wording).toBe(wording);
+      expect(scanTemplate('j-and-t-de', { description: wording }), wording).toEqual({ id: template, language });
+      expect(scanTemplate('j-and-t-de', { description: english })).toEqual({ id: template, language: 'en' });
+      expect(statusMapAnswer({ carrier: 'j-and-t-de', description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
   });
 });
