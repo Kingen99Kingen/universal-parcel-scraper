@@ -423,8 +423,31 @@ describe('India Post response normalization', () => {
     expect(times([coded('2026-11-10T20:15:00.000000Z', 'ItemReceived', 'RECEIVED', 'Office - CHZRH', '')]))
       .toEqual([['2026-11-10T20:15:00Z', 'ItemReceived']]);
     expect(times([handOver('2026-11-08T09:57:00+05:30', 'EXAMPLE FOREIGN POST OFFICE')])).toEqual([['2026-11-08T09:57:00+05:30', 'HandedOverToAirportFacility']]);
-    // The destination's hand-over names no office: its clock is unknown, so it keeps its label.
+    // A hand-over that names no office and follows no landing: its clock is unknown, so it keeps its label.
     expect(times([handOver('2026-11-08T09:57:00.000000Z', '')])).toEqual([['2026-11-08T09:57:00Z', 'HandedOverToAirportFacility']]);
+  });
+
+  it("reads the destination's hand-over, filed under the first flight's office, on the clock of the airport the last flight landed at", () => {
+    const row = (trackedAt: string, eventType: string, office: string, remarks: string) => ({ tracked_at: trackedAt,
+      event: eventType, event_type: eventType, office, pincode: '', remarks });
+    const times = (events: Array<Record<string, unknown>>) =>
+      (parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, events), SAMPLE_NUMBER).events ?? []).map((event) => [event.time, event.provider_code]);
+    const legs = [
+      row('2026-12-15T00:53:00.000000Z', 'AircraftTakeOff', 'Office - BOM', 'Flight No: ZZ0423 (From BOM To SIN)'),
+      row('2026-12-17T09:28:00.000000Z', 'AircraftTakeOff', 'Office - SIN', 'Flight No: ZZ7290 (From SIN To AKL)'),
+      row('2026-12-18T03:44:00.000000Z', 'AircraftArrived', 'Office - SIN', 'Flight No: ZZ7290 (From SIN To AKL)'),
+    ];
+    const handOver = (trackedAt: string) =>
+      row(trackedAt, 'HandedOverToAirportFacility', 'Office - INBOM', 'Flight No: ZZ0423 (From INBOM To SGSIN)');
+    // On India's clock, 08:45 would fall the next morning in Auckland, after its office of exchange took the bag in.
+    expect(times([...legs, handOver('2026-12-18T08:45:00.000000Z')]).filter(([, code]) => code === 'HandedOverToAirportFacility'))
+      .toEqual([['2026-12-18T08:45:00+13:00', 'HandedOverToAirportFacility']]);
+    // Before the landing on that clock, it is the first flight's own hand-over, on India's.
+    expect(times([...legs, handOver('2026-12-18T02:10:00.000000Z')]).filter(([, code]) => code === 'HandedOverToAirportFacility'))
+      .toEqual([['2026-12-18T02:10:00+05:30', 'HandedOverToAirportFacility']]);
+    // A hand-over at an office abroad keeps that office's clock.
+    expect(times([...legs, row('2026-12-18T08:45:00.000000Z', 'HandedOverToAirportFacility', 'Office - FRA 00000003', '')])
+      .filter(([, code]) => code === 'HandedOverToAirportFacility')).toEqual([['2026-12-18T08:45:00+01:00', 'HandedOverToAirportFacility']]);
   });
 
   it('keeps flight numbers and routes while ignoring unrelated or mismatched remarks', () => {

@@ -174,8 +174,8 @@ function flightDetails(providerCode: string, remarks: unknown, office: string): 
  * at Delhi's office of exchange labelled 09:57Z came after its flight took off
  * at 14:05 there. A take-off's office names the airport first, as in
  * "Office - DEL 00000000"; a hand-over names the office of exchange, on India's
- * clock. The destination's hand-over, beside the flight's arrival, names no
- * office and no clock. A landing keeps the take-off's office and is on the clock of
+ * clock. The destination's hand-over, after the last flight's arrival, is
+ * filed under the first leg's office ([`destinationHandOverZones`]). A landing keeps the take-off's office and is on the clock of
  * the airport its flight's route lands at: read as UTC, a Zurich–Boston flight landed
  * three hours after take-off; on Boston's clock it took the flight's length. The mail's loading
  * for a flight, at the take-off's office with its route, is on that airport's clock too: read as
@@ -215,6 +215,37 @@ function exchangeZone(office: string): string | null {
   const country = exchangeCodeCountry(code);
   if (!country || country === 'IN') return INDIA_ZONE;
   return airportTimeZone(code.slice(2, 5)) ?? countryTimeZone(country);
+}
+
+/**
+ * The clock of the destination's hand-over to the airport facility, which MySpeedPost files under the office of
+ * exchange and route of the parcel's first flight ("Office - INBOM", "From INBOM To SGSIN"): the wall clock of the
+ * airport the last flight landed at, under a UTC label to the minute. Read on that clock, it comes after the landing
+ * of another flight than its own, and its office would put it on India's clock or none: on India's, a hand-over after
+ * a Singapore–Auckland flight came before Auckland's office of exchange received the bag on its own clock, but on
+ * Auckland's it follows the landing. The latest such landing gives the clock. Null for every other row.
+ */
+function destinationHandOverZones(rows: readonly JsonObject[]): (string | null)[] {
+  const landings = rows.flatMap((row) => {
+    const code = clean(row.event_type, 100);
+    const office = clean(row.office, 120);
+    const trackedAt = clean(row.tracked_at, 100);
+    const flight = LANDING_CODES.has(code) ? flightRoute(row.remarks, office)?.[1] : undefined;
+    const zone = flight ? airportClockZone(code, office, trackedAt, row.remarks) : null;
+    const at = zone && zone !== INDIA_ZONE ? mislabeledLocalTime(trackedAt, zone, 100)?.timestamp : null;
+    return flight && zone && at ? [{ flight, zone, at }] : [];
+  });
+  return rows.map((row) => {
+    const office = clean(row.office, 120);
+    const trackedAt = clean(row.tracked_at, 100);
+    if (!landings.length || clean(row.event_type, 100) !== HAND_OVER_CODE || !UTC_LABEL.test(trackedAt)) return null;
+    const own = airportClockZone(HAND_OVER_CODE, office, trackedAt);
+    if (own && own !== INDIA_ZONE) return null;
+    const flight = /^Flight No:\s*([A-Z0-9]{2}\d{1,4}[A-Z]?)\b/.exec(clean(row.remarks, 500))?.[1];
+    const after = landings.filter((landing) => landing.flight !== flight && landing.at % 60_000 === 0
+      && (mislabeledLocalTime(trackedAt, landing.zone, 100)?.timestamp ?? Number.NaN) > landing.at);
+    return after.sort((left, right) => right.at - left.at)[0]?.zone ?? null;
+  });
 }
 
 // Its code for a bag's unloading, "Bag unloaded at destination Airport".
@@ -647,6 +678,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
   const seen = new Set<string>();
   const reported = handOverReportZones(rows);
   const unloaded = unloadingZones(rows);
+  const handedOver = destinationHandOverZones(rows);
   const syncedAt = isoTime(synced, 'UTC', 100);
   rows.forEach((rawEvent, index) => {
     const office = clean(rawEvent.office, 120);
@@ -654,9 +686,10 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
     // tracked_at is ISO; offset-less values are read as Asia/Kolkata, the zone
     // every India Post office stamps. A take-off, loading or hand-over, and the rows the
     // airline reports with the hand-over, are read on its airport's clock, even
-    // after a flight's arrival in the destination country; a bag's unloading where its
+    // after a flight's arrival in the destination country; the destination's hand-over on the
+    // clock of the airport the last flight landed at; a bag's unloading where its
     // route ends on that airport's; a scan abroad on the destination's.
-    const zone = airportClockZone(providerCode, office, clean(rawEvent.tracked_at, 100), rawEvent.remarks) ?? reported[index]
+    const zone = handedOver[index] ?? airportClockZone(providerCode, office, clean(rawEvent.tracked_at, 100), rawEvent.remarks) ?? reported[index]
       // A row among the destination post's keeps that reading.
       ?? (abroad.has(index) ? null : unloaded[index]!);
     const foreign = abroad.has(index) && !zone ? foreignClock(rawEvent.tracked_at, abroad.get(index) ?? null) : null;
