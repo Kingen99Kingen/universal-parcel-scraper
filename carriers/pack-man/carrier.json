@@ -34,27 +34,31 @@
     "offset_timestamps"
   ],
   "portal": {
-    "url": "https://pack-man.gr/anazitisi-apostolis.html?code={trackingNumber}",
-    "searchUrl": "https://pack-man.gr/anazitisi-apostolis.html",
-    "helpUrl": "https://pack-man.gr/contact-us.html",
-    "canaryUrl": "https://pack-man.gr/anazitisi-apostolis.html",
+    "url": "https://asapcouriers.gr/tracking?number={trackingNumber}",
+    "searchUrl": "https://asapcouriers.gr/tracking",
+    "helpUrl": "https://asapcouriers.gr/contact",
+    "canaryUrl": "https://asapcouriers.gr/tracking",
     "shows": [
       "status",
       "history",
       "delivered_at",
       "offset_timestamps",
-      "remarks",
-      "signatory"
+      "signer",
+      "address",
+      "cod",
+      "driver"
     ],
     "scraped": [
       "status",
       "history",
       "delivered_at",
-      "offset_timestamps",
-      "signatory"
+      "offset_timestamps"
     ],
     "discarded": [
-      "remarks"
+      "signer",
+      "address",
+      "cod",
+      "driver"
     ],
     "unavailable": [
       "location",
@@ -62,9 +66,7 @@
       "weight",
       "service_name",
       "sender_name",
-      "recipient_name",
-      "proof_of_delivery",
-      "provider_code"
+      "proof_of_delivery"
     ]
   },
   "links": [

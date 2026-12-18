@@ -72,8 +72,8 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'cdl' && /^\d{10}$/.test(normalized)) return cdlRequestNumber(normalized);
   // Orian's page finds a house number only with the hyphen before its last digit.
   if (carrierId === 'orian' && /^\d{10}$/.test(normalized)) return orianSearchKey(normalized);
-  // Pack-Man's page finds a voucher only with the hyphen after its letter.
-  if (carrierId === 'pack-man' && /^[A-Z]\d{8}$/.test(normalized)) return normalizePackManNumber(normalized);
+  // ASAP Couriers' page, which holds Pack-Man's vouchers, finds one only with the hyphen after its letter.
+  if ((carrierId === 'pack-man' || carrierId === 'asap-couriers') && /^[A-Z]\d{8}$/.test(normalized)) return normalizePackManNumber(normalized);
   // GoGo Xpress's page finds a number only in its three hyphenated groups of four.
   if (carrierId === 'gogo-xpress' && /^(?=\d*[A-Z])[A-Z0-9]{12}$/.test(normalized)) return normalizeGogoXpressNumber(normalized);
   // ZR Express's page finds a number only with a dash between its three blocks.

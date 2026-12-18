@@ -13,6 +13,8 @@ describe('ASAP Couriers live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'asap-couriers', source: 'asap-couriers' });
     expect(answer.attempts[0]).toMatchObject({ source: 'asap-couriers', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
+    // The history the tracker keeps is on UTC, read as instants on Athens' clock.
+    expect(answer.result.events.every((event) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+0[23]:00$/.test(String(event.time)))).toBe(true);
   }, 45_000);
 
   it('reads an unknown number as not found', async () => {

@@ -29,13 +29,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Example in the code field of Pack-Man's own shipment search page, in the same layout as the archived voucher."
+      "note": "Example in the code field of Pack-Man's former shipment search page; ASAP Couriers' tracker, where pack-man.gr now leads, and Pack-Man's former voucher search show it delivered."
     }
   ]
 }

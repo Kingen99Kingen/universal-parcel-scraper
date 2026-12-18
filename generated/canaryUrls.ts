@@ -2568,7 +2568,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"pacific-international-lines":"https://www.pilship.com/digital-solutions/"',
   '"pack-and-track":"https://packandtracklogistics.com/"',
   '"pack-done":"https://packdone.factapp.es/IRIS/Seguimiento"',
-  '"pack-man":"https://pack-man.gr/anazitisi-apostolis.html"',
+  '"pack-man":"https://asapcouriers.gr/tracking"',
   '"package-express":"https://www.packageexpress.net/"',
   '"packli-punkt":"https://www.paeckli-punkt.ch/paket-verfolgen/"',
   '"packlink":"https://www.packlink.es/seguimiento-envios/"',

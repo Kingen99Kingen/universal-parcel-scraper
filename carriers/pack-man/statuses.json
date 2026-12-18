@@ -1,17 +1,16 @@
 {
   "carrier": "pack-man",
   "entries": [
-    {"wording": "Εκκρεμεί (προς Παραλαβή)", "stage": "registered", "language": "el", "confirmedBy": "portal", "note": "Registered and waiting to be collected from the sender. Seen on the search page and in an archived capture of the former voucher search."},
-    {"wording": "Εγινε Παραλαβή Από Pack-man Courier", "stage": "accepted", "language": "el", "confirmedBy": "portal", "note": "Collected from the sender by Pack-Man. Seen on the search page and in an archived capture of the former voucher search."},
-    {"wording": "Έχει δρομολογηθεί για παράδοση", "stage": "in_transit", "language": "el", "confirmedBy": "portal", "note": "Through the sorting centre and scheduled for delivery. Seen on the search page."},
-    {"wording": "Εγινε Ανάθεση σε Οδηγό", "stage": "out_for_delivery", "language": "el", "confirmedBy": "portal", "note": "Given to a driver; the recipient gets an SMS with the delivery window. Seen on the search page."},
-    {"wording": "Παραδόθηκε στον Παραλήπτη", "stage": "delivered", "language": "el", "confirmedBy": "portal", "note": "Delivered to the recipient. Seen on the search page."},
-    {"wording": "Προς Τιμολόγηση", "language": "el", "confirmedBy": "portal", "note": "Put up for invoicing after the delivery: billing, not movement, so the adapter leaves it out of the history. Seen on the search page."},
-    {"wording": "Τιμολογημένη", "language": "el", "confirmedBy": "portal", "note": "Invoiced after the delivery: billing, not movement, so the adapter leaves it out of the history. Seen on the search page."},
-    {"wording": "Εκκρεμεί", "stage": "registered", "language": "el", "confirmedBy": "official-doc", "note": "Stage listed on the shipment search page: registered and waiting to be collected from the sender."},
-    {"wording": "Παραλαβή", "stage": "accepted", "language": "el", "confirmedBy": "official-doc", "note": "Stage listed on the shipment search page: collected by Pack-Man."},
-    {"wording": "Δρομολόγηση", "stage": "in_transit", "language": "el", "confirmedBy": "official-doc", "note": "Stage listed on the shipment search page: through the sorting centre and scheduled for delivery."},
-    {"wording": "Ανάθεση σε οδηγό", "stage": "out_for_delivery", "language": "el", "confirmedBy": "official-doc", "note": "Stage listed on the shipment search page: assigned to a driver, when the recipient gets an SMS with the delivery window."},
-    {"wording": "Παράδοση", "stage": "delivered", "language": "el", "confirmedBy": "official-doc", "note": "Stage listed on the shipment search page: delivered, with the recipient, time and date recorded."}
+    {"code": "100", "wording": "Δημιουργήθηκε", "language": "el", "english": "Created", "stage": "registered", "confirmedBy": "bundle", "note": "The tracking script's label for reason code 100: the shipment is recorded."},
+    {"code": "200", "wording": "Ανατέθηκε σε οδηγό", "language": "el", "english": "Assigned to a driver", "stage": "registered", "confirmedBy": "bundle", "note": "A driver is assigned to collect it; the script's picked-up code 500 comes after."},
+    {"code": "500", "wording": "Παρελήφθη από οδηγό", "language": "el", "english": "Collected by the driver", "stage": "accepted", "confirmedBy": "bundle", "note": "The driver has the parcel: collected from the sender, or, as on Pack-Man's example voucher, taken for the delivery that follows."},
+    {"code": "600", "wording": "Σε μεταφορά", "language": "el", "english": "In transit", "stage": "in_transit", "confirmedBy": "bundle", "note": "On its way."},
+    {"code": "1700", "wording": "Παραδόθηκε στο Hub", "language": "el", "english": "Handed in at the hub", "stage": "in_transit", "confirmedBy": "bundle", "note": "At ASAP's hub."},
+    {"code": "302", "wording": "Αποτυχία παράδοσης", "language": "el", "english": "Delivery failed", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "The script's label for a failed delivery. The tracker gives the code to a scheduled delivery too, so the code stages only with this wording."},
+    {"code": "302", "wording": "Προγραμματισμένη παράδοση", "language": "el", "english": "Scheduled delivery", "stage": "in_transit", "confirmedBy": "live", "note": "The tracker's description for code 302 on a delivery planned for the day, before the driver collects the parcel and delivers it the same day."},
+    {"code": "700", "wording": "Παραδόθηκε", "language": "el", "english": "Delivered", "stage": "delivered", "confirmedBy": "bundle", "note": "Delivered; the event may name who signed, which the adapter leaves out."},
+    {"code": "800", "wording": "Επιστροφή στον αποστολέα", "language": "el", "english": "Return to sender", "stage": "returned", "confirmedBy": "bundle", "note": "The script's status for it is returning: on its way back to the sender."},
+    {"code": "801", "wording": "Ακυρώθηκε (δεν ήταν εκεί)", "language": "el", "english": "Cancelled (not there)", "stage": "exception", "confirmedBy": "bundle", "note": "Cancelled because nobody was there."},
+    {"code": "805", "wording": "Ακυρώθηκε", "language": "el", "english": "Cancelled", "stage": "exception", "confirmedBy": "bundle", "note": "Cancelled."}
   ]
 }

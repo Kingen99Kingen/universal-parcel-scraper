@@ -97,10 +97,12 @@ describe('the derived CARRIERS record', () => {
     expect(trackingNumberForLink('tforce-freight', '2205123456780')).toBe('2205123456780');
     expect(trackingNumberForLink('tnt', 'GE123456785WW')).toBe('123456785');
     expect(trackingNumberForLink('tnt', '123456785')).toBe('123456785');
-    // Pack-Man's page finds a voucher only with the hyphen after its letter.
+    // ASAP Couriers' page, which holds Pack-Man's vouchers, finds one only with the hyphen after its letter.
     expect(trackingNumberForLink('pack-man', 'A00000017')).toBe('A-00000017');
     expect(trackingNumberForLink('pack-man', 'a-00000017')).toBe('A-00000017');
     expect(trackingNumberForLink('pack-man', 'SAMPLE')).toBe('SAMPLE');
+    expect(trackingNumberForLink('asap-couriers', 'A00000017')).toBe('A-00000017');
+    expect(trackingNumberForLink('asap-couriers', 'AB00000017')).toBe('AB00000017');
     expect(trackingNumberForLink('gogo-xpress', 'zxqa00000001')).toBe('ZXQA-0000-0001');
     expect(trackingNumberForLink('gogo-xpress', 'ZXQA-0000-0001')).toBe('ZXQA-0000-0001');
     expect(trackingNumberForLink('gogo-xpress', '000000000001')).toBe('000000000001');
@@ -124,7 +126,7 @@ describe('the derived CARRIERS record', () => {
     expect(trackingNumberForLink('paperfly', 'PFLBDZZ0000000000')).toBe('PFL-BD-ZZ-0000000000');
     expect(trackingNumberForLink('paperfly', 'SAMPLE')).toBe('SAMPLE');
     expect(CARRIERS.paperfly.trackingUrl?.('01098000000A1A1')).toBe('https://go.paperfly.com.bd/track/order/010980-00000-A1-A1');
-    expect(CARRIERS['pack-man'].trackingUrl?.('A00000017')).toBe('https://pack-man.gr/anazitisi-apostolis.html?code=A-00000017');
+    expect(CARRIERS['pack-man'].trackingUrl?.('A00000017')).toBe('https://asapcouriers.gr/tracking?number=A-00000017');
     expect(trackingNumberForLink('upaya', 'qqqqqq000000000000')).toBe('QQQQQQ00000-0000000');
     expect(trackingNumberForLink('upaya', 'QQQQQQ0000-0000000')).toBe('QQQQQQ0000-0000000');
     expect(trackingNumberForLink('upaya', 'SAMPLE')).toBe('SAMPLE');

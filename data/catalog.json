@@ -16221,8 +16221,7 @@
     "timezone": "Europe/Athens",
     "tracking": {
       "mode": "automatic",
-      "adapter": "asap-couriers",
-      "localClocks": true
+      "adapter": "asap-couriers"
     },
     "canaryUrl": "https://asapcouriers.gr/tracking",
     "trackingUrlTemplate": "https://asapcouriers.gr/tracking?number={trackingNumber}",
@@ -103024,10 +103023,10 @@
       "recognitionRank": 862,
       "recognitionPattern": "^[A-Z]\\d{8}$"
     },
-    "canaryUrl": "https://pack-man.gr/anazitisi-apostolis.html",
-    "trackingUrlTemplate": "https://pack-man.gr/anazitisi-apostolis.html?code={trackingNumber}",
-    "trackingSearchUrl": "https://pack-man.gr/anazitisi-apostolis.html",
-    "helpUrl": "https://pack-man.gr/contact-us.html",
+    "canaryUrl": "https://asapcouriers.gr/tracking",
+    "trackingUrlTemplate": "https://asapcouriers.gr/tracking?number={trackingNumber}",
+    "trackingSearchUrl": "https://asapcouriers.gr/tracking",
+    "helpUrl": "https://asapcouriers.gr/contact",
     "linkRules": [
       {
         "domains": [

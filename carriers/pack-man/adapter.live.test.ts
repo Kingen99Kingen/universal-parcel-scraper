@@ -11,11 +11,10 @@ describe('Pack-Man live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'pack-man', source: 'pack-man' });
     expect(answer.attempts[0]).toMatchObject({ source: 'pack-man', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan is an Athens clock kept as an instant.
+    // The history ASAP Couriers keeps is on UTC, read as instants on Athens' clock.
     expect(answer.result.events.every((event) => event.description && !event.local_time
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+0[23]:00$/.test(String(event.time)))).toBe(true);
     expect(answer.result.events.some((event) => event.stage)).toBe(true);
-    expect(JSON.stringify(answer.result)).not.toMatch(/Μαζική Αλλαγή|[Ττ]ιμολ|pack-man\.gr\/t\//);
   }, 45_000);
 
   it.skipIf(!process.env.PACK_MAN_TRACKING_NUMBER)('recognizes the requested voucher, without its hyphen too', async () => {

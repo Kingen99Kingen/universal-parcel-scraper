@@ -21,11 +21,12 @@
     "steps": [
       "direct",
       "retry"
-    ],
-    "localClocks": true
+    ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "delivered_at",
+    "offset_timestamps"
   ],
   "portal": {
     "url": "https://asapcouriers.gr/tracking?number={trackingNumber}",
@@ -35,6 +36,8 @@
     "shows": [
       "status",
       "history",
+      "delivered_at",
+      "offset_timestamps",
       "signer",
       "address",
       "cod",
@@ -42,7 +45,9 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "delivered_at",
+      "offset_timestamps"
     ],
     "discarded": [
       "signer",

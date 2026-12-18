@@ -1780,10 +1780,10 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/trackntrace\.easymail\.gr\/19999999990$/,
     marker: /Δεν βρέθηκε η Αποστολή|Αναλυτικά Στοιχεία Αποστολής/,
     forwarding: { notFound: /Δεν βρέθηκε η Αποστολή/ } },
-  // The search page looks the voucher up as it is served and keeps it in its form beside the notice for an unknown one.
+  // ASAP Couriers' page, which holds Pack-Man's vouchers, looks one up as it is served and answers an unknown one with a notice.
   { carrier: 'pack-man', number: 'Z-99999999',
-    route: /^https:\/\/pack-man\.gr\/anazitisi-apostolis\.html\?code=Z-99999999$/,
-    marker: /Δεν βρέθηκε αποστολή με αυτόν τον κωδικό|Σύνδεσμος για τον πελάτη/ },
+    route: /^https:\/\/asapcouriers\.gr\/tracking\?number=Z-99999999$/,
+    marker: /Δεν βρέθηκε αποστολή με αυτόν τον αριθμό/ },
   // The page looks the AWB up as it is served; an unknown one gets a notice without the number.
   { carrier: 'cargus', number: '9999999999',
     route: /^https:\/\/www\.cargus\.ro\/personal\/urmareste-coletul\/\?tracking_number=/,

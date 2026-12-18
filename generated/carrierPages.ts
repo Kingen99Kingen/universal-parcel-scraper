@@ -2850,7 +2850,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"pacific-international-lines":{"trackingSearchUrl":"https://www.pilship.com/digital-solutions/?tab=customer&id=track-trace","helpUrl":"https://www.pilship.com/contact-us/"}',
   '"pack-and-track":{"trackingSearchUrl":"https://packtrack.dispatchex.com/","helpUrl":"https://packandtracklogistics.com/contact/"}',
   '"pack-done":{"trackingSearchUrl":"https://packdone.factapp.es/IRIS/Seguimiento"}',
-  '"pack-man":{"trackingSearchUrl":"https://pack-man.gr/anazitisi-apostolis.html","helpUrl":"https://pack-man.gr/contact-us.html"}',
+  '"pack-man":{"trackingSearchUrl":"https://asapcouriers.gr/tracking","helpUrl":"https://asapcouriers.gr/contact"}',
   '"package-express":{"trackingSearchUrl":"https://packageexpress.dsapp.io/customer"}',
   '"packli-punkt":{"trackingSearchUrl":"https://www.paeckli-punkt.ch/paket-verfolgen/","helpUrl":"https://www.paeckli-punkt.ch/kontakt/"}',
   '"packlink":{"trackingSearchUrl":"https://www.packlink.es/seguimiento-envios/","helpUrl":"https://support.packlink.com/hc/es-es"}',
