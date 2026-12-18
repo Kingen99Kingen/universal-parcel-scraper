@@ -66,7 +66,47 @@ describe('XendNow tracking adapter', () => {
     expect(await answer(() => new Response('<title>404</title>', { status: 404, headers: { 'Content-Type': 'text/html' } }))).toMatchObject({ kind: 'transport' });
     expect(await answer(() => new Response(null, { status: 302, headers: { Location: 'https://www.xendnow.my/' } }))).toMatchObject({ kind: 'transport' });
     expect(await answer(() => new Response('<title>Just a moment...</title>', { headers: { 'Content-Type': 'text/html' } }))).toMatchObject({ kind: 'challenge' });
+    // CloudFront's refusal of a network outside the region.
+    expect(await answer(() => new Response('<H1>403 ERROR</H1> Request blocked.', { status: 403, headers: { 'Content-Type': 'text/html' } })))
+      .toMatchObject({ kind: 'challenge' });
     expect(await answer(() => new Response('<html>Server Error</html>', { headers: { 'Content-Type': 'text/html' } }))).toMatchObject({ kind: 'schema' });
+  });
+});
+
+describe('XendNow credential', () => {
+  const page = (password: string) => new Response(`<script>var GeneralVars = {};
+        GeneralVars.username = "xenduser";
+        GeneralVars.password = "${password}";
+    </script>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  // An API that takes only the credential the home page gives.
+  const site = (password: string) => {
+    const sent: string[] = [];
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+      if (String(url) === 'https://xendnow.my/') return page(password);
+      const credential = atob(new Headers(init?.headers).get('Authorization')!.replace(/^Basic /, ''));
+      sent.push(credential);
+      if (credential !== `xenduser:${password}`) return new Response('<p>Request Error</p>', { status: 400, headers: { 'Content-Type': 'text/html' } });
+      return json(String(url).includes('/track_parcel_history/') ? history : detail);
+    });
+    return { fetcher, sent };
+  };
+
+  it('reads a refused credential again from the home page, asks once more with it and keeps it', async () => {
+    const { fetcher, sent } = site('rotated');
+    const tracker = carrier(fetcher);
+    await expect(tracker.track({ number: SAMPLE })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(fetcher.mock.calls.filter(([url]) => String(url) === 'https://xendnow.my/')).toHaveLength(1);
+    expect(sent.slice(-2)).toEqual(['xenduser:rotated', 'xenduser:rotated']);
+    fetcher.mockClear();
+    await expect(tracker.track({ number: SAMPLE })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the refusal when the home page gives no other credential', async () => {
+    const refused = vi.fn<typeof fetch>().mockImplementation(async (url) => String(url) === 'https://xendnow.my/'
+      ? new Response('<html>no variables</html>', { headers: { 'Content-Type': 'text/html' } }) : new Response('', { status: 401 }));
+    await expect(carrier(refused).track({ number: SAMPLE }, { budgetMs: 2000 })).rejects.toMatchObject({ kind: 'schema' });
+    expect(refused.mock.calls.filter(([url]) => String(url) === 'https://xendnow.my/')).toHaveLength(1);
   });
 });
 
