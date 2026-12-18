@@ -27532,7 +27532,8 @@
       "mode": "automatic",
       "adapter": "ceska-posta",
       "recognitionRank": 380,
-      "localClocks": true
+      "localClocks": true,
+      "dateOnlyScans": true
     },
     "canaryUrl": "https://www.postaonline.cz/trackandtrace",
     "trackingUrlTemplate": "https://www.postaonline.cz/trackandtrace/-/zasilka/{trackingNumber}",
@@ -88112,6 +88113,7 @@
       "adapter": "loggi",
       "browserRecognitionRank": 130,
       "localClocks": true,
+      "dateOnlyScans": true,
       "browser": true
     },
     "canaryUrl": "https://www.loggi.com/rastreador/",

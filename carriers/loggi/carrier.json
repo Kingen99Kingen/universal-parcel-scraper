@@ -20,6 +20,7 @@
     "adapter": "loggi",
     "steps": ["trawl"],
     "localClocks": true,
+    "dateOnlyScans": true,
     "browser": true,
     "browserRecognition": {
       "rank": 130

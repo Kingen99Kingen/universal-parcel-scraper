@@ -26,7 +26,8 @@
     "recognition": {
       "rank": 380
     },
-    "localClocks": true
+    "localClocks": true,
+    "dateOnlyScans": true
   },
   "capabilities": [
     "history",
