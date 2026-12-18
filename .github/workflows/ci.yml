@@ -10,7 +10,7 @@ jobs:
   package:
     name: Package (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -25,16 +25,34 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: npm test
       - run: npm run test:scripts
       - run: npm run test:generated
       - run: npm run test:package
       - run: npm audit --omit=dev
+  # npm test is most of CI's time, so each Node version runs it in three
+  # parallel parts. Vitest reads the sources, so these parts need no build.
+  tests:
+    name: Tests (Node ${{ matrix.node }}, part ${{ matrix.shard }} of 3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test -- --shard=${{ matrix.shard }}/3
   container:
     name: Container
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: package
+    needs: [package, tests]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: docker build -t universal-parcel-scraper:test .
