@@ -285,8 +285,8 @@ describe('classifyWording', () => {
       'The label for the parcel has been created',
       // PostNL's pre-alert, as aggregators relay it.
       'Pre-alerted shipment enriched by PostNL management', 'Shipment pre-alerted',
-      // Paquetexpress's web-services label, as aggregators relay it with the account that made it.
-      'Documentación De Servicios Web', 'Documentación De Servicios Web POR Sampleuser',
+      // Paquetexpress's web-services and online labels, as aggregators relay them with the account that made them.
+      'Documentación De Servicios Web', 'Documentación De Servicios Web POR Sampleuser', 'Documentación En Línea POR Sampleuser',
       // An electronic advice, abbreviated as Ship24 relays it.
       'Elec Advice recd by carrier',
     ]) expect(classifyWording(wording, 'pending')).toEqual({ stage: 'registered', source: 'wording:language' });

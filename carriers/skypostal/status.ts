@@ -35,6 +35,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['CEN', 'customs'], // CUSTOMS ENTRY.
   ['CHE', 'customs'], // CUSTOMS HOLD AT CONTROL ENTITY: waiting for the airport's bonded warehouse to release it.
   ['HTI', 'exception'], // HOLD FOR PROBLEMATIC TAX ID: customs wait for the buyer to correct their tax ID.
+  // PACKAGE NOT RECEIVED: the bag that should hold the parcel reached the Miami hub without it, so SkyPostal does not have it.
+  ['NRC', 'exception'],
   ['CCH', 'in_transit'], // CUSTOMS CLEARED.
   ['CAC', 'in_transit'], // CLEARANCE AUTHORIZED BY CUSTOMS: the release after CUSTOMS ENTRY, as CUSTOMS CLEARED reads.
   ['TTC', 'in_transit'], // TENDERED TO LOCAL CARRIER: handed to the destination partner.

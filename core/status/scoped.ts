@@ -289,6 +289,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "not the missed delivery its wording reads as.",
   },
   {
+    carrier: 'skypostal', wording: 'package not received', stage: 'exception',
+    note: "SkyPostal's NRC: the bag that should hold the parcel reached the Miami hub without it, so SkyPostal does not have "
+      + 'it. Elsewhere a carrier can say so of a parcel it still expects.',
+  },
+  {
     carrier: 'skypostal', wording: 'shipped', stage: 'in_transit',
     note: "SkyPostal's MNF: the bag manifested for export from Miami, before the flight. Elsewhere a seller can mark an order "
       + "shipped before any carrier has it.",

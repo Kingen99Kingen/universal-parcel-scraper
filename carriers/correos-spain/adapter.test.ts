@@ -125,6 +125,7 @@ describe('Correos Spain response parsing', () => {
       ['I020000V', 'exception', 'returned'],
       ['I01H230V', 'exception', 'returned'],
       ['L03D240R', 'exception', 'returned'],
+      ['E150000R', 'exception', 'returned'],
       ['I01E030V', 'delivered', 'delivered'],
       ['I011020V', 'delivered', 'delivered'],
     ];

@@ -143,6 +143,9 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'O130000V': { status: 'exception', stage: 'returned' },
   'L031070R': { status: 'exception', stage: 'returned' },
   'L03D240R': { status: 'exception', stage: 'returned' },
+  // The import cancelled ("Importación cancelada") after customs cleared it: the parcel goes back, sorted and out
+  // through the exchange office the next days, as a parcel from the United States did before USPS scanned it again.
+  'E150000R': { status: 'exception', stage: 'returned' },
   // "Dirección incorrecta": sent back for an incorrect address, and the hold lifted at the same minute for that
   // return ("Desestacionado", which Correos explains as awaiting return).
   'L03D100R': { status: 'exception', stage: 'returned' },

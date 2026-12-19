@@ -25,6 +25,7 @@
     {"code": "CEN", "wording": "CUSTOMS ENTRY", "stage": "customs", "language": "en", "confirmedBy": "portal"},
     {"code": "CHE", "wording": "CUSTOMS HOLD AT CONTROL ENTITY", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Waiting for the airport's bonded warehouse to release it."},
     {"code": "HTI", "wording": "HOLD FOR PROBLEMATIC TAX ID", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Customs wait for the buyer to correct their tax ID."},
+    {"code": "NRC", "wording": "PACKAGE NOT RECEIVED", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "Three days after the bag that should hold the parcel reached the Miami hub, with no scan after it: the bag came without the parcel, so SkyPostal does not have it."},
     {"code": "CCH", "wording": "CUSTOMS CLEARED", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "TTC", "wording": "TENDERED TO LOCAL CARRIER", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Handed to the destination country's carrier."},
     {"code": "TDP", "wording": "TRANSFERRED TO THIRD PARTY DELIVERY PARTNER", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination partner hands the parcel on to another."},
