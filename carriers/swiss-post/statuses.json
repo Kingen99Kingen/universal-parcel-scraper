@@ -450,6 +450,16 @@
       "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
     },
     {
+      "code": "1005",
+      "wording": "No loading Vehicle",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-17",
+      "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3",
+      "note": "Not loaded into the delivery vehicle at the delivery base: it comes after the sorting for delivery and before the loading or the delivery the same morning."
+    },
+    {
       "code": "1100",
       "wording": "Arrival at the delivery point",
       "language": "en",

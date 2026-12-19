@@ -82,6 +82,8 @@ describe('Swiss Post event codes', () => {
     ['947', 'Abschluss Exportverzollung', 'in_transit'],
     ['1001', 'Arrival at the collection/delivery point', 'in_transit'],
     ['1100', 'Arrival at the delivery point', 'in_transit'],
+    // Not loaded into the delivery vehicle yet, at the base, before the loading.
+    ['1005', 'No loading Vehicle', 'in_transit'],
     ['1204', 'Consignment is being processed', 'in_transit'],
     ['1213', 'Sorted for delivery', 'in_transit'],
     ['1218', 'Sorted for delivery', 'in_transit'],

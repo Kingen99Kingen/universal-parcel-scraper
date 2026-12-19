@@ -83,6 +83,8 @@ export const EVENT_STAGE_BY_CODE: Record<string, Stage> = {
   '1002': 'in_transit',
   '1003': 'out_for_delivery',
   '1004': 'in_transit',
+  // Not loaded into the delivery vehicle: still at the delivery base after the sorting, before the loading or the round.
+  '1005': 'in_transit',
   '1100': 'in_transit',
   '1200': 'in_transit',
   '1201': 'in_transit',
