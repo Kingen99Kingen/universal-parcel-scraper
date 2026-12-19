@@ -9,12 +9,15 @@ import { createTracker } from '../../facade/index.js';
 import { universalPlan } from '../../providers/plan.js';
 import { adapter, RECHECK_PAUSE_MS } from './adapter.js';
 import { parseAmazonOrder } from './parser.js';
+import { amazonPromiseDays } from './promise.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
+// Saturday 19 December 2026 at noon in London.
+const READ_AT = Date.parse('2026-12-19T12:00:00Z');
 // A fixture is read with the token of the link it was archived under.
-const parse = (name: string, store: string) => {
+const parse = (name: string, store: string, readAt = READ_AT) => {
   const html = fixture(name);
-  return parseAmazonOrder(html, /shareToken=([0-9a-f-]{36})/.exec(html)![1]!, store);
+  return parseAmazonOrder(html, /shareToken=([0-9a-f-]{36})/.exec(html)![1]!, store, readAt);
 };
 const numberOf = (token: string) => token.replace(/-/g, '').toUpperCase();
 const canonical = (store: string, token: string) =>
@@ -69,7 +72,7 @@ describe('Amazon shared tracking pages', () => {
     expect(parse('colis-prive-in-transit', 'fr')).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Livraison prévue demain', provider_code: 'IN_TRANSIT', summary_only: true, last_update: null,
-      delivery_carrier: 'colis-prive', events: [],
+      expected_delivery: '2026-12-20', delivery_carrier: 'colis-prive', events: [],
     });
     expect(parse('usps-delivered', 'com')).toMatchObject({
       current_stage: 'delivered', provider_code: 'DELIVERED', delivery_carrier: 'usps',
@@ -96,6 +99,71 @@ describe('Amazon shared tracking pages', () => {
     expect(parse('no-information', 'com')).toMatchObject({
       current_stage: 'in_transit', provider_code: 'NO_INFORMATION_AVAILABLE', last_status_text: 'Now arriving tomorrow',
     });
+  });
+
+  it('reads the promise line into the delivery day, counted on the page’s own clock and in its language', () => {
+    // Half past midnight in Paris is still the 19th in UTC: tomorrow is the 21st.
+    expect(parse('colis-prive-in-transit', 'fr', Date.parse('2026-12-19T23:30:00Z'))).toMatchObject({ expected_delivery: '2026-12-21' });
+    expect(parse('ctt-es', 'es')).toMatchObject({ expected_delivery: '2026-12-19' });
+    expect(parse('no-information', 'com')).toMatchObject({ expected_delivery: '2026-12-20' });
+    // A page without its language is read in English: a gift's "Arriving Monday" on a Saturday.
+    expect(parse('gift-in-transit', 'de')).toMatchObject({ expected_delivery: '2026-12-21' });
+    // A window: both ends, and its first day once it is under way.
+    expect(parse('seller-yunexpress', 'ca', Date.parse('2026-09-01T16:00:00Z')))
+      .toMatchObject({ expected_delivery_from: '2026-09-04', expected_delivery: '2026-09-09' });
+    expect(parse('seller-yunexpress', 'ca', Date.parse('2026-09-06T16:00:00Z')))
+      .toMatchObject({ expected_delivery_from: '2026-09-04', expected_delivery: '2026-09-09' });
+  });
+
+  it('gives no day for a window already past, a delivered, refused or returned parcel, and withdraws it when Amazon does', () => {
+    for (const [name, store] of [['seller-yunexpress', 'ca'], ['usps-delivered', 'com'], ['delivered-by-amazon', 'co.uk'], ['refused', 'co.jp']] as const) {
+      expect(parse(name, store), name).not.toHaveProperty('expected_delivery');
+      expect(parse(name, store), name).not.toHaveProperty('expected_delivery_withdrawn');
+    }
+    // "Delivery date currently unavailable": Amazon apologises for the late parcel and gives no day.
+    const lost = parse('lost', 'es');
+    expect(lost).toMatchObject({ expected_delivery_withdrawn: true });
+    expect(lost).not.toHaveProperty('expected_delivery');
+  });
+
+  it('reads today, tomorrow, a weekday, a day and month and a range in the languages of the share page', () => {
+    // Saturday 19 December 2026, mid-morning in Europe.
+    const read = (line: string, locale: string, zone = 'Europe/Paris', at = Date.parse('2026-12-19T10:00:00Z')) =>
+      amazonPromiseDays(line, locale, zone, at).window;
+    expect(read('Arriving today', 'en-US', 'America/Los_Angeles', Date.parse('2026-12-20T05:00:00Z'))).toEqual({ expected_delivery: '2026-12-19' });
+    expect(read('Arriving tomorrow by 10 PM', 'en-GB', 'Europe/London')).toEqual({ expected_delivery: '2026-12-20' });
+    expect(read('Arriving December 23', 'en-US', 'America/New_York')).toEqual({ expected_delivery: '2026-12-23' });
+    expect(read('Arriving Dec 22 - Dec 24', 'en-US', 'America/New_York')).toEqual({ expected_delivery_from: '2026-12-22', expected_delivery: '2026-12-24' });
+    expect(read('Arriving Dec 22-24', 'en-US', 'America/New_York')).toEqual({ expected_delivery_from: '2026-12-22', expected_delivery: '2026-12-24' });
+    expect(read('Livraison prévue après-demain', 'fr-FR')).toEqual({ expected_delivery: '2026-12-21' });
+    expect(read('Arrivée lundi', 'fr-FR')).toEqual({ expected_delivery: '2026-12-21' });
+    expect(read('Livraison prévue le 23 déc.', 'fr-FR')).toEqual({ expected_delivery: '2026-12-23' });
+    expect(read('Llega el lunes', 'es-ES', 'Europe/Madrid')).toEqual({ expected_delivery: '2026-12-21' });
+    expect(read('Llega 22 - 24 de diciembre', 'es-ES', 'Europe/Madrid')).toEqual({ expected_delivery_from: '2026-12-22', expected_delivery: '2026-12-24' });
+    expect(read('Lieferung Montag, 21. Dezember', 'de-DE', 'Europe/Berlin')).toEqual({ expected_delivery: '2026-12-21' });
+    expect(read('Arriva domani', 'it-IT', 'Europe/Rome')).toEqual({ expected_delivery: '2026-12-20' });
+    expect(read('Bezorging overmorgen', 'nl-NL', 'Europe/Amsterdam')).toEqual({ expected_delivery: '2026-12-21' });
+    expect(read('Dostawa 23 grudnia', 'pl-PL', 'Europe/Warsaw')).toEqual({ expected_delivery: '2026-12-23' });
+    expect(read('Leverans i morgon', 'sv-SE', 'Europe/Stockholm')).toEqual({ expected_delivery: '2026-12-20' });
+    expect(read('Chega 23 de dezembro', 'pt-BR', 'America/Sao_Paulo')).toEqual({ expected_delivery: '2026-12-23' });
+    expect(read('12月23日にお届け予定', 'ja-JP', 'Asia/Tokyo')).toEqual({ expected_delivery: '2026-12-23' });
+    expect(read('明日お届け予定', 'ja-JP', 'Asia/Tokyo')).toEqual({ expected_delivery: '2026-12-20' });
+    // A day and month without a year is the nearest one: across New Year forward, and back into the past.
+    expect(read('Arriving 3 January', 'en-GB', 'Europe/London', Date.parse('2026-12-30T12:00:00Z'))).toEqual({ expected_delivery: '2027-01-03' });
+    expect(read('Arriving 30 December', 'en-GB', 'Europe/London', Date.parse('2027-01-02T12:00:00Z'))).toBeNull();
+  });
+
+  it('gives no day for a line that names none, a past one, a weekday that disagrees with its date or one that names today', () => {
+    const read = (line: string, locale = 'en-US') => amazonPromiseDays(line, locale, 'Europe/London', Date.parse('2026-12-19T12:00:00Z'));
+    expect(read('Running late')).toEqual({ found: false, window: null });
+    expect(read('Was expected December 18')).toEqual({ found: true, window: null });
+    expect(read('Arriving yesterday')).toEqual({ found: true, window: null });
+    expect(read('Lieferung Montag, 22. Dezember', 'de-DE')).toEqual({ found: true, window: null });
+    expect(read('Arriving Saturday')).toEqual({ found: true, window: null });
+    expect(read('Arriving 30 June')).toEqual({ found: true, window: null });
+    expect(read('Arriving December 21, December 23 or December 26')).toEqual({ found: true, window: null });
+    // Weekdays written out of order run across a weekend that the line does not settle.
+    expect(read('Arriving Monday - Sunday')).toEqual({ found: true, window: null });
   });
 
   it("reads a gift's page as a parcel's", () => {

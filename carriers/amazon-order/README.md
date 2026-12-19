@@ -42,6 +42,17 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
   lookup, so frequent checks of a parcel out for delivery don't bring on the robot check.
 - A token opens its parcel on the other European stores too, but not on amazon.com, so the
   link's store is kept.
+- The promise line ("Arriving tomorrow", "Llega el lunes", "Arriving 4 September - 9 September")
+  gives the expected delivery: its day, or both ends of a window. Amazon words it in the page's
+  `locale`, relative to the day and without a year, so it is read with the engine's own words for
+  the days, weekdays and months of that language (English when the page names none), counted
+  from the read's day on the page's `timezone`, or the store's country's when it keeps one clock.
+  A day and month is the one nearest the read, so "3 January" read on 30 December is next year's.
+  A line that names no day, names one already past or more than two, or whose weekday disagrees
+  with its date gives none, and so does a page with an exception or a parcel past delivery.
+  Amazon's LOST page and its passed estimate (`EDD_IN_THE_PAST_PRE_FRD`) withdraw an earlier one.
+  Languages whose months the engine names with digits, as Japanese, are read from the day's marks
+  ("12月23日").
 - A gift's link (`giftView=1&vt=SHARED_GIFT_TRACKING`), which the buyer shares with the gift's
   recipient, opens the same page with `visitTrigger` `SHARED_GIFT_TRACKING`, and stays a gift's.
 - The Share tracking button hands out a short link (`a.co/d/…` for amazon.com, `amzn.eu/d/…`,
@@ -51,9 +62,7 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
 
 ## Limitations
 
-- There are no scans, places or times: the result is a summary.
-- The delivery estimate and delivery day stay in the status text. Amazon words them in the
-  page's language, relative to the day, and without a year.
+- There are no scans, places or times: the result is a summary, with the promised day.
 - A link stops working some weeks after delivery.
 - No shared page from before shipping has been seen; its codes come from open-source order
   trackers.

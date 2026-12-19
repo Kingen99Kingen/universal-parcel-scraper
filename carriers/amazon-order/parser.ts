@@ -1,11 +1,14 @@
 import { load, type CheerioAPI } from 'cheerio';
+import { IANAZone } from 'luxon';
 import { AMAZON_STORE_COUNTRIES } from '../../core/catalog/amazon.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { IndeterminateError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { amazonPromiseDays, type AmazonPromiseWindow } from './promise.js';
 import { amazonOrderStage } from './status.js';
 
 export const PROVIDER = 'Amazon';
@@ -62,12 +65,37 @@ function namedCarrier($: CheerioAPI, store: string): string | undefined {
   return undefined;
 }
 
+// The stages whose promise line is a delivery day: a delivered, returned or lost parcel's line is not one.
+const PROMISED: ReadonlySet<Stage> = new Set(['registered', 'in_transit', 'out_for_delivery']);
+// Amazon's own codes for an estimate that no longer holds: the late parcel it apologises for, and the estimate passed.
+const WITHDRAWN = new Set(['LOST', 'EDD_IN_THE_PAST_PRE_FRD']);
+
+/**
+ * The delivery day the promise line names, on the page's own clock (its `timezone`, else the store's country's
+ * when it keeps one) and in its language (its `locale`, else English). Nothing on a page with an exception, or
+ * a stage past delivery; a withdrawn estimate where Amazon says its estimate no longer holds.
+ */
+function promisedDays(line: string, state: Record<string, unknown>, store: string, stage: Stage | undefined,
+  exception: string | undefined, readAt: number): AmazonPromiseWindow & Pick<CarrierResult, 'expected_delivery_withdrawn'> {
+  if (exception) return WITHDRAWN.has(exception) ? { expected_delivery_withdrawn: true } : {};
+  if (!line || !stage || !PROMISED.has(stage)) return {};
+  const stated = typeof state.timezone === 'string' && IANAZone.isValidZone(state.timezone) ? state.timezone : null;
+  const zone = stated ?? countryTimeZone(AMAZON_STORE_COUNTRIES[store]);
+  if (!zone) return {};
+  const own = typeof state.locale === 'string' && /^[a-z]{2,3}(?:_[A-Z]{2})?$/.test(state.locale) ? state.locale.replace('_', '-') : null;
+  for (const locale of new Set([own ?? 'en', 'en'])) {
+    const read = amazonPromiseDays(line, locale, zone, readAt);
+    if (read.found) return read.window ?? {};
+  }
+  return {};
+}
+
 /**
  * Amazon's shared tracking page for one parcel of an order: its status and the
- * promise line, without scans. The page names a third-party carrier but never
+ * promise line, read for the delivery day it names, without scans. The page names a third-party carrier but never
  * its tracking number.
  */
-export function parseAmazonOrder(html: string, token: string, store: string): CarrierResult {
+export function parseAmazonOrder(html: string, token: string, store: string, readAt = Date.now()): CarrierResult {
   const $ = load(html);
   const state = pageState($);
   if (sharedToken(state) !== token.toLowerCase()) {
@@ -88,6 +116,7 @@ export function parseAmazonOrder(html: string, token: string, store: string): Ca
     ...(code ? { provider_code: code } : {}),
     summary_only: true,
     last_update: null,
+    ...promisedDays(headline, state, store, stage, exception, readAt),
     ...(carrier ? { delivery_carrier: carrier } : {}),
     events: [],
   };
