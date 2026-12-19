@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { UpstreamHttpError } from '../../core/errors/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
 import type { StepRecord, StepRecorder } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -14,6 +16,7 @@ import {
   normalizeLaPosteTrackingNumber,
   parseLaPosteTrackingResponse,
 } from './adapter.js';
+import { LA_POSTE_LANGUAGES, LA_POSTE_SENTENCES, laPosteFrench, laPosteSentence } from './language.js';
 import { eventStage, eventStatus, statusMap } from './status.js';
 
 const TRACKING_NUMBER = 'AB12345678901';
@@ -945,6 +948,93 @@ describe('La Poste response normalization', () => {
     const result = parseLaPosteTrackingResponse(invalidDates, TRACKING_NUMBER);
     expect(result.expected_delivery).toBeNull();
     expect(result.events?.[0]?.time).toBe('');
+  });
+});
+
+describe('La Poste in the reader\'s language', () => {
+  /** A delivered parcel whose scans La Poste words in its table, and one it does not. */
+  function wordedFixture(): LaPosteResponse[] {
+    const fixture = deliveredFixture();
+    const scan = (group: string, code: string, label: string, date: string, order: number): LaPosteEvent => ({ group, code, label, date, country: 'FR', order });
+    fixture[0]!.shipment.event = [
+      scan('EXPANN', 'DR1', 'Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.', '2026-01-05T09:00:00+01:00', 1),
+      scan('EDRDEP', 'PC1', 'Votre colis a été déposé dans un point postal.', '2026-01-06T15:20:00+01:00', 2),
+      scan('ACHNAT', 'TR1', 'Votre colis est en transit', '2026-01-07T10:42:00+01:00', 3),
+      scan('DISTOU', 'MD1', 'Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.', '2026-01-08T07:10:00+01:00', 4),
+      scan('DESBAL', 'DI1', 'Votre colis est livré.', '2026-01-08T11:14:50+01:00', 5),
+    ];
+    return fixture;
+  }
+  const track = async (language?: string) => {
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(wordedFixture()));
+    const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} });
+    const result = await instance.track({ number: TRACKING_NUMBER, ...(language === undefined ? {} : { language }) });
+    expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get('lang')).toBe('fr');
+    fetcher.mockRestore();
+    return result;
+  };
+
+  it('words the scans for an English or German reader with La Poste\'s own sentences, and keeps French for any other', async () => {
+    const french = await track();
+    const english = await track('en-GB');
+    const german = await track('de-AT');
+    expect(english.events!.map((event) => event.description)).toEqual([
+      'Your parcel has been delivered.',
+      'Your parcel has arrived at its delivery hub. We are preparing its delivery.',
+      'Votre colis est en transit',
+      'Your parcel has been dropped off by the sender in a postal point.',
+      'Your parcel will soon be handed over to us! It is being prepared by the sender.',
+    ]);
+    expect(english.last_status_text).toBe('Your parcel has been delivered.');
+    // La Poste's German words the delivery as one under way: that scan stays French.
+    expect(german.events!.map((event) => event.description)).toEqual([
+      'Votre colis est livré.',
+      'Ihr Paket befindet sich an seinem Zustellungsort. Es wird von uns für die Zustellung vorbereitet.',
+      'Votre colis est en transit',
+      'Ihr Paket wurde vom Absender in einer Poststelle abgegeben.',
+      'Ihr Paket wird uns in Kürze übergeben! Ihr Absender ist dabei, es vorzubereiten.',
+    ]);
+    expect(german.last_status_text).toBe('Votre colis est livré.');
+    for (const worded of [english, german]) {
+      expect({ ...worded, events: undefined, last_status_text: undefined }).toEqual({ ...french, events: undefined, last_status_text: undefined });
+      const unworded = (events: CarrierResult['events']) => events!.map((event) => ({ ...event, description: '' }));
+      expect(unworded(worded.events)).toEqual(unworded(french.events));
+    }
+    for (const language of ['fr-FR', 'es', 'it-IT', 'zh', '']) expect(await track(language)).toEqual(french);
+    expect(french.events![0]!.description).toBe('Votre colis est livré.');
+  });
+
+  it('reads a worded scan as its French under its code, and keeps its identity', () => {
+    const GROUPS: Record<string, string> = {
+      AG1: 'DISMAD', DI1: 'DESBAL', DO2: 'AARENDDOU', DR1: 'EXPANN', EP1: 'DISARR', ET1: 'ACHNAT', ET2: 'ACHORI', ET3: 'DISINTAS',
+      MD1: 'DISTOU', PB1: 'DISIRST', PC1: 'EDRDEP', PC2: 'EDRINT',
+    };
+    for (const sentence of LA_POSTE_SENTENCES) {
+      for (const language of LA_POSTE_LANGUAGES) {
+        const worded = sentence[language];
+        if (!worded) {
+          expect(laPosteSentence(`${GROUPS[sentence.code]}/${sentence.code}`, sentence.fr, language)).toBe(sentence.fr);
+          continue;
+        }
+        for (const providerCode of [`${GROUPS[sentence.code]}/${sentence.code}`, sentence.code]) {
+          expect(laPosteSentence(providerCode, sentence.fr, language)).toBe(worded);
+          expect(laPosteSentence(providerCode, ` ${sentence.fr.replace(/'/g, '’')}`, language)).toBe(worded);
+          const read = laPosteFrench(providerCode, worded);
+          expect(read).toBeDefined();
+          expect(statusMap.stage(providerCode, worded)).toBe(statusMap.stage(providerCode, sentence.fr));
+          expect(statusMapAnswer({ carrier: 'la-poste', providerCode, description: worded }))
+            .toEqual(statusMapAnswer({ carrier: 'la-poste', providerCode, description: sentence.fr }));
+        }
+        // The same sentence under another code is another scan.
+        expect(laPosteSentence('ACHNAT/XX9', sentence.fr, language)).toBe(sentence.fr);
+        expect(laPosteFrench('ACHNAT/XX9', worded)).toBeUndefined();
+      }
+    }
+    // German words La Poste's two sentences for the handover alike; both are the acceptance.
+    expect(laPosteFrench('EDRDEP/PC1', 'Ihre Sendung wurde La Poste übergeben.')).toBe('Votre envoi a été remis à La Poste.');
+    // A scan La Poste words again keeps its instant and code, which identify it whatever its wording.
+    expect(sameInstantIdentityPolicy('la-poste', { supportsScanMatching: true })).toMatchObject({ requireProviderCode: true });
+    expect(sameInstantIdentityPolicy('la-poste', { supportsScanMatching: true })?.matches).toBeUndefined();
   });
 });
 

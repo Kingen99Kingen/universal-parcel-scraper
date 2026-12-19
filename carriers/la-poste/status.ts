@@ -19,6 +19,7 @@ import type { CarrierStatus } from '../../core/result/index.js';
 import { languageStageStatus, trackingLanguageStage, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
+import { laPosteFrench } from './language.js';
 
 /** Progress-bar groups, the coarse key every event carries. */
 export const GROUP_STATUSES = new Map<string, CarrierStatus>([
@@ -209,7 +210,8 @@ export const statusMap: CarrierStatusMap = {
     const single = keys.length === 1 ? keys[0]! : null;
     const group = single === null ? keys[0]! : KNOWN_CODES.has(single) ? '' : single;
     const code = single === null ? keys.slice(1).join('/') : KNOWN_CODES.has(single) ? single : '';
-    return GROUP_STATUSES.has(group) || KNOWN_CODES.has(code) ? eventStage(group, code, wording) : undefined;
+    // A scan worded for a reader of another language reads as its French (`laPosteWorded`).
+    return GROUP_STATUSES.has(group) || KNOWN_CODES.has(code) ? eventStage(group, code, laPosteFrench(providerCode, wording) ?? wording) : undefined;
   },
   gaps: [],
 };

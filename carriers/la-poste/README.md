@@ -59,6 +59,15 @@ hand-offs read them as unknown rather than as a transport failure. Any other
 ("unable to fetch tracking data from SI") that a failure behind the feed could
 share.
 
+Scans are worded in the reader's language for a reader of English or German, the feed's other
+languages; it refuses Spanish, Italian, Dutch and Portuguese with HTTP 400. The adapter asks in
+French, which the map reads, and words each scan whose French is in
+[language.ts](language.ts) under its event code with La Poste's own sentence, taken from the feed's
+replies for public numbers in each language. Left in French: the Colissimo pickup notice, whose
+English and German give a shop 14 days where the French gives 8, and the German delivery of a
+parcel and into its letterbox, which La Poste's German words as a delivery under way. The status
+map reads a worded scan as its French, and a scan keeps its identity by its instant and code.
+
 ## Notes
 
 - The 403 is usually La Poste's "Site indisponible - Incident en cours" page.

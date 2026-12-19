@@ -1,6 +1,6 @@
 
 import { DateTime } from 'luxon';
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { CarrierError, InvalidInputError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
@@ -12,6 +12,7 @@ import { explicitOffsetTime, firstOccurrence, isoTime } from '../../core/time/in
 import { clean, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { EXPORTED_LETTER, partnerClock } from './clock.js';
+import { LA_POSTE_LANGUAGES, laPosteWorded } from './language.js';
 import { eventStage, eventStatus, GROUP_STATUSES } from './status.js';
 
 // Protocol provenance:
@@ -531,7 +532,8 @@ export const adapter: AdapterFactory = (environment) => {
     // request after a transient HTTP 403, and one after a network failure or
     // timeout, inside the original deadline.
     steps: ['direct', 'retry'],
-    track: (input, context) => tracker.fetch(input.number, context),
+    // Asked in French, which the map reads; each scan is worded for an English or German reader from La Poste's own sentences (`laPosteWorded`).
+    track: async (input, context) => laPosteWorded(await tracker.fetch(input.number, context), readerLanguage(input, LA_POSTE_LANGUAGES)),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeLaPosteTrackingNumber(number))),
   };
 };
