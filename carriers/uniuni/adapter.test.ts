@@ -148,6 +148,7 @@ describe('UniUni parcel history', () => {
       city: 'Example City', province: 'EX', dateTime: { timezone: 'America/Toronto', localTime } });
     const scans = [
       scan('Shipping information received. Your parcel is on its way to UniUni for delivery to you', 202, '2026-01-01 09:00:00'),
+      scan('Your package has been handed over to the courier supplier', 202, '2026-01-04 05:00:00'),
       scan('Parcel received by UniUni', 202, '2026-01-04 18:00:00'),
       scan('Your parcel has been assigned to a delivery driver', 202, '2026-01-05 07:00:00'),
       scan('Out for delivery', 202, '2026-01-05 08:00:00'),
@@ -159,11 +160,14 @@ describe('UniUni parcel history', () => {
     expect(parseUniuni(reply(1), reference)).toMatchObject({ status: 'pending', current_stage: 'registered',
       last_status_text: scans[0]!.pathInfo, last_update_local: '2026-01-01T09:00:00' });
     expect(statusMapAnswer({ carrier: 'uniuni', providerCode: '202', description: scans[0]!.pathInfo })).toEqual({ kind: 'mapped', stage: 'registered' });
-    expect(parseUniuni(reply(3), reference)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
-    expect(parseUniuni(reply(4), reference)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
-    const delivered = parseUniuni(reply(5), reference);
+    // The shipper's hand-over to UniUni, hours before UniUni's own receipt: not the delivery round.
+    expect(parseUniuni(reply(2), reference)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'uniuni', providerCode: '202', description: scans[1]!.pathInfo })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(parseUniuni(reply(4), reference)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(parseUniuni(reply(5), reference)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    const delivered = parseUniuni(reply(6), reference);
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(delivered.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'registered']);
+    expect(delivered.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'registered']);
     expect(JSON.stringify(delivered)).not.toContain('PRIVATE');
   });
 

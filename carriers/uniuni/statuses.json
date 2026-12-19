@@ -46,6 +46,15 @@
       "note": "A cross-border shipper's notice under 202, which its rows carry until delivery: its data reached UniUni, which does not have the parcel yet, as with UniUni's own Order received."
     },
     {
+      "code": "202",
+      "wording": "Your package has been handed over to the courier supplier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "A cross-border shipper's hand-over to UniUni under 202, placed at the shipper's Canadian depot; UniUni's own receipt follows hours later. Not the delivery round the shared rules read in a hand-over to a courier."
+    },
+    {
       "code": "211",
       "wording": "Failed delivery attempt, returning to the warehouse",
       "language": "en",

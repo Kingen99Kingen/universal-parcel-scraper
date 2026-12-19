@@ -28,13 +28,23 @@ export function uniuniStatus(code: number): ClassifiedStatus | undefined {
 const SHIPPER_NOTICE = /^shipping information received\. your parcel is on its way to uniuni\b/i;
 
 /**
+ * A cross-border shipper's hand-over to its courier in the destination country, UniUni here, which scans the parcel
+ * in later: JiaYou, OCK and Yanwen word it so too. Not the delivery round the shared rules read in a hand-over to a
+ * courier.
+ */
+const SHIPPER_HANDOVER = /^your package has been handed over to the courier supplier\.?$/i;
+
+const shipperStage = (wording: string): 'registered' | 'in_transit' | undefined =>
+  SHIPPER_NOTICE.test(wording) ? 'registered' : SHIPPER_HANDOVER.test(wording) ? 'in_transit' : undefined;
+
+/**
  * A scan without UniUni's English summary is read by its own code, except 202:
  * cross-border shippers' scans carry it on every row until delivery, so there
  * only the wording tells a received label from a parcel out for delivery.
  */
 export function uniuniPartnerStatus(code: number, text: string): ClassifiedStatus | undefined {
   if (code !== 202) return uniuniStatus(code);
-  const stage = SHIPPER_NOTICE.test(text.trim()) ? 'registered' : wordingStage(text);
+  const stage = shipperStage(text.trim()) ?? wordingStage(text);
   return { status: languageStageStatus(stage), stage };
 }
 
@@ -46,16 +56,16 @@ export function uniuniDropOffStage(text: string): ClassifiedStatus | undefined {
 /**
  * What the map says about one scan: its state code, as the adapter reads it, and a Uni Store
  * drop-off, which has none, by its wording. 202 is left open: the stored row does not say whether
- * it is UniUni's own scan or a cross-border shipper's, except for the shipper's notice.
+ * it is UniUni's own scan or a cross-border shipper's, except for the shipper's notice and hand-over.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     if (code === null) return uniuniDropOffStage(wording)?.stage;
-    if (code === '202') return SHIPPER_NOTICE.test(wording) ? 'registered' : undefined;
+    if (code === '202') return shipperStage(wording);
     return /^\d{1,9}$/.test(code) ? uniuniStatus(Number(code))?.stage : undefined;
   },
   gaps: [{
     code: '202',
-    note: "Out for delivery in UniUni's own scans; a cross-border shipper's scans carry it on every row until delivery, and their wording decides. The stored row does not say whose it is, except the shipper's notice that its data reached UniUni.",
+    note: "Out for delivery in UniUni's own scans; a cross-border shipper's scans carry it on every row until delivery, and their wording decides. The stored row does not say whose it is, except the shipper's notice that its data reached UniUni and its hand-over to UniUni.",
   }],
 };
