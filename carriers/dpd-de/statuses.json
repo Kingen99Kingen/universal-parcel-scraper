@@ -98,6 +98,22 @@
       "note": "The sender's drop-off at a Pickup point in DPD's newer English, recorded without a code after the data exchange and before the depot's first scan."
     },
     {
+      "wording": "Non Conveyable Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "A hub's scan, recorded without a code, of a parcel DPD's automated sorters cannot carry and which DPD handles by hand (https://www.dpd.ie/Shipping/Non-Conveyable-Items): seen at a German hub after the collection, and again before the parcel left for Ireland."
+    },
+    {
+      "wording": "Non Conveyable",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The same scan's shorter wording, at the minute DPD says the parcel is travelling through its network."
+    },
+    {
       "wording": "In transit.",
       "language": "en",
       "stage": "in_transit",

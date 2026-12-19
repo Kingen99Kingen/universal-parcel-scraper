@@ -120,8 +120,13 @@ const POLISH_NOTICES = dpdPl.gaps.filter((gap) => gap.code === undefined).map((g
 const CHRONOPOST_GAPS = chronopost.gaps.filter((gap) => gap.code !== undefined).map((gap) => ({ ...gap, note: `Chronopost's row: ${gap.note}` }));
 
 // DPD's newer English recorded without its code: the sender's drop-off at a Pickup point, after the data exchange and
-// before the depot's first scan.
-const UNCODED_SCANS: Readonly<Record<string, Stage>> = { 'Your parcel has been dropped off in the retrieval point': 'accepted' };
+// before the depot's first scan. A hub's scan of a parcel its automated sorters cannot carry, which DPD then handles by
+// hand (https://www.dpd.ie/Shipping/Non-Conveyable-Items), is a sort on the way.
+const UNCODED_SCANS: Readonly<Record<string, Stage>> = {
+  'Your parcel has been dropped off in the retrieval point': 'accepted',
+  'Non Conveyable Scan': 'in_transit',
+  'Non Conveyable': 'in_transit',
+};
 
 const NORMALIZED_SCANS = new Map(Object.entries({ ...DPD_DE_APP_SCANS, ...UNCODED_SCANS })
   .map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
