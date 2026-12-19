@@ -135673,6 +135673,22 @@
     ]
   },
   {
+    "input": "XW325872700JF",
+    "carrier": "chronopost",
+    "confidence": "high",
+    "candidates": [
+      "chronopost"
+    ]
+  },
+  {
+    "input": "XW452239741TS",
+    "carrier": "chronopost",
+    "confidence": "high",
+    "candidates": [
+      "chronopost"
+    ]
+  },
+  {
     "input": "XW999999987TS",
     "carrier": "chronopost",
     "confidence": "high",

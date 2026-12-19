@@ -721,6 +721,44 @@
         ]
       },
       "note": "Made-up number in the shape of a parcel Chronopost's tracker answered as its own skybill while it was still at the sender: PC, twelve digits and an ISO 7064 Mod 37,36 check character, here a letter. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "XW325872700JF",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b22401f032863d6af7c1970",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "chronopost",
+        "confidence": "high"
+      },
+      "note": "Public Chronopost review. Chronopost's tracker returns its history, delivered in Ireland through the DPD network."
+    },
+    {
+      "number": "XW452239741TS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a218b32c00b1c34744a76d0",
+        "date": "2026-06-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "chronopost",
+        "confidence": "high"
+      },
+      "note": "Public Chronopost review. Chronopost's tracker no longer finds it."
     }
   ]
 }
