@@ -5053,13 +5053,14 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'planete-courrier', number: '19999991',
     route: /^https:\/\/www\.planetecourrier\.com\/fr\/suivi-courrier\.html\?r=19999991&detail=true$/,
     marker: /N° 19999991 via[\s\S]*Historique de commande/ },
-  // MBE's tracker looks the code up, then redirects to its bare address with the result or a notice that names no code.
+  // MBE's tracker posts the code from its address to its bare address, which answers with the result or a notice
+  // that names no code. The post can leave after the first read, so the address it leaves from is on the route too.
   { carrier: 'mbe-es', number: 'ES9999-0X-000000AAAA',
-    route: /^https:\/\/www\.mbe\.es\/es\/tracking$/,
+    route: /^https:\/\/www\.mbe\.es\/es\/tracking(?:\?c=ES9999-0X-000000AAAA)?$/,
     marker: /No se ha encontrado ningún envío para el código introducido/,
     forwarding: { notFound: /No se ha encontrado ningún envío para el código introducido/ } },
   { carrier: 'mbe-it', number: 'IT9999-0X-000000AAAA',
-    route: /^https:\/\/www\.mbe\.it\/it\/tracking$/,
+    route: /^https:\/\/www\.mbe\.it\/it\/tracking(?:\?c=IT9999-0X-000000AAAA)?$/,
     marker: /Nessuna spedizione trovata per il codice inserito/,
     forwarding: { notFound: /Nessuna spedizione trovata per il codice inserito/ } },
   // The server draws the order's page for the number in its address, an unknown one's with its notice.
