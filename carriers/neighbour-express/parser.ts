@@ -80,6 +80,9 @@ function shipmentOffset(zone: string): string | null {
   return `${match[1]}${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+/** A scan's place in the history: its instant, or its wall clock read on UTC when its zone is blank. */
+const order = (event: CarrierEvent): number => Date.parse(event.time ?? `${event.local_time}Z`);
+
 /** The page's region path, such as Canada/ON/Vaughan, read from the city up. */
 const shipmentPlace = (city: unknown): string | undefined => {
   const parts = clean(city, 160).split('/').map(part => part.trim()).filter(Boolean);
@@ -111,22 +114,26 @@ export function parseNeighbourShipment(data: unknown, raw: string): CarrierResul
     const zone = typeof row.timezone === 'string' && row.timezone.trim() ? shipmentOffset(row.timezone.trim()) : undefined;
     if (!/^\d{1,8}$/.test(rowCode) || !description || typeof row.content === 'string' && row.content.length > 300 || !time || zone === null
       || zone && time[3] && zone !== time[3]) throw new SchemaError(PROVIDER, 'Neighbour Express changed its shipment scan fields');
-    // The page reads the wall clock in the row's stated zone; without one the clock's own offset must say it.
-    const offset = zone ?? time[3];
-    if (!offset) throw new SchemaError(PROVIDER, 'Neighbour Express returned a shipment scan without its zone');
-    const local = `${time[1]}T${time[2]}`, clock = explicitOffsetTime(local + offset);
-    if (!clock) throw new SchemaError(PROVIDER, 'Neighbour Express returned an invalid shipment scan clock');
     const mapped = neighbourStage(rowCode, description), worded = mapped ? null : classifyWording(description);
     const stage: { stage: Stage; source: string } | undefined = mapped ? { stage: mapped, source: 'explicit_mapping' }
       : worded && worded.source !== 'none' ? worded : undefined;
-    const location = shipmentPlace(row.city);
-    return { time: clock.iso, local_time: local, time_zone: `UTC${offset}`, time_zone_basis: 'carrier', description,
-      provider_code: rowCode, ...(location ? { location } : {}), ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
-  }).reverse().sort((left: CarrierEvent, right: CarrierEvent) => Date.parse(right.time!) - Date.parse(left.time!));
+    const location = shipmentPlace(row.city), local = `${time[1]}T${time[2]}`;
+    const fields = { description, provider_code: rowCode, ...(location ? { location } : {}), ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
+    // The page reads the wall clock in the row's stated zone, else in the clock's own offset. A row whose zone is blank, as
+    // the shipment's first notice can be, keeps its wall clock, which the scan's place or the network's clock dates.
+    const offset = zone ?? time[3];
+    if (!offset) {
+      if (typeof row.timezone !== 'string') throw new SchemaError(PROVIDER, 'Neighbour Express returned a shipment scan without its zone');
+      return { local_time: local, ...fields };
+    }
+    const clock = explicitOffsetTime(local + offset);
+    if (!clock) throw new SchemaError(PROVIDER, 'Neighbour Express returned an invalid shipment scan clock');
+    return { time: clock.iso, local_time: local, time_zone: `UTC${offset}`, time_zone_basis: 'carrier', ...fields };
+  }).reverse().sort((left: CarrierEvent, right: CarrierEvent) => order(right) - order(left));
   const latest = events[0]!, stage = latest.stage as Stage | undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', current_stage: stage ?? 'unknown',
     current_stage_source: latest.stage_source ?? 'none', last_status_text: latest.description!,
-    last_update: latest.time!, last_update_local: latest.local_time!, timezone: latest.time_zone!, expected_delivery: null,
-    canonical_tracking_number: number, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}),
-    ...(stage === 'delivered' ? { delivered_at: latest.time! } : {}) };
+    last_update: latest.time ?? null, last_update_local: latest.local_time!, ...(latest.time_zone ? { timezone: latest.time_zone } : {}),
+    expected_delivery: null, canonical_tracking_number: number, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}),
+    ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}) };
 }

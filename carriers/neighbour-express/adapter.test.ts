@@ -165,6 +165,17 @@ describe('Neighbour Express shipment tracking', () => {
     expect(parseNeighbourShipment(found, SHIPMENT).canonical_tracking_number).toBe(SHIPMENT);
   });
 
+  it('keeps the wall clock of a scan whose zone is blank, which its place dates', async () => {
+    const data = shipmentFixture(); data.data[0].track = [{ ...data.data[0].track[0], timezone: '' }];
+    expect(parseNeighbourShipment(data, SHIPMENT)).toMatchObject({ current_stage: 'registered', last_update: null,
+      last_update_local: '2026-01-10T09:15:00', events: [{ local_time: '2026-01-10T09:15:00', location: 'Vaughan, ON, Canada' }] });
+    expect(parseNeighbourShipment(data, SHIPMENT).events![0]).not.toHaveProperty('time');
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(data));
+    const { result } = await createTracker({ providers: [], fetcher }).track({ number: SHIPMENT, carrier: 'neighbour-express' });
+    expect(result).toMatchObject({ current_stage: 'registered', last_update: '2026-01-10T09:15:00-05:00',
+      events: [{ time: '2026-01-10T09:15:00-05:00', time_zone: 'America/Toronto' }] });
+  });
+
   it('answers not found only on the route\'s own empty list or not-found code', () => {
     for (const data of [shipmentFixture('shipment-not-found'), { code: '500301', data: null, errmsg: 'not found' }]) {
       expect(() => parseNeighbourShipment(data, SHIPMENT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
