@@ -74,6 +74,9 @@ describe('shared provider result', () => {
       ['到达示例经营分部，部门电话：***，有事呼叫我，随时应答', 'in_transit'],
       ['准备派送，快递小哥正在网点理货装车，准备派件，派件员：***', 'out_for_delivery'],
       ['正常签收，此件已由本人签收，如有疑问可优先联系小哥', 'delivered'],
+      ['快递员00000000000+***已电话联系收货人确认派送事宜，如有其他需求可呼叫快递员。', 'out_for_delivery'],
+      ['正常签收，经收货人同意，此件放置在家门口签收，如有疑问可优先联系小哥', 'delivered'],
+      ['正常签收，经收货人同意，此件放置在其他签收(示例)，如有疑问可优先联系小哥', 'delivered'],
     ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
     expect(classifyEvent('下单成功').stage_source).toBe('none');
   });

@@ -60,8 +60,8 @@ export function depponStage(code: string, wording: string): ClassifiedWording | 
  * Deppon's own sentences as universal providers relay them, without the operation type its tracker
  * gives: the order, the pickup into a branch, the hubs (转运场) and branches (经营分部) passed or about
  * to send the parcel on with the next one named, a hub's security check (已安检), the cities on the way,
- * the round and the signature. Each names Deppon's own steps, so it says nothing about other carriers'
- * wording.
+ * the round, the courier's call before the delivery and the signature. Each names Deppon's own steps,
+ * so it says nothing about other carriers' wording.
  */
 const RELAYED: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^下单成功[，,]下单时间[：:]\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?$/u, 'registered'],
@@ -72,7 +72,10 @@ const RELAYED: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^(?:你|您)的(?:订单|快件)在[^，,]{1,40}转运场已安检$/u, 'in_transit'],
   [/^快件途经[^，,]{1,20}$/u, 'in_transit'],
   [/^准备派送[，,]快递小哥正在网点理货装车[，,]准备派件/u, 'out_for_delivery'],
-  [/^正常签收[，,]此件已由本人签收/u, 'delivered'],
+  // The courier on the round phoning the recipient (ADVANCE_NOTICE), the courier's number and name before the words.
+  [/^快递员[^，,。]{1,40}已电话联系收货人确认派送事宜/u, 'out_for_delivery'],
+  // The signature (SIGN), by the recipient or, with their consent, at a place they chose, such as their door.
+  [/^正常签收[，,](?:此件已由本人签收|经收货人同意[，,]此件放置在)/u, 'delivered'],
 ];
 
 /** The stage of one of Deppon's sentences as a provider relays it, or undefined. */
