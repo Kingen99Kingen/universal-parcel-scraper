@@ -65,6 +65,20 @@ describe('provider copies of a one-batch script', () => {
     }
   });
 
+  it('sets aside every row of XYL-Ships\'s route template, and keeps the rows entered for the parcel alone', () => {
+    const name = 'XYL-Ships';
+    const plan = relayed({ reported_carriers: [name], events: [
+      { time: '2026-03-12T15:07:14+08:00', description: 'Arriving at the transit hub, waiting for distribution', stage: 'in_transit', stage_source: 'carrier_map', reporting_carrier: name },
+      { time: '2026-03-08T18:40:00+08:00', description: 'Initiated customs clearance at destination country.', stage: 'customs', stage_source: 'carrier_map', reporting_carrier: name },
+      { time: '2026-03-06T22:10:00+08:00', description: 'Package in transit. Flight containing package has departed.', stage: 'in_transit', stage_source: 'carrier_map', reporting_carrier: name },
+      { time: '2026-03-02T10:11:00+08:00', description: 'Shipment inbound in sorting center', stage: 'accepted', stage_source: 'carrier_map', reporting_carrier: name },
+    ] });
+    expect(withoutScriptCopies(plan, '17TRACK').events!.map((event) => event.description))
+      .toEqual(['Initiated customs clearance at destination country.', 'Package in transit. Flight containing package has departed.']);
+    expect(() => withoutScriptCopies(relayed({ reported_carriers: [name], events: [plan.events![0]!, plan.events![3]!] }), '17TRACK'))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead' }));
+  });
+
   it('reads a copy of the script alone as no history', async () => {
     const script = relayed({ events: relayed().events!.slice(0, 2) });
     expect(() => withoutScriptCopies(script, '17TRACK')).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead' }));

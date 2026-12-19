@@ -47,11 +47,13 @@ order's rows are written at once, with consecutive ids, and those after the firs
 office hours. No row, field or other endpoint (`/api/selectTrack/` gives the same rows) names a
 delivering carrier or its number, and the tracker shows no expected delivery.
 
-The delivery round and the delivery are entered at the destination's night, a day or so apart,
-nothing follows them, and readers said parcels shown delivered never came. The adapter holds them
-back as written ahead (`written_ahead`, `planned_events`) whatever their clocks
-([`written.ts`](../../core/result/written.ts)), so the parcel keeps the stage of its last scan, and
-an answer with only those has no history. Providers' copies of them are set aside too.
+None of the template's rows is a scan, the first and those whose clocks have passed included: the
+delivery round and the delivery are entered at the destination's night, a day or so apart, nothing
+follows them, and readers said parcels shown delivered never came. The adapter knows the template's
+rows by their wording and holds every one back as written ahead (`written_ahead`, `planned_events`)
+whatever its clock ([`written.ts`](../../core/result/written.ts)). Rows in other words, a flight's
+or customs', are entered for the parcel alone and stay scans. An answer with only template rows has
+no history. Providers' copies of the template's rows are set aside too.
 
 ## Links
 

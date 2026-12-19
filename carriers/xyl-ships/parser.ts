@@ -1,12 +1,13 @@
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
+import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
+import { plannedDelivery } from '../../core/result/written.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, unescapeHtmlQuotes } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { xylShipsStage } from './status.js';
+import { templateRow, xylShipsStage } from './status.js';
 
 export const PROVIDER = 'XYL-Ships';
 export const XYL_SHIPS_ENDPOINT = 'https://siking-track.com/api/tracking/';
@@ -34,8 +35,8 @@ function town(place: string, street: string): string {
 }
 
 /**
- * The tracker's JSON: one transfer bound to the whole number, with scans stamped with their offset, and the plan's
- * delivery round and delivery as `planned_events`.
+ * The tracker's JSON: one transfer bound to the whole number, with scans stamped with their offset, and the rows its
+ * route template wrote as `planned_events`.
  */
 export function parseXylShips(payload: unknown, raw: string): CarrierResult {
   const number = normalizeXylShipsNumber(raw);
@@ -64,11 +65,18 @@ export function parseXylShips(payload: unknown, raw: string): CarrierResult {
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); scans.push({ event, at: at.timestamp }); }
   }
-  // The tracker lists the newest first; `order` names the order, not a position. Its delivery round and delivery are
-  // written from the route's plan, not scanned, and stay steps written ahead whatever their clocks.
-  const { scans: events, ahead } = withoutPlannedDelivery(scans.sort((a, b) => b.at - a.at).map(scan => scan.event));
+  // The tracker lists the newest first; `order` names the order, not a position. The route template's rows, and a
+  // delivery round or delivery in other words, are written from the order's plan, not scanned, and stay steps written
+  // ahead whatever their clocks: the parcel's scans are the rows entered for it alone.
+  const sorted = scans.sort((a, b) => b.at - a.at).map(scan => scan.event);
+  const held = sorted.filter(event => templateRow(event.description!) || plannedDelivery(event));
+  const events = sorted.filter(event => !held.includes(event));
+  const ahead = held.length ? { written_ahead: [...new Set(held.map(event => event.time!))], planned_events: plannedEvents(held.map(plannedEvent)) } : null;
   const latest = events[0];
-  if (!latest) throw onlyPlannedDelivery(PROVIDER, PROVIDER, ahead!);
+  if (!latest) {
+    throw new NoHistoryError(PROVIDER, 'XYL-Ships lists only the rows its route template wrote', {
+      reason: 'written_ahead', writtenAhead: ahead!.written_ahead, plannedEvents: ahead!.planned_events });
+  }
   const stage = latest.stage as Stage | undefined;
   const address = [street, city !== street ? city : ''].filter(Boolean).join('\n');
   const country = typeof record.destination_country === 'string' && /^[A-Z]{2}$/.test(record.destination_country) ? record.destination_country : '';

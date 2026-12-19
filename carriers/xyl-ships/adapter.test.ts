@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { languageStageStatus } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { normalizeXylShipsNumber, parseXylShips } from './parser.js';
@@ -13,33 +14,42 @@ const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/tracking.json'
 const instance = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('XYL-Ships tracker', () => {
-  it('binds the whole number, keeps the stated offsets and maps the wordings', () => {
+  it('binds the whole number, keeps the stated offsets and maps the wordings of the rows entered for the parcel', () => {
     const result = parseXylShips(fixture(), NUMBER);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_update: '2026-01-10T22:05:00+08:00', expected_delivery: null });
-    expect(result.events).toHaveLength(8);
-    expect(result.events!.map(event => event.stage)).toEqual(Array(8).fill('in_transit'));
-    expect(result.events![0]).toMatchObject({ time: '2026-01-10T22:05:00+08:00', location: 'Los Angeles, CA', stage_source: 'carrier_map' });
-    expect(result.events![1]).not.toHaveProperty('location');
+    expect(result).toMatchObject({ status: languageStageStatus('customs'), current_stage: 'customs', current_stage_source: 'carrier_map',
+      last_update: '2026-01-09T18:40:00+08:00', expected_delivery: null });
+    expect(result.events!.map(event => [event.description, event.stage])).toEqual([
+      ['Customs clearance delayed: 81.97 EUR in duties pending payment', 'customs'],
+      ['Initiated customs clearance at destination country.', 'customs'],
+      ['Package in transit. Flight containing package has departed.', 'in_transit'],
+    ]);
+    expect(result.events![0]).toMatchObject({ time: '2026-01-09T18:40:00+08:00', location: 'Los Angeles, CA', stage_source: 'carrier_map' });
+    expect(result.events![2]).not.toHaveProperty('location');
     expect(result.events!.every(event => event.time?.endsWith('+08:00') && !event.local_time)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE/);
   });
 
-  it('holds the round and the delivery back as steps its plan wrote ahead, whatever their clocks', async () => {
-    expect(parseXylShips(fixture(), NUMBER)).toMatchObject({
-      written_ahead: ['2026-01-12T03:15:00+08:00', '2026-01-11T21:40:00+08:00'],
-      planned_events: [
-        { time: '2026-01-11T21:40:00+08:00', description: 'Parcel currently being delivered', location: 'Los Angeles, CA', stage: 'out_for_delivery' },
-        { time: '2026-01-12T03:15:00+08:00', description: 'Delivered', location: 'Los Angeles, CA', stage: 'delivered' },
-      ] });
+  it('holds every row of the route template back as written ahead, the first, those passed and the delivery included', async () => {
+    const result = parseXylShips(fixture(), NUMBER);
+    const template = fixture().data.events.filter((row: { id: number }) => row.id < 9100);
+    expect(result.written_ahead).toEqual(template.map((row: { event_time: string }) => row.event_time));
+    expect(result.planned_events!.map(step => step.description)).toEqual(template.map((row: { content: string }) => row.content).reverse());
+    expect(result.planned_events![0]).toEqual({ time: '2026-01-03T11:05:00+08:00', description: 'Shipment inbound in sorting center',
+      location: 'Shenzhen', stage: 'in_transit' });
+    expect(result.planned_events!.slice(-2)).toEqual([
+      { time: '2026-01-11T21:40:00+08:00', description: 'Parcel currently being delivered', location: 'Los Angeles, CA', stage: 'out_for_delivery' },
+      { time: '2026-01-12T03:15:00+08:00', description: 'Delivered', location: 'Los Angeles, CA', stage: 'delivered' },
+    ]);
     const tracked = await instance(vi.fn(async () => Response.json(fixture()))).track({ number: NUMBER });
-    expect(tracked).toMatchObject({ current_stage: 'in_transit', planned_events: [{ stage: 'out_for_delivery' }, { stage: 'delivered' }] });
+    expect(tracked).toMatchObject({ current_stage: 'customs', planned_events: expect.arrayContaining([expect.objectContaining({ stage: 'delivered' })]) });
     expect(tracked.events!.some(event => event.stage === 'delivered' || event.stage === 'out_for_delivery')).toBe(false);
-    // An answer with only those steps has no history yet.
-    const plan = fixture(); plan.data.events = plan.data.events.slice(0, 2);
+    // An answer with only the template's rows has no history: not even its first row is a scan.
+    const plan = fixture(); plan.data.events = template;
     expect(() => parseXylShips(plan, NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead',
-      writtenAhead: ['2026-01-12T03:15:00+08:00', '2026-01-11T21:40:00+08:00'],
-      plannedEvents: [expect.objectContaining({ stage: 'out_for_delivery' }), expect.objectContaining({ stage: 'delivered' })] }));
+      writtenAhead: result.written_ahead, plannedEvents: result.planned_events }));
+    // The template's words are read as the app keys them, whatever their case and spacing.
+    const spaced = fixture(); spaced.data.events = [{ ...template.at(-1), content: '  shipment   INBOUND in sorting center ' }];
+    expect(() => parseXylShips(spaced, NUMBER)).toThrow(expect.objectContaining({ reason: 'written_ahead' }));
   });
 
   it('gives the recipient\'s street and town and the country the parcel is addressed to', () => {
@@ -63,19 +73,18 @@ describe('XYL-Ships tracker', () => {
     const whole = fixture();
     whole.data.receiving_address = whole.data.receiving_city = 'Sample City,Example Street 99';
     for (const event of whole.data.events) if (event.location === 'Los Angeles, CA') event.location = 'Sample City,Example Street 99';
-    whole.data.events[3].location = 'Sample City,Example Street 99';
     const result = parseXylShips(whole, NUMBER);
     expect(result.events!.slice(0, 2).map(event => [event.description, event.location])).toEqual([
-      ['The courier has received this parcel for delivery and will set a delivery time shortly', 'Sample City'],
-      ['Arriving at the destination city, about to distribute to the post office', 'Sample City'],
+      ['Customs clearance delayed: 81.97 EUR in duties pending payment', 'Sample City'],
+      ['Initiated customs clearance at destination country.', 'Sample City'],
     ]);
-    expect(result.planned_events!.map(event => event.location)).toEqual(['Sample City', 'Sample City']);
+    expect(result.planned_events!.map(event => event.location).filter(place => place && place !== 'Shenzhen')).toEqual(['Sample City', 'Sample City', 'Sample City']);
     expect(result.receiver_address).toBe('Sample City,Example Street 99');
     // A town apart from the street stays as the order gives it, and a whole address without a town is no place.
     expect(parseXylShips(fixture(), NUMBER).events![0]!.location).toBe('Los Angeles, CA');
     const street = fixture();
-    street.data.receiving_address = street.data.events[3].location = '99 Example Street';
-    expect(parseXylShips(street, NUMBER).events![1]).not.toHaveProperty('location');
+    street.data.receiving_address = street.data.events.find((row: { id: number }) => row.id === 9123).location = '99 Example Street';
+    expect(parseXylShips(street, NUMBER).events![0]).not.toHaveProperty('location');
   });
 
   it('reads the flight, the clearance and the duties customs waits on', () => {
@@ -136,13 +145,13 @@ describe('XYL-Ships tracker', () => {
     }
   });
 
-  it('orders scans by instant, removes exact duplicates and leaves a new wording unmapped', () => {
+  it('orders scans by instant, removes exact duplicates and keeps a new wording as an unmapped scan', () => {
     const p = fixture(); p.data.events.reverse(); p.data.events.push(p.data.events[0]);
     const sorted = parseXylShips(p, NUMBER);
-    expect(sorted.events).toHaveLength(8);
-    expect(sorted.written_ahead).toHaveLength(2);
-    expect(sorted.events![0]!.time).toBe('2026-01-10T22:05:00+08:00');
-    p.data.events.push({ id: 9011, content: 'Parcel returned to the warehouse', event_time: '2026-01-13T09:00:00+08:00', location: '', order: 999001 });
+    expect(sorted.events).toHaveLength(3);
+    expect(sorted.written_ahead).toHaveLength(10);
+    expect(sorted.events![0]!.time).toBe('2026-01-09T18:40:00+08:00');
+    p.data.events.push({ id: 9124, content: 'Parcel returned to the warehouse', event_time: '2026-01-13T09:00:00+08:00', location: '', order: 999001 });
     const result = parseXylShips(p, NUMBER);
     expect(result.status).toBe('unknown'); expect(result).not.toHaveProperty('current_stage');
     expect(result.events![0]).not.toHaveProperty('stage');
@@ -163,7 +172,7 @@ describe('XYL-Ships tracker', () => {
       return Response.json(fixture());
     });
     const result = await instance(fetcher).track({ number: NUMBER.toLowerCase() }, { budgetMs: 1000 });
-    expect(result.events).toHaveLength(8); expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(result.events).toHaveLength(3); expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it.each([403, 429, 302, 503])('never retries an HTTP %s or turns it into absence', async status => {
@@ -187,7 +196,7 @@ describe('XYL-Ships tracker', () => {
 
   it('retries only a network failure and honors cancellation', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(Response.json(fixture()));
-    expect((await instance(fetcher).track({ number: NUMBER })).events).toHaveLength(8);
+    expect((await instance(fetcher).track({ number: NUMBER })).events).toHaveLength(3);
     expect(fetcher).toHaveBeenCalledTimes(2);
     const controller = new AbortController(); controller.abort(); fetcher.mockClear();
     await expect(instance(fetcher).track({ number: NUMBER }, { signal: controller.signal })).rejects.toBeDefined();
