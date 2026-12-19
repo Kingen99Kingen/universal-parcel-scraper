@@ -68,6 +68,8 @@ function codeCountry({ code, form }: ClosingCode, { placed, countries = [] }: Pl
 // takes a country's code, or a name the runtime gives it.
 const carrierSpellings = new Map([
   ['united states of america', 'US'], ['great britain', 'GB'], ['great britain and northern ireland', 'GB'],
+  // Poste Italiane's Italian name for the United Kingdom, which Intl calls "Regno Unito".
+  ['gran bretagna', 'GB'],
   ['united kingdom of great britain and northern ireland', 'GB'], ['czech republic', 'CZ'], ['holland', 'NL'],
   ['mainland china', 'CN'], ["people's republic of china", 'CN'],
   // German "Volksrepublik China", which DHL writes "China VR".

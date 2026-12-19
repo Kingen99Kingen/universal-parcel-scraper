@@ -13,6 +13,7 @@ import { isRecord } from '../../core/types.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { budgetWhenOutOfTime, type TrawlClient } from '../../core/transport/trawl.js';
+import { posteItalianeCountryAbroad } from './identity.js';
 import { classifyPosteItalianeStatus, keepsPosteItalianeStage, posteItalianeMovementWording, posteItalianeUncollected } from './status.js';
 
 // Protocol provenance:
@@ -233,6 +234,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   }
   const parsed: Array<{
     event: CarrierEvent; classified: ClassifiedStatus | undefined; returnTrip: boolean | undefined; timestamp: number; index: number;
+    country: string | null;
   }> = [];
   const seen = new Set<string>();
   // Mail from abroad was accepted by its sending post: Poste's intake is its receipt from that post, on the way.
@@ -254,16 +256,19 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     if (abroad && classified?.stage === 'accepted') classified = { status: 'in_transit', stage: 'in_transit' };
     if (classified?.stage === 'ready_for_pickup') waited = true;
     previous = classified ?? previous;
+    const office = clean(rawEvent.denominazioneUfficio, 80);
+    const town = office ? '' : townLabel(rawEvent.luogo);
+    const country = office || town ? null : posteItalianeCountryAbroad(clean(rawEvent.luogo, 60));
     parsed.push({
       // A post-office scan names its office, which becomes the location; the
       // office's address, postcode and hours are not kept. Other scans keep
-      // luogo only when it is a town and province. Sender, weight, dimensions
+      // luogo only when it is a town and province, or a country abroad. Sender, weight, dimensions
       // and pickup-office blocks on the envelope are never retained either.
       // Unmapped wording keeps no stage: the sync classifies it and records
       // where the stage came from instead of assuming movement here.
       event: {
         time: time.iso,
-        location: clean(rawEvent.denominazioneUfficio, 80) || townLabel(rawEvent.luogo),
+        location: office || town || (country ? clean(rawEvent.luogo, 60) : ''),
         description: wording,
         ...(classified ? { stage: classified.stage } : kept ? { stage: kept.stage, stage_source: 'none' } : {}),
       },
@@ -271,13 +276,18 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
       returnTrip: typeof rawEvent.flagRitorno === 'boolean' ? rawEvent.flagRitorno : undefined,
       timestamp: time.timestamp,
       index,
+      country,
     });
   });
   // Movements come oldest first, so of two sharing an instant the later one is newer.
   parsed.sort((left, right) => right.timestamp - left.timestamp || right.index - left.index);
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   const service = serviceName(payload.tipoProdotto, requested);
-  const facts = { ...(service ? { service_name: service } : {}), ...importCharges(payload.oneri), ...recipientOf(payload) };
+  // An item Poste sent reaches its destination where its newest scan abroad is: the post of that country
+  // relays its scans to Poste. Mail from abroad names the country it came from there instead.
+  const destination = abroad ? null : parsed.find((item) => item.country)?.country ?? null;
+  const facts = { ...(service ? { service_name: service } : {}), ...(destination ? { destination_country: destination } : {}),
+    ...importCharges(payload.oneri), ...recipientOf(payload) };
   if (rawMovements.length > 0 && events.length === 0) {
     throw new SchemaError('Poste Italiane', 'Poste Italiane returned unusable tracking history');
   }

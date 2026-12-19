@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NotFoundError, SchemaError, InvalidInputError } from '../../core/errors/index.js';
@@ -576,6 +577,35 @@ describe('Poste Italiane response parsing', () => {
     }
   });
 
+  it('places a scan abroad in its country, where an item Poste sent is going', () => {
+    // Poste relays the scans Royal Mail makes of an item Poste sent to the United Kingdom under "GRAN BRETAGNA".
+    const sent = parsePosteItalianeTrackingResponse(parcel({
+      idTracciatura: 'RR123456785IT', tipoProdotto: 'RACC. DA/PER ESTERO', tipoSpedizione: 'C', stato: '3',
+      listaMovimenti: [
+        { ...movement("da un nostro operatore presso l'Ufficio Postale", 1764575501000), denominazioneUfficio: 'UFFICIO DI PROVA' },
+        { ...movement('presso il Centro di lavorazione Internazionale', 1764800000000), luogo: 'MILANO (MI)' },
+        { ...movement('presso il Centro di lavorazione Internazionale', 1766088960000), luogo: 'GRAN BRETAGNA' },
+      ],
+    }), 'RR123456785IT');
+    expect(sent.events?.map((event) => event.location)).toEqual(['GRAN BRETAGNA', 'MILANO (MI), IT', 'UFFICIO DI PROVA']);
+    expect(trackingPlace('GRAN BRETAGNA')).toEqual({ country: 'GB', place: '' });
+    expect(sent.destination_country).toBe('GB');
+    expect(deliveryHandoff('poste-italiane', 'RR123456785IT', sent)).toEqual({ carrier: 'royal-mail', number: 'RR123456785IT', basis: 'destination' });
+    // Mail from abroad names the country it came from there. Italy and other words are no country abroad.
+    const received = parsePosteItalianeTrackingResponse(parcel({
+      idTracciatura: 'LX123456785JP', stato: '3', listaMovimenti: [{ ...movement("all'estero", 1767225600000), luogo: 'GIAPPONE' }],
+    }), 'LX123456785JP');
+    expect(received.events?.[0]?.location).toBe('GIAPPONE');
+    expect(received).not.toHaveProperty('destination_country');
+    for (const luogo of ['ITALIA', 'GB', 'Test Depot', 'NAPOLI NA 80100']) {
+      const scan = parsePosteItalianeTrackingResponse(parcel({
+        idTracciatura: 'RR123456785IT', stato: '3', listaMovimenti: [{ ...movement('In transito', 1767225600000), luogo }],
+      }), 'RR123456785IT');
+      expect(scan.events?.[0]?.location, luogo).toBe('');
+      expect(scan, luogo).not.toHaveProperty('destination_country');
+    }
+  });
+
   it('reads the addressee, their address and who signed, and never retains sender, office, weight or estimate-source data', () => {
     const result = parsePosteItalianeTrackingResponse(parcel({
       nombre_cliente: 'Example Customer',
@@ -599,7 +629,7 @@ describe('Poste Italiane response parsing', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'eta', 'location', 'service_name', 'import_charges']);
+    expect(CAPABILITIES).toEqual(['history', 'eta', 'location', 'destination_country', 'service_name', 'import_charges']);
     const delivered = parsePosteItalianeTrackingResponse(parcel(), TRACKING_NUMBER);
     expect(delivered.events?.length).toBeGreaterThan(0);
     expect(delivered.service_name).toBe('POSTEDELIVERY EUROPE');
@@ -638,6 +668,10 @@ describe('Poste Italiane scan identity', () => {
       { ...stored, description: 'in data' },
       { ...stored, location: 'ALTRO UFFICIO' },
     ]) expect(matches(incoming, different)).toBe(false);
+    // A scan abroad stored without a place gains its country.
+    const abroad = { stage: 'in_transit', description: 'presso il Centro di lavorazione Internazionale', location: '', providerCode: '' };
+    expect(matches({ ...abroad, location: 'GRAN BRETAGNA' }, abroad)).toBe(true);
+    expect(matches({ ...abroad, location: 'ITALIA' }, abroad)).toBe(false);
     // The sentence does not turn back into its fragment, nor into another box's sentence.
     expect(matches(stored, incoming)).toBe(false);
     expect(matches({ ...stored, description: 'Consegnata con successo' }, { ...stored, description: 'in data' })).toBe(false);

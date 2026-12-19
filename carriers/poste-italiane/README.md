@@ -80,6 +80,10 @@ it is its receipt from that post and reads as transit.
 - Aggregators name SDA's parcels "SDA", "Italy SDA" or "SDA Express Courier". Those names are
   aliases, so a provider's naming points to Poste's tracker, which still has to know the number.
   Nexive, a private post that merged into Poste Italiane, is an alias too.
+- Poste relays the scans the destination post makes of an item Poste sent, and names only that
+  country as their place, in Italian (`GRAN BRETAGNA`). The adapter keeps the country as the
+  row's place and as the item's destination, so the hand-off asks that country's post. Mail
+  from abroad names the country it came from there, which gives no destination.
 - Poste's own scans are instants. Its catalog clock is Rome's for the providers: Ship24 relays
   SDA's distribution-center scans as wall clocks without an offset, and they read on that clock
   as the same moments Poste's own copies give.

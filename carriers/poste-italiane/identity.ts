@@ -1,12 +1,24 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
+import { countryCode } from '../../core/time/index.js';
 import { posteItalianeMovementWordings } from './status.js';
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleUpperCase('it-IT');
 const TOWN = / \([A-Z]{2}\)$/;
 
+/**
+ * The country a scan abroad names as its only place, in Italian, as "GRAN BRETAGNA" for an item Poste
+ * sent to the United Kingdom once Royal Mail's international office has it. Italy, a code or any other
+ * place names none.
+ */
+export function posteItalianeCountryAbroad(place: string): string | null {
+  const code = /^\p{L}[\p{L}' .-]{3,58}$/u.test(place.trim()) ? countryCode(place) : null;
+  return code && code !== 'IT' ? code : null;
+}
+
 // Poste scans have no code. A depot scan stored before its town and province
-// were read gains them in place, and one stored with the town and province
-// alone gains the country after them; its wording still names the same scan.
+// were read gains them in place, as a scan abroad stored without a place gains
+// its country, and one stored with the town and province alone gains the
+// country after them; its wording still names the same scan.
 // A registered-mail movement stored as the bare end of its sentence now reads
 // with its box's label in front.
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
@@ -16,7 +28,7 @@ function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   return Boolean(wording)
     && [stored.description, ...posteItalianeMovementWordings(stored.description)].some(saved => normalized(saved) === wording)
     && (location === savedLocation || (TOWN.test(savedLocation) && location === `${savedLocation}, IT`)
-      || (!savedLocation && / \([A-Z]{2}\), IT$/.test(location)));
+      || (!savedLocation && (/ \([A-Z]{2}\), IT$/.test(location) || posteItalianeCountryAbroad(location) !== null)));
 }
 
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {

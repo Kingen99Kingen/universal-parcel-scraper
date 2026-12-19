@@ -46,6 +46,7 @@
     "history",
     "eta",
     "location",
+    "destination_country",
     "service_name",
     "import_charges"
   ],
