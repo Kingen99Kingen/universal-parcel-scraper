@@ -2201,9 +2201,11 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.cvsnet\.co\.kr\/invoice\/tracking\.do\?invoice_no=000000000000$/,
     marker: /해당 운송장의 배송정보를 조회할 수 없습니다/ },
   // The page keeps the number from its address in its form and posts it to its own lookup on load.
+  // It looks the number up only once it has loaded its message files, one of them 375 KB served from Korea,
+  // which takes seven to nine seconds from Europe and can take longer from America.
   { carrier: 'cj-logistics', number: '000000000000',
     route: /^https:\/\/www\.cjlogistics\.com\/ko\/tool\/parcel\/newTracking\?gnbInvcNo=000000000000$/,
-    marker: /운송장이 등록되지 않았거나 보내는 분이 상품을 준비 중입니다|운송장번호를 입력하세요/ },
+    marker: /운송장이 등록되지 않았거나 보내는 분이 상품을 준비 중입니다|운송장번호를 입력하세요/, renderTimeoutMs: 30_000 },
   // The page looks the number in its address up on load and shows an unknown one without rows.
   { carrier: 'shengyue', number: 'SY0000000199',
     route: /^https:\/\/shengyue56\.com\/pages\/tracking\.html\?no=SY0000000199$/,
