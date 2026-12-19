@@ -566,12 +566,7 @@ plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud, Par
 Omni's self-service page, Shipup, Karla or Track123, is no carrier's link. `shopTrackingLinks` finds such links in a text or an HTML email and
 `resolveShopTrackingLink` reads each parcel's number and carrier from the link, or, for a
 parcelLab link that carries only an order and its hash, from parcelLab's anonymous API, with
-the shop's account read from its page or from a script the page loads from its own host. That
-reply also gives each shipment's latest status code, and a signed link's reply the order's number, which the
-resolution gives as each parcel's `stage` and as `order`: the codes map to six stages, from ordered to delivered or
-cancelled, a code none fits, as a return's or an exception's, gives none, and the order stands at its least advanced
-shipment. A stage is dated only by a time that states its zone. It is the shop's account of the order, in its own
-words and clock, so it never becomes a tracking event: a consumer shows it beside the carrier's history. The
+the shop's account read from its page or from a script the page loads from its own host. The
 courier's own tracking link names the carrier when the catalog reads the same number from it,
 then the platform's courier code unless the number is surely another carrier's, then the
 number. Narvar's email links write the numbers into their signed token (`t=`), and AfterShip's
@@ -585,8 +580,9 @@ its `trackingUrl`, and any other address, as a product's, is never loaded. A Sho
 `<shop>/<shop id>/orders/<token>/authenticate?key=…`. Opening it signs the visitor in to that one
 order through Shopify's customer account: the resolver follows its redirects as a browser does,
 keeping each answer's cookies by domain and path, takes the account's hour-long token for the
-order and asks the customer account API for the order's shipments' tracking numbers, carriers
-and carrier links only. Shopify shows them to such a visitor for three weeks in one browser, or
+order and asks the customer account API for the order's number, date, cancellation and fulfillment status and its
+shipments' tracking numbers, carriers, carrier links and latest statuses only; a query the API refuses for one of
+the order's own fields is asked again without them. Shopify shows them to such a visitor for three weeks in one browser, or
 two weeks in at most five, so the resolution's `session` (the cookies and the account's
 address) is what a later resolution of the same link takes back to ask as the same browser; it
 visits the link again only when the session's token is refused. Past that window the API
@@ -599,7 +595,12 @@ Karla's links carry the order and its trackpage token, which is the API's authen
 it. Track123's page on a Shopify shop, `/apps/track123`, writes the numbers searched (`nums`), read with no request,
 or the order and the buyer's email in base64, which its anonymous order query takes with the shop's myshopify domain,
 read once per host from the page. Each reply names the parcels' numbers, the platform's carrier code and the
-carrier's link; returns are left out, and an order with no shipment yet is `no_tracking_yet`. Links that carry their number also go through `parseTrackingInput`, with
+carrier's link; returns are left out, and an order with no shipment yet is `no_tracking_yet`. Each also says where the
+shop places the order and its shipments, which the resolution gives as `order` and each parcel's `stage`: the
+platform's status codes map to six stages, from ordered to delivered or cancelled, and a code none fits, as a
+return's or an exception's, gives none. An order stands at its least advanced shipment, or at the part not shipped
+yet. A stage is dated only by a time that states its zone. It is the shop's account of the order, in its own words and
+clock, so it never becomes a tracking event: a consumer shows it beside the carrier's history. Links that carry their number also go through `parseTrackingInput`, with
 the carrier left to the number.
 A shipping email's tracking button often opens a mailing tool's click redirect instead (Emarsys'
 `nrd.php`, SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com`, Klaviyo's

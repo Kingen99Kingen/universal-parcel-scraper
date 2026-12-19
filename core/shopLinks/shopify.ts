@@ -10,14 +10,19 @@
  * Shopify lets the email's link show the whole order without signing in for three weeks in one browser, or two weeks
  * in at most five; after that the API refuses the tracking fields. So the visit's cookies are the resolution's
  * `session`, given back to the next resolution of the same link, which then asks as the same browser and never spends
- * another of the five. Nothing of the order but its tracking numbers and carriers is read.
+ * another of the five. Of the order, only its number, when it was placed, whether it was cancelled and how far its
+ * shipments have gone are read beside their tracking numbers and carriers (Order and Fulfillment,
+ * https://shopify.dev/docs/api/customer/latest/objects/Order).
  */
 import { CARRIER_CATALOG, type CarrierId } from '#catalog';
 import { carrierIdFromName } from '../catalog/hints.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
+import { orderStage, shopOrder, stageCodes, zonedInstant } from './order.js';
 import { carrierLinkParcel, linkParcel } from './parcel.js';
 import { boundedText } from './request.js';
-import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
+import type {
+  ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopOrder, ShopOrderStage, ShopTrackingLink,
+} from './types.js';
 
 const SHOPIFY = 'shopify.com';
 /** The order's page on the shop's domain, as the emails link it: `/<shop id>/orders/<token>[/authenticate]`. */
@@ -33,14 +38,32 @@ const MOST_SESSION = 4096;
 /** An answer is a few kilobytes; the account's page, never read, a few hundred. */
 const MOST_BYTES = 256 * 1024;
 
-/** The fields the order's page reads for its shipments, without their items, events or addresses. */
-const FULFILLMENTS = `query OrderFulfillments($orderId: ID!) {
-  order(id: $orderId) {
+/**
+ * The fields the order's page reads for its shipments, without their items, events or addresses, and the order's
+ * number, date and progress. A `plain` query leaves the order's own fields out, for an API that refuses one of them.
+ */
+const fulfillments = (plain: boolean) => `query OrderFulfillments($orderId: ID!) {
+  order(id: $orderId) {${plain ? '' : `
+    name processedAt cancelledAt fulfillmentStatus`}
     fulfillments(first: 20, sortKey: CREATED_AT, reverse: true, query: "NOT status:CANCELLED") {
-      edges { node { status trackingInformation { number company url } } }
+      edges { node { status${plain ? '' : ' latestShipmentStatus isPickedUp'} trackingInformation { number company url } } }
     }
   }
 }`;
+
+/** A shipment's latest status (FulfillmentEventStatus) by the stage the order's page shows; none is `shipped`. */
+const shipmentStageOf = stageCodes({
+  preparing: ['LABEL_PURCHASED', 'LABEL_PRINTED'],
+  shipped: ['CONFIRMED', 'CARRIER_PICKED_UP', 'IN_TRANSIT', 'DELAYED', 'ATTEMPTED_DELIVERY', 'FAILURE'],
+  out_for_delivery: ['OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'],
+  delivered: ['DELIVERED', 'PICKED_UP'],
+});
+
+/** An order's fulfillment status (OrderFulfillmentStatus) by the stage of what it has not shipped yet. */
+const unshippedStageOf = stageCodes({
+  ordered: ['UNFULFILLED', 'OPEN', 'ON_HOLD', 'SCHEDULED'],
+  preparing: ['IN_PROGRESS', 'PENDING_FULFILLMENT', 'PARTIALLY_FULFILLED'],
+});
 
 /** Two-letter country domains that sell names one level down (`shop.co.uk`), for telling a shop's own hosts. */
 const SECOND_LEVEL = /^(?:co|com|net|org|ac|gov|edu|ltd|plc|ne|or|go)$/;
@@ -169,10 +192,60 @@ export function shopifyParcel(tracking: TrackingInformation): ShopLinkParcel | u
   return linkParcel(number, namedCarrier(tracking.company));
 }
 
-/** The parcels of the customer account API's answer, or why it names none. */
-export function shopifyReplyParcels(reply: unknown): ShopLinkParcel[] | ShopLinkFailure {
-  const answer = reply as { data?: { order?: { fulfillments?: { edges?: unknown } } | null }; errors?: unknown } | null;
-  const errors = Array.isArray(answer?.errors) ? answer.errors as { extensions?: { code?: unknown } }[] : [];
+interface ShopifyOrder {
+  name?: unknown;
+  processedAt?: unknown;
+  cancelledAt?: unknown;
+  fulfillmentStatus?: unknown;
+  fulfillments?: { edges?: unknown };
+}
+
+interface FulfillmentNode {
+  latestShipmentStatus?: unknown;
+  isPickedUp?: unknown;
+  trackingInformation?: unknown;
+}
+
+interface GraphqlError {
+  path?: unknown;
+  extensions?: { code?: unknown };
+}
+
+/** The fields the order's own query asks beyond the plain one. */
+const ORDER_FIELDS = new Set(['name', 'processedAt', 'cancelledAt', 'fulfillmentStatus', 'latestShipmentStatus', 'isPickedUp']);
+
+/**
+ * Whether the API refused what the order's own fields add: the whole query, as one asking a field it lacks is refused
+ * with errors and no data, or one of those fields. The shipments are then asked for again without them.
+ */
+export function refusedOrderFields(reply: unknown): boolean {
+  const answer = reply as { data?: unknown; errors?: unknown } | null;
+  if (!answer || typeof answer !== 'object' || !Array.isArray(answer.errors) || !answer.errors.length) return false;
+  const errors = answer.errors as (GraphqlError | null)[];
+  if (errors.some((error) => ORDER_FIELDS.has(Array.isArray(error?.path) ? String(error.path.at(-1)) : ''))) return true;
+  const codes = errors.map((error) => error?.extensions?.code);
+  return answer.data == null && !codes.some((code) => code === 'THROTTLED' || code === 'ACCESS_DENIED' || code === 'UNAUTHENTICATED');
+}
+
+/** A shipment's stage: delivered once picked up, else as its latest status says, else on its way. */
+function shipmentStage(node: FulfillmentNode): ShopOrderStage {
+  return node.isPickedUp === true ? 'delivered' : shipmentStageOf(node.latestShipmentStatus) ?? 'shipped';
+}
+
+/** What the customer account API answers of an order: its parcels, none before the shop ships, and the order. */
+export interface ShopifyReading {
+  parcels: ShopLinkParcel[];
+  order?: ShopOrder;
+}
+
+/**
+ * The parcels and the order of the customer account API's answer, or why it names none. Each parcel has its shipment's
+ * stage where the answer gives the order's own fields; the order has its number, the time it was placed, and its stage:
+ * cancelled, else that of its least advanced part, shipped or not.
+ */
+export function shopifyReply(reply: unknown): ShopifyReading | ShopLinkFailure {
+  const answer = reply as { data?: { order?: ShopifyOrder | null }; errors?: unknown } | null;
+  const errors = Array.isArray(answer?.errors) ? answer.errors as (GraphqlError | null)[] : [];
   const codes = new Set(errors.map((error) => error?.extensions?.code));
   if (codes.has('THROTTLED')) return 'rate_limited';
   // The link's three weeks are over, or it never opened the order: the API shows the order without its tracking.
@@ -180,22 +253,35 @@ export function shopifyReplyParcels(reply: unknown): ShopLinkParcel[] | ShopLink
   const order = answer?.data?.order;
   if (order === null) return 'not_found';
   const edges = order?.fulfillments?.edges;
-  if (!Array.isArray(edges)) return 'unavailable';
+  if (!order || !Array.isArray(edges)) return 'unavailable';
+  // The plain query, asked again after a refusal, gives no shipment's status: a parcel's stage is then unsaid.
+  const statuses = 'fulfillmentStatus' in order;
   const parcels: ShopLinkParcel[] = [];
+  const shipped: { stage: ShopOrderStage }[] = [];
   const seen = new Set<string>();
-  for (const edge of edges as { node?: { trackingInformation?: unknown } }[]) {
-    const trackings = edge?.node?.trackingInformation;
+  for (const edge of edges as ({ node?: FulfillmentNode | null } | null)[]) {
+    const node = edge?.node;
+    if (!node) continue;
+    const stage = statuses ? shipmentStage(node) : undefined;
+    if (stage) shipped.push({ stage });
+    const trackings = node.trackingInformation;
     for (const tracking of Array.isArray(trackings) ? trackings as TrackingInformation[] : []) {
       const parcel = tracking && shopifyParcel(tracking);
       const key = parcel && normalizeTrackingNumber(parcel.trackingNumber);
       if (parcel && key && !seen.has(key)) {
         seen.add(key);
-        parcels.push(parcel);
+        parcels.push(stage ? { ...parcel, stage } : parcel);
       }
     }
   }
-  // An order the shop has not shipped yet has no shipment, or one without tracking.
-  return parcels.length ? parcels : 'no_tracking_yet';
+  const placedAt = zonedInstant(order.processedAt);
+  const cancelledAt = zonedInstant(order.cancelledAt);
+  // What the shop has not shipped yet stands where the order's fulfillment status says.
+  const unshipped = unshippedStageOf(order.fulfillmentStatus);
+  const progress = cancelledAt ? { stage: 'cancelled' as const, stageAt: cancelledAt }
+    : orderStage([...shipped, ...(unshipped ? [{ stage: unshipped }] : [])]);
+  const read = shopOrder({ number: order.name, placedAt, ...progress, ...(progress.stage === 'ordered' ? { stageAt: placedAt } : {}) });
+  return { parcels, ...(read ? { order: read } : {}) };
 }
 
 /**
@@ -269,17 +355,28 @@ export async function resolveShopifyLink(link: ShopTrackingLink, options: ShopLi
       access = await accessToken(account);
       if (typeof access === 'number') return unresolved(access >= 300 && access < 400 ? 'not_found' : failure(access));
     }
-    const response = await ask(new URL(`${account}/customer/api/unstable/graphql?operation=OrderFulfillments`), {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: access, 'X-Shopify-Resource-Context': token },
-      body: JSON.stringify({ operationName: 'OrderFulfillments', query: FULFILLMENTS, variables: { orderId: `gid://shopify/Order/${token}` } }),
-    });
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined);
-      return unresolved(failure(response.status));
-    }
-    const parcels = shopifyReplyParcels(JSON.parse(await boundedText(response, MOST_BYTES)));
-    return typeof parcels === 'string' ? unresolved(parcels) : done({ ...base, status: 'resolved', parcels });
+    const query = async (plain: boolean): Promise<{ reply: unknown } | { failed: ShopLinkFailure }> => {
+      const response = await ask(new URL(`${account}/customer/api/unstable/graphql?operation=OrderFulfillments`), {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: access, 'X-Shopify-Resource-Context': token },
+        body: JSON.stringify({ operationName: 'OrderFulfillments', query: fulfillments(plain), variables: { orderId: `gid://shopify/Order/${token}` } }),
+      });
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        // A query the API cannot read may be refused with 400 rather than with errors.
+        return !plain && response.status === 400 ? query(true) : { failed: failure(response.status) };
+      }
+      const reply: unknown = JSON.parse(await boundedText(response, MOST_BYTES));
+      return !plain && refusedOrderFields(reply) ? query(true) : { reply };
+    };
+    const answer = await query(false);
+    const reading = 'failed' in answer ? answer.failed : shopifyReply(answer.reply);
+    if (typeof reading === 'string') return unresolved(reading);
+    const order = reading.order ? { order: reading.order } : {};
+    // An order the shop has not shipped yet has no shipment, or one without tracking.
+    return reading.parcels.length
+      ? done({ ...base, status: 'resolved', parcels: reading.parcels, ...order })
+      : done({ ...base, status: 'unresolved', reason: 'no_tracking_yet', ...order });
   } catch (error) {
     if (options.signal?.aborted) throw error;
     return unresolved('unavailable');

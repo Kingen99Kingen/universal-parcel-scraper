@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveShopTrackingLink, shopTrackingLink } from './index.js';
-import { track123ReplyParcels } from './track123.js';
+import { track123ReplyOrder, track123ReplyParcels } from './track123.js';
 
 // Synthetic: shops, order numbers and buyers in the shapes Track123's page writes into its address.
 const PAGE = 'https://www.example-shop.com/apps/track123';
@@ -63,6 +63,7 @@ describe('Track123 tracking pages', () => {
     await expect(resolveShopTrackingLink(link, { fetcher })).resolves.toEqual({
       platform: 'track123', shop: 'example-shop.com', status: 'resolved',
       parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }, { trackingNumber: DHL, carrier: 'dhl', confidence: 'high' }],
+      order: { number: '#1001' },
     });
     expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([`GET ${PAGE}`, `POST ${QUERY}`]);
     // The buyer's email, its base64's `+` kept as the page's script reads it.
@@ -94,5 +95,21 @@ describe('Track123 tracking pages', () => {
       .toEqual([{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }]);
     expect(track123ReplyParcels({ code: '00000', data: { no_query_data: true } })).toBe('not_found');
     expect(track123ReplyParcels(null)).toBe('unavailable');
+  });
+});
+
+describe('Track123 orders', () => {
+  const pack = (number: string, status: string) => ({ tracking_number: number, courier: null, transit_display_status: status });
+
+  it('reads each package\'s stage as the page shows it, and the order\'s from its least advanced one', () => {
+    const reply = { no_query_data: false, order_name: '#1001', order_packages: [pack(UPS, 'delivered'), pack(DHL, 'out_for_delivery')] };
+    expect(track123ReplyParcels(reply)).toMatchObject([{ trackingNumber: UPS, stage: 'delivered' }, { trackingNumber: DHL, stage: 'out_for_delivery' }]);
+    expect(track123ReplyOrder(reply, '1001')).toEqual({ number: '#1001', stage: 'out_for_delivery' });
+    // A package with no number yet holds the order back; a label alone is not shipped.
+    expect(track123ReplyOrder({ ...reply, order_packages: [pack(UPS, 'in_transit'), pack('', 'order_ready')] })).toMatchObject({ stage: 'preparing' });
+    expect(track123ReplyParcels({ order_packages: [pack(UPS, 'info_received')] })).toMatchObject([{ stage: 'preparing' }]);
+    expect(track123ReplyOrder({ order_packages: [pack('', 'ordered')] }, '1001')).toEqual({ number: '1001', stage: 'ordered' });
+    expect(track123ReplyOrder({ status: 'cancelled', order_packages: [pack('', 'ordered')] })).toEqual({ stage: 'cancelled' });
+    expect(track123ReplyOrder({ no_query_data: true }, '1001')).toBeUndefined();
   });
 });

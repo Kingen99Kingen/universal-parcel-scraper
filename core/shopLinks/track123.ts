@@ -4,13 +4,15 @@
  * `?nums=…`, read with no request; or an order, `?order=<order number>&id=<the buyer's email in base64>`, or
  * `?order=` alone where the shop lets its buyers search by order number. The script asks an order of
  * `shp.track123.com/shopify/api/order/anonymous-query` with the shop's myshopify domain, which the page names as
- * `Shopify.shop`; the reply's packages name each one's number and courier, with the courier's tracking link. A shop's
- * domain is kept by its page's host.
+ * `Shopify.shop`; the reply's packages name each one's number and courier, with the courier's tracking link, and the
+ * status the page shows for it (`transit_display_status`); the order gives its name and whether it was cancelled. A
+ * shop's domain is kept by its page's host.
  */
 import { normalizeTrackingNumber } from '../detection/normalize.js';
+import { orderStage, shopOrder, stageCodes } from './order.js';
 import { carrierFromName, courierParcel, linkParcel } from './parcel.js';
 import { HostCache, boundedText, deadlineSignal, requestHeaders, statusFailure, textMatch } from './request.js';
-import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
+import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopOrder, ShopTrackingLink } from './types.js';
 
 const QUERY = 'https://shp.track123.com/shopify/api/order/anonymous-query';
 const PAGE_PATH = /^(?:\/[a-z]{2,3}(?:-[a-z\d]{2,4})?)?\/apps\/track123\/?$/i;
@@ -68,14 +70,42 @@ function numberParcels(nums: string): ShopLinkParcel[] {
 interface Package {
   tracking_number?: unknown;
   courier?: { query_link?: unknown; courier_name_e_n?: unknown; courier_code?: unknown } | null;
+  transit_display_status?: unknown;
+  transit_status?: unknown;
 }
 
-/** The parcels of the order query's reply, or why it names none. */
+interface Track123Order {
+  no_query_data?: unknown;
+  order_packages?: unknown;
+  order_name?: unknown;
+  status?: unknown;
+}
+
+/** The status the page shows for a package by its stage; a label alone is not yet shipped. */
+const packageStageOf = stageCodes({
+  ordered: ['ordered'],
+  preparing: ['order_ready', 'info_received'],
+  shipped: ['in_transit', 'failed_attempt', 'exception', 'expired'],
+  out_for_delivery: ['out_for_delivery'],
+  delivered: ['delivered'],
+});
+
+function packageStage(entry: Package): Pick<ShopLinkParcel, 'stage'> {
+  const stage = packageStageOf(entry.transit_display_status) ?? (packageStageOf(entry.transit_status) === 'delivered' ? 'delivered' : undefined);
+  return stage ? { stage } : {};
+}
+
+/** The order of the query's reply: the page's script reads the reply itself, or one wrapped in `data`, as Track123's other answers are. */
+function replyOrder(reply: unknown): Track123Order | undefined {
+  const answer = reply as (Track123Order & { data?: unknown }) | null;
+  const order = answer && ('no_query_data' in answer || 'order_packages' in answer) ? answer : answer?.data as Track123Order | undefined;
+  return order && typeof order === 'object' ? order : undefined;
+}
+
+/** The parcels of the order query's reply, each with the stage its page shows, or why it names none. */
 export function track123ReplyParcels(reply: unknown): ShopLinkParcel[] | ShopLinkFailure {
-  const answer = reply as { no_query_data?: unknown; order_packages?: unknown; data?: unknown } | null;
-  // The page's script reads the reply itself; an answer wrapped in `data`, as Track123's other answers are, is read the same.
-  const order = answer && ('no_query_data' in answer || 'order_packages' in answer) ? answer : answer?.data as typeof answer | undefined;
-  if (!order || typeof order !== 'object') return 'unavailable';
+  const order = replyOrder(reply);
+  if (!order) return 'unavailable';
   if (order.no_query_data === true) return 'not_found';
   if (!Array.isArray(order.order_packages)) return 'unavailable';
   const parcels = new Map<string, ShopLinkParcel>();
@@ -88,10 +118,23 @@ export function track123ReplyParcels(reply: unknown): ShopLinkParcel[] | ShopLin
     const code = typeof courier.courier_code === 'string' && courier.courier_code.trim() ? courier.courier_code.trim() : undefined;
     const parcel = courierParcel(number, { url, ...(carrier ? { carrier } : {}), ...(code ? { code } : {}) });
     const key = parcel && normalizeTrackingNumber(parcel.trackingNumber);
-    if (parcel && key && !parcels.has(key)) parcels.set(key, parcel);
+    if (parcel && key && !parcels.has(key)) parcels.set(key, { ...parcel, ...packageStage(entry) });
   }
   // An order the shop has not shipped lists packages with no number yet.
   return parcels.size ? [...parcels.values()] : 'no_tracking_yet';
+}
+
+/**
+ * The order of the query's reply: its name as the page shows it, else the number the link asked for, and its stage:
+ * cancelled, else that of its least advanced package, one with no number yet included.
+ */
+export function track123ReplyOrder(reply: unknown, asked?: string): ShopOrder | undefined {
+  const order = replyOrder(reply);
+  if (!order || order.no_query_data === true || !Array.isArray(order.order_packages)) return undefined;
+  const packages = (order.order_packages as (Package | null)[]).filter((entry): entry is Package => !!entry && typeof entry === 'object');
+  const name = typeof order.order_name === 'string' && order.order_name.trim() ? order.order_name : asked;
+  const cancelled = typeof order.status === 'string' && /^cancel+ed$/i.test(order.status.trim());
+  return shopOrder({ number: name, ...(cancelled ? { stage: 'cancelled' as const } : orderStage(packages.map(packageStage))) });
 }
 
 /** The shop's myshopify domain: its host when that is one, else the cache, else the page, which names it. */
@@ -146,7 +189,9 @@ export async function resolveTrack123Link(link: ShopTrackingLink, options: ShopL
       return { ...base, status: 'unresolved', reason: 'unavailable' };
     }
     const parcels = track123ReplyParcels(reply);
-    return Array.isArray(parcels) ? { ...base, status: 'resolved', parcels } : { ...base, status: 'unresolved', reason: parcels };
+    const read = track123ReplyOrder(reply, order);
+    const known = read ? { order: read } : {};
+    return Array.isArray(parcels) ? { ...base, status: 'resolved', parcels, ...known } : { ...base, status: 'unresolved', reason: parcels, ...known };
   } catch (error) {
     if (options.signal?.aborted) throw error;
     return { ...base, status: 'unresolved', reason: 'unavailable' };

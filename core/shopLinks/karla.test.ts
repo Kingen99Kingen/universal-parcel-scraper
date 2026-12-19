@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveShopTrackingLink, shopTrackingLink } from './index.js';
-import { karlaReplyParcels } from './karla.js';
+import { karlaReplyOrder, karlaReplyParcels } from './karla.js';
 
 // Synthetic: shops, slugs, order numbers and tokens in the shapes Karla's links, pages and API give them.
 const SHOP = 'https://www.example-shop.com/pages/track';
@@ -59,7 +59,7 @@ describe('Karla tracking pages', () => {
     ]);
     await expect(resolveShopTrackingLink(LINK, { fetcher })).resolves.toEqual({
       platform: 'karla', shop: 'example-shop.com', status: 'resolved',
-      parcels: [{ trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'dhl-germany' }],
+      parcels: [{ trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'dhl-germany' }], order: { number: '1001' },
     });
     expect(requests.map((request) => request.url)).toEqual([
       SHOP, 'https://api.gokarla.io/v1/shops/example-shop/orders/track?token=synthetic-token&order_number=1001',
@@ -73,7 +73,7 @@ describe('Karla tracking pages', () => {
   it('asks Karla\'s own page\'s order with the slug its path names', async () => {
     const { requests, fetcher } = recording([['https://api.gokarla.io/', json({ trackings: [] })]]);
     await expect(resolveShopTrackingLink('https://app.gokarla.io/track/other-shop?orderName=%231001&token=t', { fetcher })).resolves.toEqual({
-      platform: 'karla', shop: 'other-shop', status: 'unresolved', reason: 'no_tracking_yet',
+      platform: 'karla', shop: 'other-shop', status: 'unresolved', reason: 'no_tracking_yet', order: { number: '#1001', stage: 'ordered' },
     });
     expect(requests[0]!.url).toBe('https://api.gokarla.io/v1/shops/other-shop/orders/track?token=t&order_name=%231001');
   });
@@ -105,5 +105,36 @@ describe('Karla tracking pages', () => {
       .toEqual([{ trackingNumber: 'SYNTH1234567', carrier: 'unknown', confidence: 'none', courierCode: 'constructor' }]);
     expect(karlaReplyParcels({ trackings: [tracking(UPS, 'ups', { direction: 'customer_partner' })] })).toBe('no_tracking_yet');
     expect(karlaReplyParcels({ detail: 'Not found' })).toBe('unavailable');
+  });
+});
+
+describe('Karla orders', () => {
+  const event = (event_name: string, phase: string, time: string) => ({ event_name, phase, time, timezone: 'Europe/Berlin' });
+
+  it('reads each shipment\'s stage from its latest event, and the order\'s from its least advanced one', () => {
+    const reply = {
+      order_number: '1001', order_name: '#1001', order_placed_at: '2030-01-02T09:30:00Z',
+      trackings: [
+        tracking(DHL, 'dhl-germany', { events: [event('ORDER_CREATED', 'order_created', '2030-01-02T09:30:00Z'), event('PARCEL_DELIVERED', 'delivered', '2030-01-05T12:00:00Z'), event('PARCEL_IN_TRANSIT', 'in_transit', '2030-01-04T08:00:00Z')] }),
+        tracking(UPS, 'ups', { events: [event('PARCEL_DROPPED_OFF_AT_PARCEL_SHOP', 'order_processed', '2030-01-03T10:00:00Z')] }),
+        // A draft the shop has not handed over yet, and a return.
+        { direction: 'merchant_customer', is_return: false, carrier: null, events: [event('ORDER_PROCESSED', 'order_processed', '2030-01-03T09:00:00Z')] },
+        tracking('1Z999AA10123456785', 'ups', { is_return: true, events: [event('ORDER_CREATED', 'order_created', '2030-01-01T00:00:00Z')] }),
+      ],
+    };
+    expect(karlaReplyParcels(reply)).toMatchObject([
+      { trackingNumber: DHL, stage: 'delivered', stageAt: '2030-01-05T12:00:00.000Z' },
+      { trackingNumber: UPS, stage: 'shipped', stageAt: '2030-01-03T10:00:00.000Z' },
+    ]);
+    expect(karlaReplyOrder(reply)).toEqual({ number: '#1001', placedAt: '2030-01-02T09:30:00.000Z', stage: 'preparing', stageAt: '2030-01-03T09:00:00.000Z' });
+    const handed = { ...reply, trackings: reply.trackings.slice(0, 2) };
+    expect(karlaReplyOrder(handed)).toMatchObject({ stage: 'shipped' });
+    const neighbour = tracking(DHL, 'dhl-germany', { events: [event('SUCCESSFULLY_DELIVERED_TO_NEIGHBOR', 'collect', '2030-01-05T12:00:00Z')] });
+    expect(karlaReplyParcels({ trackings: [neighbour] })).toMatchObject([{ stage: 'delivered' }]);
+    const cancelled = { direction: 'merchant_customer', carrier: null, events: [event('ORDER_CANCELLED', 'order_cancelled', '2030-01-03T09:00:00Z')] };
+    expect(karlaReplyOrder({ order_number: '1001', trackings: [cancelled] })).toMatchObject({ stage: 'cancelled' });
+    expect(karlaReplyOrder({ order_number: '1001', order_placed_at: '2030-01-02T09:30:00Z', trackings: [] })).toEqual({
+      number: '1001', placedAt: '2030-01-02T09:30:00.000Z', stage: 'ordered', stageAt: '2030-01-02T09:30:00.000Z',
+    });
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveShopTrackingLink, shopTrackingLink, shopTrackingLinks } from './index.js';
-import { shopifyReplyParcels } from './shopify.js';
+import { refusedOrderFields, shopifyReply } from './shopify.js';
 
 // Synthetic: a shop's domain, Shopify shop id and order token, in the shapes Shopify's order emails link.
 const SHOP = 'https://www.example-shop.it';
@@ -138,13 +138,63 @@ describe('Shopify order pages', () => {
   });
 
   it('reads the API\'s answer: shipments, refusals and orders not shipped yet', () => {
-    expect(shopifyReplyParcels(shipped({ number: UPS, company: 'Other' }))).toEqual([{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }]);
-    expect(shopifyReplyParcels({ data: { order: { fulfillments: { edges: [{ node: { status: 'OPEN', trackingInformation: [] } }] } } } })).toBe('no_tracking_yet');
+    expect(shopifyReply(shipped({ number: UPS, company: 'Other' }))).toEqual({ parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }] });
+    expect(shopifyReply({ data: { order: { fulfillments: { edges: [{ node: { status: 'OPEN', trackingInformation: [] } }] } } } })).toEqual({ parcels: [] });
     // Three weeks on, the API keeps the tracking from an unsigned visitor.
-    expect(shopifyReplyParcels({ errors: [{ message: 'Not available in this authentication state', extensions: { code: 'ACCESS_DENIED' } }] })).toBe('not_found');
-    expect(shopifyReplyParcels({ errors: [{ extensions: { code: 'THROTTLED' } }] })).toBe('rate_limited');
-    expect(shopifyReplyParcels({ data: { order: null } })).toBe('not_found');
-    expect(shopifyReplyParcels({ data: {} })).toBe('unavailable');
+    expect(shopifyReply({ errors: [{ message: 'Not available in this authentication state', extensions: { code: 'ACCESS_DENIED' } }] })).toBe('not_found');
+    expect(shopifyReply({ errors: [{ extensions: { code: 'THROTTLED' } }] })).toBe('rate_limited');
+    expect(shopifyReply({ data: { order: null } })).toBe('not_found');
+    expect(shopifyReply({ data: {} })).toBe('unavailable');
+  });
+
+  it('reads the order\'s number, date and stage, and each shipment\'s', () => {
+    const order = (fields: Record<string, unknown>, ...nodes: Record<string, unknown>[]) => ({
+      data: { order: { name: '#1001', processedAt: '2030-01-02T09:30:00Z', cancelledAt: null, fulfillmentStatus: 'FULFILLED', ...fields, fulfillments: { edges: nodes.map((node) => ({ node })) } } },
+    });
+    const ups = { status: 'SUCCESS', latestShipmentStatus: 'DELIVERED', isPickedUp: false, trackingInformation: [{ number: UPS, company: 'UPS' }] };
+    const dhl = { status: 'SUCCESS', latestShipmentStatus: null, isPickedUp: false, trackingInformation: [{ number: DHL, company: 'DHL Paket' }] };
+    // One parcel delivered, one on its way, and items still to ship: the order is being prepared.
+    expect(shopifyReply(order({ fulfillmentStatus: 'PARTIALLY_FULFILLED' }, ups, dhl))).toEqual({
+      parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high', stage: 'delivered' }, { trackingNumber: DHL, carrier: 'dhl', confidence: 'high', stage: 'shipped' }],
+      order: { number: '#1001', placedAt: '2030-01-02T09:30:00.000Z', stage: 'preparing' },
+    });
+    expect(shopifyReply(order({}, ups, { ...dhl, latestShipmentStatus: 'OUT_FOR_DELIVERY' }))).toMatchObject({ order: { stage: 'out_for_delivery' } });
+    expect(shopifyReply(order({}, { ...ups, latestShipmentStatus: 'LABEL_PRINTED' }))).toMatchObject({ parcels: [{ stage: 'preparing' }], order: { stage: 'preparing' } });
+    expect(shopifyReply(order({}, { ...ups, latestShipmentStatus: 'READY_FOR_PICKUP', isPickedUp: true }))).toMatchObject({ parcels: [{ stage: 'delivered' }] });
+    // Not shipped yet, and cancelled.
+    expect(shopifyReply(order({ fulfillmentStatus: 'UNFULFILLED' }))).toEqual({
+      parcels: [], order: { number: '#1001', placedAt: '2030-01-02T09:30:00.000Z', stage: 'ordered', stageAt: '2030-01-02T09:30:00.000Z' },
+    });
+    expect(shopifyReply(order({ fulfillmentStatus: 'IN_PROGRESS' }))).toMatchObject({ order: { stage: 'preparing' } });
+    expect(shopifyReply(order({ fulfillmentStatus: 'UNFULFILLED', cancelledAt: '2030-01-03T10:00:00+01:00' }))).toMatchObject({
+      order: { stage: 'cancelled', stageAt: '2030-01-03T09:00:00.000Z' },
+    });
+  });
+
+  it('asks for the shipments alone when the API refuses the order\'s own fields', async () => {
+    expect(refusedOrderFields({ errors: [{ message: 'Field \'latestShipmentStatus\' doesn\'t exist on type \'Fulfillment\'', extensions: { code: 'undefinedField' } }] })).toBe(true);
+    expect(refusedOrderFields({ data: { order: { cancelledAt: null } }, errors: [{ path: ['order', 'cancelledAt'], extensions: { code: 'ACCESS_DENIED' } }] })).toBe(true);
+    expect(refusedOrderFields({ errors: [{ extensions: { code: 'THROTTLED' } }] })).toBe(false);
+    expect(refusedOrderFields({ errors: [{ extensions: { code: 'ACCESS_DENIED' } }] })).toBe(false);
+    expect(refusedOrderFields(shipped({ number: UPS }))).toBe(false);
+    const session = JSON.stringify({ account: ACCOUNT, cookies: [['shopify.com', `/${ID}`, '_shopify_essential', 'account']] });
+    for (const refusal of [
+      json({ errors: [{ message: 'Field \'isPickedUp\' doesn\'t exist on type \'Fulfillment\'', extensions: { code: 'undefinedField' } }] }),
+      () => new Response('{"errors":[]}', { status: 400 }),
+    ]) {
+      let asked = 0;
+      const { requests, fetcher } = recording([
+        [`${ACCOUNT}/oauth/token`, json({ access_token: 'shceat_synthetic' })],
+        [`${ACCOUNT}/customer/api/unstable/graphql`, () => (asked++ ? json(shipped({ number: UPS, company: 'UPS' }))() : refusal())],
+      ]);
+      await expect(resolveShopTrackingLink(LINK, { fetcher, session })).resolves.toMatchObject({
+        status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }],
+      });
+      const queries = requests.filter((request) => request.method === 'POST').map((request) => JSON.parse(request.body!).query as string);
+      expect(queries).toHaveLength(2);
+      expect(queries[0]).toContain('latestShipmentStatus');
+      expect(queries[1]).not.toMatch(/latestShipmentStatus|processedAt|cancelledAt/);
+    }
   });
 
   it('follows a shop\'s "View your order" click to the order page, and gives that page back to wait on', async () => {

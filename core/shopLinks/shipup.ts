@@ -6,14 +6,19 @@
  * company's public key, `new ShipupJS.default('<key>')`, and the script asks
  * `api.shipup.co/v1/orders/tracking_page_order` with the key for what the page's query names (Shipup's script,
  * `cdn.shipup.co/latest_v2/shipup-js.js`). The reply lists the order's trackers: each one's number, Shipup's carrier
- * code (https://developers.shipup.co/reference/carrier-services-codes) and its tracking link. A company's key is kept
- * by its page's host, read again when the API refuses it.
+ * code (https://developers.shipup.co/reference/carrier-services-codes), its tracking link and its delivery status
+ * (https://developers.shipup.co/reference/delivery-statuses); the order's fulfillments, each with its status
+ * (https://developers.shipup.co/reference/fulfillment-statuses); and the order's number and date. A company's key is
+ * kept by its page's host, read again when the API refuses it.
  */
 import type { CarrierId } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
+import { orderStage, shopOrder, stageCodes, zonedInstant } from './order.js';
 import { carrierFromName, codedCarrier, courierParcel } from './parcel.js';
 import { HostCache, boundedText, deadlineSignal, requestHeaders, statusFailure, textMatch } from './request.js';
-import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
+import type {
+  ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopOrder, ShopOrderStage, ShopTrackingLink,
+} from './types.js';
 
 const API = 'https://api.shipup.co';
 const NOTIFICATION_PATH = /^\/v1\/notifications\/tracking_link\/?$/;
@@ -113,18 +118,53 @@ type Unresolved = Extract<ShopLinkResolution, { status: 'unresolved' }>;
 
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
 
+/** A tracker's delivery status by the stage the page shows; a return's says none. */
+const trackerStageOf = stageCodes({
+  preparing: ['pending', 'info_received'],
+  shipped: ['in_transit', 'transit', 'exception', 'failed_attempt', 'expired'],
+  out_for_delivery: ['pickup'],
+  delivered: ['delivered'],
+});
+
+/** A fulfillment's status by the stage of what it has not handed to a carrier; a shipped one stands where its trackers do. */
+const fulfillmentStageOf = stageCodes({
+  ordered: ['pending'],
+  preparing: [
+    'in_production', 'in_transit_to_stock', 'preparing_shipment', 'delayed', 'production_delay', 'transit_to_stock_delay', 'blocked',
+    'partially_shipped',
+  ],
+  shipped: ['shipped'],
+  cancelled: ['canceled', 'cancelled'],
+});
+
+/** A tracker's stage, a missing status being pending as Shipup's script reads it, and when a delivered one arrived. */
+function trackerStage(attributes: Record<string, unknown>): Pick<ShopLinkParcel, 'stage' | 'stageAt'> {
+  const stage = trackerStageOf(attributes.deliveryStatusCode ?? 'pending');
+  const stageAt = stage === 'delivered' ? zonedInstant(attributes.deliveredAt) : undefined;
+  return stage ? { stage, ...(stageAt ? { stageAt } : {}) } : {};
+}
+
+const fulfillmentId = (resource: Resource) => String((resource.relationships?.fulfillment?.data as { id?: unknown } | null | undefined)?.id);
+
+/** The fulfillments and trackers of `tracking_page_order`'s reply, a return's left out. */
+function outbound(included: Resource[]): { fulfillments: Resource[]; trackers: Resource[] } {
+  const fulfillments = included.filter((resource) => resource?.type === 'fulfillments' && resource.attributes);
+  const returns = new Set(fulfillments.filter((resource) => resource.attributes!.returnJourney === true).map((resource) => String(resource.id)));
+  return {
+    fulfillments: fulfillments.filter((resource) => !returns.has(String(resource.id))),
+    trackers: included.filter((resource) => resource?.type === 'trackers' && resource.attributes && !returns.has(fulfillmentId(resource))),
+  };
+}
+
 /**
- * The parcels of `tracking_page_order`'s reply, or why it names none. A page for one tracker names that tracker's
- * parcel when the reply holds it; the trackers of a return are left out.
+ * The parcels of `tracking_page_order`'s reply, each with its tracker's stage, or why it names none. A page for one
+ * tracker names that tracker's parcel when the reply holds it; the trackers of a return are left out.
  */
 export function shipupReplyParcels(reply: unknown, wanted: { trackerUuid?: string; trackingNumber?: string } = {}): ShopLinkParcel[] | ShopLinkFailure {
   const answer = reply as { data?: unknown; included?: unknown } | null;
   if (!answer || !Array.isArray(answer.data)) return 'unavailable';
   if (!answer.data.length) return 'not_found';
-  const included = (Array.isArray(answer.included) ? answer.included : []) as Resource[];
-  const returns = new Set(included.filter((resource) => resource?.type === 'fulfillments' && resource.attributes?.returnJourney === true).map((resource) => String(resource.id)));
-  const trackers = included.filter((resource) => resource?.type === 'trackers' && resource.attributes
-    && !returns.has(String((resource.relationships?.fulfillment?.data as { id?: unknown } | null | undefined)?.id)));
+  const { trackers } = outbound((Array.isArray(answer.included) ? answer.included : []) as Resource[]);
   const number = wanted.trackingNumber && normalizeTrackingNumber(wanted.trackingNumber);
   const named = trackers.filter(({ attributes }) => (wanted.trackerUuid && attributes!.uuid === wanted.trackerUuid)
     || (number && typeof attributes!.trackingNumber === 'string' && normalizeTrackingNumber(attributes!.trackingNumber) === number));
@@ -138,10 +178,31 @@ export function shipupReplyParcels(reply: unknown, wanted: { trackerUuid?: strin
       ?? carrierFromName(attributes!.displayCarrierName) ?? carrierFromName(attributes!.untrackedCarrierName);
     const parcel = courierParcel(trackingNumber, { url: attributes!.trackingLink, ...(carrier ? { carrier } : {}), ...(code ? { code } : {}) });
     const key = parcel && normalizeTrackingNumber(parcel.trackingNumber);
-    if (parcel && key && !parcels.has(key)) parcels.set(key, parcel);
+    if (parcel && key && !parcels.has(key)) parcels.set(key, { ...parcel, ...trackerStage(attributes!) });
   }
   // An order the shop has not handed to a carrier yet has no tracker.
   return parcels.size ? [...parcels.values()] : 'no_tracking_yet';
+}
+
+/**
+ * The order of `tracking_page_order`'s reply: its number, when it was ordered, and its stage: cancelled, else that of
+ * its least advanced part, each tracker's and each fulfillment's that has none yet or ships in part.
+ */
+export function shipupReplyOrder(reply: unknown): ShopOrder | undefined {
+  const answer = reply as { data?: unknown; included?: unknown } | null;
+  const order = (Array.isArray(answer?.data) ? answer.data as Resource[] : []).find((resource) => resource?.type === 'orders' && resource.attributes);
+  if (!order) return undefined;
+  const attributes = order.attributes!;
+  const { fulfillments, trackers } = outbound((Array.isArray(answer!.included) ? answer!.included : []) as Resource[]);
+  const tracked = new Set(trackers.map(fulfillmentId));
+  const parts: { stage?: ShopOrderStage; stageAt?: string }[] = trackers.map((tracker) => trackerStage(tracker.attributes!));
+  for (const fulfillment of fulfillments) {
+    const stage = fulfillmentStageOf(fulfillment.attributes!.statusCode);
+    if (stage && (stage !== 'shipped' || !tracked.has(String(fulfillment.id)))) parts.push({ stage });
+  }
+  const placedAt = zonedInstant(attributes.orderedAt) ? attributes.orderedAt : attributes.createdAt;
+  const progress = attributes.canceled === true ? { stage: 'cancelled' as const } : parts.length ? orderStage(parts) : { stage: 'ordered' as const, stageAt: placedAt };
+  return shopOrder({ number: attributes.orderNumber, placedAt, ...progress });
 }
 
 export async function resolveShipupLink(link: ShopTrackingLink, options: ShopLinkResolveOptions = {}): Promise<ShopLinkResolution> {
@@ -173,11 +234,13 @@ export async function resolveShipupLink(link: ShopTrackingLink, options: ShopLin
     const query = shipupPageQuery(page);
     if (!query) return unresolved('unsupported');
     const shop = link.shop ?? company(page) ?? page.hostname.toLowerCase().replace(/^www\./, '');
-    const resolution = await readOrder(page, query, fetcher, signal, options);
-    if (Array.isArray(resolution)) return { platform: 'shipup', shop, status: 'resolved', parcels: resolution };
+    const read = await readOrder(page, query, fetcher, signal, options);
+    const resolution = typeof read === 'string' ? read : read.parcels;
+    const order = typeof read !== 'string' && read.order ? { order: read.order } : {};
+    if (Array.isArray(resolution)) return { platform: 'shipup', shop, status: 'resolved', parcels: resolution, ...order };
     // A page that names no parcel yet is asked again later in its link's place, when Shipup's own address can tell it again.
     const again = redirected && resolution !== 'unsupported' ? shipupLink(page) : undefined;
-    return { ...unresolved(resolution, shop), ...(again ? { link: again } : {}) };
+    return { ...unresolved(resolution, shop), ...order, ...(again ? { link: again } : {}) };
   } catch (error) {
     if (options.signal?.aborted) throw error;
     return unresolved('unavailable');
@@ -203,7 +266,9 @@ async function companyKey(page: URL, fetcher: typeof fetch, signal: () => AbortS
   return { key, cached: false };
 }
 
-async function readOrder(page: URL, query: URLSearchParams, fetcher: typeof fetch, signal: () => AbortSignal, options: ShopLinkResolveOptions): Promise<ShopLinkParcel[] | ShopLinkFailure> {
+async function readOrder(
+  page: URL, query: URLSearchParams, fetcher: typeof fetch, signal: () => AbortSignal, options: ShopLinkResolveOptions,
+): Promise<{ parcels: ShopLinkParcel[] | ShopLinkFailure; order?: ShopOrder } | ShopLinkFailure> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const found = await companyKey(page, fetcher, signal, options);
     if (typeof found === 'string') return found;
@@ -229,7 +294,9 @@ async function readOrder(page: URL, query: URLSearchParams, fetcher: typeof fetc
     }
     const trackerUuid = query.get('tracker_uuid') ?? undefined;
     const trackingNumber = query.get('tracking_number') ?? undefined;
-    return shipupReplyParcels(reply, { ...(trackerUuid ? { trackerUuid } : {}), ...(trackingNumber ? { trackingNumber } : {}) });
+    const parcels = shipupReplyParcels(reply, { ...(trackerUuid ? { trackerUuid } : {}), ...(trackingNumber ? { trackingNumber } : {}) });
+    const order = shipupReplyOrder(reply);
+    return { parcels, ...(order ? { order } : {}) };
   }
   return 'refused';
 }

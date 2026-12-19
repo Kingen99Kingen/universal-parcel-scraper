@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveShopTrackingLink, shopTrackingLink, shopTrackingLinks } from './index.js';
-import { shipupReplyParcels } from './shipup.js';
+import { shipupReplyOrder, shipupReplyParcels } from './shipup.js';
 
 // Synthetic: uuids, keys and companies in the shapes Shipup's links, pages and API give them.
 const NOTIFICATION_UUID = '00000000-0000-4000-8000-000000000001';
@@ -88,7 +88,8 @@ describe('Shipup tracking pages', () => {
     ]);
     await expect(resolveShopTrackingLink(NOTIFICATION, { fetcher })).resolves.toEqual({
       platform: 'shipup', shop: 'example-shop', status: 'resolved',
-      parcels: [{ trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'deutsche_post_dhl' }],
+      parcels: [{ trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'deutsche_post_dhl', stage: 'preparing' }],
+      order: { stage: 'preparing' },
     });
     expect(requests.map((request) => request.url)).toEqual([
       NOTIFICATION, 'https://example-shop.shipup.co/', `https://api.shipup.co/v1/orders/tracking_page_order?tracker_uuid=${TRACKER_UUID}`,
@@ -126,7 +127,7 @@ describe('Shipup tracking pages', () => {
       ['https://api.shipup.co/', json(order([]))],
     ]);
     await expect(resolveShopTrackingLink('https://shp.ai/AbC123x', { fetcher })).resolves.toEqual({
-      platform: 'shipup', shop: 'waiting-shop', status: 'unresolved', reason: 'no_tracking_yet',
+      platform: 'shipup', shop: 'waiting-shop', status: 'unresolved', reason: 'no_tracking_yet', order: { stage: 'ordered' },
       link: { platform: 'shipup', shop: 'waiting-shop', url: landing },
     });
   });
@@ -186,16 +187,49 @@ describe('Shipup tracking pages', () => {
       { id: '3', number: '1Z999AA10123456785', code: 'colissimo', fulfillment: '7' },
     ], ['7']));
     expect(parcels).toEqual([
-      { trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'gls' },
-      { trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'deutsche_post_dhl' },
+      { trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'gls', stage: 'preparing' },
+      { trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'deutsche_post_dhl', stage: 'preparing' },
     ]);
     // Plain "gls" names no one network: the number decides.
-    expect(shipupReplyParcels(order([{ id: '1', number: UPS, code: 'gls' }]))).toEqual([{ trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'gls' }]);
+    expect(shipupReplyParcels(order([{ id: '1', number: UPS, code: 'gls' }]))).toEqual([{ trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'gls', stage: 'preparing' }]);
     // A code is read from Shipup's own table only: "constructor" names no carrier, and the number decides.
     expect(shipupReplyParcels(order([{ id: '1', number: 'SYNTH1234567', code: 'constructor' }])))
-      .toEqual([{ trackingNumber: 'SYNTH1234567', carrier: 'unknown', confidence: 'none', courierCode: 'constructor' }]);
+      .toEqual([{ trackingNumber: 'SYNTH1234567', carrier: 'unknown', confidence: 'none', courierCode: 'constructor', stage: 'preparing' }]);
     expect(shipupReplyParcels({ data: [] })).toBe('not_found');
     expect(shipupReplyParcels({ errors: [] })).toBe('unavailable');
     expect(shipupReplyParcels(order([{ id: '1', number: '', code: 'ups' }]))).toBe('no_tracking_yet');
+  });
+});
+
+describe('Shipup orders', () => {
+  /** A reply with the order's attributes, its fulfillments' statuses and its trackers' delivery statuses. */
+  const reply = (attributes: Record<string, unknown>, fulfillments: [id: string, status: string, returned?: boolean][], trackers: [number: string, fulfillment: string, status?: string, deliveredAt?: string][]) => ({
+    data: [{ id: '1', type: 'orders', attributes: { uuid: ORDER_UUID, orderNumber: 'EX-1001', orderedAt: '2030-01-02T09:30:00.000+01:00', ...attributes } }],
+    included: [
+      ...fulfillments.map(([id, statusCode, returned]) => ({ id, type: 'fulfillments', attributes: { statusCode, returnJourney: returned === true } })),
+      ...trackers.map(([number, fulfillment, status, deliveredAt], index) => ({
+        id: `t${index}`, type: 'trackers',
+        attributes: { trackingNumber: number, carrierCode: 'ups', ...(status ? { deliveryStatusCode: status } : {}), ...(deliveredAt ? { deliveredAt } : {}) },
+        relationships: { fulfillment: { data: { id: fulfillment, type: 'fulfillments' } } },
+      })),
+    ],
+  });
+
+  it('reads the order\'s number, date and stage: its least advanced part, a return\'s left out', () => {
+    const delivered = reply({}, [['f1', 'shipped'], ['f2', 'shipped']], [[UPS, 'f1', 'delivered', '2030-01-05T12:00:00Z'], [DHL, 'f2', 'in_transit']]);
+    expect(shipupReplyParcels(delivered)).toMatchObject([
+      { trackingNumber: UPS, stage: 'delivered', stageAt: '2030-01-05T12:00:00.000Z' }, { trackingNumber: DHL, stage: 'shipped' },
+    ]);
+    expect(shipupReplyOrder(delivered)).toEqual({ number: 'EX-1001', placedAt: '2030-01-02T08:30:00.000Z', stage: 'shipped' });
+    // A fulfillment still being prepared holds the order back; a shipped one stands where its trackers do.
+    expect(shipupReplyOrder(reply({}, [['f1', 'shipped'], ['f2', 'preparing_shipment']], [[UPS, 'f1', 'delivered']]))).toMatchObject({ stage: 'preparing' });
+    expect(shipupReplyOrder(reply({}, [['f1', 'shipped'], ['f2', 'shipped', true]], [[UPS, 'f1', 'pickup'], [DHL, 'f2', 'in_transit']]))).toMatchObject({ stage: 'out_for_delivery' });
+    expect(shipupReplyOrder(reply({}, [['f1', 'pending']], []))).toMatchObject({ stage: 'ordered' });
+    expect(shipupReplyOrder(reply({}, [], []))).toEqual({ number: 'EX-1001', placedAt: '2030-01-02T08:30:00.000Z', stage: 'ordered', stageAt: '2030-01-02T08:30:00.000Z' });
+    expect(shipupReplyOrder(reply({ canceled: true }, [['f1', 'pending']], []))).toMatchObject({ stage: 'cancelled' });
+    expect(shipupReplyOrder(reply({}, [['f1', 'canceled']], []))).toMatchObject({ stage: 'cancelled' });
+    // A return's tracker says no stage.
+    expect(shipupReplyParcels(reply({}, [['f1', 'shipped']], [[UPS, 'f1', 'return']]))).toEqual([{ trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'ups' }]);
+    expect(shipupReplyOrder({ data: [] })).toBeUndefined();
   });
 });
