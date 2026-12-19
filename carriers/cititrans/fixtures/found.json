@@ -1,8 +1,15 @@
-{"code":200,"message":"操作成功","data":[{"waybillNo":"CT1000000001","customerNo":"SHOP-1001","from_address_en":"Shenzhen","to_address_en":"Riyadh","track":[
-  {"tracking_date":"2026-03-11 14:20:00","tracking_gmt":"+03:00","tracking_detail_cn":"派送成功 (利雅得)","tracking_detail_en":"Delivered"},
-  {"tracking_date":"2026-03-10 08:05:00","tracking_gmt":"+03:00","tracking_detail_cn":"派送中 (利雅得)","tracking_detail_en":"Out for delivery"},
-  {"tracking_date":"2026-03-02 09:30:00","tracking_gmt":"+08:00","tracking_detail_cn":"运单创建","tracking_detail_en":"Shipment information received"},
-  {"tracking_date":"2026-03-04 22:10:00","tracking_gmt":"+08:00","tracking_detail_cn":"已出仓 (深圳)","tracking_detail_en":"Departed from the origin warehouse"},
-  {"tracking_date":"2026-03-04 22:10:00","tracking_gmt":"+08:00","tracking_detail_cn":"已出仓 (深圳)","tracking_detail_en":"Departed from the origin warehouse"},
-  {"tracking_date":"2026-03-08 16:30:00","tracking_gmt":"+03:00","tracking_detail_cn":"货物完成清关","tracking_detail_en":""}
-]}]}
+{"code":200,"message":"success","data":null,"datas":[{"number":"CT1000000001","status":"FOUND","track":{"trackType":1,"data":[
+  {"commonNos":"CT1000000001U001","occurrenceDate":"2026-03-11","occurrenceTime":"14:20:00","name":"派送成功","namee":"Delivered","fbxBoxTrailDTOList":[
+    {"occurrenceDate":"2026-03-11","occurrenceTime":"14:20:00","name":"派送成功","namee":"Delivered","desc":"迪拜","descen":"Dubai","apptWarehouseOrderId":"9000001"},
+    {"occurrenceDate":"2026-03-10","occurrenceTime":"08:05:00","name":"派送中","namee":"Out for delivery","desc":"迪拜","descen":"Dubai"},
+    {"occurrenceDate":"2026-03-08","occurrenceTime":"16:30:00","name":"货物完成清关","namee":"","desc":"杰贝阿里","descen":""},
+    {"occurrenceDate":"2026-03-04","occurrenceTime":"22:10:00","name":"已出仓","namee":"Out of the warehouse","desc":"东莞电商仓库","descen":"Dongguan e-commerce warehouse"},
+    {"occurrenceDate":"2026-03-02","occurrenceTime":"09:30:00","name":"运单创建","namee":"Shipment information received","desc":"","descen":""}
+  ]},
+  {"commonNos":"CT1000000001U002","occurrenceDate":"2026-03-10","occurrenceTime":"08:05:00","name":"派送中","namee":"Out for delivery","fbxBoxTrailDTOList":[
+    {"occurrenceDate":"2026-03-02","occurrenceTime":"09:30:00","name":"运单创建","namee":"Shipment information received","desc":"","descen":""},
+    {"occurrenceDate":"2026-03-04","occurrenceTime":"22:10:00","name":"已出仓","namee":"Out of the warehouse","desc":"东莞电商仓库","descen":"Dongguan e-commerce warehouse"},
+    {"occurrenceDate":"2026-03-08","occurrenceTime":"16:30:00","name":"货物完成清关","namee":"","desc":"杰贝阿里","descen":""},
+    {"occurrenceDate":"2026-03-10","occurrenceTime":"08:05:00","name":"派送中","namee":"Out for delivery","desc":"迪拜","descen":"Dubai"}
+  ]}
+]}}]}

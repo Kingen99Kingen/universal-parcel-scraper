@@ -36,7 +36,7 @@
   },
   "capabilities": [
     "history",
-    "offset_timestamps"
+    "location"
   ],
   "portal": {
     "searchUrl": "https://www.cititrans.com/trajectory",
@@ -45,21 +45,16 @@
     "shows": [
       "status",
       "history",
-      "customer_reference",
-      "origin",
-      "destination"
+      "location"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "location"
     ],
-    "discarded": [
-      "customer_reference",
-      "origin",
-      "destination"
-    ],
+    "discarded": [],
     "unavailable": [
-      "location",
+      "offset_timestamps",
       "eta",
       "weight"
     ]

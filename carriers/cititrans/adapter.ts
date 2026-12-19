@@ -11,10 +11,10 @@ export { normalizeCititransNumber, parseCititransReply } from './parser.js';
 
 /** The tracking page, sent as the referrer. */
 export const CITITRANS_PAGE = 'https://www.cititrans.com/trajectory';
-/** The lookup the page's e-commerce parcel tab posts numbers to. */
-export const CITITRANS_LOOKUP = 'https://www.cititrans.com/dcat/trkOrderShow/getOrderTrackingOms';
+/** The lookup the page posts numbers to. */
+export const CITITRANS_LOOKUP = 'https://www.cititrans.com/proxy-api/track/batchQueryCommonTracks';
 /** The body the page posts for one number. */
-export const cititransRequest = (number: string) => JSON.stringify({ nos: [{ waybillNo: number }] });
+export const cititransRequest = (number: string) => JSON.stringify([number]);
 // A bot check a host or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|<title>\s*Attention Required|acw_sc__v2|aliyun_waf|waf\.tencent/i;
 
@@ -23,9 +23,9 @@ async function readCititrans(number: string, options: { fetcher?: typeof fetch; 
   timeoutMs: number): Promise<CarrierResult> {
   const { response, bytes } = await fetchBounded(CITITRANS_LOOKUP, {
     method: 'POST', signal, body: cititransRequest(number),
-    // The page sends its language and its site's type with every request.
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', lang: 'en_us', systemType: '1',
-      Origin: 'https://www.cititrans.com', Referer: CITITRANS_PAGE, 'User-Agent': userAgentOf(options.userAgent) },
+    // The page sends its site's source and company with every request, and its language.
+    headers: { Accept: 'application/json, text/plain, */*', 'Content-Type': 'application/json', source: 'SZ', companyid: '100',
+      language: 'en', Origin: 'https://www.cititrans.com', Referer: CITITRANS_PAGE, 'User-Agent': userAgentOf(options.userAgent) },
   }, { provider: PROVIDER, fetcher: options.fetcher, maxBytes: CITITRANS_MAX_BYTES, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
     redirect: 'manual', allowHttpStatuses: [301, 302, 303, 307, 308, 400, 401, 403, 404, 405, 410, 429, 500, 502, 503] });
   const body = decodeText(bytes, 'utf-8');
