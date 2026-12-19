@@ -10,8 +10,10 @@
  * page, two of the page's own scripts at most, then the order), Shopify's order pages the redirects that open the
  * order and two requests to the customer account API, Shipup's links their redirect to the shop's page, the page and
  * the order, Karla's and Track123's order links the shop's page and the order (the page once per shop), an Amazon short
- * link one, whose redirect is read, and a click redirect a few to the mailing tool, through the caller's fetch. Nothing
- * of the order but its parcels is read, and no address or name is kept.
+ * link one, whose redirect is read, and a click redirect a few to the mailing tool, through the caller's fetch. Of the
+ * order, only its parcels, its number, when it was placed and where the shop says it and each parcel stand (`order`,
+ * `stage`) are read, before the shop ships as after; no address, name or item is kept. The shop's stage is its own word
+ * and clock, kept apart from the carrier's tracking.
  * Browser-safe: plain fetch, no Node APIs. A browser's fetch hides where a redirect leads and keeps no cookie of its
  * own answers, so click redirects, Amazon's and Shipup's short links and Shopify's order pages stay unresolved there.
  */
@@ -27,7 +29,8 @@ import { resolveTrack123Link, track123Link } from './track123.js';
 import type { ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 export type {
-  ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink, ShopTrackingPlatform,
+  ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopOrder, ShopOrderStage, ShopTrackingLink,
+  ShopTrackingPlatform,
 } from './types.js';
 
 /** The most links one text is read for: an email prints a few dozen. */

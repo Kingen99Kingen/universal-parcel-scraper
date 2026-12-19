@@ -116,7 +116,10 @@ Sendcloud, ParcelPanel, Manhattan Active Omni, Shipup, Karla or Track123, a Shop
 short link to a Share tracking page (`a.co/d/…`), resolves to its carrier and number with `resolveShopTrackingLink(url)`, which makes a few
 read-only requests; a parcel whose carrier tracks by the link itself, as Amazon's, carries it as `trackingUrl`. A resolution may carry a `session`: given
 back as `{ session }` when the same link is resolved again, it asks as the same browser, as Shopify's order pages
-open for five browsers at most. Given its words, `shopTrackingLink(url, words)` also
+open for five browsers at most. Where the platform answers with the order (parcelLab's order links), the resolution
+carries it as `order`, before the shop ships as after: what the platform says of its number, when it was
+placed and its `stage` (ordered, preparing, shipped, out for delivery, delivered or cancelled), and each parcel the stage the shop shows
+for it. A stage is the shop's word, to show beside the carrier's tracking rather than in it. Given its words, `shopTrackingLink(url, words)` also
 takes a mailing tool's click redirect worded like tracking ("Track your parcel") or like viewing the order ("View
 your order"), whose redirects the resolver follows to the carrier's or the platform's link without loading that page;
 a platform's page that names no parcel yet comes back as the resolution's `link`, to resolve later in its place.

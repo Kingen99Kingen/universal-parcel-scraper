@@ -207,6 +207,8 @@
       "ShopLinkParcel",
       "ShopLinkResolution",
       "ShopLinkResolveOptions",
+      "ShopOrder",
+      "ShopOrderStage",
       "ShopTrackingLink",
       "ShopTrackingPlatform",
       "Stage",

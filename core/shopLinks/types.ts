@@ -30,6 +30,31 @@ export interface ShopLinkParcel {
    * whose share token is the number. It is kept with the parcel, as the paste parser's `trackingUrl` is.
    */
   trackingUrl?: string;
+  /** Where the shop says this parcel stands, when the platform tells each parcel's own: the shop's word, not the carrier's. */
+  stage?: ShopOrderStage;
+  /** When the parcel reached `stage`, as an ISO 8601 instant. */
+  stageAt?: string;
+}
+
+/**
+ * Where a shop says an order, or one of its parcels, stands: placed, being prepared, handed to a carrier, out for
+ * delivery, delivered, or cancelled. It is what the shop's page shows, in its own words and clock, not the carrier's
+ * tracking, so a consumer shows it beside the carrier's history rather than in it.
+ */
+export type ShopOrderStage = 'ordered' | 'preparing' | 'shipped' | 'out_for_delivery' | 'delivered' | 'cancelled';
+
+/**
+ * The order a link opens, as far as its platform tells it: no address, name or item. It comes before the shop ships,
+ * with `no_tracking_yet`, as after.
+ */
+export interface ShopOrder {
+  /** The order's number as the shop shows it to its buyer, such as `#1001`. */
+  number?: string;
+  /** When the order was placed, as an ISO 8601 instant. */
+  placedAt?: string;
+  stage?: ShopOrderStage;
+  /** When the order reached `stage`, as an ISO 8601 instant. */
+  stageAt?: string;
 }
 
 /**
@@ -40,15 +65,18 @@ export interface ShopLinkParcel {
 export type ShopLinkFailure = 'not_found' | 'no_tracking_yet' | 'refused' | 'rate_limited' | 'unavailable' | 'unsupported';
 
 /**
- * A resolution's `session` is what the next resolution of the same link takes back as `options.session`, so that it
+ * A resolution's `order` is the order its link opens, where the platform answers with it. Its `session` is what the next resolution of the same link takes back as `options.session`, so that it
  * asks as the same browser: Shopify's order pages give a link's order to five browsers at most. `link` is the platform
  * page a click redirect, or Shipup's notification link, led to, to be resolved again in its place: the redirect counts
  * a click each time.
  */
 export type ShopLinkResolution =
-  | { platform: ShopTrackingPlatform; shop?: string; status: 'resolved'; parcels: ShopLinkParcel[]; session?: string }
+  | { platform: ShopTrackingPlatform; shop?: string; status: 'resolved'; parcels: ShopLinkParcel[]; order?: ShopOrder; session?: string }
   /** `platform` is absent for a link no platform's resolver recognizes. */
-  | { platform?: ShopTrackingPlatform; shop?: string; status: 'unresolved'; reason: ShopLinkFailure; session?: string; link?: ShopTrackingLink };
+  | {
+    platform?: ShopTrackingPlatform; shop?: string; status: 'unresolved'; reason: ShopLinkFailure; order?: ShopOrder; session?: string;
+    link?: ShopTrackingLink;
+  };
 
 export interface ShopLinkResolveOptions {
   fetcher?: typeof fetch;

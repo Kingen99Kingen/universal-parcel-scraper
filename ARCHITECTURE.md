@@ -566,7 +566,12 @@ plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud, Par
 Omni's self-service page, Shipup, Karla or Track123, is no carrier's link. `shopTrackingLinks` finds such links in a text or an HTML email and
 `resolveShopTrackingLink` reads each parcel's number and carrier from the link, or, for a
 parcelLab link that carries only an order and its hash, from parcelLab's anonymous API, with
-the shop's account read from its page or from a script the page loads from its own host. The
+the shop's account read from its page or from a script the page loads from its own host. That
+reply also gives each shipment's latest status code, and a signed link's reply the order's number, which the
+resolution gives as each parcel's `stage` and as `order`: the codes map to six stages, from ordered to delivered or
+cancelled, a code none fits, as a return's or an exception's, gives none, and the order stands at its least advanced
+shipment. A stage is dated only by a time that states its zone. It is the shop's account of the order, in its own
+words and clock, so it never becomes a tracking event: a consumer shows it beside the carrier's history. The
 courier's own tracking link names the carrier when the catalog reads the same number from it,
 then the platform's courier code unless the number is surely another carrier's, then the
 number. Narvar's email links write the numbers into their signed token (`t=`), and AfterShip's

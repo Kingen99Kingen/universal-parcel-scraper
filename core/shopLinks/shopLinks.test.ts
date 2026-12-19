@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseTrackingInput } from '../detection/parse.js';
 import { resolveShopTrackingLink, shopTrackingLink, shopTrackingLinks } from './index.js';
-import { parcelLabCarrier } from './parcellab.js';
+import { parcelLabCarrier, parcelLabReplyOrder, parcelLabReplyParcels } from './parcellab.js';
 
 // parcelLab's documented example reply (docs.parcellab.com, v2 checkpoints), with made-up numbers.
 const DHL = '00340000000000000001';
@@ -99,9 +99,10 @@ describe('shop tracking-page links', () => {
     });
     await expect(resolveShopTrackingLink(ORDER_LINK, { fetcher })).resolves.toEqual({
       platform: 'parcellab', shop: 'hm', status: 'resolved', parcels: [
-        { trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'dhl-germany' },
+        { trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'dhl-germany', stage: 'delivered' },
         { trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'some-new-courier' },
       ],
+      order: { number: '9900000000001', stage: 'delivered' },
     });
     // The page is asked without the link's query; the hash goes only to parcelLab's API.
     expect(urls[0]).toBe('https://hm.delivery-status.com/pl/');
@@ -121,7 +122,7 @@ describe('shop tracking-page links', () => {
     // The account and hash are in the link, so only parcelLab's API is asked; an order not yet shipped lists no number.
     const { urls, fetcher } = recording({ 'https://api.parcellab.com/v2/checkpoints/': json(reply([])) });
     await expect(resolveShopTrackingLink(wrapped, { fetcher })).resolves.toEqual({
-      platform: 'parcellab', shop: 'example-shop.de', status: 'unresolved', reason: 'no_tracking_yet',
+      platform: 'parcellab', shop: 'example-shop.de', status: 'unresolved', reason: 'no_tracking_yet', order: { number: '7654321', stage: 'ordered' },
     });
     expect(urls.map((url) => new URL(url).host)).toEqual(['api.parcellab.com']);
     expect(Object.fromEntries(new URL(urls[0]!).searchParams)).toEqual({ orderNo: '7654321', user: '1234567', lang: 'en', s: '0123abcd' });
@@ -154,7 +155,8 @@ describe('shop tracking-page links', () => {
     });
     await expect(resolveShopTrackingLink(SCRIPT_LINK, { fetcher })).resolves.toEqual({
       platform: 'parcellab', shop: 'hm', status: 'resolved',
-      parcels: [{ trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'dhl-germany' }],
+      parcels: [{ trackingNumber: DHL, carrier: 'dhl', confidence: 'high', courierCode: 'dhl-germany', stage: 'delivered' }],
+      order: { number: '9900000000001', stage: 'delivered' },
     });
     // The script nearest parcelLab's plugin answers, read against where the page landed; parcelLab's own is never asked.
     expect(urls.slice(0, 2)).toEqual(['https://hm.delivery-status.com/ch/fr', 'https://hm.delivery-status.com/ch/fr/index.js']);
@@ -336,5 +338,37 @@ describe('shop tracking-page links', () => {
       'https://www.sendcloud.sc/forward?code=1', 'https://shipping-portal.com.example.org/tracking/?tracking_number=1']) {
       expect(shopTrackingLink(other), other).toBeUndefined();
     }
+  });
+});
+
+describe('parcelLab orders', () => {
+  const entry = (number: string, code: string | undefined, extra: Record<string, unknown> = {}) => ({
+    ...documented, tracking_number: number, last_delivery_status: code ? { status: 'shown text', code, ...extra } : {},
+  });
+
+  it('reads each shipment\'s stage from its latest status code, and the order\'s from its least advanced one', () => {
+    const header = [
+      entry(DHL, 'Delivered', { timestamp: '2030-01-05T12:00:00+01:00' }),
+      { ...entry(UPS, 'InTransit'), courier: { name: 'ups' }, delivery_info: { orderNo: 'EX-1001', isReturn: false } },
+    ];
+    expect(parcelLabReplyParcels({ header })).toMatchObject([
+      { trackingNumber: DHL, stage: 'delivered', stageAt: '2030-01-05T11:00:00.000Z' }, { trackingNumber: UPS, stage: 'shipped' },
+    ]);
+    // The number a signed link's reply gives comes before the link's.
+    expect(parcelLabReplyOrder({ header }, '9900000000001')).toEqual({ number: 'EX-1001', stage: 'shipped' });
+    for (const [code, stage] of [
+      ['Pending', 'preparing'], ['OrderProcessed', 'preparing'], ['PickupReadyToday', 'out_for_delivery'], ['OutForDelivery', 'out_for_delivery'],
+      ['FailedAttemptFirst', 'shipped'], ['Cancelled', 'cancelled'], ['Out for delivery', 'out_for_delivery'],
+    ] as const) {
+      expect(parcelLabReplyParcels({ header: [entry(DHL, code)] })?.[0]?.stage, code).toBe(stage);
+    }
+    // A return, an exception and an internal code say no stage.
+    for (const code of ['Return', 'Exception', 'InternalStatus', undefined]) {
+      expect(parcelLabReplyParcels({ header: [entry(DHL, code)] })?.[0], code).not.toHaveProperty('stage');
+    }
+    // A cancelled shipment beside a live one leaves the order where the live one is.
+    expect(parcelLabReplyOrder({ header: [entry(DHL, 'Cancelled'), entry(UPS, 'OutForDelivery')] })).toEqual({ stage: 'out_for_delivery' });
+    expect(parcelLabReplyOrder({ header: [] }, '9900000000001')).toEqual({ number: '9900000000001', stage: 'ordered' });
+    expect(parcelLabReplyOrder({ nothing: true })).toBeUndefined();
   });
 });

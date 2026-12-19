@@ -78,6 +78,7 @@ describe('mailing tools\' click redirects', () => {
     });
     await expect(resolveShopTrackingLink({ platform: 'redirect', url: BRANDED }, { fetcher })).resolves.toEqual({
       platform: 'parcellab', shop: 'hm', status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'ups' }],
+      order: { number: '9900000000001' },
     });
     // The shop's page itself is not loaded: the link names the account, and only parcelLab's API is asked.
     expect(urls().map((url) => new URL(url).host)).toEqual(['links.notifications.shop.example', 'u1234567.ct.sendgrid.net', 'api.parcellab.com']);

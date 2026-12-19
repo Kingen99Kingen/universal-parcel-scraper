@@ -8,15 +8,18 @@
  * `courier`/`c`), or an order (`orderNo`, or `xid`) with the shop's parcelLab user id (`plUserId`/`u`/`userId`,
  * else the page's own `userId` option, else the `plUserId` option of a script the page loads from its own host, as
  * H&M's `./index.js`) and the link's secure hash (`s`/`secureHash`). It then asks
- * `api.parcellab.com/v2/checkpoints`, anonymously; that reply names each parcel's number and courier.
+ * `api.parcellab.com/v2/checkpoints`, anonymously; that reply names each parcel's number and courier, its latest status
+ * code (https://docs.parcellab.com/docs/developers/data-elements/lifecycle-model/status-model), and for a signed link
+ * the order's number.
  */
 import { CARRIER_CATALOG, type CarrierId } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { parseTrackingInput } from '../detection/parse.js';
 import { validTrackingNumber } from '../detection/valid.js';
+import { orderStage, shopOrder, stageCodes, zonedInstant } from './order.js';
 import { codedCarrier, linkParcel } from './parcel.js';
 import { boundedText } from './request.js';
-import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
+import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopOrder, ShopTrackingLink } from './types.js';
 
 export const PARCELLAB_API = 'https://api.parcellab.com/v2/checkpoints/';
 /** A page or reply is a few kilobytes; an order's checkpoints a few dozen. */
@@ -120,27 +123,75 @@ interface CheckpointsHeader {
   tracking_number?: unknown;
   courier?: unknown;
   delivery_info?: unknown;
+  last_delivery_status?: unknown;
 }
 
-/** The parcels of `api.parcellab.com/v2/checkpoints`'s reply, returns left out. */
-export function parcelLabReplyParcels(reply: unknown): ShopLinkParcel[] | undefined {
+/**
+ * parcelLab's status codes by the stage the shop's page shows: before the carrier has the parcel (a label at most),
+ * on its way, at the door or a pickup point, delivered, cancelled. A return, an exception and parcelLab's internal
+ * codes say none of these, and leave the stage unsaid.
+ */
+const stageOf = stageCodes({
+  preparing: ['Pending', 'OrderProcessed', 'WarehousePrepared', 'PickUpScheduled', 'PickUpPlanned', 'Upgrade'],
+  shipped: [
+    'InboundScan', 'InterimHaul', 'InTransit', 'CustomsIn', 'CustomsReleased', 'ExportHub', 'ImportHub', 'Scheduled',
+    'DestinationDeliveryCenter', 'DestinationDeliveryDepot', 'Rerouted', 'FailedAttemptFirst', 'FailedAttemptSecond',
+    'FailedAttemptFinal', 'Stored', 'PartiallyDelivered',
+  ],
+  out_for_delivery: ['OutForDelivery', 'PickupReadyToday', 'PickupReadyNextDay'],
+  delivered: ['Delivered'],
+  cancelled: ['Cancelled'],
+});
+
+/** A shipment's stage, by its latest status's code, and when it reached it. */
+function shipmentStage(entry: CheckpointsHeader): Pick<ShopLinkParcel, 'stage' | 'stageAt'> {
+  const last = entry.last_delivery_status as { code?: unknown; timestamp?: unknown } | null | undefined;
+  const stage = stageOf(last?.code);
+  const stageAt = stage && zonedInstant(last?.timestamp);
+  return stage ? { stage, ...(stageAt ? { stageAt } : {}) } : {};
+}
+
+/** The shipments of `api.parcellab.com/v2/checkpoints`'s reply, returns left out. */
+function shipments(reply: unknown): CheckpointsHeader[] | undefined {
   const header = (reply as { header?: unknown } | null)?.header;
   if (!Array.isArray(header)) return undefined;
+  return (header as (CheckpointsHeader | null)[]).filter((entry): entry is CheckpointsHeader =>
+    !!entry && typeof entry === 'object' && (entry.delivery_info as { isReturn?: unknown } | undefined)?.isReturn !== true);
+}
+
+/** The parcels of `api.parcellab.com/v2/checkpoints`'s reply, returns left out, each with the stage the shop shows. */
+export function parcelLabReplyParcels(reply: unknown): ShopLinkParcel[] | undefined {
+  const entries = shipments(reply);
+  if (!entries) return undefined;
   const parcels: ShopLinkParcel[] = [];
   const seen = new Set<string>();
-  for (const entry of header as CheckpointsHeader[]) {
-    const info = entry?.delivery_info as { isReturn?: unknown } | undefined;
-    if (info?.isReturn === true || typeof entry?.tracking_number !== 'string') continue;
+  for (const entry of entries) {
+    if (typeof entry.tracking_number !== 'string') continue;
     const courier = entry.courier as { name?: unknown; trackingurl?: unknown } | undefined;
     const parcel = parcelLabParcel(entry.tracking_number, typeof courier?.name === 'string' ? courier.name : undefined,
       typeof courier?.trackingurl === 'string' ? courier.trackingurl : undefined);
     const key = parcel && normalizeTrackingNumber(parcel.trackingNumber);
     if (parcel && key && !seen.has(key)) {
       seen.add(key);
-      parcels.push(parcel);
+      parcels.push({ ...parcel, ...shipmentStage(entry) });
     }
   }
   return parcels;
+}
+
+/**
+ * The order of `api.parcellab.com/v2/checkpoints`'s reply: its number, which parcelLab gives a signed link's reply, else
+ * the link's, and the stage of its least advanced shipment. An order found with no shipment yet is `ordered`.
+ */
+export function parcelLabReplyOrder(reply: unknown, linkOrderNo?: string): ShopOrder | undefined {
+  const entries = shipments(reply);
+  if (!entries) return undefined;
+  const numbers = entries.map((entry) => (entry.delivery_info as { orderNo?: unknown } | undefined)?.orderNo);
+  const found = (reply as { header: unknown[] }).header.length > 0;
+  return shopOrder({
+    number: numbers.find((number) => typeof number === 'string' && number.trim()) ?? linkOrderNo,
+    ...(found ? orderStage(entries.map(shipmentStage)) : { stage: 'ordered' }),
+  });
 }
 
 /** The shop's parcelLab user id its tracking page sets, `userId: 1234567`. */
@@ -248,8 +299,12 @@ export async function resolveParcelLabLink(link: ShopTrackingLink, options: Shop
     }
     const parcels = parcelLabReplyParcels(reply);
     if (!parcels) return { ...base, status: 'unresolved', reason: 'unavailable' };
+    const order = parcelLabReplyOrder(reply, orderNo);
+    const known = order ? { order } : {};
     // An order the shop has not handed to a carrier yet lists no number.
-    return parcels.length ? { ...base, status: 'resolved', parcels } : { ...base, status: 'unresolved', reason: 'no_tracking_yet' };
+    return parcels.length
+      ? { ...base, status: 'resolved', parcels, ...known }
+      : { ...base, status: 'unresolved', reason: 'no_tracking_yet', ...known };
   } catch (error) {
     if (options.signal?.aborted) throw error;
     return { ...base, status: 'unresolved', reason: 'unavailable' };
