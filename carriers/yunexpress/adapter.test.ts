@@ -805,8 +805,10 @@ describe('YunExpress captured response projection', () => {
       .toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
     // A British last mile's national hub, named in brackets.
     expect(yunExpressStatus('At national hub (Example Hub)')).toEqual({ status: 'in_transit', stage: 'in_transit' });
-    // The last mile's processing and its hub abroad, and Czech Post's intake after the hand-over: on the way.
-    for (const description of ['Processing at Designated Facility', 'Departed from overseas hub', '21 - Řádně podaná zásilka - do rozhodné doby']) {
+    // The last mile's processing and its hub abroad, and Czech Post's intake after the hand-over and its entry for
+    // delivery: on the way.
+    for (const description of ['Processing at Designated Facility', 'Departed from overseas hub', '21 - Řádně podaná zásilka - do rozhodné doby',
+      '51 - pořízeno na dodání']) {
       expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     // GOFO's missed round at a closed business, Royal Mail's notice of the sender's despatch and Colissimo's sort into the round.

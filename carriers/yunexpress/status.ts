@@ -59,10 +59,12 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Departed Destination Hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived At Warehouse', { status: 'in_transit', stage: 'in_transit' }],
   // After the hand-over to the last mile: its facility processing the parcel, its hub abroad sending it on, and Czech
-  // Post's intake of it, code 21 ("properly posted"), in Czech: a hand-over, not the parcel's acceptance.
+  // Post's intake of it, code 21 ("properly posted"), in Czech: a hand-over, not the parcel's acceptance. Czech Post's
+  // code 51 ("entered for delivery") comes at the minute its own history says the parcel is being prepared for delivery.
   ['Processing at Designated Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed from overseas hub', { status: 'in_transit', stage: 'in_transit' }],
   ['21 - Řádně podaná zásilka - do rozhodné doby', { status: 'in_transit', stage: 'in_transit' }],
+  ['51 - pořízeno na dodání', { status: 'in_transit', stage: 'in_transit' }],
   // The hand-over to iMile, in the words 4PX gives it too.
   ['Shipment delivered to iMile RDC or Lastmile vendor', { status: 'in_transit', stage: 'in_transit' }],
   // iMile's run that ended before it reached the parcel: no door was tried, so a delay, as WanbExpress relays it too.

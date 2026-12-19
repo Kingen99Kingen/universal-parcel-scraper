@@ -405,6 +405,14 @@
       "note": "Relayed from Czech Post, its code 21 (properly posted before the cut-off), the day after Delivered to local carrier: its intake of a parcel YunExpress already carried, a hand-over, not the parcel's acceptance."
     },
     {
+      "wording": "51 - pořízeno na dodání",
+      "stage": "in_transit",
+      "language": "cs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "Relayed from Czech Post, its code 51 (entered for delivery), at the minute and depot where Czech Post's own history says the consignment is being prepared for delivery: in transit until the round."
+    },
+    {
       "wording": "Departed Destination Hub",
       "stage": "in_transit",
       "language": "en",
