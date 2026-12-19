@@ -54,8 +54,9 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
 
 Foshan Qianhe's numbers have `QH`, twelve digits and `FS`. [DHLink](../dhlink/README.md) carries
 some of them on its own lines and then knows them too, so both rules are low; Foshan Qianhe's,
-which knows them all, is preferred. No public sample is known; the sample is made up in the shape
-of parcels the app tracked.
+which knows them all, is preferred. Some have `QH` and ten digits with no ending. Rules for any two
+letters and ten digits fit those too, so Foshan Qianhe's rule for them is low and preferred. No
+public sample is known; the samples are made up in the shape of parcels the app tracked.
 
 ## Links
 

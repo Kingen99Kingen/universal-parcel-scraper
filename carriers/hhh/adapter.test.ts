@@ -24,8 +24,12 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
   { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, ...init });
 
 describe('Haihehui International numbers', () => {
-  it('offers no carrier for the waybill alone and reads the number out of a link to its tracking page', () => {
-    for (const number of [SAMPLE, LATER]) expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+  it('names Haihehui International for the waybill alone and reads the number out of a link to its tracking page', () => {
+    for (const number of [SAMPLE, LATER]) expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'hhh', confidence: 'high' });
+    for (const number of ['HHH100198402YQ', 'HHH10019840210YQ', 'HHH1001984021YX', 'HH1001984021YQ']) {
+      expect(detectCarrierMatch(number).carrier, number).not.toBe('hhh');
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('hhh');
+    }
     expect(parseTrackingInput(`http://szhhh.rtb56.com/track_query.aspx?track_number=${SAMPLE}`))
       .toMatchObject({ trackingNumber: SAMPLE, carrier: 'hhh' });
   });

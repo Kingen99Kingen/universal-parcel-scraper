@@ -109,6 +109,12 @@
       "pattern": "^QH\\d{12}FS$",
       "confidence": "low",
       "preferred": true
+    },
+    {
+      "id": "fsqh-qh10",
+      "pattern": "^QH\\d{10}$",
+      "confidence": "low",
+      "preferred": true
     }
   ]
 }

@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "hhh",
+        "confidence": "high"
       },
       "note": "The example tracking number a tracking directory's HHH page shows. Haihehui International's tracker answers it with a parcel sent from Shenzhen and delivered by USPS in the United States."
     },
@@ -34,8 +34,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "hhh",
+        "confidence": "high"
       },
       "note": "The example tracking number a later capture of the same directory page shows. Haihehui International's tracker answers it with a parcel flown from Guangzhou and handed to UniUni in the United States."
     }

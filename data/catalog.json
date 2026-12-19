@@ -38710,6 +38710,10 @@
       {
         "pattern": "^HLS\\d{11}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^SMZ\\d{13}ZQ$",
+        "confidence": "low"
       }
     ]
   },
@@ -54691,6 +54695,11 @@
         "pattern": "^QH\\d{12}FS$",
         "confidence": "low",
         "preferred": true
+      },
+      {
+        "pattern": "^QH\\d{10}$",
+        "confidence": "low",
+        "preferred": true
       }
     ]
   },
@@ -64298,7 +64307,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HHH\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "hhm-express": {
     "displayName": "HHM Express",
@@ -96442,6 +96456,10 @@
     "detectionRules": [
       {
         "pattern": "^B[RS]\\d{9}MG$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^HK\\d{9}[A-Z]{2}\\d{2}$",
         "confidence": "low"
       }
     ]

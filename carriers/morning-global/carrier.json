@@ -111,6 +111,11 @@
       "id": "morning-global-1",
       "pattern": "^B[RS]\\d{9}MG$",
       "confidence": "low"
+    },
+    {
+      "id": "morning-global-hk",
+      "pattern": "^HK\\d{9}[A-Z]{2}\\d{2}$",
+      "confidence": "low"
     }
   ]
 }

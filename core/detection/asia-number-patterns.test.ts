@@ -369,6 +369,14 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('asks Foshan Qianhe first about QH and ten digits, which other carriers\' rules for two letters and ten digits fit too', () => {
+    expect(detectCarrierMatch('QH9999999984')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['fsqh', 'colis-prive', 'aramex-au', 'aramex-nz'], preferred: ['fsqh'] });
+    expect(recognitionAskedCarriers('QH9999999984')[0]).toBe('fsqh');
+    for (const number of ['QH999999984', 'QH99999999984', 'QX9999999984']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('fsqh');
+    }
+  });
+
   it('asks DHLink about YF tracking numbers on its GOFO line without naming it from the shape', () => {
     expect(detectCarrierMatch('YF9999999980CN')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
     expect(detectCarrierMatch('yf 0000 0000 01 cn')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
@@ -453,6 +461,14 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     expect(detectCarrierMatch('hls 0000 0000 001')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
     expect(recognitionAskedCarriers('HLS00000000001')).toEqual(['dhlink']);
     for (const number of ['HLS0000000001', 'HLS000000000001', 'HLT00000000001', 'HL000000000001', 'HLS0000000000A', 'HLS00000000001DE']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
+    }
+  });
+
+  it('asks DHLink about SMZ, thirteen digits and ZQ on its US line without naming it from the shape', () => {
+    expect(detectCarrierMatch('SMZ9999999999984ZQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
+    expect(recognitionAskedCarriers('SMZ9999999999984ZQ')).toEqual(['dhlink']);
+    for (const number of ['SMZ999999999984ZQ', 'SMZ99999999999984ZQ', 'SMX9999999999984ZQ', 'SMZ9999999999984YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
     }
   });
@@ -1577,9 +1593,16 @@ describe('Morning Global waybills', () => {
     expect(detectCarrierMatch('BR000000017MG')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['morning-global'] });
     expect(recognitionAskedCarriers('BR000000017MG')).toEqual(['morning-global']);
     expect(detectCarrierMatch('BR000000014MG').carrier).toBe('intl-post');
-    for (const number of ['BR00000017MG', 'BR0000000017MG', 'BX000000017MG', 'BR000000017MX', 'HK000000017PH01']) {
+    for (const number of ['BR00000017MG', 'BR0000000017MG', 'BX000000017MG', 'BR000000017MX', 'HK00000017PH01', 'HX000000017PH01', 'HK000000017P101']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('morning-global');
       expect(detectCarrierMatch(number).carrier, number).not.toBe('morning-global');
+    }
+  });
+
+  it('suggests Morning Global for HK, nine digits, the destination\'s letters and two digits, and asks it', () => {
+    for (const number of ['HK000000017PH01', 'HK000000017JP71']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['morning-global'] });
+      expect(recognitionAskedCarriers(number), number).toEqual(['morning-global']);
     }
   });
 });

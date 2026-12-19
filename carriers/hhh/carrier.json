@@ -79,5 +79,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "hhh-1",
+      "pattern": "^HHH\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

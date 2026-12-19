@@ -19,7 +19,8 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
 ## Notes
 
 - The adapter asks only for waybills of the one layout seen, HHH, ten digits and YQ, and reads
-  only the entry whose `server_hawbcode` is the number asked.
+  only the entry whose `server_hawbcode` is the number asked. Detection names Haihehui
+  International for that layout: HHH is the line's own mark, and its tracker answers those numbers.
 - The request names no referring page: [JTHQ](../jthq/README.md)'s tenant of the platform answers
   `null` to a request that does. `null` reads as indeterminate.
 - Scans keep the wall clock the tracker gives them. The line's own rows state `+08:00`, some placed

@@ -3180,12 +3180,6 @@
     "reason": "A Moova shipment id is a UUID, which carries no mark of the carrier."
   },
   {
-    "carrier": "morning-global",
-    "pattern": "^HK\\d{9}PH\\d{2}$",
-    "kind": "by_design",
-    "reason": "One Morning Global waybill from the older tracker page has this layout, too little to tell how the carrier numbers parcels, so detection leaves it unclaimed."
-  },
-  {
     "carrier": "mr-courier-al",
     "pattern": "^MR\\d{6}$",
     "kind": "by_design",
@@ -7342,11 +7336,6 @@
     "carrier": "suocang",
     "kind": "open",
     "reason": "Suoexpress numbers seen so far are SC and thirteen digits, and the only public sample comes from one tracking directory page, too few to claim the shape, so the adapter answers explicit selection or a link to its tracker."
-  },
-  {
-    "carrier": "hhh",
-    "kind": "open",
-    "reason": "Haihehui International waybills seen so far are HHH, ten digits and YQ, and the two public samples come from captures of one tracking directory page, too few to claim the shape, so the adapter answers explicit selection or a link to its tracker."
   },
   {
     "carrier": "bulongguoji",

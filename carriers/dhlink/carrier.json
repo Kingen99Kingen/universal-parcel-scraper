@@ -212,6 +212,11 @@
       "id": "dhlink-hls",
       "pattern": "^HLS\\d{11}$",
       "confidence": "low"
+    },
+    {
+      "id": "dhlink-smz",
+      "pattern": "^SMZ\\d{13}ZQ$",
+      "confidence": "low"
     }
   ]
 }

@@ -393,6 +393,21 @@
         ]
       },
       "note": "Made-up number in the shape of a parcel on a US line GOFO delivers, which DHLink's tracker answered under that tracking number: ZZ, ten digits and CN. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "SMZ9999999999984ZQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-19",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhlink"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel to the United States, which DHLink's tracker answered under that tracking number: SMZ, thirteen digits and ZQ. Its serial sits far beyond the range in use."
     }
   ]
 }
