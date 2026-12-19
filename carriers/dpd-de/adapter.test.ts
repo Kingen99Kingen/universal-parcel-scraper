@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { TrackingContext } from '../../core/adapter/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { carrierTrackingNumber, formatTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { IndeterminateError, NotFoundError } from '../../core/errors/index.js';
@@ -10,6 +11,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import type { DpdGroupLookup } from '../dpd-ie/adapter.js';
 import { adapter, trackAbroad } from './adapter.js';
+import { DPD_DE_LANGUAGES, DPD_DE_SENTENCES, dpdDeEnglish, dpdDeSentence, dpdDeWorded } from './language.js';
 import { DPD_DE_APP_API } from './service.js';
 
 const NUMBER = '01000000000001';
@@ -348,5 +350,100 @@ describe('DPD Germany scan identity', () => {
     expect(matches({ ...guest, stage: 'out_for_delivery' }, app)).toBe(false);
     expect(matches({ ...guest, stage: '' }, { ...app, stage: '' })).toBe(false);
     expect(matches({ ...guest, location: 'Andere Stadt, DE' }, app)).toBe(false);
+  });
+});
+
+describe('DPD Germany in the reader’s language', () => {
+  const policy = sameInstantIdentityPolicy('dpd-de', { supportsScanMatching: true })!;
+  const matches = policy.matches!;
+  const CLOCKS = { from: '8:10 AM', to: '1:20 PM' };
+  const english = (sentence: string) => sentence.replace(/\{(\w+)\}/g, (_, slot: 'from' | 'to') => CLOCKS[slot]);
+
+  it('asks in English and words the scans for a German reader, the latest status with them', async () => {
+    const result = await adapter({ fetcher: guest(Response.json(fixture)), trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER })
+      .track({ number: NUMBER, postcode: '12345', language: 'de-DE' });
+    expect(result.events?.map((event) => event.description)).toContain('Paket an DPD übergeben');
+    expect(result.events?.map((event) => event.description)).toContain('Delivered');
+    const scans: CarrierResult = {
+      status: 'in_transit', tracking_number: NUMBER, carrier: 'dpd-de', last_status_text: 'Out for delivery.',
+      events: [
+        { time: '2026-09-21T07:07:00+02:00', description: 'Out for delivery.', location: 'Musterstadt, DE', stage: 'out_for_delivery' },
+        { time: '2026-09-19T03:49:00+02:00', description: 'At parcel delivery centre. (Return to sender)', location: 'Musterstadt, DE', stage: 'exception' },
+        { time: '2026-09-18T12:00:00+02:00', description: 'We informed you via email that your parcel will be delivered between 8:10 AM and 1:20 PM', location: '', provider_code: 'MSDLO' },
+        { time: '2026-09-17T19:58:00+02:00', description: 'Your parcel is out for delivery', location: '', provider_code: 'DLO', stage: 'out_for_delivery' },
+        { time: '2026-09-17T19:00:00+02:00', description: 'Goods issue at sender.', location: '', stage: 'registered' },
+      ],
+    };
+    const german = dpdDeWorded(scans, 'de');
+    expect(german.last_status_text).toBe('In Zustellung.');
+    expect(german.events?.map((event) => event.description)).toEqual([
+      'In Zustellung.',
+      'Im Paketzustellzentrum. (Retoure an Versender)',
+      'Wir informierten Sie per E-Mail dass Ihr Paket zugestellt wird zwischen 08:10 und 13:20',
+      'Ihr Paket ist unterwegs',
+      'Goods issue at sender.',
+    ]);
+    // The app has no French: a French reader reads the guest API's scans in French and the app's in English.
+    expect(dpdDeWorded(scans, 'fr').events?.map((event) => event.description)).toEqual([
+      'Out for delivery.',
+      'At parcel delivery centre. (Return to sender)',
+      'Nous vous avons informé par courriel que votre colis sera livré entre 08:10 et 13:20',
+      'Votre colis est en route',
+      'Goods issue at sender.',
+    ]);
+    expect(dpdDeWorded(scans, 'en')).toBe(scans);
+  });
+
+  it('words a scan only under its own code, and the same sentence under another code by that code', () => {
+    expect(dpdDeSentence('IN_TRANSIT', 'Your parcel is on its way', 'de')).toBe('Your parcel is on its way');
+    expect(dpdDeSentence('SPL', 'Your parcel is on its way', 'de')).toBe('Ihr Paket wird für die Lieferung vorbereitet');
+    expect(dpdDeSentence(null, 'Your parcel is out for delivery', 'de')).toBe('Your parcel is out for delivery');
+    expect(dpdDeSentence('DODEI', 'Your parcel is available at the retrieval point', 'de')).toBe('Ihr Paket ist am Abholort eingetroffen');
+    expect(dpdDeSentence('DOMSDLO', 'Your parcel is available at the retrieval point', 'de')).toBe('Ihr Paket befindet sich am Abholort');
+    expect(dpdDeSentence('MSDLO', 'We informed you via email that your parcel will be delivered between 12:05 AM and 1:15 PM', 'de'))
+      .toBe('Wir informierten Sie per E-Mail dass Ihr Paket zugestellt wird zwischen 00:05 und 13:15');
+    expect(dpdDeEnglish('MSDLO', 'Wir informierten Sie per E-Mail dass Ihr Paket zugestellt wird zwischen 00:05 und 13:15'))
+      .toBe('We informed you via email that your parcel will be delivered between 12:05 AM and 1:15 PM');
+    expect(dpdDeSentence('MSDLO', 'We informed you via email that your parcel will be delivered by 6:50 PM', 'fr'))
+      .toBe('We informed you via email that your parcel will be delivered by 6:50 PM');
+    expect(dpdDeEnglish(null, 'Erfolgreich zugestellt. (Retoure an Versender)')).toBe('Delivered. (Return to sender)');
+    expect(statusMapAnswer({ carrier: 'dpd-de', providerCode: null, description: 'Erfolgreich zugestellt. (Retoure an Versender)' }))
+      .toEqual({ kind: 'mapped', stage: 'returned' });
+  });
+
+  it('reads every sentence back to its English, as the status map does, and words no two sentences of one code alike', () => {
+    for (const sentence of DPD_DE_SENTENCES) {
+      const code = sentence.code ?? null;
+      const answer = statusMapAnswer({ carrier: 'dpd-de', providerCode: code, description: english(sentence.en) });
+      expect(answer.kind, sentence.en).not.toBe('unknown');
+      for (const language of DPD_DE_LANGUAGES) {
+        if (!sentence[language]) continue;
+        const worded = dpdDeSentence(code, english(sentence.en), language);
+        expect(worded, `${language}: ${sentence.en}`).not.toBe(english(sentence.en));
+        expect(dpdDeEnglish(code, worded), `${language}: ${sentence.en}`).toBe(english(sentence.en));
+        expect(statusMapAnswer({ carrier: 'dpd-de', providerCode: code, description: worded }), `${language}: ${sentence.en}`).toEqual(answer);
+      }
+    }
+    for (const language of DPD_DE_LANGUAGES) {
+      const keys = DPD_DE_SENTENCES.filter((sentence) => sentence[language]).map((sentence) => `${sentence.code ?? ''} ${sentence[language]!.toLowerCase()}`);
+      expect(new Set(keys).size, language).toBe(keys.length);
+    }
+  });
+
+  it('keeps one scan worded in two languages as one row, and its hand-over with the guest API', () => {
+    const depot = { stage: 'accepted', description: 'In transit.', location: 'Musterstadt, DE', providerCode: '' };
+    const german = { ...depot, description: 'Paket unterwegs.' };
+    expect(matches(german, depot)).toBe(true);
+    expect(matches(depot, german)).toBe(true);
+    const out = { stage: 'out_for_delivery', description: 'Your parcel is out for delivery', location: 'Musterstadt, DE', providerCode: 'DLO' };
+    expect(matches({ ...out, description: 'Votre colis est en route' }, { ...out, description: 'Ihr Paket ist unterwegs' })).toBe(true);
+    expect(matches({ ...out, description: 'Ihr Paket ist unterwegs' }, out)).toBe(true);
+    // The same words under another code, at another place or of another scan stay apart.
+    expect(matches({ ...out, description: 'Ihr Paket ist unterwegs', providerCode: 'DLS', stage: 'in_transit' }, out)).toBe(false);
+    expect(matches({ ...out, description: 'Ihr Paket ist unterwegs', location: 'Andere Stadt, DE' }, out)).toBe(false);
+    expect(matches({ ...german, description: 'Im Paketzustellzentrum.' }, depot)).toBe(false);
+    const handed = { stage: 'accepted', description: 'Paket an DPD übergeben', location: '', providerCode: 'PARCEL_HANDED' };
+    expect(matches(handed, german)).toBe(true);
+    expect(matches(german, { ...handed, description: 'Parcel handed to DPD' })).toBe(true);
   });
 });

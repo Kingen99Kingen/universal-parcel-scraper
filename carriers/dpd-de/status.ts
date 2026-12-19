@@ -7,6 +7,7 @@ import { statusMap as dpdAt } from '../dpd-at/status.js';
 import { statusMap as dpdPl } from '../dpd-pl/status.js';
 import { isDpdPtNotice, statusMap as dpdPt } from '../dpd-pt/status.js';
 import dpdPtStatuses from '../dpd-pt/statuses.json' with { type: 'json' };
+import { dpdDeEnglish } from './language.js';
 
 /**
  * The German app's scans carry wording only. The shared classifier misreads several of these,
@@ -131,14 +132,16 @@ const NORMALIZED_SCANS = new Map(Object.entries({ ...DPD_DE_APP_SCANS, ...UNCODE
  * apply, since German lookups never read that page. A shop's collections take their stage from
  * the scans before them, so the map leaves them without one. DPD Portugal's scans and notices on a
  * parcel it delivers keep their code and wording, DPD Austria's their state's name, and Chronopost's rows on a
- * parcel it delivers in France their code and wording.
+ * parcel it delivers in France their code and wording. A scan worded for a reader of German or French reads as
+ * its English (`dpdDeEnglish`).
  */
 export const statusMap: CarrierStatusMap = {
   // BRT's leg of a parcel DPD brings from Italy comes in BRT's own labels, without a code, as the adapter reads them.
+  // A scan worded for the reader is read as its English.
   stage: (code, wording) => code
-    ? dpd.stage(code, wording) ?? portugueseScanStage(code, wording) ?? austrianScanStage(code, wording)
+    ? dpd.stage(code, dpdDeEnglish(code, wording) ?? wording) ?? portugueseScanStage(code, wording) ?? austrianScanStage(code, wording)
       ?? chronopost.stage(code, wording) ?? undefined
-    : NORMALIZED_SCANS.get(dpdDeScanKey(wording)) ?? classifyBrtStatus(wording)?.stage,
+    : NORMALIZED_SCANS.get(dpdDeScanKey(normalizeStatusWording(dpdDeEnglish(null, wording) ?? wording))) ?? classifyBrtStatus(wording)?.stage,
   gaps: [
     ...dpd.gaps.filter(gap => gap.code !== undefined),
     // The guest API's labels for those codes, which the parcel app copies as an undated headline, but the hand-over,

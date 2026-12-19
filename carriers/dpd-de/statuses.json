@@ -11,6 +11,16 @@
       "template": "received_by_carrier"
     },
     {
+      "code": "PARCEL_HANDED",
+      "wording": "Paket an DPD übergeben",
+      "language": "de",
+      "english": "Parcel handed to DPD",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "received_by_carrier"
+    },
+    {
       "code": "IN_TRANSIT",
       "wording": "Your parcel is on its way",
       "language": "en",
@@ -43,6 +53,16 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
       "note": "Seen in the German app's scan list, which carries wording only.",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Auftragsdaten übermittelt",
+      "language": "de",
+      "english": "Order information has been transmitted to DPD.",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
       "template": "shipment_info_received"
     },
     {
@@ -87,12 +107,32 @@
       "template": "on_the_way"
     },
     {
+      "wording": "Paket unterwegs.",
+      "language": "de",
+      "english": "In transit.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "on_the_way"
+    },
+    {
       "wording": "At parcel delivery centre.",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
       "note": "Seen in the German app's scan list, which carries wording only.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Im Paketzustellzentrum.",
+      "language": "de",
+      "english": "At parcel delivery centre.",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
       "template": "arrived_facility"
     },
     {
@@ -157,6 +197,16 @@
       "template": "out_for_delivery"
     },
     {
+      "wording": "In Zustellung.",
+      "language": "de",
+      "english": "Out for delivery.",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "out_for_delivery"
+    },
+    {
       "wording": "Unfortunately we have not been able to deliver your parcel.",
       "language": "en",
       "stage": "failed_attempt",
@@ -190,6 +240,16 @@
       "template": "collected_by_recipient"
     },
     {
+      "wording": "Vom Empfänger von DPD Pickup Station abgeholt.",
+      "language": "de",
+      "english": "Picked up from DPD Pickup station by consignee.",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "collected_by_recipient"
+    },
+    {
       "wording": "Picked up from Pickup parcelshop by consignee.",
       "language": "en",
       "stage": "delivered",
@@ -199,12 +259,32 @@
       "template": "collected_by_recipient"
     },
     {
+      "wording": "Vom Empfänger im Pickup Paketshop abgeholt",
+      "language": "de",
+      "english": "Picked up from Pickup parcelshop by consignee.",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "collected_by_recipient"
+    },
+    {
       "wording": "Delivered.",
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
       "note": "Seen in the German app's scan list, which carries wording only.",
+      "template": "delivered"
+    },
+    {
+      "wording": "Erfolgreich zugestellt.",
+      "language": "de",
+      "english": "Delivered.",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
       "template": "delivered"
     },
     {
@@ -288,6 +368,16 @@
       "template": "received_by_carrier"
     },
     {
+      "wording": "Paket an DPD übergeben",
+      "language": "de",
+      "english": "Parcel handed to DPD",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "received_by_carrier"
+    },
+    {
       "wording": "Back at parcel delivery centre after an unsuccessful delivery attempt.",
       "language": "en",
       "stage": "failed_attempt",
@@ -302,6 +392,16 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Seen in the German app's scan list, which carries wording only. Logged with the delivery at the same minute, naming where the parcel was left.",
+      "template": "delivered_mailbox"
+    },
+    {
+      "wording": "Paket wurde hinterlegt in: Briefkasten",
+      "language": "de",
+      "english": "Parcel has been left in: mail box",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
       "template": "delivered_mailbox"
     },
     {

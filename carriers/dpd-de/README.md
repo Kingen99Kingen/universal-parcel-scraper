@@ -98,6 +98,16 @@ country.
   or one accepted and the other on the way, wherever each places it; the app's,
   dated to the minute, needs the same place, Chronopost's "Musterstadt - DE
   (depot 0100)" being the app's "Musterstadt, DE".
+- Scans are worded in the reader's language for a reader of German or French. The app
+  service answers in German (`de_DE`) as well as English, and the guest API in German and
+  French (`lang`). Both are asked in English, which the map reads, and each scan is worded
+  from DPD's own sentence in [language.ts](language.ts), taken from their replies in each
+  language: the app's by its words, the guest API's by DPD's code and words, since DPD words
+  one English sentence differently under different codes. A French reader keeps the app's
+  scans in English. A sentence whose translation names instructions, a day, a reason or a
+  readiness the English does not stays in English, and so do the units' scans abroad. The
+  status map and the identity policy read a worded scan as its English, so a scan read in
+  two languages keeps one row.
 - The Swiss page fallback is not used for German lookups.
 
 ## App service

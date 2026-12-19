@@ -1,4 +1,4 @@
-import type { AdapterEnvironment, AdapterFactory } from '../../core/adapter/index.js';
+import { readerLanguage, type AdapterEnvironment, type AdapterFactory } from '../../core/adapter/index.js';
 import { carrierErrorKind, IndeterminateError, NotFoundError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { fillPartialAnswer } from '../../core/result/partial.js';
@@ -16,6 +16,7 @@ import { DpdPtTracker } from '../dpd-pt/adapter.js';
 import { DpdUkTracker } from '../dpd-uk/adapter.js';
 import { adapter as seur } from '../seur/adapter.js';
 import { DpdDeAppClient } from './app.js';
+import { DPD_DE_LANGUAGES, dpdDeWorded } from './language.js';
 import { DpdOtherCountryError, sharedDpdAppService } from './service.js';
 
 /** Left to the guest API when the app's session is still opening ahead of it. */
@@ -174,7 +175,8 @@ export const adapter: AdapterFactory = (environment) => {
   });
   return {
     id: 'dpd-de', recordsSteps: true, steps: ['app', 'direct', 'abroad'],
-    track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context),
+    // Both services asked in English, which the map reads, with the scans worded for the reader (`dpdDeWorded`).
+    track: async (input, context) => dpdDeWorded(await tracker.fetch(input.number, input.postcode ?? '', context), readerLanguage(input, DPD_DE_LANGUAGES) ?? 'en'),
     // The guest API's current country, as for Switzerland: the app's session takes too long to open.
     recognize: async (number, context) => ({ known: await tracker.recognizes(number, context) }),
   };

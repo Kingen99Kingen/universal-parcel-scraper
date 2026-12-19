@@ -1,6 +1,8 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { API_LABELS, statusMap as dpd } from '../dpd/status.js';
 import { dpdAtMappedStage } from '../dpd-at/status.js';
+import { dpdDeEnglish } from './language.js';
 
 const place = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('de-DE');
 
@@ -10,7 +12,8 @@ const unitPlace = (value: string) => place(value).replace(/^(.+) - ([a-z]{2}) \(
 // The guest API's hand-over is the first depot's scan, which the app calls "In transit.":
 // DPD's map leaves the hand-over unstaged, so its wording reads as accepted. The app reads
 // that scan as accepted before anything moved the parcel, where DPD Austria's copy is on the way.
-const handOver = (other: SameInstantScan, app: SameInstantScan) => app.description.replace(/\s+/g, ' ').trim().toLowerCase() === 'in transit.'
+// A scan worded for the reader reads as its English (`dpdDeEnglish`).
+const handOver = (other: SameInstantScan, app: SameInstantScan) => (dpdDeEnglish(null, app.description) ?? app.description).replace(/\s+/g, ' ').trim().toLowerCase() === 'in transit.'
   && (other.providerCode === 'PARCEL_HANDED' || (app.stage === 'accepted' && other.stage === 'in_transit' && service(other) === 'austria'));
 
 // The codes of DPD's own scans that a verified guest reply gives, mapped or left unmapped on purpose.
@@ -49,13 +52,25 @@ function unitCopy(incoming: SameInstantScan, stored: SameInstantScan, app: boole
 
 const twins = (scan: SameInstantScan, milestone: SameInstantScan) => TWINS.get(scan.providerCode.toUpperCase()) === milestone.providerCode.toUpperCase();
 
+// A scan's English: the adapter words scans for a reader of German or French (`dpdDeWorded`).
+const english = ({ providerCode, description }: SameInstantScan) => normalizeStatusWording(dpdDeEnglish(providerCode || null, description) ?? description);
+
+// One scan worded in two languages, read on two lookups by readers of each: the same English sentence and code, at the same place.
+const otherLanguage = (incoming: SameInstantScan, stored: SameInstantScan) =>
+  normalizeStatusWording(incoming.description) !== normalizeStatusWording(stored.description)
+  && english(incoming) === english(stored)
+  && (incoming.providerCode || '').toUpperCase() === (stored.providerCode || '').toUpperCase()
+  && place(incoming.location) === place(stored.location);
+
 // The app service, the guest API, DPD Austria and a unit abroad answer apart and
 // date one scan to the minute or to the second, in their own wording. Only the guest
 // API's unverified reply names no place. A scan from one service matches a stored
 // scan from another at the same stage, or the hand-over in either's words, and at
 // the same place, or where one of them names none. The guest API's two replies
-// match by DPD's pairs of code and milestone, and a unit's copy as `unitCopy` reads it.
+// match by DPD's pairs of code and milestone, and a unit's copy as `unitCopy` reads it. A scan worded
+// in one language takes over the row stored in another.
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  if (otherLanguage(incoming, stored)) return true;
   const [one, other] = [service(incoming), service(stored)];
   if (incoming.stage === '' || one === other) return false;
   if (one === 'unit' || other === 'unit') {
