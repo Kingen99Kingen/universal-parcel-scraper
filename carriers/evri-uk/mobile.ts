@@ -20,6 +20,14 @@ const MAX_BYTES = 2_000_000;
 // Shared guest-tracking application key, distributed with the maintainer's approval.
 const APPLICATION_KEY = 'NpxtibhIgliySB4JRfjAQq2vytmiWGUQ';
 
+/**
+ * Evri's CDN refuses every all-digit reference with its own 403 page before the service reads it,
+ * so none is sent: the refusal is the answer the request would get.
+ */
+function refuseDigits(number: string): void {
+  if (/^\d+$/.test(number)) throw new ChallengeError('Evri UK', 'Evri UK\'s guest API refuses all-digit references');
+}
+
 function unconfirmed(): never {
   throw new IndeterminateError('Evri UK', 'Evri UK could not confirm a domestic parcel', { reason: EVRI_UK_UNCONFIRMED });
 }
@@ -81,6 +89,7 @@ export function readEvriUkMobile(raw: string, options: MobileOptions): Promise<C
   const number = normalizeEvriUkNumber(raw);
   const deadline = performance.now() + options.timeoutMs;
   return guarded(options, async () => {
+    refuseDigits(number);
     const reference = await request(new URL(`${EVRI_UK_MOBILE_API}/parcels/reference/${number}`), options, deadline);
     if (reference.status !== 200) unconfirmed();
     const identifiers = identifiersOf(reference.payload);
@@ -115,6 +124,7 @@ export function recognizeEvriUkMobile(raw: string, options: MobileOptions): Prom
   const number = normalizeEvriUkNumber(raw);
   const deadline = performance.now() + options.timeoutMs;
   return guarded(options, async () => {
+    refuseDigits(number);
     const reference = await request(new URL(`${EVRI_UK_MOBILE_API}/parcels/reference/${number}`), options, deadline);
     if (reference.status !== 200) {
       const errors = isRecord(reference.payload) && Array.isArray(reference.payload.errors) ? reference.payload.errors : [];

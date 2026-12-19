@@ -45,6 +45,25 @@ describe('Evri UK configured TRAWL recovery', () => {
     expect(test.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'evri-uk', step: 'trawl', outcome: 'ok', fallbackReason: 'challenge' }));
   });
 
+  it('sends an all-digit barcode, which the guest API refuses at its CDN, to the page without asking the API', async () => {
+    const digits = '1234567890123452', urn = URN.replace(NUMBER, digits), page = evriUkTrackingUrl(digits);
+    const searchAt = 'https://api.evri.com/customer-tracking/v1/search/' + digits;
+    const historyAt = historyBase + '?' + new URLSearchParams({ uniqueIds: urn }).toString();
+    const payload = JSON.parse(JSON.stringify(history()).replaceAll(NUMBER, digits));
+    const found = JSON.parse(JSON.stringify(search()).replaceAll(NUMBER, digits));
+    const captured = (target: string, body: unknown): TrawlCapturedResponse => ({ ...entry(target, body), trackingNumberSubmitted: digits });
+    const fetcher = vi.fn<typeof fetch>(async (target) => String(target) === 'https://browser.test/scrape'
+      ? Response.json({ tier: 3, statusCode: 200, html: '', url: page, effectiveUrl: page,
+        capturedResponses: [captured(searchAt, found), captured(historyAt, payload)] })
+      : new Response('', { status: 403 }));
+    const recorder = { ...NOOP_RECORDER, step: vi.fn() };
+    const instance = adapter({ fetcher, recorder, trawl: new TrawlClient('https://browser.test'), env: {}, browserExecutablePath: null });
+    expect(await instance.track({ number: digits })).toEqual(parseEvriUk(payload, digits, urn));
+    expect(fetcher.mock.calls.map(([target]) => String(target))).toEqual(['https://browser.test/scrape']);
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'direct', outcome: 'challenge' }));
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', outcome: 'ok', fallbackReason: 'challenge' }));
+  });
+
   it.each([[403, 'challenge'], [429, 'rate_limited'], [503, 'maintenance'], [404, 'transport'], [0, 'transport']] as const)(
     'keeps a final HTTP%s over earlier successful history', async (status, kind) => {
       const last = { ...entry(historyUrl, undefined, status), headers: { 'retry-after': '45' } };

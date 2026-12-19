@@ -29,12 +29,13 @@ describe('Evri service routing', () => {
     expect(detectCarrierMatch('C01HHA0000000001').candidates).not.toContain('evri-uk');
   });
 
-  it('asks the domestic service about an all-digit barcode whose GS1 check digit holds, without choosing it', () => {
+  it('suggests the domestic service for an all-digit barcode whose GS1 check digit holds, without choosing or asking it', () => {
     expect(detectCarrierMatch('9000000000000003')).toMatchObject({
       carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['evri-uk']), preferred: [],
     });
-    expect(recognitionAskedCarriers('9000000000000003', { countryHint: 'GB' })[0]).toBe('evri-uk');
-    expect(recognitionAskedCarriers('9000000000000003')).toContain('evri-uk');
+    // The guest API's CDN refuses every all-digit reference, so recognition could only meet the refusal.
+    expect(recognitionAskedCarriers('9000000000000003', { countryHint: 'GB' })).not.toContain('evri-uk');
+    expect(recognitionAskedCarriers('9000000000000003')).not.toContain('evri-uk');
     expect(detectCarrierMatch('9000000000000001').candidates).not.toContain('evri-uk');
   });
 

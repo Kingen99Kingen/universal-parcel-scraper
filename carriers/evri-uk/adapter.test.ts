@@ -392,12 +392,20 @@ describe('Evri UK recognition', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('is asked about lettered barcodes beside Evri International, and about all-digit ones with a GS1 check digit', () => {
+  it('is asked about lettered barcodes beside Evri International, and never about all-digit ones', () => {
     // Made-up barcodes whose last digit passes the check.
     expect(recognitionAskedCarriers('H00AAA0000000006')).toEqual(['evri-uk', 'evri']);
     expect(recognitionAskedCarriers('C00HHA0000000000')).toEqual(['evri-uk']);
-    expect(recognitionAskedCarriers('1234567890123452')).toContain('evri-uk');
-    expect(recognitionAskedCarriers('1234567890123453')).not.toContain('evri-uk');
+    for (const countryHint of [undefined, 'GB']) {
+      expect(recognitionAskedCarriers('1234567890123452', { countryHint })).not.toContain('evri-uk');
+      expect(recognitionAskedCarriers('1234567890123453', { countryHint })).not.toContain('evri-uk');
+    }
+  });
+
+  it('sends no all-digit barcode to the guest API, whose CDN refuses every one', async () => {
+    const { calls, answer } = recognize([], '1234567890123452');
+    await expect(answer).rejects.toMatchObject({ kind: 'challenge' });
+    expect(calls).toHaveLength(0);
   });
 });
 
