@@ -2342,9 +2342,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'j-and-t-au', number: 'JTAU000000000000',
     route: /^https:\/\/www\.jtexpress\.au\/tracking\?q=JTAU000000000000$/,
     marker: /No tracking records yet|Keine Abfrageergebnisse|暂无查询记录|Waybill list/ },
+  // The page adds its language to the address and shows its empty list for an unknown number.
   { carrier: 'j-and-t-de', number: 'JTDE000000000005',
-    route: /^https:\/\/www\.jtexpress\.de\/tracking\?q=JTDE000000000005$/,
-    marker: /Keine Abfrageergebnisse|No tracking records yet|暂无查询记录|Waybill list/ },
+    route: /^https:\/\/www\.jtexpress\.de\/tracking\?q=JTDE000000000005(?:&lang=[A-Z]{2})?$/,
+    marker: /Noch keine Sendungsabfragen|Keine Abfrageergebnisse|No tracking records yet|暂无查询记录|Waybill list/ },
   { carrier: 'j-and-t-uk', number: 'JTUK000000000000',
     route: /^https:\/\/www\.jtexpress\.uk\/tracking\?q=JTUK000000000000$/,
     marker: /No tracking records yet|暂无查询记录|Waybill list/ },
