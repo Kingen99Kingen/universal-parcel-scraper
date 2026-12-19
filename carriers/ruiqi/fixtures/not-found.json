@@ -1,1 +1,1 @@
-{"Success":true,"DocumentCode":"RQUS999999999980","Found":true,"Waybills":[{"ReferenceNo":"RQUS999999999980","TrackingNo":"","Destination":"","LocalTime":"/","LatestStatus":"","Recipient":"","Tracks":[]}]}
+{"Success":true,"DocumentCode":"RQUS999999999980","Found":false,"Message":"未查询到该单号的轨迹信息","Waybills":[]}

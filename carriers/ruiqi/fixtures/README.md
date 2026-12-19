@@ -4,3 +4,4 @@
   signatory, a row that repeats its place at its head, a repeated row, a row without a date and the columns the
   adapter leaves out.
 - `not-found.json` is the relay's live answer for an invented number.
+- `not-found-echo.json` is the relay's earlier live answer for the same number, which passed on the page's block.

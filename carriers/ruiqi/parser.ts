@@ -3,9 +3,10 @@
  * the firm's JSON relay of its Hualei (华磊) tracking page, which answers `{Success, DocumentCode, Found, Waybills}`. Each
  * waybill is one block of the page: its columns (`ReferenceNo`, `TrackingNo`, `Destination`, `LocalTime`, `LatestStatus`,
  * `Recipient`) and its rows (`Tracks`: `Date`, `Location`, `Record`). For a number it holds nothing for, the Hualei page
- * shows one block that echoes the number as its reference, without the tracking number column; the relay reads the
- * columns in the found page's order, so it passes that block on with the status's "/" as `LocalTime`. Only the rows are
- * read; the destination, the status column and the recipient are not.
+ * shows one block that echoes the number as its reference, without the tracking number column. The relay now answers
+ * that with `Found` false, no waybill and a `Message` saying the number has no tracking; it used to pass the block on,
+ * with the status's "/" as `LocalTime`. Only the rows are read; the destination, the status column and the recipient
+ * are not.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -32,6 +33,8 @@ const CLOCK = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}
 const PLATFORM_ZONE = 'Asia/Shanghai';
 // The relay reads the page, which is UTF-8: a question mark in a row is one, not a letter or space GBK lost.
 const TEXT = { lostLetters: true } as const;
+// The relay's message for a number the page holds nothing for: "no tracking was found for this number".
+const UNKNOWN_NUMBER = /^未查询到该单号的轨迹信息[。！!]?$/u;
 // No wording of the firm's own has been seen: rows take the shared wording rules alone.
 const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
@@ -110,8 +113,11 @@ export function parseRuiqiReply(body: string, raw: string, readAt = Date.now()):
     throw new IndeterminateError(PROVIDER, `${PROVIDER} answered for another number`);
   }
   if (!Array.isArray(reply.Waybills) || reply.Waybills.length > MAX_WAYBILLS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid reply`);
-  // The relay's own "not found" leaves the list empty; the page it reads answers an unknown number with a block, so
-  // an empty list is the relay failing to read the page.
+  // The relay now reads the page's block for an unknown number itself: it answers Found false, no waybill and its
+  // message that the number has no tracking. Another empty answer is the relay failing to read the page.
+  if (reply.Found === false && !reply.Waybills.length && typeof reply.Message === 'string' && UNKNOWN_NUMBER.test(reply.Message.trim())) {
+    throw new NotFoundError(PROVIDER, `${PROVIDER} has no parcel under this number`);
+  }
   if (reply.Found !== true || !reply.Waybills.length) throw new IndeterminateError(PROVIDER, `${PROVIDER} did not show the number`);
   const waybills = (reply.Waybills as unknown[]).map((waybill) => {
     if (!isRecord(waybill)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid waybill`);

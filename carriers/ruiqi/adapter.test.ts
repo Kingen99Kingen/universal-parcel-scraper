@@ -11,6 +11,7 @@ const NUMBER = 'RQGB100000000001';
 // The invented number of the live not-found answer.
 const UNKNOWN = 'RQUS999999999980';
 const missing = fixture('not-found.json');
+const echoed = fixture('not-found-echo.json');
 const READ_AT = Date.UTC(2026, 2, 12);
 const json = (body: string, status = 200) => () => new Response(body, { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
@@ -42,12 +43,16 @@ describe('Ruiqi Logistics replies', () => {
       .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead', writtenAhead: ['2026-03-15T10:00:00'] }));
   });
 
-  it('reads the page’s echo of an unknown number as not found, and nothing else', () => {
+  it('reads the relay’s not-found answer and the page’s echo of an unknown number as not found, and nothing else', () => {
     expect(() => parseRuiqiReply(missing, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseRuiqiReply(echoed, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseRuiqiReply(answer(UNKNOWN, waybill({ ReferenceNo: UNKNOWN, LatestStatus: '/' })), UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'not_found' }));
+    const empty = (fields: Record<string, unknown>) => JSON.stringify({ Success: true, DocumentCode: UNKNOWN, Found: false, Waybills: [], ...fields });
     for (const body of [JSON.stringify({ Success: false, DocumentCode: UNKNOWN, Found: false, Message: '单号不能为空', Waybills: [] }),
-      JSON.stringify({ Success: true, DocumentCode: UNKNOWN, Found: false, Waybills: [] }), answer(UNKNOWN),
+      JSON.stringify({ Success: false, DocumentCode: UNKNOWN, Found: false, Message: '未查询到该单号的轨迹信息', Waybills: [] }),
+      empty({}), empty({ Message: '查询系统超时' }), empty({ Message: '未查询到该单号的轨迹信息', Waybills: [waybill({ ReferenceNo: UNKNOWN })] }),
+      empty({ Found: true, Message: '未查询到该单号的轨迹信息' }), answer(UNKNOWN),
       answer('RQUS999999999981', waybill({ ReferenceNo: 'RQUS999999999981' })),
       answer(UNKNOWN, waybill({ ReferenceNo: UNKNOWN }), waybill({ ReferenceNo: UNKNOWN })),
       answer(UNKNOWN, waybill({ ReferenceNo: 'SHOP-REF-1', TrackingNo: 'RQUS999999999981', Tracks: [row('2026-03-02 09:30:00', 'Shipment information received')] }))]) {

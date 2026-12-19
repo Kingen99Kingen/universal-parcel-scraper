@@ -16,9 +16,11 @@ on its home page, through a JSON relay of its Hualei (华磊) tracking page.
 
 - The relay gives each block of the Hualei page as a waybill: its columns and its rows. For a number it
   holds nothing for, the page shows one block that only echoes the number as its reference, without
-  the tracking number column, and the relay passes that on with the status's "/" in the local-time
-  field. Only that block is not found. An order the page holds shows its tracking number, and its
-  rows. An empty list, a reply that is not a success or one for another number is inconclusive.
+  the tracking number column. The relay answers that with `Found` false, no waybill and the message
+  未查询到该单号的轨迹信息 (no tracking found for this number); it used to pass the block on, with the
+  status's "/" in the local-time field. Only those two answers are not found. An order the page holds
+  shows its tracking number, and its rows. Another empty answer, a reply that is not a success or one
+  for another number is inconclusive.
 - A waybill answers the number when its reference or tracking number is the number. Once the delivery
   carrier's number takes the tracking number column, the page still finds the order by Ruiqi's own
   number without showing it: a lone waybill with rows then answers a number of Ruiqi's own shape.
