@@ -1,7 +1,7 @@
 
 import { load } from 'cheerio';
 import { DateTime } from 'luxon';
-import { recognizeFromLookup, type AdapterFactory, type KnownEstimate, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
+import { readerLanguage, recognizeFromLookup, type AdapterFactory, type KnownEstimate, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
 import { isValidMondialRelayBarcode } from '../../core/detection/index.js';
 import { isMondialRelayBarcodeHead } from '../../core/detection/mondialRelay.js';
@@ -17,6 +17,7 @@ import { cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, trawlBody, userAgentOf, type
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { MondialRelayAppClient } from './app.js';
 import { inpostSpainTrackingUrl, isInpostSpainNumber, readInpostSpain } from './inpostSpain.js';
+import { MONDIAL_RELAY_LANGUAGES, mondialRelayWorded } from './language.js';
 import { mayHaveInpostLastMile, readInpostHub, withInpostLastMile } from './lastMile.js';
 import { classifyScan, classifyStatus, headlineStatus, isRequestReceipt, milestoneNumberStatus, scanSite, scanWording } from './status.js';
 
@@ -686,7 +687,12 @@ export const adapter: AdapterFactory = (environment) => {
     // Cloudflare refuses every non-browser client of the website; the app step needs an account.
     // InPost Spain's own numbers are read from its page, retried once when it cannot be reached.
     steps: ['app', 'trawl', 'inpost-es', 'retry'],
-    track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context, input.postcodeCountry ?? ''),
+    // Asked in French, which the parser reads; the website's Spanish and Portuguese word each scan
+    // for a reader of either (`mondialRelayWorded`).
+    track: async (input, context) => mondialRelayWorded(
+      await tracker.fetch(input.number, input.postcode ?? '', context, input.postcodeCountry ?? ''),
+      readerLanguage(input, MONDIAL_RELAY_LANGUAGES),
+    ),
     recognize: (number, context) => tracker.recognize(number, context),
   };
 };

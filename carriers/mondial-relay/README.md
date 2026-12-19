@@ -96,6 +96,14 @@ shipment → `SchemaError`.
   language (the same parcel is found under `fr`, `be`, `pt` or none) and stays
   `fr`, which the parsers read. A wrong postcode, whatever its shape, is a "no
   parcel" warning.
+- For a reader of Spanish or Portuguese, the website's scans are worded with the
+  sentences it gives under `es` or `pt` (`language.ts`); `en`, `de` and `it`
+  answer in French. Its Dutch is left out: it words the last leg, which home
+  deliveries share, as a way to a pickup point. Sentences outside the table, the app's
+  wording and InPost's coded scans keep their own. The Spanish for a parcel
+  taken in at a site leaves the site out, which the scan keeps as its location.
+  The status map, scan templates and event identity read each worded scan as
+  its French.
 - A Portuguese postcode is held as `1234-567`. The website finds the parcel only
   in that form and the app also without the hyphen, so seven digits are sent
   hyphenated. Neither finds it by the first four digits alone: given as

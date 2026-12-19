@@ -16,6 +16,7 @@
 import { classifyWording, type ClassifiedStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { statusMap as inpostStatusMap } from '../inpost/status.js';
+import { mondialRelayFrench } from './language.js';
 
 /** Fold a French label to the form the phrase lists are written in. */
 export function comparableText(value: string): string {
@@ -160,6 +161,7 @@ export function headlineStatus(headline: string, scans: readonly ClassifiedStatu
 }
 
 const LAST_LEG = 'colis en route vers le point de livraison';
+const LAST_LEG_NOTE = 'Out for delivery when the out-for-delivery milestone is dated at it, as on a home delivery, else movement: the stored scan does not keep the milestone.';
 const OUT_FOR_DELIVERY: ClassifiedStatus = { status: 'out_for_delivery', stage: 'out_for_delivery' };
 
 /**
@@ -256,7 +258,7 @@ export function inpostSpainHeadlineStage(milestone: string): Stage | undefined {
 
 /**
  * What the map says about one scan. Mondial Relay's own scans carry no code, so their French
- * wording stages them; the last leg is out for delivery only when a milestone is dated at it,
+ * wording stages them, a Spanish or Portuguese one read back as its French; the last leg is out for delivery only when a milestone is dated at it,
  * which the stored scan does not keep. InPost Spain's scans carry their code, staged as its
  * page's parser stages them, save by the milestone the stored scan does not keep either. The
  * last mile InPost's hub adds keeps its English wording without the code, read as InPost's map
@@ -265,14 +267,17 @@ export function inpostSpainHeadlineStage(milestone: string): Stage | undefined {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     if (code) return inpostSpainStage(code, wording, '')?.stage;
-    if (comparableText(wording) === LAST_LEG) return undefined;
-    const classified = classifyStatus(wording);
+    const french = mondialRelayFrench(wording) ?? wording;
+    if (comparableText(french) === LAST_LEG) return undefined;
+    const classified = classifyStatus(french);
     return classified.status === 'unknown' ? inpostStatusMap.stage('', wording) : classified.stage;
   },
-  gaps: [{
-    wording: LAST_LEG,
-    note: 'Out for delivery when the out-for-delivery milestone is dated at it, as on a home delivery, else movement: the stored scan does not keep the milestone.',
-  }],
-  gapNote: (code, wording) => (!code && isRequestReceipt(wording)
-    ? 'The receipt of a request about the parcel: it takes up the request, not the parcel, so the parcel keeps the stage of the scan before it.' : undefined),
+  gaps: [{ wording: LAST_LEG, note: LAST_LEG_NOTE }],
+  gapNote: (code, wording) => {
+    if (code) return undefined;
+    const french = mondialRelayFrench(wording) ?? wording;
+    if (comparableText(french) === LAST_LEG) return LAST_LEG_NOTE;
+    return isRequestReceipt(french)
+      ? 'The receipt of a request about the parcel: it takes up the request, not the parcel, so the parcel keeps the stage of the scan before it.' : undefined;
+  },
 };
