@@ -337,11 +337,19 @@ describe('YTO domestic retrieval', () => {
   it('gives a hanging first read half of the budget and the retry the rest', async () => {
     fakeBudgetClock();
     const { fetcher, ended } = delayedFetcher([{ afterMs: Infinity }, { afterMs: Infinity }]);
-    const lookup = expect(new YtoTracker({ fetcher }).fetch(NUMBER, { budgetMs: 2000 })).rejects.toThrow();
-    await vi.advanceTimersByTimeAsync(2000);
+    const lookup = expect(new YtoTracker({ fetcher }).fetch(NUMBER, { budgetMs: 10_000 })).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(10_000);
     await lookup;
     expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(ended).toEqual([1000, 2000]);
+    expect(ended).toEqual([5_000, 10_000]);
+  });
+
+  it('waits for a slow feed inside recognition’s short budget', async () => {
+    const clock = fakeBudgetClock();
+    const { fetcher } = delayedFetcher([{ afterMs: 2_500, reply: () => new Response(JSON.stringify(fixture())) }]);
+    const recognizer = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(clock.settle(recognizer.recognize!(NUMBER, { budgetMs: 3_000 }))).resolves.toMatchObject({ known: true });
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('recognizes a waybill with scans, gives no verdict on an echo without scans and asks nothing for a number YTO does not issue', async () => {

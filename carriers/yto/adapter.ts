@@ -15,6 +15,9 @@ const CDN = 'https://www.yto.net.cn/ec/order/gwWaybillInfoList';
 // edges www.yto.net.cn rotates through every minute, some of which take no connection from
 // abroad: read first, since a dead edge costs half of the budget.
 const OWN = 'https://www.ytoexpress.com/ec/order/gwWaybillInfoList';
+// The feed answers in about three seconds from abroad: a first read halved below that, as
+// recognition's short budget would be, times out before it answers.
+const FIRST_READ_MS = 3_000;
 
 export class YtoTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
@@ -36,10 +39,11 @@ export class YtoTracker {
       }
     };
     // A read that fails to reach the site, or hangs, gets one more try on the other domain:
-    // the first gets half of the budget, so the retry fits in the rest.
+    // the first gets half of the budget, so the retry fits in the rest, and at least the
+    // time the feed takes.
     return runSteps({ carrier: 'yto', signal: context.signal, budgetMs: context.budgetMs ?? 15_000,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(OWN, signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => read(OWN, signal, firstAttemptMs(remainingMs, FIRST_READ_MS)) },
       networkRetryStep(({ signal, remainingMs }) => read(CDN, signal, remainingMs)),
     ]);
   }

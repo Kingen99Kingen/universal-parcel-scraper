@@ -11,7 +11,9 @@ overseas centres scan them, through the official website's consumer feed.
    the feed's newest-first order.
 2. `retry`: a read that fails to reach the site, or hangs, runs once more within the
    budget, on www.yto.net.cn, the website's own domain for the same feed. The first read
-   gets half of the budget. An HTTP status or a reply is never sent again.
+   gets half of the budget, and at least three seconds, which the feed takes from abroad:
+   recognition's short budget halved would time out before it answers. An HTTP status or
+   a reply is never sent again.
 
 www.yto.net.cn resolves to a CDN edge that changes every minute, and some edges take no
 connection from abroad, so a read on that name can hang until its timeout.
