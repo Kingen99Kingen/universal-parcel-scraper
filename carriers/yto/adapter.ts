@@ -1,5 +1,5 @@
 
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -19,14 +19,15 @@ const OWN = 'https://www.ytoexpress.com/ec/order/gwWaybillInfoList';
 export class YtoTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  async fetch(raw: string, context: TrackingContext = {}) {
+  /** `chinese` keeps YTO's Chinese labels, for a reader of Chinese. */
+  async fetch(raw: string, context: TrackingContext = {}, chinese = false) {
     const number = normalizeYtoNumber(raw);
     const read = async (endpoint: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       try {
         const { bytes } = await fetchBounded(endpoint, { method: 'POST', signal,
           headers: { 'Content-Type': 'application/json', source: 'PC', 'User-Agent': userAgentOf(this.options.userAgent) }, body: JSON.stringify([number]),
         }, { provider: 'YTO Express', timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: 1_000_000, fetcher: this.options.fetcher });
-        return parseYto(parseJsonBytes(bytes, 'YTO Express'), number);
+        return parseYto(parseJsonBytes(bytes, 'YTO Express'), number, chinese);
       } catch (error) {
         if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) {
           throw new TransportError('YTO Express', 'YTO tracking endpoint is unavailable', { cause: error });
@@ -46,7 +47,8 @@ export class YtoTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new YtoTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
-  return { id: 'yto', recordsSteps: true, steps: ['direct', 'retry'], track: (input, context) => tracker.fetch(input.number, context),
+  return { id: 'yto', recordsSteps: true, steps: ['direct', 'retry'],
+    track: (input, context) => tracker.fetch(input.number, context, readerLanguage(input, ['zh']) === 'zh'),
     // A waybill with scans is known. The feed echoes a waybill not scanned yet as it does one YTO never
     // issued, so that answer says nothing and recognition reads it as a failed check, never as unknown.
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),

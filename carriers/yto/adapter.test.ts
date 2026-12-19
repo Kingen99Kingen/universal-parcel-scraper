@@ -7,6 +7,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { sameInstantIdentityPolicy } from '../../app.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, YtoTracker } from './adapter.js';
 import { normalizeYtoNumber, parseYto } from './parser.js';
@@ -281,6 +282,31 @@ describe('YTO domestic retrieval', () => {
       expect(headers.has('Cookie')).toBe(false); expect(headers.has('jwt-token')).toBe(false);
       expect(init?.signal).toBeInstanceOf(AbortSignal);
     }
+  });
+
+  it("keeps YTO's Chinese labels for a reader of Chinese, and a scan read in either language keeps its row", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify(fixture())));
+    const instance = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    const english = await instance.track({ number: NUMBER });
+    const chinese = await instance.track({ number: NUMBER, language: 'zh-CN' });
+    expect(chinese.events?.map(event => event.description)).toEqual(['PDA正常签收扫描', '入柜|入库', '派件扫描', '下车扫描', '装件入车扫描', '揽收扫描']);
+    expect(chinese.last_status_text).toBe('PDA正常签收扫描');
+    expect(english.events?.[0]?.description).toBe('Delivered');
+    for (const language of ['en-GB', 'fr', 'ja', '']) expect(await instance.track({ number: NUMBER, language })).toEqual(english);
+    const unworded = (result: typeof english) => result.events?.map(event => ({ ...event, description: '' }));
+    expect(unworded(chinese)).toEqual(unworded(english));
+    expect(chinese.current_stage).toBe(english.current_stage);
+    const policy = sameInstantIdentityPolicy('yto', { supportsScanMatching: true })!;
+    const row = (event: NonNullable<typeof english.events>[number]) => ({ time: event.time!, stage: event.stage ?? '',
+      description: event.description ?? '', location: event.location ?? '', providerCode: event.provider_code ?? '' });
+    chinese.events?.forEach((event, index) => {
+      const other = english.events![index]!;
+      expect(statusMapAnswer({ carrier: 'yto', providerCode: event.provider_code!, description: event.description! }))
+        .toEqual(statusMapAnswer({ carrier: 'yto', providerCode: other.provider_code!, description: other.description! }));
+      expect(policy.matches!(row(event), row(other)), event.description).toBe(true);
+      expect(policy.matches!(row(other), row(event)), event.description).toBe(true);
+      expect(policy.matches!(row(event), { ...row(other), location: 'Another depot' })).toBe(false);
+    });
   });
 
   it.each(['123', 'YT0000000000001,OTHER', 'YT0000000000001&query=OTHER'])('rejects invalid input %s before I/O', async number => {

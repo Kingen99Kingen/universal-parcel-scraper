@@ -22,7 +22,11 @@ export function normalizeYtoNumber(raw: string): string {
   return number;
 }
 
-export function parseYto(payload: unknown, trackingNumber: string): CarrierResult {
+/**
+ * `chinese` keeps YTO's own Chinese label of each scan, for a reader of Chinese; the English otherwise
+ * stands in for the labels the map knows.
+ */
+export function parseYto(payload: unknown, trackingNumber: string, chinese = false): CarrierResult {
   const number = normalizeYtoNumber(trackingNumber);
   if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, 'YTO returned an invalid shipment list');
   if (!payload.length) throw new IndeterminateError(PROVIDER, 'YTO returned no shipment details');
@@ -57,7 +61,7 @@ export function parseYto(payload: unknown, trackingNumber: string): CarrierResul
       || /(?:收件人|签收人)\s*[:：]\s*退回(?:[，。,]|$)/.test(details)) returning = true;
     const mapped = ytoStatus(code, ext.signType);
     const stage = returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
-    const wording = ytoScan(label)?.wording ?? label;
+    const wording = chinese ? label : ytoScan(label)?.wording ?? label;
     const description = returning && mapped?.stage === 'delivered' ? YTO_RETURNED
       : returning && mapped?.stage === 'out_for_delivery' ? 'Out for delivery back to the sender'
         : returning && mapped?.stage === 'ready_for_pickup' ? 'In a parcel locker or station on its way back' : wording;
