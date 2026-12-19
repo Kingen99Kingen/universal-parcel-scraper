@@ -23,7 +23,11 @@ SkyPostal opens its tracker with the number in the address and presses Search on
 Turnstile widget holds a token. The page seals its lookup and the reply with a passphrase its script
 gives every visitor; the helper opens the request to keep only the single lookup of the whole number,
 and opens the reply to pass on the scans' fields the adapter reads, without the token, the visitor's
-details or the proof of delivery. A refusal keeps its status and no page.
+details or the proof of delivery. A refusal keeps its status and no page. When the scans carry only
+SkyPostal's own label, the page resets its widget, the helper clicks the new checkbox, at most three
+times, and searches the number alone in the page's Multiple view; the summary that names the shipment's
+external number goes with the reply, cut to each row's waybill and numbers, or with the status that
+kept it away.
 
 BEST Express Malaysia opens its tracker with the waybill in the address; the page looks it up at once,
 the gateway answers `risk_001` and names Cloudflare, and the page repeats the lookup with its Turnstile

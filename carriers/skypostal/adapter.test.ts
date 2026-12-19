@@ -381,6 +381,25 @@ describe('SkyPostal browser recovery', () => {
     }));
     await expect(unnamed.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'indeterminate' });
   });
+  it('confirms a history that carries only SkyPostal’s label through the summary the page passes on, and keeps a missing summary apart', async () => {
+    const withSummary = (summary?: unknown) => {
+      const f = setup(); f.row.trackingNumberSubmitted = IN_TRANSIT; f.page.url = skypostalPageUrl(IN_TRANSIT);
+      f.row.body = JSON.stringify({ ...fixture('in-transit'), ...(summary === undefined ? {} : { summary }) });
+      return f.instance.track({ number: IN_TRANSIT });
+    };
+    const rows = fixture<Row[]>('summary').map(({ trck_nmr_fol, external_tracking, order_label }) => ({ trck_nmr_fol, external_tracking, order_label }));
+    await expect(withSummary({ status: 200, error: null, data: rows })).resolves.toMatchObject({ current_stage: 'customs' });
+    await expect(withSummary({ status: 200, error: null, data: [{ ...rows[0], trck_nmr_fol: DELIVERED_WAYBILL }] }))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'SkyPostal answered for another shipment' });
+    await expect(withSummary()).rejects.toMatchObject({ kind: 'indeterminate', message: 'SkyPostal\'s page answered without naming the number' });
+    await expect(withSummary({ status: 0, error: 'verification_unfinished', data: null })).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(withSummary({ status: 403, error: null, data: null })).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(withSummary({ status: 429, error: null, data: null, retryAfter: '30' })).rejects.toMatchObject({ kind: 'rate_limited' });
+    await expect(withSummary({ status: 0, error: 'capture_missing', data: null })).rejects.toMatchObject({ kind: 'transport' });
+    await expect(withSummary({ status: 200, error: 'invalid-reply', data: null })).rejects.toMatchObject({ kind: 'schema' });
+    await expect(withSummary({ status: 200, error: null, data: { rows } })).rejects.toMatchObject({ kind: 'transport' });
+    await expect(withSummary('broken')).rejects.toMatchObject({ kind: 'schema' });
+  });
   it('reads an unfinished verification as a challenge and a page that sent no lookup as a transport fault', async () => {
     const unfinished = setup([], [{ reason: 'skypostal-verification_unfinished' }]);
     await expect(unfinished.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge' });

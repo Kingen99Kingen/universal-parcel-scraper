@@ -95,6 +95,26 @@ export async function skypostalRequest(action: string, search: string | readonly
   };
 }
 
+/**
+ * The rows of the page's summary as the browser service passes it on: the
+ * gateway's status and the rows' waybills and numbers, or why there are none.
+ */
+function browserSummary(summary: unknown): unknown {
+  if (!isRecord(summary) || !Number.isInteger(summary.status)) throw new SchemaError(PROVIDER, 'SkyPostal\'s page passed on an invalid summary');
+  const status = summary.status as number;
+  const retryAfter = retryAfterMs(typeof summary.retryAfter === 'string' ? summary.retryAfter : undefined);
+  if ([401, 403, 428].includes(status) || ['challenge-html', 'verification_unfinished'].includes(String(summary.error))) {
+    throw new ChallengeError(PROVIDER, 'SkyPostal refused the page\'s summary', { status });
+  }
+  if (status === 429) throw new RateLimitedError(PROVIDER, retryAfter);
+  if (status !== 0 && status !== 200) throw new UpstreamHttpError(PROVIDER, status, retryAfter);
+  if (summary.error === 'invalid-reply') throw new SchemaError(PROVIDER, 'SkyPostal returned a summary it did not seal as expected');
+  if (status !== 200 || summary.error !== null || !Array.isArray(summary.data)) {
+    throw new TransportError(PROVIDER, 'SkyPostal\'s page did not pass on its summary');
+  }
+  return summary.data;
+}
+
 export class SkypostalTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; trawl?: AdapterEnvironment['trawl'] } = {}) {}
 
@@ -190,9 +210,13 @@ export class SkypostalTracker {
         let payload: unknown;
         try { payload = JSON.parse(row.body); } catch (cause) { throw new SchemaError(PROVIDER, 'SkyPostal sealed a reply that is not JSON', { cause }); }
         const reading = readSkypostal(payload, number);
-        // The page's summary, which names a shipment's external number, needs a token of its own.
-        if (!reading.named) throw new IndeterminateError(PROVIDER, 'SkyPostal\'s page answered without naming the number');
-        return reading.result;
+        if (reading.named) return reading.result;
+        // The page's summary, which the browser service asks with the widget's next token, names a shipment's external number.
+        if (isRecord(payload) && payload.summary !== undefined && skypostalSummaryNames(browserSummary(payload.summary), number, reading.waybill)) {
+          return reading.result;
+        }
+        throw new IndeterminateError(PROVIDER, isRecord(payload) && payload.summary !== undefined ? 'SkyPostal answered for another shipment'
+          : 'SkyPostal\'s page answered without naming the number');
       }
       if ([401, 403, 428].includes(page.statusCode)) throw new ChallengeError(PROVIDER, 'SkyPostal refused its tracking page', { status: page.statusCode });
       if (page.statusCode === 429) throw new RateLimitedError(PROVIDER);

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCipheriv, pbkdf2Sync, randomBytes } from 'node:crypto';
-import { isSkypostalLookup, projectSkypostalReply, runSkypostalBrowser, SKYPOSTAL_API, skypostalBrowserNumber, skypostalPageUrl } from './skypostal-browser.mjs';
+import { isSkypostalLookup, isSkypostalSummaryLookup, projectSkypostalReply, projectSkypostalSummary, runSkypostalBrowser, SKYPOSTAL_API,
+  skypostalBrowserNumber, skypostalNeedsSummary, skypostalPageUrl } from './skypostal-browser.mjs';
 
 const number = 'SKAMZUS0000000001';
 const url = skypostalPageUrl(number);
@@ -19,21 +20,36 @@ const scan = { trck_nmr_fol: 1, entry_date_str: '2026-01-02 03:04:05', event_loc
   track_cdg: 'DEL', track_description: 'DELIVERED', track_obs: '', pod_image: 'PRIVATE', consignee: { name: 'PRIVATE' } };
 const reply = seal({ shipmentSearchSingle: { error: null, data: [scan], consignee: 'PRIVATE' },
   shipmentSearchSingleCargo: [{ awb: 'PRIVATE' }], visitor: 'PRIVATE' });
+// Scans that carry only SkyPostal's own label, and the summary that names the number for their waybill.
+const hubScan = { ...scan, order_label: 'SP000000000001BR', track_cdg: 'CEN', track_description: 'CUSTOMS ENTRY' };
+const unnamed = seal({ shipmentSearchSingle: { error: null, data: [hubScan, { ...hubScan, order_label: '' }] }, shipmentSearchSingleCargo: [] });
+const summaryLookup = (trackingSearch = [number]) => lookup(trackingSearch, 'shipmentSearchMultipleSkp');
+const summaryRow = { trck_nmr_fol: 1, external_tracking: number, order_label: 'SP000000000001BR', tracking_searched: number,
+  dert_name: 'PRIVATE', consignee: { name: 'PRIVATE' } };
 
-function fixture({ textbox = number, requests = [[lookup(), 200, reply]] } = {}) {
-  const handlers = {}, state = { closed: 0, clicked: 0, policy: 0 };
+function fixture({ textbox = number, requests = [[lookup(), 200, reply]], summaries = [], renewed = true, maxTimeout = 20_000 } = {}) {
+  const handlers = {}, state = { closed: 0, clicked: 0, policy: 0, token: 'TOKEN', mode: 'Single', multiple: '' };
   const mainFrame = {};
   const response = ([post, status, body]) => ({ url: () => SKYPOSTAL_API, status: () => status, headers: () => ({ 'set-cookie': 'PRIVATE' }),
     request: () => ({ method: () => 'POST', frame: () => mainFrame, postData: () => post }), body: async () => Buffer.from(body) });
   const page = { on: (name, fn) => { handlers[name] = fn; }, off: name => { delete handlers[name]; },
     goto: async () => ({ status: () => 200 }), url: () => url, bringToFront: async () => {}, mainFrame: () => mainFrame,
-    locator: () => ({ first: () => ({ inputValue: async () => 'TOKEN' }) }),
-    getByRole: role => role === 'textbox' ? { first: () => ({ inputValue: async () => textbox }) } : {
-      click: async () => { state.clicked++; for (const request of requests) handlers.response(response(request)); },
-    },
+    locator: selector => selector === 'textarea#multiple'
+      ? { fill: async value => { state.multiple = value; }, inputValue: async () => state.multiple }
+      : { first: () => ({ inputValue: async () => state.token }) },
+    getByRole: (role, { name } = {}) => role === 'textbox' ? { first: () => ({ inputValue: async () => textbox }) }
+      : role === 'radio' ? { check: async () => { state.mode = name; } } : {
+        click: async () => {
+          state.clicked++;
+          if (state.mode === 'Multiple') { for (const request of summaries) handlers.response(response(request)); return; }
+          for (const request of requests) handlers.response(response(request));
+          // The page resets its widget after a search, which then gives a new token.
+          setTimeout(() => { state.token = ''; if (renewed) setTimeout(() => { state.token = 'TOKEN2'; }, 30); }, 5);
+        },
+      },
     frames: () => [], waitForTimeout: async ms => { await new Promise(resolve => setTimeout(resolve, Math.min(ms, 20))); },
   };
-  const options = { url, capture, tier: 3, maxTimeout: 20_000,
+  const options = { url, capture, tier: 3, maxTimeout,
     handle: { browser: { newContext: async () => ({ newPage: async () => page, close: async () => { state.closed++; } }) } },
     installPolicy: async () => { state.policy++; } };
   return { options, handlers, state };
@@ -96,4 +112,47 @@ test('does not search when the page holds another number', async () => {
   assert.equal(result.reason, 'skypostal-runtime');
   assert.equal(active.state.clicked, 0);
   assert.equal(result.capturedResponses.length, 0);
+});
+
+test('asks the summary only when the scans leave the number unnamed', async () => {
+  const unnamedPayload = { shipmentSearchSingle: { error: null, data: [hubScan, { ...hubScan, order_label: '' }] } };
+  assert.equal(skypostalNeedsSummary(unnamedPayload, number), true);
+  assert.equal(skypostalNeedsSummary({ shipmentSearchSingle: { error: null, data: [hubScan, scan] } }, number), false);
+  assert.equal(skypostalNeedsSummary(unnamedPayload, '1'), false);
+  assert.equal(skypostalNeedsSummary({ shipmentSearchSingle: { error: null, data: [hubScan, { ...hubScan, trck_nmr_fol: 2 }] } }, number), false);
+  assert.equal(skypostalNeedsSummary({ shipmentSearchSingle: { error: null, data: [{ error: { error_code: '10001' } }] } }, number), false);
+  assert.equal(skypostalNeedsSummary({ shipmentSearchSingle: { error: 'x', data: [hubScan] } }, number), false);
+  assert.equal(skypostalNeedsSummary({ shipmentSearchSingle: { error: null, data: [] } }, number), false);
+  assert.equal(await isSkypostalSummaryLookup(summaryLookup(), number), true);
+  assert.equal(await isSkypostalSummaryLookup(summaryLookup([number, 'SKAMZUS0000000002']), number), false);
+  assert.equal(await isSkypostalSummaryLookup(summaryLookup(number), number), false);
+  assert.equal(await isSkypostalSummaryLookup(lookup(), number), false);
+  assert.deepEqual(projectSkypostalSummary([summaryRow, 'x']), [{ trck_nmr_fol: 1, external_tracking: number, order_label: 'SP000000000001BR' }, 'x']);
+  assert.equal(projectSkypostalSummary({ rows: [] }), null);
+});
+
+test('searches the number alone in the summary once the widget holds a new token, and passes the summary on with the reply', async () => {
+  const active = fixture({ requests: [[lookup(), 200, unnamed]], summaries: [[summaryLookup(['SKAMZUS0000000002']), 200, seal([])],
+    [summaryLookup(), 200, seal([summaryRow])]] });
+  const result = await runSkypostalBrowser(active.options);
+  assert.equal(result.reason, 'skypostal-reply');
+  assert.equal(result.capturedResponses.length, 1);
+  const body = JSON.parse(result.capturedResponses[0].body);
+  assert.equal(body.shipmentSearchSingle.data[0].order_label, 'SP000000000001BR');
+  assert.deepEqual(body.summary, { status: 200, error: null, data: [{ trck_nmr_fol: 1, external_tracking: number, order_label: 'SP000000000001BR' }] });
+  assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
+  assert.equal(active.state.clicked, 2); assert.equal(active.state.mode, 'Multiple'); assert.equal(active.state.multiple, number);
+  assert.equal(active.state.closed, 1); assert.deepEqual(active.handlers, {});
+});
+
+test('keeps a refused summary\'s status without its page, and a widget that gives no new token as unfinished', async () => {
+  const refused = await runSkypostalBrowser(fixture({ requests: [[lookup(), 200, unnamed]],
+    summaries: [[summaryLookup(), 429, '<title>Attention Required! PRIVATE']] }).options);
+  assert.deepEqual(JSON.parse(refused.capturedResponses[0].body).summary, { status: 429, error: null, data: null });
+  assert.equal(JSON.stringify(refused).includes('PRIVATE'), false);
+  const stalled = fixture({ requests: [[lookup(), 200, unnamed]], renewed: false, maxTimeout: 1500 });
+  const unfinished = await runSkypostalBrowser(stalled.options);
+  assert.equal(unfinished.reason, 'skypostal-reply');
+  assert.deepEqual(JSON.parse(unfinished.capturedResponses[0].body).summary, { status: 0, error: 'verification_unfinished', data: null });
+  assert.equal(stalled.state.clicked, 1); assert.equal(stalled.state.closed, 1);
 });

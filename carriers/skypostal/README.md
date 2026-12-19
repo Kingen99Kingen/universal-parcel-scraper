@@ -18,15 +18,19 @@ on its tracker. Tracked through the lookup its tracking page makes.
    `x-turnstile-token` header the page adds from its Turnstile widget. The browser service opens
    `tracking.skypostal.com/?trck_number={number}&lng_code=ENG`, presses Search once the widget holds
    a token and passes on the reply to that one lookup, opened and cut to the scans' fields
-   ([helper](../../trawl/skypostal-browser.mjs)).
+   ([helper](../../trawl/skypostal-browser.mjs)). When the scans leave the number unnamed, it waits
+   for the widget's next token, which takes a checkbox click, and asks the page's summary of the
+   number alone.
 
 - An unknown number is HTTP 200 with one row carrying error `10001`, "No information available".
   A 404 or a redirect is a moved route.
 - The scans belong to one shipment, and one whose label is the number asked names it. Until the
   destination partner's scans arrive, the scans may carry only SkyPostal's own label. The adapter
   then asks the summary the page shows for several numbers (`shipmentSearchMultipleSkp`), which
-  names the shipment's external number. That lookup takes several seconds. The `trawl` step
-  cannot ask it, since it needs a token of its own, and leaves such a history unconfirmed.
+  names the shipment's external number. That lookup takes several seconds, and on the page it
+  needs a Turnstile token of its own. Only a summary row for the same waybill that names the
+  number confirms the history; a summary the page could not get is a challenge, a throttle or a
+  transport fault, never the history.
 - The gateway allows twenty lookups a minute from one address, then answers 429 with
   `Retry-After`. It answers a request it cannot open with its own 403 JSON, which the adapter
   reports as a changed reply; any other 403 is a challenge.
