@@ -16,6 +16,7 @@ import { baridAlMaghribScan } from '../../carriers/barid-al-maghrib/status.js';
 import { brtRelayedScan } from '../../carriers/brt/status.js';
 import { cdekScan } from '../../carriers/cdek/status.js';
 import { dpexScan } from '../../carriers/dpex/status.js';
+import { dsvRelayedEstimate, dsvRelayedScan } from '../../carriers/dsv/status.js';
 import { chunghwaPostScan } from '../../carriers/chunghwa-post/status.js';
 import { chronopostRelayedScan } from '../../carriers/chronopost/status.js';
 import { emileScan } from '../../carriers/emile/status.js';
@@ -50,6 +51,7 @@ const VOCABULARIES: Readonly<Record<string, (label: string) => CarrierScan | und
   cdek: cdekScan,
   chronopost: chronopostRelayedScan,
   dpex: dpexScan,
+  dsv: dsvRelayedScan,
   'chunghwa-post': chunghwaPostScan,
   emile: emileScan,
   'first-line': firstLineScan,
@@ -69,6 +71,7 @@ export function carrierScan(carrier: string | undefined, label: string): Carrier
 
 // Rows a carrier lists among its scans that are its estimates, which its own answer leaves out of the history.
 const ESTIMATES: Readonly<Record<string, (label: string) => boolean>> = {
+  dsv: dsvRelayedEstimate,
   'gfs-express': (label) => gfsEstimate(normalizeStatusWording(label)),
 };
 

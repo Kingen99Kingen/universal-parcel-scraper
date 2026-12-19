@@ -94,6 +94,10 @@ shipment.
 Clocks are the wall clocks of each place, without an offset, so they stay local. A booking comes
 with its day alone.
 
+ParcelsApp relays myDSV's rows by their labels alone, without the date types. The providers read
+a label as DSV's date type for it, leave the estimated and requested dates out and keep each row
+on its place's clock and the booking on its day, as the adapter does.
+
 The search's consignee gives the recipient's name and address. The sender, the references,
 contacts, proofs of delivery and the shipment key are not read.
 

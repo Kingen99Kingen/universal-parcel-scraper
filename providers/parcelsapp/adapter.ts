@@ -226,13 +226,15 @@ const UNLOCATED_LOCAL_CLOCKS = new Set(['ups', 'fedex']);
  * bearbeitet", "The item was posted on 17.11.2026."): a DHL row at 00:00 that
  * names its own day keeps it, as DHL's own adapter keeps it. Sending writes midnight for a step it dates by
  * its day alone, such as its "Arrival" at the delivering branch: a Sending row at 00:00 keeps its day, as
- * Sending's own adapter keeps it, rather than a Madrid midnight.
+ * Sending's own adapter keeps it, rather than a Madrid midnight. myDSV dates its booking by its day alone, and a DSV
+ * booking at 00:00 keeps its day, as DSV's own adapter keeps it.
  */
 const USPS_UNTIMED = /^(?:in\s+transit(?:\s+to\s+next\s+facility|,\s*arriving\s+(?:on\s+time|late))|pre-shipment\s+info\s+sent\s+to\s+usps(?:,\s*usps\s+awaiting\s+item)?)$/i;
 const SHIPPING_PARTNER_STEP = /\bshipping\s+partner\b/i;
 const DPD_DRIVER_PICKUP = /^parcel\s+picked\s+up\s+by\s+dpd\s+driver$/i;
 const DHL_NAMED_DAY = /\b(?:am|on) (\d{2})\.(\d{2})\.(\d{4})\b/;
 const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const DSV_BOOKING = /^booking$/i;
 function datedOnly(name: unknown, status: string, date: unknown): string | null {
   const wall = mislabeledWallTime(date);
   if (wall && typeof date === 'string' && BARE_DAY.test(date.trim())) return wall.slice(0, 10);
@@ -244,7 +246,8 @@ function datedOnly(name: unknown, status: string, date: unknown): string | null 
   const named = typeof name === 'string' && carrierIdFromName(name) === 'dhl' ? DHL_NAMED_DAY.exec(status) : null;
   const ownDay = named !== null && wall.slice(0, 10) === `${named[3]}-${named[2]}-${named[1]}`;
   const sending = typeof name === 'string' && carrierIdFromName(name) === 'sending';
-  return step?.test(status.trim()) || partner || ownDay || sending || DPD_DRIVER_PICKUP.test(status.trim()) ? wall.slice(0, 10) : null;
+  const booking = typeof name === 'string' && carrierIdFromName(name) === 'dsv' && DSV_BOOKING.test(status.trim());
+  return step?.test(status.trim()) || partner || ownDay || sending || booking || DPD_DRIVER_PICKUP.test(status.trim()) ? wall.slice(0, 10) : null;
 }
 
 /**
@@ -2003,6 +2006,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // zone is Hong Kong's: a clearance at Liège came seven hours before YunExpress's own row of it. Its scans placed
   // outside China and Hong Kong take their place's clock (`siteZone`); the others keep Hong Kong's.
   if (carrier === 'joom-logistics' && placedOutsideChina(scanLocation(name, state.location))) return undefined;
+  // myDSV dates each milestone on its place's wall clock, without an offset, as DSV's own adapter keeps it: a pickup in
+  // Suzhou is on China's clock. Read on DSV's catalog zone, Copenhagen's, it came seven hours after DSV's own row. A row
+  // with no place, the booking, which myDSV dates by its day alone, keeps its wall clock.
+  if (carrier === 'dsv') return scanLocation(name, state.location) ? undefined : null;
   // UBI Smart Parcel's rows abroad are on their place's clock (`ubiAbroadZone`), its others on Beijing's, the catalog's.
   const ubi = carrier === 'ubi-smart-parcel' ? ubiAbroadZone(scanLocation(name, state.location), destination) : undefined;
   if (ubi !== undefined) return ubi;
@@ -2392,7 +2399,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
-      'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel', 'xs-express'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+      'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel', 'xs-express', 'dsv'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;

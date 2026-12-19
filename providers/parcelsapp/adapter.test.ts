@@ -44,6 +44,25 @@ it("reads Chronopost's scan at a partner depot on the depot's clock, by Chronopo
   ]);
 });
 
+it("reads DSV's milestones as DSV's own answer does: by its date types, without its planned dates, on their place's clock", () => {
+  // A synthetic number in the layout of the shipment ids myDSV gives a Suzhou booking.
+  const dsv = 'SZH7305918';
+  const result = parseParcelsAppResponse({ carriers: ['DSV'], states: [
+    { date: '2026-12-16T16:50:00Z', status: 'Estimated pickup', carrier: 0, location: 'SUZHOU, China' },
+    { date: '2026-12-16T14:03:00Z', status: 'Actual pickup', carrier: 0, location: 'SUZHOU, China' },
+    { date: '2026-12-16T00:00:00Z', status: 'Booking', carrier: 0 },
+  ] }, dsv, identity(dsv));
+  // myDSV's own answer dates the pickup 14:03 at +08:00 and the booking by its day; read on DSV's Copenhagen clock, the
+  // pickup came seven hours late, and the estimated pickup after it set the parcel's newest scan.
+  expect(result).toMatchObject({ discovered_carrier: 'dsv', current_stage: 'accepted' });
+  expect(result.events).toMatchObject([
+    { time: '2026-12-16T06:03:00.000Z', time_zone: 'Asia/Shanghai', description: 'Actual pickup', stage: 'accepted', stage_source: 'carrier_map' },
+    { local_time: '2026-12-16', description: 'Booking', stage: 'registered', stage_source: 'carrier_map' },
+  ]);
+  expect(result.events).toHaveLength(2);
+  expect(result.events![1]).not.toHaveProperty('time');
+});
+
 it("names Xinshu's rows by ParcelsApp's own slug, not by the Melbourne line its name matches, and reads them as Xinshu's tracker does", () => {
   // A synthetic number in Xinshu's own layout, and its rows in the line to Europe's layout.
   const xinshu = 'XSECN0000000000YQ';

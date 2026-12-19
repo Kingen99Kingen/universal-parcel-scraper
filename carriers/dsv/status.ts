@@ -1,5 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
  * myDSV names each row of a shipment's history with a date type: the booking,
@@ -73,6 +73,30 @@ const ESTIMATE_WORDING = /^(?:estimated|requested|expected|planned)\b/i;
 /** Whether a row is a planned or requested date rather than something that happened. */
 export function isDsvEstimate(code: string, wording: string): boolean {
   return ESTIMATES.has(code) || /^(?:ESTIMATED|REQUESTED)_/.test(code) || ESTIMATE_WORDING.test(wording.trim());
+}
+
+// myDSV's labels for the codes above, as a universal provider relays its rows without their codes.
+const LABELS = new Map<string, Stage>([
+  ['booking', 'registered'],
+  ['creation', 'registered'],
+  ['actual pickup', 'accepted'],
+  ['cargo received', 'accepted'],
+  ['actual departure', 'in_transit'],
+  ['actual arrival', 'in_transit'],
+  ['handover responsibilty of cargo', 'delivered'],
+]);
+// myDSV's labels for its planned and requested dates (ESTIMATES).
+const ESTIMATE_LABEL = /^(?:estimated|requested) (?:pickup|delivery|departure|arrival)$/;
+
+/** A myDSV row as a universal provider relays it under DSV's name: its own wording, read as DSV's code for it. */
+export function dsvRelayedScan(label: string): { stage: Stage; wording: string } | undefined {
+  const stage = LABELS.get(normalizeStatusWording(label));
+  return stage && { stage, wording: label.trim() };
+}
+
+/** Whether a relayed myDSV row is a planned or requested date, which DSV's own answer leaves out of the history. */
+export function dsvRelayedEstimate(label: string): boolean {
+  return ESTIMATE_LABEL.test(normalizeStatusWording(label));
 }
 
 export function dsvCodeStage(code: string): Stage | undefined {
