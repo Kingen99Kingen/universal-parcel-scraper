@@ -30,7 +30,7 @@
     "localClocks": true,
     "refresh": {
       "minMinutes": 60,
-      "afterFailureMinutes": 60
+      "afterFailureMinutes": 240
     }
   },
   "capabilities": [
