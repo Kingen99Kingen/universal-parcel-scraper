@@ -35,6 +35,9 @@ const FACILITY = /^(arrived at sort facility |departed facility in )[^,;:…]{1,
 // The clearance agent's receipt after the destination airport's code: "XXX, Customs clearance agent received the shipment …".
 const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
 
+// A line's record of the parcel's data, dated in its words: "于 2026-03-03 10:00:00 收到电子信息。".
+const DATA_RECEIVED = /^(于 )\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?( 收到电子信息。)$/;
+
 /** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name, or an airport or its code, becomes an ellipsis. */
 const scanKey = (wording: string): string => wording
   .replace(BOOKED_TAKE_OFF, '航空排航，预计…号起飞: flight scheduled, expected to take off on the …')
@@ -48,7 +51,8 @@ const scanKey = (wording: string): string => wording
   .replace(AT_AIRPORT, '$1…$2…$3')
   .replace(ESTIMATED_FLIGHTS, '$1…$2')
   .replace(FACILITY, '$1…')
-  .replace(AGENT_AIRPORT, '…$1');
+  .replace(AGENT_AIRPORT, '…$1')
+  .replace(DATA_RECEIVED, '$1…$2');
 
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,

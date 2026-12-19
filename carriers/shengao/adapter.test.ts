@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { readLateRegistrations } from '../../core/result/registration.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, ShengaoTracker } from './adapter.js';
@@ -129,6 +130,13 @@ describe('SHENGAO tracking adapter', () => {
     Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
     const stages = () => parseShengaoTrack(payload, NUMBER, READ_AT)!.events!.map((event) => event.stage);
     expect(stages()).toEqual(['in_transit', 'in_transit', 'in_transit', 'accepted']);
+    // A line's record of the data, dated in its words, written after the departure: a registration, which is no step back.
+    record.trackDetails.splice(1, 0, { ...template, track_id: '9', track_date: '2026-03-04 20:00:00', track_createdate: '2026-03-04 20:00:00',
+      track_content: '于 2026-03-04 20:00:00 收到电子信息。', track_kind: '', track_location: '' });
+    expect(parseShengaoTrack(payload, NUMBER, READ_AT)!.events![1]).toMatchObject({ stage: 'registered', stage_source: 'carrier_map' });
+    expect(readLateRegistrations(parseShengaoTrack(payload, NUMBER, READ_AT)!).events![1]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'shengao', description: '于 2026-03-04 20:00:00 收到电子信息。' })).toEqual({ kind: 'mapped', stage: 'registered' });
+    record.trackDetails.splice(1, 1);
     // With no acceptance before it, the arrival is the parcel's acceptance, even under rows its clock sorts it after.
     record.trackDetails = record.trackDetails.slice(0, 3);
     expect(stages()).toEqual(['accepted', 'in_transit', 'in_transit']);
