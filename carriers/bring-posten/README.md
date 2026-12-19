@@ -19,26 +19,25 @@ piece of a consignment tracks that piece.
 
 ## How it works
 
-One bounded GET reads the JSON route published by the
-[consumer portal](https://sporing.bring.no/sporing/). The consignment or parcel
-identifier must match exactly. A parcel's SSCC typed with its 00 identifier is
-asked as the 18-digit parcel number, which the result reports. An item from
-abroad is its own consignment: the reply counts no items and names the piece
-by the number asked, the consignment by that number or, on Posten's page, by a
-short id of Posten's own. Before Posten handles such an item, the page names it
-under no brand with the sending post's scans: Posten lists the item without a
-scan of its own yet, which is not a changed reply. This route is
-separate from the authenticated
+One bounded GET reads the data route of the
+[consumer portal](https://sporing.bring.no/sporing/)'s tracking page
+(`/sporing/{number}.data`, limited to the tracking route's loader), which React
+Router streams as turbo-stream. The consignment or parcel identifier must match
+exactly. A parcel's SSCC typed with its 00 identifier is asked as the 18-digit
+parcel number, which the result reports. An item from abroad is its own
+consignment: the reply counts no items and names the piece by the number asked,
+the consignment by that number or, on Posten's page, by a short id of Posten's
+own. Before Posten handles such an item, the page names it under no brand with
+the sending post's scans: Posten lists the item without a scan of its own yet,
+which is not a changed reply. The page's not-found is a thrown 404 named
+`NOT_FOUND`. For some items from abroad that Posten handles, the page instead
+redirects to Posten's own tracking page (`sporing.posten.no`) for the same
+number, whose data route shows the item; the adapter follows only that redirect.
+This route is separate from the authenticated
 [developer API](https://developer.bring.com/api/tracking/).
 
-The JSON route answers NOT FOUND for some parcels the tracking page shows, such
-as one delivered in Sweden. After that answer the adapter asks the page's own
-data route (`/sporing/{number}.data`, limited to the tracking route's loader),
-which React Router streams as turbo-stream: the same consignment, read by the
-same parser. Its not-found is a thrown 404 named `NOT_FOUND`. For some items from
-abroad that Posten handles, the page instead redirects to Posten's own tracking page
-(`sporing.posten.no`) for the same number, whose data route shows the item; the
-adapter follows only that redirect.
+The portal's former JSON route (`/sporing/json/{number}`) now answers a bare
+`NOT FOUND` for every number, so the adapter no longer asks it.
 
 ## Notes
 
@@ -69,8 +68,7 @@ so the adapter does not read it.
 Status wording comes from public event and cause codes. Free-text descriptions,
 addresses, pickup codes and proof images are excluded. Weight and dimensions have
 explicit units. The consumer's negative response does not name the number, so
-it remains inconclusive; the portal's not-found answer, JSON or the bare text
-`NOT FOUND` and then the tracking page's own, carries the reason
+it remains inconclusive; the tracking page's own not-found carries the reason
 `portal_not_found`, so a consumer can tell it from an outage.
 
 ## Live test

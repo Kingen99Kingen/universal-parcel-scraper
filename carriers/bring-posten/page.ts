@@ -66,7 +66,7 @@ export const POSTEN_PAGE_HOST = 'sporing.posten.no';
 
 /**
  * Whether the page sends the lookup to Posten's own tracking page for the same number, which shows the item Bring's
- * page and JSON route do not. Any other redirect is not followed.
+ * page does not. Any other redirect is not followed.
  */
 export function redirectsToPosten(stream: string, number: string): boolean {
   let decoded: unknown;
@@ -82,8 +82,8 @@ export function redirectsToPosten(stream: string, number: string): boolean {
 }
 
 /**
- * The consignment the tracking page shows, as the JSON route's reply holds it. The page's loader also finds
- * parcels the JSON route answers NOT FOUND for, such as one delivered in Sweden. Its not-found is a thrown 404.
+ * The consignment the tracking page shows, in the shape the portal's former JSON route gave it. Its not-found is a
+ * thrown 404.
  */
 export function pageConsignment(stream: string, status: number): Record<string, unknown> {
   const decoded = decodePageStream(stream);

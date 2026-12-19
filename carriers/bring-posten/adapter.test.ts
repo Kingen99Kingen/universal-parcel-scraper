@@ -49,9 +49,11 @@ const pageStream = (route: Record<string, unknown>): string => {
   return `${JSON.stringify(values)}\nP1:[{"_2":3},"faq",[]]\n`;
 };
 const PAGE_NOT_FOUND = '[{"_1":2},"routes/$sporing.$trackingNumber",{"_3":4},"error",["ErrorResponse",5,6,7],"NOT_FOUND",404,""]';
-const JSON_NOT_FOUND = () => new Response('NOT FOUND', { status: 404, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } });
-/** The JSON route's reply, then the tracking page's. */
-const routes = (json: () => Response, page: () => Response) => vi.fn<typeof fetch>(async url => (String(url).includes('/json/') ? json() : page()));
+const pageUrl = (number: string, host = 'sporing.bring.no') => `https://${host}/sporing/${number}.data?lang=en&_routes=routes%2F%24sporing.%24trackingNumber`;
+/** The tracking page's stream for one consignment. */
+const pageOf = (value: ReturnType<typeof payload>) => new Response(pageStream({ data: { _type: 'SINGLE_CONSIGNMENT', trackingNumber: NUMBER,
+  consignment: value.consignmentWithDomainAsync } }));
+const notFound = () => new Response(PAGE_NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/x-script; charset=utf-8' } });
 
 describe('Bring consumer parcel projection', () => {
   it('binds both consignment and S10 queries, preserves units and excludes personal fields', () => {
@@ -210,9 +212,9 @@ describe('Bring fields, pieces and causes', () => {
     expect(normalizeBringNumber('00 370000000000000001')).toBe('370000000000000001');
     expect(parseBring(value, '00370000000000000001')).toMatchObject({ canonical_tracking_number: '370000000000000001' });
     expect(parseBring(value, '370000000000000001')).not.toHaveProperty('canonical_tracking_number');
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json(value));
+    const fetcher = vi.fn<typeof fetch>(async () => pageOf(value));
     await new BringTracker({ fetcher }).fetch('00370000000000000001');
-    expect(String(fetcher.mock.calls[0]![0])).toBe('https://sporing.bring.no/sporing/json/370000000000000001?lang=en');
+    expect(String(fetcher.mock.calls[0]![0])).toBe(pageUrl('370000000000000001'));
   });
 
   it('matches the summary past a newer delivery change notice, which takes no stage', () => {
@@ -271,52 +273,40 @@ describe('Bring fields, pieces and causes', () => {
 });
 
 describe('Bring bounded anonymous retrieval', () => {
-  it('uses one current consumer JSON GET with no credentials', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json(payload()));
-    await new BringTracker({ fetcher }).fetch(NUMBER);
+  it('uses one GET of the tracking page\'s data route with no credentials', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => pageOf(payload()));
+    await expect(new BringTracker({ fetcher }).fetch(NUMBER)).resolves.toEqual(parseBring(payload(), NUMBER));
     expect(fetcher).toHaveBeenCalledOnce(); const [url, init] = fetcher.mock.calls[0]!;
-    expect(String(url)).toBe(`https://sporing.bring.no/sporing/json/${NUMBER}?lang=en`);
+    expect(String(url)).toBe(pageUrl(NUMBER));
     expect(init).toMatchObject({ cache: 'no-store', redirect: 'error' });
     expect(new Headers(init?.headers).has('Authorization')).toBe(false); expect(new Headers(init?.headers).has('Cookie')).toBe(false);
   });
 
-  it.each([[404, 'indeterminate'], [410, 'indeterminate'], [403, 'challenge'], [429, 'rate_limited'], [503, 'maintenance']])('preserves HTTP %s semantics', async (status, kind) => {
+  it.each([[403, 'challenge'], [429, 'rate_limited'], [503, 'maintenance']])('preserves HTTP %s semantics', async (status, kind) => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('Unavailable', { status: Number(status) }));
     await expect(new BringTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind }); expect(fetcher).toHaveBeenCalledOnce();
-    await expect(new BringTracker({ fetcher }).fetch(NUMBER)).rejects.not.toMatchObject({ reason: 'portal_not_found' });
   });
 
   it('marks the portal\'s own not-found answer, which stays inconclusive', async () => {
-    const page = () => new Response(PAGE_NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/x-script; charset=utf-8' } });
-    const fetcher = routes(() => Response.json({ error: 'No shipments found', errorState: 'NOT_FOUND' }, { status: 404 }), page);
+    const fetcher = vi.fn<typeof fetch>(async () => notFound());
     await expect(new BringTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
-    // The same answer as plain text.
-    const text = routes(JSON_NOT_FOUND, page);
-    await expect(new BringTracker({ fetcher: text }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
-    // The tracking page was asked too, and its 404 names no parcel unless it is its own not-found.
-    expect(text).toHaveBeenCalledTimes(2);
-    const other = routes(JSON_NOT_FOUND, () => new Response(PAGE_NOT_FOUND.replace('NOT_FOUND', 'GONE'), { status: 404 }));
+    expect(fetcher).toHaveBeenCalledOnce();
+    // A 404 names no parcel unless it is the page's own not-found.
+    const other = vi.fn<typeof fetch>(async () => new Response(PAGE_NOT_FOUND.replace('NOT_FOUND', 'GONE'), { status: 404 }));
     await expect(new BringTracker({ fetcher: other }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(new BringTracker({ fetcher: other }).fetch(NUMBER)).rejects.not.toMatchObject({ reason: 'portal_not_found' });
+    const plain = vi.fn<typeof fetch>(async () => new Response('NOT FOUND', { status: 404 }));
+    await expect(new BringTracker({ fetcher: plain }).fetch(NUMBER)).rejects.not.toMatchObject({ reason: 'portal_not_found' });
   });
 
-  it('asks the tracking page for a parcel the JSON route answers NOT FOUND for', async () => {
-    const value = payload();
-    const fetcher = routes(JSON_NOT_FOUND, () => new Response(pageStream({ data: { _type: 'SINGLE_CONSIGNMENT', trackingNumber: NUMBER,
-      consignment: value.consignmentWithDomainAsync } })));
-    await expect(new BringTracker({ fetcher }).fetch(NUMBER)).resolves.toEqual(parseBring(value, NUMBER));
-    expect(String(fetcher.mock.calls[1]![0])).toBe(`https://sporing.bring.no/sporing/${NUMBER}.data?lang=en&_routes=routes%2F%24sporing.%24trackingNumber`);
-    expect(new Headers(fetcher.mock.calls[1]![1]?.headers).has('Cookie')).toBe(false);
+  it('reads the consignment the tracking page streams, and nothing else as one', async () => {
     // Several consignments under one reference are inconclusive, and a page without the route's data has changed.
-    const several = routes(JSON_NOT_FOUND, () => new Response(pageStream({ data: { _type: 'MULTIPLE_CONSIGNMENTS', consignments: [] } })));
+    const several = vi.fn<typeof fetch>(async () => new Response(pageStream({ data: { _type: 'MULTIPLE_CONSIGNMENTS', consignments: [] } })));
     await expect(new BringTracker({ fetcher: several }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
     for (const body of [pageStream({ data: { _type: 'OTHER' } }), '{"error":"NOT_FOUND"}', 'NOT FOUND']) {
-      const changed = routes(JSON_NOT_FOUND, () => new Response(body));
+      const changed = vi.fn<typeof fetch>(async () => new Response(body));
       await expect(new BringTracker({ fetcher: changed }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });
     }
-    // Other inconclusive answers and outages on the JSON route are not a reason to ask again.
-    const outage = routes(() => new Response('Unavailable', { status: 503 }), () => new Response(pageStream({ data: {} })));
-    await expect(new BringTracker({ fetcher: outage }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'maintenance' }); expect(outage).toHaveBeenCalledOnce();
   });
 
   it('follows the tracking page to Posten\'s own page for the same number', async () => {
@@ -324,20 +314,16 @@ describe('Bring bounded anonymous retrieval', () => {
     const value = payload();
     const redirect = (target: string) => new Response(`[["SingleFetchRedirect",1],{"_2":3,"_4":5,"_6":7,"_8":9,"_10":7},"redirect",${
       JSON.stringify(target)},"status",302,"revalidate",false,"reload",true,"replace"]`, { status: 202 });
-    const fetcher = vi.fn<typeof fetch>(async url => (String(url).includes('/json/') ? JSON_NOT_FOUND()
-      : String(url).startsWith('https://sporing.posten.no/') ? new Response(pageStream({ data: { _type: 'SINGLE_CONSIGNMENT',
-        trackingNumber: NUMBER, consignment: value.consignmentWithDomainAsync } }))
-        : redirect(`https://sporing.posten.no/sporing/${NUMBER}?lang=en`)));
+    const fetcher = vi.fn<typeof fetch>(async url => (String(url).startsWith('https://sporing.posten.no/') ? pageOf(value)
+      : redirect(`https://sporing.posten.no/sporing/${NUMBER}?lang=en`)));
     await expect(new BringTracker({ fetcher }).fetch(NUMBER)).resolves.toEqual(parseBring(value, NUMBER));
-    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`https://sporing.bring.no/sporing/json/${NUMBER}?lang=en`,
-      `https://sporing.bring.no/sporing/${NUMBER}.data?lang=en&_routes=routes%2F%24sporing.%24trackingNumber`,
-      `https://sporing.posten.no/sporing/${NUMBER}.data?lang=en&_routes=routes%2F%24sporing.%24trackingNumber`]);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([pageUrl(NUMBER), pageUrl(NUMBER, 'sporing.posten.no')]);
     // A redirect to another number or site is not followed, and is no changed page.
     for (const target of ['https://sporing.posten.no/sporing/00000000000000002?lang=en', `https://example.com/sporing/${NUMBER}`,
       `http://sporing.posten.no/sporing/${NUMBER}`, '/sporing']) {
-      const elsewhere = routes(JSON_NOT_FOUND, () => redirect(target));
+      const elsewhere = vi.fn<typeof fetch>(async () => redirect(target));
       await expect(new BringTracker({ fetcher: elsewhere }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
-      expect(elsewhere).toHaveBeenCalledTimes(2);
+      expect(elsewhere).toHaveBeenCalledOnce();
     }
   });
 
@@ -368,15 +354,14 @@ describe('Bring bounded anonymous retrieval', () => {
     Object.assign(unhandled.consignmentWithDomainAsync, { consignmentId: '70000000000000001', numberOfConsignmentItems: 1 });
     expect(() => parseBring(unhandled, 'RR000000005DE')).toThrowError(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate',
       reason: 'listed', message: expect.stringMatching(/not handled/) }));
-    const fetcher = vi.fn<typeof fetch>(async () => Response.json(value));
+    const fetcher = vi.fn<typeof fetch>(async () => pageOf(value));
     const tracker = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
     await expect(tracker.track({ number: 'RR000000005DE' }, {})).resolves.toMatchObject({ status: 'delivered' });
-    expect(String(fetcher.mock.calls[0]![0])).toBe('https://sporing.bring.no/sporing/json/RR000000005DE?lang=en');
+    expect(String(fetcher.mock.calls[0]![0])).toBe(pageUrl('RR000000005DE'));
     await expect(tracker.recognize!('RR000000005DE', {})).resolves.toMatchObject({ known: true, lastActivityAt: '2026-01-06T11:00:00.000Z' });
     fetcher.mockClear();
     await expect(tracker.recognize!('RR000000004DE', {})).resolves.toEqual({ known: false }); expect(fetcher).not.toHaveBeenCalled();
-    fetcher.mockImplementation(async url => (String(url).includes('/json/')
-      ? Response.json({ error: 'No shipments found', errorState: 'NOT_FOUND' }, { status: 404 }) : new Response(PAGE_NOT_FOUND, { status: 404 })));
+    fetcher.mockImplementation(async () => notFound());
     await expect(tracker.recognize!('370000000000000001', {})).resolves.toEqual({ known: false });
   });
 
