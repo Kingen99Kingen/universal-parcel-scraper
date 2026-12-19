@@ -1,8 +1,9 @@
 import { DateTime } from 'luxon';
 import { dpdParcelNumber, isValidDpdParcelNumber } from '../../core/detection/dpd.js';
 import { isAnotherPostItemAtChronopost } from '../../core/detection/chronopost.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { withoutShortenedScans } from '../../core/result/repeats.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
@@ -161,6 +162,8 @@ const ONGOING = new Set<Stage>(['pending', 'registered', 'accepted', 'in_transit
 const REPEAT_MS = 2 * 60_000;
 // A failed attempt told again for the same round comes within minutes of the first.
 const SAME_ATTEMPT_MS = 30 * 60_000;
+/** How far past the read a row's clock may run before it is a step written ahead rather than a scan. */
+const AHEAD_MS = 15 * 60_000;
 
 /**
  * Keep operational places, never the delivery-point address or shop contact block,
@@ -173,7 +176,7 @@ function location(office: string, place: string): string {
   return /^[\p{L}\p{M} .,'’()/-]{1,160}$/u.test(office) && !isChronopostService(office) ? office : '';
 }
 
-export function parseChronopostTrackingXml(xml: string, rawNumber: string): CarrierResult {
+export function parseChronopostTrackingXml(xml: string, rawNumber: string, readAt = Date.now()): CarrierResult {
   const requested = normalizeChronopostNumber(rawNumber);
   const root = xmlDocument(xml, CHRONOPOST_MAX_BYTES);
   if (!root || root.name !== 'Envelope' || root.uri !== SOAP) {
@@ -201,7 +204,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string): Carr
   const references = new Set<string>();
   const geoReferences = new Set<string>();
   const destinations = new Set<string>();
-  const projected = scans.map((scan, index) => {
+  const read = scans.map((scan, index) => {
     const description = clean(scalar(scan, 'eventLabel', true), 500);
     const code = clean(scalar(scan, 'code'), 40);
     if (!description) throw new SchemaError('Chronopost', 'Chronopost returned an empty tracking event');
@@ -252,6 +255,15 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string): Carr
       // A delivery point is a relay only when the scan names how it is collected.
       pickup: relay ? relayPoint(relay) : collection && point ? relayPoint(point) : '' };
   });
+  // A row dated after the read, such as the sender's announcement dated at the drop-off it plans, is no scan: it is
+  // kept as a planned step and its clock named in `written_ahead`.
+  const ahead = read.filter((scan) => (explicitOffsetTime(scan.event.time)?.timestamp ?? Number.NEGATIVE_INFINITY) > readAt + AHEAD_MS);
+  const writtenAhead = [...new Set(ahead.map((scan) => scan.event.time!))];
+  const planned = plannedEvents(ahead.map((scan) => plannedEvent({ ...scan.event, ...(scan.mapped.source === 'none' ? {} : { stage: scan.mapped.stage }) })));
+  const projected = read.filter((scan) => !ahead.includes(scan));
+  if (!projected.length) {
+    throw new NoHistoryError('Chronopost', 'Chronopost lists only rows dated after the read', { reason: 'written_ahead', writtenAhead, plannedEvents: planned });
+  }
   // The operation returns oldest first. Reorder only when all scan clocks
   // establish instants, so mixed local clocks cannot create a guessed order.
   if (projected.every(scan => explicitOffsetTime(scan.event.time))) {
@@ -347,5 +359,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string): Carr
     ...(partner ? { delivery_carrier: partner } : !reference && isAnotherPostItemAtChronopost(requested) ? { delivery_carrier: 'la-poste' } : {}),
     ...(destination ? { destination_country: destination } : {}),
     events,
+    ...(writtenAhead.length ? { written_ahead: writtenAhead } : {}),
+    ...(planned.length ? { planned_events: planned } : {}),
   };
 }

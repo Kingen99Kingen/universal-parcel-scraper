@@ -4,7 +4,7 @@ import { AdapterRegistry } from '../../core/adapter/index.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
-import { CarrierError, NotFoundError } from '../../core/errors/index.js';
+import { CarrierError, NoHistoryError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -44,6 +44,22 @@ describe('Chronopost direct tracking', () => {
       expect(reply(own)).not.toHaveProperty('delivery_carrier');
     }
   });
+  it("holds back a row dated after the read, as the sender's announcement dated at its planned drop-off, as a step written ahead", () => {
+    const sorted = scan('EC', '2026-06-26T16:13:38+02:00', 'Tri effectué dans l\'agence de départ');
+    const moving = scan('TS', '2026-06-26T16:13:39+02:00', "Colis en cours d'acheminement");
+    const announced = scan('DC', '2026-06-28T17:00:00+02:00', "Colis en cours de préparation chez l'expéditeur");
+    const readAt = Date.parse('2026-06-26T17:30:00+02:00');
+    const result = parseChronopostTrackingXml(history(sorted, moving, announced), number, readAt);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-06-26T16:13:39+02:00',
+      written_ahead: ['2026-06-28T17:00:00+02:00'] });
+    expect(result.events?.map((event) => event.provider_code)).toEqual(['TS', 'EC']);
+    expect(result.planned_events).toEqual([{ time: '2026-06-28T17:00:00+02:00', description: "Colis en cours de préparation chez l'expéditeur",
+      location: expect.any(String), stage: 'registered' }]);
+    // A few minutes past the read is the clocks' drift, not a step written ahead.
+    expect(parseChronopostTrackingXml(history(sorted, moving), number, Date.parse('2026-06-26T16:05:00+02:00')).events).toHaveLength(2);
+    expect(() => parseChronopostTrackingXml(history(announced), number, readAt)).toThrow(NoHistoryError);
+  });
+
   it('keeps the complete international history, precise clocks and a checked partner reference', () => {
     const result = parseChronopostTrackingXml(fixture, number);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
