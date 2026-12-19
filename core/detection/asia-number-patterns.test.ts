@@ -1126,6 +1126,8 @@ describe('Komon Express, BEL, ParcelABC, PAGO Logistics, Safe Way Express Cargo,
       ['https://www.parcelabc.com/track/GBUS-123456789', 'GBUS-123456789', 'parcelabc'],
       ['https://www.szpago.com/?number=PG1000000017', 'PG1000000017', 'pago'],
       ['https://www.safewayxp.com/track.php?awb=BH12345678', 'BH12345678', 'safeway-express-cargo'],
+      ['https://www.safewayxp.com/en/track/?no=BH12345678', 'BH12345678', 'safeway-express-cargo'],
+      ['https://www.safewayxp.com/ar/track/?q=BH12345678', 'BH12345678', 'safeway-express-cargo'],
       ['https://www.wwwexpress.com.ph/track-and-trace/?trackingNo=1234567890', '1234567890', 'w-express-ph'],
       ['https://track.wwwexpress.com.ph/WExTrackAndTrace/trackAndTrace/trackAndTraceClient.htm?trackingNo=1234567890', '1234567890', 'w-express-ph'],
     ] as const) {

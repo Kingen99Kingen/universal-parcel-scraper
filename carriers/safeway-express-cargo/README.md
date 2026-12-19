@@ -34,10 +34,11 @@ Safe Way's answer is a summary, marked `summary_only`. No live answer listed sca
 timeline, so a page that lists some is read as a malformed reply until their layout is known.
 Other carriers the page names are not delivery partners yet.
 
-Safe Way has rebuilt its site. `track.php` now redirects to `/en/track/`, which ignores the number
-in its address and looks numbers up through its form's server action. The adapter reads that
-redirect as a moved route, so lookups fail. The new form's action answers HTTP 500, even for the
-page's own example, so its reply for a shipment is not known.
+Safe Way has rebuilt its site. `track.php` now redirects to `/en/track/` with the number left in
+`awb`, which the new page does not read; it looks numbers up through its form's server action. The
+adapter reads that redirect as a moved route, so lookups fail. The new form's action answers HTTP
+500, even for the page's own example, and the page then shows its error screen, so its reply for a
+shipment is not known.
 
 ## Numbers
 
@@ -47,7 +48,9 @@ use other prefixes, so the adapter asks about any number of letters and digits.
 
 ## Links
 
-The tracking page opens the number from its `awb` parameter.
+The rebuilt tracking page, `/en/track/` or `/ar/track/`, looks up the numbers in its `no` or `q`
+parameter as it loads, and writes them back as `no`. The link uses `no`. The old page's `awb` links
+still name the carrier, though their redirect drops the number.
 
 ## Testing
 
