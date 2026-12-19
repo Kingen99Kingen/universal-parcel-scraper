@@ -37,6 +37,45 @@
       "note": "Publicly reported shipment number; the attribution was not independently verified. The source attributes it to DPD France, which stays one candidate among several."
     },
     {
+      "number": "10954008365508",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://fr.trustpilot.com/reviews/6b1ba79cc26c15a6a7256756",
+        "date": "2026-12-11"
+      },
+      "context": {
+        "service": "DPD France",
+        "reportedRole": "shipment_tracking",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "dpd",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "A shop's DPD France delivery notice quoted in a review. DPD France's trace page holds the parcel, in French and in English, row by row at the same date and clock."
+    },
+    {
       "number": "10764000276716",
       "role": "shipment",
       "evidence": "merchant_published_example",

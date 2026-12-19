@@ -18870,6 +18870,39 @@
     ]
   },
   {
+    "input": "10954008365508",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd-fr",
+      "dpd",
+      "ciblex",
+      "seur",
+      "brt",
+      "dhl-ecommerce-uk",
+      "dpd-at",
+      "dpd-be",
+      "dpd-de",
+      "dpd-group",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-nl",
+      "jadlog",
+      "xpressbees"
+    ],
+    "preferred": [
+      "dpd-fr"
+    ],
+    "asked": [
+      "dpd-fr",
+      "seur",
+      "brt"
+    ]
+  },
+  {
     "input": "10999999980",
     "carrier": "unknown",
     "confidence": "low",

@@ -20,6 +20,14 @@ Both tiers return HTML for the same parser. "Numéro de colis inconnu" (or "pas
 en mesure de retrouver") with no parcel number on the page is not-found. Other
 non-2xx statuses are indeterminate.
 
+Rows are worded in English for a reader of English. The adapter reads the French
+page, which the map reads, and words each row whose French is in
+[language.ts](language.ts) with DPD France's own sentence from its English page
+(`/en/trace/{number}`), taken for public numbers row by row at the same date and
+clock. The page's other language paths show no rows, so a reader of another
+language keeps the French. The status map and the identity policy read a worded
+row as its French, so a row read in two languages keeps one row.
+
 ## Notes
 
 - Detection: `250` + 12 digits selects DPD France. Other numbers starting with

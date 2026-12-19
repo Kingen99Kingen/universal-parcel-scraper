@@ -18,6 +18,7 @@
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
+import { dpdFranceFrench } from './language.js';
 
 /**
  * Lowercase, accent-free, punctuation-free form used for every wording
@@ -239,6 +240,9 @@ export function classifyStatus(description: string): ClassifiedStatus {
   return { status: 'unknown', stage: 'in_transit' };
 }
 
+// A row worded for a reader of another language reads as its French (`dpdFranceWorded`).
+const inFrench = (wording: string) => dpdFranceFrench(wording) ?? wording;
+
 /**
  * What the map says about one scan. The trace page has no codes, so the
  * wording is the whole key, and wording the map does not recognize gets no
@@ -246,13 +250,13 @@ export function classifyStatus(description: string): ClassifiedStatus {
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    const classified = code ? null : classifyStatus(wording);
+    const classified = code ? null : classifyStatus(inFrench(wording));
     return classified && classified.status !== 'unknown' ? classified.stage : undefined;
   },
   gaps: [],
   gapNote: (code, wording) => {
     if (code) return undefined;
-    const value = comparableText(wording);
+    const value = comparableText(inFrench(wording));
     if (isAcceptanceNotice(value)) return 'The recipient told of the acceptance, which can come after the parcel moved on: it keeps the stage it had.';
     if (isShipmentNotice(value)) return 'The recipient told the parcel is on its way, which can come during the round: it keeps the stage it had.';
     if (isRebookNotice(value)) return 'The recipient asked to book the delivery again, after the round that did not deliver: it keeps the stage it had.';

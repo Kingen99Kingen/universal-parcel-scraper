@@ -1,6 +1,6 @@
 
 import { load } from 'cheerio';
-import { accepted, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -14,6 +14,7 @@ import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/transport/index.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { isDeliveryStatusCell } from './identity.js';
+import { DPD_FRANCE_LANGUAGES, dpdFranceWorded } from './language.js';
 import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, statusMap } from './status.js';
 
 // Protocol provenance:
@@ -446,7 +447,8 @@ export const adapter: AdapterFactory = (environment) => {
     id: 'dpd-fr',
     // The browser service's native scrape API, or a direct HTML GET without one.
     steps: ['direct', 'retry', 'trawl'],
-    track: (input, context) => tracker.fetch(input.number, context, true),
+    // Read on the French page, which the map reads; each row is worded for an English reader from DPD France's own sentences (`dpdFranceWorded`).
+    track: async (input, context) => dpdFranceWorded(await tracker.fetch(input.number, context, true), readerLanguage(input, DPD_FRANCE_LANGUAGES)),
     // DPD's group service, which no challenge guards, names DPD France as the unit that sent a
     // parcel, or places another unit's parcel at a French delivery depot. It holds the ex-Exapaq
     // depots' numbers, but a miss there leaves them to the trace page; the sixteen-digit labels are

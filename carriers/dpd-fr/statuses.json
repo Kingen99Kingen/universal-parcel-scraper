@@ -543,7 +543,12 @@
       "firstSeen": "2026-12-09",
       "note": "The sender's answer to a parcel held for its instructions, after the recipient refused it: the parcel goes on in the network, to its next round or back to the sender."
     },
-    {"wording": "Votre colis est disponible au retrait dans votre agence DPD", "language": "fr", "stage": "ready_for_pickup", "confirmedBy": "live"},
+    {
+      "wording": "Votre colis est disponible au retrait dans votre agence DPD",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live"
+    },
     {
       "wording": "etait absent lors du passage",
       "language": "fr",
@@ -575,6 +580,116 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
       "note": "\"Le destinataire est relancé par SMS (or par e-mail) quant à la disponibilité de son colis dans le relais Pickup\", days after the Pickup point's own row: a reminder that the parcel still waits there. The result status becomes out_for_delivery."
+    },
+    {
+      "wording": "Your parcel is being prepared by the sender",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "Your parcel has been handed over to our network",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "The consignee is informed by SMS of the arrival of his parcel in our network",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English: a notice to the recipient, which keeps the stage it had."
+    },
+    {
+      "wording": "The consignee is informed by e-mail of the arrival of his parcel in our network",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English: a notice to the recipient, which keeps the stage it had."
+    },
+    {
+      "wording": "Your parcel is on its way through our network",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "Your parcel is being delivered",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "The consignee is informed by SMS of the delivery of his parcel today",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "The consignee is informed by e-mail of the delivery of his parcel today",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "We couldn't deliver your parcel We couldn't deliver your parcel",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "The consignee was absent when our driver attempted delivery, so we dropped off your parcel at a Pickup point",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "Your parcel is available in a Pickup parcelshop, and we have informed the consignee by SMS/e-mail",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "The consignee is notified by SMS of the availability of his parcel in the Pickup parcelshop",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "The consignee is notified by e-mail of the availability of his parcel in the Pickup parcelshop",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "Your parcel has been delivered . Parcel collected and signed for by the consignee",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English."
     }
   ]
 }
