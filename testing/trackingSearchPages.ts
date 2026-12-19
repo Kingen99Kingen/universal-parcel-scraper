@@ -102,31 +102,49 @@ export const carriersWithoutSearchPage: Partial<Record<CarrierId, string>> = {
 /** A CXT Xcelerator client portal opens on its sign-in form; its Quick Track button opens the guest tracker. */
 const xceleratorQuickTrack = ['.MainBttnText:text-is("Quick Track")'];
 
+/** The kuz.ch courier CRM opens on its sign-in form; its "Track Auftrag" button opens the Sendungsnummer pop-up. */
+const kuzTrackAuftrag = ['text="Track Auftrag"'];
+
 /**
  * Search pages that show their number field on phones only once controls are tapped: those
  * controls in turn, as Playwright selectors. The check taps the first one shown of each.
  */
 export const searchFieldReveals: Partial<Record<CarrierId, readonly string[]>> = {
+  '1strack-couriers': ['a[data-target="#login-modal"]'], // the top bar's Track Consignment pop-up; phones show only its icon
   'accurate-courier': xceleratorQuickTrack,
   'airways-courier-in': ['a.trackBtn'], // the header's track button; before it only the sign-in shows
   'alfa-transportes': ['button:has-text("Rastrear mercadoria")'], // the invoice-number pop-up
+  'bluecare-express': ['button.navbar-toggler'], // the phone menu holds the tracking reference field
   'bluestreak-couriers': xceleratorQuickTrack,
   castores: ['.js-tools-label', '#tab-1'], // the header's tools menu, then its Rastrear form
   'courier-connection': xceleratorQuickTrack,
+  crowley: ['#fcl'], // the FCL Cargo choice opens the booking, bill of lading and equipment number fields
   'cs-logistics': xceleratorQuickTrack,
   'douglas-express': xceleratorQuickTrack,
   eurodis: ['text="Tracking by EURODIS shipment number"'], // the collapsed tracking methods
+  'eva-air-cargo': ['a[data-target="#QuickTrackingModal"]'], // the phone-only Quick Tracking link opens the air waybill pop-up
+  kurierzentrale: kuzTrackAuftrag,
+  'malaysia-airlines-cargo': ['button.edit-btn'], // phones show the Shipment ID summary; its Edit button opens the AWB field
+  'mng-airlines-cargo': ['.track-center .query-button-mobile'], // the home page's Track Your Shipment card opens the air waybill fields
   moovin: ['a[href*="pais=CR"]'], // the country choice; Costa Rica and Honduras share the form
   'mx-56': ['a[href="/check_express.html"]'], // the phone home page's 物流追踪 tile opens the waybill box; desktops get it on the home page
   'now-courier-us': xceleratorQuickTrack,
+  'pegasus-logistics': ['text="Click Tracking"'], // phones open on the sign-in; its Click Tracking link shows the guest tracker
   primewell: ['.burger'], // the menu holds the tracker's voucher box; the page shows only a picture
+  quehenberger: ['a[href="#trackingModal"]'], // the footer's Sendungsverfolgung button opens the tracking pop-up; phones hide the header's
   'quick-courier-pa': xceleratorQuickTrack,
   'rds-delivery': xceleratorQuickTrack,
   'ross-express': ['button:has-text("Ross Pro Number")'], // each kind of number is a collapsed section
+  'saetta-verde': ['#ContentArea_divInformation button'], // the Monitorare incarichi button opens the order-tracking pop-up
+  'savino-del-bene': ['a[href="#popuptraking"]'], // the phone bottom bar's Tracking button opens the Fast Tracking pop-up
   'tap-cargo': ['#onetrust-accept-btn-handler', '[id$="-trigger-e-tracking"]'], // the cookie notice, then the home page's e-Tracking tab
   'tce-courier': ['button.navbar-toggler'], // the phone menu holds the AWB field
+  veloblitz: kuzTrackAuftrag,
+  'velokurier-st-gallen': kuzTrackAuftrag,
   xgs: ['a.track-shipment-activator:has-text("Track a Shipment")'], // the tracking-number pop-up
+  zerodistanze: ['a[href="#Tracking"]'], // the header's "Rintraccia la tua spedizione" pop-up
   zimpost: ['button:has-text("Track")'], // the home page's tracker overlay
+  zsda56: ['a[href="search_post.php"]'], // the phone home page's 快递追踪 tile opens the parcel box; desktops get it on the home page
 };
 
 /**
@@ -195,7 +213,6 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'jiaying-express': 'the tracker answers plain HTTP only, on a bare IP address, which the catalog does not link; the help page links to it',
   'kenya-airways-cargo': 'cargotrack.kenya-airways.com is a Flutter app that draws its form on a canvas, with no field in the page until one is tapped',
   'kiwi-express': 'www.kiwiexpress.co.nz keeps its tracking fields in a pop-up and a closed tab panel, so the check finds no field on load',
-  kurierzentrale: 'crm.kuz.ch keeps its Sendungsnummer field in a hidden pop-up that its "Track Auftrag" button opens, so the check finds no field on load',
   'kyrgyz-post': 'post.kg answers only Kyrgyz networks; to a Kyrgyz network it shows its track number field',
   'la-poste-tunisienne': 'www.poste.tn does not answer connections from outside Tunisia; an archived copy of its home page shows the item-number field',
   'lm-parcel': 'the number box on www.lmparcel.com/search shows only on desktop-size screens, which the phone-size check does not use',
@@ -242,7 +259,6 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'transport-rdl': 'transportrdl.com does not answer the weekly check\'s runners in time, not even a plain request; to other networks it shows its tracking number field',
   treggo: 'the tracking field is named email, which the check reads as a sign-in field',
   'usend-chile': 'the Número de envío field on usend.cl shows only on desktop-size screens, which the phone-size check does not use',
-  veloblitz: 'veloblitz.kuz.ch keeps its Sendungsnummer field in a hidden pop-up that its "Track Auftrag" button opens, so the check finds no field on load',
   'velocity-express-in': 'the AWB field on velexp.com/home-tracking shows only on desktop-size screens, which the phone-size check does not use',
   'vip-posta': 'the number field has the id inputEmail3, left from a page template, which the check reads as a sign-in field',
   'vt-freight-express': 'www.vtfe.com.au keeps its consignment field in a pop-up that its "TRACK & TRACE" link opens, and in a header bar that phone-size screens hide',
