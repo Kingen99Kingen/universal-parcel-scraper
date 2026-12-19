@@ -660,9 +660,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'centex', number: 'ZJ00471201019000851',
     route: /^https:\/\/www\.baxida\.cn\/default\/index\/track\?trackNos=ZJ00471201019000851$/,
     marker: /Waybill number/ },
+  // The redesigned result page repeats the reference in its notice for an unknown one.
   { carrier: 'apg-ecommerce', number: '99999999999999',
     route: /^https:\/\/apgecommerce\.com\/track-result\/\?track_sequenceNo=99999999999999$/,
-    marker: /Sorry, order not found/i },
+    marker: /No tracking information matches 99999999999999/ },
   { carrier: 'daytona-express', number: '579999999',
     // The page sets an empty hash once it loads.
     route: /^https:\/\/daytonaonline\.daytonaexpress\.com\.br\/Conhecimento_daytona\/Index\?txtcto=579999999(?:#.*)?$/,
