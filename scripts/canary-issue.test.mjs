@@ -79,6 +79,24 @@ test('keeps the record of a job that said nothing about its checks', () => {
   assert.deepEqual(Object.keys(nextState(empty, pages(251), '2026-11-09').checks['search-pages']), ['The job']);
 });
 
+test('leaves quarantined checks out of the count of failures at once', () => {
+  const adapter = index => `Carrier adapters > carrier-${index} finds a synthetic number`;
+  const failing = count => needsWith({ adapters: { result: 'failure', outputs: { failures: lines(Array.from({ length: count },
+    (_, index) => [adapter(index), timeout])) } } });
+  const quarantine = { adapters: Object.fromEntries(Array.from({ length: 40 }, (_, index) => [adapter(index), 'Its site refuses the runner.'])) };
+  // 40 quarantined and 80 more each keep their own record.
+  assert.equal(Object.keys(nextState(empty, failing(120), '2026-11-09', new Set(), quarantine).checks.adapters).length, 120);
+  // 81 besides the quarantined ones is the runner's network.
+  const network = nextState(empty, failing(121), '2026-11-09', new Set(), quarantine).checks.adapters;
+  assert.deepEqual(Object.keys(network), ['The job']);
+  assert.match(network['The job'].reason, /^81 checks failed at once, besides the quarantined ones/);
+  // Without the quarantine, the same 120 are the runner's network.
+  assert.deepEqual(Object.keys(nextState(empty, failing(120), '2026-11-09').checks.adapters), ['The job']);
+  // The issue's record and the run's red checks follow the same count.
+  const actions = plan({ issue: null, needs: failing(120), today: '2026-11-09', runUrl, timedOut: new Set(), quarantine });
+  assert.doesNotMatch(actions[0].body, /checks failed at once/);
+});
+
 test('asks for a look at a check failing two days running, and at a carrier down for two weeks', () => {
   const state = { notified: [], checks: { 'tracking-links': {
     [link('seur')]: { reason: changed, down: false, since: '2026-11-03', last: '2026-11-04', days: 2 },

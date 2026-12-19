@@ -26,7 +26,8 @@ export const TITLE = 'Daily carrier canary failures';
 export const LONG_DOWN_DAYS = 14;
 // More failures than this in one job is the runner's network, not the carriers.
 // Nearly 2,000 tracking links and search pages always count more broken pages
-// than the adapters count failing lookups.
+// than the adapters count failing lookups. Quarantined checks fail every day,
+// so they do not count.
 const MASS_FAILURE = { default: 80, 'tracking-links': 250, 'search-pages': 250 };
 // GitHub refuses an issue body over 65,536 characters.
 const BODY_LIMIT = 65_000;
@@ -87,20 +88,21 @@ function failing(previous, reason, today) {
  * it no longer lists passed. A job that was skipped, ran out of time or failed
  * before reporting keeps its record, since it says nothing about them; the
  * last two become a failure of the job itself. `timedOut` holds the keys of
- * jobs that ran out of time.
+ * jobs that ran out of time; `quarantine` is canary-quarantine.json.
  */
-export function nextState(previous, needs, today, timedOut = new Set()) {
+export function nextState(previous, needs, today, timedOut = new Set(), quarantine = {}) {
   const checks = {};
   for (const job of Object.keys(JOBS)) {
     const recorded = previous.checks[job] ?? {};
     const { result, outputs } = needs[job] ?? {};
     const failures = parseFailures(outputs?.failures);
+    const counted = failures.filter(({ check }) => !quarantine[job]?.[check]).length;
     // On main a job's checks leave it green, and the exit status of its checks says whether they failed.
     const failed = result === 'failure' || (outputs?.status ?? '0') !== '0';
     let jobFailure;
     if (result === 'cancelled' && timedOut.has(job)) jobFailure = 'Ran out of time before reporting checks; see the run log.';
     else if (failed && !failures.length) jobFailure = 'Failed before reporting checks; see the run log.';
-    else if (failures.length > (MASS_FAILURE[job] ?? MASS_FAILURE.default)) jobFailure = `${failures.length} checks failed at once, which points at the runner's network; see the run log.`;
+    else if (counted > (MASS_FAILURE[job] ?? MASS_FAILURE.default)) jobFailure = `${counted} checks failed at once, besides the quarantined ones, which points at the runner's network; see the run log.`;
     if (jobFailure || !['success', 'failure'].includes(result)) {
       checks[job] = { ...recorded };
       delete checks[job]['The job'];
@@ -243,7 +245,7 @@ export function renderBody(state, today, runUrl, quarantine = {}) {
 /** The issue writes for this run, given the canary issue as it stands, if any. */
 export function plan({ issue, needs, today, runUrl, timedOut, quarantine = {} }) {
   const previous = readState(issue?.body);
-  const state = nextState(previous, needs, today, timedOut);
+  const state = nextState(previous, needs, today, timedOut, quarantine);
   const groups = sections(state, today, quarantine);
   const actionable = [...groups.look, ...groups.longDown];
   const known = new Set(previous.notified);
@@ -326,7 +328,7 @@ export function main({ env = process.env, gh = defaultGh, today = new Date().toI
     else if (action.type === 'close') gh(['issue', 'close', number, '--comment', action.comment]);
     else if (action.type === 'reopen') gh(['issue', 'reopen', number]);
   }
-  const red = redChecks(nextState(readState(issue?.body), needs, today, timedOut), today, quarantine);
+  const red = redChecks(nextState(readState(issue?.body), needs, today, timedOut, quarantine), today, quarantine);
   if (red.length) fail(red, env);
   return actions;
 }
