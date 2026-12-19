@@ -11,11 +11,11 @@ so there is no rule of its own.
 
 ## Why there is no adapter
 
-Its Track and Trace page is a script app that asks the post's own API after a reCAPTCHA check, and no public page shows a number to judge its answers by.
+Its Track and Trace page shows no tracking form, and no public page shows a number to judge a tracker by.
 
 ## Links
 
-Its tracking page has no address for a single number, so no link names it.
+It has no tracker, so no link or search page names it.
 
 ## Testing
 

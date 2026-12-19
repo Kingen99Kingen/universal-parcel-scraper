@@ -19,7 +19,6 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://www.rsa.global/tracking/detail",
     "canaryUrl": "https://www.rsa.global/",
     "shows": [],
     "scraped": [],

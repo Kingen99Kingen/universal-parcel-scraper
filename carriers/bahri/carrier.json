@@ -25,7 +25,6 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://www.bahri.sa/en/logistic-services/cargo-tracking/",
     "canaryUrl": "https://www.bahri.sa/",
     "shows": [],
     "scraped": [],

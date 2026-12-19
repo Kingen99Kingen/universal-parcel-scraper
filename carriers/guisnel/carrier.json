@@ -24,7 +24,6 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://www.traplus.com/profoundui/traplus?pgm=TRAPLUSPUI/PUITRAPCL&p1=TRACKWEB%20%20----WebTrackingGUISN&l1=256&p2=fr_FR&l2=15&lang=fr_FR",
     "canaryUrl": "https://www.traplus.com/profoundui/traplus",
     "shows": [],
     "scraped": [],

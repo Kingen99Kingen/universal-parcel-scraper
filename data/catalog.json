@@ -14939,10 +14939,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://www.aparcels.com/",
-    "trackingUrlTemplate": "https://www.aparcels.com/track/{trackingNumber}",
-    "trackingSearchUrl": "https://www.aparcels.com/",
-    "helpUrl": "https://www.aparcels.com/contact.html",
+    "noOfficialPage": "down",
     "linkRules": [
       {
         "domains": [
@@ -18223,7 +18220,6 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.bahri.sa/",
-    "trackingSearchUrl": "https://www.bahri.sa/en/logistic-services/cargo-tracking/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -61250,7 +61246,6 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.traplus.com/profoundui/traplus",
-    "trackingSearchUrl": "https://www.traplus.com/profoundui/traplus?pgm=TRAPLUSPUI/PUITRAPCL&p1=TRACKWEB%20%20----WebTrackingGUISN&l1=256&p2=fr_FR&l2=15&lang=fr_FR",
     "linkRules": [],
     "detectionRules": []
   },
@@ -116606,7 +116601,6 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.rsa.global/",
-    "trackingSearchUrl": "https://www.rsa.global/tracking/detail",
     "linkRules": [],
     "detectionRules": []
   },
@@ -118153,7 +118147,6 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.stluciapostal.com/",
-    "trackingSearchUrl": "https://www.stluciapostal.com/services/track-and-trace/",
     "helpUrl": "https://www.stluciapostal.com/services/track-and-trace/",
     "linkRules": [],
     "detectionRules": []
@@ -131853,7 +131846,6 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.syrianpost.gov.sy/",
-    "trackingSearchUrl": "https://www.syrianpost.gov.sy/postal-tracking",
     "helpUrl": "https://www.syrianpost.gov.sy/contact.html",
     "linkRules": [],
     "detectionRules": []

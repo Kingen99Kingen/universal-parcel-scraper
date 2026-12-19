@@ -10,7 +10,7 @@ Bills on public customs records start with NSAU. Bahri's tracker has not confirm
 
 ## Why there is no adapter
 
-Its cargo tracking form posts without a CAPTCHA, but for public bills it names the bill and shows nothing else, and the site stops answering at times.
+Its cargo tracking form posts without a CAPTCHA, but for public bills it names the bill and shows nothing else, and the site stops answering at times. The cargo tracking page keeps the form in a hidden block, so the catalog gives no search page.
 
 ## Testing
 

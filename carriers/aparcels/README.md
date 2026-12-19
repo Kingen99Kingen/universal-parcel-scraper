@@ -12,11 +12,12 @@ so there is no rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+Its site answers only a paused deployment's page (HTTP 402), so the catalog has no live official
+page for it and tracks it through the universal providers only.
 
 ## Links
 
-`aparcels.com/track/<number>` opens one number, and the library reads the number from that
+`aparcels.com/track/<number>` opened one number, and the library still reads the number from that
 address.
 
 ## Testing

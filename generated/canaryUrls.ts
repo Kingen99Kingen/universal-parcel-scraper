@@ -350,7 +350,6 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"aohai-international":"https://aohair.nextsls.com/tracking/app"',
   '"aoxun-international":"https://auax.t6soft.com/track"',
   '"ap-cargo":"https://apcargo.com.ph/track/"',
-  '"aparcels":"https://www.aparcels.com/"',
   '"apc-overnight":"https://apc.co.uk/"',
   '"apc-postal-logistics":"https://tracking.apc-pli.com/"',
   '"apd-parcel":"https://online.apdparcel.com.au/track"',

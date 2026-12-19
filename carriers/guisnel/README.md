@@ -12,7 +12,8 @@ No public page shows one of its numbers, so there is no rule.
 ## Why there is no adapter
 
 "Suivre ma commande" on guisnel.com opens a ProfoundUI application hosted by its transport software's supplier,
-TRAPLUS. With no public number to check the tracker's replies against, there is no adapter.
+TRAPLUS, which asks for a name and a password, so the catalog gives no search page. With no public number to check
+the tracker's replies against, there is no adapter.
 
 ## Links
 

@@ -22,7 +22,6 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://www.syrianpost.gov.sy/postal-tracking",
     "helpUrl": "https://www.syrianpost.gov.sy/contact.html",
     "canaryUrl": "https://www.syrianpost.gov.sy/",
     "shows": [],

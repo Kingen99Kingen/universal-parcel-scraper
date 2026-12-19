@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its tracking page at rsa.global/tracking/detail answers lookups with 'No Package', and no public sample has been found.
+Its site has no tracking page, and no public sample has been found.
 
 ## Testing
 

@@ -10,7 +10,7 @@ Its tracking page's example has the UPU S10 layout ending in SY, Syria's country
 
 ## Why there is no adapter
 
-Its tracking page posts the number to `/api/public/tracking-v102/lookup`, but the service's status endpoint reports it switched off, so no reply has been seen.
+Its tracking page posts the number to `/api/public/tracking-v102/lookup`, but the service's status endpoint reports it switched off, so no reply has been seen. The page keeps its field disabled under a "Coming soon" notice, so the catalog gives no search page.
 
 ## Testing
 
