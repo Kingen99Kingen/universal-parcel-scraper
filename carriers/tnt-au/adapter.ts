@@ -11,6 +11,9 @@ import { CARRIER, normalizeTntAuNumber, parseTntAu, PROVIDER, TNT_AU_MAX_BYTES }
 export const TNT_AU_TRACKING = 'https://www.tntexpress.com.au/interaction/ASPs/trackref_detail.asp';
 const REDIRECTS = [301, 302, 303, 307, 308];
 const DEFAULT_BUDGET_MS = 20_000;
+// The page takes about a second and a half, and up to three seconds: a first read halved below
+// that, as recognition's short budget would be, times out before the tracker answers.
+const FIRST_READ_MS = 3_000;
 
 /** The tracker's address for one consignment. */
 export function tntAuTrackingUrl(number: string): string {
@@ -33,10 +36,10 @@ export class TntAuTracker {
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeTntAuNumber(raw);
     // A read that fails to reach the tracker, or hangs, is sent once more: the
-    // first try gets half of the budget.
+    // first try gets half of the budget, and at least the time the page can take.
     return runSteps({ carrier: CARRIER, budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs, FIRST_READ_MS)) },
       networkRetryStep(({ signal, remainingMs }) => this.read(number, signal, remainingMs)),
     ]);
   }

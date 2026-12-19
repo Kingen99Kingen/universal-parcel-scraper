@@ -6,11 +6,13 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { delayedFetcher } from '../../core/testing/hang.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, tntAuTrackingUrl } from './adapter.js';
 import { normalizeTntAuNumber, parseTntAu } from './parser.js';
 import { statusMap, tntAuStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 
 const NUMBER = 'TNA000000001';
 const UNKNOWN = 'TNA000000009';
@@ -161,6 +163,20 @@ describe('TNT Australia tracking', () => {
     const fetcher = replying(() => html(delivered()));
     await expect(carrier(fetcher).recognize!('123456789')).resolves.toEqual({ known: false });
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('waits for a slow page inside recognition’s short budget', async () => {
+    const clock = fakeBudgetClock();
+    const { fetcher } = delayedFetcher([{ afterMs: 2_000, reply: () => html(missing()) }]);
+    await expect(clock.settle(carrier(fetcher).recognize!(UNKNOWN, { budgetMs: 3_000 }))).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('halves a longer budget, so a read that hangs is tried once more', async () => {
+    const clock = fakeBudgetClock();
+    const { fetcher, ended } = delayedFetcher([{ afterMs: Infinity }, { afterMs: Infinity }]);
+    await expect(clock.settle(carrier(fetcher).track({ number: NUMBER }, { budgetMs: 20_000 }))).rejects.toThrow();
+    expect(ended).toEqual([10_000, 20_000]);
   });
 
   it('is asked about the shape it shares with Purolator and Colis Privé, first for an Australian parcel', () => {

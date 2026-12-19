@@ -13,7 +13,8 @@ there.
    wording, a day, a time and the depot, and gives the estimated delivery above them. A number it
    does not know has one row, "No consignment was found", which is read as not found.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs. The first
-   attempt gets half of the budget.
+   attempt gets half of the budget, and at least three seconds, since the page can take that long:
+   recognition's short budget halved would time out before the tracker answers.
 
 Recognition asks the same page.
 
