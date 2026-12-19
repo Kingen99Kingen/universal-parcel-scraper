@@ -287,6 +287,26 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "SkyPostal's MNF: the bag manifested for export from Miami, before the flight. Elsewhere a seller can mark an order "
       + "shipped before any carrier has it.",
   },
+  // Valmo's steps and hub scans, which its own map stages by their codes and universal providers relay without them. The
+  // shared rules read the seller's parcel ready for Valmo's collection as one waiting for the recipient, and leave the rest open.
+  {
+    carrier: 'valmo', wording: 'ready for pickup', stage: 'registered',
+    note: "Valmo's ORDER_READY_FOR_PICKUP: the seller's parcel ready for Valmo to collect, before it is shipped. Elsewhere the "
+      + 'words name a parcel waiting for its recipient.',
+  },
+  {
+    carrier: 'valmo', wording: 'shipped', stage: 'accepted',
+    note: "Valmo's ORDER_SHIPPED: Valmo collecting the parcel from the seller, before its hub scans. Elsewhere a seller can "
+      + 'mark an order shipped before any carrier has it.',
+  },
+  {
+    carrier: 'valmo', wording: 'reached … hub', stage: 'in_transit',
+    note: "Valmo's ORDER_REACHED_HUB, with the hub's town: a hub on the way to the buyer.",
+  },
+  {
+    carrier: 'valmo', wording: 'left … hub', stage: 'in_transit',
+    note: "Valmo's ORDER_LEFT_HUB, with the hub's town: the parcel leaving a hub for the next one or the round.",
+  },
 ];
 
 // A rule whose wording has ellipses reads any wording that fills each of them with a short run.

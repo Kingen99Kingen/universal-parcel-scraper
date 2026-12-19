@@ -8,6 +8,7 @@ import { classifyEvent, type UniversalSource } from './result.js';
 import { universalCarrierHints } from './hints.js';
 import { withScopedWording } from './scoped.js';
 import statuses from '../../carriers/skypostal/statuses.json' with { type: 'json' };
+import valmoStatuses from '../../carriers/valmo/statuses.json' with { type: 'json' };
 
 const SOURCES: readonly UniversalSource[] = ['17TRACK', 'ParcelsApp', 'Postal Ninja', 'Ship24', 'Track718', 'Track123', 'UPU'];
 
@@ -31,6 +32,23 @@ describe('carrier-scoped wording', () => {
       expect(scopedWordingStage(entry!.wording, { carrier: 'skypostal', provider: 'ParcelsApp' })).toBe(rule.stage);
     }
     expect(scopedWordingStage('RECEIVED', { carrier: 'la-poste', provider: 'ParcelsApp' })).toBeUndefined();
+  });
+
+  it("reads Valmo's steps and hub scans relayed without their codes as its own map reads the codes", () => {
+    const rules = SCOPED_WORDINGS.filter((rule) => rule.carrier === 'valmo');
+    expect(rules.length).toBe(4);
+    for (const entry of valmoStatuses.entries.filter((candidate) => ['ORDER_READY_FOR_PICKUP', 'ORDER_SHIPPED', 'ORDER_REACHED_HUB',
+      'ORDER_LEFT_HUB'].includes(candidate.code ?? ''))) {
+      expect(scopedWordingStage(entry.wording!, { carrier: 'valmo', provider: 'ParcelsApp' }), entry.wording).toBe(entry.stage);
+      expect(statusMapAnswer({ carrier: 'valmo', providerCode: entry.code ?? null, description: entry.wording! })).toEqual({ kind: 'mapped', stage: entry.stage });
+    }
+    expect(scopedWordingStage('Reached Example City hub', { carrier: 'valmo', provider: 'ParcelsApp' })).toBe('in_transit');
+    expect(scopedWordingStage('Left Example hub', { carrier: 'valmo', provider: 'ParcelsApp' })).toBe('in_transit');
+    expect(scopedWordingStage('Left Example hub', { carrier: 'la-poste', provider: 'ParcelsApp' })).toBeUndefined();
+    expect(scopedWordingStage('Ready for Pickup', { carrier: 'la-poste', provider: 'ParcelsApp' })).toBeUndefined();
+    expect(classifyEvent('Ready for Pickup')).toMatchObject({ stage: 'ready_for_pickup' });
+    // The whole wording, not a part of it.
+    expect(scopedWordingStage('Reached Example hub for return', { carrier: 'valmo', provider: 'ParcelsApp' })).toBeUndefined();
   });
 
   it('reads a word for its carrier and provider only', () => {

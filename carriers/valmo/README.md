@@ -31,6 +31,10 @@ sellers and delivers to buyers across India. Tracked through the lookup its trac
   failure, like a cancellation or a loss, and the parcel then goes back to the seller. A single
   missed attempt has its own code. The summary status can lag behind the newest step, so the
   steps decide the current stage.
+- Universal providers relay the steps and hub scans without their codes. Rules scoped to Valmo in
+  [core/status/scoped.ts](../../core/status/scoped.ts) read those wordings as the codes do, since
+  the shared rules read "Ready for Pickup" as a parcel waiting for the buyer and leave "Shipped"
+  and the hub scans open.
 - No recognition: the `valmo-1` rule is high confidence and no other carrier's numbers share its
   layout, so a lookup would settle nothing.
 
