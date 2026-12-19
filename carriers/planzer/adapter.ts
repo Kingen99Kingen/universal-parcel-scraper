@@ -30,7 +30,7 @@ import { countryCode } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { isPlanzerSharedTrackingNumber, PlanzerSharedTracker } from './shared.js';
-import { PLANZER_STATUS, planzerDescription, planzerEventStage } from './status.js';
+import { PLANZER_COLLECTED, PLANZER_STATUS, planzerDescription, planzerEventStage } from './status.js';
 
 const PROVIDER = 'Planzer';
 const UPSTREAM = 'Planzer tracking';
@@ -136,6 +136,38 @@ function eventMillis(time: string): number {
   return Date.parse(`${time.slice(0, 19)}Z`);
 }
 
+/**
+ * A parcel's milestones at a pickup point, oldest first. Planzer gives the hand-over to the point as "Ready for
+ * pickup" and then "Shipped" moments later: the parcel waits there until the recipient's "Collected", so a delivery
+ * between the two is the hand-over. A collection with no pickup point or delivery before it is not read as a delivery,
+ * since its label can also name the sender's pickup.
+ */
+function pickupPointStages(events: CarrierEvent[]): CarrierEvent[] {
+  const staged = [...events];
+  let atPoint = false;
+  let reached = false;
+  // Read in time order; the rows keep the carrier's order, which orders scans of one instant.
+  const chronological = events.map((event, index) => ({ event, index }))
+    .sort((left, right) => text(left.event.time).localeCompare(text(right.event.time)) || left.index - right.index);
+  for (const { event, index } of chronological) {
+    const collected = PLANZER_COLLECTED.has(text(event.description).toLowerCase().replace(/[.!]$/, ''));
+    let stage = event.stage;
+    if (collected) {
+      stage = reached ? 'delivered' : undefined;
+      atPoint = false;
+    } else if (stage === 'ready_for_pickup') {
+      atPoint = reached = true;
+    } else if (stage === 'delivered') {
+      reached = true;
+      if (atPoint) stage = 'ready_for_pickup';
+    }
+    const kept: CarrierEvent = { ...event, stage };
+    if (!stage) delete kept.stage;
+    staged[index] = kept;
+  }
+  return staged;
+}
+
 /** One row per milestone the parcels share, at its first occurrence. */
 function mergeParcelMilestones(events: CarrierEvent[]): CarrierEvent[] {
   const kept: CarrierEvent[] = [];
@@ -176,7 +208,7 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
   }
   let events: CarrierEvent[] = [];
   for (const position of matchingPositions) {
-    for (const event of recordArray(position.positionEvents)) {
+    events.push(...pickupPointStages(recordArray(position.positionEvents).map((event) => {
       const description = text(record(event.text).english);
       const stage = planzerEventStage(description);
       if (!stage) {
@@ -184,13 +216,8 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
         // never silently turn an unfamiliar historical event into a delivery.
         throw new SchemaError('Planzer', 'Planzer returned an unrecognized tracking event status');
       }
-      events.push({
-        time: text(event.createdAt),
-        location: '',
-        description: planzerDescription(description),
-        stage,
-      });
-    }
+      return { time: text(event.createdAt), location: '', description: planzerDescription(description), stage };
+    })));
   }
   if (matchingPositions.length > 1) events = mergeParcelMilestones(events);
   // The shipment and its parcels. A parcel number's reply names them only when it lists that parcel alone: one
@@ -200,14 +227,16 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
     : identified.length === 1 ? [requested] : [];
   if (listsNewestFirst(events) === false) events.reverse();
   events.sort((left, right) => text(right.time).localeCompare(text(left.time)));
-  const status = PLANZER_STATUS.get(statusText) ?? (statusText ? 'in_transit' : 'unknown');
+  // A parcel handed to a pickup point waits there until it is collected, whatever the shipment's label says.
+  const waiting = events[0]?.stage === 'ready_for_pickup' ? events.find((event) => event.description === 'Ready for pickup') ?? events[0] : undefined;
+  const status = waiting ? 'out_for_delivery' : PLANZER_STATUS.get(statusText) ?? (statusText ? 'in_transit' : 'unknown');
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const weight = weightKg(matchingPositions);
   const dimensions = dimensionsText(matchingPositions);
   const signer = status === 'delivered' ? text(record(payload.signature).name).trim().slice(0, 120) : '';
   return {
     status,
-    last_status_text: planzerDescription(statusText),
+    last_status_text: waiting ? waiting.description! : planzerDescription(statusText),
     last_update: events[0]?.time || null,
     // Once delivered, the delivery day is history, not an estimate.
     expected_delivery: status === 'delivered' ? null : text(record(payload.deliveryDay).date) || null,

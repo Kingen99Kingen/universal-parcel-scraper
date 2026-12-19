@@ -79,6 +79,11 @@ country, or none, only once they have all missed the number.
   and stored as `Delivered` via `PLANZER_WORDING`. Event identities hash the
   stored wording, so any new entry there needs a migration for saved rows, like
   `supabase/migrations/*_relabel_planzer_delivered_events.sql`.
+- A pickup-point delivery reads `Ready for pickup`, then `Shipped` moments later
+  for the hand-over to the point, then `Collected` when the recipient takes the
+  parcel. The hand-over is read as waiting at the point, so the parcel is
+  delivered at `Collected`. A `Collected` with no pickup point or delivery before
+  it carries no stage, since the label can also name the sender's pickup.
 - Shared-page step labels are in the recipient's language, so each stage is
   matched by substring and the stored description is our own neutral wording.
   This keeps history stable whatever language the page was fetched in.

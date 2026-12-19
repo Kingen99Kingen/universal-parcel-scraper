@@ -74,6 +74,22 @@
       "note": ""
     },
     {
+      "wording": "Ready for pickup",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "German \"Abholbereit\": the parcel waits at a pickup point. A delivery right after it is the hand-over to the point and is read as waiting there too."
+    },
+    {
+      "wording": "Collected",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "German \"Abgeholt\": the recipient took the parcel from the pickup point. Read as delivered only after a pickup point or delivery milestone; otherwise it carries no stage."
+    },
+    {
       "wording": "enregistré",
       "language": "fr",
       "stage": "registered",
@@ -167,6 +183,22 @@
       "stage": "delivered",
       "confirmedBy": "fixture",
       "firstSeen": "2026-09-12",
+      "note": "Generated localization alias, not an observed API label; an observed label that contradicts it wins."
+    },
+    {
+      "wording": "abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "fixture",
+      "firstSeen": "2026-12-19",
+      "note": "Generated localization alias, not an observed API label; an observed label that contradicts it wins."
+    },
+    {
+      "wording": "abgeholt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "fixture",
+      "firstSeen": "2026-12-19",
       "note": "Generated localization alias, not an observed API label; an observed label that contradicts it wins."
     },
     {

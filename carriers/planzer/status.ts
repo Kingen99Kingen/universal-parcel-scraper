@@ -31,6 +31,8 @@ export const PLANZER_STATUS = new Map<string, CarrierStatus>([
   ['Not delivered', 'exception'],
   ['Not delivered – A delivery card has been deposited', 'exception'],
   ['New delivery released', 'in_transit'],
+  ['Ready for pickup', 'out_for_delivery'],
+  ['Collected', 'delivered'],
 ]);
 
 // Classify each milestone independently of the shipment's current status.
@@ -48,6 +50,10 @@ export const PLANZER_EVENT_STAGE = new Map<string, Stage>([
   ['Not delivered – A delivery card has been deposited', 'failed_attempt'],
   // "Erneute Zustellung ausgelöst": a redelivery was booked after a failed attempt.
   ['New delivery released', 'in_transit'],
+  // "Abholbereit": the parcel waits at a pickup point.
+  ['Ready for pickup', 'ready_for_pickup'],
+  // "Abgeholt": the recipient took the parcel from the point; the adapter reads it so only after the point's milestones.
+  ['Collected', 'delivered'],
 ]);
 
 // Planzer's English labels are translations of its German ones, and
@@ -74,7 +80,11 @@ export const PLANZER_TRANSLATED_EVENT_STAGE = new Map<string, Stage>([
   ['transféré', 'in_transit'], ['weitergeleitet', 'in_transit'], ['inoltrato', 'in_transit'],
   ['en cours de livraison', 'out_for_delivery'], ['in zustellung', 'out_for_delivery'], ['in consegna', 'out_for_delivery'],
   ['livré', 'delivered'], ['zugestellt', 'delivered'], ['consegnato', 'delivered'],
+  ['abholbereit', 'ready_for_pickup'], ['abgeholt', 'delivered'],
 ]);
+
+/** The labels of a recipient's collection from a pickup point. */
+export const PLANZER_COLLECTED: ReadonlySet<string> = new Set(['collected', 'abgeholt']);
 
 /** The milestone stage for one API label, or undefined when the label is unknown. */
 export function planzerEventStage(description: string): Stage | undefined {

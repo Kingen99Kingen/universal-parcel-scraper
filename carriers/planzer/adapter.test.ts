@@ -353,6 +353,38 @@ describe('Planzer milestone labels', () => {
     });
   });
 
+  it('reads a pickup point\'s hand-over as waiting there until the recipient collects the parcel', () => {
+    const reply = (overall: string, labels: Array<[string, string]>) => parsePlanzerTrackingResponse({
+      overallStatus: { text: { english: overall } },
+      transportPositions: [{
+        positionNumber: QUICKPAC_NUMBER,
+        positionEvents: labels.map(([createdAt, english]) => ({ createdAt, text: { english } })),
+      }],
+    }, QUICKPAC_NUMBER);
+    const handedOver: Array<[string, string]> = [
+      ['2026-12-12T07:10:00', 'Recorded'], ['2026-12-12T18:40:00', 'Transferred'],
+      ['2026-12-15T10:02:11', 'Ready for pickup'], ['2026-12-15T10:02:44', 'Shipped'],
+    ];
+    const waiting = reply('Shipped', handedOver);
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Ready for pickup', last_update: '2026-12-15T10:02:44' });
+    expect(waiting).not.toHaveProperty('delivered_at');
+    expect(waiting.events?.map((event) => [event.description, event.stage])).toEqual([
+      ['Delivered', 'ready_for_pickup'], ['Ready for pickup', 'ready_for_pickup'], ['Transferred', 'in_transit'], ['Recorded', 'registered'],
+    ]);
+    const collected = reply('Collected', [...handedOver, ['2026-12-17T16:30:05', 'Collected']]);
+    expect(collected).toMatchObject({ status: 'delivered', last_status_text: 'Collected', delivered_at: '2026-12-17T16:30:05', expected_delivery: null });
+    expect(collected.events?.slice(0, 2).map((event) => [event.description, event.stage])).toEqual([
+      ['Collected', 'delivered'], ['Delivered', 'ready_for_pickup'],
+    ]);
+    // A collection with no pickup point or delivery before it may be the sender's: no stage.
+    const early = reply('Transferred', [['2026-12-12T07:10:00', 'Recorded'], ['2026-12-12T09:00:00', 'Collected']]);
+    expect(early.events?.[0]).toEqual({ time: '2026-12-12T09:00:00', location: '', description: 'Collected' });
+    expect(early.status).toBe('in_transit');
+    // A delivery with no pickup point before it stays a delivery.
+    expect(reply('Shipped', [['2026-12-12T07:10:00', 'Recorded'], ['2026-12-13T11:00:00', 'Shipped']]))
+      .toMatchObject({ status: 'delivered', events: [{ description: 'Delivered', stage: 'delivered' }, { stage: 'registered' }] });
+  });
+
   it('refuses to turn an unfamiliar label into history', () => {
     expect(planzerEventStage('New status with private details')).toBeUndefined();
     expect(() => parsePlanzerTrackingResponse({
