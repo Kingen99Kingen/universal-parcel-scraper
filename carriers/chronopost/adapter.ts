@@ -1,4 +1,4 @@
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -7,6 +7,7 @@ import type { StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 import { fetchChronopostEstimate } from './estimate.js';
+import { CHRONOPOST_LANGUAGES, chronopostWorded } from './language.js';
 import { CHRONOPOST_MAX_BYTES, CHRONOPOST_NAMESPACE, normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
 
 // The official WSDL declares this read-only operation without account credentials.
@@ -67,7 +68,8 @@ export const adapter: AdapterFactory = environment => {
   const browserless = new ChronopostTracker(options);
   return {
     id: 'chronopost', recordsSteps: true, steps: ['direct', 'retry', 'trawl', 'estimate'],
-    track: (input, context) => tracker.fetch(input.number, context),
+    // Asked in French, which the map reads; each scan is worded for an English reader from Chronopost's own sentences (`chronopostWorded`).
+    track: async (input, context) => chronopostWorded(await tracker.fetch(input.number, context), readerLanguage(input, CHRONOPOST_LANGUAGES)),
     recognize: (number, context) => recognizeFromLookup(() => browserless.fetch(number, context, false),
       () => accepted(() => normalizeChronopostNumber(number))),
   };

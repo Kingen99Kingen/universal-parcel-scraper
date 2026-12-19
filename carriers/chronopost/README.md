@@ -18,6 +18,14 @@ The service includes international scans and the partner reference that
 reliable completeness flag, so it does not substitute for Chronopost history.
 Shop2Shop's `tracking-ws-rest` endpoint can require a browser challenge.
 
+Scans are worded in English for a reader of English. The adapter asks in French, which the map
+reads, and words each scan whose French is in [language.ts](language.ts) under its code with
+Chronopost's own sentence for `en_GB`, taken from the service's replies for public numbers. The
+courier's way to a pickup point (RB) stays French: Chronopost's English words it as the parcel
+waiting there. The service's German and Spanish word several scans as another, so a reader of
+those languages keeps the French. The status map, the scan templates and the identity policy read
+a worded scan as its French, so a scan read in two languages keeps one row.
+
 The service gives no delivery estimate, which the public page shows. While the
 parcel is on its way and no scan names a day, the tracker asks the page's
 `tracking-no-cms/suivi-colis` fragment, which answers plain HTTP when the request

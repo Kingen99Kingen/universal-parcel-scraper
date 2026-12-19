@@ -53,6 +53,16 @@
       "template": "sender_preparing"
     },
     {
+      "code": "DC",
+      "wording": "Shipment in preparation to be shipped",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English.",
+      "template": "sender_preparing"
+    },
+    {
       "code": "EA",
       "stage": "registered",
       "confirmedBy": "live",
@@ -114,6 +124,16 @@
       "template": "processed_sorting_center"
     },
     {
+      "code": "EC",
+      "wording": "Sorting done at departure depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English.",
+      "template": "processed_sorting_center"
+    },
+    {
       "code": "EE",
       "stage": "in_transit",
       "confirmedBy": "live",
@@ -169,6 +189,16 @@
       "template": "on_the_way"
     },
     {
+      "code": "TS",
+      "wording": "Shipment in transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English.",
+      "template": "on_the_way"
+    },
+    {
       "code": "O",
       "stage": "in_transit",
       "confirmedBy": "live",
@@ -177,12 +207,32 @@
       "language": "fr"
     },
     {
+      "code": "O",
+      "wording": "Outbound linehaul scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English.",
+      "template": "on_the_way"
+    },
+    {
       "code": "TP",
       "stage": "in_transit",
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording.",
       "wording": "Colis en cours d'acheminement",
       "language": "fr"
+    },
+    {
+      "code": "TP",
+      "wording": "Parcel in transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English.",
+      "template": "on_the_way"
     },
     {
       "code": "SM",
@@ -416,6 +466,16 @@
     },
     {
       "code": "TA",
+      "wording": "Shipment out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English.",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "TA",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
@@ -595,6 +655,16 @@
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. After R, the delivery reaches the sender and is staged returned.",
       "wording": "Livraison effectuée",
       "language": "fr",
+      "template": "delivered"
+    },
+    {
+      "code": "D",
+      "wording": "Delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The English, for a reader of English.",
       "template": "delivered"
     },
     {

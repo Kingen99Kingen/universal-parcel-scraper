@@ -1,5 +1,6 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesDroppedLocation } from '../../core/catalog/locationIdentity.js';
+import { chronopostFrench } from './language.js';
 
 // Office labels that name a Chronopost service, not where the scan happened:
 // the shipper's labelling system on preparation scans, the notification
@@ -24,10 +25,23 @@ function matchesLaPosteCopy(incoming: SameInstantScan, stored: SameInstantScan):
     && wording(incoming) !== '' && wording(incoming) === wording(stored);
 }
 
+// A scan worded for a reader of another language reads as its French (`chronopostWorded`).
+function inFrench(scan: SameInstantScan): SameInstantScan {
+  const french = chronopostFrench(scan.providerCode, scan.description);
+  return french === undefined ? scan : { ...scan, description: french };
+}
+
+/** One scan worded in two languages, read on two lookups by readers of each: the same code, French sentence and place. */
+function otherLanguage(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  return incoming.providerCode !== '' && incoming.providerCode === stored.providerCode && wording(incoming) !== wording(stored)
+    && wording(inFrench(incoming)) === wording(inFrench(stored)) && incoming.location.trim() === stored.location.trim();
+}
+
 // A scan takes over, at its instant or less than a minute away, the row stored with a
-// service as its location or the row stored from La Poste's feed.
+// service as its location, the row stored from La Poste's feed or the row stored in another language.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'chronopost', storedSources: ['chronopost'], requireProviderCode: false,
   matchEachScan: true, matchWithinMinute: true,
-  matches: (incoming, stored) => matchesDroppedLocation(incoming, stored, isChronopostService) || matchesLaPosteCopy(incoming, stored),
+  matches: (incoming, stored) => matchesDroppedLocation(inFrench(incoming), inFrench(stored), isChronopostService)
+    || matchesLaPosteCopy(inFrench(incoming), inFrench(stored)) || otherLanguage(incoming, stored),
 };

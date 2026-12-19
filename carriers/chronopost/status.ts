@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording } from '../../core/status/index.js';
-import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap, type IntentionalStatusGap } from '../../core/status/statusMap.js';
+import { chronopostFrench } from './language.js';
 
 type ChronopostStage = ClassifiedWording['stage'];
 
@@ -190,31 +191,41 @@ export function chronopostRelayedScan(label: string): { stage: ChronopostStage; 
   return stage ? { stage, wording: label.trim() } : undefined;
 }
 
+const GAPS: readonly IntentionalStatusGap[] = [{
+  code: 'SM', wording: normalizeStatusWording(NOTIFICATION),
+  note: 'A notice to the recipient, not a scan: it keeps the stage the parcel already had.',
+}, {
+  code: 'CL', wording: normalizeStatusWording(INSTRUCTION),
+  note: "The recipient's delivery instruction, not a scan: it keeps the stage the parcel already had.",
+}, {
+  code: 'PM', wording: normalizeStatusWording(PAYMENT),
+  note: 'A payment notice, not a scan: it keeps the stage the parcel already had.',
+}, {
+  code: 'I', wording: normalizeStatusWording(HOLD),
+  note: 'A hold at an agency, which moves nothing: it keeps the stage the parcel already had.',
+}, {
+  code: 'NN', wording: normalizeStatusWording(EXTRA_NUMBER),
+  note: 'A second parcel number for the return, which moves nothing: it keeps the stage the parcel already had.',
+}, {
+  code: 'S', wording: normalizeStatusWording(NOT_COLLECTED),
+  note: 'A collection that found no parcel to take, or none ready, which moves nothing: it keeps the stage the parcel already had.',
+}];
+
+// A scan worded for a reader of another language reads as its French (`chronopostWorded`).
+const french = (code: string | null, wording: string) => {
+  const read = chronopostFrench(code, wording);
+  return read === undefined ? wording : normalizeStatusWording(read);
+};
+
 /** What the map says about one scan: a code whose observed wording it carries. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     for (const [label, stage] of (code ? observed.get(code) : undefined) ?? []) {
-      if (normalizeStatusWording(label) === wording) return stage;
+      if (normalizeStatusWording(label) === french(code, wording)) return stage;
     }
     return undefined;
   },
-  gaps: [{
-    code: 'SM', wording: normalizeStatusWording(NOTIFICATION),
-    note: 'A notice to the recipient, not a scan: it keeps the stage the parcel already had.',
-  }, {
-    code: 'CL', wording: normalizeStatusWording(INSTRUCTION),
-    note: "The recipient's delivery instruction, not a scan: it keeps the stage the parcel already had.",
-  }, {
-    code: 'PM', wording: normalizeStatusWording(PAYMENT),
-    note: 'A payment notice, not a scan: it keeps the stage the parcel already had.',
-  }, {
-    code: 'I', wording: normalizeStatusWording(HOLD),
-    note: 'A hold at an agency, which moves nothing: it keeps the stage the parcel already had.',
-  }, {
-    code: 'NN', wording: normalizeStatusWording(EXTRA_NUMBER),
-    note: 'A second parcel number for the return, which moves nothing: it keeps the stage the parcel already had.',
-  }, {
-    code: 'S', wording: normalizeStatusWording(NOT_COLLECTED),
-    note: 'A collection that found no parcel to take, or none ready, which moves nothing: it keeps the stage the parcel already had.',
-  }],
+  gaps: GAPS,
+  gapNote: (code, wording) => (chronopostFrench(code, wording) === undefined ? undefined
+    : GAPS.find((gap) => gap.code === code && gap.wording === french(code, wording))?.note),
 };
