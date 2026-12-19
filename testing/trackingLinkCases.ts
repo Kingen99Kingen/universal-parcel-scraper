@@ -4102,9 +4102,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'sharf', number: 'TEST0000000001',
     route: /^https:\/\/envia\.holasharf\.com\/tracking\/TEST0000000001$/,
     marker: /No encontramos el número de guía que ingresaste/ },
+  // The page shows its error once the tracker answers, which takes ten to twenty seconds for a reference it does not hold.
   { carrier: 'wizmo', number: 'WD0000000001',
     route: /^https:\/\/shipwizmo\.com\/tracking\/WD0000000001$/,
-    marker: /Tracking Error/ },
+    marker: /Tracking Error/, renderTimeoutMs: 30_000 },
   { carrier: 'spediamo', number: 'A000-000-000-001',
     route: /^https:\/\/spediamo\.it\/ext\/tracking\?code=A000-000-000-001$/,
     marker: /Spedizione non trovata/,
