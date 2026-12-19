@@ -876,6 +876,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Evri's round, "Your parcel is on its way to you today", as ParcelsApp relays it: Ship24 relays the same scan, at the
   // same minute, as "Out For Delivery".
   if (/^your (?:parcel|package) is on its way to you today$/.test(text)) return 'out_for_delivery';
+  // Evri's notice after a round that did not deliver, "We've had an issue with delivering your parcel today. We'll try
+  // again the next working day…", as ParcelsApp relays it at the same minute as its "haven't been able to deliver today":
+  // Evri's map reads that family as in transit, out again the next working day.
+  if (/^we've had an issue with delivering your (?:parcel|package) today\. we'll try again (?:on )?the next working day\b/.test(text)) return 'in_transit';
   if (/out for (?:physical )?delivery|\bout with (?:the |a |our |your )?(?:delivery )?(?:courier|driver)s?\b(?! for (?:pick ?up|collection|return))|being delivered|\bin delivery\b(?! (?:terminal|depot|cent(?:er|re)|office|facility|hub|station|base|area|point)s?\b)|(?:loading|loaded).*delivery vehicle|on (?:\w+ )?vehicle for delivery|\bon ?board for delivery\b|(?:courier|driver|delivery champion) has (?:the|your) (?:shipment|parcel|package|item)|\bcourier will deliver (?:the|your) (?:parcel|package|shipment|item) (?:soon|today)\b|^release (?:of (?:the )?(?:shipment|package|parcel) )?for delivery(?: abroad)?$|en cours de livraison|en livraison|de la livraison de (?:son|votre) colis ce jour|charg(?:e|ement).*vehicule de livraison|in zustellung|zustellfahrzeug.*(?:geladen|verladen)|(?:beladen|verladung).*zustellfahrzeug|in consegna|caric(?:at|amento).*veicolo.*consegna/.test(text)) return 'out_for_delivery';
   // J&T Mexico's courier on the way to the recipient's home, as ParcelsApp relays its round. Its other
   // relayed rows are on the way only to a facility.

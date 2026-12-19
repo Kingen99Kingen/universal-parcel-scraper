@@ -79,6 +79,9 @@ describe('PWB tracking adapter', () => {
     expect(statusMap.stage(null, normalizeStatusWording('预计配载航班12月8日'))).toBe('in_transit');
     // And without "loaded".
     expect(statusMap.stage(null, normalizeStatusWording('预计航班1月3日'))).toBe('in_transit');
+    // The last-mile partner's facility by any code, but not a sentence that only starts the same way.
+    expect(statusMap.stage(null, normalizeStatusWording('Parcel received by ABC01.'))).toBe('in_transit');
+    expect(statusMap.stage(null, normalizeStatusWording('Parcel received by recipient.'))).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'pwb', providerCode: null, description: '目的港已提货 Delivery has been made at the destination port' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     // The last-mile partner abroad, relayed in capitals: its airport, depot and delivery rows.

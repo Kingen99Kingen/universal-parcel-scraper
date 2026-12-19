@@ -474,6 +474,9 @@ describe('classifyWording', () => {
       .toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     // And its round without the window, which Ship24 relays at the same minute as "Out For Delivery".
     expect(classifyWording('Your parcel is on its way to you today')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
+    // A round that did not deliver, with another the next working day, is still on its way.
+    expect(classifyWording("We've had an issue with delivering your parcel today. We'll try again the next working day but if you have any questions, please contact us"))
+      .toEqual({ stage: 'in_transit', source: 'wording:language' });
     // Travelling to the pickup point, or handed back to the seller, is not availability.
     expect(wordingStage('Colis en cours de livraison au point de retrait')).toBe('in_transit');
     expect(wordingStage('Colis mis à disposition du vendeur suite à un retour')).toBe('returned');

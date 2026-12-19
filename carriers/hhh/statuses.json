@@ -22,6 +22,18 @@
     {"wording": "Accepted at USPS Regional Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "USPS's scan, copied: USPS takes the parcel over from the line, which accepted it in China days before."},
     {"wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "USPS's scan, copied."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "USPS's and UniUni's scan, copied."},
-    {"wording": "Delivered, Front Door/Porch", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "USPS's delivery, copied."}
+    {"wording": "Delivered, Front Door/Porch", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "USPS's delivery, copied."},
+    {"wording": "Your package is being prepared by the sender and will be handed over to us soon", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The line's row for an order whose parcel the sender still holds."},
+    {"wording": "Item inbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The line's sorting center takes the parcel in, days after its facility's acceptance."},
+    {"wording": "Item outbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19"},
+    {"wording": "Item departed from origin.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "On the way to the departure airport."},
+    {"wording": "Initial landing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The flight's first landing, before a connecting flight."},
+    {"wording": "Connecting flights flight takeoff", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19"},
+    {"wording": "Item Flight landing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The connecting flight's landing in the destination country."},
+    {"wording": "NOA-Notification of arrival from GHA", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The ground handling agent's notice that the flight's cargo arrived, before import clearance."},
+    {"wording": "Inbound to customs temporary warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The parcel enters the customs warehouse for import clearance."},
+    {"wording": "Released From Import Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "Import clearance done, as the map reads the other release."},
+    {"wording": "Prepared for last mile handover", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19"},
+    {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The hand-over to the delivering network abroad, whose own scans follow: no delivery to the recipient."}
   ]
 }
