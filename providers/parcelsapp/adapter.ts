@@ -1357,7 +1357,10 @@ const AUSTRALIAN_CAPITALS: ReadonlyMap<string, string> = new Map([
  */
 function australianZone(location: string, capitals = true): string | null {
   const words = location.split(/[^A-Za-z]+/).filter(Boolean);
-  const state = words.find((word) => AUSTRALIAN_STATE_ZONES.has(word))
+  // ParcelsApp writes some places in title case, "Example Town, Qld": a state's three letters so, as the last word.
+  const last = words.at(-1) ?? '';
+  const titled = /^[A-Z][a-z]{2}$/.test(last) && AUSTRALIAN_STATE_ZONES.has(last.toUpperCase()) ? last.toUpperCase() : undefined;
+  const state = words.find((word) => AUSTRALIAN_STATE_ZONES.has(word)) ?? titled
     ?? (capitals ? words.map((word) => AUSTRALIAN_CAPITALS.get(word.toLowerCase())).find(Boolean) : undefined);
   return state ? AUSTRALIAN_STATE_ZONES.get(state)! : null;
 }

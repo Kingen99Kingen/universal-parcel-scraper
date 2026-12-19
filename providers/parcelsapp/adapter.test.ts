@@ -4702,6 +4702,19 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads Australia Post's scans at a state written in title case on that state's clock", () => {
+    // ParcelsApp writes some of the places it relays in title case: "Example Town, Qld" is Queensland's, as its capitals are.
+    const result = parseParcelsAppResponse({ carriers: ['Cainiao', 'Australia Post'], originCode: 'CN', destinationCode: 'AU', states: [
+      { date: '2026-12-01T09:15:00Z', status: 'WITH AUSTRALIA POST FOR DELIVERY TODAY', carrier: 1, location: 'Example Town, Qld' },
+      { date: '2026-11-30T09:15:00Z', status: 'Item processed at facility', carrier: 1, location: 'Example Town, Vic' },
+    ] }, number, identity());
+    expect(result.events?.map((scan) => [scan.time, scan.time_zone, scan.stage ?? null])).toEqual([
+      ['2026-11-30T23:15:00.000Z', 'Australia/Brisbane', 'out_for_delivery'],
+      // Victoria keeps summer time in December.
+      ['2026-11-29T22:15:00.000Z', 'Australia/Melbourne', 'in_transit'],
+    ]);
+  });
+
   it('reads the Australian scans of the postal feeds on the clock of the state or state capital they name', () => {
     // Australia Post dates the same scans in Sydney at +11:00 in October; Brisbane keeps +10:00.
     const result = parseParcelsAppResponse({ carriers: ['Universal Postal Union', 'EMS'], originCode: 'AU', destinationCode: 'SA', states: [

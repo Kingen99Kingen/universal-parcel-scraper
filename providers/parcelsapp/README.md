@@ -775,7 +775,7 @@ Node alone is enough. The browser step exists for future protocol changes.
   first. On an item to the US, one placed by a ZIP Code alone is on that state's clock. Australia has several clocks, so an Australian origin's scans take the state or
   state capital their place names, as Australia Post's own offsets do; one naming neither
   stays a guess. Australia Post's own scans there take the state or capital their place names
-  too, and its "WA" or "NT" is no North American code. A posting names its office, which can be in another state than the scan:
+  too, a state ParcelsApp writes in title case ("Example Town, Qld") among them, and its "WA" or "NT" is no North American code. A posting names its office, which can be in another state than the scan:
   UPU's "BRISBANE" posting of an item Australia Post received in New South Wales has the
   digits of Australia Post's "+11:00", as does EMS's copy under the office's code. A posting that only its
   office's capital places therefore borrows the clock of its feed's other scans, as a wall

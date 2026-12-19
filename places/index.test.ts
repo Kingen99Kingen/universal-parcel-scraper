@@ -74,6 +74,11 @@ describe('locatePlace', () => {
     expect(place('GANDER, NL', ['US', 'CA', 'MX'])).toMatchObject({ country: 'CA', name: 'Gander' });
     expect(placeTimeZone(place('QZXVILLE, SO', ['MX'])!)).toBe('America/Hermosillo');
     expect(place('Paris, FR', ['CH'])).toMatchObject({ country: 'FR', name: 'Paris' });
+    // An Australian state in title case, as ParcelsApp relays Australia Post's places: Ipswich in Queensland, not
+    // Suffolk; the town of Vic stays Catalan.
+    expectPlace('Ipswich, Qld', { country: 'AU', name: 'Ipswich', latitude: -27.62, longitude: 152.76 });
+    expectPlace('Richmond, Vic', { country: 'AU', name: 'Richmond', latitude: -37.82, longitude: 145 });
+    expectPlace('Vic', { country: 'ES', name: 'Vic', latitude: 41.93, longitude: 2.25 });
   });
 
   it('keeps the state or province written after a town it does not know', () => {

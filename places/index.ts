@@ -888,6 +888,12 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     }
   }
   for (const match of rest.matchAll(/\b([A-Z]{2,3})\b/g)) admin.push(match[1]!);
+  // An Australian state's three letters in title case as a field of their own, as ParcelsApp relays Australia
+  // Post's places: "Ipswich, Qld" is in Queensland as "Ipswich, QLD" is.
+  for (const field of rest.split(/[,;]/)) {
+    const state = /^\s*(Act|Nsw|Qld|Tas|Vic)(?:\s+\d{4})?\s*$/.exec(field)?.[1];
+    if (state) admin.push(state.toUpperCase());
+  }
   for (const match of rest.matchAll(/(?:\b[A-Z]{1,2}-)?\b(\d{4,5})\b/g)) postcodes.push(match[1]!);
   // French departments and Italian provinces in brackets: "Sausheim 68 (68)", "Cologne (BS)".
   for (const match of rest.matchAll(/\((\d{2}|[A-Z]{2})\)|(?:^|\s)(\d{2})(?=\s|$)/g)) admin.push(match[1] ?? match[2]!);

@@ -83,7 +83,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   An airport the text names there comes first ("PARIS ORLY"). A hyphen makes the two one name,
   a quarter of the city ("Zürich-Mülligen"), and so does a regional border between them.
 - Bigger towns win, and context breaks ties: a country written in the text, a state,
-  province or canton, by code or by name ("STERLING - Virginia - USA", "CURITIBA - PR"), a
+  province or canton, by code or by name ("STERLING - Virginia - USA", "CURITIBA - PR", an
+  Australian state's three letters in title case as "Ipswich, Qld"), a
   Swiss postcode, then the countries of neighbouring scans, the parcel's destination and
   its carriers' countries. `placesForEvents` reads those from the catalog for the carrier
   ids in `carriers`: the countries a carrier delivers in, unless they are more than six, and
