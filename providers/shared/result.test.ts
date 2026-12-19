@@ -23,6 +23,15 @@ describe('shared provider result', () => {
     expect(classifyEvent('Handed over to the customs').stage).toBe('customs');
   });
 
+  it("reads iMile's parcel left at a pickup point for its code as waiting there, not delivered", () => {
+    for (const wording of [
+      'The parcel has been delivered to 【Kiosk Sample, 1 Example Street】. Please collect your parcel promptly at 【Kiosk Sample】 using your pickup code.',
+      'The parcel has been delivered to 【】. Please collect your parcel promptly at 【】 using your pickup code.',
+      'The parcel has been delivered to 【Kiosk Sample】. Please collect your parcel promptly at 【Kiosk Sample】 using your pickup code. If you have any questions, please contact the pickup point at 【Kiosk Sample】.',
+    ]) expect(classifyEvent(wording), wording).toEqual({ stage: 'ready_for_pickup', stage_source: 'wording:provider' });
+    expect(classifyEvent('The parcel has been delivered to 【Kiosk Sample】.').stage).toBe('delivered');
+  });
+
   it("reads a declaration's data sent ahead of the parcel as transit, not customs at work, as providers relay Asendia's and NZ Post's rows", () => {
     for (const wording of ['Customs data sent', 'Customs Data received – shipment on route to destination country',
       'Customs Data processed– shipment on route to destination country']) expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });

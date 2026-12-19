@@ -431,6 +431,12 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // 17FEIA's customs broker taking the parcel to its warehouse after the flight, as Ship24 relays it with
   // 17FEIA's label or "OTHER" and as 17FEIA's map reads it.
   if (/^broker picked up shipment and delivered to warehouse\.(?:,\s*\S+)?$/i.test(description)) return 'customs';
+  // iMile's parcel left at a pickup point for the recipient's code, the point in 【】 or emptied, as iMile's map reads it:
+  // "The parcel has been delivered to 【…】. Please collect your parcel promptly at 【…】 using your pickup code.".
+  if (/^the parcel has been delivered to\s*【[^】]*】/iu.test(description)) {
+    const point = imileSentenceStage('', description);
+    if (point) return point;
+  }
   // The bare word also appears in handoffs, forecasts and negations ("delivered
   // to airline", "expected to be delivered", "not yet delivered"); those follow
   // the language rules instead of reading as a delivery.
