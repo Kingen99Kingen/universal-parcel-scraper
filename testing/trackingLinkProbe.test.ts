@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAlibabaSliderCheck, landedAddress, searchPageVerdict, trackingPageVerdict } from './trackingLinkProbe.js';
+import { isAlibabaSliderCheck, isCloudflareChallenge, landedAddress, searchPageVerdict, trackingPageVerdict } from './trackingLinkProbe.js';
 
 const route = /^https:\/\/carrier\.example\/tracking(?:\?|$)/;
 const marker = /track your parcel/i;
@@ -45,6 +45,15 @@ describe('tracking link page validation', () => {
   it('knows a reply Alibaba\'s firewall refused for its slider check by its header alone', () => {
     expect(isAlibabaSliderCheck({ 'content-type': 'application/json;charset=UTF-8', bxpunish: '1', bxuuid: 'synthetic' })).toBe(true);
     expect(isAlibabaSliderCheck({ 'content-type': 'application/json;charset=UTF-8', server: 'Tengine/Aserver' })).toBe(false);
+  });
+  it('knows Cloudflare\'s challenge of the tracker\'s own script or lookup, not of another site\'s', () => {
+    const tracker = 'https://myspeedy.speedy.bg/pub/tracking/69000000001';
+    const challenge = { 'content-type': 'text/html; charset=UTF-8', 'cf-mitigated': 'challenge' };
+    expect(isCloudflareChallenge(tracker, { url: 'https://myspeedy.speedy.bg/rest/public/ui-settings', status: 403, headers: challenge })).toBe(true);
+    expect(isCloudflareChallenge('https://www.example.com/track?id=1', { url: 'https://api.example.com/track', status: 403, headers: challenge })).toBe(true);
+    expect(isCloudflareChallenge(tracker, { url: 'https://widget.example.net/config', status: 403, headers: challenge })).toBe(false);
+    expect(isCloudflareChallenge(tracker, { url: 'https://myspeedy.speedy.bg/rest/public/ui-settings', status: 403, headers: { server: 'cloudflare' } })).toBe(false);
+    expect(isCloudflareChallenge(tracker, { url: 'https://myspeedy.speedy.bg/rest/public/ui-settings', status: 200, headers: { server: 'cloudflare' } })).toBe(false);
   });
 
   it('reports a page titled only "Verification", Europochta\'s bot check, as blocked', () => {

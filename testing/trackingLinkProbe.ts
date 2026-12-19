@@ -49,6 +49,21 @@ export function isAlibabaSliderCheck(headers: Readonly<Record<string, string>>):
   return 'bxpunish' in headers;
 }
 
+/**
+ * Cloudflare answers a request it challenges with HTTP 403 and `cf-mitigated: challenge`, a script's or a lookup's
+ * as well as a page's. MySpeedy serves its page, then renders nothing when its settings call is answered that way.
+ * Only the tracker's own site counts: a widget's host refusing the runner says nothing about the tracker.
+ * Takes a browser capture's headers, whose names are lower case.
+ */
+export function isCloudflareChallenge(trackerUrl: string, response: {
+  url: string; status: number; headers: Readonly<Record<string, string>>;
+}): boolean {
+  if (response.status !== 403 || response.headers['cf-mitigated'] !== 'challenge') return false;
+  const site = new URL(trackerUrl).hostname.replace(/^www\./, '');
+  const host = new URL(response.url).hostname;
+  return host === site || host.endsWith('.' + site);
+}
+
 export type SearchPageVerdict = 'search-page' | 'blocked' | 'unverified' | 'broken';
 
 /**
