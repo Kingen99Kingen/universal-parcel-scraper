@@ -2065,7 +2065,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // FedEx International Connect's catalog clock, London's, is only its British hub's: its tracker writes each scan on
   // the clock of the hub that made it, which ParcelsApp files under "FedEx Cross Border". Read on London's clock, a
   // parcel's scans in the Netherlands came an hour after FedEx International Connect's own history, so the place dates them.
-  if (carrier === 'fedex-international-connect') return undefined;
+  // A scan without a place keeps its wall clock, as its own tracker's does: on London's clock, a parcel's hub scans in the
+  // United States came five hours early.
+  if (carrier === 'fedex-international-connect') return scanLocation(name, state.location) ? undefined : null;
   // SEKO's rows of an OmniParcel parcel have the digits of OmniParcel's tracker on its default clock, a fixed +10:00,
   // wherever the scan was: read on SEKO's Chicago clock, the catalog's, a parcel's scans in Canada came 16 hours after
   // the tracker's UTC instants of them.
@@ -2403,11 +2405,12 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // destination leg bound for a country of several clocks (`YANWEN_DESTINATION_LEG`), a scan of a
   // line on its place's clock that its place does not date (`PLACE_CLOCK_LINES`), and Pitney
   // Bowes's relay of a destination post's scan on a parcel bound for no single clock (`pitneyBowesClock`), and
-  // a partner's scan APC relays without a place.
+  // a partner's scan APC relays or a FedEx International Connect scan without a place.
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
-      'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel', 'xs-express', 'dsv'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+      'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel', 'xs-express', 'dsv',
+      'fedex-international-connect'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || (ownCarrier === 'apc-postal-logistics' && !APC_OWN_SCAN.test(status.trim()))
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;

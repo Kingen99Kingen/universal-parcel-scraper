@@ -1486,13 +1486,15 @@ describe('ParcelsApp result parsing', () => {
 
   it('reads FedEx Cross Border scans on the clock of the hub their location names, not London\'s', () => {
     // Live shape: FedEx International Connect's hub clocks labelled UTC. Its own tracker states the Dutch scans an
-    // hour earlier, and the British ones at the same digits in winter.
+    // hour earlier, and the British ones at the same digits in winter; a scan without a place keeps its wall clock.
     const reply = parseParcelsAppResponse({ carriers: ['FedEx Cross Border'], states: [
+      { date: '2026-12-03T10:12:00Z', status: 'International hub', carrier: 0 },
       { date: '2026-12-02T08:59:07Z', status: 'Site scan', location: 'EXAMPLE TOWN, AB1 2CD, GB', carrier: 0 },
       { date: '2026-11-30T16:05:00Z', status: 'Customs cleared', location: 'AMSTERDAM, NL', carrier: 0 },
       { date: '2026-11-27T14:30:45Z', status: 'Shipment manifested for departure', location: 'EXAMPLE TOWN, 1234AB, NL', carrier: 0 },
     ] }, number, identity());
-    expect(reply.events?.map((scan) => [scan.time, scan.time_zone, scan.time_zone_basis])).toEqual([
+    expect(reply.events?.map((scan) => [scan.time ?? scan.local_time, scan.time_zone, scan.time_zone_basis])).toEqual([
+      ['2026-12-03T10:12:00.000', undefined, undefined],
       ['2026-12-02T08:59:07.000Z', 'Europe/London', 'place'],
       ['2026-11-30T15:05:00.000Z', 'Europe/Amsterdam', 'place'],
       ['2026-11-27T13:30:45.000Z', 'Europe/Amsterdam', 'place'],
