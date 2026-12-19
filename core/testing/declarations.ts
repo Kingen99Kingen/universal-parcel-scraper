@@ -14,6 +14,12 @@ import { fileURLToPath } from 'node:url';
 import { detectCarrierMatch, isValidS10TrackingNumber, normalizeTrackingNumber } from '../detection/index.js';
 import type { CorpusRecord } from './corpus.js';
 
+/**
+ * Opens a reason sentence the expectations refresh could not write. The sweep
+ * fails while a declaration still holds one.
+ */
+export const UNWRITTEN_REASON = 'TODO:';
+
 export interface CollisionDeclaration {
   readonly shape: string;
   readonly carriers: readonly string[];

@@ -29,7 +29,7 @@ import {
   positiveRecords,
   type CorpusRecord,
 } from './corpus.js';
-import { collisionKey, gapCovers, gapRecords, readCollisions, readGaps } from './declarations.js';
+import { UNWRITTEN_REASON, collisionKey, gapCovers, gapRecords, readCollisions, readGaps } from './declarations.js';
 import { buildDetectionGolden, readDetectionGolden, writeDetectionGolden } from './golden.js';
 
 const coverageBaseline: { maxUncoveredRules: number } = JSON.parse(
@@ -185,6 +185,7 @@ describe('declared collisions', () => {
       expect(entry.carriers.length).toBeGreaterThan(1);
       expect(entry.shape.length).toBeGreaterThan(0);
       expect(entry.reason.length).toBeGreaterThan(0);
+      expect(entry.reason, 'Write the reason the expectations refresh left').not.toContain(UNWRITTEN_REASON);
       for (const carrier of entry.carriers) expect(folders).toContain(carrier);
     }
     expect(declared.size).toBe(collisions.length);
@@ -219,6 +220,7 @@ describe('declared gaps', () => {
       expect(folders).toContain(gap.carrier);
       expect(['by_design', 'collision', 'open']).toContain(gap.kind);
       expect(gap.reason.length).toBeGreaterThan(0);
+      expect(gap.reason, 'Write the reason the expectations refresh left').not.toContain(UNWRITTEN_REASON);
     }
     const open = gaps.filter((gap) => gap.kind === 'open').map((gap) => `${gap.carrier} ${gap.pattern ?? ''}: ${gap.reason}`);
     if (open.length > 0) console.warn(`Detection gaps still open (${open.length}):\n  ${open.join('\n  ')}`);

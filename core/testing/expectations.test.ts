@@ -67,17 +67,18 @@ describe('refreshed collisions', () => {
   const grown: CollisionDeclaration = {
     ...pair,
     carriers: ['beta', 'alpha', 'newco'],
-    reason: 'Both take any twelve digits. newco takes numbers of this shape too.',
+    reason: 'Both take any twelve digits. TODO: say why newco takes numbers of this shape.',
   };
+  const unwritten = 'write the reason for the overlap alpha,beta,newco, grown from alpha,beta';
 
-  it('names the added carrier in the declaration its overlap grew from, and in its reason', () => {
+  it('names the added carrier in the declaration its overlap grew from, and leaves its reason to write', () => {
     const result = refreshedCollisions([pair], new Map([['alpha,beta,newco', 'X1']]), added);
-    expect(result).toEqual({ collisions: [grown], left: [] });
+    expect(result).toEqual({ collisions: [grown], left: [`${unwritten}, e.g. X1`] });
   });
 
   it('names every added carrier in a grown reason', () => {
     const result = refreshedCollisions([pair], new Map([['alpha,beta,newco,newer', 'X1']]), new Set(['newco', 'newer']));
-    expect(result.collisions.map((entry) => entry.reason)).toEqual(['Both take any twelve digits. newco and newer take numbers of this shape too.']);
+    expect(result.collisions.map((entry) => entry.reason)).toEqual(['Both take any twelve digits. TODO: say why newco and newer take numbers of this shape.']);
   });
 
   it('names the carriers a declared reason adds by their names, not their ids', () => {
@@ -90,15 +91,15 @@ describe('refreshed collisions', () => {
   });
 
   it('names a catalog carrier by its name', () => {
-    expect(grownReason('Both take any twelve digits.', ['chilexpress'])).toBe('Both take any twelve digits. Chilexpress takes numbers of this shape too.');
+    expect(grownReason('Both take any twelve digits.', ['chilexpress'])).toBe('Both take any twelve digits. TODO: say why Chilexpress takes numbers of this shape.');
     expect(grownReason('Both take any twelve digits.', ['fsqh', 'dpd-group', 'newco']))
-      .toBe('Both take any twelve digits. Foshan Qianhe, DPD and newco take numbers of this shape too.');
+      .toBe('Both take any twelve digits. TODO: say why Foshan Qianhe, DPD and newco take numbers of this shape.');
   });
 
   it('keeps the declaration while another record still produces it', () => {
     const result = refreshedCollisions([pair], new Map([['alpha,beta', 'X1'], ['alpha,beta,newco', 'X2']]), added);
     expect(result.collisions).toEqual([pair, grown]);
-    expect(result.left).toEqual([]);
+    expect(result.left).toEqual([`${unwritten}, e.g. X2`]);
   });
 
   it('leaves an overlap without a declaration to extend, and one no record produces', () => {

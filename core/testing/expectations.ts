@@ -33,6 +33,7 @@ import {
   readCollisions,
   readGaps,
   writeDeclarations,
+  UNWRITTEN_REASON,
   type CollisionDeclaration,
   type GapDeclaration,
 } from './declarations.js';
@@ -103,18 +104,19 @@ function carrierName(carrier: string): string {
 
 /**
  * A grown overlap's reason: the reason of the declaration it grew from, which
- * does not know the added carriers, followed by a sentence that names them.
+ * does not know the added carriers, followed by an unwritten sentence that
+ * asks why they take the shape. The sweep fails until someone writes it.
  */
 export function grownReason(reason: string, extra: readonly string[]): string {
   const names = extra.map(carrierName);
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
-  return `${reason} ${list} ${names.length === 1 ? 'takes' : 'take'} numbers of this shape too.`;
+  return `${reason} ${UNWRITTEN_REASON} say why ${list} ${names.length === 1 ? 'takes' : 'take'} numbers of this shape.`;
 }
 
 /**
  * The collision declarations with the added carriers. An overlap that only
- * gained added carriers copies the declaration it grew from, its reason naming
- * the added carriers, and that declaration goes once no record produces it.
+ * gained added carriers copies the declaration it grew from, with a grown
+ * reason left to write, and that declaration goes once no record produces it.
  * `produced` maps each overlap the corpus produces to an example number.
  */
 export function refreshedCollisions(
@@ -135,6 +137,7 @@ export function refreshedCollisions(
     }
     const extra = carriers.filter((carrier) => !base.carriers.includes(carrier));
     grown.set(base, [...(grown.get(base) ?? []), { ...base, carriers: [...base.carriers, ...extra], reason: grownReason(base.reason, extra) }]);
+    left.push(`write the reason for the overlap ${key}, grown from ${collisionKey(base.carriers)}, e.g. ${example}`);
   }
   const collisions = declared.flatMap((entry) => {
     const successors = grown.get(entry) ?? [];

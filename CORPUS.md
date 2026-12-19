@@ -60,7 +60,9 @@ only hold what is still true.
 When a new rule makes detection offer a carrier for numbers other carriers take,
 `npm run generate:expectations -- <carrier-id>` rewrites what that carrier alone explains: records
 whose answer only gained it as a candidate, collision declarations whose overlap only gained it,
-and its gaps that no record needs. It lists every other change and leaves it to settle by hand.
+and its gaps that no record needs. A grown declaration keeps its reason and adds a `TODO:` sentence
+asking why the carrier takes that shape; the sweep fails until someone writes it. The script lists
+those reasons with every other change it leaves to settle by hand.
 Run it after `npm run generate`, since detection reads the generated catalog.
 
 ```sh
