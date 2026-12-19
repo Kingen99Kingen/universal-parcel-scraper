@@ -87,6 +87,13 @@ describe('DHL Poland browser history', () => {
     payload.events[0]!.description = 'The recipient was informed about something new.';
     expect(parseDhlPolandHistory(payload, WAYBILL).events?.[0]).not.toHaveProperty('stage');
   });
+  it('reads the recipient\'s choice of another delivery time as a notice, and the wait for the next round as transit', () => {
+    const payload = history();
+    payload.events[0]!.description = 'Przesyłka oczekuje na kolejny cykl doręczenia.';
+    payload.events[1]!.description = 'Zgodnie z decyzją Odbiorcy przesyłka będzie oczekiwała na odbiór w ustalonym miejscu/czasie';
+    const events = parseDhlPolandHistory(payload, WAYBILL).events;
+    expect([events?.[0]?.stage, events?.[1]?.stage]).toEqual(['in_transit', 'pending']);
+  });
   it('reads each scan of the page in Polish as its English wording', () => {
     const pairs: [string, string, string][] = [
       ['The shipment has reached DHL terminal in Example. Planned date of delivery to: 04-03-2026.',

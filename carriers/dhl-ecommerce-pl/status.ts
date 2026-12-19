@@ -86,6 +86,10 @@ const SCAN_STAGES: readonly [RegExp, Stage][] = [
   [/^The recipient was informed about the date of delivery\.$/i, 'pending'],
   // The recipient's instruction to leave the parcel in a safe place, which moves nothing either.
   [/^(?:According to consignee request the parcel will be delivered to the safe place|Odbiorca złożył dyspozycję dot\. doręczenia przesyłki do bezpiecznego miejsca doręczenia)\.$/i, 'pending'],
+  // The recipient's choice of another place or time for the delivery, made while the courier has the parcel, which moves
+  // nothing; the page then says the parcel waits for the next delivery round, back in the depot.
+  [/^Zgodnie z decyzją Odbiorcy przesyłka będzie oczekiwała na odbiór w ustalonym miejscu\/czasie\.?$/i, 'pending'],
+  [/^Przesyłka oczekuje na kolejny cykl doręczenia\.?$/i, 'in_transit'],
   // The recipient's instruction to send the parcel to a DHL POP point or locker instead, before it gets there.
   [/^According to consignee request the shipment will be waiting for collection at DHL POP \/ DHL POP BOX\.$/i, 'pending'],
   [/^(?:The shipment (?:has been|was) delivered to the recipient|Przesyłka została doręczona do odbiorcy)\.$/i, 'delivered'],

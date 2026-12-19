@@ -405,6 +405,12 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // Post's relayed rows show, and a round that found no one, after which the recipient is notified.
   ['Item distributed', { status: 'in_transit', stage: 'in_transit' }],
   ['Consignee not available at time of delivery - notified', FAILED_ATTEMPT],
+  // An American partner's rows: its label, with the parcel at the sender's for its pickup, not at a point for the
+  // recipient; the pickup; and its facilities.
+  ['Package has been created and is ready for pickup at the shippers location. This is a pre-transit status event code.', { status: 'pending', stage: 'registered' }],
+  ['Package has been picked up by the service provider.', { status: 'in_transit', stage: 'accepted' }],
+  ['Package is in transit and has been received at a carrier location.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Package has departed from a particular location in carrier network.', { status: 'in_transit', stage: 'in_transit' }],
 ];
 
 /**

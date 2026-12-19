@@ -464,6 +464,12 @@ describe('classifyWording', () => {
     ]) expect(classifyWording(wording)).toEqual({ stage: 'ready_for_pickup', source: 'wording:language' });
     // An order ready for the courier to collect from its sender is a registration.
     expect(classifyWording('Order information has been received and ready for pickup')).toEqual({ stage: 'registered', source: 'wording:language' });
+    // So is a label waiting at the shipper's for the carrier, as YunExpress relays its American partner's.
+    expect(classifyWording('Package has been created and is ready for pickup at the shippers location. This is a pre-transit status event code.'))
+      .toEqual({ stage: 'registered', source: 'wording:language' });
+    // Evri's courier on the round, with the hour window it gives, as ParcelsApp relays it.
+    expect(classifyWording('Your friendly local courier will try to deliver between 12:30 and 14:30 today'))
+      .toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     // Travelling to the pickup point, or handed back to the seller, is not availability.
     expect(wordingStage('Colis en cours de livraison au point de retrait')).toBe('in_transit');
     expect(wordingStage('Colis mis à disposition du vendeur suite à un retour')).toBe('returned');
