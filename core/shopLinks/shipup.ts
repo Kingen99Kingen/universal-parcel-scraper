@@ -11,7 +11,7 @@
  */
 import type { CarrierId } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
-import { carrierFromName, courierParcel } from './parcel.js';
+import { carrierFromName, codedCarrier, courierParcel } from './parcel.js';
 import { HostCache, boundedText, deadlineSignal, requestHeaders, statusFailure, textMatch } from './request.js';
 import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
@@ -134,7 +134,7 @@ export function shipupReplyParcels(reply: unknown, wanted: { trackerUuid?: strin
     if (!trackingNumber) continue;
     const code = text(attributes!.carrierCode)?.toLowerCase();
     const shown = text(attributes!.displayCarrierCode)?.toLowerCase();
-    const carrier = (code && CARRIERS[code]) ?? (shown && CARRIERS[shown])
+    const carrier = codedCarrier(CARRIERS, code) ?? codedCarrier(CARRIERS, shown)
       ?? carrierFromName(attributes!.displayCarrierName) ?? carrierFromName(attributes!.untrackedCarrierName);
     const parcel = courierParcel(trackingNumber, { url: attributes!.trackingLink, ...(carrier ? { carrier } : {}), ...(code ? { code } : {}) });
     const key = parcel && normalizeTrackingNumber(parcel.trackingNumber);

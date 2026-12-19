@@ -2359,7 +2359,7 @@ function guessedZone(payload: Record<string, unknown>, state: Record<string, unk
   // clock where that keeps one.
   const relayed = key === 'yanwenlogistics' && location ? countryTimeZone(countryCode(destination)) : null;
   const named = guess(relayed || (nameZone && (filedNetworkZone(carrier, filed) ?? numberNetworkZone(carrier, number))) || nameZone
-    || (HOME_COUNTRIES[key] ?? null));
+    || (Object.hasOwn(HOME_COUNTRIES, key) ? HOME_COUNTRIES[key]! : null));
   if (named) return named;
   // A location with no single-clock country ("Toronto, ON", "Chicago, US")
   // can be a network of the brand outside the catalog, on another clock.

@@ -191,6 +191,9 @@ describe('Shipup tracking pages', () => {
     ]);
     // Plain "gls" names no one network: the number decides.
     expect(shipupReplyParcels(order([{ id: '1', number: UPS, code: 'gls' }]))).toEqual([{ trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'gls' }]);
+    // A code is read from Shipup's own table only: "constructor" names no carrier, and the number decides.
+    expect(shipupReplyParcels(order([{ id: '1', number: 'SYNTH1234567', code: 'constructor' }])))
+      .toEqual([{ trackingNumber: 'SYNTH1234567', carrier: 'unknown', confidence: 'none', courierCode: 'constructor' }]);
     expect(shipupReplyParcels({ data: [] })).toBe('not_found');
     expect(shipupReplyParcels({ errors: [] })).toBe('unavailable');
     expect(shipupReplyParcels(order([{ id: '1', number: '', code: 'ups' }]))).toBe('no_tracking_yet');

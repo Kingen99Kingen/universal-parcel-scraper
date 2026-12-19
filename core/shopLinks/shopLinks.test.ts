@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseTrackingInput } from '../detection/parse.js';
 import { resolveShopTrackingLink, shopTrackingLink, shopTrackingLinks } from './index.js';
+import { parcelLabCarrier } from './parcellab.js';
 
 // parcelLab's documented example reply (docs.parcellab.com, v2 checkpoints), with made-up numbers.
 const DHL = '00340000000000000001';
@@ -76,6 +77,15 @@ describe('shop tracking-page links', () => {
     // The paste parser reads the same link's number, its carrier left to the number.
     expect(parseTrackingInput(`https://hm.delivery-status.com/de/?trackingNo=${UPS}&courier=ups`))
       .toMatchObject({ trackingNumber: UPS, carrier: 'ups', source: 'link' });
+  });
+
+  it('takes a courier code only from its own table: "constructor" names no carrier', async () => {
+    for (const code of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) expect(parcelLabCarrier(code)).toBeUndefined();
+    const { urls, fetcher } = recording({});
+    await expect(resolveShopTrackingLink('https://hm.delivery-status.com/de/?trackingNo=SYNTH1234567&courier=constructor', { fetcher }))
+      .resolves.toEqual({ platform: 'parcellab', shop: 'hm', status: 'resolved',
+        parcels: [{ trackingNumber: 'SYNTH1234567', carrier: 'unknown', confidence: 'none', courierCode: 'constructor' }] });
+    expect(urls).toEqual([]);
   });
 
   it('resolves an order link through the page\'s account and parcelLab\'s checkpoints, leaving returns out', async () => {
@@ -247,6 +257,13 @@ describe('shop tracking-page links', () => {
     await expect(resolve(`https://www.aftership.com/track/dhl-germany/${DHL}`)).resolves.toMatchObject({ parcels: [{ carrier: 'dhl' }] });
     await expect(resolve(`https://acme.aftership.com/${UPS}?page-name=tracking`)).resolves.toEqual({
       platform: 'aftership', shop: 'acme', status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }],
+    });
+    // A courier slug is read from the platform's own table only: "constructor" names no carrier.
+    await expect(resolve('https://track.aftership.com/trackings?courier=constructor&tracking-numbers=SYNTH1234567')).resolves.toEqual({
+      platform: 'aftership', status: 'resolved', parcels: [{ trackingNumber: 'SYNTH1234567', carrier: 'unknown', confidence: 'none', courierCode: 'constructor' }],
+    });
+    await expect(resolve('https://tracking.sendcloud.sc/forward?carrier=__proto__&code=SYNTH1234567')).resolves.toMatchObject({
+      parcels: [{ trackingNumber: 'SYNTH1234567', carrier: 'unknown', confidence: 'none' }],
     });
     // Sendcloud's documented links (sendcloud.dev, tracking API reference).
     await expect(resolve('https://tracking.sendcloud.sc/forward?carrier=postnl&code=3SYZXG132912330&destination=NL&lang=en-us&source=NL&type=parcel&verification=5611+EM&servicepoint_verification=&created_at=2022-01-25'))

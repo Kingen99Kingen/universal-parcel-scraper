@@ -10,7 +10,7 @@
  */
 import type { CarrierId } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
-import { courierParcel } from './parcel.js';
+import { codedCarrier, courierParcel } from './parcel.js';
 import { HostCache, boundedText, deadlineSignal, requestHeaders, statusFailure, textMatch } from './request.js';
 import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
@@ -94,7 +94,7 @@ export function karlaReplyParcels(reply: unknown): ShopLinkParcel[] | ShopLinkFa
     const number = typeof tracking?.carrier?.tracking_number === 'string' ? tracking.carrier.tracking_number.trim() : '';
     if (!number) continue;
     const code = typeof tracking.carrier!.carrier_reference === 'string' ? tracking.carrier!.carrier_reference.trim().toLowerCase() : undefined;
-    const carrier = code ? CARRIERS[code] : undefined;
+    const carrier = codedCarrier(CARRIERS, code);
     const parcel = courierParcel(number, { url: tracking.carrier!.tracking_url, ...(carrier ? { carrier } : {}), ...(code ? { code } : {}) });
     const key = parcel && normalizeTrackingNumber(parcel.trackingNumber);
     if (parcel && key && !parcels.has(key)) parcels.set(key, parcel);

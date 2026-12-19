@@ -38,6 +38,11 @@ export function carrierLinkParcel(url: URL): ShopLinkParcel | undefined {
   return { trackingNumber: match.trackingNumber, carrier: match.carrier, confidence: match.confidence, ...match.trackingUrl ? { trackingUrl: match.trackingUrl } : {} };
 }
 
+/** The carrier a shop's courier code names in `codes`, by the table's own keys: a code such as "constructor" names none. */
+export function codedCarrier(codes: Readonly<Record<string, CarrierId>>, code: string | undefined): CarrierId | undefined {
+  return code && Object.hasOwn(codes, code) ? codes[code] : undefined;
+}
+
 /** The catalog carrier a courier's name names, if one only: "GLS" or "DPD" alone names none. */
 export function carrierFromName(name: unknown): CarrierId | undefined {
   const id = typeof name === 'string' && name.trim() ? carrierIdFromName(name.trim()) : undefined;

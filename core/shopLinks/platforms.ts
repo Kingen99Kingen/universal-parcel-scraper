@@ -8,7 +8,7 @@
  */
 import type { CarrierId } from '../../generated/catalog.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
-import { linkParcel } from './parcel.js';
+import { codedCarrier, linkParcel } from './parcel.js';
 import type { ShopLinkParcel, ShopLinkResolution, ShopTrackingLink, ShopTrackingPlatform } from './types.js';
 
 /** The most numbers one link lists: Narvar joins a shipment's numbers with commas. */
@@ -207,7 +207,7 @@ export function platformLink(url: URL): ShopTrackingLink | undefined {
 export function platformLinkParcels(url: URL, platform: ShopTrackingPlatform): ShopLinkParcel[] {
   const reading = PLATFORMS.find((candidate) => candidate.platform === platform)?.read(url);
   if (!reading) return [];
-  const carrier = reading.courier ? reading.carriers[reading.courier] : undefined;
+  const carrier = codedCarrier(reading.carriers, reading.courier);
   const parcels = new Map<string, ShopLinkParcel>();
   for (const number of reading.numbers.slice(0, MOST_NUMBERS)) {
     const parcel = linkParcel(number, carrier, reading.courier);

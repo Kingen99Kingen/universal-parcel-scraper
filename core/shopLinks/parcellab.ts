@@ -14,7 +14,7 @@ import { CARRIER_CATALOG, type CarrierId } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { parseTrackingInput } from '../detection/parse.js';
 import { validTrackingNumber } from '../detection/valid.js';
-import { linkParcel } from './parcel.js';
+import { codedCarrier, linkParcel } from './parcel.js';
 import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 export const PARCELLAB_API = 'https://api.parcellab.com/v2/checkpoints/';
@@ -89,8 +89,7 @@ export function parcelLabLink(url: URL): ShopTrackingLink | undefined {
 export function parcelLabCarrier(code: string | undefined): CarrierId | undefined {
   const key = code?.trim().toLowerCase();
   if (!key) return undefined;
-  if (COURIERS[key]) return COURIERS[key];
-  return key in CARRIER_CATALOG && key !== 'unknown' ? key as CarrierId : undefined;
+  return codedCarrier(COURIERS, key) ?? (Object.hasOwn(CARRIER_CATALOG, key) && key !== 'unknown' ? key as CarrierId : undefined);
 }
 
 /**

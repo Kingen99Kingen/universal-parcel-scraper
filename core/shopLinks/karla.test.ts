@@ -100,6 +100,9 @@ describe('Karla tracking pages', () => {
       { trackingNumber: UPS, carrier: 'ups', confidence: 'high', courierCode: 'dhl' },
       expect.objectContaining({ trackingNumber: DHL, courierCode: 'dhl' }),
     ]);
+    // A code is read from Karla's own table only: "constructor" names no carrier, and the number decides.
+    expect(karlaReplyParcels({ trackings: [tracking('SYNTH1234567', 'constructor')] }))
+      .toEqual([{ trackingNumber: 'SYNTH1234567', carrier: 'unknown', confidence: 'none', courierCode: 'constructor' }]);
     expect(karlaReplyParcels({ trackings: [tracking(UPS, 'ups', { direction: 'customer_partner' })] })).toBe('no_tracking_yet');
     expect(karlaReplyParcels({ detail: 'Not found' })).toBe('unavailable');
   });
