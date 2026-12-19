@@ -109,5 +109,7 @@ describe('SPX Express Thailand status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'spx-th', providerCode: 'F360', description: 'พัสดุถึงที่ทำการศุลกากร' }))
       .toEqual({ kind: 'mapped', stage: 'customs' });
+    expect(statusMapAnswer({ carrier: 'spx-th', providerCode: 'A103', description: 'พัสดุของคุณอยู่ระหว่างการจัดเตรียมเพื่อมอบหมายให้กับเจ้าหน้าที่ขนส่ง' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });
