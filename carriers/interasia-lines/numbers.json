@@ -18,10 +18,7 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chit-chats"
-        ]
+        "confidence": "none"
       },
       "note": "Interasia's tracker, in a browser, returns its container from Shekou through Chiwan to Cat Lai, returned empty."
     },
@@ -42,10 +39,7 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chit-chats"
-        ]
+        "confidence": "none"
       },
       "note": "Interasia's tracker, in a browser, returns several containers returned empty at Port Klang."
     }

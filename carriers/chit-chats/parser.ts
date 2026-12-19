@@ -14,8 +14,9 @@ export const PROVIDER = 'Chit Chats';
 export const CHIT_CHATS_ORIGIN = 'https://chitchats.com';
 // A shipment's reply is a few kilobytes; the search page about thirty.
 export const CHIT_CHATS_MAX_BYTES = 512 * 1024;
-// Ten letters and digits, as the tracking page describes the shipment ID.
-const NUMBER = /^(?=[A-Z]*\d)(?=\d*[A-Z])[A-Z0-9]{10}$/;
+// Ten letters and digits, as the tracking page describes the shipment ID. Chit Chats separates its letters with digits,
+// and its tracking JSON refuses an ID with two letters in a row with HTTP 403.
+const NUMBER = /^(?=[A-Z]*\d)(?=\d*[A-Z])(?!.*[A-Z]{2})[A-Z0-9]{10}$/;
 // Chit Chats stamps its own scans to the millisecond; scans it relays from a
 // partner come without, or in the partner's precision.
 const OWN_CLOCK = /T\d{2}:\d{2}:\d{2}\.(?!000)\d{3}(?:Z|[+-]\d{2}:\d{2})$/;
@@ -33,7 +34,7 @@ const MAX_EVENTS = 100;
 /** A Chit Chats shipment ID; anything else is a number Chit Chats does not issue. */
 export function normalizeChitChatsNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Chit Chats shipment IDs are ten letters and digits');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Chit Chats shipment IDs are ten letters and digits, with no two letters in a row');
   return number;
 }
 

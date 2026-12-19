@@ -337,7 +337,8 @@ describe('Chit Chats tracking adapter', () => {
 
   it('takes Chit Chats shipment IDs only, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['ABCDEFGHIJ', '1234567890', 'Z9X8W7V6U', 'Z9X8W7V6U5A', PIC, 'X'.repeat(70)]) {
+    // Two letters in a row: Chit Chats' tracking JSON refuses the ID with HTTP 403.
+    for (const number of ['ABCDEFGHIJ', '1234567890', 'Z9X8W7V6U', 'Z9X8W7V6U5A', 'Z98WV7U6T5', 'Z9X8W7V6UT', PIC, 'X'.repeat(70)]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }

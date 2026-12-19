@@ -23,9 +23,10 @@ the session cookie. Recognition uses the same lookup.
 ## Numbers
 
 A Chit Chats shipment ID is ten letters and digits, printed under the Chit Chats logo on its
-labels. The adapter takes ten letters and digits with at least one of each; anything else is
-invalid without a request. `chit-chats-1` offers the common shape at low confidence, so
-recognition asks Chit Chats about it. Partner carriers' numbers stay with those carriers.
+labels. Every ID it issues separates its letters with digits, and its tracking JSON refuses an ID
+with two letters in a row with HTTP 403. The adapter takes ten letters and digits with at least one
+of each and no two letters in a row; anything else is invalid without a request. `chit-chats-1`
+offers the common shape at low confidence, so recognition asks Chit Chats about it. Partner carriers' numbers stay with those carriers.
 
 ## Notes
 

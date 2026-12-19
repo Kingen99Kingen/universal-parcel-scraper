@@ -867,7 +867,7 @@
     "carrier": "chit-chats",
     "pattern": "^[A-Z]{2}\\d{4}[A-Z]\\d[A-Z]\\d$",
     "kind": "by_design",
-    "reason": "Chit Chats' tracking page prints AB1234C5D6 as its example; every real shipment ID seen starts with a letter and a digit, so the rule leaves this layout out."
+    "reason": "Chit Chats' tracking page prints AB1234C5D6 as its example; every real shipment ID seen starts with a letter and a digit and never holds two letters in a row, which Chit Chats' tracking JSON refuses, so the rule leaves this layout out."
   },
   {
     "carrier": "chit-chats",

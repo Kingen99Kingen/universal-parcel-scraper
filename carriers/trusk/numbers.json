@@ -16,10 +16,7 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chit-chats"
-        ]
+        "confidence": "none"
       },
       "note": "An archived Trusk order link. Trusk's order lookup answers it as a delivered IKEA order, with a time on its delivery step only."
     },
@@ -57,10 +54,7 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chit-chats"
-        ]
+        "confidence": "none"
       },
       "note": "An archived Trusk order link and its lookup's reply. Trusk's order lookup answers it as an Emma order whose recipient has a delivery slot to choose."
     }
