@@ -620,6 +620,23 @@ describe('ParcelsApp YTO scans', () => {
     }
   });
 
+  it('reads a delivery placed at a customs cargo station as the hand-over out of customs, and one at a door as a delivery', () => {
+    const parcel = (states: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['YTO Express'],
+      originCode: 'CN', destinationCode: 'JP', states }, number, identity());
+    const cleared = parcel([
+      { date: '2026-11-18T08:04:00Z', status: 'Shipment received for sorting', carrier: 0, location: 'Example Center, Japan' },
+      { date: '2026-11-18T03:12:49Z', status: 'Delivered to your doorstep', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
+      { date: '2026-11-18T03:10:53Z', status: 'Move out', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
+      { date: '2026-11-18T03:09:00Z', status: 'Customs cleared', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
+    ]);
+    expect(cleared).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(cleared.events?.[1]).toMatchObject({ description: 'Delivered to your doorstep', stage: 'in_transit', stage_source: 'carrier_map' });
+    for (const location of ['Example Town, Japan', undefined]) {
+      expect(parcel([{ date: '2026-11-19T03:12:49Z', status: 'Delivered to your doorstep', carrier: 0, ...(location ? { location } : {}) }]))
+        .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    }
+  });
+
   it("reads ZTO International's lines on a parcel to Hong Kong by the steps its tracker files them under, in ParcelsApp's English", () => {
     const states = [
       { date: '2026-11-21T12:30:00Z', status: 'Self-pickup shelf', carrier: 0 },

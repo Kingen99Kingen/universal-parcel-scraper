@@ -3077,6 +3077,18 @@ function airportHandOver(carrier: string | undefined, status: string, location: 
     ? { stage: 'in_transit', wording: 'The goods have been delivered to the airport' } : undefined;
 }
 
+// A place where customs hold imports: a customs cargo station, or a bonded area or warehouse.
+const CUSTOMS_PLACE = /\bcustoms cargo station\b|\bbonded (?:area|warehouse|zone)\b/i;
+
+/**
+ * A delivery placed at a customs cargo station or bonded area is the parcel handed out of customs to the carrier that
+ * delivers it, not to the recipient: a line's Japanese partner wrote "Delivered to your doorstep" there two minutes after
+ * the bonded area's "Move out", before the delivering carrier's sorting and round. It keeps its words.
+ */
+function customsHandOver(status: string, location: string): CarrierScan | undefined {
+  return CUSTOMS_PLACE.test(location) && eventStage(status) === 'delivered' ? { stage: 'in_transit', wording: status } : undefined;
+}
+
 /**
  * ZTO International's lines on a consolidated parcel to Hong Kong that the shared rules leave open, in Chinese as its
  * own tracker writes them and in ParcelsApp's English: the order filed before the warehouse has the parcel (预报下单,
@@ -3336,7 +3348,8 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
     const state = readState(payload, raw, status, timezone, number, inNorthAmerica, destination, origin, distrustedAt(raw.date), filed);
     const carrier = typeof state.name === 'string' ? carrierIdFromName(state.name) : undefined;
     if (carrierEstimate(carrier, status)) continue;
-    const scan = carrierScan(carrier, status) ?? airportHandOver(carrier, status, state.location, destination) ?? ztoInternationalLine(carrier, status);
+    const scan = carrierScan(carrier, status) ?? airportHandOver(carrier, status, state.location, destination) ?? ztoInternationalLine(carrier, status)
+      ?? customsHandOver(status, state.location);
     entries.push({ ...state, raw, scan, wording: scan?.wording ?? status });
   }
   if (destination === 'US') dropDhlinkCopies(entries);
