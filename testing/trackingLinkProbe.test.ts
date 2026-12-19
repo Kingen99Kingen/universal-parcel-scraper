@@ -66,6 +66,11 @@ describe('tracking link page validation', () => {
     expect(trackingPageVerdict(check, /^https:\/\/www\.logoix\.com\/cgi-bin\/tnt\.pl\?q=LIX9000000003$/,
       /Verlauf der Sendung LIX9000000003|unbekannte Sendungsnummer/)).toBe('blocked');
   });
+  it('reports SiteGround\'s proof-of-work page, which leaves the tracker\'s route with HTTP 200, as blocked', () => {
+    const check = { status: 200, url: 'https://suyoukd.com/.well-known/sgcaptcha/?r=%2Findex.php', title: 'Robot Challenge Screen', text: '' };
+    expect(trackingPageVerdict(check, /^https:\/\/suyoukd\.com\/index\.php\?/, /走进速优/)).toBe('blocked');
+    expect(searchPageVerdict(check, 0)).toBe('blocked');
+  });
 });
 
 describe('search page validation', () => {
