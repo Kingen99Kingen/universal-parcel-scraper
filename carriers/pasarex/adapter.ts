@@ -2,9 +2,11 @@ import type { AdapterEnvironment, AdapterFactory, TrackingContext } from '../../
 import { BudgetExceededError, carrierErrorKind, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { HoldKind, serviceTag } from '../../core/runner/holds.js';
-import { runSteps, type StepContext } from '../../core/runner/index.js';
+import { recoverableByDefault, runSteps, type StepContext } from '../../core/runner/index.js';
+import { submitRecaptchaForm, type RecaptchaAudio, type RecaptchaFormOptions, type RecaptchaFormVisit } from '../../core/transport/devtoolsRecaptcha.js';
+import { recognizeSpeech, speechRecognitionUrl } from '../../core/transport/speech.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS } from '../../core/transport/trawl.js';
-import { MAX_BYTES, normalizePasarexNumber, parsePasarex, PROVIDER } from './parser.js';
+import { MAX_BYTES, MAX_PAGE_BYTES, normalizePasarexNumber, parsePasarex, PROVIDER, readPasarexPage } from './parser.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 export const PASAREX_PAGE = 'https://tracking.pasarex.com/';
@@ -12,6 +14,100 @@ export const PASAREX_RESULT = 'https://tracking.pasarex.com/tracking';
 /** The longest one browser read may take: the page, its checkbox and pictures, and the form. */
 const PASAREX_BROWSER_MS = 60_000;
 export const pasarexUrl = (number: string): string => `${PASAREX_PAGE}?${new URLSearchParams({ awb: normalizePasarexNumber(number) })}`;
+/** The tracking form's button, which sends the number already in its field. */
+const PASAREX_SUBMIT = 'form button[type="submit"]';
+/** The longest the Chrome's read may take: the page, its checkbox, two audio clips and the form. */
+const PASAREX_DEVTOOLS_MS = 75_000;
+/** The least a Chrome read needs: the page, its checkbox and one clip. */
+const PASAREX_DEVTOOLS_MIN_MS = 40_000;
+
+/** The form's GET with the whole number once and one token, as the browser service's helper binds it. */
+export function pasarexFormRequest(address: string, method: string, number: string): boolean {
+  if (method !== 'GET') return false;
+  let url: URL;
+  try { url = new URL(address); } catch { return false; }
+  if (url.origin + url.pathname !== PASAREX_RESULT || url.username || url.password || url.hash) return false;
+  return [...url.searchParams.keys()].every(key => ['awb', 'old_awb', 'g-recaptcha-response'].includes(key))
+    && url.searchParams.getAll('awb').length === 1 && url.searchParams.get('awb') === number
+    && url.searchParams.getAll('old_awb').length <= 1 && (url.searchParams.get('old_awb') ?? number) === number
+    && url.searchParams.getAll('g-recaptcha-response').length === 1 && !!url.searchParams.get('g-recaptcha-response');
+}
+
+/**
+ * Audio clips one address may ask Google for in an hour. A lookup asks one, two when Google wants a
+ * second. Google answers an address that asks too often with its "Try again later" page.
+ */
+export const PASAREX_AUDIO_PER_HOUR = 6;
+/** How long an address asks for no audio once Google answered with that page. */
+export const PASAREX_AUDIO_REST_MS = 3_600_000;
+const audioClips = new Map<string, number[]>();
+const audioRests = new Map<string, number>();
+const audioHolds = new HoldKind('pasarex-audio-rest', (key, until) => {
+  audioRests.set(key, Math.max(audioRests.get(key) ?? 0, Math.min(until, Date.now() + PASAREX_AUDIO_REST_MS)));
+});
+
+/** What one address may still ask Google for: its clips of the last hour, and its rest after a block. */
+export class AudioAllowance {
+  constructor(private readonly key: string) {}
+
+  resting(): boolean { return (audioRests.get(this.key) ?? 0) > Date.now(); }
+
+  allow(): boolean { return !this.resting() && this.recent().length < PASAREX_AUDIO_PER_HOUR; }
+
+  asked(): void { audioClips.set(this.key, [...this.recent(), Date.now()]); }
+
+  blocked(): void {
+    const until = Date.now() + PASAREX_AUDIO_REST_MS;
+    audioRests.set(this.key, until);
+    audioHolds.save(this.key, until);
+  }
+
+  private recent(): number[] {
+    const since = Date.now() - 3_600_000;
+    return (audioClips.get(this.key) ?? []).filter(time => time > since);
+  }
+}
+
+/** The Chrome the `browser` step opens the tracker in, and what its address may still ask Google for. */
+export interface PasarexChrome {
+  allowance: Pick<AudioAllowance, 'allow' | 'resting'>;
+  submit(visit: Pick<RecaptchaFormOptions, 'page' | 'request' | 'submit' | 'timeoutMs' | 'signal'>): Promise<RecaptchaFormVisit>;
+}
+
+/** The Chrome the environment names, or null without one. */
+export function pasarexChrome(environment: AdapterEnvironment): PasarexChrome | null {
+  const endpoint = environment.env.PASAREX_DEVTOOLS_WS_ENDPOINT?.trim() || null;
+  if (!endpoint) return null;
+  const proxyServer = environment.env.PASAREX_DEVTOOLS_PROXY_SERVER?.trim() || null;
+  const rawSpeech = environment.env.SPEECH_RECOGNITION_URL?.trim() || null;
+  // Checked here, so a mistyped address fails at setup with a message that leaves its key out.
+  const speech = rawSpeech ? speechRecognitionUrl(rawSpeech) : null;
+  // Each Chrome and route asks Google from an address of its own.
+  const allowance = new AudioAllowance(serviceTag(`${endpoint} ${proxyServer ?? ''}`));
+  const audio: RecaptchaAudio | null = speech ? {
+    allow: () => allowance.allow(), asked: () => allowance.asked(), blocked: () => allowance.blocked(),
+    transcribe: (pcm, signal) => recognizeSpeech(pcm, { url: speech, timeoutMs: 15_000, signal, fetcher: environment.fetcher }),
+  } : null;
+  return { allowance, submit: visit => submitRecaptchaForm({ ...visit, provider: PROVIDER, endpoint, proxyServer, maxBytes: MAX_PAGE_BYTES, audio }) };
+}
+
+/** The result page the Chrome kept, read as the browser service's is. */
+export function parsePasarexVisit(visit: RecaptchaFormVisit, number: string): CarrierResult {
+  const { capture, documentStatus } = visit;
+  if (!capture) {
+    if (documentStatus === 429) throw new RateLimitedError(PROVIDER);
+    if (documentStatus !== null && [401, 403, 419, 428].includes(documentStatus)) throw new ChallengeError(PROVIDER, 'PasarEX refused its tracking page', { status: documentStatus });
+    if (documentStatus !== null && documentStatus >= 400) throw new UpstreamHttpError(PROVIDER, documentStatus);
+    throw new TransportError(PROVIDER, 'PasarEX did not answer its tracking form');
+  }
+  if ([401, 403, 419, 428].includes(capture.status)) throw new ChallengeError(PROVIDER, 'PasarEX refused its tracking form', { status: capture.status });
+  if (capture.status === 429) throw new RateLimitedError(PROVIDER, retryAfterMs(capture.headers['retry-after'], { dates: false }));
+  // The form's endpoint answers a number it does not hold with a notice, so a 404 means the endpoint is gone.
+  if (capture.status === 404 || capture.status === 410) throw new SchemaError(PROVIDER, 'PasarEX\'s tracking form is missing');
+  if (capture.status !== 200) throw new UpstreamHttpError(PROVIDER, capture.status);
+  if (capture.truncated || capture.body === null) throw new TransportError(PROVIDER, 'PasarEX tracking capture is incomplete');
+  return parsePasarex(readPasarexPage(capture.body, number), number);
+}
 
 /**
  * How long lookups go straight to the read through the proxy once the browser service's own address
@@ -28,7 +124,11 @@ const ownHolds = new HoldKind('pasarex-own-rest', (key, until) => {
 });
 
 export class PasarexTracker {
-  constructor(private readonly environment: AdapterEnvironment) {}
+  private readonly chrome: PasarexChrome | null;
+
+  constructor(private readonly environment: AdapterEnvironment, chrome?: PasarexChrome | null) {
+    this.chrome = chrome === undefined ? pasarexChrome(environment) : chrome;
+  }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
@@ -40,16 +140,32 @@ export class PasarexTracker {
     const rest = proxy && service ? serviceTag(service) : null;
     const resting = rest !== null && (ownRests.get(rest) ?? 0) > Date.now();
     const read = (step: StepContext, through?: string) => this.read(url, number, step, through);
-    return runSteps({ carrier: 'pasarex', recorder: this.environment.recorder, signal: context.signal,
-      budgetMs: context.budgetMs ?? (proxy && !resting ? 2 : 1) * (PASAREX_BROWSER_MS + TRAWL_TRANSPORT_ALLOWANCE_MS) }, [
-      { id: 'trawl', enabled: !resting, run: async (step) => {
+    // A Chrome whose address Google refuses audio, or that has asked for its hour's clips, is left out until then,
+    // as it is from a lookup too short for its checkbox and a clip.
+    const trawlReads = this.environment.trawl ? (proxy && !resting ? 2 : 1) : 0;
+    const usable = this.chrome?.allowance.allow() && (context.budgetMs ?? Infinity) > PASAREX_DEVTOOLS_MIN_MS + 1_000;
+    const chrome = usable ? this.chrome : null;
+    const budgetMs = context.budgetMs ?? (chrome ? PASAREX_DEVTOOLS_MS : 0) + Math.max(1, trawlReads) * (PASAREX_BROWSER_MS + TRAWL_TRANSPORT_ALLOWANCE_MS);
+    return runSteps({ carrier: 'pasarex', recorder: this.environment.recorder, signal: context.signal, budgetMs }, [
+      { id: 'browser', enabled: chrome !== null, run: async ({ signal, remainingMs }) => {
+        // The browser service's reads come after it, each with the time it needs when the budget holds them.
+        const kept = remainingMs - 1_000 - trawlReads * (PASAREX_BROWSER_MS + TRAWL_TRANSPORT_ALLOWANCE_MS);
+        const timeoutMs = Math.floor(Math.min(PASAREX_DEVTOOLS_MS, kept >= PASAREX_DEVTOOLS_MIN_MS ? kept : remainingMs - 1_000));
+        if (timeoutMs < PASAREX_DEVTOOLS_MIN_MS) throw new BudgetExceededError(PROVIDER, remainingMs);
+        const visit = await chrome!.submit({ page: url, request: (address, method) => pasarexFormRequest(address, method, number),
+          submit: PASAREX_SUBMIT, timeoutMs, signal });
+        signal.throwIfAborted();
+        return parsePasarexVisit(visit, number);
+      } },
+      { id: 'trawl', enabled: !resting && (!chrome || this.environment.trawl !== null), run: async (step) => {
         try { return await read(step); } catch (error) {
           // The checkbox not passed here: the next lookups go straight through the proxy for a while.
           if (rest !== null && error instanceof ChallengeError) this.rest(rest, Date.now() + PASAREX_OWN_REST_MS);
           throw error;
         }
       } },
-      { id: 'retry', enabled: proxy !== undefined, recovers: (error) => error instanceof ChallengeError, run: async (step) => {
+      // While the own address rests, the Chrome's failure of any kind a later read may mend leads here.
+      { id: 'retry', enabled: proxy !== undefined, recovers: (error) => error instanceof ChallengeError || (resting && recoverableByDefault(error)), run: async (step) => {
         try { return await read(step, proxy); } catch (error) {
           // The rest holds while the proxied read gets past the checkbox: once it does not, the next lookup asks the
           // service's own address first again. This lookup does not, as a failed proxied read never falls back to it.
@@ -116,5 +232,5 @@ export class PasarexTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new PasarexTracker(environment);
-  return { id: 'pasarex', steps: ['trawl', 'retry'], recordsSteps: true, track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'pasarex', steps: ['browser', 'trawl', 'retry'], recordsSteps: true, track: (input, context) => tracker.fetch(input.number, context) };
 };

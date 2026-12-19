@@ -23,6 +23,7 @@
     "mode": "automatic",
     "adapter": "pasarex",
     "steps": [
+      "browser",
       "trawl",
       "retry"
     ],

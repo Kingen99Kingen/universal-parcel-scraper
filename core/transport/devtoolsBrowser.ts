@@ -73,7 +73,7 @@ export async function visitWithDevTools(options: DevToolsVisitOptions): Promise<
   }
 }
 
-function devToolsEndpoint(raw: string): string {
+export function devToolsEndpoint(raw: string): string {
   let url: URL;
   try { url = new URL(raw); } catch { throw new TypeError('DevTools endpoint must be a WebSocket URL'); }
   if (!['ws:', 'wss:'].includes(url.protocol) || !url.hostname || url.username || url.password || url.hash) {
@@ -141,7 +141,7 @@ async function watch(connection: DevToolsConnection, session: string, options: D
 }
 
 /** One DevTools WebSocket: commands answered by id, events by session. */
-class DevToolsConnection {
+export class DevToolsConnection {
   readonly opened: Promise<void>;
   readonly closed: Promise<void>;
   readonly #socket: WebSocket;

@@ -203,12 +203,20 @@ loopback, for a private tunnel to carry: set `TRACKING_CHROMIUM_PATH`, `DEVTOOLS
 slash. The carrier's own variable names the endpoint, and a
 refusal there passes the lookup to its `trawl` step.
 
+A reCAPTCHA v2 checkbox, such as PasarEX's, is ticked in the same Chrome by
+[submitRecaptchaForm](core/transport/devtoolsRecaptcha.ts) with trusted mouse input, Google's
+frames read through the DOM domain. When Google asks for pictures it asks for the audio challenge
+instead: the clip is downloaded in Google's frame, decoded to 16 kHz samples in a blank context of
+its own, and heard by the speech service `SPEECH_RECOGNITION_URL` names
+([speech](core/transport/speech.ts)). Google refuses audio to an address that asks too often, so
+the carrier sets how many clips an address asks for in an hour and rests one Google refused.
+
 Such pauses and pacing live in the process. A long-lived host that restarts often can keep them
 with `keepAdapterHolds(store)` from `universal-parcel-scraper/node`
 ([holds](core/runner/holds.ts)): each hold is saved as it starts, with its kind, a key holding no
 address or secret, and when it ends, and the holds still running are taken up at start. The
 direct-step rest, USPS's outage pause and its private Chrome's rest, DPD Romania's rest from its tracker page,
-Correios's read window and the numbers Cainiao had no record of for iMile are kept this way. A saved hold is never longer than its rule allows, and a
+PasarEX's rests of the browser service's address and of its Chrome's audio, Correios's read window and the numbers Cainiao had no record of for iMile are kept this way. A saved hold is never longer than its rule allows, and a
 store that fails leaves the adapters as they are without one.
 
 ## A lookup
