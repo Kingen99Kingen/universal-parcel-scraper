@@ -6,6 +6,8 @@ import { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter } from './adapter.js';
 import { API, normalizeZtoNumber, parseZto } from './parser.js';
 import { statusMap } from './status.js';
+import { sameInstantIdentityPolicy } from '../../app.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 
 const number = '79990000000001', other = '79990000000002';
 const found = () => ({ status: true, statusCode: 'E0000', result: { items: [{ billCode: number, recipientName: 'PRIVATE', traces: [
@@ -67,6 +69,28 @@ describe('ZTO', () => {
     expect(parseZto(moving, number).events).toMatchObject([{ description: '退回件' }]);
     const clock = found(); clock.result.items[0]!.traces[0]!.traceTime = NaN;
     expect(() => parseZto(clock, number)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+  it("keeps ZTO's Chinese labels for a reader of Chinese, and a trace read in either language keeps its row", async () => {
+    const carrier = adapter({ ...environment(), fetcher: vi.fn<typeof fetch>(async () => reply(found())) });
+    const english = await carrier.track({ number });
+    const chinese = await carrier.track({ number, language: 'zh-Hans-CN' });
+    expect(chinese).toMatchObject({ last_status_text: '签收', events: [{ description: '签收' }, { description: '派件' }] });
+    expect(english).toMatchObject({ last_status_text: 'Signed for', events: [{ description: 'Signed for' }, { description: 'Out for delivery' }] });
+    for (const language of ['en', 'de-DE', 'ko', '']) expect(await carrier.track({ number, language })).toEqual(english);
+    const unworded = (result: typeof english) => ({ ...result, last_status_text: '', events: result.events?.map(event => ({ ...event, description: '' })) });
+    expect(unworded(chinese)).toEqual(unworded(english));
+    const policy = sameInstantIdentityPolicy('zto', { supportsScanMatching: true })!;
+    const row = (event: NonNullable<typeof english.events>[number]) => ({ time: event.time!, stage: event.stage ?? '',
+      description: event.description ?? '', location: event.location ?? '', providerCode: event.provider_code ?? '' });
+    chinese.events?.forEach((event, index) => {
+      const other = english.events![index]!;
+      expect(statusMapAnswer({ carrier: 'zto', providerCode: event.provider_code!, description: event.description! }))
+        .toEqual(statusMapAnswer({ carrier: 'zto', providerCode: other.provider_code!, description: other.description! }));
+      expect(policy.matches!(row(event), row(other))).toBe(true);
+      expect(policy.matches!(row(other), row(event))).toBe(true);
+      expect(policy.matches!(row(event), { ...row(other), location: 'Another depot' })).toBe(false);
+      expect(policy.matches!(row(event), { ...row(other), providerCode: 'TRANSITING' })).toBe(false);
+    });
   });
   it('keeps verification, throttles, empty history and malformed replies distinct', () => {
     expect(() => parseZto(challenge, number)).toThrow(expect.objectContaining({ kind: 'challenge' }));

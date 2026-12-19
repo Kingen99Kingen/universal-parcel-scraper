@@ -3,14 +3,16 @@ import { ztoEnglish } from './status.js';
 
 const normalized = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 
-/** A trace stored in its Chinese label before the adapter showed its English: the same type and place. */
-function sameInEnglish(incoming: SameInstantScan, stored: SameInstantScan): boolean {
-  const english = ztoEnglish(stored.providerCode, stored.description);
-  return english !== undefined && normalized(english) === normalized(incoming.description)
-    && incoming.providerCode === stored.providerCode && incoming.location.trim() === stored.location.trim();
+/** A trace in its Chinese label and one in its type's English: the same type and place. */
+function sameInEnglish(chinese: SameInstantScan, english: SameInstantScan): boolean {
+  const shown = ztoEnglish(chinese.providerCode, chinese.description);
+  return shown !== undefined && normalized(shown) === normalized(english.description)
+    && english.providerCode === chinese.providerCode && english.location.trim() === chinese.location.trim();
 }
 
-// Rows stored in ZTO's Chinese labels are taken over by the English row at the same instant.
+// Rows stored in ZTO's Chinese labels are taken over by the English row at the same instant, and
+// rows stored in English by the Chinese one a reader of Chinese gets.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
-  sourceCarrierId: 'zto', storedSources: ['zto'], requireProviderCode: false, matchEachScan: true, matches: sameInEnglish,
+  sourceCarrierId: 'zto', storedSources: ['zto'], requireProviderCode: false, matchEachScan: true,
+  matches: (incoming, stored) => sameInEnglish(stored, incoming) || sameInEnglish(incoming, stored),
 };

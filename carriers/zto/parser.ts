@@ -24,7 +24,8 @@ function text(value: unknown, max: number): string {
   return clean(value, max);
 }
 
-export function parseZto(payload: unknown, raw: string): CarrierResult {
+/** `chinese` keeps ZTO's own Chinese label of each trace, for a reader of Chinese; its type's English otherwise. */
+export function parseZto(payload: unknown, raw: string, chinese = false): CarrierResult {
   const number = normalizeZtoNumber(raw);
   if (!isRecord(payload) || typeof payload.status !== 'boolean') throw new SchemaError(PROVIDER);
   const code = text(payload.statusCode, 64);
@@ -49,7 +50,7 @@ export function parseZto(payload: unknown, raw: string): CarrierResult {
     if (!description) throw new SchemaError(PROVIDER);
     const location = text(row.traceSiteName, 200);
     const classified = ztoStage(code, description);
-    return { time: new Date(row.traceTime).toISOString().replace('.000Z', 'Z'), description: ztoEnglish(code, description) ?? description,
+    return { time: new Date(row.traceTime).toISOString().replace('.000Z', 'Z'), description: (chinese ? undefined : ztoEnglish(code, description)) ?? description,
       provider_code: code, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
   });

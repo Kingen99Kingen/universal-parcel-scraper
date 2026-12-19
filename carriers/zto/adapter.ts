@@ -1,4 +1,4 @@
-import { accepted, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -20,22 +20,22 @@ function verificationReason(page: TrawlScrapeResponse): string | undefined {
 export class ZtoTracker {
   constructor(private readonly environment: AdapterEnvironment) {}
 
-  async direct(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  async direct(raw: string, context: TrackingContext = {}, chinese = false): Promise<CarrierResult> {
     const number = normalizeZtoNumber(raw);
     const { bytes } = await fetchBounded(API, { method: 'POST', body: JSON.stringify({ items: [{ billCode: number }] }), signal: context.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': userAgentOf(this.environment.userAgent) } },
     { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(context.budgetMs ?? 5000)), maxBytes: MAX_BYTES, fetcher: this.environment.fetcher });
-    return this.parse(decodeText(bytes), number);
+    return this.parse(decodeText(bytes), number, chinese);
   }
 
-  private parse(body: string, number: string): CarrierResult {
+  private parse(body: string, number: string, chinese: boolean): CarrierResult {
     if (/^\s*</.test(body)) throw new ChallengeError(PROVIDER, 'ZTO returned a browser challenge');
     let payload: unknown;
     try { payload = JSON.parse(body); } catch { throw new SchemaError(PROVIDER, 'ZTO returned invalid JSON'); }
-    return parseZto(payload, number);
+    return parseZto(payload, number, chinese);
   }
 
-  async browser(raw: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+  async browser(raw: string, signal: AbortSignal, remainingMs: number, chinese = false): Promise<CarrierResult> {
     const number = normalizeZtoNumber(raw);
     if (!this.environment.trawl) throw new ChallengeError(PROVIDER, 'ZTO requires the browser tracking service');
     const timeoutMs = Math.floor(remainingMs - 2000);
@@ -55,19 +55,20 @@ export class ZtoTracker {
     if (response.status >= 400) throw new UpstreamHttpError(PROVIDER, response.status);
     if (response.error || response.truncated || response.base64Encoded || response.body === null) throw new TransportError(PROVIDER, 'ZTO returned an incomplete browser response');
     if (response.status !== 200 || Buffer.byteLength(response.body) > MAX_BYTES) throw new SchemaError(PROVIDER, 'ZTO returned invalid browser data');
-    try { return this.parse(response.body, number); } catch (error) {
+    try { return this.parse(response.body, number, chinese); } catch (error) {
       if (!(error instanceof ChallengeError) || !reason) throw error;
       throw new ChallengeError(PROVIDER, 'ZTO verification did not complete', { reason, cause: error });
     }
   }
 
-  fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  /** `chinese` keeps ZTO's Chinese labels, for a reader of Chinese. */
+  fetch(raw: string, context: TrackingContext = {}, chinese = false): Promise<CarrierResult> {
     const number = normalizeZtoNumber(raw);
     // The gateway asks every caller for Dingxiang's verification before it answers, the page's own first
     // request included, so with a browser service the lookup starts there.
     return runSteps({ carrier: 'zto', budgetMs: context.budgetMs ?? 45000, signal: context.signal, recorder: this.environment.recorder }, [
-      { id: 'direct', enabled: !this.environment.trawl, run: ({ signal, remainingMs }) => this.direct(number, { signal, budgetMs: Math.min(5000, remainingMs) }) },
-      { id: 'trawl', enabled: !!this.environment.trawl, run: ({ signal, remainingMs }) => this.browser(number, signal, remainingMs) },
+      { id: 'direct', enabled: !this.environment.trawl, run: ({ signal, remainingMs }) => this.direct(number, { signal, budgetMs: Math.min(5000, remainingMs) }, chinese) },
+      { id: 'trawl', enabled: !!this.environment.trawl, run: ({ signal, remainingMs }) => this.browser(number, signal, remainingMs, chinese) },
     ]);
   }
 }
@@ -76,7 +77,8 @@ export const adapter: AdapterFactory = environment => {
   const tracker = new ZtoTracker(environment);
   // Recognition asks the API alone, through the step runner so its requests are recorded.
   const api = new ZtoTracker({ ...environment, trawl: null });
-  return { id: 'zto', recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
+  return { id: 'zto', recordsSteps: true, steps: ['direct', 'trawl'],
+    track: (input, context) => tracker.fetch(input.number, context, readerLanguage(input, ['zh']) === 'zh'),
     recognize: (number, context) => recognizeFromLookup(() => api.fetch(number, context), () => accepted(() => normalizeZtoNumber(number))),
     recognizeWithBrowser: (number, context, previous) => {
       if (previous instanceof SchemaError || previous instanceof RateLimitedError) return Promise.reject(previous);

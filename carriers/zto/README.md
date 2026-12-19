@@ -23,7 +23,8 @@ warning has each puzzle's detail. Enabled universal providers
 remain available for those failures and for fuller history: the public PC tracker
 suppresses earlier traces even after verification. The adapter marks its history
 as incomplete and keeps the carrier's epoch scan clocks. A trace's label in Chinese shows
-the English of its type, and takes over the row stored in Chinese.
+the English of its type, and takes over the row stored in Chinese. A reader of Chinese gets
+ZTO's own label instead, which takes over the row stored in English.
 
 HTTP recognition does not ask ZTO: its gateway challenges a server's probes, and most
 twelve-digit numbers it would be asked about belong to FedEx, which issues the same shape.
