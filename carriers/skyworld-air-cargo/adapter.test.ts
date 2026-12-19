@@ -34,7 +34,7 @@ describe('SkyWorld Air Cargo', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, init] = fetcher.mock.calls[0]!;
     expect(String(url)).toBe(LOOKUP);
-    expect(LOOKUP).toBe('http://www.skyworldaircargo.com/x.aspx/GetTrackingAWB');
+    expect(LOOKUP).toBe('https://www.skyworldaircargo.com/x.aspx/GetTrackingAWB');
     expect(init).toMatchObject({ method: 'POST', body: '{"awb":"906-12148802"}', redirect: 'manual', signal: expect.any(AbortSignal) });
     expect(new Headers(init?.headers).get('content-type')).toBe('application/json; charset=utf-8');
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',

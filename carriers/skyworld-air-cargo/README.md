@@ -6,9 +6,9 @@ Air Cargo, with its site, www.skyworldaircargo.com.
 
 ## How it works
 
-1. `direct`: `POST http://www.skyworldaircargo.com/x.aspx/GetTrackingAWB` with `{"awb":"<prefix>-<serial>"}`, the
-   ASP.NET page method the two tracking boxes on its home page call, with no key, cookie or CAPTCHA. The site answers
-   over plain HTTP only.
+1. `direct`: `POST https://www.skyworldaircargo.com/x.aspx/GetTrackingAWB` with `{"awb":"<prefix>-<serial>"}`, the
+   ASP.NET page method the two tracking boxes on its home page call, with no key, cookie or CAPTCHA. The site now
+   answers over HTTPS only: its plain HTTP address answers 404.
 2. `retry`: one more lookup when the first fails to reach the site or hangs. The first gets half of the budget.
 
 ## Notes

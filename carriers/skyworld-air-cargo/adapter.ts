@@ -1,6 +1,6 @@
 /**
- * SkyWorld Air Cargo's tracker. The two tracking boxes on its home page, www.skyworldaircargo.com, served over plain
- * HTTP only, post `{ awb: '<the air waybill as typed>' }` to the ASP.NET page method `/x.aspx/GetTrackingAWB`, with no
+ * SkyWorld Air Cargo's tracker. The two tracking boxes on its home page, www.skyworldaircargo.com, served over HTTPS
+ * only, post `{ awb: '<the air waybill as typed>' }` to the ASP.NET page method `/x.aspx/GetTrackingAWB`, with no
  * key, cookie or CAPTCHA. It answers `{"d": ...}`: for a waybill the cargo system holds, a table of its checkpoints
  * newest first, with the columns CheckPoint, StationCode, StationDate, Flight, FlightDate, Piece, Weight and Comment;
  * for a number it holds nothing under, the web service's exception "Index was out of range". The table does not name
@@ -24,7 +24,7 @@ import { skyworldStage, statusMap } from './status.js';
 
 const CARRIER = 'skyworld-air-cargo';
 const PROVIDER = 'SkyWorld Air Cargo';
-const SITE = 'http://www.skyworldaircargo.com';
+const SITE = 'https://www.skyworldaircargo.com';
 export const LOOKUP = `${SITE}/x.aspx/GetTrackingAWB`;
 // A waybill's table is a few kilobytes.
 const MAX_BYTES = 256 * 1024;
