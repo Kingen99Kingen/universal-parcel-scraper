@@ -58,6 +58,8 @@ const ADMINISTRATIVE = [
   'E-mail notification has been sent to the recipient.',
   'Notification sent via APP.',
   'Pick-up at servicepoint, selected by the receiver.',
+  'Delivery option made by receiver.',
+  'The shipment item will be delivered according to arrangement with the recipient.',
 ];
 
 export function isPostnordAdministrativeEvent(code: string, description: string): boolean {

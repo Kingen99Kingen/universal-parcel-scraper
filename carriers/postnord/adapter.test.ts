@@ -221,6 +221,8 @@ describe('PostNord direct tracking', () => {
       'E-mail notification has been sent to the recipient.',
       'Notification sent via APP.',
       'Pick-up at servicepoint, selected by the receiver.',
+      'Delivery option made by receiver.',
+      'The shipment item will be delivered according to arrangement with the recipient.',
     ].map((eventDescription) => ({ ...payload().items[0].events[5], eventDescription }));
     expect(() => parsePostnord(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     value.items[0].events[0].eventTime = 'invalid';
@@ -273,6 +275,8 @@ describe('PostNord direct tracking', () => {
     ['OTHER', 'Notification sent via APP.'],
     ['OTHER', 'Suggested delivery time.'],
     ['OTHER', 'Information to the driver added by the recipient.'],
+    ['OTHER', 'Delivery option made by receiver.'],
+    ['OTHER', 'The shipment item will be delivered according to arrangement with the recipient.'],
     ['DELIVERY_TODAY', 'delivery today'],
     ['ESTIMATED_DELIVERY_DAYS', 'Estimated delivery'],
     ['NEW_CODE', 'Delivered'],
