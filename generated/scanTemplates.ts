@@ -218,7 +218,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "dhl-express": {
     wordings: {
       "delivered": ["delivered","en"],
+      "envío recogido": ["picked_up","es"],
+      "expédition enlevée": ["picked_up","fr"],
+      "expédition livrée": ["delivered","fr"],
+      "sendung abgeholt": ["picked_up","de"],
+      "sendung zugestellt": ["delivered","de"],
       "shipment picked up": ["picked_up","en"],
+      "spedizione consegnata": ["delivered","it"],
+      "spedizione ritirata": ["picked_up","it"],
     },
   },
   "dhlink": {

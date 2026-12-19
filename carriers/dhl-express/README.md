@@ -77,6 +77,16 @@ service's HTTP 500.
 The tracking API and the global page give DHL's delivery estimate (`estimatedTimeOfDelivery`),
 kept as its day until the shipment is delivered or returned. `direct` reads no estimate.
 
+Checkpoints are worded in the reader's language for a reader of French, German, Spanish or
+Italian. The mobile API words them for its `languageCd` and the global page for its `language`;
+the adapter asks in English, which the map reads, and words each checkpoint from DHL's own
+sentence in [language.ts](language.ts), taken from both feeds' replies in each language, with the
+facility DHL ends it with. Left in English: the German out-for-delivery and in-transit checkpoints,
+which DHL's German words as a trip to the destination and as the clearance note, and the Spanish
+delivery and in-transit checkpoints, whose sentences end unfinished. The status map and the
+identity policy read a worded checkpoint as its English, so a checkpoint read in two languages
+keeps one row.
+
 A piece identifier goes to the tracking API and then the global page, because the
 mobile API tracks waybills. Both resolve the piece to its shipment: the reply must
 list the piece among the shipment's pieces and name an Express waybill, which

@@ -1,8 +1,10 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
+import { dhlExpressEnglish } from './language.js';
 
-const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
+// A checkpoint worded for a reader of another language reads as its English (`dhlExpressWorded`).
+const wording = (scan: SameInstantScan) => (dhlExpressEnglish(scan.description) ?? scan.description).replace(/\s+/g, ' ').trim().toLowerCase();
 
-/** One record as both feeds give it: the mobile API's has no code, the global portal's has DHL's. */
+/** One record as both feeds give it, in either language: the mobile API's has no code, the global portal's has DHL's. */
 function sameRecord(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   return wording(incoming) !== '' && wording(incoming) === wording(stored)
     && incoming.location.trim() === stored.location.trim()

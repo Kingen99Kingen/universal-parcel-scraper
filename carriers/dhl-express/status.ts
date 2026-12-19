@@ -6,6 +6,7 @@
  */
 import { classifyWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { dhlExpressEnglish } from './language.js';
 
 const EXACT: ReadonlyMap<string, Stage> = new Map([
   ['shipment information received', 'registered'],
@@ -155,13 +156,16 @@ export function dhlExpressStage(description: string, code?: string | null): { st
   return stage ? { stage, source: 'carrier_map' } : classifyWording(description, 'pending');
 }
 
+// A checkpoint worded for a reader of another language reads as its English (`dhlExpressWorded`).
+const english = (wording: string) => dhlExpressEnglish(wording) ?? wording;
+
 /** What the map says about one scan: its checkpoint wording, else its event code. The web feed has no codes. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (isDhlExpressNotice(wording) ? undefined : checkpointStage(wording, code)),
+  stage: (code, wording) => (isDhlExpressNotice(english(wording)) ? undefined : checkpointStage(english(wording), code)),
   gaps: [],
-  gapNote: (_code, wording) => (isDhlExpressPieceDelivery(wording)
+  gapNote: (_code, wording) => (isDhlExpressPieceDelivery(english(wording))
     ? 'The delivery of some pieces of a multi-piece shipment, while others are on the way or in the minute the rest is delivered: the shipment keeps the stage it had.'
-    : isDhlExpressClearanceAhead(wording)
+    : isDhlExpressClearanceAhead(english(wording))
       ? "The note that the destination's clearance may start while the parcel travels, written from the pickup on: the shipment keeps the stage it had."
       : undefined),
 };

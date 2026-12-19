@@ -10,6 +10,36 @@
       "template": "delivered"
     },
     {
+      "wording": "Expédition livrée",
+      "language": "fr",
+      "english": "Delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "delivered"
+    },
+    {
+      "wording": "Sendung zugestellt",
+      "language": "de",
+      "english": "Delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "delivered"
+    },
+    {
+      "wording": "Spedizione Consegnata",
+      "language": "it",
+      "english": "Delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "delivered"
+    },
+    {
       "wording": "Shipment is out with courier for delivery",
       "language": "en",
       "stage": "out_for_delivery",
@@ -44,6 +74,46 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
+      "template": "picked_up"
+    },
+    {
+      "wording": "Expédition enlevée",
+      "language": "fr",
+      "english": "Shipment picked up",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "picked_up"
+    },
+    {
+      "wording": "Sendung abgeholt",
+      "language": "de",
+      "english": "Shipment picked up",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "picked_up"
+    },
+    {
+      "wording": "Envío recogido",
+      "language": "es",
+      "english": "Shipment picked up",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "picked_up"
+    },
+    {
+      "wording": "Spedizione ritirata",
+      "language": "it",
+      "english": "Shipment picked up",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
       "template": "picked_up"
     },
     {

@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { accepted, lookupBudget, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type AdapterEnvironment, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, lookupBudget, readerLanguage, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type AdapterEnvironment, type TrackingContext } from '../../core/adapter/index.js';
 import { dhlExpressPieceId } from '../../core/detection/dhlExpress.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { isValidDhlExpressWaybill } from '../../core/detection/numericChecksums.js';
@@ -13,6 +13,7 @@ import { budgetWhenOutOfTime } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
 import { DhlTrackingApi, isMissingShipment } from './api.js';
 import { facilityZone } from './clock.js';
+import { DHL_EXPRESS_LANGUAGES, dhlExpressWorded } from './language.js';
 import { DhlMobileApi, MobilePacedError } from './mobile.js';
 import { dhlExpressStage, isDhlExpressNotice, isDhlExpressPieceDelivery, withCustomsHolds, withPieceDeliveries, withReturnDeliveries } from './status.js';
 
@@ -334,7 +335,9 @@ export class DhlExpressTracker {
 
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new DhlExpressTracker(environment);
-  return { id: 'dhl-express', recordsSteps: true, plannedScans: true, steps: tracker.steps, track: (input, context) => tracker.fetch(input.number, context),
+  return { id: 'dhl-express', recordsSteps: true, plannedScans: true, steps: tracker.steps,
+    // Asked in English, which the map reads; each checkpoint is worded for the reader from DHL's own sentences (`dhlExpressWorded`).
+    track: async (input, context) => dhlExpressWorded(await tracker.fetch(input.number, context), readerLanguage(input, DHL_EXPRESS_LANGUAGES) ?? 'en'),
     recognize: async (number, context) => {
       // Only the browser phase can resolve a piece; over HTTP it stays inconclusive.
       if (isPieceId(number)) throw new IndeterminateError(PROVIDER, 'DHL Express resolves piece identifiers on its browser page only');
