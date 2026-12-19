@@ -1,4 +1,7 @@
 {
+  "probe": {
+    "uparcel (www.uparcel.sg)": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200."
+  },
   "adapters": {
     "Azerpost live guest tracking > answers a well-formed unknown code with a clean not-found": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
     "Azerpost live guest tracking > reads the history of the newest confirmed public record": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
