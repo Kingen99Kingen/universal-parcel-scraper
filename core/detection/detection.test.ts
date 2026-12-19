@@ -487,6 +487,15 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a letter O in an Evri barcode\'s digits as the zero its check digit asks for', () => {
+    expect(normalizeTrackingNumber('ho0rva0538924343')).toBe('H00RVA0538924343');
+    expect(detectCarrierMatch('HO0RVA0538924343')).toEqual(detectCarrierMatch('H00RVA0538924343'));
+    // A barcode whose check digit holds as typed, or fails with the zero too, stays as typed; so does an O among its letters.
+    for (const typed of ['H00RVA0538924343', 'HO0RVA0538924344', 'H00RVA053892434O', 'H00ROA0538924343']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed for an S10 number’s second letter as the letter O its check digit asks for', () => {
     expect(normalizeTrackingNumber('r0 000 000 005 at')).toBe('RO000000005AT');
     expect(detectCarrierMatch('R0000000005AT')).toEqual(detectCarrierMatch('RO000000005AT'));

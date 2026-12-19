@@ -89,7 +89,9 @@ function hasCheckedShape(number: string): boolean {
  * a letter O and thirteen digits, and GOFO's tracker knows the number with the
  * zero. Evri UK's C00HHA barcodes hold two zeros after the C, so a letter O there is a zero typed
  * as a letter: no carrier issues C, a letter O, HHA and ten digits, and Evri's tracker knows the
- * number with the zeros. JiaYou's references, JY or GV and two digits, go on with CAA0, a letter and nine digits,
+ * number with the zeros. Its H and T barcodes carry a digit in their second place, a zero in every public number, and
+ * ten digits at their end, so a letter O in either place is a zero typed as a letter when Evri's check digit fails as typed
+ * and holds with the zero: no carrier issues such a number with the letter, and Evri's tracker knows it with the zero. JiaYou's references, JY or GV and two digits, go on with CAA0, a letter and nine digits,
  * so a letter O after CAA is that zero: no carrier issues them with CAAO, and JiaYou's tracker
  * knows the number with the zero. OMGO's waybills hold the letter O after OMG and thirteen digits after it, so a zero
  * there is that letter typed as a digit: no carrier issues OMG and fourteen digits, and OMGO's
@@ -174,6 +176,12 @@ export function normalizeTrackingNumber(raw: string): string {
   if (gofo) return `${gofo[1]}0${gofo[2]}`;
   const evri = /^C([0O]{2})(HHA\d{10})$/.exec(value);
   if (evri?.[1]!.includes('O')) return `C00${evri[2]}`;
+  // Evri's H and T barcodes, with a digit in their second place and ten digits after five characters.
+  const evriParcel = /^([HT])([\dO])([\dA-Z]{4})([\dO]{10})$/.exec(value);
+  if (evriParcel && (evriParcel[2]! + evriParcel[4]!).includes('O') && !CHECKSUMS.evri(value)) {
+    const zero = `${evriParcel[1]}${evriParcel[2]!.replace('O', '0')}${evriParcel[3]}${evriParcel[4]!.replace(/O/g, '0')}`;
+    if (CHECKSUMS.evri(zero)) return zero;
+  }
   const jiayou = /^((?:JY|GV)\d{2}CAA)O([A-Z]\d{9})$/.exec(value);
   if (jiayou) return `${jiayou[1]}0${jiayou[2]}`;
   const omgo = /^OMG0(\d{13})$/.exec(value);
