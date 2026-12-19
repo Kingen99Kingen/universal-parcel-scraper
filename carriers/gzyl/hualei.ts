@@ -1138,7 +1138,9 @@ export class HualeiTracker {
       }
       return { response, bytes };
     };
-    const form = (verifyCode?: string) => new URLSearchParams({ documentCode: number, ...(verifyCode ? { verifyCode } : {}) });
+    // The form's text area ends the number with a line break: some tenants' pages read only numbers so ended and
+    // otherwise answer with an empty waybill for any number.
+    const form = (verifyCode?: string) => new URLSearchParams({ documentCode: `${number}\r\n`, ...(verifyCode ? { verifyCode } : {}) });
     const page = async (verifyCode?: string) => decodeText((await request(HUALEI_PAGE_PATH, 'text/html,application/xhtml+xml', PAGE_MAX_BYTES,
       form(verifyCode))).bytes);
     let html = await page();

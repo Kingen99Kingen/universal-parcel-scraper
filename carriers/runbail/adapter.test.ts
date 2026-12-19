@@ -92,7 +92,7 @@ describe('Runbai tracking adapter', () => {
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
     expect(String(fetcher.mock.calls[1]![0])).toBe(`${RUNBAIL_ORIGIN}/trackIndex.htm`);
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST' });
-    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${UNKNOWN}`);
+    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${UNKNOWN}%0D%0A`);
   });
 
   it('recognizes by the same lookup', async () => {

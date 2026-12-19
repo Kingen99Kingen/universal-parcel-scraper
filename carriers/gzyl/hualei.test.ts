@@ -553,7 +553,7 @@ describe('Hualei tracker', () => {
     await expect(tracker(fetcher).fetch(NUMBER)).resolves.toMatchObject({ events: expect.arrayContaining([
       expect.objectContaining({ description: 'החזרה למ"ר', location: 'תל אביב', provider_code: 'IL', time: '2026-03-06T09:00:00+08:00' }),
     ]) });
-    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', body: new URLSearchParams({ documentCode: NUMBER }) });
+    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', body: new URLSearchParams({ documentCode: `${NUMBER}\r\n` }) });
     // A page that shows the number as no one shipment, or the row on another clock or of another length, puts nothing right.
     const kept = (html: string) => parseHualeiTrack(lost, NUMBER, GZYL, READ_AT, html)!.events![0];
     expect(kept(shown.replaceAll(NUMBER, 'GZTEST00000009'))).toMatchObject({ description: '????? ??"?', location: '?? ????' });
@@ -586,7 +586,7 @@ describe('Hualei tracker', () => {
     expect(String(url)).toBe('http://134.175.243.207:8082/trackIndex.htm');
     expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'SyntheticHost/1.0' } });
-    expect(String(init!.body)).toBe('documentCode=NOTFOUND000001');
+    expect(String(init!.body)).toBe('documentCode=NOTFOUND000001%0D%0A');
   });
 
   it('answers the picture check some tenants put before the page, in the session the check opens', async () => {
@@ -611,7 +611,7 @@ describe('Hualei tracker', () => {
     expect(String(pictureUrl)).toMatch(/^http:\/\/134\.175\.243\.207:8082\/imageServlet\.sv\?t=\d+$/);
     expect(pictureInit).toMatchObject({ method: 'GET', headers: { Cookie: 'JSESSIONID=SESSION1' } });
     expect(fetcher.mock.calls[3]![1]).toMatchObject({ method: 'POST', headers: { Cookie: 'JSESSIONID=SESSION1' } });
-    expect(String(fetcher.mock.calls[3]![1]!.body)).toBe('documentCode=NOTFOUND000001&verifyCode=AB12');
+    expect(String(fetcher.mock.calls[3]![1]!.body)).toBe('documentCode=NOTFOUND000001%0D%0A&verifyCode=AB12');
     // Refused or unread pictures, and a check that sends no picture, leave the answer to the challenge.
     await expect(checked(site(null), async () => 'AB12')).rejects.toMatchObject({ kind: 'challenge', message: expect.stringContaining('3 refused, 0 unread') });
     const unread = site('AB12');

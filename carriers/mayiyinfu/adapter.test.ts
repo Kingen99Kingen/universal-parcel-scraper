@@ -159,7 +159,7 @@ describe('Mayi Yinfu tracking adapter', () => {
       [`${MAYIYINFU_ORIGIN}/selectTrack.htm?documentCode=${UNKNOWN}`, 'GET'],
       [`${MAYIYINFU_ORIGIN}/trackIndex.htm`, 'POST'],
     ]);
-    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${UNKNOWN}`);
+    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${UNKNOWN}%0D%0A`);
     expect(parseMayiyinfuTrack(fixture('no-track'), UNKNOWN, READ_AT)).toBeNull();
     expect(() => parseMayiyinfuPage(page('page-unknown'), NUMBER, READ_AT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });

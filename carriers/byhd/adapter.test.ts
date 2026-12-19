@@ -46,7 +46,7 @@ describe('BYHD tracking adapter', () => {
       [`${BYHD_ORIGIN}/trackIndex.htm`, 'POST'],
     ]);
     expect(BYHD_ORIGIN).toBe('http://www.byhd56.com:8082');
-    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${NUMBER}`);
+    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${NUMBER}%0D%0A`);
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'byhd', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 

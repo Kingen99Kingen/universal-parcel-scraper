@@ -110,7 +110,7 @@ describe('Zhongzhou Logistics tracking adapter', () => {
     const [url, init] = fetcher.mock.calls[1]!;
     expect(String(url)).toBe(`${ZHONGZHOU_ORIGIN}/trackIndex.htm`);
     expect(init).toMatchObject({ method: 'POST' });
-    expect(String(init!.body)).toBe(`documentCode=${UNKNOWN}`);
+    expect(String(init!.body)).toBe(`documentCode=${UNKNOWN}%0D%0A`);
     // The page's answer for another number settles nothing.
     const other = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(own('no-track.json'))).mockResolvedValueOnce(reply(own('page-unknown.html')));
     await expect(adapter(environment(other)).track({ number: 'ZZ9999999998CN' })).rejects.toBeInstanceOf(IndeterminateError);

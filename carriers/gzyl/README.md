@@ -22,7 +22,8 @@ status maps.
    GBK, with one record per order and its rows. When it says it holds no row (`未查询到轨迹`),
    or, as some tenants do for an unknown number, answers one record that only echoes the number
    as its reference, without an order id, another number or a row, the adapter posts the same number as the `documentCode` field to `trackIndex.htm`, the
-   tracking page the tenant's site opens. The page answers an unknown number with an empty
+   tracking page the tenant's site opens. The number ends with a line break, as the form's text area can send it: some
+   tenants' pages read only a number so ended and answer an empty waybill, without the number, for any other. The page answers an unknown number with an empty
    waybill that only echoes the number, which is the only not-found; on
    [LJS's](../ljs/README.md) older tenant, with its bare search form, no waybill and the number not
    echoed, which is not-found there alone (`bareUnknownPage`). A tenant reached only through a

@@ -40,7 +40,7 @@ describe('JRT tracking adapter', () => {
       [`${JRT_ORIGIN}/trackIndex.htm`, 'POST'],
     ]);
     expect(JRT_ORIGIN).toBe('http://106.53.64.22:8082');
-    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${REFERENCE}`);
+    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${REFERENCE}%0D%0A`);
   });
 
   it('hands an order its page shows under DHL’s number to DHL, as the interface does', () => {

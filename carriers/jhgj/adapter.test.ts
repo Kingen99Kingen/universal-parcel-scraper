@@ -116,7 +116,7 @@ describe('Jiuhao International tracking adapter', () => {
       [`${JHGJ_ORIGIN}/selectTrack.htm?documentCode=SHOP-REF-0008`, 'GET'],
       [`${JHGJ_ORIGIN}/trackIndex.htm`, 'POST'],
     ]);
-    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe('documentCode=SHOP-REF-0008');
+    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe('documentCode=SHOP-REF-0008%0D%0A');
   });
 
   it('reads only the page that echoes the number as not found, and recognizes by the same lookup', async () => {

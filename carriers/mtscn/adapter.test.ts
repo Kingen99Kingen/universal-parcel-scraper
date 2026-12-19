@@ -120,7 +120,7 @@ describe('Meiteshun Logistics tracking adapter', () => {
       [`${MTSCN_ORIGIN}/selectTrack.htm?documentCode=${REFERENCE}`, 'GET'],
       [`${MTSCN_ORIGIN}/trackIndex.htm`, 'POST'],
     ]);
-    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${REFERENCE}`);
+    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`documentCode=${REFERENCE}%0D%0A`);
     expect(parseMtscnPage(page('page'), NUMBER, READ_AT).events).toEqual([
       { time: '2026-03-07T10:30:00+08:00', description: 'item outbound in sorting center', stage: 'in_transit', stage_source: 'carrier_map' },
       { time: '2026-03-04T13:20:00+08:00', description: 'item inbound in sorting center', stage: 'in_transit', stage_source: 'carrier_map' },

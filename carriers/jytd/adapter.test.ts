@@ -49,7 +49,7 @@ describe('Jieyi Tongda tracking adapter', () => {
     expect(JYTD_ORIGIN).toBe('http://123.207.50.250:8082');
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal) });
     expect(fetcher.mock.calls[1]![0]).toEqual(new URL(`${JYTD_ORIGIN}/trackIndex.htm`));
-    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', body: new URLSearchParams({ documentCode: NUMBER }) });
+    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', body: new URLSearchParams({ documentCode: `${NUMBER}\r\n` }) });
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'jytd', recordsSteps: true, steps: ['direct', 'retry'] });
   });
@@ -159,7 +159,7 @@ describe('Jieyi Tongda tracking adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(france(FRANCE)));
     const result = await adapter(environment(fetcher)).track({ number: FRANCE });
     expect(result).toMatchObject({ current_stage: 'delivered', delivery_tracking_number: PARTNER });
-    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', body: new URLSearchParams({ documentCode: FRANCE }) });
+    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', body: new URLSearchParams({ documentCode: `${FRANCE}\r\n` }) });
     // Another echoed number, or a shipment under another of its waybills, is no answer.
     for (const [echo, shown] of [['JYDXB9999999992YQ', PARTNER], [FRANCE, 'JYDXB9999999992YQ']] as const) {
       expect(() => parseJytdPage(france(echo, shown), FRANCE, READ_AT), `${echo} ${shown}`).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
