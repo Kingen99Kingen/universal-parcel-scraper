@@ -33,7 +33,7 @@ import { dpdNetworkZone } from '../../carriers/dpd-uk/clock.js';
 import { ELTA_RELAY_ZONE, eltaRelayedRow } from '../../carriers/elta/clock.js';
 import { epostGlobalCopyZone, epostGlobalOwnRow } from '../../carriers/epost-global/status.js';
 import { gofoScanZone } from '../../carriers/gofo/clock.js';
-import { huahanRelayZones } from '../../carriers/huahan/clock.js';
+import { HUAHAN_ZONE, huahanBeijingArrival, huahanRelayZones } from '../../carriers/huahan/clock.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
 import { koreanLegZones } from '../../carriers/korea-post/clock.js';
 import { POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
@@ -257,11 +257,13 @@ const RELABELLED_FEEDS: Readonly<Record<string, Omit<Feed, 'code'>>> = {
 /**
  * Feeds whose clocks only their whole history tells, read as the carrier's own adapter reads them. HuaHan's gives
  * its rows without codes, newest first, and relays the carrier delivering the parcel after the hand-off: Landmark
- * Global's rows on Landmark's US Central clock, another's on the destination's when it keeps one (carriers/huahan).
+ * Global's rows on Landmark's US Central clock, another's on the destination's when it keeps one, and its own arrival
+ * at the destination airport on Beijing's (carriers/huahan).
  * Each feed gives its scans' zones, null to leave a scan to the readings below.
  */
 const HISTORY_FEEDS: ReadonlyMap<string, (statuses: readonly string[], journey: Journey) => readonly (string | null)[]> = new Map([
-  ['hh-exp-cn-tracking', (statuses, journey) => huahanRelayZones(statuses.map((description) => ({ description })), journey.destination)],
+  ['hh-exp-cn-tracking', (statuses, journey) => huahanRelayZones(statuses.map((description) => ({ description })), journey.destination)
+    .map((zone, index) => zone ?? (huahanBeijingArrival(statuses[index]!) ? HUAHAN_ZONE : null))],
   // Korea Post's, newest first, on Korea's clock until the item leaves Korea, whose offices it can write as codes
   // ("KG." and the office) that read as another country's (carriers/korea-post/clock.ts).
   ['kpost-tracking', (statuses, journey) => koreanLegZones(statuses, journey.number)],

@@ -120,7 +120,8 @@ No account, cookie, fingerprint or issued token is used.
 - `hh-exp-cn-tracking` copies HuaHan's rows without codes or offsets. Its clocks are read from the whole
   history, as [HuaHan](../../carriers/huahan/README.md)'s adapter reads them: after `Has been given to local
   carrier`, Landmark Global's relay is on US Central time and another partner's on the destination's clock
-  when it keeps one, and Landmark's record of the sender's data is on Landmark's clock too.
+  when it keeps one, and Landmark's record of the sender's data is on Landmark's clock too. HuaHan's own
+  arrival at the destination airport is on Beijing's clock.
 - `kpost-tracking` copies Korea Post's rows without offsets. An item posted in Korea keeps Korea's clock until
   it leaves, as [Korea Post](../../carriers/korea-post/README.md)'s adapter dates it, whatever the place: an
   office written as a code (`KG.` and the office) would otherwise read as Kyrgyzstan's.

@@ -8,7 +8,7 @@ import { languageStageStatus, type ClassifiedWording, type Stage } from '../../c
 import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, landmarkManifest } from './clock.js';
+import { HUAHAN_ZONE, huahanBeijingArrival, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, landmarkManifest } from './clock.js';
 import { huahanNotice, huahanStage } from './status.js';
 
 export const PROVIDER = 'HuaHan Logistics';
@@ -182,10 +182,12 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
   const country = countryCode(partnerText(row, 'Country_code')) ?? undefined;
   // The scans after the hand-off to the destination carrier (JY) relay that
   // carrier's own clock: a destination of one zone places them, Landmark
-  // Global's relay its own. HuaHan's own scans keep their wall clocks.
+  // Global's relay its own. HuaHan's own scans keep their wall clocks, but for its arrival at the destination
+  // airport, on Beijing's.
   const zones = huahanRelayZones(events.map((event) => ({ description: event.description!, code: event.provider_code })), country ?? null);
   const placed = events.map(({ local_time, ...event }, index): CarrierEvent => {
-    const partner = landmark || !local_time ? null : huahanPartnerZone(event.description!);
+    const partner = !local_time ? null : huahanBeijingArrival(event.description!) ? HUAHAN_ZONE
+      : landmark ? null : huahanPartnerZone(event.description!);
     if (partner) {
       const time = isoTime(local_time, partner)?.iso;
       return time ? { local_time, time, ...event, time_zone: partner, time_zone_basis: 'carrier' } : { local_time, ...event };

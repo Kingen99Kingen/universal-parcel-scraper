@@ -2091,8 +2091,8 @@ const huahanHistories = new WeakMap<Record<string, unknown>, { rows: unknown[]; 
  * relays the carrier delivering the parcel abroad at each facility's wall clock: a row placed abroad is on its place's
  * clock, or keeps its wall clock (null) in a country of several, and after the hand-off a row with no place is on the
  * destination's clock where it keeps one. A partner's row it relays with no place keeps the partner's clock. USPS's rows
- * in a copy of its feed and a row whose wording states the facility's clock come on Beijing's, as do HuaHan's own rows:
- * undefined leaves those to its catalog clock. Read on Beijing's, a Dutch airport's scans came seven hours early.
+ * in a copy of its feed and a row whose wording states the facility's clock come on Beijing's, as do HuaHan's own rows,
+ * its arrival at the destination airport too: undefined leaves those to its catalog clock.
  */
 function huahanZone(payload: Record<string, unknown>, state: Record<string, unknown>, status: string, location: string,
   destination: string | null): string | null | undefined {
@@ -2108,7 +2108,7 @@ function huahanZone(payload: Record<string, unknown>, state: Record<string, unkn
     huahanHistories.set(payload, history);
   }
   if (huahanStatedWall(status) || (history.usps && huahanUspsRow(status))) return undefined;
-  if (location) return huahanAbroadZone(location, destination);
+  if (location) return huahanAbroadZone(location, destination, status);
   return huahanPartnerZone(status) ?? history.relayed[history.rows.indexOf(state)] ?? undefined;
 }
 

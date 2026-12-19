@@ -47,8 +47,13 @@ to the destination carrier's scans.
   uncoded record of the sender's data and its processing are read on Chicago's clock. Read
   so, they fall at the instants bpost and Posta Romana give the same steps. Both name
   Landmark's office, not a place the parcel has been, so they keep no place, and the
-  processing is a notice on the stage of the record before it. HuaHan's own scans,
-  in China and at the destination airport, stay local times. CTT Express's notice of the parcel coming (`Pendiente de recepción en CTT
+  processing is a notice on the stage of the record before it. HuaHan's own scans stay
+  local times, but for its record of the flight's arrival (`LD`, `Arrived at destination
+  airport`), which is on Beijing's clock wherever the airport: read so, the departure from
+  China came a direct flight's time before it, where the airport's clock added the zones'
+  difference, and the start of the import clearance, on the airport's clock, came four hours
+  after it to the second. The same words with a full stop, from a partner on the US line, keep
+  the airport's clock. CTT Express's notice of the parcel coming (`Pendiente de recepción en CTT
   Express`), relayed before the hand-off, is on CTT Express's own clock, Madrid's, on parcels
   bound for Portugal too: read so, it falls minutes after HuaHan's arrival scan in China, in
   winter too, and hours before it on China's clock or an hour after it on Lisbon's. The clock

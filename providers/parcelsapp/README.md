@@ -601,13 +601,12 @@ Node alone is enough. The browser step exists for future protocol changes.
   outside China and Hong Kong, takes its place's clock; Joom's scans in China or with no place
   keep Hong Kong's.
 - HuaHan Logistics relays the carrier delivering abroad at each facility's wall clock, as its
-  own adapter and 17TRACK's copies read it. On Beijing's clock, the catalog's, a Dutch airport's
-  scans came seven hours early. A row placed abroad takes its place's clock, or keeps its wall
+  own adapter and 17TRACK's copies read it. A row placed abroad takes its place's clock, or keeps its wall
   clock in a country of several; after the hand-off ("Has been given to local carrier"), a row
   with no place takes the destination's single clock, unless Landmark Global relays the leg. A
   partner's row it relays with no place keeps the partner's clock (CTT Express's notice, Madrid's).
   USPS's rows in its copy of USPS's feed, a row whose wording states the facility's clock, and
-  HuaHan's own rows keep Beijing's.
+  HuaHan's own rows keep Beijing's, its arrival at the destination airport too.
 - UBI Smart Parcel relays its partners' scans abroad at their place's wall clock, as its own
   tracker gives them. On Beijing's clock, the catalog's, Australia Post's scans in New South
   Wales came three hours late. Such a row takes the clock of the state an Australian suburb

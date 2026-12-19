@@ -44,15 +44,28 @@ export function huahanRelayZones(rows: readonly HuahanRow[], destination: string
 // HuaHan's own rows are in China, or name no place.
 const HOME = new Set(['CN', 'HK', 'MO']);
 
+/** Beijing's clock, which HuaHan writes its rows in China on. */
+export const HUAHAN_ZONE = 'Asia/Shanghai';
+
+/**
+ * HuaHan's record of the flight's arrival (`LD`, "Arrived at destination airport") is on Beijing's clock, wherever the
+ * airport. Read so, its departure scan in China came eleven to fifteen hours before it, a direct flight to Europe or
+ * North America; read on the airport's clock, the flight took the zones' difference longer. The start of the import
+ * clearance it records next is on the airport's clock, four hours after that arrival to the second. The same words
+ * with a full stop, from a partner on the US line, keep the airport's clock.
+ */
+export const huahanBeijingArrival = (description: string): boolean => description.trim().toLowerCase() === 'arrived at destination airport';
+
 /**
  * The clock of a scan abroad that HuaHan relays from the carrier delivering the parcel, at that
  * facility's wall clock, as HuaHan's own page gives it and the line's own feed dates it to the
  * second. The zone of the town or state its place names, or of the country when that keeps one
  * clock; null keeps its wall clock in a country of several. Undefined for HuaHan's own rows: in
- * China, with no place, or with one the gazetteer does not find.
+ * China, with no place, with one the gazetteer does not find, or its arrival at the destination
+ * airport, which it writes on Beijing's clock (`huahanBeijingArrival`).
  */
-export function huahanAbroadZone(location: string, destination: string | null): string | null | undefined {
-  if (!location.trim()) return undefined;
+export function huahanAbroadZone(location: string, destination: string | null, description = ''): string | null | undefined {
+  if (!location.trim() || huahanBeijingArrival(description)) return undefined;
   const bound = countryCode(destination);
   const found = locatePlace(location, { countries: bound ? [bound] : [] });
   if (!found || HOME.has(found.country)) return undefined;

@@ -284,7 +284,8 @@ const JS_EXPRESS = 190199;
  * parcel abroad at each facility's wall clock, and 17TRACK labels them +08:00, as it does Juxi
  * Express's: so read, an American courier's scans came half a day before the line's own rows of
  * them. A row placed abroad is read on its place's clock (`huahanAbroadZone`), or keeps its wall
- * clock in a country of several; HuaHan's own rows keep 17TRACK's reading. A USPS sentence row
+ * clock in a country of several; HuaHan's own rows keep 17TRACK's reading, its arrival at the
+ * destination airport too, which it writes on Beijing's clock. A USPS sentence row
  * comes on Beijing's clock instead, and takes the clock its wording states (`huahanStatedWall`);
  * USPS's other rows in a history relaying its feed keep 17TRACK's instant (`huahanUspsRow`).
  * CTT Express's notice of the parcel coming, which HuaHan relays without a place, keeps Madrid's
@@ -1206,7 +1207,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const huahanPartner = huahan && !text(raw.location).trim() ? huahanPartnerZone(text(raw.description)) : null;
       // The delivering carrier's row after the hand-off without a place, on the destination's clock where it keeps one.
       const huahanHanded = huahan && !huahanPartner && !text(raw.location).trim() ? huahanRelay[index] ?? null : null;
-      const huahanZone = huahan ? huahanPartner ?? huahanHanded ?? huahanAbroadZone(text(raw.location), huahanBound) : undefined;
+      const huahanZone = huahan ? huahanPartner ?? huahanHanded ?? huahanAbroadZone(text(raw.location), huahanBound, text(raw.description)) : undefined;
       // USPS's own row in HuaHan's copy of its feed, on Beijing's clock: 17TRACK's +08:00 gives its instant, kept where no zone places it.
       const beijing = huahanUsps && huahanZone !== undefined && huahanUspsRow(text(raw.description));
       const juxiAbroad = juxi ? juxiExpressAbroadZone(text(raw.location), text(raw.description), juxiBound)

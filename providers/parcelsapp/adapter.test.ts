@@ -2071,7 +2071,7 @@ describe('ParcelsApp result parsing', () => {
   });
 
   it("reads HuaHan's relays of the delivering carrier's scans abroad on their place's clock, and its rows after the hand-off on the destination's", () => {
-    // HuaHan relays them at each facility's wall clock: on its catalog's Beijing clock a Dutch airport's scans came seven hours early.
+    // HuaHan relays them at each facility's wall clock; its own arrival at the destination airport is on Beijing's.
     const read = (destinationCode: string, states: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['HuaHan Logistics'],
       originCode: 'CN', destinationCode, states }, number, identity(), null, Date.parse('2026-12-12T00:00:00Z')).events
       ?.map((event) => event.time ?? `local ${event.local_time}`);
@@ -2083,7 +2083,7 @@ describe('ParcelsApp result parsing', () => {
       { date: '2026-11-30T09:00:00Z', status: 'Arrived at origin facility', carrier: 0, location: 'Example City, China' },
       { date: '2026-11-25T09:00:00Z', status: 'Shipment information received', carrier: 0 },
     ])).toEqual([
-      '2026-12-10T17:00:00.000Z', '2026-12-08T13:00:00.000Z', '2026-12-06T12:00:00.000Z', '2026-12-05T15:00:00.000Z',
+      '2026-12-10T17:00:00.000Z', '2026-12-08T13:00:00.000Z', '2026-12-06T05:00:00.000Z', '2026-12-05T15:00:00.000Z',
       '2026-11-30T01:00:00.000Z', '2026-11-25T01:00:00.000Z',
     ]);
     // The United States alone keeps several clocks: the wall clock stays.

@@ -275,7 +275,8 @@ carrier.
 - HuaHan Logistics' leg (carrier key 190003) relays the delivering carrier's scans abroad the
   same way, under the same `+08:00`: so read, an American courier's scans came half a day
   before the line's own rows of them. A row placed abroad is read on its place's clock, or keeps
-  its wall clock in a country of several; HuaHan's own rows keep 17TRACK's reading. USPS's
+  its wall clock in a country of several; HuaHan's own rows keep 17TRACK's reading, its arrival
+  at the destination airport too, which HuaHan writes on Beijing's clock. USPS's
   own rows come on Beijing's clock instead, which their digits put thirteen hours late: a sentence
   row ("… on December 4, 2026 at 11:48 am", "at 3:08 pm on December 5, 2026") takes the clock its
   wording states, and in a history relaying USPS's feed its other labels ("Departed USPS Facility",
