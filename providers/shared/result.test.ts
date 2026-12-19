@@ -737,6 +737,11 @@ describe('shared provider result', () => {
     expect(classifyEvent('Driver en-route to pickup location').stage).not.toBe('out_for_delivery');
   });
 
+  it("reads a line's parcel with Australia Post for delivery that day, relayed without the line's name, as the round", () => {
+    expect(classifyEvent('WITH AUSTRALIA POST FOR DELIVERY TODAY')).toEqual({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
+    expect(classifyEvent('With Australia Post for delivery tomorrow').stage).not.toBe('out_for_delivery');
+  });
+
   it("reads a line's operations center at work on the parcel and a gateway's receipt by its code in transit", () => {
     for (const wording of ['Processing at operations center', 'Shipping from operations center', 'Cargo leaves operation center',
       'Shipment received by LAX01']) {

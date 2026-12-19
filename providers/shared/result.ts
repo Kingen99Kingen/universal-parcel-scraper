@@ -1225,6 +1225,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // A British last-mile courier's round, as ParcelsApp relays it between its depot arrival and the delivery, and as
   // YunExpress's own map reads it.
   if (/^driver enroute[.!]?$/i.test(value)) return 'out_for_delivery';
+  // A line's parcel on Australia Post's round that day, as UBI Smart Parcel's and DayOne's own maps read it (INF-OFD), and as
+  // ParcelsApp relays it on a marketplace's parcel without the line's name.
+  if (/^with australia post for delivery today[.!]?$/i.test(value)) return 'out_for_delivery';
   // A line's operations center in China at work on the parcel and sending it on, and a gateway's receipt naming the
   // gateway's code ("LAX01"): the parcel is on its way.
   if (/^processing at operations? center[.!]?$|^shipping from operations? center[.!]?$|^cargo leav(?:e|es|ing) (?:the )?operations? center[.!]?$|^shipment received by [a-z]{3}\d{1,3}[.!]?$/i.test(value)) return 'in_transit';
