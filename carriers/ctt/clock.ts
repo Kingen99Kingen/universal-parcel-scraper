@@ -40,11 +40,18 @@ export function portugalZone(location: string): string {
  */
 const CTT_EXPRESS_AGENCY = /^00\d{4}\s+-\s+\(/;
 /**
- * The kind CTT gives CTT Express's centres, whatever their name: "009999 - (PL) C.O. EXAMPLE" is
- * one of CTT Express's operations centres in Spain, not one of CTT's. CTT Express's own tracker
- * dates such a scan an hour before the digits CTT shows in winter, to the second.
+ * The kind CTT gives CTT Express's centres, even when their name starts C.O.: "009999 - (PL) C.O.
+ * EXAMPLE" is one of CTT Express's operations centres in Spain, not one of CTT's. CTT Express's own
+ * tracker dates such a scan an hour before the digits CTT shows in winter, to the second.
  */
 const CTT_EXPRESS_CENTRE = /^00\d{4}\s+-\s+\(PL\)/;
+/**
+ * One of CTT's own operations centres in Portugal under that kind, CO without stops before its
+ * town: "009999 - (PL) CO EXAMPLE". Its scans keep Portugal's clock. CTT Express's own tracker
+ * dates the round and the delivery at such a centre at CTT's digits in winter, to the second, and
+ * CTT's arrival under the centre's own name comes a minute and a half before CTT's under this one.
+ */
+const CTT_CENTRE_UNDER_EXPRESS = /^00\d{4}\s+-\s+\(PL\)\s*CO\s+/;
 
 /**
  * Spain's provincial capitals and its two autonomous cities, which CTT names bare, without a
@@ -79,6 +86,7 @@ function spanishTownZone(location: string, countries: readonly (string | null)[]
 
 /** Whether a location names one of CTT Express's agencies, not one of CTT's own sites. */
 export function isCttExpressAgency(location: string): boolean {
+  if (CTT_CENTRE_UNDER_EXPRESS.test(location)) return false;
   return CTT_EXPRESS_CENTRE.test(location) || (CTT_EXPRESS_AGENCY.test(location) && !CTT_SITE.test(location));
 }
 
@@ -118,5 +126,6 @@ export function cttSiteZone(location: string, countries: readonly (string | null
     return office === 'PT' ? portugalZone(location) : countryTimeZone(office);
   }
   if (isCttExpressAgency(location)) return 'Europe/Madrid';
+  if (CTT_CENTRE_UNDER_EXPRESS.test(location)) return portugalZone(location.replace(CTT_CENTRE_UNDER_EXPRESS, ''));
   return spanishTownZone(location, countries) ?? (CTT_SITE.test(location) ? portugalZone(location) : null);
 }

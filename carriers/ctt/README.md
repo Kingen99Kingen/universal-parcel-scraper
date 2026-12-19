@@ -67,7 +67,9 @@ carrier.
   - On a parcel CTT Express hands over in Spain, a scan at one of its agencies (a six-digit
     code starting `00`, as in `009999 - (PL) …`) is on Madrid's clock: CTT Express's own
     tracker dates that arrival two hours before the digits CTT shows. The kind `(PL)` marks
-    CTT Express's centres even when their name starts `C.O.`, as CTT's own do.
+    CTT Express's centres even when their name starts `C.O.`, as CTT's own do. Under that kind,
+    `CO` without stops before a Portuguese town is one of CTT's own centres, on Portugal's
+    clock: CTT Express's own tracker dates the round and the delivery there at CTT's digits.
   - A scan placed by a Spanish provincial capital's bare name, such as the shipment record
     CTT Express sends, its hand-over or a delivery round in Spain, is on that town's clock:
     Madrid's, or the Canary Islands' for their two capitals. CTT Express's own tracker dates

@@ -248,7 +248,11 @@ describe('CTT response parsing', () => {
     it("reads a CTT Express centre CTT names C.O. on Madrid's clock, and gives each site's name without its number and kind", () => {
       // CTT Express's own tracker dates a scan at such a centre an hour before CTT's digits in winter.
       expect(scanAt('2026-12-09T15:49:46Z', '009999 - (PL) C.O. EXAMPLE')).toBe('2026-12-09T15:49:46+01:00');
-      expect(scanAt('2026-12-09T15:49:46Z', '009999 - (PL) CO EXAMPLE')).toBe('2026-12-09T15:49:46+01:00');
+      // CO without stops is one of CTT's centres in Portugal under that kind, at CTT Express's instant: Lisbon's
+      // clock, or the Azores' for a centre there.
+      expect(scanAt('2026-12-09T15:49:46Z', '009999 - (PL) CO EXAMPLE')).toBe('2026-12-09T15:49:46+00:00');
+      expect(scanAt('2026-07-09T15:49:46Z', '009999 - (PL) CO EXAMPLE')).toBe('2026-07-09T15:49:46+01:00');
+      expect(scanAt('2026-12-09T15:49:46Z', '009999 - (PL) CO PONTA DELGADA')).toBe('2026-12-09T15:49:46-01:00');
       // CTT's own C.O. and Ponto CTT stay on Lisbon's clock, whatever their number.
       expect(scanAt('2026-12-09T15:49:46Z', '009999 - (CO) C.O. EXAMPLE')).toBe('2026-12-09T15:49:46+00:00');
       expect(scanAt('2026-12-09T15:49:46Z', '009999 - (PC) Ponto CTT Example')).toBe('2026-12-09T15:49:46+00:00');
