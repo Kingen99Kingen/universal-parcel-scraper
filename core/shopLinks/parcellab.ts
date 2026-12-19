@@ -15,6 +15,7 @@ import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { parseTrackingInput } from '../detection/parse.js';
 import { validTrackingNumber } from '../detection/valid.js';
 import { codedCarrier, linkParcel } from './parcel.js';
+import { boundedText } from './request.js';
 import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 export const PARCELLAB_API = 'https://api.parcellab.com/v2/checkpoints/';
@@ -115,14 +116,6 @@ export function parcelLabLinkParcel(url: URL): ShopLinkParcel | undefined {
   return number ? parcelLabParcel(number, param(url, ['courier', 'c'])) : undefined;
 }
 
-async function boundedText(response: Response): Promise<string> {
-  const length = Number(response.headers.get('content-length') ?? 0);
-  if (length > MOST_BYTES) throw new Error('too large');
-  const text = await response.text();
-  if (text.length > MOST_BYTES) throw new Error('too large');
-  return text;
-}
-
 interface CheckpointsHeader {
   tracking_number?: unknown;
   courier?: unknown;
@@ -196,7 +189,7 @@ async function scriptsUserId(scripts: URL[], load: (script: URL) => Promise<Resp
       failed = true;
       continue;
     }
-    const users = parcelLabScriptUserIds(await boundedText(response));
+    const users = parcelLabScriptUserIds(await boundedText(response, MOST_BYTES));
     if (users.length > 1) return { reason: 'unsupported' };
     if (users.length === 1) return { user: users[0]! };
   }
@@ -222,7 +215,7 @@ export async function resolveParcelLabLink(link: ShopTrackingLink, options: Shop
       const address = `${url.origin}${url.pathname}`;
       const page = await fetcher(address, { headers, signal: signal(), redirect: 'follow' });
       if (!page.ok) return { ...base, status: 'unresolved', reason: page.status === 404 || page.status === 410 ? 'not_found' : 'unavailable' };
-      const html = await boundedText(page);
+      const html = await boundedText(page, MOST_BYTES);
       user = parcelLabPageUserId(html);
       if (!user) {
         // A relative script is read against where the page landed: `/ch/fr` redirects to `/ch/fr/`.
@@ -238,7 +231,10 @@ export async function resolveParcelLabLink(link: ShopTrackingLink, options: Shop
     if (zip) query.set('zip', zip);
     const hash = param(url, ['s', 'secureHash']);
     if (hash) query.set('s', hash);
-    const response = await fetcher(`${PARCELLAB_API}?${query}`, { headers: { ...headers, Accept: 'application/json' }, signal: signal() });
+    // The order's signed hash goes to parcelLab's API alone: a redirect is not followed with it.
+    const response = await fetcher(`${PARCELLAB_API}?${query}`, {
+      headers: { ...headers, Accept: 'application/json' }, signal: signal(), redirect: 'manual', credentials: 'omit', referrerPolicy: 'no-referrer',
+    });
     // An order parcelLab doesn't hold, or no longer shows, is "Nothing found." with 404.
     if (response.status === 404 || response.status === 410) return { ...base, status: 'unresolved', reason: 'not_found' };
     if (response.status === 401 || response.status === 403) return { ...base, status: 'unresolved', reason: 'refused' };
@@ -246,7 +242,7 @@ export async function resolveParcelLabLink(link: ShopTrackingLink, options: Shop
     if (!response.ok) return { ...base, status: 'unresolved', reason: 'unavailable' };
     let reply: unknown;
     try {
-      reply = JSON.parse(await boundedText(response));
+      reply = JSON.parse(await boundedText(response, MOST_BYTES));
     } catch {
       return { ...base, status: 'unresolved', reason: 'unavailable' };
     }

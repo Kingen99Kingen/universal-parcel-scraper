@@ -16,6 +16,7 @@ import { CARRIER_CATALOG, type CarrierId } from '#catalog';
 import { carrierIdFromName } from '../catalog/hints.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { carrierLinkParcel, linkParcel } from './parcel.js';
+import { boundedText } from './request.js';
 import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 const SHOPIFY = 'shopify.com';
@@ -127,13 +128,6 @@ function keepCookies(session: Session, response: Response, address: URL): void {
     session.cookies = session.cookies.filter(([d, p, n]) => d !== domain || p !== path || n !== name);
     if (!ended) session.cookies.push([domain, path, name, value]);
   }
-}
-
-async function bounded(response: Response): Promise<string> {
-  if (Number(response.headers.get('content-length') ?? 0) > MOST_BYTES) throw new Error('too large');
-  const text = await response.text();
-  if (text.length > MOST_BYTES) throw new Error('too large');
-  return text;
 }
 
 function failure(status: number): ShopLinkFailure {
@@ -262,7 +256,7 @@ export async function resolveShopifyLink(link: ShopTrackingLink, options: ShopLi
       await response.body?.cancel().catch(() => undefined);
       return response.status;
     }
-    const value = (JSON.parse(await bounded(response)) as { access_token?: unknown } | null)?.access_token;
+    const value = (JSON.parse(await boundedText(response, MOST_BYTES)) as { access_token?: unknown } | null)?.access_token;
     return typeof value === 'string' && value ? value : 401;
   };
   try {
@@ -284,7 +278,7 @@ export async function resolveShopifyLink(link: ShopTrackingLink, options: ShopLi
       await response.body?.cancel().catch(() => undefined);
       return unresolved(failure(response.status));
     }
-    const parcels = shopifyReplyParcels(JSON.parse(await bounded(response)));
+    const parcels = shopifyReplyParcels(JSON.parse(await boundedText(response, MOST_BYTES)));
     return typeof parcels === 'string' ? unresolved(parcels) : done({ ...base, status: 'resolved', parcels });
   } catch (error) {
     if (options.signal?.aborted) throw error;

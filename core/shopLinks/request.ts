@@ -18,32 +18,53 @@ export function requestHeaders(options: ShopLinkResolveOptions, accept: string):
   return { Accept: accept, ...(options.userAgent ? { 'User-Agent': options.userAgent } : {}) };
 }
 
-/** An answer's text, refused past `most` characters. */
-export async function boundedText(response: Response, most: number): Promise<string> {
-  if (Number(response.headers.get('content-length') ?? 0) > most) throw new Error('too large');
-  const text = await response.text();
-  if (text.length > most) throw new Error('too large');
-  return text;
-}
-
 /**
- * The first match of `pattern` in a page, read only as far as the match and `most` characters at most: a shop's page
- * can be large and names what is looked for once. The rest is not downloaded.
+ * An answer's text, read as it arrives and refused once it passes `most` bytes: an answer that gives no length, or a
+ * wrong one, is never read whole before it is measured, and the rest of it is not downloaded.
  */
-export async function textMatch(response: Response, pattern: RegExp, most: number): Promise<RegExpExecArray | undefined> {
+export async function boundedText(response: Response, most: number): Promise<string> {
+  if (Number(response.headers.get('content-length') ?? 0) > most) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new Error('too large');
+  }
   const reader = response.body?.getReader();
-  if (!reader) return pattern.exec(await boundedText(response, most)) ?? undefined;
+  if (!reader) return '';
   const decoder = new TextDecoder();
+  let bytes = 0;
   let text = '';
   try {
     for (;;) {
       const { done, value } = await reader.read();
+      if (done) return text + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > most) throw new Error('too large');
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+}
+
+/**
+ * The first match of `pattern` in a page, read only as far as the match and `most` bytes at most: a shop's page
+ * can be large and names what is looked for once. The rest is not downloaded.
+ */
+export async function textMatch(response: Response, pattern: RegExp, most: number): Promise<RegExpExecArray | undefined> {
+  const reader = response.body?.getReader();
+  if (!reader) return undefined;
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      bytes += value?.byteLength ?? 0;
       // Each read looks again from a little before the new text, as a match can straddle two reads.
       const from = Math.max(0, text.length - OVERLAP);
       text += done ? decoder.decode() : decoder.decode(value, { stream: true });
       const match = pattern.exec(text.slice(from));
       if (match) return match;
-      if (done || text.length > most) return undefined;
+      if (done || bytes > most) return undefined;
     }
   } finally {
     await reader.cancel().catch(() => undefined);
