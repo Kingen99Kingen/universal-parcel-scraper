@@ -796,9 +796,9 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const unnamed = feed || (forwarding && isRecord(raw.courier) && raw.courier.crawler_code === 'mainfreight-tracking');
     // Correos's copy of an origin post's scan takes that post's clock, or keeps its wall clock.
     const sent = wall ? correosOriginCopy(raw, journey) : undefined;
-    // A partner's row ePost Global relays after its handover, as ePost Global's own tracker reads it: a wall clock, or
-    // the zone of a partner it names one for. Read on ePost Global's Californian clock, DPD's depot scans came hours
-    // after the check that returned them.
+    // A partner's row ePost Global relays after its handover, as ePost Global's adapter reads it: a wall clock, or the
+    // zone of a partner it names one for. Read on ePost Global's Californian clock, DPD's depot scans came hours after
+    // the check that returned them.
     const epost = wall && epostFeed.length && feedCode(raw) === EPOST_GLOBAL_FEED && typeof raw.status === 'string'
       && !epostGlobalOwnRow(raw.status) ? epostGlobalCopyZone(raw.status, epostFeed) : undefined;
     const placed = !wall || epost === null ? null : epost !== undefined ? carrierZone(epost) : carrierZone(relayed ?? eltaRelayZone(raw)) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw))

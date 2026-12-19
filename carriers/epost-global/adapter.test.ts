@@ -171,6 +171,31 @@ describe('ePost Global HTTP adapter', () => {
     ]);
   });
 
+  it('dates the rows it relays from DPD’s European network on Central European time, as DPD’s own tracker does', () => {
+    const result = parseEpostGlobal(rewrite('spring-delivered', (details) => {
+      Object.assign(details, { Vendor: 'DPD EU', Track: '09990000000001', VendorBaseUrl: '',
+        VendorTrackingUrl: 'https://my.dpd.de/myParcel.aspx?parcelno=09990000000001' });
+      const own = details.Events.filter((event) => /^(?:In transit to|Parcel|Shipment in Transit|Data Received)/.test(String(event.Event)));
+      details.Events = [
+        { ...details.Events[0]!, ECode: '02', Event: 'Inbound parcel / first scan at destination depot.', EventDT: '2026-03-09T05:57:57', Loc: '' },
+        { ...details.Events[0]!, ECode: 'CC', Event: 'Cleared Customs', EventDT: '2026-03-06T14:10:38', Loc: 'AMSTERDAM' },
+        ...own,
+      ];
+      details.Events[2]!.Event = 'In transit to DPD EU Normal tracking#: 09990000000001';
+    }), SPRING);
+    expect(result.events!.map((event) => [event.provider_code, event.time ?? null, event.time_zone ?? null, event.time_zone_basis ?? null])).toEqual([
+      // A German depot's early scan: on New York's clock it would come in the depot's midday.
+      ['02', '2026-03-09T05:57:57+01:00', 'Europe/Amsterdam', 'carrier'],
+      // Amsterdam's customs release, which a place reading could put in New York State.
+      ['CC', '2026-03-06T14:10:38+01:00', 'Europe/Amsterdam', 'carrier'],
+      ['41', null, null, null],
+      ['32', '2026-03-04T23:40:44-06:00', null, null],
+      ['30', '2026-03-04T15:04:46-06:00', null, null],
+      ['EPGS01', null, null, null],
+      ['11', null, null, null],
+    ]);
+  });
+
   it('does not step back to a partner’s announcement after the parcel was shipped', () => {
     const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
       details.Events.splice(0, 2);

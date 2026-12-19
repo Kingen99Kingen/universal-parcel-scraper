@@ -3937,6 +3937,13 @@ describe('ParcelsApp result parsing', () => {
       state('2026-11-02T23:56:32Z', 'In transit to ROYALMAIL 48 TRACKED tracking #: GB000000005GB'),
       state('2026-11-02T23:55:32Z', 'Parcel Shipped', 'Example City IL'),
     ])).toEqual(['2026-11-07T14:30:00.000Z', '2026-11-03T18:58:00.000Z', '2026-11-03T05:55:32.000Z', '2026-11-02T23:56:32.000']);
+    // DPD's European network's rows, its customs release at Amsterdam among them, on Central European time.
+    expect(clocks([
+      state('2026-11-12T05:57:57Z', 'Inbound parcel / first scan at destination depot.'),
+      state('2026-11-08T14:10:38Z', 'Cleared Customs', 'AMSTERDAM'),
+      state('2026-11-04T08:19:30Z', 'In transit to DPD EU Normal tracking#: 00000000000000'),
+      state('2026-11-04T08:18:30Z', 'Parcel Shipped', 'Example City IL'),
+    ])).toEqual(['2026-11-12T04:57:57.000Z', '2026-11-08T13:10:38.000Z', '2026-11-04T14:18:30.000Z', '2026-11-04T08:19:30.000']);
     // Any other partner's rows keep their wall clock, as ePost Global's own tracker keeps them: its relays of
     // USPS's rows, read on the facility's clock, came two hours after USPS's own scans.
     expect(clocks([

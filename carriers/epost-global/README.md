@@ -47,8 +47,11 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   reads them on, Amsterdam or UTC by code, with `time_zone_basis` `carrier`. GLS's European
   network runs its tracking on Central European time, as [GLS Germany's](../gls-de/README.md)
   notes, so the rows ePost Global relays from it take Berlin's clock, even at GLS's gateway in the
-  United States, whose zone would date its departure after the lookup. Royal Mail's rows come from
-  a British partner's feed, dated to the minute in no zone under the codes of Intersoft's
+  United States, whose zone would date its departure after the lookup. DPD's European network's
+  rows, the customs release at Amsterdam among them, take Amsterdam's clock: DPD Germany's tracker
+  dates the same scans to the second on Central European time, at DPD's Dutch gateway and at its
+  French and German depots, and reading the place would put Amsterdam in New York State. Royal
+  Mail's rows come from a British partner's feed, dated to the minute in no zone under the codes of Intersoft's
   [Intelligent Shipper](https://kb.intersoft.co.uk/hubfs/Intelligent%20Shipper%20Tracking%20SFTP%20Access%20Specification%20v2.4.pdf),
   so they take London's clock, even one placed in the United States; read on the processing center's
   clock, a Saturday's collection notice would come in the evening. The codes are the feed's buckets,

@@ -574,16 +574,16 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       '2026-11-26T11:33:00.000Z', 'local 2026-11-23T15:00:18', '2026-11-23T13:45:00.000Z', '2026-11-20T06:29:24.000Z']);
   });
 
-  it('reads ePost Global\'s relay as its adapter does: a partner\'s rows after the handover keep their wall clocks', () => {
+  it('reads ePost Global\'s relay as its adapter does: DPD\'s European network\'s rows after the handover on Central European time', () => {
     const scans: [string, string | undefined, string?][] = [['2026-12-17T00:13:03', undefined, 'Parcel loaded for transport between depots.'],
       ['2026-12-16T23:15:41', undefined, 'Inbound / first scan when the parcel arrives at sending/first depot.'],
       ['2026-12-16T10:22:56', 'AMSTERDAM', 'Cleared Customs'], ['2026-12-10T01:36:16', undefined, 'In transit to DPD EU Normal tracking#: 09990000000001'],
       ['2026-12-10T01:35:16', 'Cypress CA', 'Parcel Shipped'], ['2026-12-10T00:15:27', 'Cypress CA', 'Parcel Received and Processing'],
       ['2026-12-08T23:12:49', undefined, 'Shipment in Transit to the ePost Global Processing Center']];
-    // Read on ePost Global's Californian clock, DPD's depot scans came hours after the check that returned them. ePost
-    // Global's own rows keep the clocks they had.
-    expect(feed('epostglobal-tracking', 'ePost Global', scans, {}, 'EPG000000000000001')).toEqual(['local 2026-12-17T00:13:03',
-      'local 2026-12-16T23:15:41', 'local 2026-12-16T10:22:56', '2026-12-10T09:36:16.000Z', '2026-12-10T09:35:16.000Z',
+    // Read on ePost Global's Californian clock, DPD's depot scans came hours after the check that returned them; DPD's
+    // own tracker dates them on Central European time. ePost Global's own rows keep the clocks they had.
+    expect(feed('epostglobal-tracking', 'ePost Global', scans, {}, 'EPG000000000000001')).toEqual(['2026-12-16T23:13:03.000Z',
+      '2026-12-16T22:15:41.000Z', '2026-12-16T09:22:56.000Z', '2026-12-10T09:36:16.000Z', '2026-12-10T09:35:16.000Z',
       '2026-12-10T08:15:27.000Z', '2026-12-09T07:12:49.000Z']);
   });
 
