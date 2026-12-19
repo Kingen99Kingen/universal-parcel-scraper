@@ -1441,6 +1441,8 @@ describe('classifyWording', () => {
       ['Create. Shipment order created', 'registered'], ['Handover to airline', 'in_transit'],
       ['Shipping Order Created.', 'registered'], ['Parcel received by in ORD01.', 'in_transit'], ['到达收货点', 'accepted'],
       ['快件电子信息已经收到', 'registered'], ['中国邮政已收取快件', 'in_transit'],
+      // UPS's label notice in Chinese, as ParcelsApp relays it.
+      ['发件人已创建标签，但是 UPS 尚未收到包裹。', 'registered'],
       ['邮件到达投递点【zz sample town 00000】', 'in_transit'], ['邮件到达【示例市国际互换局】', 'in_transit'], ['邮件到达处理中心【示例】', 'in_transit'],
       // China Post's arrival in the destination country, as 17TRACK relays it in Chinese.
       ['抵达【示例国】', 'in_transit'], ['抵達【示例國】', 'in_transit'],

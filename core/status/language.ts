@@ -767,6 +767,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // An order made, or its data received, before any carrier has the parcel, as providers relay a Chinese seller's or
   // forwarder's first line: "物流订单已创建", "订单信息已收到".
   if (/^(?:物流)?[订訂]单(?:信息)?已(?:经)?(?:创建|生成|收到)[。.]?$/.test(text)) return 'registered';
+  // UPS's label notice in Chinese, as ParcelsApp relays a forwarder's UPS leg: "发件人已创建标签，但是 UPS 尚未收到包裹。"
+  if (/^[发寄]件人已创建标签[，,] ?但是? ?ups ?尚未收到包裹[。.]?$/.test(text)) return 'registered';
   // GEODIS's notice that the sender's data reached it, as ParcelsApp relays it: "Transferred Data", and the same notice
   // worded the other way round, "Received data".
   if (/shipment (?:information|details) (?:received|sent to)|\binformation about the (?:shipment|parcel|package) (?:has been |was )?received\b|\bdata received\b|^(?:transferred|received) data$|(?:package|parcel|shipment) data (?:was |has been )?sent to|\bpre ?notification\b|informations d'expedition recues|sendungsinformationen erhalten|informazioni.*spedizione ricevute|(?:consignment|shipment|parcel|package) recorded by|envoi enregistre par|sendung.*absender.*erfasst|spedizione registrata dal/.test(text)) return 'registered';
