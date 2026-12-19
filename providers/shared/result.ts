@@ -571,6 +571,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // Intelcom's first status and its pickup at the merchant, codes 0 and 105 as its own map reads them, with
   // the explanation providers relay after them.
   if (/^your package will be in good hands with (?:intelcom|dragonfly)!(?:\s|$)/i.test(value)) return 'registered';
+  // Estafeta's notice for a guide it has generated before the parcel reaches it, as Estafeta's own answer reads it and as
+  // ParcelsApp relays it: the label alone.
+  if (/^la guia ha sido generada sin embargo el envio aun no es depositado en estafeta[.!]?$/i.test(value)) return 'registered';
   if (/^(?:intelcom|dragonfly) has your package!(?:\s|$)/i.test(value)) return 'accepted';
   // Its station preparing the delivery (108 and 155) and the delivery (601), each with the explanation after
   // it, as its own map reads the titles. The round (300) is read before delivery forecasts.

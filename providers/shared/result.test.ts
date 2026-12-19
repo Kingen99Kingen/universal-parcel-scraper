@@ -737,6 +737,11 @@ describe('shared provider result', () => {
     expect(classifyEvent('Driver en-route to pickup location').stage).not.toBe('out_for_delivery');
   });
 
+  it("reads Estafeta's notice for a guide generated before the parcel reaches it, as relayed, as the label alone", () => {
+    expect(classifyEvent('La guía ha sido generada sin embargo el envío aún no es depositado en Estafeta')).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    expect(classifyEvent('La guía ha sido generada').stage).not.toBe('registered');
+  });
+
   it("reads a line's parcel with Australia Post for delivery that day, relayed without the line's name, as the round", () => {
     expect(classifyEvent('WITH AUSTRALIA POST FOR DELIVERY TODAY')).toEqual({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
     expect(classifyEvent('With Australia Post for delivery tomorrow').stage).not.toBe('out_for_delivery');
