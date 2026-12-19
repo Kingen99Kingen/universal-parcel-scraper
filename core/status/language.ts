@@ -1318,6 +1318,17 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // An airline's receipt of the freight off a flight, as ParcelsApp relays it with the pieces and weight: "Received from
   // Flight, qty: 2, weight: 328".
   if (/^received from flight\b/.test(text)) return 'in_transit';
+  // The same airline's freight papers taken in, with the pieces and weight: "Documents Received, qty: 6, weight: 984".
+  if (/^documents received, qty: \d+(?:, weight: [\d.]+)?$/.test(text)) return 'in_transit';
+  // ParcelsApp's flight-leg steps without their stage before them ("In transit to destination country. Flight"): "Flight",
+  // "Transshipment - Transfer"; a Japanese customs bonded area's carry-in and carry-out as it words them, "Move in" and
+  // "Move out"; and a consolidator's warehouse bagging the parcel, "Scanned for bundling".
+  if (/^flight$|^transshipment\W+transfer$|^move (?:in|out)$|^scanned for bundling$/.test(text)) return 'in_transit';
+  // A post's first steps as Postal Ninja relays them in English: the item announced before it is posted ("PRE-IMPOSITION"),
+  // taken into the post ("ENTRY TO THE MAIL"), then sorted ("IN THE CLASSIFICATION PROCESS").
+  if (/^pre\W*imposition$/.test(text)) return 'registered';
+  if (/^entry to the mail$/.test(text)) return 'accepted';
+  if (/^in the classification process$/.test(text)) return 'in_transit';
   // A forwarder's city legs as ParcelsApp relays them: "arrival city", then "leave the city" on the way to the round.
   if (/^leave the city$/.test(text)) return 'in_transit';
   // A last-mile depot readying the parcel for a later round, as ParcelsApp relays GOFO's "Preparing for delivery" after its

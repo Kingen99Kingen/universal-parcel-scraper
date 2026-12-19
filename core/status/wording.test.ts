@@ -161,6 +161,17 @@ describe('classifyWording', () => {
     }
   });
 
+  it("reads the flight, customs and warehouse steps ParcelsApp relays bare, and a post's first steps as Postal Ninja relays them", () => {
+    for (const wording of ['Documents Received, qty: 6, weight: 984', 'Flight', 'Transshipment - Transfer', 'Move in', 'Move out',
+      'Scanned for bundling', 'IN THE CLASSIFICATION PROCESS']) {
+      expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'in_transit', source: 'wording:language' });
+    }
+    expect(classifyWording('PRE-IMPOSITION', 'pending')).toEqual({ stage: 'registered', source: 'wording:language' });
+    expect(classifyWording('ENTRY TO THE MAIL', 'pending').stage).toBe('accepted');
+    // The papers alone, without the airline's pieces, say nothing of the parcel.
+    expect(classifyWording('Documents received', 'pending').source).toBe('none');
+  });
+
   it("reads DHL's simplified delivery to a business customer, booked at the parcel center, as delivered", () => {
     for (const wording of ['Vereinfachte Zustellung', 'Vereinfachte Firmenzustellung']) {
       expect(classifyWording(wording), wording).toEqual({ stage: 'delivered', source: 'wording:language' });
