@@ -71,9 +71,17 @@ function failureOf(error: unknown): RecognitionOutcome['failure'] {
 }
 
 /**
+ * Carriers whose read takes longer than a batch's budget allows: each gets this long at least, and
+ * the batch's other carriers keep the caller's budget. Yunda's slider check takes three requests to
+ * China and a solve, 4 s for half of its reads and 6 s for nine in ten.
+ */
+const LONGER_RECOGNITION_MS: ReadonlyMap<string, number> = new Map([['yunda', 6_000]]);
+
+/**
  * Ask every candidate at once. A candidate that throws, or has not answered
- * when the budget runs out, is `failed`. The callback receives the deadline
- * and cancellation signal; answers after either are ignored.
+ * when its budget runs out, is `failed`. Each gets the batch's budget, or longer
+ * when its read needs it (`LONGER_RECOGNITION_MS`). The callback receives the
+ * candidate's budget and cancellation signal; answers after either are ignored.
  */
 export async function recognizeAll(
   candidates: readonly RecognitionCandidate[],
@@ -84,32 +92,40 @@ export async function recognizeAll(
   const outcomes: RecognitionOutcome[] = candidates.map((candidate) => ({ ...candidate, status: 'failed', lastActivityAt: null }));
   signal?.throwIfAborted();
   if (budgetMs <= 0 || candidates.length === 0) return outcomes;
+  const budgets = candidates.map(({ carrier }) => Math.max(budgetMs, LONGER_RECOGNITION_MS.get(carrier) ?? 0));
+  const longest = Math.max(...budgets);
   const controller = new AbortController();
-  const context: TrackingContext = { signal: controller.signal, budgetMs };
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timers: ReturnType<typeof setTimeout>[] = [];
   let stop: () => void = () => undefined;
   const deadline = new Promise<void>((resolve) => {
     stop = () => { controller.abort(); resolve(); };
-    timer = setTimeout(stop, budgetMs);
+    timers.push(setTimeout(stop, longest));
     signal?.addEventListener('abort', stop, { once: true });
   });
   const asked = candidates.map(async (candidate, index) => {
+    const own = budgets[index]!;
+    let ended = controller.signal;
+    if (own < longest) {
+      const expiry = new AbortController();
+      timers.push(setTimeout(() => { expiry.abort(); }, own));
+      ended = AbortSignal.any([controller.signal, expiry.signal]);
+    }
     try {
-      const answer = await recognize(candidate.carrier, context);
-      if (controller.signal.aborted) return;
+      const answer = await recognize(candidate.carrier, { signal: ended, budgetMs: own });
+      if (ended.aborted) return;
       outcomes[index] = { ...candidate, status: answer.known ? 'known' : 'unknown', lastActivityAt: answer.lastActivityAt ?? null,
         ...(answer.lastActivityLocal ? { lastActivityLocal: answer.lastActivityLocal } : {}),
         ...(answer.known && answer.finished === true ? { finished: true } : {}) };
     } catch (error) {
       // Stays failed: an outage is no answer about the number, and an empty answer does not rule the carrier out.
-      const failure = controller.signal.aborted ? undefined : failureOf(error);
+      const failure = ended.aborted ? undefined : failureOf(error);
       if (failure) outcomes[index] = { ...outcomes[index]!, failure };
     }
   });
   try {
     await Promise.race([Promise.all(asked), deadline]);
   } finally {
-    clearTimeout(timer);
+    for (const timer of timers) clearTimeout(timer);
     signal?.removeEventListener('abort', stop);
   }
   signal?.throwIfAborted();

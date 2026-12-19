@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../detection/detect.js';
 import { recognitionCandidates, recognitionNumberShape, recognizeAll, settleRecognition, type RecognitionOutcome } from './index.js';
 import { recognitionAskedCarriers } from '../catalog/recognition.js';
@@ -340,6 +340,37 @@ describe('asking carriers', () => {
     controller.abort();
     await expect(request).rejects.toThrow();
     expect(seen?.aborted).toBe(true);
+  });
+  it('gives Yunda’s slider check its own longer budget, and the batch’s other carriers the caller’s', async () => {
+    vi.useFakeTimers();
+    try {
+      const candidates = ['yunda', 'brt', 'ozon-logistics'].map((carrier) => ({ carrier, needsInput: null, preferred: false }));
+      const answerAfter: Record<string, number> = { yunda: 5_000, brt: 4_000, 'ozon-logistics': 1_000 };
+      const budgets: Record<string, number | undefined> = {};
+      const answered = recognizeAll(candidates, async (carrier, context) => {
+        budgets[carrier] = context.budgetMs;
+        return new Promise((resolve) => setTimeout(() => resolve({ known: carrier !== 'ozon-logistics' }), answerAfter[carrier]));
+      }, 3_000);
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(budgets).toEqual({ yunda: 6_000, brt: 3_000, 'ozon-logistics': 3_000 });
+      // BRT's answer comes after its three seconds and counts for nothing.
+      expect((await answered).map(({ carrier, status }) => [carrier, status])).toEqual([['yunda', 'known'], ['brt', 'failed'], ['ozon-logistics', 'unknown']]);
+
+      let settled = false;
+      const hung = recognizeAll(candidates.slice(0, 2), async () => new Promise(() => undefined), 3_000).finally(() => { settled = true; });
+      await vi.advanceTimersByTimeAsync(5_999);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect((await hung).map(({ status }) => status)).toEqual(['failed', 'failed']);
+      // A batch without Yunda ends at the caller's budget.
+      settled = false;
+      const short = recognizeAll(candidates.slice(1), async () => new Promise(() => undefined), 3_000).finally(() => { settled = true; });
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(settled).toBe(true);
+      await short;
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('asks all at once and treats a failure or a late answer as no answer', async () => {
     const started: string[] = [];
