@@ -274,6 +274,8 @@ describe('classifyWording', () => {
       .toBe('in_transit');
     // A depot's receipt with the round still to come, as Apple Express words it.
     expect(wordingStage('Parcel Received, Out for Delivery Soon')).toBe('in_transit');
+    // Evri's depot, as ParcelsApp relays it: the round is still to come.
+    expect(wordingStage("Your parcel is at the delivery depot and we'll let you know when it's out for delivery")).toBe('in_transit');
   });
 
   it('keeps sender pre-advice and labels the carrier has not received at registered', () => {
@@ -470,6 +472,8 @@ describe('classifyWording', () => {
     // Evri's courier on the round, with the hour window it gives, as ParcelsApp relays it.
     expect(classifyWording('Your friendly local courier will try to deliver between 12:30 and 14:30 today'))
       .toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
+    // And its round without the window, which Ship24 relays at the same minute as "Out For Delivery".
+    expect(classifyWording('Your parcel is on its way to you today')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     // Travelling to the pickup point, or handed back to the seller, is not availability.
     expect(wordingStage('Colis en cours de livraison au point de retrait')).toBe('in_transit');
     expect(wordingStage('Colis mis à disposition du vendeur suite à un retour')).toBe('returned');

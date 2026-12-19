@@ -453,10 +453,10 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Correos Express's way to the destination town, as Ship24 words it: "now out for delivery to
   // the destination facilities on one of our vehicles". Its own map reads it as transit.
   if (/^en route to the destination location\b/i.test(description)) return 'in_transit';
-  // "The status will be updated once shipment is out for delivery" is not the round itself, nor is
-  // Apple Express's "Parcel Received, Out for Delivery Soon".
+  // "The status will be updated once shipment is out for delivery" is not the round itself, nor are Evri's "we'll let
+  // you know when it's out for delivery" and Apple Express's "Parcel Received, Out for Delivery Soon".
   if (/out for delivery/i.test(description)
-    && !/(?:once|when|as soon as) (?:the |your )?(?:shipment|parcel|package|item) is out for delivery|\bout for delivery soon\b/i.test(description)) return 'out_for_delivery';
+    && !/(?:once|when|as soon as) (?:(?:the |your )?(?:shipment|parcel|package|item) is|it(?:['’]s| is)) out for delivery|\bout for delivery soon\b/i.test(description)) return 'out_for_delivery';
   // PostNL's customs stamps, as providers relay them, read as the carriers that carry PostNL's feed read them (Spring
   // GDS, SpeedPAK, Correos): the pre-declaration is the item's data filed with customs before PostNL has it, and the
   // duties confirmed come with its clearance.
