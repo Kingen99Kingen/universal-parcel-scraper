@@ -33,8 +33,11 @@ offsets are preserved, and offset-free clocks remain local. Code 100, the sender
 preparing the parcel, is the order's creation: GOFO states it on `+02:00` all
 year, and the record's `createTime` gives the same instant on France's clock. A hub named by its
 code, the department's number and its own (`75-LED`) or `GOFO-` and its area's
-letters, is no town, nor is the country alone, so such a scan has no place. Some
-scans write the town in capitals; it takes the case the other scans use. A
+letters, is no town, nor is a regional agency's station code, three or four letters
+without a vowel (`MSL` in Marseille), nor the country alone, so such a scan has no place.
+Some scans write the town in capitals; it takes the case the other scans use. Delivery
+scans join the town and its department without a space (`Bezons,Val-d'Oise`); the place
+takes one after each comma, in every country GOFO serves. A
 larger event counter or the output cap marks history incomplete so enabled
 providers can complete it.
 

@@ -161,6 +161,17 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...stored, location: 'Example Town' }, stored)).toBe(false);
     expect(policy?.matches?.({ ...stored, location: '' }, stored)).toBe(false);
     expect(policy?.matches?.({ ...stored, location: 'Saint-Michel-sur-Orge' }, { ...stored, description: 'Livré' })).toBe(false);
+    // A station's code stored recased as a town, and a delivery's town and department stored without a space.
+    const agency = { stage: 'in_transit', description: 'Votre colis est arrivé à l’agence régionale GOFO de destination', location: 'Msl', providerCode: '201' };
+    expect(policy?.matches?.({ ...agency, location: '' }, agency)).toBe(true);
+    const delivered = { stage: 'delivered', description: 'Livré', location: "Bezons,Val-d'Oise", providerCode: '205' };
+    expect(policy?.matches?.({ ...delivered, location: "Bezons, Val-d'Oise" }, delivered)).toBe(true);
+    expect(policy?.matches?.({ ...delivered, location: "Bezons, Val-d'Oise" }, { ...delivered, location: 'Paris,Paris' })).toBe(false);
+    for (const [id, location, spaced] of [['gofo-it', 'Milano,Milano,Lombardia', 'Milano, Milano, Lombardia'], ['gofo-nl', 'Arnhem,Gelderland', 'Arnhem, Gelderland'],
+      ['gofo-es', 'Madrid,Madrid', 'Madrid, Madrid']] as const) {
+      const row = { stage: 'delivered', description: 'Delivered', location, providerCode: '205' };
+      expect(sameInstantIdentityPolicy(id, { supportsScanMatching: true })?.matches?.({ ...row, location: spaced }, row), id).toBe(true);
+    }
   });
 
   it.each([

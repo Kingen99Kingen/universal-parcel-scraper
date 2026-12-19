@@ -204,15 +204,22 @@ it("leaves no place for a GOFO hub's code or the country alone, and keeps a Fren
       : parseGofoFrance(reply, 'GFFR00000000000019').events?.[0]?.location;
   };
   for (const hub of ['FI-ARS', 'GOFO-NA']) expect(placeOf('it', hub)).toBeUndefined();
-  for (const hub of ['75-LED', 'FR']) expect(placeOf('fr', hub)).toBeUndefined();
+  for (const hub of ['75-LED', 'FR', 'MSL', 'MTP', 'TLS']) expect(placeOf('fr', hub)).toBeUndefined();
   for (const hub of ['GOFO-MD', 'ES']) expect(gofoPlace(hub, 'ES')).toBe('');
-  expect(gofoPlace('Madrid,Madrid', 'ES')).toBe('Madrid,Madrid');
   expect(placeOf('fr', 'ST-LO')).toBe('St-Lo');
+  for (const town of ['PAU', 'DAX', 'NICE']) expect(placeOf('fr', town)).toBe(town[0] + town.slice(1).toLowerCase());
+  expect(gofoPlace('MSL', 'IT')).toBe('MSL');
+});
+
+it('writes a space after the comma between a delivery town and its department or province', () => {
+  expect(gofoPlace("Bezons,Val-d'Oise", 'FR')).toBe("Bezons, Val-d'Oise");
+  expect(gofoPlace('Milano,Milano,Lombardia', 'IT')).toBe('Milano, Milano, Lombardia');
+  expect(gofoPlace('Madrid ,Madrid', 'ES')).toBe('Madrid, Madrid');
 });
 
 it('writes a French town given in capitals in the case its other scans use', () => {
   for (const [written, place] of [['MARSEILLE', 'Marseille'], ['SAINT-MICHEL-SUR-ORGE', 'Saint-Michel-sur-Orge'],
-    ["L'ISLE-D'ABEAU", "L'Isle-d'Abeau"], ['LA SEYNE-SUR-MER,VAR', 'La Seyne-sur-Mer,Var'], ['La seyne-sur-mer', 'La seyne-sur-mer']]) {
+    ["L'ISLE-D'ABEAU", "L'Isle-d'Abeau"], ['LA SEYNE-SUR-MER,VAR', 'La Seyne-sur-Mer, Var'], ['La seyne-sur-mer', 'La seyne-sur-mer']]) {
     expect(gofoPlace(written!, 'FR')).toBe(place);
   }
   expect(gofoPlace('MILANO', 'IT')).toBe('MILANO');
