@@ -132,6 +132,12 @@
       "servedCountriesOnly": true
     },
     {
+      "id": "team-global-express-go",
+      "pattern": "^GO\\d[A-Z]\\d{6}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    },
+    {
       "id": "team-global-express-sscc",
       "pattern": "^00\\d9352978\\d{10}$",
       "confidence": "low",

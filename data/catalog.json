@@ -133807,6 +133807,11 @@
         "servedCountriesOnly": true
       },
       {
+        "pattern": "^GO\\d[A-Z]\\d{6}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      },
+      {
         "pattern": "^00\\d9352978\\d{10}$",
         "confidence": "low",
         "checksum": "sscc",

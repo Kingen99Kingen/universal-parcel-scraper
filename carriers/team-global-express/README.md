@@ -87,8 +87,10 @@ share it, and leaves out a container number's `U`, `J` or `Z` as the fourth lett
 are SSCCs under Team Global Express's GS1 company prefix `9352978`, as
 [Verified by GS1](https://www.gs1.org/services/verified-by-gs1) lists it: `team-global-express-sscc`
 offers Team Global Express first for them when the check digit holds, ahead of
-[UBI Smart Parcel](../ubi-smart-parcel/README.md), whose tracker answers some of them too. No rule
-claims the others, so a lookup needs the carrier named. The samples and their
+[UBI Smart Parcel](../ubi-smart-parcel/README.md), whose tracker answers some of them too. A
+sender prefix of `GO`, a digit and a letter is printed by no other carrier in the catalog, so
+`team-global-express-go` offers Team Global Express for it, low, for readers in the countries it
+serves first. No rule claims the others, so a lookup needs the carrier named. The samples and their
 sources are in [`numbers.json`](numbers.json).
 
 ## Links

@@ -200,7 +200,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "team-global-express"
+        ]
       },
       "note": "Looked up on Team Global Express's delivery page for JB Hi-Fi orders, as an archived address shows; the page draws the result with script, so the capture was not opened."
     },
@@ -257,7 +260,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "team-global-express"
+        ]
       },
       "note": "A review of Team Global Express gives this number with Team Global Express's notice that it was unable to deliver the parcel."
     },

@@ -289,6 +289,17 @@ describe('Team Global Express HTTP adapter', () => {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('team-global-express');
     }
   });
+
+  it('offers Team Global Express, low, for a consignment under a GO sender prefix', () => {
+    for (const number of ['GO1A000001', 'GO9Z999999']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['team-global-express'] });
+      for (const countryHint of ['AU', 'NZ', undefined]) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).toEqual(['team-global-express']);
+    }
+    // Other prefixes, a seventh digit, a missing one and a letter or digit out of place are left alone.
+    for (const number of ['GA1A000001', 'GO1A0000012', 'GO1A00001', 'GOAA000001', 'GO11000001']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('team-global-express');
+    }
+  });
 });
 
 const NZ = 'ZZZZ0000123';
