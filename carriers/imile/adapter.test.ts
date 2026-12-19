@@ -12,6 +12,7 @@ import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { adapter, CAINIAO_UNCONFIRMED_MS, CAINIAO_UNKNOWN_MS, IMILE_API, IMILE_SIGNING, IMILE_SIGNING_SAMPLES, ImileTracker, imileSignature, type ImileSigning } from './adapter.js';
+import { CAINIAO_SENTENCES, cainiaoSentence } from '../aliexpress/language.js';
 import { cainiaoScans, withCainiaoLeg } from './cainiao.js';
 import { IMILE_LANGUAGES, IMILE_RECEIVERS, IMILE_SENTENCES, imileEnglish, imileSentence } from './language.js';
 import { imileReceiver, imileSummary, imileWording, normalizeImileNumber, parseImile } from './parser.js';
@@ -1158,15 +1159,41 @@ describe('iMile in the reader\u2019s language', () => {
       'Coletada', 'Seu pedido tem motorista de coleta designado.', 'Pedido enviado, aguardando recebimento.']);
   });
 
-  it('keeps English for any other reader and for the scans of Cainiao\u2019s leg', async () => {
+  it('keeps English for any other reader, and words the scans of Cainiao\u2019s leg as Cainiao words them for the reader', async () => {
     const worded = async (language?: string) => carrier(answering(fixture('delivered'), cainiaoFixture)).track({ number: DELIVERED, language });
     const english = await worded();
     for (const language of ['en-GB', 'de-DE', 'fr', 'zh-Hans-CN', 'spanish', '']) expect(await worded(language), language).toEqual(english);
-    const portuguese = await worded('pt');
     const cainiao = (result: CarrierResult) => result.events!.filter((event) => /^[A-Z_]+$/.test(event.provider_code ?? ''));
     expect(cainiao(english).length).toBeGreaterThan(0);
-    expect(cainiao(portuguese)).toEqual(cainiao(english));
-    expect(portuguese.events!.length).toBe(english.events!.length);
+    for (const language of IMILE_LANGUAGES) {
+      const result = await worded(language);
+      expect(result.events!.length).toBe(english.events!.length);
+      // Only the wording changes, each to Cainiao's own sentence for the step; a step its table lacks keeps its English.
+      expect(cainiao(result), language).toEqual(cainiao(english)
+        .map((event) => ({ ...event, description: cainiaoSentence(event.provider_code, event.description!, language) })));
+    }
+    expect(cainiao(await worded('pt-BR')).map((event) => event.description)).toContain('Recebido pela transportadora');
+  });
+
+  it('reads a scan of Cainiao\u2019s leg worded for the reader as its English step, for the same step and place only', () => {
+    const stored = { stage: 'accepted', description: 'Received by logistics company', location: '', providerCode: 'PU_PICKUP_SUCCESS' };
+    const portuguese = { ...stored, description: 'Recebido pela transportadora' };
+    expect(policy.matches!(portuguese, stored)).toBe(true);
+    expect(policy.matches!(stored, portuguese)).toBe(true);
+    expect(policy.matches!({ ...portuguese, location: 'Sample Center' }, stored)).toBe(false);
+    // The sentence under another step, or under one of iMile's own codes, is not that step's English.
+    expect(policy.matches!({ ...portuguese, providerCode: 'SC_INBOUND_SUCCESS' }, { ...stored, providerCode: 'SC_INBOUND_SUCCESS' })).toBe(false);
+    expect(policy.matches!({ ...portuguese, providerCode: '1003' }, { ...stored, providerCode: '1003' })).toBe(false);
+    for (const sentence of CAINIAO_SENTENCES) {
+      for (const language of IMILE_LANGUAGES) {
+        const wording = sentence[language];
+        if (!wording) continue;
+        const scanned = { stage: 'in_transit', description: sentence.en, location: 'Sample Center', providerCode: sentence.code };
+        expect(policy.matches!({ ...scanned, description: wording }, scanned), `${sentence.code} ${language}`).toBe(true);
+        expect(statusMapAnswer({ carrier: 'imile', providerCode: sentence.code, description: wording }), `${sentence.code} ${language}`)
+          .toEqual(statusMapAnswer({ carrier: 'imile', providerCode: sentence.code, description: sentence.en }));
+      }
+    }
   });
 
   it('words a delivery for the reader unless it names where the parcel was left, and a Brazilian receiver iMile names', () => {

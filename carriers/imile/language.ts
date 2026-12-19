@@ -1,4 +1,5 @@
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { cainiaoSentence } from '../aliexpress/language.js';
 import { PLACE_RECEIVER } from './wording.js';
 
 /**
@@ -175,16 +176,23 @@ export function imileEnglish(wording: string): string | undefined {
   return rest === undefined ? undefined : `${heading![0]}${rest}`;
 }
 
-/** iMile's own codes are numbers; the scans of Cainiao's leg in front of them keep Cainiao's words. */
+/** iMile's own codes are numbers; the scans of Cainiao's leg in front of them carry Cainiao's action codes. */
 const IMILE_CODE = /^\d{1,6}$/;
-const imileScan = (event: CarrierEvent) => !event.provider_code || IMILE_CODE.test(event.provider_code);
+export const imileCode = (code: string | null | undefined) => !code || IMILE_CODE.test(code);
+const imileScan = (event: CarrierEvent) => imileCode(event.provider_code);
 
-/** A result with iMile's scans worded for a reader of `language`. */
+/**
+ * A result with its scans worded for a reader of `language`: iMile's with iMile's own sentences, and those of
+ * Cainiao's leg with Cainiao's, as Cainiao words its standard steps for that reader.
+ */
 export function imileWorded(result: CarrierResult, language: ImileLanguage | 'en'): CarrierResult {
   if (language === 'en' || !result.events) return result;
-  const events = result.events.map((event) => (event.description && imileScan(event)
-    ? { ...event, description: imileSentence(event.description, event.location ?? '', language) }
-    : event));
+  const events = result.events.map((event) => {
+    if (!event.description) return event;
+    const description = imileScan(event) ? imileSentence(event.description, event.location ?? '', language)
+      : cainiaoSentence(event.provider_code, event.description, language);
+    return description === event.description ? event : { ...event, description };
+  });
   const newest = result.events[0];
   return {
     ...result,

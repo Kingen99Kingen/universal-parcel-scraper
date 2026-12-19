@@ -1,6 +1,7 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { replacesCainiaoPlaceholder } from '../aliexpress/app.js';
-import { imileEnglish } from './language.js';
+import { cainiaoEnglish } from '../aliexpress/language.js';
+import { imileCode, imileEnglish } from './language.js';
 import { IMILE_SUPPORT, RECEIVER_TYPE } from './status.js';
 import { imileDisplayWording, withoutOperator } from './wording.js';
 
@@ -8,8 +9,11 @@ import { imileDisplayWording, withoutOperator } from './wording.js';
 // stored without the receiver type that names its place is the delivery shown with it, a hub's
 // handling scan stored with its operator's name is the scan shown without it, and a scan stored
 // with iMile's support footer is the scan shown without it. A scan worded for a reader of another
-// language is its English sentence, with or without the full stop that closes it.
-const wording = (scan: SameInstantScan) => imileDisplayWording(withoutOperator(imileEnglish(scan.description) ?? scan.description)
+// language is its English sentence, with or without the full stop that closes it: iMile's own sentence under
+// iMile's code, Cainiao's under the action code of a scan of Cainiao's leg.
+const english = (scan: SameInstantScan) => (imileCode(scan.providerCode) ? imileEnglish(scan.description)
+  : cainiaoEnglish(scan.providerCode, scan.description)) ?? scan.description;
+const wording = (scan: SameInstantScan) => imileDisplayWording(withoutOperator(english(scan))
   .replace(IMILE_SUPPORT, ''), scan.location)
   .replace(RECEIVER_TYPE, '')
   .replace(/\s+([,，;；.。])/g, '$1').replace(/\s+/g, ' ').trim().replace(/[.。]$/u, '').toLowerCase();
