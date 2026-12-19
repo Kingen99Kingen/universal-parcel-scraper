@@ -927,6 +927,22 @@
       "note": "Landed; the parcel is being cleared and collected from the airline."
     },
     {
+      "wording": "已通知清关行提货",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The customs broker told to collect the goods, hours after the flight landed and days before 清关完成 (clearance done): the import clearance has begun."
+    },
+    {
+      "wording": "报关已放行",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The export declaration released, hours before the flight leaves China: the parcel is not held in customs."
+    },
+    {
       "wording": "清关完成",
       "stage": "in_transit",
       "language": "zh",
