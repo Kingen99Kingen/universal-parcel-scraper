@@ -1,5 +1,7 @@
 {
   "adapters": {
+    "Azerpost live guest tracking > answers a well-formed unknown code with a clean not-found": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
+    "Azerpost live guest tracking > reads the history of the newest confirmed public record": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
     "Cargo King live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Cargo Lake Logistic live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Cargo2Lagos live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
@@ -34,5 +36,11 @@
     "Vikargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Wayne Cargo España live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Wayne Cargo USA live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check."
+  },
+  "tracking-links": {
+    "UI tracking links (rendered public pages) > azerpost opens a tracking page": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
+    "UI tracking links (rendered public pages) > optimus-courier opens a tracking page": "Optimus Courier's cached tracking page carries an expired session token and answers every lookup with 'Sesiune invalida'.",
+    "UI tracking links (rendered public pages) > safeway-express-cargo opens a tracking page": "Safe Way's rebuilt tracker fails its own lookup with HTTP 500 and shows its unavailable screen.",
+    "UI tracking links (rendered public pages) > wynn-express opens a tracking page": "Wynn Express's tenant pages on its tracking host answer HTTP 404 while its lookup interface still answers."
   }
 }
