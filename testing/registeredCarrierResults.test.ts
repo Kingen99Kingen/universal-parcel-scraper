@@ -17,6 +17,7 @@ import { CorreiosOcr } from '../carriers/correios-br/ocr.js';
 import { UkrposhtaTracker } from '../carriers/ukrposhta/adapter.js';
 import { parseUkrposhtaHistory, parseUkrposhtaOverview } from '../carriers/ukrposhta/parser.js';
 import * as yundaChallenge from '../carriers/yunda/challenge.js';
+import { bringConsignmentPage } from './bringPage.js';
 
 const cases = [
   { carrier: 'austrian-post', number: '1000000000000000000001', fixture: 'delivered.json' },
@@ -145,7 +146,8 @@ function setup(entry: typeof cases[number], transform = (body: string) => body) 
     const value = JSON.parse(body);
     const parcel = value.consignmentWithDomainAsync.packageSet[0];
     parcel.eventSet[0].dateIso = parcel.domain.latestSignificantEvent.dateIso = '2026-01-06T12:00:00';
-    body = JSON.stringify(value);
+    // The adapter reads the tracking page's data route, which streams the consignment.
+    body = bringConsignmentPage(entry.number, value);
   }
   if (entry.carrier === 'canada-post') {
     const value = JSON.parse(body);

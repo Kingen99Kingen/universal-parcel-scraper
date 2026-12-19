@@ -4,9 +4,10 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, BringTracker } from './adapter.js';
 import { normalizeBringNumber, parseBring } from './parser.js';
-import { decodePageStream, PAGE_ROUTE } from './page.js';
+import { decodePageStream } from './page.js';
 import { bringStatus } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
+import { bringConsignmentPage, bringPageStream } from '../../testing/bringPage.js';
 
 const NUMBER = '00000000000000001';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -33,26 +34,10 @@ const waiting = (pickup: Record<string, unknown> = { expectedPickupUnitName: 'Ex
   return parseBring(value, NUMBER);
 };
 
-/** Route data as the tracking page streams it: values flattened, objects naming their keys and members by index. */
-const pageStream = (route: Record<string, unknown>): string => {
-  const values: unknown[] = [];
-  const add = (value: unknown): number => {
-    if (value === null) return -5;
-    if (value === undefined) return -7;
-    const index = values.push(undefined) - 1;
-    values[index] = Array.isArray(value) ? value.map(add) : typeof value === 'object'
-      ? Object.fromEntries(Object.entries(value).map(([key, member]) => [`_${add(key)}`, add(member)])) : value;
-    return index;
-  };
-  add({ [PAGE_ROUTE]: route });
-  // A deferred value the loader resolves later, on a line of its own.
-  return `${JSON.stringify(values)}\nP1:[{"_2":3},"faq",[]]\n`;
-};
 const PAGE_NOT_FOUND = '[{"_1":2},"routes/$sporing.$trackingNumber",{"_3":4},"error",["ErrorResponse",5,6,7],"NOT_FOUND",404,""]';
 const pageUrl = (number: string, host = 'sporing.bring.no') => `https://${host}/sporing/${number}.data?lang=en&_routes=routes%2F%24sporing.%24trackingNumber`;
 /** The tracking page's stream for one consignment. */
-const pageOf = (value: ReturnType<typeof payload>) => new Response(pageStream({ data: { _type: 'SINGLE_CONSIGNMENT', trackingNumber: NUMBER,
-  consignment: value.consignmentWithDomainAsync } }));
+const pageOf = (value: ReturnType<typeof payload>) => new Response(bringConsignmentPage(NUMBER, value));
 const notFound = () => new Response(PAGE_NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/x-script; charset=utf-8' } });
 
 describe('Bring consumer parcel projection', () => {
@@ -301,9 +286,9 @@ describe('Bring bounded anonymous retrieval', () => {
 
   it('reads the consignment the tracking page streams, and nothing else as one', async () => {
     // Several consignments under one reference are inconclusive, and a page without the route's data has changed.
-    const several = vi.fn<typeof fetch>(async () => new Response(pageStream({ data: { _type: 'MULTIPLE_CONSIGNMENTS', consignments: [] } })));
+    const several = vi.fn<typeof fetch>(async () => new Response(bringPageStream({ data: { _type: 'MULTIPLE_CONSIGNMENTS', consignments: [] } })));
     await expect(new BringTracker({ fetcher: several }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
-    for (const body of [pageStream({ data: { _type: 'OTHER' } }), '{"error":"NOT_FOUND"}', 'NOT FOUND']) {
+    for (const body of [bringPageStream({ data: { _type: 'OTHER' } }), '{"error":"NOT_FOUND"}', 'NOT FOUND']) {
       const changed = vi.fn<typeof fetch>(async () => new Response(body));
       await expect(new BringTracker({ fetcher: changed }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });
     }
