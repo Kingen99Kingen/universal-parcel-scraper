@@ -37,6 +37,9 @@ const PROBLEM_LINES: ReadonlyMap<string, Stage> = new Map([
 const pageWording = (text: string): string => normalizeStatusWording(text.replace(/\[[^\]]*\]/g, ' '));
 /** The stage a page line states whatever its scan's code says, or undefined when the code decides. */
 export const jAndTBrLineStage = (text: string): Stage | undefined => CUSTOMS_LINES.get(pageWording(text)) ?? PROBLEM_LINES.get(pageWording(text));
+const FAILED_COLLECTION = normalizeStatusWording('Falha na coleta');
+/** The problem scan's line for a collection from the sender that failed. */
+export const isJAndTBrFailedCollection = (text: string): boolean => pageWording(text) === FAILED_COLLECTION;
 const PAGE_LINES = new Set([...['Seu entregador retirou a encomenda', 'Chegada da encomenda expressa', 'Saída da encomenda expressa',
   'Saída da encomenda expressa enviada para', 'O entregador está enviando a encomenda'].map(normalizeStatusWording),
 ...CUSTOMS_LINES.keys(), ...PROBLEM_LINES.keys()]);

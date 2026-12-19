@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { isJAndTBrPageLine, jAndTBrLineStage, jAndTBrStage } from './status.js';
+import { isJAndTBrFailedCollection, isJAndTBrPageLine, jAndTBrLineStage, jAndTBrStage } from './status.js';
 export const PROVIDER = 'J&T Express Brazil';
 export const JT_BR_PAGE = 'https://www.jtexpress.com.br/trajectoryQuery';
 export const JT_BR_API = 'https://official.jtjms-br.com/official/logisticsTracking/queryPodTracking';
@@ -98,6 +98,12 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
       ...(line?.location ? { location: line.location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
   });
   if (!events.length) throw new NoHistoryError(PROVIDER, 'J&T Brazil returned a waybill without dated history');
+  // A failed collection from the sender is a problem while the parcel waits for one. Once the courier collected it (10),
+  // those before were the sender's wait, with the parcel not yet J&T's: a record of the shipment, registered.
+  const collected = events.findIndex((event) => event.provider_code === '10');
+  if (collected >= 0) {
+    for (const event of events.slice(collected + 1)) if (event.description && isJAndTBrFailedCollection(event.description)) event.stage = 'registered';
+  }
   const newest = events[0]!, stage = newest.stage as Stage | undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: newest.provider_code, last_status_text: newest.description,

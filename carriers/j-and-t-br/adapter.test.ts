@@ -93,6 +93,18 @@ describe('J&T Brazil guest history', () => {
     expect(moved).toMatchObject({ current_stage: 'in_transit', provider_code: '90' });
     expect(moved.events?.[1]).toMatchObject({ provider_code: '110', stage: 'exception', description: 'Pedidos problemáticos na transferência' });
   });
+  it("reads the sender's failed collections before J&T collected the parcel as the shipment's record", () => {
+    const data = fixture();
+    const oldest = data.data[0].details.at(-1);
+    expect(data.data[0].details.some((detail: { code: number }) => detail.code === 10)).toBe(true);
+    data.data[0].details.push({ ...oldest, code: 110, scanTypeName: '问题件扫描', status: 'Em transferencia',
+      customerTracking: '【Exampleville】Falha na coleta.', scanTime: '2026-01-10 09:00:00' });
+    const result = parseJAndTBr(data, NUMBER);
+    expect(result.events?.at(-1)).toMatchObject({ provider_code: '110', description: 'Falha na coleta', stage: 'registered' });
+    // Without a collection after it, the failed collection stays a problem.
+    data.data[0].details = data.data[0].details.filter((detail: { code: number }) => detail.code !== 10);
+    expect(parseJAndTBr(data, NUMBER).events?.at(-1)).toMatchObject({ provider_code: '110', stage: 'exception' });
+  });
   it("reads J&T's pre-clearance scans, 608, by the line the page shows for each", () => {
     const data = fixture();
     const scan = (scanTime: string, customerTracking?: string) => ({ ...data.data[0].details[0], code: 608, scanTypeName: '清关前',
