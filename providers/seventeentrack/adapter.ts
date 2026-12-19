@@ -1096,9 +1096,12 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     // Madrid time showed in China Post's leg at 09:25 +08:00, seven hours before Correos's own row of it.
     // Its copies of Russian Post's scans name no office: they take the clock most of Russia keeps, Moscow's, at whose
     // digits ParcelsApp gives Russian Post's own rows. Read on China's, a customs scan came five hours before ParcelsApp's.
+    // Bound for another country of several clocks, they keep their wall clock: Correios's hold at customs in Curitiba
+    // showed at its Brasília digits under +08:00, eleven hours before Correios's own row of it. The US's stay on
+    // 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock.
     const chinaPostBound = reported.key === CHINA_POST ? recipientCountry(shipment) : null;
     const inbound = !chinaPostBound ? null : chinaPostBound === 'RU' ? mainZone('RU') : countryTimeZone(chinaPostBound);
-    const destination = inbound !== null && provider.events.length <= MAX_EVENTS ? chinaPostDestinationRows(provider.events.map((raw: unknown) => (
+    const destination = chinaPostBound && chinaPostBound !== 'US' && provider.events.length <= MAX_EVENTS ? chinaPostDestinationRows(provider.events.map((raw: unknown) => (
       isRecord(raw) ? { wording: text(raw.description), wall: wallMillis(raw) } : { wording: '', wall: Number.NaN }))) : new Set<number>();
     const salvador = reported.key === CORREO_EL_SALVADOR;
     const sender = salvador && isValidS10TrackingNumber(number) ? countryTimeZone(number.slice(-2)) : null;
@@ -1288,9 +1291,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         latest.see(day, false);
         continue;
       }
-      if (wall && (abroad.has(index) || shiprocket || anjunExpress || neighbourExpress || hywl || firstLineAbroad || posted || sent !== undefined || sending !== undefined || located !== undefined
+      if (wall && (abroad.has(index) || arrived || shiprocket || anjunExpress || neighbourExpress || hywl || firstLineAbroad || posted || sent !== undefined || sending !== undefined || located !== undefined
         || juxiAbroad !== undefined || mexican !== undefined || copied !== undefined || japanCountry !== undefined || korean !== undefined || dhlAbroad !== undefined) && !zone) {
-        // A scan NZ Post dated abroad or India Post relays from the destination's post, a DPD China row its place does not date, or an origin post's that Correos, Correios, USPS or La Poste relays, or a
+        // A scan NZ Post dated abroad or India Post or China Post relays from the destination's post, a DPD China row its place does not date, or an origin post's that Correos, Correios, USPS or La Poste relays, or a
         // local carrier's that Juxi Express relays or DHL Paket's abroad, in a country on several clocks, a Shiprocket row outside India, an Anjun Express row at a place
         // not found, a Neighbour Express row whose place names no province, a Huiyi Logistics or FIRST LINE row outside China or a Correos de México office off central time, keeps its description as a wall time.
         const local: CarrierEvent = { ...parsed, local_time: wall };

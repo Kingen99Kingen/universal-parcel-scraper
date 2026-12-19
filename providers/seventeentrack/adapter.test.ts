@@ -1643,8 +1643,12 @@ describe('17TRACK result parsing', () => {
     ]);
     expect(parse17TrackResponse(reply('ES'), number).events?.map((e) => [e.time_zone, e.time_zone_basis])).toEqual([
       ['Europe/Madrid', 'destination'], ['Europe/Madrid', 'destination'], [undefined, undefined]]);
-    // A destination on several clocks keeps 17TRACK's reading.
-    expect(times('US')?.[1]).toEqual(['Arrival at processing center in the destination country', '2026-11-05T01:25:00.000Z']);
+    // A destination on several clocks leaves the destination post's wall clock, as China Post's adapter reads it: Correios's
+    // hold at customs in Curitiba showed at its Brasília digits under +08:00.
+    const local = (recipient: string) => parse17TrackResponse(reply(recipient), number).events?.map((e) => e.time ?? `local ${e.local_time}`);
+    expect(local('BR')).toEqual(['local 2026-11-05T09:26:00', 'local 2026-11-05T09:25:00', '2026-11-04T11:37:00.000Z']);
+    // The US's keep 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock.
+    expect(local('US')?.[1]).toBe('2026-11-05T01:25:00.000Z');
     // Russian Post's copies, which name no office, keep Moscow's clock, as ParcelsApp's copies of its rows do.
     expect(times('RU')?.[1]).toEqual(['Arrival at processing center in the destination country', '2026-11-05T06:25:00.000Z']);
   });
