@@ -58,6 +58,13 @@ it('reads the firewall\'s refusal and a block page as a challenge, and another p
   await expect(once(page).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'schema' });
 });
 
+it('reads a search the host refuses for its reCAPTCHA as a challenge, and another bad request as a transport failure', async () => {
+  const unchecked = Response.json({ error: 'recaptcha_failed', message: 'Por favor, haga click en el check de reCAPTCHA' }, { status: 400 });
+  await expect(once(unchecked).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'challenge', status: 400 });
+  const bad = new Response('<html><head><title>400 Bad Request</title></head></html>', { status: 400, headers: { 'Content-Type': 'text/html' } });
+  await expect(once(bad).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'transport', status: 400 });
+});
+
 it('keeps a guide the reply lists without movements, or with a malformed one, out of not found', async () => {
   const listed = found();
   listed[0] = [];

@@ -3,17 +3,20 @@
  * forwarding firms that gives each firm its own host, `<tenant>.multitrack.trackingpremium.us`.
  * The firm's tracking page, `/tracking/tracking`, asks
  * `GET /tracking/search?type=1&number=<guide>&user=0&recibo=0&guia=0&consol=0` on the same host,
- * without a session or token, and the host answers in JSON: the guide's movements, the guide
+ * without a session, and the host answers in JSON: the guide's movements, the guide
  * number again and, for a guide it holds nothing for, one empty reference named after the search
  * in the host's language. The firm names its own movements, so each tenant brings the stages of
  * the wordings seen on its tracker.
  *
  * The host's firewall answers HTTP 406 to a client that names itself, and HTTP 500 to some, so the
- * request carries a browser's User-Agent.
+ * request carries a browser's User-Agent. The page asks for a reCAPTCHA checkbox before each
+ * search, and the host refuses a search without its token with HTTP 400 `recaptcha_failed`.
  */
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import {
+  ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError,
+} from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -38,6 +41,8 @@ const DEFAULT_BUDGET_MS = 15_000;
 const MAX_BYTES = 800_000;
 // The firm's guide numbers: letters, digits and dashes.
 const NUMBER = /^[A-Z0-9-]{4,40}$/;
+// The host's reply to a search sent without the page's reCAPTCHA token.
+const RECAPTCHA_REFUSAL = /"error"\s*:\s*"recaptcha_failed"/;
 // "01/20/2026 07:05:23": the clock of the office that wrote the movement, month first.
 const CLOCK = /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/;
 // A firewall's, CDN's or bot check's page in place of the tracker's JSON.
@@ -146,10 +151,17 @@ export async function readMultitrack(number: string, tenant: MultitrackTenant, o
       Accept: 'application/json', Referer: multitrackPageUrl(tenant), 'X-Requested-With': 'XMLHttpRequest',
       'User-Agent': BROWSER_USER_AGENT,
     }, signal,
-  }, { provider, fetcher: options.fetcher, timeoutMs, maxBytes: MAX_BYTES, allowHttpStatuses: [403, 406] });
+  }, { provider, fetcher: options.fetcher, timeoutMs, maxBytes: MAX_BYTES, allowHttpStatuses: [400, 403, 406] });
   // The firewall refuses with 406 a client it does not take for a browser: a refusal, never a missing guide.
   if (response.status === 403 || response.status === 406) {
     throw new ChallengeError(provider, `${nameOf(tenant)} refused the guide search`, { status: response.status });
+  }
+  if (response.status === 400) {
+    // A search without the page's reCAPTCHA token: the check refused, not the guide.
+    if (RECAPTCHA_REFUSAL.test(decodeText(bytes).slice(0, 2_000))) {
+      throw new ChallengeError(provider, `${nameOf(tenant)} asks for a reCAPTCHA check before the guide search`, { status: 400 });
+    }
+    throw new UpstreamHttpError(provider, 400);
   }
   return parseMultitrack(decodeText(bytes), number, tenant);
 }

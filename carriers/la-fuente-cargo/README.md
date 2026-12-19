@@ -9,11 +9,14 @@ its own host. The shared reader in [Calidex's multitrack.ts](../calidex-courier/
 reads `lafuentecargo.multitrack.trackingpremium.us`:
 
 1. `direct`: `GET https://lafuentecargo.multitrack.trackingpremium.us/tracking/search?type=1&number=<guide>&user=0&recibo=0&guia=0&consol=0`,
-   the Guía search the tracking page's script makes, without a session or token.
+   the Guía search the tracking page's script makes, without a session or the page's reCAPTCHA token.
 
 The request carries a browser's User-Agent: the host's firewall refuses a client that names itself.
 The reply repeats the guide number and is kept only for that guide. The platform's empty reference
-with no movements is the only not-found; HTTP 403 or 406 or a block page is a refusal.
+with no movements is the only not-found; HTTP 403 or 406 or a block page is a refusal. The page
+asks for a reCAPTCHA checkbox before each search, and the host answers a search without its token
+with HTTP 400 `recaptcha_failed`, which the adapter reports as a challenge: no guide can be read
+until that check is passed.
 
 ## Notes
 
