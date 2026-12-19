@@ -63,6 +63,27 @@ it("reads DSV's milestones as DSV's own answer does: by its date types, without 
   expect(result.events![1]).not.toHaveProperty('time');
 });
 
+it("reads APC's own facility scans on their UTC label and a partner's scan it relays on its place's clock, as APC's own answer does", () => {
+  // A synthetic number in APC's own layout.
+  const apc = '12345P0000000000000001';
+  const result = parseParcelsAppResponse({ carriers: ['APC Postal Logistics'], states: [
+    { date: '2026-02-08T09:15:00Z', status: 'On the way.', carrier: 0 },
+    { date: '2026-02-07T00:43:00Z', status: 'On the way.', carrier: 0, location: 'Northampton, GB' },
+    { date: '2026-02-02T03:20:00Z', status: 'Departed APC facility, on the way.', carrier: 0, location: 'Bell, CA, US' },
+    { date: '2026-02-01T18:05:00Z', status: 'Arrived at APC.', carrier: 0, location: 'Bell, CA, US' },
+  ] }, apc, identity(apc));
+  // APC stamps its facility scans in UTC and a partner's +00:00 over its wall clock; read on APC's New York clock, each
+  // came five hours late.
+  expect(result).toMatchObject({ discovered_carrier: 'apc-postal-logistics' });
+  expect(result.events).toMatchObject([
+    { local_time: '2026-02-08T09:15:00.000', description: 'On the way.' },
+    { time: '2026-02-07T00:43:00.000Z', time_zone: 'Europe/London', description: 'On the way.' },
+    { time: '2026-02-02T03:20:00.000Z', description: 'Departed APC facility, on the way.' },
+    { time: '2026-02-01T18:05:00.000Z', description: 'Arrived at APC.' },
+  ]);
+  expect(result.events![0]).not.toHaveProperty('time');
+});
+
 it("names Xinshu's rows by ParcelsApp's own slug, not by the Melbourne line its name matches, and reads them as Xinshu's tracker does", () => {
   // A synthetic number in Xinshu's own layout, and its rows in the line to Europe's layout.
   const xinshu = 'XSECN0000000000YQ';

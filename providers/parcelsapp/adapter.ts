@@ -235,6 +235,8 @@ const DPD_DRIVER_PICKUP = /^parcel\s+picked\s+up\s+by\s+dpd\s+driver$/i;
 const DHL_NAMED_DAY = /\b(?:am|on) (\d{2})\.(\d{2})\.(\d{4})\b/;
 const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DSV_BOOKING = /^booking$/i;
+// APC's own facility scans as its tracker words them, the label, the intake, the export and the departure.
+const APC_OWN_SCAN = /^(?:label created|arrived at apc|order processed and ready for export at apc|departed apc facility, on the way)\.?$/i;
 function datedOnly(name: unknown, status: string, date: unknown): string | null {
   const wall = mislabeledWallTime(date);
   if (wall && typeof date === 'string' && BARE_DAY.test(date.trim())) return wall.slice(0, 10);
@@ -2010,6 +2012,11 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // Suzhou is on China's clock. Read on DSV's catalog zone, Copenhagen's, it came seven hours after DSV's own row. A row
   // with no place, the booking, which myDSV dates by its day alone, keeps its wall clock.
   if (carrier === 'dsv') return scanLocation(name, state.location) ? undefined : null;
+  // APC stamps its own facility scans in UTC and labels a partner's scan +00:00 over the partner's wall clock
+  // (carriers/apc-postal-logistics); ParcelsApp keeps both labels. Read on APC's catalog zone, New York's, its departure from
+  // its Californian facility came five hours late, and so did a partner's scan in England that Royal Mail's own row dates.
+  // Its own scans keep the label's instant; a partner's scan takes its place's clock, or keeps its wall clock without one.
+  if (carrier === 'apc-postal-logistics') return !APC_OWN_SCAN.test(status.trim()) && scanLocation(name, state.location) ? undefined : null;
   // UBI Smart Parcel's rows abroad are on their place's clock (`ubiAbroadZone`), its others on Beijing's, the catalog's.
   const ubi = carrier === 'ubi-smart-parcel' ? ubiAbroadZone(scanLocation(name, state.location), destination) : undefined;
   if (ubi !== undefined) return ubi;
@@ -2395,11 +2402,13 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // local carrier's scan there (`juxiExpressAbroadZone`) and HuaHan's (`huahanZone`), SFC's of a destination scan (`sfcAbroadZone`), Yanwen's
   // destination leg bound for a country of several clocks (`YANWEN_DESTINATION_LEG`), a scan of a
   // line on its place's clock that its place does not date (`PLACE_CLOCK_LINES`), and Pitney
-  // Bowes's relay of a destination post's scan on a parcel bound for no single clock (`pitneyBowesClock`).
+  // Bowes's relay of a destination post's scan on a parcel bound for no single clock (`pitneyBowesClock`), and
+  // a partner's scan APC relays without a place.
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
       'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel', 'xs-express', 'dsv'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+    || (ownCarrier === 'apc-postal-logistics' && !APC_OWN_SCAN.test(status.trim()))
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;
