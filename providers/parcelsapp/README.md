@@ -458,7 +458,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   Brazil and Mexico City's for Mexico, but not in the US, where AliExpress's feed puts it
   on the port of entry's: a start it stated -05:00 came five hours early on the UTC label.
   With no scan of its network placed in the destination to borrow from, such a scan keeps
-  its wall clock. Its transit hub's arrival, warehouse outbound and departure on a
+  its wall clock, as does its last mile there: on the UTC label, a delivery in Canada came
+  five hours before JS Express's own row of it. Its transit hub's arrival, warehouse outbound and departure on a
   parcel to Europe ("Arrive at transit country or facility", "Parcel outbound from transit
   facility", "Depart from transit country or district") are on Central European time:
   AliExpress's feed states them +02:00 in summer and +01:00 in winter on parcels to

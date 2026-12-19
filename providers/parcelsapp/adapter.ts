@@ -2436,9 +2436,10 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
     local: zone !== null && zone === regionScanZone(name, location, inNorthAmerica, distrusted)?.zone,
     fallback: (wallClock && !jsFeed) || office ? routing : null, known: known?.zone ?? null, arrival: known?.country ?? null,
     // With no zone, a scan whose label nothing vouches for keeps its wall clock, as does one on a clock its place cannot
-    // tell (`siteZone`), at a port of entry no row names (`knownClock`), or in JS Express's feed with no known clock.
+    // tell (`siteZone`), at a port of entry no row names (`knownClock`), Cainiao's that its known clock puts in a
+    // destination of several clocks, or one in JS Express's feed with no known clock.
     wallOnly: !stamp && (unplacedWall || sited === null || destinationCode || unknownNetwork(name) || localClockBrand(name) || militaryPostOffice(location)
-      || known?.port === true || (jsFeed && known === null)) };
+      || known?.port === true || (known?.zone === null && nameKey(name) === 'cainiao') || (jsFeed && known === null)) };
 }
 
 type ZoneStep = 'carrier' | 'place' | 'copy' | 'borrowed' | 'routing' | 'known' | 'labeled';

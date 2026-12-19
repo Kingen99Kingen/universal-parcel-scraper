@@ -1906,16 +1906,18 @@ describe('ParcelsApp result parsing', () => {
 
   it("keeps Cainiao's destination rows on a JS Express parcel off JS Express's clock in a destination of several", () => {
     // JS Express's own feed has these scans at Toronto's instants: on China's clock, the parcel's routing zone, ParcelsApp's
-    // copies came thirteen hours early.
+    // copies came thirteen hours early, and on ParcelsApp's UTC label its last-mile scans five hours early.
     const result = parseParcelsAppResponse({ carriers: ['JS Express', 'Cainiao'], destinationCode: 'CA', states: [
+      { date: '2026-12-11T17:22:25Z', status: 'Delivered', carrier: 1 },
       { date: '2026-12-11T00:12:47Z', status: 'Received by local delivery company', carrier: 1 },
       { date: '2026-12-09T11:04:06Z', status: 'Import clearance start', carrier: 1 },
       { date: '2026-12-08T20:18:00Z', status: 'Arrived at linehaul office', carrier: 1 },
       { date: '2026-12-05T14:58:49Z', status: 'Outbound in sorting center', carrier: 1 },
     ] }, number, identity(), 'Asia/Shanghai');
     expect(result.events!.map((scan) => [scan.description, scan.time ?? `local ${scan.local_time}`, scan.time_zone ?? null])).toEqual([
-      // A last-mile scan the destination does not place keeps ParcelsApp's label, as without a routing zone.
-      ['Received by local delivery company', '2026-12-11T00:12:47.000Z', 'UTC'],
+      // A last-mile scan the destination does not place keeps its wall clock.
+      ['Delivered', 'local 2026-12-11T17:22:25.000', null],
+      ['Received by local delivery company', 'local 2026-12-11T00:12:47.000', null],
       ['Import clearance start', 'local 2026-12-09T11:04:06.000', null],
       ['Arrived at linehaul office', 'local 2026-12-08T20:18:00.000', null],
       // Cainiao's sorting in China stays on China's clock.
