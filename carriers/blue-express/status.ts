@@ -31,6 +31,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['CM', 'failed_attempt'], // Necesitamos un nuevo destino.
   ['BA', 'failed_attempt'], // Faltan datos para la entrega.
   ['MR', 'failed_attempt'], // Problemas en la ruta.
+  ['MST', 'failed_attempt'], // Problemas en la ruta, at night after a round that did not deliver.
   ['XO', 'failed_attempt'], // Punto Blue Express sin capacidad.
   ['TS', 'failed_attempt'], // Problema de entrega: logged after the reason the delivery failed.
   ['DLV', 'returned'], // Pedido entregado al remitente.
