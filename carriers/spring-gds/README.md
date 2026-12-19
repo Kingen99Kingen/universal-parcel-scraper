@@ -28,7 +28,8 @@ it; everything user-facing says PostNL.
      can still be changed and on a new estimate. The check of the postage paid, in the
      receipt's second, reads as the acceptance; the PIOS notice there names no step and has no
      stage. Neither have the RCS notice, an observation labelled `empty`, the notice of a new delivery
-     time and a parcel locker's, machine's or outlet's reminder to collect the parcel, and the summary keeps
+     time, the recipient's change of the delivery (`A94`), which can come while PostNL still expects the
+     parcel, and a parcel locker's, machine's or outlet's reminder to collect the parcel, and the summary keeps
      the stage of the scan before them. `isDelivered` says the delivery happened and
      `deliveryDate`, when present, dates it: the observation at that instant reports it, or
      the adapter adds one. The status phase alone is not read as delivered, because it

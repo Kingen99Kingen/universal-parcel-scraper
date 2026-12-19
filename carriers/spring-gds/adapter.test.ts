@@ -945,10 +945,19 @@ describe('PostNL domestic tracker', () => {
     expect(result.events?.map((event) => [event.provider_code, event.stage]))
       .toEqual([['K50', undefined], ['K33', undefined], ['B01', 'in_transit'], ['J42', 'in_transit'], ['B01', 'accepted']]);
     for (const [providerCode, description] of [['K50', 'RCS notice'], ['K33', 'empty'], ['Y07', 'Sorry, delivery time has been updated'], ['A04', 'PIOS notice'],
-      ['A18', 'Initial calculation of ETA']] as const) {
+      ['A18', 'Initial calculation of ETA'], ['A94', 'Delivery changed by customer']] as const) {
       expect(statusMapAnswer({ carrier: 'spring-gds', providerCode, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     }
+  });
+
+  it('keeps a parcel PostNL still expects at that stage after the recipient changes its delivery', () => {
+    const result = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 0, message: 'Synthetic phase' }, observations: [
+      { observationDate: '2026-05-12T16:34:00+02:00', observationCode: 'A94', description: 'Delivery changed by customer' },
+      { observationDate: '2026-05-12T14:47:13+02:00', observationCode: 'A01', description: 'Shipment expected, but not yet arrived or processed at PostNL' },
+    ] })), barcode);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Delivery changed by customer' });
+    expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([['A94', undefined], ['A01', 'registered']]);
   });
 
   it('reads PostNL acceptance by its status number, as a universal provider rewords it', () => {
