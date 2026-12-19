@@ -2,6 +2,7 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import type { CarrierEvent } from '../../core/result/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { statusMap as cainiaoStatusMap } from '../aliexpress/status.js';
+import { imileEnglish } from './language.js';
 
 /**
  * iMile's `trackStage` codes, by the label the reply gives them. Delivered
@@ -175,8 +176,12 @@ const DELAYS: ReadonlySet<string> = new Set(['traffic, strike, bad weather']);
 // The name a stored wording shows before the sentence ("BOG: Clearance start."), which iMile writes in 【】.
 const HEADING = /^[^:]{1,120}: (?=\S)/;
 
-/** What iMile's own sentences say: a stage, null for a scan that moves nothing, undefined for a sentence they do not know. */
-function phraseStage(code: string, wording: string): Stage | null | undefined {
+/**
+ * What iMile's own sentences say: a stage, null for a scan that moves nothing, undefined for a sentence they do not know.
+ * A sentence the adapter worded for a reader of another language says what its English says.
+ */
+function phraseStage(code: string, worded: string): Stage | null | undefined {
+  const wording = imileEnglish(worded) ?? worded;
   const read = (phrase: string) => {
     if (DELAYS.has(phrase) && code !== DELIVERY) return 'in_transit';
     if (PHRASES.has(phrase)) return PHRASES.get(phrase)!;
@@ -304,7 +309,8 @@ export const statusMap: CarrierStatusMap = {
     { code: DELIVERY, wording: 'change of delivery time', note: 'The delivery time changed during a round out for delivery, without a day or a reason: it moves nothing, so it keeps the stage of the scan before it.' },
     ...cainiaoStatusMap.gaps,
   ],
-  gapNote: (code, wording) => {
+  gapNote: (code, worded) => {
+    const wording = imileEnglish(worded) ?? worded;
     // Booked as the parcel reaches the delivery country, under the transit code, or after a failed attempt.
     if (['1002', DELIVERY].includes(code ?? DELIVERY) && SCHEDULED.test(normalizeStatusWording(wording))) {
       return 'A delivery day booked, as the parcel reaches the delivery country or after a failed attempt for the new round: the adapter reads it as the expected delivery, and the parcel keeps the stage it had.';

@@ -10,7 +10,7 @@ import { placesForEvents } from '../../places/index.js';
 import { mainZone } from '../../places/zones.js';
 import { imileCountryClock } from './clock.js';
 import { IMILE_SUPPORT, imileReturnStart, imileStage } from './status.js';
-import { imileDisplayWording, withoutOperator } from './wording.js';
+import { imileDisplayWording, PLACE_RECEIVER, withoutOperator } from './wording.js';
 
 export const PROVIDER = 'iMile';
 // A long history is a few kilobytes.
@@ -59,8 +59,6 @@ const PROOF = /<div[^>]*\bviewPic\b[^>]*>[\s\S]*?<\/div>/gi;
 const CONTACT = /\s*You can contact\b[\s\S]*$/i;
 // Who took the parcel, in 【】: "received by 【Self】", ", Receiver Type:【Self】".
 const RECEIVER = /\s*[,，;；]?\s*(?:\bby|\bReceiver Type\s*[:：]?)\s*【([^】]*)】/gi;
-// A receiver type naming where the courier left the parcel rather than who took it.
-const PLACE_RECEIVER = /^(?:mail ?box|letter ?box|post ?box|parcel (?:box|locker)|locker|reception|front desk)$/i;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens
 // between them, as phone numbers are written; a date stays.
 const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().\-/]{0,2}\d){8,}(?![A-Z\d])/gi;

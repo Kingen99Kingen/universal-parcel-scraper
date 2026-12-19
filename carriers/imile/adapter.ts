@@ -1,5 +1,5 @@
 import { constants, createHash, createPublicKey, publicEncrypt, type KeyObject } from 'node:crypto';
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import {
   BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, retryAfterMsOf, SchemaError,
   TransportError,
@@ -14,6 +14,7 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { transportOf } from '../../core/transport/transportOf.js';
 import { CainiaoTracker } from '../aliexpress/adapter.js';
 import { CAINIAO, cainiaoScans, withCainiaoLeg } from './cainiao.js';
+import { IMILE_LANGUAGES, imileWorded } from './language.js';
 import { IMILE_MAX_BYTES, normalizeImileNumber, parseImile, PROVIDER } from './parser.js';
 
 const ORIGIN = 'https://www.imile.com';
@@ -316,7 +317,8 @@ export const adapter: AdapterFactory = (environment) => {
   const tracker = new ImileTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return {
     id: 'imile', recordsSteps: true, steps: ['direct', 'retry', 'cainiao'],
-    track: (input, context) => tracker.fetch(input.number, context),
+    // iMile is asked in English, which the map reads; a reader of Spanish, Italian or Portuguese reads iMile's own sentences.
+    track: async (input, context) => imileWorded(await tracker.fetch(input.number, context), readerLanguage(input, IMILE_LANGUAGES) ?? 'en'),
     // Recognition asks iMile alone: Cainiao's record of a number is no evidence that iMile knows it.
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context, { cainiao: false }),
       () => accepted(() => normalizeImileNumber(number))),

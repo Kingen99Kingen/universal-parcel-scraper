@@ -131,6 +131,16 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   was left ("Mail box", "Parcel locker", "Reception") is not one. A delivery has no location:
   its station is the depot the courier set out from, not the place the parcel reached. The
   proof-of-delivery photos some countries link are not kept.
+- With `lang` set to `es_MX`, `it_IT` or `pt_BR`, the reply words its scans in Mexican Spanish,
+  Italian or Brazilian Portuguese; German, French and the other European languages get no scans.
+  The adapter asks in English, which the map reads, and words each scan for a reader of Spanish,
+  Italian or Portuguese with iMile's own sentence from [`language.ts`](language.ts). At one time
+  and place, a scan worded in one language takes over the row stored in another
+  ([`identity.ts`](identity.ts)). A sentence iMile translates wrongly keeps its English: the Italian
+  driver assigned says a delivery day was set, and the Spanish and Italian clearance start read as a
+  settlement and an eviction. These languages drop a delivery's receiver type, so a delivery to a
+  person, who stays the signatory, is worded for the reader, and one left at a place, such as a
+  mail box, keeps the English that names it. Cainiao's leg stays in English.
 - `country` is iMile's own three-letter code, mostly ISO's, though `KSA`, `UAE`, `RSA` and `BIH`
   (Bahrain) are its own. It becomes `destination_country`.
 - The page shows `lmWaybillNo` as the last-mile number of US parcels. The reply names no courier

@@ -9,6 +9,9 @@ const OPERATOR = /\s*\bThe Operator is\b[\s\S]*$/i;
 // The flight booked for the parcel with its planned clocks, alone or after the scan it follows.
 const FLIGHT_SCHEDULE = /(?:^|\s*[,，;；]\s*)Flight Schedule ETD\b[\s\S]*$/i;
 
+/** A receiver type naming where the courier left the parcel rather than who took it. */
+export const PLACE_RECEIVER = /^(?:mail ?box|letter ?box|post ?box|parcel (?:box|locker)|locker|reception|front desk)$/i;
+
 /**
  * A scan's wording without iMile's brackets. A name opening the scan is its
  * centre, which its location already shows, or else heads the sentence

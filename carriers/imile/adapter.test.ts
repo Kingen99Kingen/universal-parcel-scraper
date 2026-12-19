@@ -5,12 +5,15 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { adapter, CAINIAO_UNCONFIRMED_MS, CAINIAO_UNKNOWN_MS, IMILE_API, IMILE_SIGNING, IMILE_SIGNING_SAMPLES, ImileTracker, imileSignature, type ImileSigning } from './adapter.js';
 import { cainiaoScans, withCainiaoLeg } from './cainiao.js';
+import { IMILE_LANGUAGES, IMILE_RECEIVERS, IMILE_SENTENCES, imileEnglish, imileSentence } from './language.js';
 import { imileReceiver, imileSummary, imileWording, normalizeImileNumber, parseImile } from './parser.js';
 import { imileRelayedStage, imileStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -1102,5 +1105,142 @@ describe('iMile status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'imile', providerCode: '1002', description: 'SMP: Clearance start.' })).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'imile', providerCode: '1003', description: 'Contact Error: need to return.' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });
+  });
+});
+
+describe('iMile in the reader\u2019s language', () => {
+  // iMile's reply to the lookup, and Cainiao's to its read.
+  const answering = (shipment: Reply, cainiao: () => unknown = () => cainiaoUnknown(DELIVERED)) =>
+    vi.fn<typeof fetch>(async (input) => reply(String(input).startsWith(`${CAINIAO_DETAIL}?`) ? cainiao() : shipment));
+  const descriptions = (result: CarrierResult) => result.events!.map((event) => event.description);
+  const policy = sameInstantIdentityPolicy('imile', { supportsScanMatching: true })!;
+  const scan = (description: string, location = 'Sample Center', providerCode = '1003') => ({ stage: 'in_transit', description, location, providerCode });
+  // Sample slots for each sentence of the table.
+  const SLOTS = { place: 'Sample Center', station: 'Sample Station', day: '2026-05-20', receiver: 'Self', type: 'Self' } as const;
+  const filled = (sentence: string, language = 'en') => sentence.replace(/\{(\w+)\}/g, (_, slot: keyof typeof SLOTS) =>
+    slot === 'receiver' && language === 'pt' ? IMILE_RECEIVERS.Self! : SLOTS[slot]);
+
+  it('reads the reply in English and words each scan as iMile words it for the reader, with the same stages', async () => {
+    const english = await carrier(answering(fixture('delivered'))).track({ number: DELIVERED });
+    const fetcher = answering(fixture('delivered'));
+    const spanish = await carrier(fetcher).track({ number: DELIVERED, language: 'es-ES' });
+    expect(descriptions(spanish)).toEqual([
+      'Su paquete ha sido entregado con éxito.',
+      'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto.',
+      'Fecha de entrega programada en [2026-05-20].',
+      'Su paquete ha sido devuelto al depósito de despacho',
+      'El usuario no está en casa',
+      'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto.',
+      'Mensajero de entrega asignado.',
+      'Su paquete ha llegado a SMP DS01',
+      'Su paquete ha sido enviado desde Sample Distribution Center.',
+      // The Spanish receipt names the station the English leaves to the scan's location.
+      'Su paquete ha sido recibido en Sample Distribution Center.',
+      // A sentence the table does not hold keeps its English.
+      'SMP: AirPlane clearance finish,ready to ship to Sample Distribution Center.',
+      'Clearance Processing',
+      'SMP: El avión ha llegado. -Esperando el despacho de Aduanas.',
+      'HKG: El avión ha despegado',
+      'Orden creada, por recibir.',
+    ]);
+    expect(spanish).toEqual({ ...english, last_status_text: spanish.events![0]!.description,
+      events: english.events!.map((event, index) => ({ ...event, description: spanish.events![index]!.description })) });
+    expect(english.signed_by).toBe('Self');
+    expect(new Headers(imileCalls(fetcher)[0]![1]!.headers).get('lang')).toBe('en_US');
+
+    const italian = descriptions(await carrier(answering(fixture('delivered'))).track({ number: DELIVERED, language: 'it' }));
+    // Italian's driver assigned says a delivery day was set: it keeps its English.
+    expect(italian.slice(5, 8)).toEqual(['Il nostro addetto alle consegne è fuori per la consegna e ti raggiungerà a breve.',
+      'Your order has assigned delivery drvier.', 'Il tuo ordine è arrivato a SMP DS01']);
+    const portuguese = descriptions(await carrier(answering(fixture('in-transit'))).track({ number: IN_TRANSIT, language: 'pt-BR' }));
+    // The Spanish and Italian clearance start read as a settlement and an eviction; Portuguese has none.
+    expect(portuguese).toEqual(['SMP: Clearance start.', 'SMP: O voo chegou - Aguardando liberação alfandegária.', 'HKG: O voo decolou.',
+      'Coletada', 'Seu pedido tem motorista de coleta designado.', 'Pedido enviado, aguardando recebimento.']);
+  });
+
+  it('keeps English for any other reader and for the scans of Cainiao\u2019s leg', async () => {
+    const worded = async (language?: string) => carrier(answering(fixture('delivered'), cainiaoFixture)).track({ number: DELIVERED, language });
+    const english = await worded();
+    for (const language of ['en-GB', 'de-DE', 'fr', 'zh-Hans-CN', 'spanish', '']) expect(await worded(language), language).toEqual(english);
+    const portuguese = await worded('pt');
+    const cainiao = (result: CarrierResult) => result.events!.filter((event) => /^[A-Z_]+$/.test(event.provider_code ?? ''));
+    expect(cainiao(english).length).toBeGreaterThan(0);
+    expect(cainiao(portuguese)).toEqual(cainiao(english));
+    expect(portuguese.events!.length).toBe(english.events!.length);
+  });
+
+  it('words a delivery for the reader unless it names where the parcel was left, and a Brazilian receiver iMile names', () => {
+    for (const type of ['Self', 'family', 'Concierge']) {
+      expect(imileSentence(`Your order has been delivered successfully, Receiver Type: ${type}.`, '', 'es')).toBe('Su paquete ha sido entregado con éxito.');
+    }
+    const mailBox = 'Your order has been delivered successfully, Receiver Type: Mail box.';
+    for (const language of IMILE_LANGUAGES) expect(imileSentence(mailBox, '', language)).toBe(mailBox);
+    expect(imileSentence('Your package was received by Self.', '', 'pt')).toBe('Seu pacote foi recebido por Proprietário.');
+    expect(imileSentence('Your package was received by family.', '', 'pt')).toBe('Seu pacote foi recebido por Familiar.');
+    expect(imileSentence('Your package was received by Sample Person.', '', 'pt')).toBe('Your package was received by Sample Person.');
+    expect(imileSentence('Your package was received by Self.', '', 'es')).toBe('Your package was received by Self.');
+    // The receipt names its station: none, no translation.
+    expect(imileSentence('Your order has been received.', '', 'it')).toBe('Your order has been received.');
+    expect(imileSentence('Sample Hub: Your order has been received.', 'Sample Station', 'it')).toBe('Sample Hub: Il tuo ordine è stato ricevuto presso Sample Station.');
+    // A Brazilian station named without 【】 keeps one full stop.
+    expect(imileSentence('Your order has arrived at DS Sample dispatch facility.', 'DS Sample', 'pt')).toBe('Seu pedido chegou ao armazém DS Sample dispatch facility.');
+    expect(imileSentence('Synthetic note', 'Sample Station', 'es')).toBe('Synthetic note');
+    expect(imileEnglish('Synthetic note')).toBeUndefined();
+    expect(imileEnglish('Your order has been received.')).toBeUndefined();
+  });
+
+  it('words every sentence of the table back to its own English and stage, one sentence for each wording', () => {
+    for (const language of IMILE_LANGUAGES) {
+      const seen = new Map<string, string>();
+      for (const sentence of IMILE_SENTENCES) {
+        if (!sentence[language]) continue;
+        const english = filled(sentence.en);
+        const wording = filled(sentence[language], language);
+        // A delivery whose receiver type the language leaves out reads back as the delivery without one.
+        const twin = english.replace(/, Receiver Type: Self\.$/, '.');
+        if (seen.has(wording)) expect(seen.get(wording), wording).toBe(twin);
+        seen.set(wording, twin);
+        expect(imileSentence(english, SLOTS.station, language), english).toBe(wording);
+        expect(imileEnglish(wording), wording).toBe(twin);
+        expect(imileEnglish(wording.toLocaleLowerCase('pt-BR')), wording).toBeDefined();
+        expect(imileEnglish(`HKG: ${wording}`), wording).toBe(`HKG: ${twin}`);
+        for (const providerCode of ['1001', '1002', '1003', '1008', '2004', '2005', '2060', '2065', null]) {
+          expect(statusMapAnswer({ carrier: 'imile', providerCode, description: wording }), `${providerCode} ${wording}`)
+            .toEqual(statusMapAnswer({ carrier: 'imile', providerCode, description: twin }));
+        }
+        expect(wording, wording).not.toMatch(/【|】|\+?\d{6,}|WhatsApp|E-mail|\s[.,]|\s$|\.\.$/u);
+      }
+    }
+  });
+
+  it('lets a scan worded in another language take over its row only for the same sentence and place', () => {
+    expect(policy).toMatchObject({ sourceCarrierId: 'imile', storedSources: ['imile'], matchEachScan: true });
+    const stored = scan('Your order has arrived at Sample Center');
+    expect(policy.matches!(scan('Su paquete ha llegado a Sample Center'), stored)).toBe(true);
+    expect(policy.matches!(stored, scan('Seu pedido chegou ao armazém Sample Center.'))).toBe(true);
+    expect(policy.matches!(scan('Il tuo ordine è arrivato a Sample Center'), scan('Seu pedido chegou ao armazém Sample Center.'))).toBe(true);
+    expect(policy.matches!(scan('Su paquete ha llegado a Other Center'), stored)).toBe(false);
+    expect(policy.matches!(scan('Su paquete ha llegado a Sample Center', 'Other Center'), stored)).toBe(false);
+    expect(policy.matches!(scan('Su paquete ha sido enviado desde Sample Center.'), stored)).toBe(false);
+    expect(policy.matches!(scan('Su paquete ha llegado a Sample Center', 'Sample Center', '1002'), stored)).toBe(false);
+    // A delivery the reader's language words without its receiver type is the delivery stored with it.
+    const delivered = { ...scan('Your order has been delivered successfully, Receiver Type: Self.', ''), stage: 'delivered', providerCode: '2060' };
+    expect(policy.matches!({ ...delivered, description: 'Seu pedido foi entregue com sucesso.' }, delivered)).toBe(true);
+    expect(policy.matches!({ ...delivered, description: 'Seu pacote foi recebido por Proprietário.' }, { ...delivered, description: 'Your package was received by Self.' })).toBe(true);
+    expect(policy.matches!({ ...delivered, description: 'Seu pacote foi recebido por Porteiro.' }, { ...delivered, description: 'Your package was received by Self.' })).toBe(false);
+    // The receipt's station is the scan's location.
+    expect(policy.matches!(scan('Il tuo ordine è stato ricevuto presso Sample Center.', 'Sample Center', '2004'), scan('Your order has been received.', 'Sample Center', '2004')))
+      .toBe(true);
+  });
+
+  it('records the templated sentences in each language with the template of their English', () => {
+    const translated = statuses.entries.filter((entry) => 'english' in entry) as { code: string; wording: string; language: 'es'; english: string; template: string; stage: string }[];
+    expect(new Set(translated.map((entry) => entry.language))).toEqual(new Set(IMILE_LANGUAGES));
+    for (const { code, wording, language, english, template, stage } of translated) {
+      expect(imileSentence(english, '', language), wording).toBe(wording);
+      expect(scanTemplate('imile', { providerCode: code, description: wording }), wording).toEqual({ id: template, language });
+      expect(scanTemplate('imile', { providerCode: code, description: english })).toEqual({ id: template, language: 'en' });
+      expect(statusMapAnswer({ carrier: 'imile', providerCode: code, description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
   });
 });
