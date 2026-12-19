@@ -72,6 +72,9 @@ browser is needed.
   France's clock, the one GOFO's own reply states: each is written at the platform's next 4-hourly poll after
   its French time, where Beijing time would put it seven hours early. On a parcel to France they are dated on
   Paris's zone; elsewhere they keep their wall clocks for the place to date.
+- On the line into Denmark the tracker copies DAO's announcement of the parcel ("Shipment created, awaiting
+  registration") under "DK" minutes after the receipt in China, as DAO's own tracker words its registration. It
+  moves nothing and names no place, since the parcel is still in China, and keeps DAO's Danish clock.
 - Other scan times are wall clocks without an offset on the platform's Beijing clock and are read
   on it; a row dated after the lookup is held back.
 - 17TRACK names the forwarder GZHY, which is kept as an alias.

@@ -111,4 +111,9 @@ export const isHuayaGofoRow = (content: string, place: string): boolean => {
   return GOFO_ROW.test(wording);
 };
 
+// The delivering carrier's announcement of the parcel, copied at the destination's code after the receipt in China: DAO's.
+const ANNOUNCEMENTS = new Set(['shipment created, awaiting registration']);
+/** Whether a row is a delivering carrier's announcement of the parcel, which names no place the parcel has been. */
+export const isHuayaAnnouncement = (content: string): boolean => ANNOUNCEMENTS.has(normalizeStatusWording(content));
+
 export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => NOTICES.get(huayaScanKey(wording)) };

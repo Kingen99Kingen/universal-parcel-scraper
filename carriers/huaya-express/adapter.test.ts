@@ -10,7 +10,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, HuayaTracker } from './adapter.js';
 import { HUAYA_ORIGIN, parseHuayaPage, parseHuayaTrack } from './parser.js';
-import { ENTRIES, isHuayaGofoRow, isHuayaUkRow, statusMap } from './status.js';
+import { ENTRIES, isHuayaAnnouncement, isHuayaGofoRow, isHuayaUkRow, statusMap } from './status.js';
 
 const NUMBER = 'HYYT999999999980GZ';
 const UNKNOWN = 'HYYT990000000009GZ';
@@ -362,6 +362,30 @@ describe('Huaya Express tracking adapter', () => {
     expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!.events![0]).toMatchObject({ local_time: '2026-12-10T14:20:05' });
     expect(isHuayaUkRow('到达收货点', 'PSC Sampleton')).toBe(false);
     expect(isHuayaUkRow('Delivered', 'Sampleford')).toBe(false);
+  });
+
+  it('reads DAO’s announcement of a parcel to Denmark as a notice with no place, on Denmark’s clock', () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const row = (date: string, created: string, content: string, location: string) =>
+      ({ ...template, track_date: date, track_createdate: created, track_content: content, track_location: location, track_kind: '' });
+    record.consigneeCountry = 'DK';
+    // Newest first. DAO's announcement is copied at the country's code minutes after the receipt in China, on DAO's
+    // Danish clock; the parcel is still in Guangzhou.
+    record.trackDetails = [
+      row('2026-12-14 18:13:02', '2026-12-15 03:00:04', 'Shipment created, awaiting registration', 'DK'),
+      row('2026-12-15 00:51:10', '2026-12-15 00:51:10', '到达收货点', '广州'),
+    ];
+    const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-15T12:00:00Z'))!;
+    expect(result.current_stage).toBe('accepted');
+    expect(result.events!.map(({ time, time_zone, time_zone_basis, location, stage, stage_source }) =>
+      [time, time_zone, time_zone_basis, location, stage, stage_source])).toEqual([
+      ['2026-12-15T00:51:10+08:00', undefined, undefined, '广州', 'accepted', 'carrier_map'],
+      ['2026-12-14T18:13:02+01:00', 'Europe/Copenhagen', 'carrier', undefined, undefined, undefined],
+    ]);
+    expect(isHuayaAnnouncement('Shipment created, awaiting registration')).toBe(true);
+    expect(isHuayaAnnouncement('Shipment Announced')).toBe(false);
   });
 
   it('dates the rows it copies from J&T Express Mexico on J&T’s clock, whatever their towns, sites, courier and phone', () => {
