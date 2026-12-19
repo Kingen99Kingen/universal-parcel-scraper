@@ -9,6 +9,10 @@ import { decodeText, fetchBounded } from '../../core/transport/boundedFetch.js';
 import { userAgentOf } from '../../core/transport/userAgent.js';
 import { normalizeFreightwaysGlobalNumber, OtherShipperJobError, parseFreightwaysGlobal, freightwaysGlobalUrl, PROVIDER } from './parser.js';
 
+// The page takes about two seconds, and over three: a first read halved below that, as
+// recognition's short budget would be, times out before the page answers.
+const FIRST_READ_MS = 3_000;
+
 export class FreightwaysGlobalTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; userAgent?: string; recorder?: StepRecorder } = {}) {}
 
@@ -32,7 +36,7 @@ export class FreightwaysGlobalTracker {
     };
     return runSteps({ carrier: 'freightways-global', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs, FIRST_READ_MS)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
     ]);
   }

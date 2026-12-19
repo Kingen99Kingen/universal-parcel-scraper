@@ -25,6 +25,8 @@ bare-number partner lookup is inferred. Empty search results remain inconclusive
 expire.
 
 Retrieval uses the caller's transport, cancellation and aggregate budget, with one network-only
-retry. Enabled universal providers remain available.
+retry. The first read gets half of the budget and at least three seconds, which the page can take:
+recognition's short budget halved would time out before the page answers. Enabled universal
+providers remain available.
 
 Run `FREIGHTWAYS_GLOBAL_TRACKING_NUMBER=… FREIGHTWAYS_GLOBAL_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/freightways-global/adapter.live.test.ts` with private inputs.

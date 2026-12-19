@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { delayedFetcher } from '../../core/testing/hang.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { adapter } from './adapter.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
@@ -113,5 +115,17 @@ describe('Freightways Global inbound history', () => {
     const unused = vi.fn<typeof fetch>();
     await expect(adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null, fetcher: unused }).recognize!('PHC99900010', {})).resolves.toEqual({ known: false });
     expect(unused).not.toHaveBeenCalled();
+  });
+  it('waits for a slow page inside recognition’s short budget, and halves a longer one for a retry', async () => {
+    const html = readFileSync(new URL('./fixtures/post-haste.html', import.meta.url), 'utf8');
+    const clock = fakeBudgetClock();
+    const slow = delayedFetcher([{ afterMs: 2_500, reply: () => new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } }) }]);
+    const environment = (fetcher: typeof fetch) => ({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null, fetcher }) as never;
+    await expect(clock.settle(adapter(environment(slow.fetcher)).recognize!('PHC999000107', { budgetMs: 3_000 }))).resolves.toMatchObject({ known: true });
+    expect(slow.fetcher).toHaveBeenCalledTimes(1);
+    const hung = delayedFetcher([{ afterMs: Infinity }, { afterMs: Infinity }]);
+    const started = performance.now();
+    await expect(clock.settle(adapter(environment(hung.fetcher)).track({ number: NUMBER }, { budgetMs: 15_000 }))).rejects.toThrow();
+    expect(hung.ended.map(at => at - started)).toEqual([7_500, 15_000]);
   });
 });
