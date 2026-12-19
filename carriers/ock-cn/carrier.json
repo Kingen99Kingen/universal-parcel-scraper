@@ -18,19 +18,55 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ock-cn",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 157
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
+    "url": "https://www.ock56.com/track.php?number={trackingNumber}",
     "searchUrl": "https://www.ock56.com/track.php",
     "helpUrl": "https://www.ock56.com/contact.php",
     "canaryUrl": "https://www.ock56.com/track.php",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "history",
+      "location",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "related_tracking_numbers"
+    ],
+    "unavailable": [
+      "status",
+      "eta",
+      "service_name",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "offset_timestamps",
+      "weight",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "ock-cn-1",
+      "pattern": "^OCK\\d{11}$",
+      "confidence": "low"
+    }
+  ]
 }

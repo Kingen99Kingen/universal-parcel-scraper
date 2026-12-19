@@ -1974,6 +1974,7 @@ import { adapter as obibox } from '../carriers/obibox/adapter.js';
 import { adapter as oca } from '../carriers/oca/adapter.js';
 import { adapter as ocasa } from '../carriers/ocasa/adapter.js';
 import { adapter as oceanNetworkExpress } from '../carriers/ocean-network-express/adapter.js';
+import { adapter as ockCn } from '../carriers/ock-cn/adapter.js';
 import { adapter as ocolchonespack } from '../carriers/ocolchonespack/adapter.js';
 import { adapter as ocsAna } from '../carriers/ocs-ana/adapter.js';
 import { adapter as octopusLogistics } from '../carriers/octopus-logistics/adapter.js';
@@ -5285,6 +5286,7 @@ export const REGISTRY: RegistryDefinition = {
     "oca": oca,
     "ocasa": ocasa,
     "ocean-network-express": oceanNetworkExpress,
+    "ock-cn": ockCn,
     "ocolchonespack": ocolchonespack,
     "ocs-ana": ocsAna,
     "octopus-logistics": octopusLogistics,
@@ -9925,7 +9927,7 @@ export const REGISTRY: RegistryDefinition = {
     "oca": "oca",
     "ocasa": "ocasa",
     "ocean-network-express": "ocean-network-express",
-    "ock-cn": "universal",
+    "ock-cn": "ock-cn",
     "ocolchonespack": "ocolchonespack",
     "ocpt-rdc": "universal",
     "ocs-ana": "ocs-ana",

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>运单查询 - 触达物流科技（深圳）有限公司</title></head>
+<body>
+<div id="track"><div class="cont"><h2 class="tis">运单查询</h2><textarea name="" id="track_number" placeholder="请输入运单号查询，一行一个运单号，最多一次查询10个单号"></textarea><button class="btn">立即查询</button></div></div><div id="track_result"></div>
+<script>
+$.post('visitors.php?lang=cn&days=90&signature=0000000000000000000000000000test&timestamp=1790000000&sign=TEST000000000000000000000000000000000000000000000000000000000000-_',{},function(data){});
+</script>
+<script>
+$('#track button').on('click',function(){Query('cn');});
+function Query(Language){
+	$.post('query.php?meter=track_query&signature=0000000000000000000000000000test&timestamp=1790000000&sign=TEST000000000000000000000000000000000000000000000000000000000000_-&sj='+Math.random(),{
+		track_number : $('#track_number').val()
+	},function(data){
+		const re_val=data.split('{FGF}');
+	});
+}
+</script>
+</body>
+</html>

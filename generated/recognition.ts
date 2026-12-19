@@ -415,6 +415,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "nz-post": 760,
   "oca": 974,
   "ocasa": 797,
+  "ock-cn": 157,
   "ocs-ana": 706,
   "olva-courier": 911,
   "omgo": 450,

@@ -10,6 +10,7 @@ import { textFromHtml } from '../../core/transport/index.js';
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from './clock.js';
 import { firstLinePlace } from './place.js';
 import { firstLineStage } from './status.js';
+import { trackQueryAddress, type TrackQuerySite } from './trackQuery.js';
 
 export const PROVIDER = 'FIRST LINE';
 // A long history is a few kilobytes; the tracking page is about twelve.
@@ -38,12 +39,15 @@ export function normalizeFirstLineNumber(raw: string): string {
   return number;
 }
 
+/** FIRST LINE's tracker, which answers plain HTTP only, and the cookies of the session it opens. */
+export const FIRST_LINE_SITE: TrackQuerySite = {
+  provider: PROVIDER, origin: 'http://www.firstline56.com', lookup: LOOKUP, cookies: ['PHPSESSID', 'tokenc'], challenge: CHALLENGE,
+  maxBytes: FIRST_LINE_MAX_BYTES,
+};
+
 /** The signed lookup address the tracking page holds for its session. */
 export function parseFirstLinePage(html: string): string {
-  const lookup = LOOKUP.exec(html)?.[0];
-  if (lookup) return lookup;
-  if (CHALLENGE.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'FIRST LINE answered its tracking page with a browser check');
-  throw new SchemaError(PROVIDER, 'FIRST LINE’s tracking page holds no lookup address');
+  return trackQueryAddress(FIRST_LINE_SITE, html);
 }
 
 function stageOf(description: string): { stage: Stage; source: string } | undefined {

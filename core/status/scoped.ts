@@ -55,6 +55,12 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "into the vehicle's cage and before the delivery. Elsewhere a trip can run between depots.",
   },
   {
+    carrier: 'ock-cn', wording: 'your package has been handed over to the courier supplier', stage: 'in_transit',
+    note: "OCK's hand-over to the delivery company in the destination country, after the import release and the warehouse's "
+      + 'hand-over: the row can come again a day later from another town of that company. Elsewhere a hand-over to a courier '
+      + 'reads as the delivery round.',
+  },
+  {
     carrier: 'poste-italiane', providers: ['Ship24'], wording: 'processing at warehouse', stage: 'in_transit',
     note: "A warehouse's handling of a Poste Italiane parcel, as Ship24 relays it: it came between the warehouse's receipt and "
       + "its departure, which read in transit, as do the same rows Poste's own tracking shows.",

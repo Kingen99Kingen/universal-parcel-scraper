@@ -100524,13 +100524,21 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ock-cn",
+      "recognitionRank": 157,
+      "localClocks": true
     },
     "canaryUrl": "https://www.ock56.com/track.php",
+    "trackingUrlTemplate": "https://www.ock56.com/track.php?number={trackingNumber}",
     "trackingSearchUrl": "https://www.ock56.com/track.php",
     "helpUrl": "https://www.ock56.com/contact.php",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^OCK\\d{11}$",
+        "confidence": "low"
+      }
+    ]
   },
   "ocolchonespack": {
     "displayName": "Ocolchonespack",
