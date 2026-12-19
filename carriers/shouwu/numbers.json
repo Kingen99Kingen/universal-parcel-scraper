@@ -36,6 +36,42 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of two readers' waybills typed with YO for YQ, which Shouwu's tracker answered once read with YQ."
+    },
+    {
+      "number": "SWECN9999999970YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-19",
+      "expect": {
+        "carrier": "shouwu",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of waybills readers typed two digits short: SWECN, ten digits and YQ. Shouwu's tracker holds no such waybill, and the adapter refuses it before asking, so the reader checks the number."
+    },
+    {
+      "number": "SWECN99999999970YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-19",
+      "expect": {
+        "carrier": "shouwu",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of waybills readers typed a digit short: SWECN, eleven digits and YQ. Shouwu's tracker holds no such waybill, and the adapter refuses it before asking, so the reader checks the number."
+    },
+    {
+      "number": "SWECN9999999999970YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-19",
+      "expect": {
+        "carrier": "shouwu",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of waybills readers typed a digit long: SWECN, thirteen digits and YQ. Shouwu's tracker holds no such waybill, and the adapter refuses it before asking, so the reader checks the number."
     }
   ]
 }

@@ -276,7 +276,11 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     for (const number of ['SWECN999999999980YQ', 'swecn 000000 000017 yq']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'shouwu', confidence: 'high', candidates: ['shouwu'] });
     }
-    for (const number of ['SWECN0000000017YQ', 'SWECN00000000017YQ', 'SWECN0000000000017YQ', 'SWEHK000000000017YQ',
+    // A Shouwu waybill a digit or two short, or a digit long, names Shouwu (shouwu-mistyped), for its adapter to refuse.
+    for (const number of ['SWECN0000000017YQ', 'SWECN00000000017YQ', 'SWECN0000000000017YQ']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'shouwu', confidence: 'high', candidates: ['shouwu'] });
+    }
+    for (const number of ['SWECN000000017YQ', 'SWECN00000000000017YQ', 'SWEHK000000000017YQ',
       'SWECN000000000017', 'SWECN000000000017YT']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('shouwu');
     }

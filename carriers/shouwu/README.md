@@ -11,6 +11,10 @@ other carrier's rule takes it, so `shouwu-1` has high confidence. A waybill type
 for SWECN is read with SWECN, and one whose YQ was read as YO is read with YQ, which the tracker
 knows.
 
+Readers also type a digit or two too few, or one too many. The tracker holds no such waybill,
+so the adapter refuses it before asking. Since SWECN is Shouwu's own, `shouwu-mistyped` names
+Shouwu for it, and the refusal tells the reader to check the number.
+
 ## Retrieval
 
 The tracking page's script asks `POST

@@ -489,7 +489,7 @@ describe('Shouwu International HTTP adapter', () => {
 
   it('refuses numbers Shouwu does not issue, and pre-aborted or spent lookups, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['', 'SWECN99000000001YQ', 'SWECN9900000000011YQ', 'SWEUS990000000001YQ', 'SWECN990000000001', '990000000001', `SWECN${'0'.repeat(70)}YQ`]) {
+    for (const number of ['', 'SWECN9900000001YQ', 'SWECN99000000001YQ', 'SWECN9900000000011YQ', 'SWEUS990000000001YQ', 'SWECN990000000001', '990000000001', `SWECN${'0'.repeat(70)}YQ`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: DELIVERED }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
