@@ -15,6 +15,7 @@
 import type { CarrierStatus } from '../../core/result/index.js';
 import type { RecipientAction, Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { upsEnglish } from './language.js';
 
 const EXCEPTION_TERMS = [
   'return to sender', 'returned', 'delivery attempted', 'we missed you',
@@ -322,7 +323,11 @@ export function upsUncodedScanStage(text: string): Stage | undefined {
 
 /** What the map says about one scan: by its activity code, or by its wording without one. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? upsActivityStage(code, wording) : upsBannerStage(wording) ?? upsUncodedScanStage(wording)),
+  // A scan worded for the reader is read as its English (`upsEnglish`).
+  stage: (code, wording) => {
+    const english = upsEnglish(wording) ?? wording;
+    return code ? upsActivityStage(code, english) : upsBannerStage(english) ?? upsUncodedScanStage(english);
+  },
   gaps: [
     ...['L0', 'L8'].map((code) => ({ code, note: "The receiver's delivery instructions, a notice and no scan: it keeps the stage of the scan before it, and the newest other scan decides the parcel's." })),
     { code: 'WH', note: "A warehouse scan, minutes after a customs hold: the held parcel goes into UPS's warehouse and moves nothing, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },

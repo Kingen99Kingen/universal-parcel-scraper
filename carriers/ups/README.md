@@ -145,6 +145,14 @@ first, over HTTP.
   delivery. A parcel UPS upgraded ("We have upgraded the package as requested") goes to the
   door with UPS, which still names the USPS number: it is not handed off.
 - Prose arrives HTML-escaped (`We&#39;re`, `&#174;`) and is decoded.
+- Scans are worded in the reader's language for a reader of German or French. The Track API
+  words them for its `locale` (`de_DE`, `fr_FR`); the adapter asks in English, which the map
+  reads, and words each scan from UPS's own sentence in [language.ts](language.ts), taken from
+  its replies in each language. Left in English: what UPS's German leaves in English, such as
+  the export and import scans, a government agency's hold or release, which shared rules read
+  by its English, the service upgrade the French calls an update, and the duties due, which the
+  German reply gives in Spanish. The status map and the identity policy read a worded scan as
+  its English, so a scan read in two languages keeps one row.
 - A 402 "Invalid Request" for a number whose check digit fails is `InvalidInputError`, from
   either step. Other refusals stay indeterminate.
 - A reply naming another number is a `SchemaError`, and so is one with several parcels

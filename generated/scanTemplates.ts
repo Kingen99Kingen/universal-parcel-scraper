@@ -590,9 +590,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "OutForDelivery": ["out_for_delivery","en"],
     },
     wordings: {
+      "bearbeitung in ups einrichtung": ["processing_at_facility","de"],
       "delivered": ["delivered","en"],
+      "en cours de livraison": ["out_for_delivery","fr"],
+      "livré": ["delivered","fr"],
       "out for delivery": ["out_for_delivery","en"],
       "processing at ups facility": ["processing_at_facility","en"],
+      "traitement dans un centre ups": ["processing_at_facility","fr"],
+      "wird zugestellt": ["out_for_delivery","de"],
+      "zugestellt": ["delivered","de"],
     },
   },
   "usps": {

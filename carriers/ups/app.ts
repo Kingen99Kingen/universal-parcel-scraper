@@ -1,4 +1,5 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
+import { upsEnglish } from './language.js';
 import { decodeEntities } from './text.js';
 
 /** Wording or a place as UPS shows it: scans stored before October 2026 kept its HTML escapes. */
@@ -31,10 +32,11 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   matches(incoming, stored) {
     if (incoming.stage === '' || incoming.stage === 'unknown' || !sameActivity(incoming, stored)) return false;
     if (incoming.providerCode && stored.providerCode) return sameTown(incoming.location, stored.location);
-    const wording = normalized(incoming.description);
+    // A scan worded for the reader reads as its English (`upsEnglish`).
+    const wording = normalized(upsEnglish(incoming.description) ?? incoming.description);
     const location = normalized(incoming.location);
     const savedLocation = normalized(stored.location);
-    return wording !== '' && wording === normalized(stored.description)
+    return wording !== '' && wording === normalized(upsEnglish(stored.description) ?? stored.description)
       && (!location || !savedLocation || location === savedLocation);
   },
 };

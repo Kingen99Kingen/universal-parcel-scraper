@@ -3,7 +3,7 @@ import { load } from 'cheerio';
 import { DateTime, FixedOffsetZone } from 'luxon';
 import makeFetchCookie from 'fetch-cookie';
 import { CookieJar } from 'tough-cookie';
-import { accepted, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierErrorKind, ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { isUpsMailInnovationsBarcode, isValidUpsTrackingNumber } from '../../core/detection/ups.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
@@ -18,6 +18,7 @@ import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, TRAWL_TRA
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { UPSApiClient, upsApiCredentials, upsApiNotFound, upsApiNotices, type UPSApiCredentials } from './api.js';
 import { isUpsFacilityScan, isUpsNotice, isUpsRequest, isUpsReturnStart, UPS_PROGRESS_STATUS, UPS_STATUS_TYPE, upsActivityStage, upsBannerStage, upsRecipientAction, upsStatus, upsUncodedScanStage } from './status.js';
+import { UPS_LANGUAGES, upsWorded } from './language.js';
 import { decodeEntities } from './text.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
@@ -1148,7 +1149,8 @@ export const adapter: AdapterFactory = (environment) => {
     // credentials. `direct` is plain HTTP and runs only without a browser
     // service. `trawl` is the browser, which also reads the page's own status call.
     steps: [...(api ? ['api'] : []), 'direct', 'trawl'],
-    track: (input, context) => tracker.fetch(input.number, context),
+    // Asked in English, which the map reads, with the scans worded for the reader (`upsWorded`).
+    track: async (input, context) => upsWorded(await tracker.fetch(input.number, context), readerLanguage(input, UPS_LANGUAGES) ?? 'en'),
     recognize: (number, context) => tracker.recognize(number, context),
   };
 };
