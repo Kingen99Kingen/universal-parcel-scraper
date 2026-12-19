@@ -21,7 +21,7 @@
  * of the number. Before that only the partner knows the number, so one neither
  * feed knows is inconclusive, not missing.
  */
-import { lookupBudget, recognizeFromLookup, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
+import { lookupBudget, readerLanguage, recognizeFromLookup, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/detect.js';
@@ -45,6 +45,7 @@ import {
   cainiaoActionStage,
   cainiaoStageByStatus,
 } from './status.js';
+import { CAINIAO_LANGUAGES, cainiaoWorded } from './language.js';
 import { placedWording, placeName } from './place.js';
 
 const PROVIDER = 'Cainiao';
@@ -587,7 +588,8 @@ export const adapter: AdapterFactory = (environment) => {
     id: 'aliexpress',
     // Keyless GETs, a second only for a home-delivery number the first does not know or has not seen scanned.
     steps: ['direct'],
-    track: (input, context) => tracker.fetch(input.number, context),
+    // Asked in English, which the map reads; each scan is worded for the reader from Cainiao's own sentences (`cainiaoWorded`).
+    track: async (input, context) => cainiaoWorded(await tracker.fetch(input.number, context), readerLanguage(input, CAINIAO_LANGUAGES) ?? 'en'),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => validTrackingNumber(number)),
   };
 };

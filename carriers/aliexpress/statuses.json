@@ -68,6 +68,61 @@
       "template": "shipment_info_received"
     },
     {
+      "code": "GWMS_ACCEPT",
+      "wording": "Informations de livraison reçues par l'entrepôt par voie électronique",
+      "language": "fr",
+      "english": "Shipment information received by warehouse electronically",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "GWMS_ACCEPT",
+      "wording": "Sendungsinformationen, die elektronisch vom Lager empfangen wurden",
+      "language": "de",
+      "english": "Shipment information received by warehouse electronically",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "GWMS_ACCEPT",
+      "wording": "Información de envío recibida electrónicamente por el almacén",
+      "language": "es",
+      "english": "Shipment information received by warehouse electronically",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "GWMS_ACCEPT",
+      "wording": "Informazioni sulla spedizione ricevute elettronicamente dal magazzino",
+      "language": "it",
+      "english": "Shipment information received by warehouse electronically",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "GWMS_ACCEPT",
+      "wording": "Pedido recebido pelo armazém",
+      "language": "pt",
+      "english": "Shipment information received by warehouse electronically",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "shipment_info_received"
+    },
+    {
       "code": "GWMS_PICK",
       "wording": "Warehouse packaging complete",
       "language": "en",
@@ -84,6 +139,61 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "",
+      "template": "sender_preparing"
+    },
+    {
+      "code": "GWMS_PACKAGE",
+      "wording": "Colis prêt à être expédié par l'entrepôt",
+      "language": "fr",
+      "english": "Package ready for shipping from warehouse",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "sender_preparing"
+    },
+    {
+      "code": "GWMS_PACKAGE",
+      "wording": "Paket versandfertig vom Lager",
+      "language": "de",
+      "english": "Package ready for shipping from warehouse",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "sender_preparing"
+    },
+    {
+      "code": "GWMS_PACKAGE",
+      "wording": "Paquete listo para enviar por el almacén",
+      "language": "es",
+      "english": "Package ready for shipping from warehouse",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "sender_preparing"
+    },
+    {
+      "code": "GWMS_PACKAGE",
+      "wording": "Pacco pronto per la spedizione dal magazzino",
+      "language": "it",
+      "english": "Package ready for shipping from warehouse",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "sender_preparing"
+    },
+    {
+      "code": "GWMS_PACKAGE",
+      "wording": "Pacote pronto para ser enviado pelo armazém",
+      "language": "pt",
+      "english": "Package ready for shipping from warehouse",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
       "template": "sender_preparing"
     },
     {
@@ -127,6 +237,61 @@
       "template": "departed_facility"
     },
     {
+      "code": "CW_OUTBOUND",
+      "wording": "A quitté l'entrepôt",
+      "language": "fr",
+      "english": "Departed from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "CW_OUTBOUND",
+      "wording": "Lager wurde verlassen",
+      "language": "de",
+      "english": "Departed from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "CW_OUTBOUND",
+      "wording": "Ha salido del almacén",
+      "language": "es",
+      "english": "Departed from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "CW_OUTBOUND",
+      "wording": "Partito dal magazzino",
+      "language": "it",
+      "english": "Departed from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "CW_OUTBOUND",
+      "wording": "O pacote saiu do armazém de consolidação",
+      "language": "pt",
+      "english": "Departed from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "departed_facility"
+    },
+    {
       "code": "CW_COMMON_PROCESSING1",
       "stage": "in_transit",
       "confirmedBy": "prior-art",
@@ -162,6 +327,61 @@
       "template": "received_by_carrier"
     },
     {
+      "code": "PU_PICKUP_SUCCESS",
+      "wording": "Reçu par la société de logistique",
+      "language": "fr",
+      "english": "Received by logistics company",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "PU_PICKUP_SUCCESS",
+      "wording": "Vom Logistikunternehmen erhalten",
+      "language": "de",
+      "english": "Received by logistics company",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "PU_PICKUP_SUCCESS",
+      "wording": "Recibido por la empresa de logística",
+      "language": "es",
+      "english": "Received by logistics company",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "PU_PICKUP_SUCCESS",
+      "wording": "Ricevuto dalla società di logistica",
+      "language": "it",
+      "english": "Received by logistics company",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "PU_PICKUP_SUCCESS",
+      "wording": "Recebido pela transportadora",
+      "language": "pt",
+      "english": "Received by logistics company",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "received_by_carrier"
+    },
+    {
       "code": "PU_SIGN_IN_SUCCESS",
       "wording": "Received by logistics company",
       "language": "en",
@@ -189,6 +409,61 @@
       "template": "departed_facility"
     },
     {
+      "code": "GWMS_OUTBOUND",
+      "wording": "Colis expédié de l'entrepôt",
+      "language": "fr",
+      "english": "Package shipped out from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "GWMS_OUTBOUND",
+      "wording": "Paket aus dem Lager versandt",
+      "language": "de",
+      "english": "Package shipped out from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "GWMS_OUTBOUND",
+      "wording": "Paquete enviado desde el almacén",
+      "language": "es",
+      "english": "Package shipped out from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "GWMS_OUTBOUND",
+      "wording": "Pacco spedito dal magazzino",
+      "language": "it",
+      "english": "Package shipped out from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "GWMS_OUTBOUND",
+      "wording": "Pacote enviado do armazém",
+      "language": "pt",
+      "english": "Package shipped out from warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "departed_facility"
+    },
+    {
       "code": "SC_INBOUND_SUCCESS",
       "wording": "Processing at sorting center",
       "language": "en",
@@ -199,6 +474,61 @@
       "template": "at_sorting_center"
     },
     {
+      "code": "SC_INBOUND_SUCCESS",
+      "wording": "Traitement au centre de tri",
+      "language": "fr",
+      "english": "Processing at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "SC_INBOUND_SUCCESS",
+      "wording": "Bearbeitung im Sortierzentrum",
+      "language": "de",
+      "english": "Processing at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "SC_INBOUND_SUCCESS",
+      "wording": "Procesando en el centro de distribución",
+      "language": "es",
+      "english": "Processing at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "SC_INBOUND_SUCCESS",
+      "wording": "In elaborazione presso il centro di smistamento",
+      "language": "it",
+      "english": "Processing at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "SC_INBOUND_SUCCESS",
+      "wording": "Em processamento no centro de triagem",
+      "language": "pt",
+      "english": "Processing at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "at_sorting_center"
+    },
+    {
       "code": "SC_OUTBOUND_SUCCESS",
       "wording": "Departed from sorting center",
       "language": "en",
@@ -206,6 +536,50 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_OUTBOUND_SUCCESS",
+      "wording": "A quitté le centre de tri",
+      "language": "fr",
+      "english": "Departed from sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_OUTBOUND_SUCCESS",
+      "wording": "Sortierzentrum wurde verlassen",
+      "language": "de",
+      "english": "Departed from sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_OUTBOUND_SUCCESS",
+      "wording": "El paquete ha salido del centro de distribución",
+      "language": "es",
+      "english": "Departed from sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_OUTBOUND_SUCCESS",
+      "wording": "Partito dal centro di smistamento",
+      "language": "it",
+      "english": "Departed from sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
       "template": "departed_sorting_center"
     },
     {
@@ -237,6 +611,39 @@
       "template": "export_customs_started"
     },
     {
+      "code": "CC_EX_START",
+      "wording": "Début du dédouanement d'export",
+      "language": "fr",
+      "english": "Export customs clearance started",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "export_customs_started"
+    },
+    {
+      "code": "CC_EX_START",
+      "wording": "Ausfuhrverzollung hat begonnen",
+      "language": "de",
+      "english": "Export customs clearance started",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "export_customs_started"
+    },
+    {
+      "code": "CC_EX_START",
+      "wording": "Sdoganamento alla dogana di esportazione avviato",
+      "language": "it",
+      "english": "Export customs clearance started",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "export_customs_started"
+    },
+    {
       "code": "CC_EX_SUCCESS",
       "wording": "Export customs clearance complete",
       "language": "en",
@@ -244,6 +651,28 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "",
+      "template": "export_customs_cleared"
+    },
+    {
+      "code": "CC_EX_SUCCESS",
+      "wording": "Dédouanement d'export terminé",
+      "language": "fr",
+      "english": "Export customs clearance complete",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "export_customs_cleared"
+    },
+    {
+      "code": "CC_EX_SUCCESS",
+      "wording": "Sdoganamento alla dogana di esportazione completato",
+      "language": "it",
+      "english": "Export customs clearance complete",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
       "template": "export_customs_cleared"
     },
     {
@@ -266,6 +695,61 @@
       "template": "departed_origin_country"
     },
     {
+      "code": "LH_HO_AIRLINE",
+      "wording": "En partance du pays/région de départ",
+      "language": "fr",
+      "english": "Leaving from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "LH_HO_AIRLINE",
+      "wording": "Ausgangsland/-region wird verlassen",
+      "language": "de",
+      "english": "Leaving from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "LH_HO_AIRLINE",
+      "wording": "Saliendo del país/región de salida",
+      "language": "es",
+      "english": "Leaving from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "LH_HO_AIRLINE",
+      "wording": "In partenza dal Paese/regione di partenza",
+      "language": "it",
+      "english": "Leaving from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "LH_HO_AIRLINE",
+      "wording": "Saindo do país/região de origem",
+      "language": "pt",
+      "english": "Leaving from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "departed_origin_country"
+    },
+    {
       "code": "LH_DEPART",
       "wording": "Departed from departure country/region",
       "language": "en",
@@ -276,6 +760,61 @@
       "template": "departed_origin_country"
     },
     {
+      "code": "LH_DEPART",
+      "wording": "A quitté le pays/région de départ",
+      "language": "fr",
+      "english": "Departed from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "LH_DEPART",
+      "wording": "Ausgangsland/-region wurde verlassen",
+      "language": "de",
+      "english": "Departed from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "LH_DEPART",
+      "wording": "El paquete salió del país/región de salida",
+      "language": "es",
+      "english": "Departed from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "LH_DEPART",
+      "wording": "Partito dal Paese/regione di partenza",
+      "language": "it",
+      "english": "Departed from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "LH_DEPART",
+      "wording": "Saiu do país/região de origem",
+      "language": "pt",
+      "english": "Departed from departure country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "departed_origin_country"
+    },
+    {
       "code": "LH_ARRIVE",
       "wording": "Arrived at linehaul office",
       "language": "en",
@@ -283,6 +822,50 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "LH_ARRIVE",
+      "wording": "Arrivé au bureau de transport",
+      "language": "fr",
+      "english": "Arrived at linehaul office",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "LH_ARRIVE",
+      "wording": "Ankunft im Linienverkehr-Büro",
+      "language": "de",
+      "english": "Arrived at linehaul office",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "LH_ARRIVE",
+      "wording": "El paquete llegó a la oficina de transporte",
+      "language": "es",
+      "english": "Arrived at linehaul office",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "LH_ARRIVE",
+      "wording": "Arrivato all'ufficio linehual",
+      "language": "it",
+      "english": "Arrived at linehaul office",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
       "template": "arrived_facility"
     },
     {
@@ -323,6 +906,50 @@
       "template": "departed_transit_country"
     },
     {
+      "code": "TD_TRANS_DEPART",
+      "wording": "A quitté le pays/région de transit",
+      "language": "fr",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANS_DEPART",
+      "wording": "Transitland/-region wurde verlassen",
+      "language": "de",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANS_DEPART",
+      "wording": "Saliendo del país/región de tránsito",
+      "language": "es",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANS_DEPART",
+      "wording": "Partito dal Paese/regione di transito",
+      "language": "it",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "departed_transit_country"
+    },
+    {
       "code": "TD_TRANS_ARRIVE",
       "wording": "Arrived in transit country/region",
       "language": "en",
@@ -330,6 +957,61 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE",
+      "wording": "Arrivé dans le pays/région de transit",
+      "language": "fr",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE",
+      "wording": "Ankunft in Transitland/-region",
+      "language": "de",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE",
+      "wording": "El paquete llegó al país/región de tránsito",
+      "language": "es",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE",
+      "wording": "Arrivato nel Paese/regione di transito",
+      "language": "it",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE",
+      "wording": "Chegou ao país/região de trânsito",
+      "language": "pt",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
       "template": "arrived_transit_country"
     },
     {
@@ -342,6 +1024,61 @@
       "note": ""
     },
     {
+      "code": "TD_TRANS_DEPART_C",
+      "wording": "A quitté le pays/région de transit",
+      "language": "fr",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANS_DEPART_C",
+      "wording": "Transitland/-region wurde verlassen",
+      "language": "de",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANS_DEPART_C",
+      "wording": "El paquete ha salido del país/región de tránsito",
+      "language": "es",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANS_DEPART_C",
+      "wording": "Partito dal Paese/regione di transito",
+      "language": "it",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANS_DEPART_C",
+      "wording": "Pacote saiu do país/região de trânsito",
+      "language": "pt",
+      "english": "Departed from transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "departed_transit_country"
+    },
+    {
       "code": "TD_TRANS_ARRIVE_C",
       "wording": "Arrived in transit country/region",
       "language": "en",
@@ -351,6 +1088,61 @@
       "note": ""
     },
     {
+      "code": "TD_TRANS_ARRIVE_C",
+      "wording": "Arrivé dans le pays/région de transit",
+      "language": "fr",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE_C",
+      "wording": "Ankunft in Transitland/-region",
+      "language": "de",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE_C",
+      "wording": "El paquete ha llegado al país/región de tránsito",
+      "language": "es",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE_C",
+      "wording": "Arrivato nel Paese/regione di transito",
+      "language": "it",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "arrived_transit_country"
+    },
+    {
+      "code": "TD_TRANS_ARRIVE_C",
+      "wording": "Chegou ao país/região de trânsito",
+      "language": "pt",
+      "english": "Arrived in transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "arrived_transit_country"
+    },
+    {
       "code": "TD_TRANSWH_OUTBOUND",
       "wording": "Leaving transit country/region",
       "language": "en",
@@ -358,6 +1150,61 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Seen live between the arrival in and the departure from the transit country.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANSWH_OUTBOUND",
+      "wording": "Départ du pays/région de transit",
+      "language": "fr",
+      "english": "Leaving transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANSWH_OUTBOUND",
+      "wording": "Transitland/-region wurde verlassen",
+      "language": "de",
+      "english": "Leaving transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANSWH_OUTBOUND",
+      "wording": "Saliendo del país/región de tránsito",
+      "language": "es",
+      "english": "Leaving transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANSWH_OUTBOUND",
+      "wording": "In partenza dal Paese/regione di transito",
+      "language": "it",
+      "english": "Leaving transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "departed_transit_country"
+    },
+    {
+      "code": "TD_TRANSWH_OUTBOUND",
+      "wording": "Saindo do país/região de trânsito",
+      "language": "pt",
+      "english": "Leaving transit country/region",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
       "template": "departed_transit_country"
     },
     {
@@ -389,6 +1236,61 @@
       "template": "import_customs_started"
     },
     {
+      "code": "CC_IM_START",
+      "wording": "Début du dédouanement d'importation",
+      "language": "fr",
+      "english": "Import customs clearance started",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "import_customs_started"
+    },
+    {
+      "code": "CC_IM_START",
+      "wording": "Einfuhrverzollung hat begonnen",
+      "language": "de",
+      "english": "Import customs clearance started",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "import_customs_started"
+    },
+    {
+      "code": "CC_IM_START",
+      "wording": "Control de aduana iniciado",
+      "language": "es",
+      "english": "Import customs clearance started",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "import_customs_started"
+    },
+    {
+      "code": "CC_IM_START",
+      "wording": "Sdoganamento alla dogana di importazione avviato",
+      "language": "it",
+      "english": "Import customs clearance started",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "import_customs_started"
+    },
+    {
+      "code": "CC_IM_START",
+      "wording": "Processo de desembaraço aduaneiro iniciado",
+      "language": "pt",
+      "english": "Import customs clearance started",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "import_customs_started"
+    },
+    {
       "code": "CC_IM_SUCCESS",
       "wording": "Import customs clearance complete",
       "language": "en",
@@ -396,6 +1298,61 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "",
+      "template": "import_customs_cleared"
+    },
+    {
+      "code": "CC_IM_SUCCESS",
+      "wording": "Dédouanement d'importation terminé",
+      "language": "fr",
+      "english": "Import customs clearance complete",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "import_customs_cleared"
+    },
+    {
+      "code": "CC_IM_SUCCESS",
+      "wording": "Einfuhrverzollung ist abgeschlossen",
+      "language": "de",
+      "english": "Import customs clearance complete",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "import_customs_cleared"
+    },
+    {
+      "code": "CC_IM_SUCCESS",
+      "wording": "El paquete ha pasado el control de aduanas",
+      "language": "es",
+      "english": "Import customs clearance complete",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "import_customs_cleared"
+    },
+    {
+      "code": "CC_IM_SUCCESS",
+      "wording": "Sdoganamento alla dogana di importazione completato",
+      "language": "it",
+      "english": "Import customs clearance complete",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "import_customs_cleared"
+    },
+    {
+      "code": "CC_IM_SUCCESS",
+      "wording": "Liberado pela alfândega",
+      "language": "pt",
+      "english": "Import customs clearance complete",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
       "template": "import_customs_cleared"
     },
     {
@@ -432,6 +1389,61 @@
       "template": "handed_to_local_carrier"
     },
     {
+      "code": "GTMS_ACCEPT",
+      "wording": "Reçu par la société de livraison locale",
+      "language": "fr",
+      "english": "Received by local delivery company",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "GTMS_ACCEPT",
+      "wording": "Von lokalem Lieferunternehmen erhalten",
+      "language": "de",
+      "english": "Received by local delivery company",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "GTMS_ACCEPT",
+      "wording": "Recibido por la empresa local de reparto",
+      "language": "es",
+      "english": "Received by local delivery company",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "GTMS_ACCEPT",
+      "wording": "Ricevuto dalla società di consegna locale",
+      "language": "it",
+      "english": "Received by local delivery company",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "GTMS_ACCEPT",
+      "wording": "Recebido pela transportadora no país de destino",
+      "language": "pt",
+      "english": "Received by local delivery company",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "handed_to_local_carrier"
+    },
+    {
       "code": "GTMS_ACCEPT_FAILURE",
       "wording": "Package not accepted by local delivery company.Package not yet arrived in local destination/destination country",
       "language": "en",
@@ -457,6 +1469,50 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Seen live between the local partner receiving the parcel and its round.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_DEPART",
+      "wording": "A quitté le centre de tri du pays/région de destination",
+      "language": "fr",
+      "english": "Departed from destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_DEPART",
+      "wording": "Sortierzentrum in Zielland/-region wurde verlassen",
+      "language": "de",
+      "english": "Departed from destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_DEPART",
+      "wording": "El paquete salió del centro de distribución del país/región de destino",
+      "language": "es",
+      "english": "Departed from destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_DEPART",
+      "wording": "Partito dal centro di smistamento del Paese/regione di destinazione",
+      "language": "it",
+      "english": "Departed from destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
       "template": "departed_sorting_center"
     },
     {
@@ -525,6 +1581,61 @@
       "template": "out_for_delivery"
     },
     {
+      "code": "GTMS_DO_DEPART",
+      "wording": "En cours de livraison",
+      "language": "fr",
+      "english": "Out for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "GTMS_DO_DEPART",
+      "wording": "Raus zur Auslieferung",
+      "language": "de",
+      "english": "Out for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "GTMS_DO_DEPART",
+      "wording": "En proceso de entrega",
+      "language": "es",
+      "english": "Out for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "GTMS_DO_DEPART",
+      "wording": "In consegna",
+      "language": "it",
+      "english": "Out for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "GTMS_DO_DEPART",
+      "wording": "Objeto saiu para entrega ao destinatário",
+      "language": "pt",
+      "english": "Out for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "out_for_delivery"
+    },
+    {
       "code": "GSTA_INFORM_BUYER",
       "stage": "ready_for_pickup",
       "confirmedBy": "prior-art",
@@ -549,6 +1660,61 @@
       "template": "ready_for_pickup"
     },
     {
+      "code": "GTMS_STA_SIGNED",
+      "wording": "Arrivé au point de retrait. Colis prêt à être récupéré.",
+      "language": "fr",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "GTMS_STA_SIGNED",
+      "wording": "Ankunft am Abholort. Paket ist zur Abholung bereit.",
+      "language": "de",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "GTMS_STA_SIGNED",
+      "wording": "El paquete ha llegado al punto de recogida. Disponible para su recogida.",
+      "language": "es",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "GTMS_STA_SIGNED",
+      "wording": "Arrivato al punto di raccolta. Pacco disponibile per il ritiro.",
+      "language": "it",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "GTMS_STA_SIGNED",
+      "wording": "Disponível para retirada",
+      "language": "pt",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "ready_for_pickup"
+    },
+    {
       "code": "GTMS_SIGNED",
       "wording": "Package delivered",
       "language": "en",
@@ -556,6 +1722,61 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "The only code that means the recipient has the parcel.",
+      "template": "delivered"
+    },
+    {
+      "code": "GTMS_SIGNED",
+      "wording": "Colis livré",
+      "language": "fr",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "delivered"
+    },
+    {
+      "code": "GTMS_SIGNED",
+      "wording": "Paket geliefert",
+      "language": "de",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "delivered"
+    },
+    {
+      "code": "GTMS_SIGNED",
+      "wording": "Paquete entregado",
+      "language": "es",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "delivered"
+    },
+    {
+      "code": "GTMS_SIGNED",
+      "wording": "Pacco consegnato",
+      "language": "it",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "delivered"
+    },
+    {
+      "code": "GTMS_SIGNED",
+      "wording": "Pacote entregue",
+      "language": "pt",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
       "template": "delivered"
     },
     {
@@ -668,6 +1889,50 @@
       "template": "ready_for_pickup"
     },
     {
+      "code": "GSTA_INBOUND",
+      "wording": "Arrivé au point de retrait. Colis prêt à être récupéré.",
+      "language": "fr",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "GSTA_INBOUND",
+      "wording": "Ankunft am Abholort. Paket ist zur Abholung bereit.",
+      "language": "de",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "GSTA_INBOUND",
+      "wording": "Ha llegado al punto de recogida. Paquete disponible para su recogida.",
+      "language": "es",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "GSTA_INBOUND",
+      "wording": "Arrivato al punto di raccolta. Pacco disponibile per il ritiro.",
+      "language": "it",
+      "english": "Arrived at pick-up point. Package available for collection.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "ready_for_pickup"
+    },
+    {
       "code": "GSTA_SIGN",
       "wording": "Package delivered",
       "language": "en",
@@ -675,6 +1940,61 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Described as delivered at a self pickup point: the recipient collected the parcel.",
+      "template": "delivered"
+    },
+    {
+      "code": "GSTA_SIGN",
+      "wording": "Colis livré",
+      "language": "fr",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "delivered"
+    },
+    {
+      "code": "GSTA_SIGN",
+      "wording": "Paket geliefert",
+      "language": "de",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "delivered"
+    },
+    {
+      "code": "GSTA_SIGN",
+      "wording": "Paquete entregado",
+      "language": "es",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "delivered"
+    },
+    {
+      "code": "GSTA_SIGN",
+      "wording": "Pacco consegnato",
+      "language": "it",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "delivered"
+    },
+    {
+      "code": "GSTA_SIGN",
+      "wording": "Entregue",
+      "language": "pt",
+      "english": "Package delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
       "template": "delivered"
     },
     {
@@ -694,6 +2014,61 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_ARRIVE",
+      "wording": "Arrivé au centre de tri du pays/région de destination",
+      "language": "fr",
+      "english": "Arrived at destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_ARRIVE",
+      "wording": "Ankunft im Sortierzentrum von Zielland/-region",
+      "language": "de",
+      "english": "Arrived at destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_ARRIVE",
+      "wording": "El paquete ha llegado al centro de distribución del país/región de destino",
+      "language": "es",
+      "english": "Arrived at destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_ARRIVE",
+      "wording": "Arrivato al centro di smistamento del Paese/regione di destinazione",
+      "language": "it",
+      "english": "Arrived at destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "GTMS_SC_ARRIVE",
+      "wording": "No centro de triagem do país/região de destino",
+      "language": "pt",
+      "english": "Arrived at destination country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
       "template": "arrived_sorting_center"
     },
     {

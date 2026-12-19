@@ -210,6 +210,16 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   instead when they have one.
 - The return leaving the consolidation warehouse comes worded as an unfilled template key and
   the return's number. It is shown in Cainiao's wording for the same return leaving the warehouse.
+- Standard steps are worded in the reader's language for a reader of French, German, Spanish,
+  Italian or Portuguese. The feed words them for its `lang` (`fr-FR`, `de-DE`, `es-ES`, `it-IT`,
+  `pt-BR`); the adapter asks in English, which the map reads, and words each step from Cainiao's
+  own sentence for its action code in [language.ts](language.ts), taken from its replies in each
+  language. A delivering carrier's own wording under a standard code stays as it came. The
+  Portuguese is Brazil's, since Cainiao's Portuguese for Portugal words the arrival at the
+  linehaul office as one in the destination country. Left in English: translations that name
+  another step, such as the export clearance worded as any clearance or an inspection, and the
+  handover from the linehaul office worded as a delivery. The identity policy reads a worded step
+  as its English, so a scan read in two languages keeps one row.
 - The app scan-identity policy reconciles extracted towns, a placeholder's replacement and
   corrected milestones at the same instant. A replacement requires the same action code and place,
   whatever the stage, and stage corrections a matching action code, wording and place. The
