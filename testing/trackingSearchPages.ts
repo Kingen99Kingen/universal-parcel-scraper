@@ -98,18 +98,29 @@ export const carriersWithoutSearchPage: Partial<Record<CarrierId, string>> = {
   'zes-express': 'zes-express.com has no number field; its tracker is a plain-HTTP page on a bare IP address, which the catalog does not link',
 };
 
+/** A CXT Xcelerator client portal opens on its sign-in form; its Quick Track button opens the guest tracker. */
+const xceleratorQuickTrack = ['.MainBttnText:text-is("Quick Track")'];
+
 /**
  * Search pages that show their number field on phones only once controls are tapped: those
  * controls in turn, as Playwright selectors. The check taps the first one shown of each.
  */
 export const searchFieldReveals: Partial<Record<CarrierId, readonly string[]>> = {
+  'accurate-courier': xceleratorQuickTrack,
   'airways-courier-in': ['a.trackBtn'], // the header's track button; before it only the sign-in shows
   'alfa-transportes': ['button:has-text("Rastrear mercadoria")'], // the invoice-number pop-up
+  'bluestreak-couriers': xceleratorQuickTrack,
   castores: ['.js-tools-label', '#tab-1'], // the header's tools menu, then its Rastrear form
+  'courier-connection': xceleratorQuickTrack,
+  'cs-logistics': xceleratorQuickTrack,
+  'douglas-express': xceleratorQuickTrack,
   eurodis: ['text="Tracking by EURODIS shipment number"'], // the collapsed tracking methods
   moovin: ['a[href*="pais=CR"]'], // the country choice; Costa Rica and Honduras share the form
   'mx-56': ['a[href="/check_express.html"]'], // the phone home page's 物流追踪 tile opens the waybill box; desktops get it on the home page
+  'now-courier-us': xceleratorQuickTrack,
   primewell: ['.burger'], // the menu holds the tracker's voucher box; the page shows only a picture
+  'quick-courier-pa': xceleratorQuickTrack,
+  'rds-delivery': xceleratorQuickTrack,
   'ross-express': ['button:has-text("Ross Pro Number")'], // each kind of number is a collapsed section
   'tap-cargo': ['#onetrust-accept-btn-handler', '[id$="-trigger-e-tracking"]'], // the cookie notice, then the home page's e-Tracking tab
   'tce-courier': ['button.navbar-toggler'], // the phone menu holds the AWB field
@@ -139,7 +150,6 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'best-express-sg': 'www.best-inc.sg\'s tracker renders only its cookie notice in automated browsers; its address takes the number in bills',
   'best-express-th': 'www.best-inc.co.th\'s tracker renders only its cookie notice in automated browsers; its address takes the number in bills',
   'best-express-vn': 'www.best-inc.vn sends phone-sized screens to a tracking page that renders blank in automated browsers; the desktop page has the waybill field',
-  'bluestreak-couriers': 'the client portal keeps its tracking field in a hidden window that its "Quick Track" button opens, so the check finds no field on load',
   btd: 'www.btdair.com has no number field; its tracker answers plain HTTP only, on a bare IP address, which the catalog does not link',
   buslog: 'the tracking page shows its number field only after one of its options (Encomenda, Nota Fiscal or Destinatário) is chosen',
   'cargo-expreso': 'cargoexpreso.com does not answer connections from European and American networks; to a Guatemalan network it shows its waybill number field',
