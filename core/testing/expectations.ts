@@ -14,6 +14,8 @@
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
+import type { CarrierDefinition } from '../catalog/types.js';
 import { detectCarrierMatch } from '../detection/index.js';
 import { matchingCarriers } from './catalogRules.js';
 import {
@@ -94,12 +96,19 @@ export function refreshedExpectation(
   };
 }
 
+/** A carrier as a reason names it: its catalog name, else its id. */
+function carrierName(carrier: string): string {
+  return Object.hasOwn(CARRIER_DEFINITIONS, carrier) ? (CARRIER_DEFINITIONS as Record<string, CarrierDefinition>)[carrier]!.displayName : carrier;
+}
+
 /**
  * A grown overlap's reason: the reason of the declaration it grew from, which
  * does not know the added carriers, followed by a sentence that names them.
  */
-function grownReason(reason: string, extra: readonly string[]): string {
-  return `${reason} ${extra.join(', ')} ${extra.length === 1 ? 'takes' : 'take'} numbers of this shape too.`;
+export function grownReason(reason: string, extra: readonly string[]): string {
+  const names = extra.map(carrierName);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+  return `${reason} ${list} ${names.length === 1 ? 'takes' : 'take'} numbers of this shape too.`;
 }
 
 /**

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CorpusRecord, NumberExpectation } from './corpus.js';
 import { readCollisions, readGaps, type CollisionDeclaration, type GapDeclaration } from './declarations.js';
 import {
+  grownReason,
   refreshExpectations,
   refreshedCollisions,
   refreshedExpectation,
@@ -76,7 +77,22 @@ describe('refreshed collisions', () => {
 
   it('names every added carrier in a grown reason', () => {
     const result = refreshedCollisions([pair], new Map([['alpha,beta,newco,newer', 'X1']]), new Set(['newco', 'newer']));
-    expect(result.collisions.map((entry) => entry.reason)).toEqual(['Both take any twelve digits. newco, newer take numbers of this shape too.']);
+    expect(result.collisions.map((entry) => entry.reason)).toEqual(['Both take any twelve digits. newco and newer take numbers of this shape too.']);
+  });
+
+  it('names the carriers a declared reason adds by their names, not their ids', () => {
+    const named = readCollisions().flatMap((entry) => [...entry.reason.matchAll(/(?:^|\. )([^.]*? takes? numbers of this shape too)\./g)]
+      .map(([, sentence]) => ({ entry, sentence: sentence! })));
+    expect(named.length).toBeGreaterThan(0);
+    for (const { entry, sentence } of named) {
+      expect(entry.carriers.filter((carrier) => new RegExp(`(?<![\\w-])${carrier}(?![\\w-])`).test(sentence)), entry.reason).toEqual([]);
+    }
+  });
+
+  it('names a catalog carrier by its name', () => {
+    expect(grownReason('Both take any twelve digits.', ['chilexpress'])).toBe('Both take any twelve digits. Chilexpress takes numbers of this shape too.');
+    expect(grownReason('Both take any twelve digits.', ['fsqh', 'dpd-group', 'newco']))
+      .toBe('Both take any twelve digits. Foshan Qianhe, DPD and newco take numbers of this shape too.');
   });
 
   it('keeps the declaration while another record still produces it', () => {
