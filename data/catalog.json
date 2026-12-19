@@ -17312,7 +17312,7 @@
     },
     "canaryUrl": "https://www.auodexpress.com/user.html",
     "trackingUrlTemplate": "https://www.auodexpress.com/user.html#/way-search/{trackingNumber}",
-    "trackingSearchUrl": "https://www.auodexpress.com/user.html#/way-search",
+    "trackingSearchUrl": "https://www.auodexpress.com/",
     "linkRules": [
       {
         "domains": [
@@ -24148,7 +24148,7 @@
     },
     "canaryUrl": "https://bn.postglobal.online/vpo/tracking",
     "trackingUrlTemplate": "https://bn.postglobal.online/vpo/tracking?ic={trackingNumber}",
-    "trackingSearchUrl": "https://www.posbru.com.bn/",
+    "trackingSearchUrl": "https://bn.postglobal.online/vpo/tracking",
     "linkRules": [
       {
         "domains": [
@@ -24365,7 +24365,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.btxglobal.com/",
-    "trackingSearchUrl": "https://www.btxglobal.com/",
+    "trackingSearchUrl": "https://mybtx.com/tracking/Tracking/TrackingLanding",
     "helpUrl": "https://info.btxglobal.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
@@ -40045,7 +40045,7 @@
     },
     "canaryUrl": "https://portal.transvirtual.com/Track/10654",
     "trackingUrlTemplate": "https://portal.transvirtual.com/Track/10654/{trackingNumber}",
-    "trackingSearchUrl": "https://dxt.com.au/",
+    "trackingSearchUrl": "https://portal.transvirtual.com/Track/10654",
     "helpUrl": "https://dxt.com.au/contact-us-2/",
     "linkRules": [
       {
@@ -45646,7 +45646,7 @@
     },
     "canaryUrl": "https://www.ema56.com/",
     "trackingUrlTemplate": "https://ema56.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
-    "trackingSearchUrl": "https://www.ema56.com/",
+    "trackingSearchUrl": "https://ema56.kingtrans.net/WebTrack",
     "helpUrl": "https://www.ema56.com/?contact/",
     "linkRules": [
       {
@@ -47622,8 +47622,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://domestictrack.ethio.post/PostGlobal/WebTrack/Track.aspx",
-    "trackingSearchUrl": "https://domestictrack.ethio.post/PostGlobal/WebTrack/Track.aspx",
+    "canaryUrl": "https://domestictrack.ethio.post/PostGlobal/Track/Track.aspx",
+    "trackingSearchUrl": "https://domestictrack.ethio.post/PostGlobal/Track/Track.aspx",
     "helpUrl": "https://ethio.post/contact/",
     "linkRules": [],
     "detectionRules": []
@@ -53570,7 +53570,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://flywin-international.com/",
-    "trackingSearchUrl": "https://flywin-international.com/track",
+    "trackingSearchUrl": "https://flywin-international.com/en/track",
     "helpUrl": "https://flywin-international.com/contact",
     "linkRules": [],
     "detectionRules": []
@@ -53850,7 +53850,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://apps.forexcargo.us/box_tracking2",
-    "trackingSearchUrl": "https://forexeship.com/trackmybox/",
+    "trackingSearchUrl": "https://apps.forexcargo.us/mobile/box_tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -64985,7 +64985,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.hlyex.com/",
-    "trackingSearchUrl": "https://www.hlyex.com/",
+    "trackingSearchUrl": "https://www.hlyex.com/#/logistics",
     "linkRules": [],
     "detectionRules": []
   },
@@ -81208,7 +81208,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://kiitajat.fi/",
-    "trackingSearchUrl": "https://kiitajat.fi/",
+    "trackingSearchUrl": "https://app.kuljetusvelho.fi/webtrack.php?env=kiitajat&lang=fi",
     "linkRules": [],
     "detectionRules": []
   },
@@ -91547,7 +91547,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.malaysiaairlines.com/content/mk/en/shipment-tracking.html",
-    "trackingSearchUrl": "https://www.maskargo.com/en/shipment-tracking.html",
+    "trackingSearchUrl": "https://www.malaysiaairlines.com/content/mk/en/shipment-tracking.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -98604,7 +98604,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "trackingSearchUrl": "https://xfdexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://xfdexp.nextsls.com/tracking/app#/tracking",
     "helpUrl": "http://www.newfengda.com/help/lxwm.html",
     "linkRules": [],
     "detectionRules": []
@@ -119038,7 +119038,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://webapps.cloud.savinodelbene.com/webtng/tracking/fastTrackingView.xhtml",
-    "trackingSearchUrl": "https://webapps.cloud.savinodelbene.com/webtng/tracking/fastTrackingView.xhtml",
+    "trackingSearchUrl": "https://www.savinodelbene.com/",
     "linkRules": [
       {
         "domains": [
@@ -119363,7 +119363,7 @@
     },
     "canaryUrl": "https://my.schoeni.ch/public/de-ch/track-and-trace",
     "trackingUrlTemplate": "https://my.schoeni.ch/public/de-ch/track-and-trace/{trackingNumber}",
-    "trackingSearchUrl": "https://my.schoeni.ch/public/de-ch/track-and-trace",
+    "trackingSearchUrl": "https://schoeni.ch/",
     "linkRules": [
       {
         "domains": [
@@ -125862,8 +125862,8 @@
       "adapter": "skyworld-air-cargo",
       "localClocks": true
     },
-    "trackingUrlTemplate": "http://www.skyworldaircargo.com/",
-    "trackingSearchUrl": "http://www.skyworldaircargo.com/",
+    "trackingUrlTemplate": "https://www.skyworldaircargo.com/",
+    "trackingSearchUrl": "https://www.skyworldaircargo.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -127133,8 +127133,8 @@
       "adapter": "southwest-cargo",
       "localClocks": true
     },
-    "canaryUrl": "https://www.swacargo.com/swacargo_com_ui/tracking",
-    "trackingSearchUrl": "https://www.swacargo.com/swacargo_com_ui/tracking",
+    "canaryUrl": "https://www.swacargo.com/swacargo_com_ui/manage/tracking",
+    "trackingSearchUrl": "https://www.swacargo.com/swacargo_com_ui/manage/tracking",
     "linkRules": [
       {
         "domains": [
@@ -127273,7 +127273,7 @@
     },
     "canaryUrl": "https://portal.spanalaska.com/",
     "trackingUrlTemplate": "https://portal.spanalaska.com/tracker?pro={trackingNumber}",
-    "trackingSearchUrl": "https://portal.spanalaska.com/",
+    "trackingSearchUrl": "https://portal.spanalaska.com/tracker",
     "linkRules": [
       {
         "domains": [
@@ -127493,7 +127493,7 @@
     },
     "canaryUrl": "https://spediamo.it/ext/tracking",
     "trackingUrlTemplate": "https://spediamo.it/ext/tracking?code={trackingNumber}",
-    "trackingSearchUrl": "https://spediamo.it/ext/tracking",
+    "trackingSearchUrl": "https://spediamo.it/",
     "linkRules": [
       {
         "domains": [
@@ -133264,7 +133264,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.tazmanian.com/",
-    "trackingSearchUrl": "https://www.tazmanian.com/Default.aspx",
+    "trackingSearchUrl": "https://tazonline.tazmanian.com/Default.aspx#quicktrac",
     "linkRules": [],
     "detectionRules": []
   },
@@ -152652,7 +152652,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.xylogistics.ltd/",
-    "trackingSearchUrl": "https://xunyue.hk.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://xunyue.hk.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -156755,7 +156755,7 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.upin56.com/home",
-    "trackingSearchUrl": "https://www.upin56.com/home",
+    "trackingSearchUrl": "https://www.upin56.com/logisticsQuery",
     "linkRules": [],
     "detectionRules": []
   },

@@ -33,7 +33,7 @@
   ],
   "portal": {
     "url": "https://bn.postglobal.online/vpo/tracking?ic={trackingNumber}",
-    "searchUrl": "https://www.posbru.com.bn/",
+    "searchUrl": "https://bn.postglobal.online/vpo/tracking",
     "canaryUrl": "https://bn.postglobal.online/vpo/tracking",
     "shows": [
       "status",

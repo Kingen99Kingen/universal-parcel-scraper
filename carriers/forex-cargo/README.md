@@ -11,7 +11,7 @@ No public page shows one of its box numbers, so there is no rule.
 
 ## Why there is no adapter
 
-The box tracker at `apps.forexcargo.us/box_tracking2`, embedded in Forex eShip's page, loads its answer from a
+The box tracker at `apps.forexcargo.us/mobile/box_tracking`, embedded in Forex eShip's page, loads its answer from a
 script. With no public number to check its replies against, there is no adapter.
 
 ## Links

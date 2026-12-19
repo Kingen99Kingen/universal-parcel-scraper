@@ -23,7 +23,7 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://www.upin56.com/home",
+    "searchUrl": "https://www.upin56.com/logisticsQuery",
     "canaryUrl": "https://www.upin56.com/home",
     "shows": [],
     "scraped": [],

@@ -33,7 +33,7 @@
   ],
   "portal": {
     "url": "https://spediamo.it/ext/tracking?code={trackingNumber}",
-    "searchUrl": "https://spediamo.it/ext/tracking",
+    "searchUrl": "https://spediamo.it/",
     "canaryUrl": "https://spediamo.it/ext/tracking",
     "shows": [
       "status",

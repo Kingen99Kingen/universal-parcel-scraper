@@ -33,7 +33,7 @@
   ],
   "portal": {
     "url": "https://portal.transvirtual.com/Track/10654/{trackingNumber}",
-    "searchUrl": "https://dxt.com.au/",
+    "searchUrl": "https://portal.transvirtual.com/Track/10654",
     "helpUrl": "https://dxt.com.au/contact-us-2/",
     "canaryUrl": "https://portal.transvirtual.com/Track/10654",
     "shows": [

@@ -29,8 +29,8 @@
     "location"
   ],
   "portal": {
-    "searchUrl": "https://www.swacargo.com/swacargo_com_ui/tracking",
-    "canaryUrl": "https://www.swacargo.com/swacargo_com_ui/tracking",
+    "searchUrl": "https://www.swacargo.com/swacargo_com_ui/manage/tracking",
+    "canaryUrl": "https://www.swacargo.com/swacargo_com_ui/manage/tracking",
     "shows": [
       "status",
       "history",

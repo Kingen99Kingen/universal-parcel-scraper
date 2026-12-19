@@ -35,7 +35,7 @@
   ],
   "portal": {
     "url": "https://ema56.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
-    "searchUrl": "https://www.ema56.com/",
+    "searchUrl": "https://ema56.kingtrans.net/WebTrack",
     "helpUrl": "https://www.ema56.com/?contact/",
     "canaryUrl": "https://www.ema56.com/",
     "shows": [

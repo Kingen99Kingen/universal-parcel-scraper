@@ -34,7 +34,7 @@
   ],
   "portal": {
     "url": "https://my.schoeni.ch/public/de-ch/track-and-trace/{trackingNumber}",
-    "searchUrl": "https://my.schoeni.ch/public/de-ch/track-and-trace",
+    "searchUrl": "https://schoeni.ch/",
     "canaryUrl": "https://my.schoeni.ch/public/de-ch/track-and-trace",
     "shows": [
       "status",

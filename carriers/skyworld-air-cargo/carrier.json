@@ -29,8 +29,8 @@
     "location"
   ],
   "portal": {
-    "url": "http://www.skyworldaircargo.com/",
-    "searchUrl": "http://www.skyworldaircargo.com/",
+    "url": "https://www.skyworldaircargo.com/",
+    "searchUrl": "https://www.skyworldaircargo.com/",
     "shows": [
       "status",
       "history",

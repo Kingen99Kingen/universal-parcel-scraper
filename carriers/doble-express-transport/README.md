@@ -41,7 +41,9 @@ letters and digits, as the other Transvirtual readers do.
 ## Links
 
 `portal.transvirtual.com/Track/10654/` followed by the number opens one consignment, and so does
-the same path on `mydel.info`, Transvirtual's short tracking address.
+the same path on `mydel.info`, Transvirtual's short tracking address. The tracking box on DXT's home
+page frames `exosoft.dxt.com.au`, which does not resolve, so the catalog's search page is the
+portal's own form.
 
 ## Testing
 

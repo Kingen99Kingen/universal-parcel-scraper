@@ -17,7 +17,7 @@ numbers, which its pages send to the UPU's Global Track and Trace.
 
 ## Links
 
-The domestic tracker at `domestictrack.ethio.post/PostGlobal/WebTrack/Track.aspx` posts the
+The domestic tracker at `domestictrack.ethio.post/PostGlobal/Track/Track.aspx` posts the
 number from its form and has no address for one item. For international items, Ethiopost's
 pages link the UPU's Global Track and Trace.
 

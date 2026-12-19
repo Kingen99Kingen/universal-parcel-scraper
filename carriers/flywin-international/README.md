@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its tracking page at /track shows a waybill's trail and last-mile number, but no public page shows one of its numbers, so no reply has been seen.
+Its tracking page at /en/track shows a waybill's trail and last-mile number, but no public page shows one of its numbers, so no reply has been seen.
 
 ## Testing
 

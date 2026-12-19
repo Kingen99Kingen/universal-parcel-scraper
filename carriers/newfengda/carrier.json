@@ -22,7 +22,7 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://xfdexp.nextsls.com/tracking/app",
+    "searchUrl": "https://xfdexp.nextsls.com/tracking/app#/tracking",
     "helpUrl": "http://www.newfengda.com/help/lxwm.html",
     "shows": [],
     "scraped": [],

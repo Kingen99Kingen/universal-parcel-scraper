@@ -23,7 +23,7 @@
   "capabilities": [],
   "portal": {
     "url": "https://portal.spanalaska.com/tracker?pro={trackingNumber}",
-    "searchUrl": "https://portal.spanalaska.com/",
+    "searchUrl": "https://portal.spanalaska.com/tracker",
     "canaryUrl": "https://portal.spanalaska.com/",
     "shows": [],
     "scraped": [],

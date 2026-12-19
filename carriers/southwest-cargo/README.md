@@ -12,7 +12,7 @@ remainder by seven.
 
 ## How it works
 
-The tracking page at `swacargo.com/swacargo_com_ui/tracking` asks `cargoapi.swab2b.com/v1/shipments/<waybill>`, the
+The tracking page at `swacargo.com/swacargo_com_ui/manage/tracking` asks `cargoapi.swab2b.com/v1/shipments/<waybill>`, the
 prefix and serial run together, without a session or CAPTCHA. The adapter does the same and gives the tracking
 details page's steps as scans: Booked, Tendered and Manifested at the origin's airport, then On Hand and Delivered at
 the destination's once every lot is received or collected. A lookup that fails to reach the tracker or hangs gets one

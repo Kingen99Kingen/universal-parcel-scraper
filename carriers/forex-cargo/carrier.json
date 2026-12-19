@@ -24,7 +24,7 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://forexeship.com/trackmybox/",
+    "searchUrl": "https://apps.forexcargo.us/mobile/box_tracking",
     "canaryUrl": "https://apps.forexcargo.us/box_tracking2",
     "shows": [],
     "scraped": [],

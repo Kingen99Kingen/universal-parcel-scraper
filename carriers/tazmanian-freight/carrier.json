@@ -23,7 +23,7 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://www.tazmanian.com/Default.aspx",
+    "searchUrl": "https://tazonline.tazmanian.com/Default.aspx#quicktrac",
     "canaryUrl": "https://www.tazmanian.com/",
     "shows": [],
     "scraped": [],

@@ -32,7 +32,7 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "searchUrl": "https://xunyue.hk.nextsls.com/tracking/app",
+    "searchUrl": "https://xunyue.hk.nextsls.com/tracking/app#/tracking",
     "canaryUrl": "https://www.xylogistics.ltd/",
     "shows": [
       "status",

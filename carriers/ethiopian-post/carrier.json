@@ -23,9 +23,9 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://domestictrack.ethio.post/PostGlobal/WebTrack/Track.aspx",
+    "searchUrl": "https://domestictrack.ethio.post/PostGlobal/Track/Track.aspx",
     "helpUrl": "https://ethio.post/contact/",
-    "canaryUrl": "https://domestictrack.ethio.post/PostGlobal/WebTrack/Track.aspx",
+    "canaryUrl": "https://domestictrack.ethio.post/PostGlobal/Track/Track.aspx",
     "shows": [],
     "scraped": [],
     "discarded": [],

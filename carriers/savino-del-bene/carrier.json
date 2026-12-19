@@ -21,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://webapps.cloud.savinodelbene.com/webtng/tracking/fastTrackingView.xhtml",
+    "searchUrl": "https://www.savinodelbene.com/",
     "canaryUrl": "https://webapps.cloud.savinodelbene.com/webtng/tracking/fastTrackingView.xhtml",
     "shows": [],
     "scraped": [],

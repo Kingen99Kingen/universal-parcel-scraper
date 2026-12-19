@@ -22,7 +22,7 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://kiitajat.fi/",
+    "searchUrl": "https://app.kuljetusvelho.fi/webtrack.php?env=kiitajat&lang=fi",
     "canaryUrl": "https://kiitajat.fi/",
     "shows": [],
     "scraped": [],

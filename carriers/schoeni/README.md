@@ -43,6 +43,7 @@ lookup that fails to reach the API or hangs gets one more try.
 ## Links
 
 `my.schoeni.ch/public/de-ch/track-and-trace/<id>` opens one order; the application keeps the ID in its path.
+Without an ID it shows nothing, so the catalog's search page is the Track & Trace box on schoeni.ch.
 
 ## Testing
 
