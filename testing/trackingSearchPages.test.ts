@@ -56,6 +56,12 @@ describe('carrier search pages', () => {
     expect(numberFields('<input type="text" name="keyword" placeholder="请输入运单号查询快件信息">')).toBe(1);
     // Cambodia Post names its field search and asks for the code number in Khmer.
     expect(numberFields('<input type="text" name="search" placeholder="បំពេញលេខកូដ">')).toBe(1);
+    // cargo-partner names its field query and asks for air waybills by their abbreviations.
+    expect(numberFields('<input type="text" name="query" placeholder="Please enter: SPOT-ID, HAWB, Direct AWB">')).toBe(1);
+    // Szhst56 names its waybill list s, like its header's site search.
+    expect(numberFields('<input type="text" name="s"><textarea name="s"></textarea>')).toBe(1);
+    // MACS asks for a container number in a box whose placeholder starts with Search.
+    expect(numberFields('<input type="text" placeholder="Search Containers">')).toBe(1);
   });
 
   it('counts a field whose placeholder asks for a number over a leftover sign-in label, outside a sign-in form', () => {

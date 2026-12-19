@@ -32,14 +32,15 @@ export function countNumberFields(elements: Element[]): number {
     const label = [field.name, field.id, placeholder, field.getAttribute('aria-label'),
       /^\s*new-password\s*$/i.test(autocomplete) ? '' : autocomplete].join(' ');
     const signIn = /e-?mail|user ?(?:name|id)|login|password|passwort|mot de passe/i;
-    const numberWords = /track|suivi|sendung|colis|parcel|package|shipment|waybill|consignment|number|numéro|nummer|número|numero|трек|номер|дугаар|លេខ|运单|運單|单号|單號/i;
+    const numberWords = /track|suivi|sendung|colis|parcel|package|shipment|waybill|awb|consignment|container|number|numéro|nummer|número|numero|трек|номер|дугаар|លេខ|运单|運單|单号|單號/i;
     // A placeholder asking for a number outweighs a template's leftover label (Jet Cargo's
     // "Recipient's username"), unless it names a sign-in too or its form takes a password.
     const asksForNumber = numberWords.test(placeholder) && !signIn.test(placeholder)
       && !field.closest('form')?.querySelector('input[type="password"]');
     if (signIn.test(label) && !asksForNumber) return false;
-    const siteSearch = /^(?:q|query|s|search|keywords?)$/i.test(field.name)
-      || /^\s*(?:search|rechercher|suchen|buscar|cerca|szukaj)\b/i.test(field.getAttribute('placeholder') || field.getAttribute('aria-label') || '');
+    // A site search is one line; a text area named s (Szhst56) takes a list of numbers.
+    const siteSearch = field.tagName !== 'TEXTAREA' && (/^(?:q|query|s|search|keywords?)$/i.test(field.name)
+      || /^\s*(?:search|rechercher|suchen|buscar|cerca|szukaj)\b/i.test(field.getAttribute('placeholder') || field.getAttribute('aria-label') || ''));
     return !siteSearch || numberWords.test(label);
   }).length;
 }
@@ -181,9 +182,7 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'ftd-nz': 'the FTD number field on www.ftd.nz/query/ shows only on desktop-size screens, which the phone-size check does not use',
   gcx: 'info.gcx.co.il, the tracker framed on the page, does not answer connections from outside Israel; an archived copy shows its HAWB number field',
   golucky: 'the number box on www.goluckyvip.com/shipment.html stays folded until its query panel is clicked, so the check finds no field on load',
-  goodmaji: 'the tracker names its number box keyword, which the check reads as a site search',
   'grand-slam-express': 'the AWB field on www.grandslamexpress.in/Web/Track is hidden on phone-sized screens, which the check uses; the desktop page shows it',
-  'hecny-shipping': 'the tracker names its number box keyword, which the check reads as a site search',
   'hi-trans': 'www.hi-trans.com.au challenges automated browsers; in a regular browser its home page has the consignment number field',
   'high-energy-transport': 'the DispatchTrack page draws its order number field inside a frame, so the page itself holds no field',
   'hr-parcel': 'the tracker names its field q, which the check reads as a site search',
