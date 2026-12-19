@@ -12,10 +12,12 @@ group's Shippy portal.
 
 ## Notes
 
-- A container's history holds its other trips too, and the tracker files some moves under another
-  bill or none. A bill's moves run from the first move that names it to the last, including moves
-  filed between them under another bill, then the consignee's collection and the empty return that
-  follow without a bill. A bill whose containers hold no move under it is listed without history.
+- The tracker gives a container's moves from the last time it went out empty to a shipper (`T/S`),
+  which can include moves of its previous trip that were filed later, and files some moves under
+  another bill or none. A bill's moves run from the first move that names it to the last, including
+  moves filed between them under another bill, then the consignee's collection and the empty return
+  that follow without a bill. Once its containers go out to the next shipper, a bill's moves leave
+  the tracker and it is listed without history.
 - A bill is delivered once every container with a move has been collected or returned empty. The
   containers' shared moves at one minute and port are kept once.
 - Moves carry a wall clock without an offset, so events set `local_time`; the page shows only their
@@ -30,3 +32,5 @@ group's Shippy portal.
 ## Testing
 
 `ROMOCEAN_TRACKING_NUMBER=<bill> ROMOCEAN_UNKNOWN_NUMBER=<invented bill> npm run test:carriers:live -- carriers/romocean`
+
+Without a bill, the live check takes the first public sample the tracker still lists with moves.
