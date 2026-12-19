@@ -234,6 +234,13 @@ describe('YTO domestic parser', () => {
     reply[0]!.waybillProcessInfo[0] = { waybillNo: number, opTime: '2026-01-02 17:18:58', opCode: '999', description: 'Example depot,派送中' };
     expect(() => parseYto(reply, number)).toThrow(expect.objectContaining({ kind: 'schema' }));
     reply[0]!.waybillProcessInfo.shift();
+    // A centre's delivery has a code numbered after its word.
+    reply[0]!.waybillProcessInfo.unshift({ waybillNo: number, opTime: '2026-01-02 18:20:11', opCode: 'SIGN_01', description: 'Example centre,签收成功' });
+    const delivered = parseYto(reply, number);
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-02T18:20:11+08:00' });
+    expect(delivered.events?.[0]).toMatchObject({ provider_code: 'SIGN_01', stage: 'delivered', description: 'Delivered', location: 'Example centre' });
+    expect(statusMapAnswer({ carrier: 'yto', providerCode: 'SIGN_01', description: '签收成功' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    reply[0]!.waybillProcessInfo.shift();
     // A centre's name that carries a contact is no place.
     reply[0]!.waybillProcessInfo[1]!.description = '派件员 13000000000,已收入';
     expect(parseYto(reply, number).events?.[1]!.location).toBeUndefined();

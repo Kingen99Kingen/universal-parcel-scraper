@@ -27,14 +27,16 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['DDS', { status: 'in_transit', stage: 'in_transit' }],
   ['WHSM', { status: 'in_transit', stage: 'in_transit' }],
   ['SENT_SCAN', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // The centre's delivery, "<centre>,签收成功": signed for.
+  ['SIGN_01', { status: 'delivered', stage: 'delivered' }],
 ]);
 
 /**
  * A code of words, as YTO's overseas centres scan under, such as its Sydney centre on a YTO
- * Global waybill. The domestic network's codes are numbers.
+ * Global waybill, numbered after its word at times (`SIGN_01`). The domestic network's codes are numbers.
  */
 export function isYtoOverseasCode(code: string): boolean {
-  return /^[A-Z]+(?:_[A-Z]+)*$/.test(code);
+  return /^[A-Z]+(?:_[A-Z0-9]+)*$/.test(code);
 }
 
 /** The locker or station code, read with its sign type. */
@@ -55,7 +57,7 @@ const LABELS = new Map<string, string>([
   ['311', '已取件'], ['111', '运输中'], ['136', '运输中'], ['176', '运输中'], ['741', '派件中'], ['746', '派件中'],
   ['123', '快件城市信息'], ['756', '小件员取出'], ['835', '退回件扫描'], ['996', '冬运会安检'],
   // An overseas centre's description, "<centre>,已揽收", ends with the label.
-  ['PU_PICKUP_SUCCESS', '已揽收'], ['DEBUS', '已收入'], ['SENT_SCAN', '派送扫描'],
+  ['PU_PICKUP_SUCCESS', '已揽收'], ['DEBUS', '已收入'], ['SENT_SCAN', '派送扫描'], ['SIGN_01', '签收成功'],
 ]);
 
 /**
@@ -106,10 +108,11 @@ const SCANS: ReadonlyArray<readonly [chinese: string, english: string | null, st
   ['PDA正常签收扫描', 'PDA normal delivery scan', 'delivered', 'Delivered'],
   // A security check in the network for a winter sports event: the parcel moves on.
   ['冬运会安检', null, 'in_transit', 'Security check'],
-  // An overseas centre takes the parcel into YTO's network, receives it, then sends it out for delivery.
+  // An overseas centre takes the parcel into YTO's network, receives it, sends it out for delivery and delivers it.
   ['已揽收', null, 'accepted', 'Picked up'],
   ['已收入', null, 'in_transit', 'Received at a sorting centre'],
   ['派送扫描', null, 'out_for_delivery', 'Out for delivery'],
+  ['签收成功', null, 'delivered', 'Delivered'],
 ];
 
 function key(label: string): string {

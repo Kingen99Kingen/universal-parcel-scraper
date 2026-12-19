@@ -248,6 +248,15 @@
       "code": "SENT_SCAN"
     },
     {
+      "wording": "签收成功",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "An overseas centre's delivery of a YTO Global waybill, sent without a label under a code numbered after its word and written after the centre's name; stored as \"Delivered\".",
+      "code": "SIGN_01"
+    },
+    {
       "wording": "已建包",
       "language": "zh",
       "stage": "in_transit",

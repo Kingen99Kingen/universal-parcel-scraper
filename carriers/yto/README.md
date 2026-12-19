@@ -38,8 +38,9 @@ English in place. A reader of Chinese gets YTO's own Chinese label instead, and 
 in either language keeps its row. The scans of a return that read as a delivery or a round
 keep the English that says the parcel is going or went back to its sender.
 
-An overseas centre's scan on a YTO Global waybill has a code of words, such as `DEBUS`, no
-label, and a description that names the centre before the label ("<centre>,已收入"). The
+An overseas centre's scan on a YTO Global waybill has a code of words, such as `DEBUS` or
+`SIGN_01`, its delivery, no label, and a description that names the centre before the label
+("<centre>,已收入"). The
 scan takes that label and the centre as its place. A code of words the adapter does not
 know keeps no stage; without that form, its description's clauses before a contact are its
 label. Its clock is China time: Cainiao's copy of the same scan, with its stated offset,
