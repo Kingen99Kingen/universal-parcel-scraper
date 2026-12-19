@@ -49,10 +49,17 @@
     "UI tracking links (rendered public pages) > wynn-express opens a tracking page": "Wynn Express's tenant pages on its tracking host answer HTTP 404 while its lookup interface still answers."
   },
   "search-pages": {
+    "carrier search pages (rendered at phone size) > alljoy shows a field for the number": "AllJoy's tracking host serves an expired TLS certificate, so browsers refuse the page.",
     "carrier search pages (rendered at phone size) > bh-posta shows a field for the number": "BH Pošta's tracker, which its page frames from another host, does not answer.",
+    "carrier search pages (rendered at phone size) > hey-couriers shows a field for the number": "Hey Couriers' site serves a TLS certificate browsers refuse as out of date, so the page never opens.",
     "carrier search pages (rendered at phone size) > iag-cargo shows a field for the number": "IAG Cargo's Akamai front refuses scripted browsers with HTTP 403, and the page the check reaches has no field.",
+    "carrier search pages (rendered at phone size) > jingguang-logistics shows a field for the number": "Jingguang Logistics's host resets every TLS connection, so the page never opens.",
+    "carrier search pages (rendered at phone size) > m-xpress shows a field for the number": "M Xpress's tracking host accepts no connection in time, so the page never opens.",
     "carrier search pages (rendered at phone size) > pickupp-my shows a field for the number": "Pickupp Malaysia's tracking backend answers HTTP 503, so the tracker its page frames renders blank.",
     "carrier search pages (rendered at phone size) > pickupp-tw shows a field for the number": "Pickupp Taiwan's tracking backend answers HTTP 503, so the tracker its page frames renders blank.",
-    "carrier search pages (rendered at phone size) > qantas-cargo shows a field for the number": "Qantas Freight's page times out or renders without its field in scripted browsers, as its bot protection does."
+    "carrier search pages (rendered at phone size) > pullman-cargo shows a field for the number": "Pullman Cargo's tracking host name no longer resolves, so the page never opens.",
+    "carrier search pages (rendered at phone size) > qantas-cargo shows a field for the number": "Qantas Freight's page times out or renders without its field in scripted browsers, as its bot protection does.",
+    "carrier search pages (rendered at phone size) > safexpress shows a field for the number": "Safexpress's home page, an Angular app that draws its tracking field from scripts, renders without the field on GitHub's runners while it shows it from European networks.",
+    "carrier search pages (rendered at phone size) > uparcel shows a field for the number": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200."
   }
 }
