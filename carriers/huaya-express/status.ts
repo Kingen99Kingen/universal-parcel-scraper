@@ -98,4 +98,17 @@ const UK_OFFICE = /^\s*(?:PSC [A-Z][A-Za-z' .-]{1,40}|[A-Z][A-Za-z' .-]{0,40} (?
 /** Whether a row is placed at a British mail centre, delivery office or parcel sorting centre, outside the tracker's Chinese steps. */
 export const isHuayaUkRow = (content: string, place: string): boolean => UK_OFFICE.test(place) && !HAN.test(content);
 
+// GOFO's rows the tracker copies on its line into France, under the town ("Lille") and in GOFO's English, as GOFO
+// France's own reply words them: the sorting centres, the regional depot, the round, the delivery and a failed one.
+// The row repeats the town at the head of its wording ("LILLE, Arrived at …").
+const GOFO_ROW = /^(?:arrived at sorting center|the package left sorting center|arrived at gofo regional destination facility|the driver is out for delivery|delivered by mailbox\b.*|delivery failed, type: .+)$/i;
+/** Whether a row is one of GOFO's under a town, outside the tracker's Chinese steps, on the wall clock of the country GOFO delivers in. */
+export const isHuayaGofoRow = (content: string, place: string): boolean => {
+  const town = place.trim();
+  if (!town || COUNTRY_PLACE.test(town) || HAN.test(town) || HAN.test(content)) return false;
+  const head = `${town.toLowerCase()},`;
+  const wording = content.trim().toLowerCase().startsWith(head) ? content.trim().slice(head.length).trim() : content.trim();
+  return GOFO_ROW.test(wording);
+};
+
 export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => NOTICES.get(huayaScanKey(wording)) };

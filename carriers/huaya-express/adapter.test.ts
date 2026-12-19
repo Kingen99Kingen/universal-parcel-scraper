@@ -10,7 +10,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, HuayaTracker } from './adapter.js';
 import { HUAYA_ORIGIN, parseHuayaPage, parseHuayaTrack } from './parser.js';
-import { ENTRIES, isHuayaUkRow, statusMap } from './status.js';
+import { ENTRIES, isHuayaGofoRow, isHuayaUkRow, statusMap } from './status.js';
 
 const NUMBER = 'HYYT999999999980GZ';
 const UNKNOWN = 'HYYT990000000009GZ';
@@ -296,6 +296,37 @@ describe('Huaya Express tracking adapter', () => {
     const elsewhere = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!;
     expect(elsewhere.events![0]).toMatchObject({ local_time: '2026-12-10T16:05:12' });
     expect(elsewhere.events![0]!.time).toBeUndefined();
+  });
+
+  it('dates GOFO’s rows at a town on France’s clock, on a parcel to France', () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const row = (date: string, created: string, content: string, location: string) =>
+      ({ ...template, track_date: date, track_createdate: created, track_content: content, track_location: location, track_kind: '' });
+    record.consigneeCountry = 'FR';
+    // Newest first. Each GOFO row was written at the platform's next 4-hourly poll after its French time; on Beijing
+    // time the sorting centre's departure would wait eleven hours for a poll and skip two.
+    record.trackDetails = [
+      row('2026-12-19 00:17:05', '2026-12-19 10:53:37', 'EXAMPLEVILLE, Arrived at GOFO Regional Destination Facility', 'EXAMPLEVILLE'),
+      row('2026-12-18 23:58:52', '2026-12-19 10:53:37', 'Exampleville, Arrived at sorting center', 'Exampleville'),
+      row('2026-12-18 20:29:47', '2026-12-19 06:53:04', 'Sampleton, The package left sorting center', 'Sampleton'),
+      row('2026-12-07 19:19:29', '2026-12-07 19:19:29', '到达收货点', '广州'),
+    ];
+    const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-19T03:00:00Z'))!;
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-12-19T00:17:05+01:00' });
+    expect(result.events!.map(({ time, time_zone, time_zone_basis, description, location, stage, stage_source }) =>
+      [time, time_zone, time_zone_basis, description, location, stage, stage_source])).toEqual([
+      ['2026-12-19T00:17:05+01:00', 'Europe/Paris', 'place', 'Arrived at GOFO Regional Destination Facility', 'EXAMPLEVILLE', 'in_transit', 'carrier_map'],
+      ['2026-12-18T23:58:52+01:00', 'Europe/Paris', 'place', 'Arrived at sorting center', 'Exampleville', 'in_transit', 'carrier_map'],
+      ['2026-12-18T20:29:47+01:00', 'Europe/Paris', 'place', 'The package left sorting center', 'Sampleton', 'in_transit', 'carrier_map'],
+      ['2026-12-07T19:19:29+08:00', undefined, undefined, '到达收货点', '广州', 'accepted', 'carrier_map'],
+    ]);
+    // The same rows on a parcel to another country keep their wall clocks, for the place to date.
+    record.consigneeCountry = 'XX';
+    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-19T03:00:00Z'))!.events![0]).toMatchObject({ local_time: '2026-12-19T00:17:05' });
+    expect(isHuayaGofoRow('到达收货点', '广州')).toBe(false);
+    expect(isHuayaGofoRow('Arrived at sorting center', 'FR')).toBe(false);
   });
 
   it('dates the British last mile’s rows at a Royal Mail office on the UK’s clock, on a parcel to the United Kingdom', () => {

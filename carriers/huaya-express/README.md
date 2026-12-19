@@ -67,6 +67,11 @@ browser is needed.
   or second 4-hourly poll after its British time, where Beijing time would put "Due for delivery
   today" at eleven the night before. On a parcel to the United Kingdom they are dated on London's
   zone; elsewhere they keep their wall clocks for the place to date.
+- On the line into France the tracker copies GOFO's rows in GOFO's English under the town ("Lille"): the
+  sorting centres, the regional depot and, as GOFO words them, the round and the delivery. They come on
+  France's clock, the one GOFO's own reply states: each is written at the platform's next 4-hourly poll after
+  its French time, where Beijing time would put it seven hours early. On a parcel to France they are dated on
+  Paris's zone; elsewhere they keep their wall clocks for the place to date.
 - Other scan times are wall clocks without an offset on the platform's Beijing clock and are read
   on it; a row dated after the lookup is held back.
 - 17TRACK names the forwarder GZHY, which is kept as an alias.
@@ -74,7 +79,9 @@ browser is needed.
 ## Limitations
 
 The hand-over row names neither the local carrier nor its number, so tracking stops there unless
-the record names a delivery channel. No public number has been found, so the reply's fields are
+the record names a delivery channel. On the line into France the record names neither GOFO nor a GOFO
+number, and GOFO France's tracker knows none of the record's own numbers, so its rows come only as the
+tracker copies them, up to four hours late. No public number has been found, so the reply's fields are
 known from the platform.
 
 ## Numbers

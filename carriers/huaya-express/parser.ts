@@ -1,10 +1,11 @@
 import type { CarrierResult } from '../../core/result/index.js';
+import { countryTimeZone } from '../../core/time/index.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import { dateWallClocks } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows, isJtMexicoRow } from '../gzyl/jt-mexico-rows.js';
-import { huayaStage, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaItalianRow, isHuayaNotice, isHuayaUkRow,
-  isHuayaUsRow } from './status.js';
+import { huayaStage, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaGofoRow, isHuayaItalianRow, isHuayaNotice,
+  isHuayaUkRow, isHuayaUsRow } from './status.js';
 
 export const PROVIDER = 'Huaya Express';
 export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
@@ -13,7 +14,7 @@ export const HUAYA: HualeiTenant = {
   notice: (_code, wording) => isHuayaNotice(wording),
   clock: ({ content, location }) => (isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
     || isHuayaDestinationRow(content, location) || isHuayaItalianRow(content, location) || isHuayaUkRow(content, location)
-    ? 'wall' : 'platform'),
+    || isHuayaGofoRow(content, location) ? 'wall' : 'platform'),
 };
 
 // The Italian last mile writes its rows on Italy's clock: each was written at the platform's next 4-hourly
@@ -31,12 +32,23 @@ const UK_ZONE = 'Europe/London';
 const dateUkRows = (result: CarrierResult): CarrierResult => (result.destination_country !== 'GB' ? result
   : dateWallClocks(result, (event) => (isHuayaUkRow(event.description ?? '', event.location ?? '') ? { zone: UK_ZONE, basis: 'place' } : null)));
 
+// GOFO writes its rows on the clock of the country it delivers in, as its own reply states their offset: each was
+// written at the platform's next 4-hourly poll after its French time, and read on Beijing's they would come seven
+// hours early, the regional depot's arrival before the sorting centre's departure that preceded it.
+/** The result with GOFO's rows dated on the clock of the destination country, when it has one. */
+const dateGofoRows = (result: CarrierResult): CarrierResult => {
+  const zone = result.destination_country ? countryTimeZone(result.destination_country) : null;
+  return !zone ? result
+    : dateWallClocks(result, (event) => (isHuayaGofoRow(event.description ?? '', event.location ?? '') ? { zone, basis: 'place' } : null));
+};
+
 /**
  * The result with the rows the tracker copies from DHL dated, each keeping its wall clock, J&T Express Mexico's on
- * J&T's clock in Mexico, the Italian last mile's on Italy's and the British last mile's on the UK's.
+ * J&T's clock in Mexico, the Italian last mile's on Italy's, the British last mile's on the UK's and GOFO's on the
+ * destination's.
  */
 export const dateHuayaPartnerRows = (result: CarrierResult): CarrierResult =>
-  dateUkRows(dateItalianRows(dateJtMexicoRows(dateDhlRows(result, { isRow: isHuayaDhlRow, isGermanRow: isHuayaDhlGermanRow }))));
+  dateGofoRows(dateUkRows(dateItalianRows(dateJtMexicoRows(dateDhlRows(result, { isRow: isHuayaDhlRow, isGermanRow: isHuayaDhlGermanRow })))));
 
 /** The track interface's reply, or null when it holds no row for the number. */
 export function parseHuayaTrack(payload: unknown, number: string, readAt?: number): CarrierResult | null {
