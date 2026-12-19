@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -200,16 +201,39 @@ describe('Evropat HTTP adapter', () => {
 });
 
 describe('Evropat numbers', () => {
-  it('accepts every public waybill, which no rule claims, and reads the tracking page links', () => {
+  it('suggests Evropat for every public waybill and asks it only from Bulgaria, and reads the tracking page links', () => {
     const own = numbers.records.filter((record) => record.context.assessment === 'confirmed');
     expect(own.length).toBeGreaterThan(0);
     for (const record of own) {
       expect(normalizeEvropatNumber(record.number), record.number).toBe(record.number);
-      expect(detectCarrierMatch(record.number).carrier, record.number).not.toBe('evropat');
-      expect(recognitionCandidates(record.number).map(({ carrier }) => carrier), record.number).not.toContain('evropat');
+      expect(detectCarrierMatch(record.number), record.number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['evropat']) });
+      // From Bulgaria it is asked ahead of BOX NOW, whose home is elsewhere, after a carrier whose check the number passes.
+      const asked = recognitionAskedCarriers(record.number, { countryHint: 'BG' });
+      expect(asked, record.number).toContain('evropat');
+      expect(asked.indexOf('evropat'), record.number).toBeLessThan(asked.indexOf('box-now'));
+      // Ten digits are DHL Express's and other carriers' elsewhere: Evropat is asked about them only when a provider names it.
+      for (const countryHint of [undefined, 'GR', 'DE', 'GB']) {
+        expect(askedOnlyWhenNamed(record.number, 'evropat', { countryHint }), `${record.number} ${countryHint}`).toBe(true);
+      }
     }
     expect(parseTrackingInput(`https://evropat.bg/track/?barcode=${DELIVERED}`)).toMatchObject({ trackingNumber: DELIVERED, carrier: 'evropat' });
     expect(parseTrackingInput(`https://evropat.bg/track/?track=${DELIVERED}`)).toMatchObject({ trackingNumber: DELIVERED, carrier: 'evropat' });
+  });
+
+  it('offers no other run of ten digits, and no other length', () => {
+    for (const number of ['9200000000', '1910000000', '910000000', '91000000000', '0000012345']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('evropat');
+      expect(recognitionCandidates(number, { countryHint: 'BG' }).map(({ carrier }) => carrier), number).not.toContain('evropat');
+    }
+  });
+
+  it('recognizes a waybill with steps, and not a missing one or a number the page refuses, without a second request', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(fixture('delivered')))
+      .mockResolvedValueOnce(reply(NOT_FOUND, { status: 404 }));
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-03T11:47:21.000Z', finished: true });
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: false });
+    await expect(carrier(fetcher).recognize!('9100')).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });
 

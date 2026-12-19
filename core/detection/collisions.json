@@ -28,6 +28,23 @@
       "dhl-freight",
       "dpd-ie",
       "dpd-uk",
+      "evropat"
+    ],
+    "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Evropat's waybills are ten digits starting with 91, and recognition asks it about them only for a lookup from Bulgaria."
+  },
+  {
+    "shape": "Ten digits that fail the DHL Express waybill check",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "dhl-ecommerce-es",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
       "gls-cz"
     ],
     "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. GLS Czech Republic joins them for ten digits from 50, asked beside them only for lookups from the Czech Republic."
@@ -1892,6 +1909,29 @@
       "fukuyama"
     ],
     "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan."
+  },
+  {
+    "shape": "9{10}",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "dhl-express",
+      "dhl-ecommerce-es",
+      "acs-courier",
+      "geniki-taxydromiki",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "aramex",
+      "dpd-uk",
+      "blue-express",
+      "fukuyama",
+      "evropat"
+    ],
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan. Evropat's waybills are ten digits starting with 91, and recognition asks it about them only for a lookup from Bulgaria."
   },
   {
     "shape": "9{10}",
@@ -7505,6 +7545,23 @@
       "dpd-uk"
     ],
     "reason": "Without its hyphen CDL's order number is ten digits, which DHL, Estafeta, Mondial Relay, Relais Colis, Tipsa and DHL eCommerce Spain also print; CDL stays a low-confidence suggestion. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
+  },
+  {
+    "shape": "Nine digits, a hyphen and one digit",
+    "carriers": [
+      "cdl",
+      "dhl",
+      "dhl-ecommerce-es",
+      "estafeta",
+      "mondial-relay",
+      "relais-colis",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "evropat"
+    ],
+    "reason": "Without its hyphen CDL's order number is ten digits, which DHL, Estafeta, Mondial Relay, Relais Colis, Tipsa and DHL eCommerce Spain also print; CDL stays a low-confidence suggestion. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Evropat's waybills are ten digits starting with 91, and recognition asks it about them only for a lookup from Bulgaria."
   },
   {
     "shape": "Sixteen digits starting 17 or 18 that pass the Luhn check",

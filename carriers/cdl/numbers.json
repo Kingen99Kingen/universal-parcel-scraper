@@ -27,7 +27,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk"
+          "dpd-uk",
+          "evropat"
         ]
       },
       "note": "Looked up on CDL's own tracker, as an archived address shows; the capture was not opened."

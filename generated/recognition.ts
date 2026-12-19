@@ -208,6 +208,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "evdemo-lojistik": 813,
   "evri": 605,
   "evri-uk": 615,
+  "evropat": 245,
   "exelot": 865,
   "exline-kz": 803,
   "express-one": 190,

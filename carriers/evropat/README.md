@@ -42,11 +42,13 @@ Tracked through the lookup its tracking page makes.
 ## Numbers
 
 Evropat waybills are ten digits starting with 91, as the tracking page's example and an
-open-source tracker built on Evropat's service show. No rule claims them: DHL Express and other
-carriers print ten-digit numbers, and some Evropat numbers pass the DHL Express check, so
-recognition does not ask Evropat. The adapter sends eight to fourteen digits, the bounds the
-tracking page enforces, and refuses anything else without a request. The samples and their
-sources are in [`numbers.json`](numbers.json).
+open-source tracker built on Evropat's service show. DHL Express and other carriers print
+ten-digit numbers too, and some Evropat numbers pass the DHL Express check, so `evropat-1` is
+low confidence and offers Evropat only for lookups from Bulgaria. There recognition asks Evropat
+first, with the same lookup: a waybill with steps is known, the lookup's own not-found message
+is not. Elsewhere Evropat is asked only when a provider names it. The adapter sends eight to
+fourteen digits, the bounds the tracking page enforces, and refuses anything else without a
+request. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

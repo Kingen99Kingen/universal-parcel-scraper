@@ -48406,6 +48406,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "evropat",
+      "recognitionRank": 245,
+      "recognitionServedCountriesOnly": true,
       "localClocks": true
     },
     "canaryUrl": "https://evropat.bg/track/",
@@ -48424,7 +48426,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^91\\d{8}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "ewe": {
     "displayName": "EWE Group",

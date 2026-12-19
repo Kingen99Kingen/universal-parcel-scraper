@@ -1679,12 +1679,6 @@
     "reason": "The confirmed Evergreen bill is selectable explicitly. The EGLV maritime prefix is not offered by detection."
   },
   {
-    "carrier": "evropat",
-    "pattern": "^91\\d{8}$",
-    "kind": "collision",
-    "reason": "Ten digits starting with 91 are printed by DHL Express and other carriers, and some Evropat numbers pass the DHL Express check, so the shape cannot name Evropat."
-  },
-  {
     "carrier": "ewe",
     "pattern": "^AMZ\\d{10}$",
     "kind": "by_design",

@@ -22,6 +22,10 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 245,
+      "servedCountriesOnly": true
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -75,5 +79,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "evropat-1",
+      "pattern": "^91\\d{8}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }
