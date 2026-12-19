@@ -58,17 +58,22 @@ export default class CanaryReporter {
     let gated = 0;
     // An assertion on a lookup's promise names the lookup's own error only in
     // its cause, past the point where the message shortens it.
+    // A lookup that no source answered names how each failed only in its attempts.
     const reason = (error) => `${error?.name ?? 'Error'}: ${error?.message ?? 'failed'}`
-      + (error?.cause?.name && error.cause.message ? ` · caused by ${error.cause.name}: ${error.cause.message}` : '');
+      + (error?.cause?.name && error.cause.message ? ` · caused by ${error.cause.name}: ${error.cause.message}` : '')
+      + (Array.isArray(error?.attempts) && error.attempts.length
+        ? ` · sources: ${error.attempts.map((attempt) => `${attempt?.source} ${attempt?.kind}`).join(', ')}` : '');
     for (const testModule of testModules) {
       for (const error of testModule.errors()) {
         rows.push({ result: 'failed', check: testModule.relativeModuleId, reason: reason(error) });
       }
       for (const test of testModule.children.allTests()) {
         const result = test.result();
+        // Carriers' files share test names, so a test outside a suite is named with its file.
+        const check = test.parent?.type === 'module' ? `${testModule.relativeModuleId} > ${test.name}` : test.fullName;
         if (result.state === 'passed') passed += 1;
-        else if (result.state === 'failed') rows.push({ result: 'failed', check: test.fullName, reason: reason(result.errors?.[0]) });
-        else if (result.state === 'skipped' && result.note) rows.push({ result: 'unverified', check: test.fullName, reason: result.note });
+        else if (result.state === 'failed') rows.push({ result: 'failed', check, reason: reason(result.errors?.[0]) });
+        else if (result.state === 'skipped' && result.note) rows.push({ result: 'unverified', check, reason: result.note });
         else gated += 1;
       }
     }

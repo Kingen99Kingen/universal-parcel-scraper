@@ -40,6 +40,9 @@ const DOWN = [
   /\bUpstreamNetworkError\b|\bBudgetExceededError\b/,
   // The reachability probe names only the error of a request that got no answer.
   /^[A-Za-z]*Error$/,
+  // A lookup whose every source failed to answer or ran out of time. A refused request is a transport failure
+  // too; the carrier's not-found check, which names its error, tells the two apart.
+  /^TrackingError: .* · sources: [^ ,]+ (?:transport|budget)(?:, [^ ,]+ (?:transport|budget))*$/,
 ];
 
 export function carrierDown(reason) {
