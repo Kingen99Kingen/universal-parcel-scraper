@@ -39,6 +39,12 @@ export function portugalZone(location: string): string {
  * tracker dates the same arrival 17:12:27.063Z where CTT shows 19:12:27.
  */
 const CTT_EXPRESS_AGENCY = /^00\d{4}\s+-\s+\(/;
+/**
+ * The kind CTT gives CTT Express's centres, whatever their name: "009999 - (PL) C.O. EXAMPLE" is
+ * one of CTT Express's operations centres in Spain, not one of CTT's. CTT Express's own tracker
+ * dates such a scan an hour before the digits CTT shows in winter, to the second.
+ */
+const CTT_EXPRESS_CENTRE = /^00\d{4}\s+-\s+\(PL\)/;
 
 /**
  * Spain's provincial capitals and its two autonomous cities, which CTT names bare, without a
@@ -73,7 +79,7 @@ function spanishTownZone(location: string, countries: readonly (string | null)[]
 
 /** Whether a location names one of CTT Express's agencies, not one of CTT's own sites. */
 export function isCttExpressAgency(location: string): boolean {
-  return CTT_EXPRESS_AGENCY.test(location) && !CTT_SITE.test(location);
+  return CTT_EXPRESS_CENTRE.test(location) || (CTT_EXPRESS_AGENCY.test(location) && !CTT_SITE.test(location));
 }
 
 /** The zone of a CTT Express agency or a bare Spanish capital on this route. */

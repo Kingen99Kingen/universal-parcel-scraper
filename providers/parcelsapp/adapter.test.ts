@@ -152,6 +152,8 @@ it('keeps scan locations from the API while excluding a delivery-service label a
   expect(parse('Example Town (Example Region)')?.location).toBe('Example Town (Example Region)');
   expect(parse('from the operational headquarters in EXAMPLE TOWN (Example Region)')?.location).toBe('EXAMPLE TOWN (Example Region)');
   expect(parse('dalla sede operativa di EXAMPLE TOWN (XX)')?.location).toBe('EXAMPLE TOWN (XX)');
+  // CTT's number and kind before a site's name go.
+  expect(parse('009999 - (PL) CENTRO DE TRATAMIENTO ADUANERO')?.location).toBe('CENTRO DE TRATAMIENTO ADUANERO');
   // Correios Brazil's "País" label before a unit abroad, translated.
   expect(parse('Country, EXAMPLELAND')?.location).toBe('EXAMPLELAND');
   expect(parse('Country, International Treatment Unit')?.location).toBe('International Treatment Unit');

@@ -333,6 +333,13 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...stored, location: 'Other Post Office' }, stored)).toBe(false);
   });
 
+  it("lets a universal copy of a CTT scan without the site's number and kind take over its stored row", () => {
+    const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', description: 'Em trânsito', location: '009999 - (PL) CENTRO DE TRATAMIENTO ADUANERO', providerCode: '' };
+    expect(policy?.matches?.({ ...stored, location: 'CENTRO DE TRATAMIENTO ADUANERO' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'C.O. EXAMPLE' }, stored)).toBe(false);
+  });
+
   it("lets a universal copy of a YTO scan without the courier's contact and the hotline take over its stored row", () => {
     const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
     const stored = { stage: 'accepted', description: '您的快件在【示例市】已揽收，揽收人: 示例（13000000000）【物流问题请致电（专属热线:10000）更快解决】',

@@ -22,6 +22,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError } from '../../cor
 import { PROGRESS } from '../../core/result/partial.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { isPostiAbroadLabel } from '../../carriers/posti/identity.js';
+import { withoutSiteNumber as withoutCttSiteNumber } from '../../carriers/ctt/place.js';
 import { anPostWordingStage } from '../../carriers/an-post/status.js';
 import { CHRONOPOST_NOTIFICATION } from '../../carriers/chronopost/status.js';
 import { chinaPostDestinationStage, chinaPostRelayedStage } from '../../carriers/china-post/status.js';
@@ -227,7 +228,7 @@ function offsetPlace(location: string): string | undefined {
 
 /**
  * The place a provider reports for a scan, without the words before a depot's
- * town, a branch's postcode, which can narrow down a sender's or recipient's
+ * town, the number and kind CTT writes before a site's name, a branch's postcode, which can narrow down a sender's or recipient's
  * area, a "Country" label or a status given before the place, unless it is a
  * label or placeholder ("--") that names no place, a status title ending with
  * the country it concerns (`COUNTRY_TITLE`) or Posti's "abroad" label. A
@@ -239,7 +240,7 @@ function offsetPlace(location: string): string | undefined {
  * and a country a feed added goes (`withoutAddedCountry`).
  */
 export function place(value: unknown): string {
-  const read = withoutRepeatedParts(text(value).slice(0, 200).replace(DEPOT_PREFIX, '').replace(BRACKETED_POSTCODE, '').replace(OFFICE_CODE, '').replace(COUNTRY_LABEL, ''));
+  const read = withoutRepeatedParts(withoutCttSiteNumber(text(value).slice(0, 200)).replace(DEPOT_PREFIX, '').replace(BRACKETED_POSTCODE, '').replace(OFFICE_CODE, '').replace(COUNTRY_LABEL, ''));
   const location = statusPlace(read) ?? offsetPlace(read) ?? usFacilityPlace(read) ?? postcodeCountry(read)
     ?? withoutAddedCountry(withoutPostcodeAfterCountry(read));
   return /[\p{L}\p{N}]/u.test(location) && !NOT_PLACES.test(location) && !COUNTRY_TITLE.test(location) && !isPostiAbroadLabel(location)

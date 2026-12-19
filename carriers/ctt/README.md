@@ -66,7 +66,8 @@ carrier.
     origin with several zones keeps CTT's `Z`.
   - On a parcel CTT Express hands over in Spain, a scan at one of its agencies (a six-digit
     code starting `00`, as in `009999 - (PL) …`) is on Madrid's clock: CTT Express's own
-    tracker dates that arrival two hours before the digits CTT shows.
+    tracker dates that arrival two hours before the digits CTT shows. The kind `(PL)` marks
+    CTT Express's centres even when their name starts `C.O.`, as CTT's own do.
   - A scan placed by a Spanish provincial capital's bare name, such as the shipment record
     CTT Express sends, its hand-over or a delivery round in Spain, is on that town's clock:
     Madrid's, or the Canary Islands' for their two capitals. CTT Express's own tracker dates
@@ -84,8 +85,10 @@ carrier.
   the row stored under CTT's `Z`, by wall clock, provider code and location, and its
   `matchWallClock` lets a scan read on another zone take over the row showing its wall clock.
 - Event `Local` mixes depot codes and point names. It is kept as a coarse location and never
-  refined into an address. A bare number, such as the Spanish post office code on the
-  acceptance CTT relays from Correos, is no place and is dropped.
+  refined into an address. The number and kind CTT writes before a site's name
+  (`009999 - (PL) `, `9999999 - (CO) `) go, in providers' copies too; an office of exchange
+  keeps its code. A bare number, such as the Spanish post office code on the acceptance CTT
+  relays from Correos, is no place and is dropped.
 - The recipient's name (`Recipient`) and address (`RecipientAddress`) are read, and on a
   delivered parcel who received it (`ReceptorName`). A Portuguese postcode and town after the
   address's last comma go on a line of their own. The sender's name and contacts are not read.

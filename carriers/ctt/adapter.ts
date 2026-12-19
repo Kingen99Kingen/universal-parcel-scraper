@@ -14,6 +14,7 @@ import {
 } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { agencyIntake, cttSiteZone, agencyZone, officeCountry, portugalZone } from './clock.js';
+import { withoutSiteNumber } from './place.js';
 import { classifyCttStatus } from './status.js';
 
 // Protocol provenance:
@@ -203,13 +204,14 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
     const classified = classifyCttStatus(stateId, description);
     parsed.push({
       // Local mixes depot codes and point names (operational locations, kept
-      // coarse). A bare number, such as the Spanish post office code on the
-      // acceptance CTT relays from Correos, names no place.
+      // coarse), a site's number and kind before its name left out. A bare
+      // number, such as the Spanish post office code on the acceptance CTT
+      // relays from Correos, names no place.
       // An unmapped state keeps no stage: the sync classifies the wording and
       // records where the stage came from instead of assuming movement here.
       event: {
         ...(clock.time ? { time: clock.time } : { local_time: clock.local_time }),
-        location: /^\d+$/.test(location) ? '' : location,
+        location: /^\d+$/.test(location) ? '' : withoutSiteNumber(location),
         description,
         ...(classified ? { stage: classified.stage } : {}),
         ...(Number.isSafeInteger(stateId) ? { provider_code: String(stateId) } : {}),

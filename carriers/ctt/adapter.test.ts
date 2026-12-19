@@ -245,6 +245,27 @@ describe('CTT response parsing', () => {
       expect(scanAt('2026-10-20T19:12:27Z', '0099999 - (CO) C.O. EXAMPLE')).toBe('2026-10-20T19:12:27+01:00');
     });
 
+    it("reads a CTT Express centre CTT names C.O. on Madrid's clock, and gives each site's name without its number and kind", () => {
+      // CTT Express's own tracker dates a scan at such a centre an hour before CTT's digits in winter.
+      expect(scanAt('2026-12-09T15:49:46Z', '009999 - (PL) C.O. EXAMPLE')).toBe('2026-12-09T15:49:46+01:00');
+      expect(scanAt('2026-12-09T15:49:46Z', '009999 - (PL) CO EXAMPLE')).toBe('2026-12-09T15:49:46+01:00');
+      // CTT's own C.O. and Ponto CTT stay on Lisbon's clock, whatever their number.
+      expect(scanAt('2026-12-09T15:49:46Z', '009999 - (CO) C.O. EXAMPLE')).toBe('2026-12-09T15:49:46+00:00');
+      expect(scanAt('2026-12-09T15:49:46Z', '009999 - (PC) Ponto CTT Example')).toBe('2026-12-09T15:49:46+00:00');
+      const places = (Local: string) => parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ RecipientCountryCode: 'PT',
+        Events: { List: [{ DateTime: '2026-12-09T15:49:46Z', State: 'X', StateId: 11, Event: 'Arrived', EventCode: 'EMB', Local }] } }) } },
+      TRACKING_NUMBER).events![0]!.location;
+      expect(places('009999 - (PL) C.O. EXAMPLE')).toBe('C.O. EXAMPLE');
+      expect(places('009999 - (PL) CENTRO DE TRATAMIENTO ADUANERO')).toBe('CENTRO DE TRATAMIENTO ADUANERO');
+      expect(places('9999999 - (CO) C.O. EXAMPLE')).toBe('C.O. EXAMPLE');
+      expect(places('9999999 - (CDP) 9999 - Example 9999')).toBe('9999 - Example 9999');
+      expect(places('9999999 - (PC) Ponto CTT Example (Example) 9999')).toBe('Ponto CTT Example (Example) 9999');
+      expect(places('009999 - (OFC ) EXAMPLE .P 01')).toBe('EXAMPLE .P 01');
+      // An office of exchange keeps its code, and a kind CTT has not been seen to use keeps the number.
+      expect(places('PTEXAA - (OUTRO) EXAMPLE')).toBe('PTEXAA - (OUTRO) EXAMPLE');
+      expect(places('9999999 - (XX) EXAMPLE')).toBe('9999999 - (XX) EXAMPLE');
+    });
+
     it('dates a blank acceptance on the paired Canary Islands site clock', () => {
       const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ RecipientCountryCode: 'PT',
         Events: { List: [
