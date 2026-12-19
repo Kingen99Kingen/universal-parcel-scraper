@@ -48,7 +48,10 @@ or inconclusive response into a passing test.
 A scheduled canary run looks up wrong numbers through every public adapter and provider. Its
 issue is open while a check fails two days running on a page that answers, or a carrier has
 not answered for two weeks, and its body lists every failing check with the day it started.
-That issue is a good place to find work.
+That issue is a good place to find work. The run fails while one of its own checks needs that look,
+or one of its jobs broke. A check that fails on the carrier's side for a known reason, such as a
+CAPTCHA before every lookup, goes in [canary-quarantine.json](scripts/canary-quarantine.json) with
+that reason: it still runs and is listed, asks for nothing, and the issue says when it passes again.
 
 ## Add a carrier
 

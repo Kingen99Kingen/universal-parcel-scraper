@@ -114,6 +114,7 @@ jobs:
     timeout-minutes: 40
     outputs:
       failures: ${{ steps.probe.outputs.failures }}
+      status: ${{ steps.probe.outputs.status }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -124,7 +125,13 @@ jobs:
       - run: npm run build
       - name: Probe automatic carrier front doors
         id: probe
-        run: npm run canary
+        run: |
+          # On main the report job judges the run from the canary issue's record, so
+          # failing checks leave this job green; elsewhere its result is the verdict.
+          status=0
+          npm run canary || status=$?
+          echo "status=$status" >>"$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then exit "$status"; fi
 
   adapters:
     name: Carrier adapters with synthetic numbers
@@ -136,6 +143,7 @@ jobs:
     timeout-minutes: 60
     outputs:
       failures: ${{ steps.adapters.outputs.failures }}
+      status: ${{ steps.adapters.outputs.status }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -152,7 +160,11 @@ jobs:
         run: |
           TRACKING_CHROMIUM_PATH="$(node -e "import('playwright-core').then(({ chromium }) => console.log(chromium.executablePath()))")"
           export TRACKING_CHROMIUM_PATH
-          npm run test:carriers:canary -- --retry 1
+          # On main the report job judges the run, as for the probe.
+          status=0
+          npm run test:carriers:canary -- --retry 1 || status=$?
+          echo "status=$status" >>"$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then exit "$status"; fi
 
   tracking-links:
     name: Rendered UI tracking links
@@ -162,6 +174,7 @@ jobs:
     timeout-minutes: 90
     outputs:
       failures: ${{ steps.links.outputs.failures }}
+      status: ${{ steps.links.outputs.status }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -179,7 +192,12 @@ jobs:
         # an edge the runner cannot reach, for about a minute at a time. Six
         # pages open at once so the run fits its timeout as the catalog grows:
         # a timed-out job reports none of its checks.
-        run: npm run test:tracking-links -- --retry.count 1 --retry.delay 70000 --maxConcurrency 6
+        run: |
+          # On main the report job judges the run, as for the probe.
+          status=0
+          npm run test:tracking-links -- --retry.count 1 --retry.delay 70000 --maxConcurrency 6 || status=$?
+          echo "status=$status" >>"$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then exit "$status"; fi
 
   search-pages:
     name: Carrier search pages at phone size
@@ -191,6 +209,7 @@ jobs:
     timeout-minutes: 90
     outputs:
       failures: ${{ steps.search.outputs.failures }}
+      status: ${{ steps.search.outputs.status }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -206,7 +225,12 @@ jobs:
           CANARY_SUMMARY_TITLE: Carrier search pages at phone size
         # Eight pages at once: the list is nearly three times the tracking
         # links', and a timed-out job reports none of its checks.
-        run: npm run test:search-pages -- --retry.count 1 --retry.delay 70000 --maxConcurrency 8
+        run: |
+          # On main the report job judges the run, as for the probe.
+          status=0
+          npm run test:search-pages -- --retry.count 1 --retry.delay 70000 --maxConcurrency 8 || status=$?
+          echo "status=$status" >>"$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then exit "$status"; fi
 
   report:
     name: Track failures in an issue
@@ -221,17 +245,21 @@ jobs:
       contents: read
       issues: write
     steps:
-      # The script alone: it has no dependencies.
+      # The script and its quarantine alone: it has no dependencies.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          sparse-checkout: scripts/canary-issue.mjs
+          sparse-checkout: |
+            scripts/canary-issue.mjs
+            scripts/canary-quarantine.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
       # The issue keeps a record of each failing check and asks for a look only
       # at checks that keep failing on a page that answers, and at carriers down
-      # for two weeks. scripts/canary-issue.mjs explains the rules.
+      # for two weeks, outside the quarantine. The step, and so the run, fails
+      # while a check of this run needs a look or a job broke.
+      # scripts/canary-issue.mjs explains the rules.
       - name: Open, update or close the canary issue
         env:
           GH_TOKEN: ${{ github.token }}

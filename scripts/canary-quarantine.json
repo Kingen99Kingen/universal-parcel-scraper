@@ -1,0 +1,33 @@
+{
+  "adapters": {
+    "Cargo Lake Logistic live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Cargo2Lagos live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Cargo King live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Colbag Express live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Drago Expreso live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Encar Trading live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Envíos hacia Guatemala live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Envíos para Nicaragua live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Envíos hacia Panamá live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Envíos G&G live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Halcón Global Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "HG Global Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Inbox Logistic live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "JDG Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "La Fuente Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Master Delivery live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Mia Tuya live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Mondo Logistics live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Multi Compras USA live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "OPS Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Quizhpi Express live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Serven Logística live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Traigotodo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "TSB Cargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "UnitedBox live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Veneson Express live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Vikargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Wayne Cargo España live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "Wayne Cargo USA live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check."
+  }
+}
