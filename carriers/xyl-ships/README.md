@@ -38,13 +38,20 @@ synthetic ones.
 
 ## Limitations
 
-The tracker shows no expected delivery. The last mile's rows come as XYL-Ships's English wordings,
-without the delivering carrier's name or number. The delivery round and the delivery are written
-from the route's plan, not scanned: they are entered in China's office hours, at the destination's
-night, a day or so apart, nothing follows them, and readers said parcels shown delivered never came.
-The adapter holds them back as written ahead (`written_ahead`, `planned_events`) whatever their
-clocks ([`written.ts`](../../core/result/written.ts)), so the parcel keeps the stage of its last
-scan, and an answer with only those has no history. Providers' copies of them are set aside too.
+The whole history follows a template. The tracker's service describes its interface at
+[siking-track.com/api/swagger.json](https://siking-track.com/api/swagger.json): an order's rows
+come from template rows with a day offset, a time window and a place taken from the order (the
+sender's city, the destination country, the recipient's town and postcode), up to a delivery on the
+order's planned day, `days` after its upload, which an order can be set to sign automatically. An
+order's rows are written at once, with consecutive ids, and those after the first fall in China's
+office hours. No row, field or other endpoint (`/api/selectTrack/` gives the same rows) names a
+delivering carrier or its number, and the tracker shows no expected delivery.
+
+The delivery round and the delivery are entered at the destination's night, a day or so apart,
+nothing follows them, and readers said parcels shown delivered never came. The adapter holds them
+back as written ahead (`written_ahead`, `planned_events`) whatever their clocks
+([`written.ts`](../../core/result/written.ts)), so the parcel keeps the stage of its last scan, and
+an answer with only those has no history. Providers' copies of them are set aside too.
 
 ## Links
 
