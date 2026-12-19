@@ -38,7 +38,9 @@
     "Veneson Express live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Vikargo live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
     "Wayne Cargo España live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
-    "Wayne Cargo USA live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check."
+    "Wayne Cargo USA live retrieval > reads an invented guide as not found": "The host asks for a reCAPTCHA checkbox before every guide search and refuses the search without it; the adapter has no solver for that check.",
+    "BMXPS live retrieval > retrieves the order history with providers disabled": "BMXPS's site answers HTTP 404 for every page, its tracking page and route included, wherever it answers, and does not answer European connections.",
+    "BMXPS live retrieval > reads an unknown number as not found": "BMXPS's site answers HTTP 404 for every page, its tracking page and route included, wherever it answers, and does not answer European connections."
   },
   "tracking-links": {
     "UI tracking links (rendered public pages) > azerpost opens a tracking page": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
