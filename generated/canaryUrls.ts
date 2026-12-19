@@ -531,7 +531,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"blue-express":"https://www.blue.cl/"',
   '"blue-leopard":"https://lby.linkl.com.cn/tracking/result.html"',
   '"blue-marble-global-services":"https://bluemarble.e-courier.com/bluemarble/home/Wizard_tracking.asp"',
-  '"blue-sky-courier":"https://authorcodesoftware.in/bluesky/mastertracking.aspx"',
+  '"blue-sky-courier":"https://authorcodesoftware.in/blueskyweb/Tracking.html"',
   '"bluebull":"https://www.bluebullcn.com/logistics-query"',
   '"bluecare-express":"https://www.bluecare.express/"',
   '"blueex":"https://www.blue-ex.com/"',

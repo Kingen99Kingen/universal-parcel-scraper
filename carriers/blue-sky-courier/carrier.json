@@ -31,7 +31,7 @@
   "portal": {
     "url": "https://authorcodesoftware.in/bluesky/mastertracking.aspx?AWB={trackingNumber}",
     "searchUrl": "https://authorcodesoftware.in/blueskyweb/INDEX.html",
-    "canaryUrl": "https://authorcodesoftware.in/bluesky/mastertracking.aspx",
+    "canaryUrl": "https://authorcodesoftware.in/blueskyweb/Tracking.html",
     "shows": [
       "status",
       "history",

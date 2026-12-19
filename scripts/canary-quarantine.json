@@ -1,6 +1,17 @@
 {
   "probe": {
-    "uparcel (www.uparcel.sg)": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200."
+    "alljoy (web.alljoylogistics.com)": "AllJoy's tracking host serves an expired TLS certificate, so browsers refuse the page.",
+    "bmxps (www.bmxps.com)": "BMXPS's site serves an expired TLS certificate, so browsers refuse the page.",
+    "boyuan (www.boyuangyl.com)": "Boyuan Supply Chain's site resets every TLS connection; the tracker its adapter reads is on another host.",
+    "cps-lastmile (cpslastmile.com)": "CPS Last Mile's site serves an expired TLS certificate, so browsers refuse the page.",
+    "hey-couriers (heycouriers.com.au)": "Hey Couriers' site serves an expired TLS certificate, so browsers refuse the page; the interface its adapter reads is on another host.",
+    "jingguang-logistics (www.jgwl.cn)": "Jingguang Logistics' host resets every TLS connection, so the page never opens.",
+    "meihoo-pegasus (jecship.com)": "MeiHoo Pegasus's site, on Hostinger, answers HTTP 404 for every path, its home page included, while the Hualei tracker its adapter reads still answers.",
+    "more-logistics (www.gzmywl.com)": "More Logistics' certificate chain ends at Let's Encrypt's ISRG Root YR, which Node's root store lacks, so the probe refuses the page that browsers open.",
+    "shiva-innovatrix (www.shivaicl.net)": "SHIVA's host name points at an Amazon load balancer that no longer exists, so it resolves to no address.",
+    "starintlship (starintlship.top)": "StarinTlship's site, on Hostinger, answers HTTP 404 for every path, its home page included.",
+    "uparcel (www.uparcel.sg)": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200.",
+    "xuchuan-logistics (xcwl.ltd)": "Xuchuan International Logistics's site accepts no connection in time from any network tried."
   },
   "adapters": {
     "Azerpost live guest tracking > answers a well-formed unknown code with a clean not-found": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
@@ -53,7 +64,7 @@
     "carrier search pages (rendered at phone size) > bh-posta shows a field for the number": "BH Pošta's tracker, which its page frames from another host, does not answer.",
     "carrier search pages (rendered at phone size) > hey-couriers shows a field for the number": "Hey Couriers' site serves a TLS certificate browsers refuse as out of date, so the page never opens.",
     "carrier search pages (rendered at phone size) > iag-cargo shows a field for the number": "IAG Cargo's Akamai front refuses scripted browsers with HTTP 403, and the page the check reaches has no field.",
-    "carrier search pages (rendered at phone size) > jingguang-logistics shows a field for the number": "Jingguang Logistics's host resets every TLS connection, so the page never opens.",
+    "carrier search pages (rendered at phone size) > jingguang-logistics shows a field for the number": "Jingguang Logistics' host resets every TLS connection, so the page never opens.",
     "carrier search pages (rendered at phone size) > m-xpress shows a field for the number": "M Xpress's tracking host accepts no connection in time, so the page never opens.",
     "carrier search pages (rendered at phone size) > pickupp-my shows a field for the number": "Pickupp Malaysia's tracking backend answers HTTP 503, so the tracker its page frames renders blank.",
     "carrier search pages (rendered at phone size) > pickupp-tw shows a field for the number": "Pickupp Taiwan's tracking backend answers HTTP 503, so the tracker its page frames renders blank.",

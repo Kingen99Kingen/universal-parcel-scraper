@@ -70,7 +70,8 @@ const ERROR_NAMES = new Set([
   'ConnectTimeoutError', 'HeadersTimeoutError', 'BodyTimeoutError', 'SocketError',
 ]);
 const PROBE_HEADERS = {
-  Accept: 'text/html,application/json;q=0.8,*/*;q=0.5',
+  // A browser's. CTL Group's server answers an Accept that names JSON with a 500.
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
   // A browser names a language. WanbExpress answers Node's default `*` with a 500.
   'Accept-Language': 'en',
   // The front door is the page a reader's browser opens. Some servers

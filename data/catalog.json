@@ -21939,7 +21939,7 @@
       "adapter": "blue-sky-courier",
       "localClocks": true
     },
-    "canaryUrl": "https://authorcodesoftware.in/bluesky/mastertracking.aspx",
+    "canaryUrl": "https://authorcodesoftware.in/blueskyweb/Tracking.html",
     "trackingUrlTemplate": "https://authorcodesoftware.in/bluesky/mastertracking.aspx?AWB={trackingNumber}",
     "trackingSearchUrl": "https://authorcodesoftware.in/blueskyweb/INDEX.html",
     "linkRules": [
