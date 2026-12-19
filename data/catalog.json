@@ -152878,7 +152878,10 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "xyl-ships"
+      "adapter": "xyl-ships",
+      "refresh": {
+        "minMinutes": 360
+      }
     },
     "canaryUrl": "https://xylships.com/",
     "trackingSearchUrl": "https://xylships.com/",

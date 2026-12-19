@@ -53,7 +53,9 @@ follows them, and readers said parcels shown delivered never came. The adapter k
 rows by their wording and holds every one back as written ahead (`written_ahead`, `planned_events`)
 whatever its clock ([`written.ts`](../../core/result/written.ts)). Rows in other words, a flight's
 or customs', are entered for the parcel alone and stay scans. An answer with only template rows has
-no history. Providers' copies of the template's rows are set aside too.
+no history. Providers' copies of the template's rows are set aside too, so no provider is asked
+about its parcels ([COVERAGE.md](../../providers/COVERAGE.md)). Since the template is written at
+once and only those few rows come later, a number is looked up at most every six hours.
 
 ## Links
 

@@ -20,7 +20,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "refresh": {
+      "minMinutes": 360
+    }
   },
   "capabilities": [
     "history",

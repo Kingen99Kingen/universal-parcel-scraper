@@ -164,7 +164,8 @@ const CARRIERS: ReadonlySet<string> = new Set(CARRIER_IDS.filter((carrier) => ca
 
 /**
  * Providers that returned no history for any of a carrier's parcels, though asked about
- * many, and that are no longer asked about them; `all` when no provider answered. The
+ * many, and that are no longer asked about them; `all` when no provider answered. A copy of
+ * the rows a carrier writes ahead, which the history sets aside, is no history either. The
  * evidence is in COVERAGE.md. A consumer's own counts (`observed`) do the same for the
  * carriers it follows.
  */
@@ -172,6 +173,7 @@ const UNANSWERED: Readonly<Record<string, 'all' | readonly Source[]>> = {
   'flash-courier': 'all',
   'j-and-t-br': 'all',
   'j-and-t-de': 'all',
+  'xyl-ships': 'all',
   gzyl: ['Ship24'],
 };
 

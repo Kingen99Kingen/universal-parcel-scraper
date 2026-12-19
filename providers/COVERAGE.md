@@ -319,6 +319,8 @@ browser read, so the plan leaves Track718 out; it answers only an explicit reque
 
 No provider is asked about a Flash Courier, J&T Brazil or J&T Germany parcel. Each carrier has
 its own adapter, and no provider returned history for any of their parcels, though each was
-asked about many. Azul Cargo Express, which has no adapter, still asks them. Ship24 is not
+asked about many. Azul Cargo Express, which has no adapter, still asks them. Nor is any asked
+about an XYL-Ships parcel: they relay only the rows its route template writes, which the adapter
+holds back as written ahead, so no parcel kept a row of theirs. Ship24 is not
 asked about a GZYL parcel: it returned none of their histories, while 17TRACK and ParcelsApp
 answered for most of the same parcels.
